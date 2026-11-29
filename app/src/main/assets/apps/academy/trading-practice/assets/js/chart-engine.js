@@ -158,6 +158,8 @@
       }
     });
     this.series = this.createMainSeries(this.chartStyle, isLight);
+    this.openChartsPlugins = null;
+    this.attachOpenChartsPlugins();
 
     this.handleCrosshair = this.handleCrosshair.bind(this);
     this.handleClick = this.handleClick.bind(this);
@@ -274,18 +276,62 @@
     return bar;
   };
 
+  CandleChart.prototype.detachOpenChartsPlugins = function () {
+    if (!this.openChartsPlugins || !this.series || typeof this.series.detachPrimitive !== 'function') {
+      this.openChartsPlugins = null;
+      return;
+    }
+    var p = this.openChartsPlugins;
+    ['crosshair', 'sessionBreaks', 'deltaTooltip'].forEach(function (k) {
+      if (p[k]) {
+        try { this.series.detachPrimitive(p[k]); } catch (_) {}
+      }
+    }.bind(this));
+    this.openChartsPlugins = null;
+  };
+
+  CandleChart.prototype.attachOpenChartsPlugins = function () {
+    var pluginsApi = root.AmyOpenChartsPlugins;
+    if (!pluginsApi || !this.series || typeof this.series.attachPrimitive !== 'function') return;
+    this.detachOpenChartsPlugins();
+    var crosshair = new pluginsApi.CrosshairHighlightPrimitive();
+    var sessionBreaks = new pluginsApi.SessionBreaksPrimitive({
+      sessionStart: 'wita-killzones',
+      visible: Boolean(this.indicators && this.indicators.sessions)
+    });
+    var deltaTooltip = new pluginsApi.DeltaTooltipPrimitive({
+      topOffset: 18,
+      showTime: true,
+      enabled: true
+    });
+    try {
+      this.series.attachPrimitive(crosshair);
+      this.series.attachPrimitive(sessionBreaks);
+      this.series.attachPrimitive(deltaTooltip);
+      this.openChartsPlugins = {
+        crosshair: crosshair,
+        sessionBreaks: sessionBreaks,
+        deltaTooltip: deltaTooltip
+      };
+    } catch (_) {
+      this.openChartsPlugins = null;
+    }
+  };
+
   CandleChart.prototype.setChartStyle = function (style) {
     var next = ['candles', 'hollow', 'bars', 'line', 'area'].indexOf(String(style || '').toLowerCase()) >= 0
       ? String(style).toLowerCase()
       : 'candles';
     if (next === this.chartStyle && this.series) return;
     var range = this.chart.timeScale().getVisibleLogicalRange ? this.chart.timeScale().getVisibleLogicalRange() : null;
+    this.detachOpenChartsPlugins();
     if (this.series) {
       try { this.chart.removeSeries(this.series); } catch (_) {}
     }
     this.chartStyle = next;
     var isLight = typeof document !== 'undefined' && document.documentElement.dataset.amyfxTheme === 'light';
     this.series = this.createMainSeries(next, isLight);
+    this.attachOpenChartsPlugins();
     if (this.candles.length) {
       this.series.setData(this.candles.map(this.formatSeriesPoint.bind(this)));
     }
@@ -392,6 +438,9 @@
 
   CandleChart.prototype.setIndicators = function (patch) {
     this.indicators = Object.assign({}, this.indicators, patch || {});
+    if (this.openChartsPlugins && this.openChartsPlugins.sessionBreaks) {
+      this.openChartsPlugins.sessionBreaks.setVisible(Boolean(this.indicators.sessions));
+    }
     this.syncIndicatorSeries();
     this.renderDrawings();
   };
@@ -2360,6 +2409,7 @@
     }
     this.chart.unsubscribeCrosshairMove(this.handleCrosshair);
     this.chart.unsubscribeClick(this.handleClick);
+    this.detachOpenChartsPlugins();
     this.removeTextEditor();
     this.deleteButton.remove();
     this.chart.remove();

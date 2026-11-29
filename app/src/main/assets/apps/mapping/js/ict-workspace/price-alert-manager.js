@@ -939,6 +939,29 @@ export function resetAlert(id, options = {}) {
   return alert;
 }
 
+export function updateAlertPrice(id, nextPrice, options = {}) {
+  const target = parsePrice(nextPrice);
+  if (!target) return null;
+  const list = getAlerts();
+  const alert = list.find(a => a.id === id);
+  if (!alert) return null;
+
+  const curPrice = parsePrice(options.currentPrice) || getCurrentLivePrice();
+  alert.targetPrice = Math.round(target * 100) / 100;
+  alert.status = 'ACTIVE';
+  alert.triggeredAt = null;
+  alert.lastCheckedPrice = Math.round(curPrice * 100) / 100;
+  if (options.direction && ['CROSS_ABOVE', 'CROSS_BELOW'].includes(options.direction)) {
+    alert.direction = options.direction;
+  } else {
+    alert.direction = alert.targetPrice >= curPrice ? 'CROSS_ABOVE' : 'CROSS_BELOW';
+  }
+
+  saveAlerts(list);
+  broadcastAlertsUpdated({ action: 'update', alert, alerts: list });
+  return alert;
+}
+
 export function clearAlerts(mode = 'all') {
   const list = getAlerts();
   const filtered = mode === 'triggered'
@@ -1890,6 +1913,7 @@ const priceAlertManager = {
   addAlert,
   removeAlert,
   resetAlert,
+  updateAlertPrice,
   clearAlerts,
   checkPrice,
   setPreviousPrice,

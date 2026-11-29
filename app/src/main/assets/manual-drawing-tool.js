@@ -407,12 +407,12 @@ export function createManualDrawingTool({ container, chart, series, getTf, getCa
           'stroke-dasharray': '4 4'
         }));
 
-        // Hit Area untuk Memilih Kotak di Layar HP
+        // Hit Area untuk Memilih & Menggeser Kotak di Layar HP
         group.appendChild(createSvgElement('rect', {
           x: left, y: top, width, height,
-          fill: 'none', stroke: 'transparent',
-          'stroke-width': 24,
-          'pointer-events': activeTool === 'edit' ? 'stroke' : 'none',
+          fill: 'transparent', stroke: 'transparent',
+          'stroke-width': 20,
+          'pointer-events': activeTool === 'edit' ? 'all' : 'none',
           class: 'manual-draw-hit'
         }));
 
@@ -485,6 +485,22 @@ export function createManualDrawingTool({ container, chart, series, getTf, getCa
           'stroke-dasharray': '6 4'
         }));
 
+        group.appendChild(createSvgElement('line', {
+          x1: 0, y1: pt.y, x2: pWidth, y2: pt.y,
+          stroke: 'transparent',
+          'stroke-width': 24,
+          'pointer-events': activeTool === 'edit' ? 'stroke' : 'none',
+          class: 'manual-draw-hit'
+        }));
+
+        if (isSelected && activeTool === 'edit') {
+          group.appendChild(createSvgElement('circle', {
+            cx: Math.max(24, pWidth * 0.25), cy: pt.y, r: 6,
+            fill: '#ffffff', stroke: '#38bdf8', 'stroke-width': 2.5,
+            'pointer-events': 'none'
+          }));
+        }
+
         // Badge Harga
         const badgeW = 72;
         const badgeH = 18;
@@ -493,7 +509,9 @@ export function createManualDrawingTool({ container, chart, series, getTf, getCa
 
         group.appendChild(createSvgElement('rect', {
           x: badgeX, y: badgeY, width: badgeW, height: badgeH, rx: 4,
-          fill: d.style?.color || '#38bdf8'
+          fill: d.style?.color || '#38bdf8',
+          'pointer-events': activeTool === 'edit' ? 'all' : 'none',
+          class: 'manual-draw-hit'
         }));
 
         const textEl = createSvgElement('text', {
@@ -501,7 +519,8 @@ export function createManualDrawingTool({ container, chart, series, getTf, getCa
           fill: '#070b14',
           'font-size': '10px',
           'font-weight': 'bold',
-          'font-family': 'monospace, sans-serif'
+          'font-family': 'monospace, sans-serif',
+          'pointer-events': 'none'
         });
         textEl.textContent = `$${d.points[0].price.toFixed(2)}`;
         group.appendChild(textEl);
@@ -520,7 +539,7 @@ export function createManualDrawingTool({ container, chart, series, getTf, getCa
         const profitH = Math.abs(ptTp.y - ptEntry.y);
         group.appendChild(createSvgElement('rect', {
           x: left, y: profitTop, width: boxWidth, height: profitH,
-          fill: 'rgba(34, 197, 94, 0.22)', stroke: '#22c55e', 'stroke-width': 1.5
+          fill: 'rgba(34, 197, 94, 0.22)', stroke: isSelected ? '#ffffff' : '#22c55e', 'stroke-width': isSelected ? 2 : 1.5
         }));
 
         // Risk Box (Merah)
@@ -528,22 +547,45 @@ export function createManualDrawingTool({ container, chart, series, getTf, getCa
         const riskH = Math.abs(ptSl.y - ptEntry.y);
         group.appendChild(createSvgElement('rect', {
           x: left, y: riskTop, width: boxWidth, height: riskH,
-          fill: 'rgba(239, 68, 68, 0.22)', stroke: '#ef4444', 'stroke-width': 1.5
+          fill: 'rgba(239, 68, 68, 0.22)', stroke: isSelected ? '#ffffff' : '#ef4444', 'stroke-width': isSelected ? 2 : 1.5
         }));
+
+        // Hit box menyeluruh agar mudah dipilih & digeser di HP
+        const totalTop = Math.min(profitTop, riskTop);
+        const totalBot = Math.max(profitTop + profitH, riskTop + riskH);
+        group.appendChild(createSvgElement('rect', {
+          x: left, y: totalTop, width: boxWidth, height: Math.max(16, totalBot - totalTop),
+          fill: 'transparent', stroke: 'transparent', 'stroke-width': 16,
+          'pointer-events': activeTool === 'edit' ? 'all' : 'none',
+          class: 'manual-draw-hit'
+        }));
+
+        if (isSelected && activeTool === 'edit') {
+          const midX = left + boxWidth / 2;
+          for (const hPt of [{ y: ptTp.y, field: 'tp', col: '#22c55e' }, { y: ptSl.y, field: 'sl', col: '#ef4444' }]) {
+            group.appendChild(createSvgElement('circle', {
+              cx: midX, cy: hPt.y, r: 16, fill: 'transparent', 'pointer-events': 'all',
+              'data-drawing-id': d.id, 'data-target-field': hPt.field, class: 'manual-draw-target-handle-hit'
+            }));
+            group.appendChild(createSvgElement('circle', {
+              cx: midX, cy: hPt.y, r: 6, fill: '#ffffff', stroke: hPt.col, 'stroke-width': 2.5, 'pointer-events': 'none'
+            }));
+          }
+        }
 
         // Teks Target 100 Pips
         const tpText = createSvgElement('text', {
           x: left + 6, y: profitTop + 14,
-          fill: '#22c55e', 'font-size': '10px', 'font-weight': 'bold'
+          fill: '#22c55e', 'font-size': '10px', 'font-weight': 'bold', 'pointer-events': 'none'
         });
-        tpText.textContent = `TP +100P ($${d.tp.toFixed(1)})`;
+        tpText.textContent = `TP +${Math.round(Math.abs(d.tp - d.entry) * 10)}P ($${d.tp.toFixed(1)})`;
         group.appendChild(tpText);
 
         const slText = createSvgElement('text', {
           x: left + 6, y: riskTop + (d.isBuy ? riskH - 6 : 14),
-          fill: '#ef4444', 'font-size': '10px', 'font-weight': 'bold'
+          fill: '#ef4444', 'font-size': '10px', 'font-weight': 'bold', 'pointer-events': 'none'
         });
-        slText.textContent = `SL -35P ($${d.sl.toFixed(1)})`;
+        slText.textContent = `SL -${Math.round(Math.abs(d.entry - d.sl) * 10)}P ($${d.sl.toFixed(1)})`;
         group.appendChild(slText);
       }
 
@@ -615,8 +657,25 @@ export function createManualDrawingTool({ container, chart, series, getTf, getCa
     const pt = pointFromEvent(e);
     if (!pt) return;
 
-    // Handle Interaktif di Edit Mode
+    // Handle Interaktif di Edit Mode (OpenCharts Hit-Test & Drag-Edit)
     if (activeTool === 'edit') {
+      const targetHandleHit = e.target.closest?.('.manual-draw-target-handle-hit');
+      if (targetHandleHit && selectedId) {
+        const item = drawings.find(d => d.id === selectedId);
+        const field = targetHandleHit.getAttribute('data-target-field');
+        if (item && item.type === 'target100' && (field === 'tp' || field === 'sl')) {
+          e.preventDefault();
+          e.stopPropagation();
+          isDragging = true;
+          dragMode = field === 'tp' ? 'handle-tp' : 'handle-sl';
+          dragStart = pt;
+          dragCurrent = pt;
+          dragOriginal = JSON.parse(JSON.stringify(item));
+          try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+          return;
+        }
+      }
+
       const handleHit = e.target.closest?.('.manual-draw-handle-hit');
       if (handleHit && selectedId) {
         const item = drawings.find(d => d.id === selectedId);
@@ -637,14 +696,47 @@ export function createManualDrawingTool({ container, chart, series, getTf, getCa
         }
       }
 
-      // Klik Kotak Zona untuk Memilih
+      // Klik / Drag Kotak Zona, Garis Level, atau Target100
       const hitBox = e.target.closest?.('.manual-draw-hit');
-      if (hitBox) {
-        const drawingId = hitBox.parentElement?.getAttribute('data-drawing-id');
-        if (drawingId) {
+      let drawingId = hitBox?.parentElement?.getAttribute('data-drawing-id') || null;
+      if (!drawingId && typeof window !== 'undefined' && window.AmyOpenChartsPlugins?.hitTestDrawings) {
+        const entries = drawings.map(d => {
+          if (d.type === 'zone' && d.points?.length >= 2) {
+            const p1 = screenPoint(d.points[0]), p2 = screenPoint(d.points[1]);
+            return p1 && p2 ? { id: d.id, type: 'zone', x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y } : null;
+          }
+          if (d.type === 'line' && d.points?.length >= 1) {
+            const p1 = screenPoint(d.points[0]);
+            return p1 ? { id: d.id, type: 'line', y1: p1.y } : null;
+          }
+          if (d.type === 'target100' && d.points?.length >= 1) {
+            const pe = screenPoint({ time: d.points[0].time, price: d.entry });
+            const ptp = screenPoint({ time: d.points[0].time, price: d.tp });
+            const psl = screenPoint({ time: d.points[0].time, price: d.sl });
+            if (!pe || !ptp || !psl) return null;
+            let left = pe.x;
+            const pw = plotWidth();
+            if (left < 0 || left > pw) left = Math.max(10, pw - 155);
+            return { id: d.id, type: 'target100', x1: left, x2: left + 145, yEntry: pe.y, yTp: ptp.y, ySl: psl.y };
+          }
+          return null;
+        }).filter(Boolean);
+        const h = window.AmyOpenChartsPlugins.hitTestDrawings(entries, { x: pt.x, y: pt.y }, 1.5);
+        if (h) drawingId = h.id;
+      }
+
+      if (drawingId) {
+        const item = drawings.find(d => d.id === drawingId);
+        if (item) {
           e.preventDefault();
           e.stopPropagation();
           setSelected(drawingId);
+          isDragging = true;
+          dragMode = item.type === 'zone' ? 'move-zone' : (item.type === 'line' ? 'move-line' : 'move-target');
+          dragStart = pt;
+          dragCurrent = pt;
+          dragOriginal = JSON.parse(JSON.stringify(item));
+          try { svg.setPointerCapture(e.pointerId); } catch (_) {}
           return;
         }
       }
@@ -721,6 +813,53 @@ export function createManualDrawingTool({ container, chart, series, getTf, getCa
       }
     }
 
+    if (dragMode === 'move-zone' && selectedId && dragOriginal) {
+      const item = drawings.find(d => d.id === selectedId);
+      if (item && item.type === 'zone' && item.points?.length >= 2) {
+        const dt = dragCurrent.time - dragStart.time;
+        const dp = dragCurrent.price - dragStart.price;
+        item.points[0].time = dragOriginal.points[0].time + dt;
+        item.points[1].time = dragOriginal.points[1].time + dt;
+        item.points[0].price = Math.round((dragOriginal.points[0].price + dp) * 100) / 100;
+        item.points[1].price = Math.round((dragOriginal.points[1].price + dp) * 100) / 100;
+        scheduleRepaint();
+        return;
+      }
+    }
+
+    if (dragMode === 'move-line' && selectedId && dragOriginal) {
+      const item = drawings.find(d => d.id === selectedId);
+      if (item && item.type === 'line' && item.points?.length >= 1) {
+        item.points[0].price = Math.round(dragCurrent.price * 100) / 100;
+        scheduleRepaint();
+        return;
+      }
+    }
+
+    if ((dragMode === 'move-target' || dragMode === 'handle-tp' || dragMode === 'handle-sl') && selectedId && dragOriginal) {
+      const item = drawings.find(d => d.id === selectedId);
+      if (item && item.type === 'target100') {
+        const roundedPx = Math.round(dragCurrent.price * 100) / 100;
+        if (dragMode === 'handle-tp') {
+          item.tp = roundedPx;
+        } else if (dragMode === 'handle-sl') {
+          item.sl = roundedPx;
+        } else {
+          const dt = dragCurrent.time - dragStart.time;
+          const dp = dragCurrent.price - dragStart.price;
+          if (item.points?.[0]) {
+            item.points[0].time = dragOriginal.points[0].time + dt;
+            item.points[0].price = Math.round((dragOriginal.entry + dp) * 100) / 100;
+          }
+          item.entry = Math.round((dragOriginal.entry + dp) * 100) / 100;
+          item.tp = Math.round((dragOriginal.tp + dp) * 100) / 100;
+          item.sl = Math.round((dragOriginal.sl + dp) * 100) / 100;
+        }
+        scheduleRepaint();
+        return;
+      }
+    }
+
     if (dragMode === 'create-zone') {
       scheduleRepaint();
     }
@@ -734,9 +873,9 @@ export function createManualDrawingTool({ container, chart, series, getTf, getCa
     isDragging = false;
     try { svg.releasePointerCapture(e.pointerId); } catch (_) {}
 
-    if (dragMode === 'handle') {
+    if (dragMode === 'handle' || dragMode === 'move-zone' || dragMode === 'move-line' || dragMode === 'move-target' || dragMode === 'handle-tp' || dragMode === 'handle-sl') {
       const item = drawings.find(d => d.id === selectedId);
-      if (item && item.type === 'zone') {
+      if (item) {
         saveDrawings();
       }
       dragMode = null;

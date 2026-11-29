@@ -1,3 +1,11 @@
+## 2.0.0-pro.487
+
+- feat(charts): Porting plugin chart `OpenCharts` v4 (`opencharts-plugins.js`) ke Vanilla JS Amy FX Pro (Fullscreen Mapping & Candle Replay Studio):
+  1. **Pengukur 2-Jari (`DeltaTooltipPrimitive`):** Sentuh 2 titik di chart dengan 2 jari (atau `Shift`/`Alt` + drag di desktop) untuk mengukur selisih Pips Gold, USD, %, dan jumlah bar secara instan tanpa mengganggu scroll 1 jari.
+  2. **Garis Alarm Harga Geser (`updateAlertPrice` + Fullscreen drag):** Sentuh & geser garis alarm harga di Chart Gold Fullscreen untuk memindahkan target alarm langsung beserta arah otomatisnya (`CROSS_ABOVE`/`CROSS_BELOW`) & sinkronisasi latar belakang Android.
+  3. **Session Breaks & Crosshair Column Highlight:** Garis batas sesi NY 17:00 Gold / Killzone WITA sadar DST (`SessionBreaksPrimitive`) dan sorotan kolom candle aktif (`CrosshairHighlightPrimitive`).
+  4. **Upgrade Hit-Test & Drag-Edit Gambar Manual (`manual-drawing-tool.js`):** Dukungan `hitTestDrawings` untuk menggeser bodi `Zona`, menggeser `Garis Level`, serta menggeser bodi maupun handle TP/SL pada `Target 100P`.
+
 ## 2.0.0-pro.486
 
 - feat(ai-studio): Sinkronisasi pembaruan `Amy-fx-ai-studio` (`523c303`):

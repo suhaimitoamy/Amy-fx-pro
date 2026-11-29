@@ -185,7 +185,32 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
   });
 
   let ict = null;
-  let key = '', lines = [], indicatorLines = [], alertLines = [], rightBars = null;
+  let key = '', lines = [], indicatorLines = [], alertLines = [], alertLineEntries = [], rightBars = null;
+  let fullscreenActive = false;
+  let openPlugins = null;
+  let draggingAlert = null;
+
+  const pluginsApi = typeof window !== 'undefined' ? window.AmyOpenChartsPlugins : null;
+  if (pluginsApi && typeof series.attachPrimitive === 'function') {
+    try {
+      const crosshairHighlight = new pluginsApi.CrosshairHighlightPrimitive();
+      const sessionBreaks = new pluginsApi.SessionBreaksPrimitive({
+        sessionStart: 'ny-1700',
+        visible: false
+      });
+      const deltaTooltip = new pluginsApi.DeltaTooltipPrimitive({
+        topOffset: 34,
+        showTime: true,
+        enabled: true
+      });
+      series.attachPrimitive(crosshairHighlight);
+      series.attachPrimitive(sessionBreaks);
+      series.attachPrimitive(deltaTooltip);
+      openPlugins = { crosshairHighlight, sessionBreaks, deltaTooltip };
+    } catch (_) {
+      openPlugins = null;
+    }
+  }
 
   function emitOHLC(bar, hovering) {
     const cb = crosshairCallback || onCrosshairOHLC;
@@ -245,6 +270,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
   function drawAlertLines() {
     alertLines.forEach(line => { try { series.removePriceLine(line); } catch (_) {} });
     alertLines = [];
+    alertLineEntries = [];
     if (activeLayers.alarms === false) return;
     if (typeof series.createPriceLine !== 'function') return;
     const active = readActiveAlerts();
@@ -253,15 +279,131 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
       const isAbove = a.direction === 'CROSS_ABOVE';
       const rawNote = String(a.note || '').replace(/^[^\w$]+/, '').trim();
       const shortNote = rawNote && rawNote !== 'Alarm Target Harga' ? rawNote.slice(0, 14) : 'ALARM';
-      alertLines.push(series.createPriceLine({
+      const line = series.createPriceLine({
         price,
         title: `${isAbove ? '▲' : '▼'} ${shortNote}`,
         color: isAbove ? '#34d399' : '#f87171',
         lineWidth: 2,
         lineStyle: 2,
         axisLabelVisible: true
-      }));
+      });
+      alertLines.push(line);
+      alertLineEntries.push({ line, alert: a, shortNote });
     }
+  }
+
+  function syncSessionBreaksPlugin() {
+    if (!openPlugins?.sessionBreaks) return;
+    const showBreaks = Boolean(fullscreenActive || activeLayers.killzones);
+    const mode = activeLayers.killzones ? 'wita-killzones' : 'ny-1700';
+    if (openPlugins.sessionBreaks._options?.sessionStart !== mode) {
+      openPlugins.sessionBreaks.setOptions({ sessionStart: mode, visible: showBreaks });
+    } else {
+      openPlugins.sessionBreaks.setVisible(showBreaks);
+    }
+  }
+
+  // Draggable Price Alert Lines in Fullscreen (ported from OpenCharts line-alerts interaction)
+  function getPointerPlotCoords(ev) {
+    if (!element?.getBoundingClientRect || !chart?.priceScale) return null;
+    const rect = element.getBoundingClientRect();
+    const x = ev.clientX - rect.left;
+    const y = ev.clientY - rect.top;
+    const plotW = Math.max(0, (element.clientWidth || rect.width) - (chart.priceScale('right')?.width?.() || 65));
+    if (x < 0 || x > plotW || y < 0 || y > rect.height) return null;
+    return { x, y };
+  }
+
+  function restoreScrollOnAlertDragEnd() {
+    if (typeof chart.applyOptions !== 'function') return;
+    chart.applyOptions({
+      handleScroll: {
+        vertTouchDrag: fullscreenActive ? true : Boolean(touchAxes),
+        horzTouchDrag: true,
+        pressedMouseMove: true,
+        mouseWheel: true
+      }
+    });
+  }
+
+  const onAlertPointerDown = (ev) => {
+    if (!fullscreenActive || activeLayers.alarms === false || !alertLineEntries.length) return;
+    if (ev.isPrimary === false || typeof series.priceToCoordinate !== 'function') return;
+    const pt = getPointerPlotCoords(ev);
+    if (!pt) return;
+    let best = null;
+    let bestDist = 14;
+    for (const entry of alertLineEntries) {
+      const yCoord = series.priceToCoordinate(Number(entry.alert.targetPrice));
+      if (!Number.isFinite(yCoord)) continue;
+      const d = Math.abs(pt.y - yCoord);
+      if (d <= bestDist) {
+        bestDist = d;
+        best = entry;
+      }
+    }
+    if (!best) return;
+    draggingAlert = {
+      entry: best,
+      pointerId: ev.pointerId,
+      currentPrice: Number(best.alert.targetPrice)
+    };
+    if (typeof chart.applyOptions === 'function') {
+      chart.applyOptions({ handleScroll: false });
+    }
+    try { element.setPointerCapture?.(ev.pointerId); } catch (_) {}
+    ev.stopPropagation?.();
+  };
+
+  const onAlertPointerMove = (ev) => {
+    if (!draggingAlert || ev.pointerId !== draggingAlert.pointerId) return;
+    if (!element?.getBoundingClientRect || typeof series.coordinateToPrice !== 'function') return;
+    const rect = element.getBoundingClientRect();
+    const y = Math.max(4, Math.min(rect.height - 4, ev.clientY - rect.top));
+    const px = series.coordinateToPrice(y);
+    if (!Number.isFinite(px) || px <= 0) return;
+    const rounded = Math.round(px * 100) / 100;
+    draggingAlert.currentPrice = rounded;
+    const curLive = Number(window.amyfxCurrentPrice) || lastClosePrice || rounded;
+    const isAbove = rounded >= curLive;
+    try {
+      draggingAlert.entry.line.applyOptions?.({
+        price: rounded,
+        color: isAbove ? '#34d399' : '#f87171',
+        title: `${isAbove ? '▲' : '▼'} ${draggingAlert.entry.shortNote} $${rounded.toFixed(2)}`
+      });
+    } catch (_) {}
+    ev.preventDefault?.();
+    ev.stopPropagation?.();
+  };
+
+  const onAlertPointerEnd = (ev) => {
+    if (!draggingAlert || ev.pointerId !== draggingAlert.pointerId) return;
+    const finished = draggingAlert;
+    draggingAlert = null;
+    try { element.releasePointerCapture?.(ev.pointerId); } catch (_) {}
+    restoreScrollOnAlertDragEnd();
+    const nextPrice = finished.currentPrice;
+    const oldPrice = Number(finished.entry.alert.targetPrice);
+    if (Number.isFinite(nextPrice) && Math.abs(nextPrice - oldPrice) >= 0.01) {
+      const mgr = typeof window !== 'undefined' ? window.AmyPriceAlertManager : null;
+      if (typeof mgr?.updateAlertPrice === 'function') {
+        const updated = mgr.updateAlertPrice(finished.entry.alert.id, nextPrice);
+        if (updated) {
+          mgr.triggerHapticFeedback?.('TOUCH');
+          window.showToast?.(`Alarm digeser ke $${updated.targetPrice.toFixed(2)}`);
+        }
+      }
+    } else {
+      drawAlertLines();
+    }
+  };
+
+  if (typeof element?.addEventListener === 'function') {
+    element.addEventListener('pointerdown', onAlertPointerDown);
+    element.addEventListener('pointermove', onAlertPointerMove);
+    element.addEventListener('pointerup', onAlertPointerEnd);
+    element.addEventListener('pointercancel', onAlertPointerEnd);
   }
 
   function theme() {
@@ -517,6 +659,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
       }
 
       drawAlertLines();
+      syncSessionBreaksPlugin();
       if (!isHoveringCrosshair && last) {
         emitOHLC(last, false);
       }
@@ -605,17 +748,31 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
       }
     },
     setFullscreen(enabled) {
+      fullscreenActive = Boolean(enabled);
       chart.applyOptions({
         layout: { fontSize: enabled ? 16 : 12 },
         rightPriceScale: { minimumWidth: enabled ? 90 : 65 },
         handleScroll: { vertTouchDrag: enabled ? true : Boolean(touchAxes), horzTouchDrag: true, pressedMouseMove: true, mouseWheel: true },
         handleScale: { pinch: true, mouseWheel: true, axisPressedMouseMove: { time: true, price: true }, axisDoubleClickReset: { time: true, price: true } }
       });
+      syncSessionBreaksPlugin();
       ict?.invalidate();
     },
     destroy() {
       window.removeEventListener('amyfx:theme-change', theme);
       window.removeEventListener('amyfx:price-alerts-updated', drawAlertLines);
+      if (typeof element?.removeEventListener === 'function') {
+        element.removeEventListener('pointerdown', onAlertPointerDown);
+        element.removeEventListener('pointermove', onAlertPointerMove);
+        element.removeEventListener('pointerup', onAlertPointerEnd);
+        element.removeEventListener('pointercancel', onAlertPointerEnd);
+      }
+      if (openPlugins && typeof series?.detachPrimitive === 'function') {
+        try { series.detachPrimitive(openPlugins.crosshairHighlight); } catch (_) {}
+        try { series.detachPrimitive(openPlugins.sessionBreaks); } catch (_) {}
+        try { series.detachPrimitive(openPlugins.deltaTooltip); } catch (_) {}
+        openPlugins = null;
+      }
       if (themeObserver) {
         try { themeObserver.disconnect(); } catch (_) {}
       }
