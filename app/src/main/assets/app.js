@@ -692,14 +692,28 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     } catch (_) {}
 
-    return Array.from(itemMap.values());
+    const localItems = Array.from(itemMap.values());
+    // 5. Otomatis gabungkan katalog Cloud Video publik (tanpa perlu klik Cloud / tanpa Token)
+    try {
+      const cvApi = window.AmyCloudVideoSync;
+      if (cvApi && typeof cvApi.getCachedCatalog === 'function' && typeof cvApi.mergeLocalAndCloudVideos === 'function') {
+        const cached = cvApi.getCachedCatalog();
+        if (Array.isArray(cached?.videos) && cached.videos.length > 0) {
+          return cvApi.mergeLocalAndCloudVideos(localItems, cached.videos);
+        }
+      }
+    } catch (_) {}
+
+    return localItems;
   }
 
   async function saveAllMediaItems(items) {
-    const cleaned = items.map(it => {
-      const { data, file, blob, objectUrl, textPreview, ...meta } = it;
-      return meta;
-    });
+    const cleaned = (Array.isArray(items) ? items : [])
+      .filter(it => it && !it.isCloudOnly)
+      .map(it => {
+        const { data, file, blob, objectUrl, textPreview, ...meta } = it;
+        return meta;
+      });
     await putMediaMetadataRecord({ id: MEDIA_ITEMS_META_RECORD, value: cleaned, updatedAt: new Date().toISOString() });
     try { localStorage.setItem(MEDIA_LEGACY_KEY, JSON.stringify(cleaned)); } catch (_) {}
   }
@@ -807,20 +821,28 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
       }
 
+      const canUploadCloud = Boolean(window.AmyCloudVideoSync?.canUpload?.());
+
       const cardsHTML = filtered.map(item => {
         const isVid = isVideoMediaItem(item);
         const isDoc = isDocItem(item);
         const isAudio = item.mediaKind === 'audio' || (item.mediaType && item.mediaType.startsWith('audio/'));
         const isWatched = watchedSet.has(String(item.id));
+        const isCloudOnly = Boolean(item.isCloudOnly);
+        const isCloudSynced = Boolean(item.cloudSynced);
         const itemSize = formatBytes(item.mediaSize || item.fileSize || 0);
         const metaParts = [item.category || item.type || 'Media', itemSize];
         if (isVid && isWatched) metaParts.push('Ditonton');
 
         let thumbMarkup = '';
         if (isVid) {
+          const cloudPill = isCloudOnly
+            ? '<span class="media-cloud-pill">☁ Cloud</span>'
+            : (isCloudSynced ? '<span class="media-cloud-pill is-synced">✓ Cloud</span>' : '');
           thumbMarkup = `
             <div class="media-video-thumb is-loading" data-video-thumb-id="${escapeHtml(item.id)}" aria-hidden="true"></div>
             <div class="media-play-overlay" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="8 5 19 12 8 19 8 5"></polygon></svg></div>
+            ${cloudPill}
             ${isWatched ? '<span class="media-watched-tag">✓ Ditonton</span>' : '<span class="media-video-badge">▶ Video</span>'}
           `;
         } else if (isAudio) {
@@ -842,6 +864,15 @@ document.addEventListener('DOMContentLoaded', () => {
           thumbMarkup = `<img class="media-thumb-img" data-media-thumb="${item.fileId || ''}" alt="${escapeHtml(item.title)}" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10'%3E%3Crect width='16' height='10' fill='%230b1020'/%3E%3C/svg%3E">`;
         }
 
+        const cloudActionBtn = (isVid && !isCloudOnly && !isCloudSynced && canUploadCloud && item.fileId)
+          ? `<button type="button" class="media-card-btn cloud-btn" data-upload-cloud-video="${escapeHtml(item.id)}" title="Backup ke Cloud Publik" aria-label="Backup ke Cloud Publik"><span>↑ Cloud</span></button>`
+          : '';
+        const deleteBtnMarkup = isCloudOnly
+          ? (canUploadCloud
+            ? `<button type="button" class="media-card-btn danger-btn" data-delete-cloud-video="${escapeHtml(item.cloudId || item.id)}" data-confirm-arm="0" title="Hapus dari Cloud" aria-label="Hapus dari Cloud"><span>Hapus</span></button>`
+            : '')
+          : `<button type="button" class="media-card-btn danger-btn" data-delete-media="${escapeHtml(item.id)}" data-confirm-arm="0" title="Hapus Media" aria-label="Hapus Media"><span>Hapus</span></button>`;
+
         return `
           <article class="media-card media-card--clean slide-up ${isWatched ? 'is-watched' : ''}" data-item-id="${escapeHtml(item.id)}">
             <div class="media-thumb-box" data-view-media="${escapeHtml(item.id)}">
@@ -855,9 +886,8 @@ document.addEventListener('DOMContentLoaded', () => {
                   <span>${isVid ? '▶ Putar' : (isAudio ? '▶ Audio' : 'Buka')}</span>
                 </button>
                 ${isVid ? `<button type="button" class="media-card-btn media-watch-btn ${isWatched ? 'is-watched' : ''}" data-toggle-watched="${escapeHtml(item.id)}" title="${isWatched ? 'Tandai belum ditonton' : 'Tandai sudah ditonton'}" aria-label="${isWatched ? 'Tandai belum ditonton' : 'Tandai sudah ditonton'}">${isWatched ? '✓' : '○'}</button>` : ''}
-                <button type="button" class="media-card-btn danger-btn" data-delete-media="${escapeHtml(item.id)}" data-confirm-arm="0" title="Hapus Media" aria-label="Hapus Media">
-                  <span>Hapus</span>
-                </button>
+                ${cloudActionBtn}
+                ${deleteBtnMarkup}
               </div>
             </div>
           </article>
@@ -912,14 +942,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
     revokeActiveMediaThumbUrls();
 
+    const canUploadHeaderCloud = Boolean(window.AmyCloudVideoSync?.canUpload?.());
+    const unbackedLocalVideoCount = baseLibrary.filter(it => isVideoMediaItem(it) && !it.isCloudOnly && !it.cloudSynced && it.fileId).length;
+    const cloudBackupHeadBtn = canUploadHeaderCloud
+      ? `<button type="button" id="rootCloudBackupAllBtn" class="media-cloud-backup-btn" title="Backup video lokal ke Cloud GitHub publik (anti-duplikat)"><span>☁ Backup${unbackedLocalVideoCount > 0 ? ` (${unbackedLocalVideoCount})` : ''}</span></button>`
+      : '';
+
     mainContent.innerHTML = `
       <div class="media-section-head media-section-head--clean">
         <div class="page-title-group">
-          <h2>Video &amp; Media <button type="button" class="amy-info-btn" data-info-tip="Putar video dalam mode Reel layar penuh lengkap dengan Auto-Next/Loop dan Timer Tidur, atau simpan chart &amp; PDF trading lokal." aria-label="Info video" aria-expanded="false">i</button></h2>
+          <h2>Video &amp; Media <button type="button" class="amy-info-btn" data-info-tip="Putar video dalam mode Reel layar penuh lengkap dengan Auto-Next/Loop dan Timer Tidur. Video dari Cloud publik muncul otomatis tanpa perlu klik tombol Cloud." aria-label="Info video" aria-expanded="false">i</button></h2>
           <small class="media-count-meta">${countLabel}</small>
         </div>
         <div class="media-head-actions">
           <input type="file" id="rootMediaFileInput" multiple accept="video/*,image/*,audio/*,.mp4,.mkv,.webm,.ogg,.mov,.m4v,.png,.jpg,.jpeg,.webp,.gif,.pdf,.doc,.docx,.txt" style="display:none;">
+          ${cloudBackupHeadBtn}
           <button type="button" id="rootUploadMediaBtn" class="media-upload-btn">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
             <span>Upload</span>
@@ -964,6 +1001,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const videoItems = allItems.filter(isVideoMediaItem);
     if (options.autoPlay && !reelState.open && videoItems.length > 0) {
       openVideoReel(videoItems[0]);
+    }
+
+    // Otomatis sinkron katalog Cloud Video publik di latar belakang (zero-click)
+    if (!options.skipCloudSync && window.AmyCloudVideoSync?.syncPublicCatalog) {
+      window.AmyCloudVideoSync.syncPublicCatalog({ force: Boolean(options.forceCloudSync) })
+        .then(res => {
+          if (res?.ok && res?.changed && currentRootView === 'video' && !reelState.open) {
+            renderMedia({ autoPlay: false, skipCloudSync: true });
+          }
+        })
+        .catch(() => {});
     }
   }
 
@@ -1089,9 +1137,14 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function applyVideoThumbToEl(el, thumb) {
+    const safeThumb = String(thumb || '').trim();
+    if (!safeThumb || /["'()\\\r\n]/.test(safeThumb)) return;
+    if (!safeThumb.startsWith('data:image/') && !safeThumb.startsWith('https://') && !safeThumb.startsWith('blob:') && !safeThumb.startsWith('content://')) {
+      return;
+    }
     el.classList.remove('is-loading');
     el.classList.add('has-thumb');
-    el.style.backgroundImage = `linear-gradient(rgba(0,0,0,.08), rgba(0,0,0,.4)), url("${thumb}")`;
+    el.style.backgroundImage = `linear-gradient(rgba(0,0,0,.08), rgba(0,0,0,.4)), url("${safeThumb}")`;
   }
 
   function applyVideoThumbToDom(itemId, thumb) {
@@ -1855,7 +1908,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!files.length) return;
     showToast('Memproses upload media...');
     let uploadedCount = 0;
+    let skippedDuplicates = 0;
+    const newlyAddedVideos = [];
     const now = new Date().toISOString();
+    const cvApi = window.AmyCloudVideoSync;
 
     try {
       for (const file of files) {
@@ -1868,12 +1924,26 @@ document.addEventListener('DOMContentLoaded', () => {
         if (file.type.startsWith('image/')) {
           kind = 'image';
           itemType = 'Gambar Chart';
-        } else if (file.type.startsWith('video/')) {
+        } else if (file.type.startsWith('video/') || /\.(mp4|mkv|webm|ogg|mov|m4v|3gp|avi)$/i.test(file.name || '')) {
           kind = 'video';
           itemType = 'Video Pembelajaran';
         } else if (file.type.startsWith('audio/')) {
           kind = 'audio';
           itemType = 'Audio';
+        }
+
+        const currentItems = await loadAllMediaItems();
+        let contentHash = '';
+        if (kind === 'video' && cvApi?.computeSha256Hex) {
+          try { contentHash = await cvApi.computeSha256Hex(file); } catch (_) {}
+          const dupCheck = cvApi.findDuplicateVideo(
+            { sha256: contentHash, fileName: file.name, title: file.name, size: file.size },
+            currentItems
+          );
+          if (dupCheck.duplicate) {
+            skippedDuplicates += 1;
+            continue;
+          }
         }
 
         const id = 'media_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
@@ -1893,9 +1963,12 @@ document.addEventListener('DOMContentLoaded', () => {
           code: '',
           mediaUrl: '',
           fileId,
+          contentHash,
+          sha256: contentHash,
+          cloudSynced: false,
           mediaKind: kind,
           mediaName: file.name,
-          mediaType: file.type,
+          mediaType: file.type || (kind === 'video' ? 'video/mp4' : ''),
           mediaSize: file.size,
           documentType: kind === 'document' ? (file.name.split('.').pop() || 'doc').toUpperCase() : '',
           documentText: '',
@@ -1912,20 +1985,60 @@ document.addEventListener('DOMContentLoaded', () => {
           itemId: id,
           blob: file,
           name: file.name,
-          type: file.type,
+          type: item.mediaType,
           size: file.size,
           kind,
           uploadedAt: now
         });
 
-        const currentItems = await loadAllMediaItems();
         await saveAllMediaItems([item, ...currentItems]);
         uploadedCount++;
+        if (kind === 'video') newlyAddedVideos.push({ item, file });
+      }
+
+      if (uploadedCount > 0 && skippedDuplicates > 0) {
+        showToast(`${uploadedCount} media ditambahkan · ${skippedDuplicates} duplikat dilewati.`);
+      } else if (uploadedCount > 0) {
+        showToast(`${uploadedCount} media berhasil ditambahkan!`);
+      } else if (skippedDuplicates > 0) {
+        showToast(`Duplikat dilewati: ${skippedDuplicates} video sudah ada di Lokal/Cloud.`);
       }
 
       if (uploadedCount > 0) {
-        showToast(`${uploadedCount} media berhasil ditambahkan!`);
-        renderMedia({ autoPlay: false });
+        renderMedia({ autoPlay: false, skipCloudSync: true });
+      }
+
+      // Auto-backup ke Cloud Video Publik jika fitur Auto-Backup diaktifkan pemilik
+      const cvCfg = cvApi?.loadConfig?.();
+      if (newlyAddedVideos.length > 0 && cvCfg?.autoBackup && cvApi?.canUpload?.()) {
+        showToast(`Auto-backup ${newlyAddedVideos.length} video ke Cloud GitHub...`);
+        let backed = 0;
+        let dupCloud = 0;
+        for (const pair of newlyAddedVideos) {
+          const res = await cvApi.uploadVideoToCloud(pair.item, pair.file);
+          if (res?.ok && res.entry) {
+            if (res.duplicate) dupCloud += 1;
+            else backed += 1;
+            const latest = await loadAllMediaItems();
+            await saveAllMediaItems(latest.map(it => it.id === pair.item.id ? {
+              ...it,
+              contentHash: res.sha256 || res.entry.sha256 || it.contentHash,
+              sha256: res.sha256 || res.entry.sha256 || it.sha256,
+              cloudSynced: true,
+              cloudId: res.entry.id,
+              cloudPath: res.entry.cloudPath,
+              cloudUrl: res.entry.mediaUrl,
+              mediaUrl: it.mediaUrl || res.entry.mediaUrl
+            } : it));
+          }
+        }
+        if (backed > 0 || dupCloud > 0) {
+          const parts = [];
+          if (backed > 0) parts.push(`${backed} video tersimpan di Cloud`);
+          if (dupCloud > 0) parts.push(`${dupCloud} duplikat dilewati`);
+          showToast(parts.join(' · '));
+          if (currentRootView === 'video') renderMedia({ autoPlay: false, skipCloudSync: true });
+        }
       }
     } finally {
       if (event.target) event.target.value = '';
@@ -2437,6 +2550,21 @@ document.addEventListener('DOMContentLoaded', () => {
         : '<span id="ghSyncPrivacyBadge" class="gh-sync-badge is-private">Private</span>')
       : '<span id="ghSyncPrivacyBadge" class="gh-sync-badge" hidden></span>';
 
+    const cvApi = window.AmyCloudVideoSync;
+    const cvCfg = cvApi?.loadConfig?.() || {
+      repo: 'suhaimitoamy/Amy-fx',
+      branch: 'cloud-videos',
+      token: '',
+      autoBackup: false,
+      connected: false,
+      isPrivate: false,
+      lastBackupAt: ''
+    };
+    const cvCached = cvApi?.getCachedCatalog?.() || { videos: [] };
+    const cvCount = Array.isArray(cvCached.videos) ? cvCached.videos.length : 0;
+    const cvStatusText = cvCount > 0 ? `${cvCount} video di Cloud` : (cvCfg.connected ? 'Siap' : 'Otomatis Aktif');
+    const cvStatusClass = cvCount > 0 || cvCfg.connected ? 'is-ok' : 'is-public';
+
     mainContent.innerHTML = `
       <div class="profile-page profile-page--clean settings-page">
         <div class="settings-topbar">
@@ -2622,7 +2750,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="gh-sync-head">
               <div class="gh-sync-title-wrap">
                 <strong>GitHub Private Repo</strong>
-                <button type="button" class="amy-info-btn" data-info-tip="Sinkronisasi gratis Jurnal, Catatan Pribadi, Profil Simulasi, Daily Loss Guard, progres Academy, dan Bookmark Replay ke repo privat GitHub Anda. File video besar &amp; Token PAT tidak pernah diunggah." aria-label="Info Cloud Sync GitHub" aria-expanded="false">i</button>
+                <button type="button" class="amy-info-btn" data-info-tip="Sinkronisasi gratis Jurnal, Catatan Pribadi, Profil Simulasi, Daily Loss Guard, progres Academy, dan Bookmark Replay ke repo privat GitHub Anda. Token PAT tidak pernah diunggah." aria-label="Info Cloud Sync GitHub" aria-expanded="false">i</button>
               </div>
               <div class="gh-sync-badges">
                 <span id="ghSyncStatusBadge" class="gh-sync-badge ${ghStatusClass}">${escapeHtml(ghStatusLabel)}</span>
@@ -2680,6 +2808,62 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
 
             <button type="button" id="ghSyncDisconnectBtn" class="gh-sync-disconnect-btn" data-confirm-arm="0" ${ghCfg.token || ghCfg.connected ? '' : 'hidden'}>Putuskan Cloud</button>
+          </section>
+
+          <section class="profile-panel gh-sync-panel gh-video-panel slide-up" aria-label="Cloud Video Publik GitHub">
+            <div class="gh-sync-head">
+              <div class="gh-sync-title-wrap">
+                <strong>Cloud Video Publik</strong>
+                <button type="button" class="amy-info-btn" data-info-tip="Backup video yang Anda upload ke repo publik GitHub agar otomatis muncul dan bisa ditonton oleh semua pengguna aplikasi tanpa klik tombol Cloud atau Token. Anti-duplikat SHA-256 aktif otomatis (maks 50 MB/video)." aria-label="Info Cloud Video Publik" aria-expanded="false">i</button>
+              </div>
+              <div class="gh-sync-badges">
+                <span id="ghVideoStatusBadge" class="gh-sync-badge ${cvStatusClass}">${escapeHtml(cvStatusText)}</span>
+                <span class="gh-sync-badge is-public">Anti-Duplikat</span>
+              </div>
+            </div>
+
+            <div class="gh-sync-grid">
+              <div class="gh-sync-field">
+                <label for="ghVideoRepoInput">Repo Video Publik (owner/repo)</label>
+                <input type="text" id="ghVideoRepoInput" class="gh-sync-input" value="${escapeHtml(cvCfg.repo || 'suhaimitoamy/Amy-fx')}" placeholder="suhaimitoamy/Amy-fx" autocomplete="off" spellcheck="false">
+              </div>
+              <div class="gh-sync-field">
+                <label for="ghVideoBranchInput">Branch</label>
+                <input type="text" id="ghVideoBranchInput" class="gh-sync-input" value="${escapeHtml(cvCfg.branch || 'cloud-videos')}" placeholder="cloud-videos" autocomplete="off" spellcheck="false">
+              </div>
+            </div>
+
+            <div class="gh-sync-field">
+              <label for="ghVideoTokenInput">Token PAT Video (opsional · kosongkan = pakai Token di atas)</label>
+              <div class="gh-sync-token-wrap">
+                <input type="password" id="ghVideoTokenInput" class="gh-sync-input" value="${escapeHtml(cvCfg.token || '')}" placeholder="Opsional jika Token di atas sudah akses repo ini" autocomplete="off" spellcheck="false">
+                <button type="button" id="ghVideoTokenToggleBtn" class="gh-sync-eye-btn" aria-label="Tampilkan token video" aria-pressed="false">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="gh-video-meta-strip" id="ghVideoMetaStrip">
+              <span>Tampil otomatis di tab Video semua pengguna</span>
+              <strong>${cvCount} video</strong>
+            </div>
+
+            <div class="profile-switch-row">
+              <div class="profile-switch-copy">
+                <strong>Auto-Backup Video Baru <button type="button" class="amy-info-btn" data-info-tip="Otomatis mengunggah video ke Cloud Publik tepat setelah Anda upload di menu Video (dengan filter anti-duplikat SHA-256)." aria-label="Info Auto-Backup Video" aria-expanded="false">i</button></strong>
+              </div>
+              <label class="profile-switch" aria-label="Aktifkan Auto-Backup Video ke Cloud">
+                <input type="checkbox" id="ghVideoAutoToggle" ${cvCfg.autoBackup ? 'checked' : ''}>
+                <span class="profile-switch-track"></span>
+              </label>
+            </div>
+
+            <div class="gh-sync-actions-grid">
+              <button type="button" id="ghVideoTestBtn" class="profile-btn-ghost">Tes &amp; Muat Katalog</button>
+              <button type="button" id="ghVideoBackupAllBtn" class="profile-btn-primary">Backup Semua Video</button>
+            </div>
+
+            <p id="ghVideoFeedback" class="gh-sync-feedback" role="status" aria-live="polite"></p>
           </section>
         </div>
 
@@ -3061,6 +3245,159 @@ document.addEventListener('DOMContentLoaded', () => {
       refreshGhBadges(cleared);
       setGhFeedback('Koneksi Cloud diputus. Token PAT lokal telah dihapus.');
       showToast('Koneksi Cloud GitHub diputus.');
+    });
+
+    // Cloud Video Publik (GitHub) handlers
+    const ghVideoRepoInput = document.getElementById('ghVideoRepoInput');
+    const ghVideoBranchInput = document.getElementById('ghVideoBranchInput');
+    const ghVideoTokenInput = document.getElementById('ghVideoTokenInput');
+    const ghVideoTokenToggleBtn = document.getElementById('ghVideoTokenToggleBtn');
+    const ghVideoAutoToggle = document.getElementById('ghVideoAutoToggle');
+    const ghVideoTestBtn = document.getElementById('ghVideoTestBtn');
+    const ghVideoBackupAllBtn = document.getElementById('ghVideoBackupAllBtn');
+    const ghVideoStatusBadge = document.getElementById('ghVideoStatusBadge');
+    const ghVideoMetaStrip = document.getElementById('ghVideoMetaStrip');
+    const ghVideoFeedback = document.getElementById('ghVideoFeedback');
+
+    function setVideoFeedback(msg, tone = '') {
+      if (!ghVideoFeedback) return;
+      ghVideoFeedback.textContent = msg || '';
+      ghVideoFeedback.classList.remove('is-ok', 'is-error');
+      if (tone) ghVideoFeedback.classList.add(tone);
+    }
+
+    function refreshVideoCloudBadges() {
+      if (!cvApi) return;
+      const cat = cvApi.getCachedCatalog();
+      const count = Array.isArray(cat?.videos) ? cat.videos.length : 0;
+      const cfg = cvApi.loadConfig();
+      if (ghVideoStatusBadge) {
+        ghVideoStatusBadge.classList.remove('is-ok', 'is-warn', 'is-public');
+        if (cfg.isPrivate === true) {
+          ghVideoStatusBadge.textContent = 'Repo Private!';
+          ghVideoStatusBadge.classList.add('is-warn');
+        } else if (count > 0) {
+          ghVideoStatusBadge.textContent = `${count} video di Cloud`;
+          ghVideoStatusBadge.classList.add('is-ok');
+        } else {
+          ghVideoStatusBadge.textContent = cfg.connected ? 'Siap' : 'Otomatis Aktif';
+          ghVideoStatusBadge.classList.add(cfg.connected ? 'is-ok' : 'is-public');
+        }
+      }
+      if (ghVideoMetaStrip) {
+        const strong = ghVideoMetaStrip.querySelector('strong');
+        if (strong) strong.textContent = `${count} video`;
+      }
+    }
+
+    function readVideoConfigPatch() {
+      return {
+        repo: String(ghVideoRepoInput?.value || 'suhaimitoamy/Amy-fx').trim(),
+        branch: String(ghVideoBranchInput?.value || 'cloud-videos').trim(),
+        token: String(ghVideoTokenInput?.value || '').trim(),
+        autoBackup: Boolean(ghVideoAutoToggle?.checked)
+      };
+    }
+
+    ghVideoTokenToggleBtn?.addEventListener('click', () => {
+      if (!ghVideoTokenInput) return;
+      const showing = ghVideoTokenInput.type === 'text';
+      ghVideoTokenInput.type = showing ? 'password' : 'text';
+      ghVideoTokenToggleBtn.setAttribute('aria-pressed', showing ? 'false' : 'true');
+      ghVideoTokenToggleBtn.setAttribute('aria-label', showing ? 'Tampilkan token video' : 'Sembunyikan token video');
+    });
+
+    ghVideoAutoToggle?.addEventListener('change', () => {
+      if (!cvApi) return;
+      const patch = readVideoConfigPatch();
+      const effectiveToken = cvApi.resolveEffectiveToken(patch);
+      if (patch.autoBackup && !effectiveToken) {
+        ghVideoAutoToggle.checked = false;
+        setVideoFeedback('Isi Token PAT di Cloud Sync (atau Token Video) dulu untuk mengaktifkan Auto-Backup Video.', 'is-error');
+        showToast('Token PAT dibutuhkan untuk Auto-Backup Video.');
+        return;
+      }
+      cvApi.saveConfig(patch);
+      setVideoFeedback(patch.autoBackup ? 'Auto-Backup Video aktif (anti-duplikat SHA-256).' : 'Auto-Backup Video nonaktif.', patch.autoBackup ? 'is-ok' : '');
+      showToast(patch.autoBackup ? 'Auto-Backup Video ke Cloud aktif.' : 'Auto-Backup Video nonaktif.');
+    });
+
+    ghVideoTestBtn?.addEventListener('click', async () => {
+      if (!cvApi) return;
+      const patch = readVideoConfigPatch();
+      cvApi.saveConfig(patch);
+      ghVideoTestBtn.disabled = true;
+      if (ghVideoBackupAllBtn) ghVideoBackupAllBtn.disabled = true;
+      setVideoFeedback('Memeriksa repo & menyinkronkan katalog video publik...');
+      try {
+        const effectiveToken = cvApi.resolveEffectiveToken(patch);
+        if (effectiveToken) {
+          const res = await cvApi.testVideoCloudConnection(patch);
+          refreshVideoCloudBadges();
+          if (res.ok) {
+            setVideoFeedback(res.message, res.isPrivate ? 'is-error' : 'is-ok');
+            showToast(res.message);
+          } else {
+            setVideoFeedback(res.error || 'Gagal menguji koneksi repo video.', 'is-error');
+            showToast(res.error || 'Koneksi repo video gagal.');
+          }
+        } else {
+          const syncRes = await cvApi.syncPublicCatalog({ force: true, repoOverride: patch.repo, branchOverride: patch.branch });
+          refreshVideoCloudBadges();
+          if (syncRes.ok) {
+            const msg = `Katalog publik dimuat (${syncRes.videos.length} video). Isi Token PAT jika ingin mengunggah backup video.`;
+            setVideoFeedback(msg, 'is-ok');
+            showToast(`Katalog publik dimuat (${syncRes.videos.length} video).`);
+          } else {
+            setVideoFeedback('Belum ada katalog video publik di repo ini atau koneksi offline.', 'is-error');
+          }
+        }
+      } finally {
+        ghVideoTestBtn.disabled = false;
+        if (ghVideoBackupAllBtn) ghVideoBackupAllBtn.disabled = false;
+      }
+    });
+
+    ghVideoBackupAllBtn?.addEventListener('click', async () => {
+      if (!cvApi) return;
+      const patch = readVideoConfigPatch();
+      cvApi.saveConfig(patch);
+      if (!cvApi.resolveEffectiveToken(patch)) {
+        setVideoFeedback('Isi Token PAT di Cloud Sync atau Token Video terlebih dahulu.', 'is-error');
+        showToast('Token PAT belum diisi.');
+        return;
+      }
+      ghVideoBackupAllBtn.disabled = true;
+      if (ghVideoTestBtn) ghVideoTestBtn.disabled = true;
+      setVideoFeedback('Memindai video lokal & memeriksa duplikat di Cloud...');
+      try {
+        const res = await cvApi.backupAllLocalVideosToCloud({
+          configOverride: patch,
+          onProgress: (msg) => setVideoFeedback(msg)
+        });
+        refreshVideoCloudBadges();
+        if (res.ok) {
+          if (res.message) {
+            setVideoFeedback(res.message, 'is-ok');
+            showToast(res.message);
+          } else {
+            const parts = [];
+            if (res.uploadedCount > 0) parts.push(`${res.uploadedCount} diunggah`);
+            if (res.skippedDuplicates > 0) parts.push(`${res.skippedDuplicates} duplikat dilewati`);
+            if (res.failedCount > 0) parts.push(`${res.failedCount} gagal`);
+            parts.push(`Total ${res.totalCloudCount} video di Cloud`);
+            const summary = parts.join(' · ');
+            setVideoFeedback(summary, res.failedCount > 0 && res.uploadedCount === 0 ? 'is-error' : 'is-ok');
+            showToast(summary);
+          }
+        } else {
+          setVideoFeedback(res.error || 'Backup video ke Cloud gagal.', 'is-error');
+          showToast(res.error || 'Backup video gagal.');
+        }
+      } finally {
+        ghVideoBackupAllBtn.disabled = false;
+        if (ghVideoTestBtn) ghVideoTestBtn.disabled = false;
+      }
     });
 
     async function openJournalLibraryDbV2() {
@@ -3544,6 +3881,115 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 3500);
       }
     }
+    const uploadCloudVidBtn = event.target.closest('[data-upload-cloud-video]');
+    if (uploadCloudVidBtn) {
+      event.stopPropagation();
+      const itemId = uploadCloudVidBtn.dataset.uploadCloudVideo;
+      const cvApi = window.AmyCloudVideoSync;
+      if (!cvApi?.canUpload?.()) {
+        showToast('Atur Token PAT di Pengaturan → Cloud Sync dulu.');
+        return;
+      }
+      const all = await loadAllMediaItems();
+      const target = all.find(it => it.id === itemId);
+      if (!target?.fileId) return;
+      const fileRec = await getMediaFileRecord(target.fileId);
+      if (!fileRec?.blob) {
+        showToast('File video lokal tidak ditemukan.');
+        return;
+      }
+      uploadCloudVidBtn.disabled = true;
+      const lbl = uploadCloudVidBtn.querySelector('span');
+      if (lbl) lbl.textContent = '...';
+      try {
+        const res = await cvApi.uploadVideoToCloud(target, fileRec.blob, {
+          onProgress: (m) => showToast(m)
+        });
+        if (res?.ok && res.entry) {
+          const fresh = await loadAllMediaItems();
+          await saveAllMediaItems(fresh.map(it => it.id === target.id ? {
+            ...it,
+            contentHash: res.sha256 || res.entry.sha256 || it.contentHash,
+            sha256: res.sha256 || res.entry.sha256 || it.sha256,
+            cloudSynced: true,
+            cloudId: res.entry.id,
+            cloudPath: res.entry.cloudPath,
+            cloudUrl: res.entry.mediaUrl,
+            mediaUrl: it.mediaUrl || res.entry.mediaUrl
+          } : it));
+          showToast(res.duplicate ? res.message : `"${target.title}" berhasil dibackup ke Cloud publik!`);
+          renderMedia({ autoPlay: false, skipCloudSync: true });
+        } else {
+          showToast(res?.error || 'Gagal backup video ke Cloud.');
+        }
+      } finally {
+        uploadCloudVidBtn.disabled = false;
+        if (lbl) lbl.textContent = '↑ Cloud';
+      }
+      return;
+    }
+    const deleteCloudVidBtn = event.target.closest('[data-delete-cloud-video]');
+    if (deleteCloudVidBtn) {
+      event.stopPropagation();
+      const cloudId = deleteCloudVidBtn.dataset.deleteCloudVideo;
+      if (deleteCloudVidBtn.dataset.confirmArm !== '1') {
+        deleteCloudVidBtn.dataset.confirmArm = '1';
+        deleteCloudVidBtn.classList.add('is-armed');
+        const lbl = deleteCloudVidBtn.querySelector('span');
+        if (lbl) lbl.textContent = 'Yakin?';
+        setTimeout(() => {
+          if (deleteCloudVidBtn.dataset.confirmArm === '1') {
+            deleteCloudVidBtn.dataset.confirmArm = '0';
+            deleteCloudVidBtn.classList.remove('is-armed');
+            if (lbl) lbl.textContent = 'Hapus';
+          }
+        }, 3500);
+        return;
+      }
+      const cvApi = window.AmyCloudVideoSync;
+      if (!cvApi) return;
+      deleteCloudVidBtn.disabled = true;
+      showToast('Menghapus video dari Cloud...');
+      const res = await cvApi.deleteCloudVideo(cloudId);
+      if (res?.ok) {
+        showToast(`Video "${res.removedTitle}" dihapus dari Cloud.`);
+        renderMedia({ autoPlay: false, skipCloudSync: true });
+      } else {
+        deleteCloudVidBtn.disabled = false;
+        showToast(res?.error || 'Gagal menghapus video dari Cloud.');
+      }
+      return;
+    }
+    const cloudBackupAllHeadBtn = event.target.closest('#rootCloudBackupAllBtn');
+    if (cloudBackupAllHeadBtn) {
+      const cvApi = window.AmyCloudVideoSync;
+      if (!cvApi?.canUpload?.()) {
+        showToast('Atur Token PAT di Pengaturan → Cloud Sync dulu.');
+        return;
+      }
+      cloudBackupAllHeadBtn.disabled = true;
+      showToast('Membackup video lokal ke Cloud (anti-duplikat)...');
+      try {
+        const res = await cvApi.backupAllLocalVideosToCloud();
+        if (res?.ok) {
+          if (res.message) {
+            showToast(res.message);
+          } else {
+            const parts = [];
+            if (res.uploadedCount > 0) parts.push(`${res.uploadedCount} diunggah`);
+            if (res.skippedDuplicates > 0) parts.push(`${res.skippedDuplicates} duplikat dilewati`);
+            if (res.failedCount > 0) parts.push(`${res.failedCount} gagal`);
+            showToast(parts.join(' · ') || `Total ${res.totalCloudCount} video di Cloud.`);
+          }
+          renderMedia({ autoPlay: false, skipCloudSync: true });
+        } else {
+          showToast(res?.error || 'Gagal backup video ke Cloud.');
+        }
+      } finally {
+        cloudBackupAllHeadBtn.disabled = false;
+      }
+      return;
+    }
     if (uploadMediaBtn) {
       document.getElementById('rootMediaFileInput')?.click();
     }
@@ -3617,6 +4063,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const nextTab = resolveTabFromHash();
     if (nextTab) navigate(nextTab);
   });
+
+  // Non-blocking startup prefetch untuk Cloud Video Publik (otomatis tersedia untuk semua pengguna tanpa klik Cloud)
+  setTimeout(async () => {
+    try {
+      const res = await window.AmyCloudVideoSync?.syncPublicCatalog?.();
+      if (res?.ok && res?.changed && currentRootView === 'video' && !reelState.open) {
+        renderMedia({ autoPlay: false, skipCloudSync: true });
+      }
+    } catch (_) {}
+  }, 600);
 
   // Non-blocking startup Cloud Sync check when Auto-Sync is enabled
   setTimeout(async () => {

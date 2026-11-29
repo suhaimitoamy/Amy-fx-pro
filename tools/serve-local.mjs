@@ -358,6 +358,48 @@ const requestHandler = async (req, res) => {
       }
     }
 
+    if (pathname === '/api/cloud-videos') {
+      try {
+        const handler = (await import('../lib/api-cloud-videos.mjs')).default;
+        let statusCode = 200;
+        const outHeaders = {};
+        const fakeRes = {
+          setHeader: (k, v) => { outHeaders[k] = v; },
+          status: (c) => { statusCode = c; return fakeRes; },
+          redirect: (code, targetUrl) => {
+            statusCode = Number(code) || 302;
+            outHeaders['Location'] = targetUrl;
+            res.writeHead(statusCode, outHeaders);
+            res.end();
+          },
+          json: (d) => {
+            outHeaders['Content-Type'] = 'application/json; charset=utf-8';
+            res.writeHead(statusCode, outHeaders);
+            res.end(JSON.stringify(d));
+          },
+          send: (b) => {
+            res.writeHead(statusCode, outHeaders);
+            res.end(b);
+          },
+          end: (d) => {
+            res.writeHead(statusCode, outHeaders);
+            res.end(d);
+          }
+        };
+        const fakeReq = {
+          method: req.method,
+          headers: req.headers,
+          query: Object.fromEntries(parsedUrl.searchParams.entries())
+        };
+        await handler(fakeReq, fakeRes);
+        return;
+      } catch (err) {
+        res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+        res.end(JSON.stringify({ ok: false, error: 'cloud_videos_api_failed', details: err.message }));
+        return;
+      }
+    }
+
     if (pathname === '/api/scalper-setups') {
       try {
         const handler = (await import('../api/scalper-setups.js')).default;

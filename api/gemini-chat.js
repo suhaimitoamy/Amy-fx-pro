@@ -1,11 +1,13 @@
 import { isValidGeminiApiKey } from '../lib/amy-assistant-engine.mjs';
 import handleGeminiConfig, { resolveGeminiApiKey } from '../lib/api-gemini-config.mjs';
 import handleAcademyReading from '../lib/api-academy-reading.mjs';
+import handleCloudVideos from '../lib/api-cloud-videos.mjs';
 
 export default async function handler(req, res) {
   const route = String(req.query?.__route || '').trim();
   if (route === 'gemini-config') return handleGeminiConfig(req, res);
   if (route === 'academy-reading') return handleAcademyReading(req, res);
+  if (route === 'cloud-videos') return handleCloudVideos(req, res);
 
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST,OPTIONS');

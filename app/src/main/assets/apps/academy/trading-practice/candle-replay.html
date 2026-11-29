@@ -79,7 +79,7 @@
       </div>
     </section>
 
-    <div class="bt-replay-grid">
+    <div class="bt-replay-grid" id="replayGrid">
       <!-- Left: TradingView-Style Replay Chart Workspace -->
       <section class="bt-chart-stage tv-workspace" id="replayWorkspace">
         <!-- Row 1: Dataset, Chart Style, Indicators (fx) & Pinned View Controls -->
@@ -148,6 +148,20 @@
                 <line x1="19" y1="12" x2="22" y2="12"></line>
               </svg>
               <span>Cursor</span>
+            </button>
+            <button type="button" id="replaySplitToggle" class="tv-view-btn" aria-pressed="false" title="Tampilkan 2 Timeframe sinkron berdampingan (HTF + LTF)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                <line x1="12" y1="4" x2="12" y2="20"></line>
+              </svg>
+              <span>Split 2 TF</span>
+            </button>
+            <button type="button" id="toggleOrderPanelBtn" class="tv-view-btn" aria-pressed="true" title="Tampilkan / Sembunyikan Panel Order agar ruang chart lebih lega">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                <line x1="15" y1="4" x2="15" y2="20"></line>
+              </svg>
+              <span>Panel</span>
             </button>
             <button type="button" id="replaySnapshotBtn" class="tv-view-btn tv-icon-only" title="Simpan Screenshot Chart (PNG)" aria-label="Simpan Screenshot Chart">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -249,19 +263,37 @@
           <div class="tv-canvas-stage">
             <!-- Floating 1-Click Instant Order Strip (Toggleable via 1-Klik button) -->
             <div class="tv-quick-trade-bar" id="tvQuickTradeBar" hidden>
-              <button type="button" class="tv-qt-btn is-sell" id="qtSellBtn">
-                <span class="tv-qt-dir">SELL</span>
-                <strong class="tabular" id="qtBidPrice">—</strong>
-              </button>
-              <div class="tv-qt-mid">
-                <span class="tv-qt-spread tabular" id="qtSpreadLabel">0.25</span>
-                <input type="number" id="qtLotInput" class="tv-qt-lot tabular" value="0.10" step="0.01" min="0.01" max="50" aria-label="Lot 1-Klik">
+              <div class="tv-qt-main">
+                <button type="button" class="tv-qt-btn is-sell" id="qtSellBtn">
+                  <span class="tv-qt-dir">SELL</span>
+                  <strong class="tabular" id="qtBidPrice">—</strong>
+                </button>
+                <div class="tv-qt-mid">
+                  <span class="tv-qt-spread tabular" id="qtSpreadLabel">0.25</span>
+                  <input type="number" id="qtLotInput" class="tv-qt-lot tabular" value="0.10" step="0.01" min="0.01" max="50" aria-label="Lot 1-Klik">
+                </div>
+                <button type="button" class="tv-qt-btn is-buy" id="qtBuyBtn">
+                  <span class="tv-qt-dir">BUY</span>
+                  <strong class="tabular" id="qtAskPrice">—</strong>
+                </button>
               </div>
-              <button type="button" class="tv-qt-btn is-buy" id="qtBuyBtn">
-                <span class="tv-qt-dir">BUY</span>
-                <strong class="tabular" id="qtAskPrice">—</strong>
-              </button>
+              <div class="tv-qt-sltp">
+                <label class="tv-qt-dist">
+                  <span>SL $</span>
+                  <input type="number" id="qtSlInput" class="tv-qt-mini tabular" value="5" step="0.5" min="0.5" max="200" aria-label="Jarak SL default ($)">
+                </label>
+                <label class="tv-qt-dist">
+                  <span>TP $</span>
+                  <input type="number" id="qtTpInput" class="tv-qt-mini tabular" value="10" step="0.5" min="0.5" max="500" aria-label="Jarak TP default ($)">
+                </label>
+              </div>
             </div>
+
+            <!-- Auto-Pause / Trade Event Toast Banner -->
+            <div class="tv-event-toast" id="tvEventToast" role="status" aria-live="polite" hidden></div>
+
+            <!-- Right-Click Chart Context Menu -->
+            <div class="tv-context-menu" id="tvChartContextMenu" role="menu" hidden></div>
 
             <!-- Floating Selected-Object Mini Toolbar (Color, Width, Dash, Duplicate, Send RR to Order, Delete) -->
             <div class="tv-floating-obj-bar" id="tvFloatingObjBar" hidden role="toolbar" aria-label="Edit Objek Terpilih">
@@ -289,7 +321,27 @@
               <button type="button" id="tvObjDeleteBtn" class="tv-mini-action is-danger" title="Hapus (Del)">Hapus</button>
             </div>
 
-            <div id="chart" class="practice-chart-shell"></div>
+            <div class="tv-charts-grid" id="tvChartsGrid">
+              <div id="chart" class="practice-chart-shell"></div>
+              <div class="tv-secondary-pane" id="secondaryChartPane" hidden>
+                <div class="tv-secondary-head">
+                  <div class="bt-seg bt-tf-seg-sm" id="tfSecondaryBar" role="group" aria-label="Timeframe Panel Kedua">
+                    <button type="button" data-tf2="M1">M1</button>
+                    <button type="button" data-tf2="M5">M5</button>
+                    <button type="button" data-tf2="M15">M15</button>
+                    <button type="button" data-tf2="M30">M30</button>
+                    <button type="button" data-tf2="H1" class="is-active" aria-pressed="true">H1</button>
+                    <button type="button" data-tf2="H4">H4</button>
+                    <button type="button" data-tf2="D1">D1</button>
+                  </div>
+                  <div class="tv-secondary-meta">
+                    <span class="tabular tv-secondary-close" id="ohlc2Close">—</span>
+                    <button type="button" id="closeSplitBtn" class="tv-secondary-close-btn" title="Tutup Split 2 TF" aria-label="Tutup Split 2 TF">×</button>
+                  </div>
+                </div>
+                <div id="chartSecondary" class="practice-chart-shell tv-chart-secondary"></div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -323,6 +375,13 @@
               <option value="150">5x</option>
               <option value="120">10x</option>
             </select>
+            <select id="stepTfSelect" class="bt-select bt-speed-select tv-step-select" aria-label="Langkah Intra-Bar" title="Langkah Replay (Intra-Bar Sub-TF)">
+              <option value="AUTO" selected>Langkah: Bar</option>
+              <option value="M1">Langkah: 1m</option>
+              <option value="M5">Langkah: 5m</option>
+              <option value="M15">Langkah: 15m</option>
+            </select>
+            <button type="button" id="autoPauseToggle" class="bt-btn-sm tv-autopause-btn is-active" aria-pressed="true" title="Jeda otomatis saat order ter-fill atau kena SL/TP">Auto-Pause</button>
           </div>
 
           <div class="bt-killzone-group">
@@ -357,7 +416,7 @@
       </section>
 
       <!-- Right Sidebar: Active Positions & Order Ticket -->
-      <aside class="bt-side-stack">
+      <aside class="bt-side-stack" id="replaySideStack">
         <!-- Active Open Positions Management -->
         <section class="bt-card">
           <div class="bt-card-head">
@@ -395,6 +454,7 @@
                 <div class="bt-seg bt-seg-full" id="orderTypeSeg" role="group" aria-label="Tipe Order">
                   <button type="button" data-order-type="MARKET" class="is-active">Market</button>
                   <button type="button" data-order-type="LIMIT">Limit</button>
+                  <button type="button" data-order-type="STOP">Stop</button>
                 </div>
               </div>
 
@@ -465,12 +525,18 @@
       </aside>
     </div>
 
-    <!-- Current Session Recent Trades -->
-    <section class="bt-card bt-section">
-      <div class="bt-card-head">
-        <h2 class="bt-card-title">Riwayat Sesi</h2>
-        <a href="backtest-history.html" class="bt-btn-sm">Analitik →</a>
-      </div>
+    <!-- Current Session Recent Trades (Collapsible Drawer) -->
+    <details class="bt-card bt-section bt-history-drawer" id="historyDrawer" open>
+      <summary class="bt-card-head bt-drawer-summary">
+        <div class="bt-drawer-title">
+          <h2 class="bt-card-title">Riwayat Sesi</h2>
+          <span class="bt-meta-hint tabular" id="historyDrawerCount">0 trade</span>
+        </div>
+        <div class="bt-drawer-actions">
+          <a href="backtest-history.html" class="bt-btn-sm">Analitik →</a>
+          <span class="bt-drawer-caret" aria-hidden="true">▾</span>
+        </div>
+      </summary>
       <div class="bt-table-wrap">
         <table class="bt-table">
           <thead>
@@ -489,7 +555,7 @@
           </tbody>
         </table>
       </div>
-    </section>
+    </details>
   </main>
 
   <!-- Unified Cloud Library (2019–2026) & Local ZIP/CSV/JSON Data Manager Dialog -->
@@ -583,6 +649,8 @@
         <div><kbd>Ctrl + Z / Shift+Z</kbd><span>Undo / Redo Gambar</span></div>
         <div><kbd>Ctrl + D</kbd><span>Duplikat Objek Terpilih</span></div>
         <div><kbd>Del / Esc</kbd><span>Hapus Objek / Batal Alat</span></div>
+        <div><kbd>P</kbd><span>Tampilkan / Sembunyikan Panel Order</span></div>
+        <div><kbd>Klik Kanan</kbd><span>Menu Order Cepat &amp; Potong Bar di Chart</span></div>
       </div>
     </div>
   </dialog>

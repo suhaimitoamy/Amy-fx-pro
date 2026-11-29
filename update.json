@@ -1,19 +1,19 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.485/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.486/AmyFX-Pro-latest.apk",
   "changelog": [
-    "✦ Perbaikan 3 Bug Notifikasi Pop-Up (Mapping Entry, Alarm Harga, & Belajar): Sinkronisasi alert backfill/live seluruh zona M15/M5 (FVG, OB, iFVG, BB) & observer lintas halaman, evaluator native + WorkManager Alarm Harga XAU/USD di background meski aplikasi ditutup, bypass guard anti-mute & ServiceWorker fallback, serta sinkronisasi materi Academy terakhir yang dibaca (termasuk pembaruan notifikasi aktif secara real-time)."
+    "✦ Sinkronisasi Google AI Studio (523c303): Cloud Video Publik GitHub (auto-discovery tanpa token, anti-duplikat SHA-256, backup/hapus dari Pengaturan & galeri Video, serta proxy Vercel /api/cloud-videos) dan Upgrade Candle Replay Pro Ala TradingView (intra-bar stepping M1/M5/M15, split-screen 2 TF sinkron, edit SL/TP & STOP order langsung di chart, marker trade zero-future-leak + auto-pause, serta auto-stitch lintas bulan)."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.485/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.486/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950485,
-  "latest_version_name": "2.0.0-pro.485",
+  "latest_version_code": 950486,
+  "latest_version_name": "2.0.0-pro.486",
   "mandatory": false,
-  "releaseDate": "2026-11-28",
+  "releaseDate": "2026-11-29",
   "release_notes": [
-    "✦ Perbaikan 3 Bug Notifikasi Pop-Up (Mapping Entry, Alarm Harga, & Belajar): Sinkronisasi alert backfill/live seluruh zona M15/M5 (FVG, OB, iFVG, BB) & observer lintas halaman, evaluator native + WorkManager Alarm Harga XAU/USD di background meski aplikasi ditutup, bypass guard anti-mute & ServiceWorker fallback, serta sinkronisasi materi Academy terakhir yang dibaca (termasuk pembaruan notifikasi aktif secara real-time)."
+    "✦ Sinkronisasi Google AI Studio (523c303): Cloud Video Publik GitHub (auto-discovery tanpa token, anti-duplikat SHA-256, backup/hapus dari Pengaturan & galeri Video, serta proxy Vercel /api/cloud-videos) dan Upgrade Candle Replay Pro Ala TradingView (intra-bar stepping M1/M5/M15, split-screen 2 TF sinkron, edit SL/TP & STOP order langsung di chart, marker trade zero-future-leak + auto-pause, serta auto-stitch lintas bulan)."
   ],
-  "version": "2.0.0-pro.485",
-  "versionCode": 950485,
+  "version": "2.0.0-pro.486",
+  "versionCode": 950486,
   "sha256": "ddf9b3cdc914b155a6297a9350ce1b8dd63e49233334c86bc9b9d94a097b3cba"
 }

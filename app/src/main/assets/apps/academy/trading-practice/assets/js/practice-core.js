@@ -408,12 +408,33 @@
     return number == null ? '—' : number.toFixed(2);
   }
 
+  function mergeCandleSeries(seriesList) {
+    var byTime = new Map();
+    var lists = Array.isArray(seriesList) ? seriesList : [];
+    for (var i = 0; i < lists.length; i += 1) {
+      var arr = Array.isArray(lists[i]) ? lists[i] : [];
+      for (var j = 0; j < arr.length; j += 1) {
+        var c = arr[j];
+        if (!c || !Number.isFinite(Number(c.time))) continue;
+        byTime.set(Number(c.time), {
+          time: Number(c.time),
+          open: Number(c.open),
+          high: Number(c.high),
+          low: Number(c.low),
+          close: Number(c.close)
+        });
+      }
+    }
+    return Array.from(byTime.values()).sort(function (a, b) { return a.time - b.time; });
+  }
+
   root.AmyPracticeCore = Object.freeze({
     TIMEFRAME_SECONDS: TIMEFRAME_SECONDS,
     finite: finite,
     parseTime: parseTime,
     normalizeCandle: normalizeCandle,
     normalizeCandles: normalizeCandles,
+    mergeCandleSeries: mergeCandleSeries,
     timeframeSeconds: timeframeSeconds,
     aggregateCandles: aggregateCandles,
     visibleCandles: visibleCandles,

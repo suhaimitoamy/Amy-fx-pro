@@ -39,6 +39,10 @@
     {
       "source": "/api/academy-reading",
       "destination": "/api/gemini-chat?__route=academy-reading"
+    },
+    {
+      "source": "/api/cloud-videos",
+      "destination": "/api/gemini-chat?__route=cloud-videos"
     }
   ],
   "functions": {

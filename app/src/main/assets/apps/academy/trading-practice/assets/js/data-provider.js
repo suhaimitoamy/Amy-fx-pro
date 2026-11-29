@@ -10,10 +10,11 @@
   var core = root.AmyPracticeCore;
   var storage = root.AmyPracticeStorage;
   var SAMPLE_ID = 'packaged:XAUUSD:M1';
+  var STITCHED_ALL_ID = 'stitched:XAUUSD:ALL';
   var SELECTED_KEY = 'amy.practice.v2.selectedSource';
   var samplePromise = null;
   var candleCache = new Map();
-  var CACHE_LIMIT = 3;
+  var CACHE_LIMIT = 4;
   var cloudManifestCache = null;
 
   function formatMonthLabel(timestampSec) {
@@ -215,6 +216,7 @@
       start: info.start, end: info.end, rowCount: info.rowCount, size: blob.size
     });
     await storage.saveHistoricalPack(meta, blob);
+    cacheDelete(STITCHED_ALL_ID + ':' + meta.symbol);
     results.push(meta);
     return meta;
   }
@@ -229,6 +231,7 @@
       format: options.format, start: info.start, end: info.end, rowCount: info.rowCount, size: blob.size
     });
     await storage.saveHistoricalPack(meta, blob);
+    cacheDelete(STITCHED_ALL_ID + ':' + meta.symbol);
     results.push(meta);
     return meta;
   }
@@ -330,6 +333,48 @@
     });
   }
 
+  async function loadStitchedAll(symbol) {
+    var requested = String(symbol || 'XAUUSD').toUpperCase();
+    var cacheKey = STITCHED_ALL_ID + ':' + requested;
+    if (candleCache.has(cacheKey)) return candleCache.get(cacheKey);
+    var packs = (await storage.listHistoricalPacks()).filter(function (item) {
+      return item.symbol === requested;
+    }).sort(function (a, b) {
+      return Number(a.start || 0) - Number(b.start || 0);
+    });
+    if (!packs.length) return loadSample();
+    var seriesList = [];
+    var finestTf = 'D1';
+    for (var i = 0; i < packs.length; i += 1) {
+      var loaded = await loadPackCandles(packs[i].id);
+      if (loaded && Array.isArray(loaded.candles) && loaded.candles.length) {
+        seriesList.push(loaded.candles);
+        if (timeframeRank(loaded.timeframe || 'M1') < timeframeRank(finestTf)) {
+          finestTf = loaded.timeframe || 'M1';
+        }
+      }
+    }
+    var merged = core.mergeCandleSeries(seriesList);
+    if (!merged.length) return loadSample();
+    var startTs = merged[0].time;
+    var endTs = merged[merged.length - 1].time;
+    var startYm = new Date(startTs * 1000).toISOString().slice(0, 7);
+    var endYm = new Date(endTs * 1000).toISOString().slice(0, 7);
+    return cachePut(cacheKey, {
+      id: STITCHED_ALL_ID,
+      kind: 'stitched',
+      symbol: requested,
+      timeframe: finestTf === 'D1' ? 'M1' : finestTf,
+      source: 'Lintas Bulan ' + startYm + ' → ' + endYm + ' (' + packs.length + ' pack)',
+      sampleOnly: false,
+      start: startTs,
+      end: endTs,
+      rowCount: merged.length,
+      candles: merged,
+      aggregatedByTf: {}
+    });
+  }
+
   async function listSources(symbol) {
     var requested = String(symbol || 'XAUUSD').toUpperCase();
     var sample = null;
@@ -338,9 +383,26 @@
     try {
       packs = (await storage.listHistoricalPacks()).filter(function (item) { return item.symbol === requested; }).map(function (item) {
         return Object.assign({ kind: 'pack', sampleOnly: false }, item);
-      });
+      }).sort(function (a, b) { return Number(a.start || 0) - Number(b.start || 0); });
     } catch (_) {}
     var output = [];
+    if (packs.length >= 2) {
+      var firstYm = packs[0].start ? new Date(Number(packs[0].start) * 1000).toISOString().slice(0, 7) : '';
+      var lastYm = packs[packs.length - 1].end ? new Date(Number(packs[packs.length - 1].end) * 1000).toISOString().slice(0, 7) : '';
+      var totalRows = packs.reduce(function (acc, p) { return acc + Number(p.rowCount || 0); }, 0);
+      output.push({
+        id: STITCHED_ALL_ID,
+        kind: 'stitched',
+        symbol: requested,
+        timeframe: 'M1',
+        source: 'Lintas Bulan ' + firstYm + ' → ' + lastYm + ' (' + packs.length + ' pack)',
+        sampleOnly: false,
+        start: packs[0].start,
+        end: packs[packs.length - 1].end,
+        rowCount: totalRows,
+        label: 'Semua Pack Berurutan (' + firstYm + ' → ' + lastYm + ' · ' + packs.length + ' bln)'
+      });
+    }
     if (sample && sample.symbol === requested && (sample.rowCount > 0 || !packs.length)) {
       output.push({
         id: sample.id, kind: 'sample', symbol: sample.symbol, timeframe: sample.timeframe,
@@ -353,6 +415,9 @@
 
   async function resolveSource(symbol, sourceId) {
     var id = String(sourceId || selectedSourceId() || SAMPLE_ID);
+    if (id === STITCHED_ALL_ID) {
+      return loadStitchedAll(symbol);
+    }
     if (id === SAMPLE_ID) {
       var s = await loadSample();
       if (!s.aggregatedByTf) s.aggregatedByTf = {};
@@ -471,10 +536,44 @@
     return result.candles.map(function (candle) { return candle.lastSourceTime == null ? candle.time : candle.lastSourceTime; });
   }
 
+  // Fast O(log n) fine-grained base candles strictly inside (fromTime, cursor] for exact M1 SL/TP evaluation
+  async function getSubCandles(options) {
+    options = options || {};
+    var source = await resolveSource(options.symbol || 'XAUUSD', options.sourceId);
+    var raw = source && Array.isArray(source.candles) ? source.candles : [];
+    if (!raw.length) return [];
+    var cursor = options.cursor == null ? null : core.finite(options.cursor);
+    var fromTime = options.fromTime == null ? null : core.finite(options.fromTime);
+
+    var endIdx = raw.length;
+    if (cursor != null) {
+      var lo = 0, hi = raw.length;
+      while (lo < hi) {
+        var mid = (lo + hi) >> 1;
+        if (raw[mid].time <= cursor) lo = mid + 1;
+        else hi = mid;
+      }
+      endIdx = lo;
+    }
+
+    var startIdx = 0;
+    if (fromTime != null) {
+      var sLo = 0, sHi = endIdx;
+      while (sLo < sHi) {
+        var sMid = (sLo + sHi) >> 1;
+        if (raw[sMid].time <= fromTime) sLo = sMid + 1;
+        else sHi = sMid;
+      }
+      startIdx = sLo;
+    }
+    return raw.slice(startIdx, endIdx);
+  }
+
   async function deleteSource(id) {
     if (String(id || '').indexOf('pack:') !== 0) return false;
     await storage.deleteHistoricalPack(id);
     cacheDelete(id);
+    cacheDelete(STITCHED_ALL_ID + ':XAUUSD');
     if (selectedSourceId() === id) setSelectedSourceId(SAMPLE_ID);
     return true;
   }
@@ -557,11 +656,13 @@
 
   root.AmyPracticeData = Object.freeze({
     SAMPLE_ID: SAMPLE_ID,
+    STITCHED_ALL_ID: STITCHED_ALL_ID,
     loadSample: loadSample,
     listSources: listSources,
     selectedSourceId: selectedSourceId,
     setSelectedSourceId: setSelectedSourceId,
     getCandles: getCandles,
+    getSubCandles: getSubCandles,
     getTimeline: getTimeline,
     importFiles: importFiles,
     deleteSource: deleteSource,

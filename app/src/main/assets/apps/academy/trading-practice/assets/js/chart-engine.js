@@ -75,6 +75,8 @@
     this.ictPriceLines = [];
     this.lastTradeLevels = [];
     this.lastIctLevels = [];
+    this.tradeMarkers = [];
+    this.tradeLevelDrag = null;
     this.studyZone = null;
     this.chartStyle = options.chartStyle || 'candles';
     this.priceScaleMode = 'normal';
@@ -90,6 +92,9 @@
     this.onChartTap = typeof options.onChartTap === 'function' ? options.onChartTap : function () {};
     this.onDrawingState = typeof options.onDrawingState === 'function' ? options.onDrawingState : function () {};
     this.onCutModeChange = typeof options.onCutModeChange === 'function' ? options.onCutModeChange : function () {};
+    this.onTradeLevelDrag = typeof options.onTradeLevelDrag === 'function' ? options.onTradeLevelDrag : null;
+    this.onTradeLevelClose = typeof options.onTradeLevelClose === 'function' ? options.onTradeLevelClose : null;
+    this.onContextMenu = typeof options.onContextMenu === 'function' ? options.onContextMenu : null;
 
     container.classList.add('practice-chart-shell');
     this.host = document.createElement('div');
@@ -173,6 +178,27 @@
     this.overlay.addEventListener('pointermove', this.handlePointerMove);
     this.overlay.addEventListener('pointerup', this.handlePointerUp);
     this.overlay.addEventListener('pointercancel', this.handlePointerCancel);
+    this.handleContextMenu = function (event) {
+      if (!this.onContextMenu) return;
+      var rect = this.container.getBoundingClientRect();
+      var x = event.clientX - rect.left;
+      var y = event.clientY - rect.top;
+      if (x < 0 || y < 0 || x > this.plotWidth() || y > this.plotHeight()) return;
+      event.preventDefault();
+      var price = this.series ? this.series.coordinateToPrice(y) : null;
+      var rawTime = this.chart && this.chart.timeScale ? this.chart.timeScale().coordinateToTime(x) : null;
+      if (typeof rawTime === 'object' && rawTime) rawTime = Date.UTC(rawTime.year, rawTime.month - 1, rawTime.day) / 1000;
+      if (!Number.isFinite(Number(price))) return;
+      this.onContextMenu({
+        price: Math.round(Number(price) * 100) / 100,
+        time: Number.isFinite(Number(rawTime)) ? Number(rawTime) : null,
+        x: x,
+        y: y,
+        clientX: event.clientX,
+        clientY: event.clientY
+      });
+    }.bind(this);
+    this.container.addEventListener('contextmenu', this.handleContextMenu);
     this.handleNavigationStart = function () {
       if (this.followReplay) { this.followReplay = false; this.chart.applyOptions({ timeScale: { shiftVisibleRangeOnNewBar: false } }); this.notify('Posisi chart bebas. Tekan Ke cursor untuk mengikuti replay.'); }
     }.bind(this);
@@ -1359,6 +1385,8 @@
         fill: 'rgba(250, 204, 21, 0.25)', stroke: '#facc15', 'stroke-width': 1.8, 'pointer-events': 'none'
       }));
     }
+    this.renderTradeMarkers();
+    this.renderTradeLevelControls();
     this.renderMeasureBox();
     this.renderCutOverlay();
     var selected = this.drawings.find(function (drawing) { return drawing.id === self.selectedId; });
@@ -1366,6 +1394,231 @@
     var hasExternalFloatingBar = typeof document !== 'undefined' && Boolean(document.getElementById('tvFloatingObjBar'));
     this.deleteButton.hidden = hasExternalFloatingBar || !selectable || Boolean(this.dragState || this.gestureStart);
     if (selectable && !this.drawingsLocked && !selected.locked) this.renderHandles(selected);
+  };
+
+  CandleChart.prototype.setTradeMarkers = function (markers) {
+    this.tradeMarkers = Array.isArray(markers) ? markers.slice() : [];
+    this.scheduleDrawingSync();
+  };
+
+  CandleChart.prototype.renderTradeMarkers = function () {
+    if (!this.overlay || !this.series || !Array.isArray(this.tradeMarkers) || !this.tradeMarkers.length) return;
+    var w = this.plotWidth();
+    var h = this.plotHeight();
+    var isLight = typeof document !== 'undefined' && document.documentElement.dataset.amyfxTheme === 'light';
+    var group = this.svgElement('g', { class: 'practice-trade-markers', 'pointer-events': 'none' });
+    var bars = Array.isArray(this.candles) ? this.candles : [];
+    var tfSec = Number(this.options && this.options.timeframeSeconds) || 900;
+
+    function resolveBarTime(rawTs) {
+      var ts = Number(rawTs);
+      if (!Number.isFinite(ts)) return null;
+      if (!bars.length) return Math.floor(ts / tfSec) * tfSec;
+      if (ts < Number(bars[0].time)) return ts;
+      var lo = 0;
+      var hi = bars.length - 1;
+      var best = 0;
+      while (lo <= hi) {
+        var mid = (lo + hi) >> 1;
+        var mt = Number(bars[mid].time);
+        if (mt <= ts) {
+          best = mid;
+          lo = mid + 1;
+        } else {
+          hi = mid - 1;
+        }
+      }
+      return Number(bars[best].time);
+    }
+
+    for (var i = 0; i < this.tradeMarkers.length; i += 1) {
+      var m = this.tradeMarkers[i];
+      if (!m) continue;
+      var ex = this.timeToX(resolveBarTime(m.entryTime));
+      var ey = this.series.priceToCoordinate(Number(m.entryPrice));
+      if (ex == null || ey == null || !Number.isFinite(ex) || !Number.isFinite(ey)) continue;
+
+      var isBuy = m.bias === 'BUY';
+      var entryColor = isBuy ? (isLight ? '#0d9488' : '#2dd4bf') : (isLight ? '#e11d48' : '#fb7185');
+
+      // Connector line & exit marker for closed trades
+      if (m.closed && m.exitTime != null && m.exitPrice != null) {
+        var xx = this.timeToX(resolveBarTime(m.exitTime));
+        var xy = this.series.priceToCoordinate(Number(m.exitPrice));
+        if (xx != null && xy != null && Number.isFinite(xx) && Number.isFinite(xy)) {
+          var resColor = m.result === 'WIN'
+            ? (isLight ? '#0d9488' : '#2dd4bf')
+            : (m.result === 'LOSS' ? (isLight ? '#e11d48' : '#fb7185') : '#38bdf8');
+          if ((ex >= -40 || xx >= -40) && (ex <= w + 40 || xx <= w + 40)) {
+            group.appendChild(this.svgElement('line', {
+              x1: ex, y1: ey, x2: xx, y2: xy,
+              stroke: resColor, 'stroke-width': 1.5, 'stroke-dasharray': '4 3', opacity: 0.85
+            }));
+          }
+          if (xx >= -16 && xx <= w + 16 && xy >= -16 && xy <= h + 16) {
+            group.appendChild(this.svgElement('circle', {
+              cx: xx, cy: xy, r: 4.5,
+              fill: resColor, stroke: isLight ? '#ffffff' : '#0b111a', 'stroke-width': 1.5
+            }));
+            var rLabel = m.result === 'BE'
+              ? 'BE'
+              : (m.r != null ? ((Number(m.r) >= 0 ? '+' : '') + Number(m.r).toFixed(1) + 'R') : m.result);
+            var tagW = Math.max(36, rLabel.length * 6.5 + 10);
+            var tagX = clamp(xx - tagW / 2, 4, w - tagW - 4);
+            var tagY = xy > 26 ? xy - 22 : xy + 8;
+            group.appendChild(this.svgElement('rect', {
+              x: tagX, y: tagY, width: tagW, height: 16, rx: 4,
+              fill: isLight ? 'rgba(255,255,255,0.95)' : 'rgba(11,17,26,0.92)',
+              stroke: resColor, 'stroke-width': 1
+            }));
+            var rTxt = this.svgElement('text', {
+              x: tagX + tagW / 2, y: tagY + 11.5, 'text-anchor': 'middle',
+              fill: resColor, 'font-size': 10, 'font-weight': 800,
+              'font-family': 'JetBrains Mono, ui-monospace, monospace'
+            });
+            rTxt.textContent = rLabel;
+            group.appendChild(rTxt);
+          }
+        }
+      }
+
+      if (ex < -16 || ex > w + 16 || ey < -16 || ey > h + 16) continue;
+      // TradingView-style triangle execution marker
+      var triPath = isBuy
+        ? ('M' + ex + ',' + (ey + 4) + ' L' + (ex - 5.5) + ',' + (ey + 13) + ' L' + (ex + 5.5) + ',' + (ey + 13) + ' Z')
+        : ('M' + ex + ',' + (ey - 4) + ' L' + (ex - 5.5) + ',' + (ey - 13) + ' L' + (ex + 5.5) + ',' + (ey - 13) + ' Z');
+      group.appendChild(this.svgElement('path', {
+        d: triPath,
+        fill: entryColor,
+        stroke: isLight ? '#ffffff' : '#0b111a',
+        'stroke-width': 1
+      }));
+      var badgeTxt = this.svgElement('text', {
+        x: ex, y: isBuy ? (ey + 23) : (ey - 16), 'text-anchor': 'middle',
+        fill: entryColor, 'font-size': 9.5, 'font-weight': 800,
+        'font-family': 'JetBrains Mono, ui-monospace, monospace'
+      });
+      badgeTxt.textContent = isBuy ? 'B' : 'S';
+      group.appendChild(badgeTxt);
+    }
+
+    this.overlay.appendChild(group);
+  };
+
+  CandleChart.prototype.renderTradeLevelControls = function () {
+    if (!this.overlay || !this.series || !Array.isArray(this.lastTradeLevels) || !this.lastTradeLevels.length) return;
+    if (this.cutMode && this.cutMode.active) return;
+    var interactiveLevels = this.lastTradeLevels.filter(function (lv) { return lv && lv.tradeId; });
+    if (!interactiveLevels.length) return;
+
+    var w = this.plotWidth();
+    var h = this.plotHeight();
+    var isLight = typeof document !== 'undefined' && document.documentElement.dataset.amyfxTheme === 'light';
+    var group = this.svgElement('g', { class: 'practice-trade-controls' });
+
+    for (var i = 0; i < interactiveLevels.length; i += 1) {
+      var lv = interactiveLevels[i];
+      var isDraggingThis = this.tradeLevelDrag &&
+        this.tradeLevelDrag.tradeId === lv.tradeId &&
+        this.tradeLevelDrag.field === lv.field;
+      var activePrice = isDraggingThis ? this.tradeLevelDrag.currentPrice : Number(lv.price);
+      var y = this.series.priceToCoordinate(activePrice);
+      if (y == null || !Number.isFinite(y) || y < -2 || y > h + 2) continue;
+
+      var color = lv.color || COLORS[lv.type] || '#facc15';
+      var bg = isLight ? 'rgba(255, 255, 255, 0.96)' : 'rgba(13, 20, 32, 0.95)';
+      var textColor = isLight ? '#0f172a' : '#f8fafc';
+
+      // While dragging, draw high-contrast live horizontal guide line across plot
+      if (isDraggingThis) {
+        group.appendChild(this.svgElement('line', {
+          x1: 0, y1: y, x2: w, y2: y,
+          stroke: color, 'stroke-width': 2, 'stroke-dasharray': '5 3', 'pointer-events': 'none'
+        }));
+      }
+
+      var labelText = lv.pillText || lv.title || '';
+      if (isDraggingThis && lv.field && Number.isFinite(activePrice)) {
+        var dragMetric = '';
+        if (lv.refEntry != null && lv.riskDist > 0 && lv.lot > 0) {
+          var diff = lv.bias === 'BUY' ? (activePrice - lv.refEntry) : (lv.refEntry - activePrice);
+          var rVal = (diff / lv.riskDist) * (lv.remFrac != null ? lv.remFrac : 1);
+          var usdVal = diff * lv.lot * 100;
+          var pipsVal = diff * 10;
+          dragMetric = ' · ' + (rVal >= 0 ? '+' : '') + rVal.toFixed(2) + 'R (' + (usdVal >= 0 ? '+' : '-') + '$' + Math.abs(usdVal).toFixed(0) + ' · ' + (pipsVal >= 0 ? '+' : '') + pipsVal.toFixed(0) + 'p)';
+        }
+        var prefix = lv.field === 'stopLoss' ? 'SL' : (lv.field === 'takeProfit' ? 'TP' : 'ENTRY');
+        labelText = prefix + ' ' + activePrice.toFixed(2) + dragMetric;
+      }
+
+      var pillH = 22;
+      var closeW = lv.canClose ? 22 : 0;
+      var dragW = Math.min(w - 28 - closeW, Math.max(92, labelText.length * 6.4 + 24));
+      var totalW = dragW + closeW;
+      var rightPad = 8;
+      var x = Math.max(8, w - totalW - rightPad);
+      var pillY = clamp(y - pillH / 2, 4, h - pillH - 4);
+
+      var pillGroup = this.svgElement('g', {
+        class: 'tv-trade-pill' + (lv.draggable ? ' is-draggable' : '') + (isDraggingThis ? ' is-dragging' : ''),
+        'data-trade-id': lv.tradeId,
+        'data-trade-field': lv.field || '',
+        'data-trade-drag': lv.draggable ? '1' : '0'
+      });
+
+      pillGroup.appendChild(this.svgElement('rect', {
+        x: x, y: pillY, width: dragW, height: pillH, rx: 5,
+        fill: bg, stroke: color, 'stroke-width': isDraggingThis ? 2 : 1.25
+      }));
+
+      // Left color accent tab inside pill
+      pillGroup.appendChild(this.svgElement('rect', {
+        x: x, y: pillY, width: 4, height: pillH, rx: 2,
+        fill: color, 'pointer-events': 'none'
+      }));
+
+      if (lv.draggable) {
+        var gripTxt = this.svgElement('text', {
+          x: x + 11, y: pillY + 14.5, fill: color, 'font-size': 10, 'font-weight': 800,
+          'pointer-events': 'none'
+        });
+        gripTxt.textContent = '↕';
+        pillGroup.appendChild(gripTxt);
+      }
+
+      var txt = this.svgElement('text', {
+        x: x + (lv.draggable ? 21 : 10), y: pillY + 14.5,
+        fill: isDraggingThis ? color : textColor,
+        'font-size': 10.5, 'font-weight': 700,
+        'font-family': 'JetBrains Mono, ui-monospace, monospace',
+        'pointer-events': 'none'
+      });
+      txt.textContent = labelText;
+      pillGroup.appendChild(txt);
+      group.appendChild(pillGroup);
+
+      if (lv.canClose) {
+        var closeGroup = this.svgElement('g', {
+          class: 'tv-trade-close',
+          'data-trade-close': lv.tradeId
+        });
+        closeGroup.appendChild(this.svgElement('rect', {
+          x: x + dragW + 2, y: pillY, width: 20, height: pillH, rx: 5,
+          fill: isLight ? 'rgba(225, 29, 72, 0.12)' : 'rgba(251, 113, 133, 0.2)',
+          stroke: isLight ? '#e11d48' : '#fb7185', 'stroke-width': 1
+        }));
+        var xTxt = this.svgElement('text', {
+          x: x + dragW + 12, y: pillY + 14.5, 'text-anchor': 'middle',
+          fill: isLight ? '#e11d48' : '#fecdd3', 'font-size': 12, 'font-weight': 800,
+          'pointer-events': 'none'
+        });
+        xTxt.textContent = '×';
+        closeGroup.appendChild(xTxt);
+        group.appendChild(closeGroup);
+      }
+    }
+
+    this.overlay.appendChild(group);
   };
 
   CandleChart.prototype.findDrawingAt = function (x, y) {
@@ -1452,6 +1705,41 @@
   };
 
   CandleChart.prototype.handlePointerDown = function (event) {
+    // 1. Direct interactive close button on chart position pill
+    var closeEl = event.target && event.target.closest ? event.target.closest('[data-trade-close]') : null;
+    if (closeEl && (!event.button || event.button === 0)) {
+      event.preventDefault();
+      event.stopPropagation();
+      var closeId = closeEl.getAttribute('data-trade-close');
+      if (closeId && this.onTradeLevelClose) this.onTradeLevelClose(closeId);
+      return;
+    }
+
+    // 2. Direct vertical drag of SL / TP / Pending Entry pill on chart (works in ANY tool mode!)
+    var pillEl = event.target && event.target.closest ? event.target.closest('[data-trade-drag="1"]') : null;
+    if (pillEl && (!event.button || event.button === 0)) {
+      event.preventDefault();
+      event.stopPropagation();
+      var dragTradeId = pillEl.getAttribute('data-trade-id');
+      var dragField = pillEl.getAttribute('data-trade-field');
+      var lvMatch = this.lastTradeLevels.find(function (l) {
+        return l && l.tradeId === dragTradeId && l.field === dragField;
+      });
+      if (lvMatch) {
+        this.gesturePointerId = event.pointerId;
+        this.capturePointer(event);
+        this.tradeLevelDrag = {
+          tradeId: dragTradeId,
+          field: dragField,
+          startPrice: Number(lvMatch.price),
+          currentPrice: Number(lvMatch.price),
+          level: lvMatch
+        };
+        this.renderDrawings();
+        return;
+      }
+    }
+
     if (this.cutMode && this.cutMode.active) {
       if (event.button != null && event.button !== 0) return;
       event.preventDefault();
@@ -1533,6 +1821,18 @@
   };
 
   CandleChart.prototype.handlePointerMove = function (event) {
+    if (this.tradeLevelDrag) {
+      if (event.pointerId != null && this.gesturePointerId != null && event.pointerId !== this.gesturePointerId) return;
+      event.preventDefault();
+      var rect = this.container.getBoundingClientRect();
+      var y = clamp(event.clientY - rect.top, 6, this.plotHeight() - 6);
+      var px = this.series ? this.series.coordinateToPrice(y) : null;
+      if (Number.isFinite(Number(px))) {
+        this.tradeLevelDrag.currentPrice = Math.round(Number(px) * 100) / 100;
+        this.scheduleDrawingSync();
+      }
+      return;
+    }
     if (this.cutMode && this.cutMode.active) {
       var cutPt = this.pointFromEvent(event);
       if (cutPt && root.AmyReplayIndicators && this.cutMode.fullCandles.length) {
@@ -1598,6 +1898,23 @@
   };
 
   CandleChart.prototype.handlePointerUp = function (event) {
+    if (this.tradeLevelDrag) {
+      if (event.pointerId != null && this.gesturePointerId != null && event.pointerId !== this.gesturePointerId) return;
+      this.gesturePointerId = null;
+      try { this.overlay.releasePointerCapture(event.pointerId); } catch (_) {}
+      event.preventDefault();
+      var finished = this.tradeLevelDrag;
+      this.tradeLevelDrag = null;
+      this.renderDrawings();
+      if (this.onTradeLevelDrag && Number.isFinite(finished.currentPrice) && Math.abs(finished.currentPrice - finished.startPrice) >= 0.01) {
+        this.onTradeLevelDrag({
+          tradeId: finished.tradeId,
+          field: finished.field,
+          price: finished.currentPrice
+        });
+      }
+      return;
+    }
     if (this.cutMode && this.cutMode.active) return;
     if (event.pointerId != null && this.gesturePointerId != null && event.pointerId !== this.gesturePointerId) return;
     this.gesturePointerId = null;
@@ -1684,6 +2001,7 @@
   CandleChart.prototype.handlePointerCancel = function (event) {
     if (event && event.pointerId != null && this.gesturePointerId != null && event.pointerId !== this.gesturePointerId) return;
     this.gesturePointerId = null;
+    this.tradeLevelDrag = null;
     this.tapAnchor = null;
     if(this.dragState && this.dragState.remembered){
       var index=this.drawings.findIndex(function(item){return item.id===this.dragState.id;},this);
@@ -1767,9 +2085,10 @@
         lineWidth: level.lineWidth || 2,
         lineStyle: level.solid ? root.LightweightCharts.LineStyle.Solid : root.LightweightCharts.LineStyle.Dashed,
         axisLabelVisible: true,
-        title: String(level.title || level.type || '').toUpperCase()
+        title: level.tradeId ? '' : String(level.title || level.type || '').toUpperCase()
       }));
     });
+    this.scheduleDrawingSync();
   };
 
   CandleChart.prototype.setIctLevels = function (levels) {
@@ -2022,6 +2341,7 @@
     this.overlay.removeEventListener('pointermove', this.handlePointerMove);
     this.overlay.removeEventListener('pointerup', this.handlePointerUp);
     this.overlay.removeEventListener('pointercancel', this.handlePointerCancel);
+    if (this.handleContextMenu) this.container.removeEventListener('contextmenu', this.handleContextMenu);
     this.host.removeEventListener('pointerdown', this.handleNavigationStart);
     this.host.removeEventListener('touchstart', this.handleNavigationStart);
     this.host.removeEventListener('wheel', this.handleNavigationStart);

@@ -289,6 +289,71 @@
     return timeline[idx];
   }
 
+  function filterVisibleTradeMarkers(trades, cursor) {
+    if (!Array.isArray(trades) || !trades.length) return [];
+    var cur = toNum(cursor);
+    var out = [];
+    for (var i = 0; i < trades.length; i += 1) {
+      var t = trades[i];
+      if (!t || (t.bias !== 'BUY' && t.bias !== 'SELL')) continue;
+      if (t.result === 'MISSED' || t.result === 'CANCELLED') continue;
+      var entryTime = toNum(t.entryActivatedAt != null ? t.entryActivatedAt : t.tradeTime);
+      var entryPrice = toNum(t.fillPrice != null ? t.fillPrice : t.entry);
+      if (entryTime == null || entryPrice == null) continue;
+      if (cur != null && entryTime > cur) continue;
+      var isPending = t.result === 'OPEN' && t.entryStatus !== 'ACTIVE';
+      if (isPending) continue;
+
+      var closedAt = toNum(t.closedAt);
+      var exitPrice = toNum(t.exitPrice);
+      var isClosedVisible = (t.result === 'WIN' || t.result === 'LOSS' || t.result === 'BE') &&
+        closedAt != null && exitPrice != null && (cur == null || closedAt <= cur);
+
+      out.push({
+        id: t.id,
+        bias: t.bias,
+        entryTime: entryTime,
+        entryPrice: entryPrice,
+        closed: isClosedVisible,
+        exitTime: isClosedVisible ? closedAt : null,
+        exitPrice: isClosedVisible ? exitPrice : null,
+        result: isClosedVisible ? t.result : 'OPEN',
+        r: isClosedVisible && toNum(t.r) != null ? Number(t.r) : null,
+        pnlUsd: isClosedVisible && toNum(t.pnlUsd) != null ? Number(t.pnlUsd) : null,
+        lot: toNum(t.lot) || 0.01
+      });
+    }
+    return out;
+  }
+
+  function detectTradeEvents(prevTrade, nextTrade) {
+    if (!prevTrade || !nextTrade) return null;
+    if (prevTrade.result === 'OPEN' && (nextTrade.result === 'WIN' || nextTrade.result === 'LOSS' || nextTrade.result === 'BE')) {
+      var kind = nextTrade.result === 'WIN' ? 'TP' : (nextTrade.result === 'BE' ? 'BE' : 'SL');
+      if (nextTrade.resolution === 'MANUAL_CLOSE') kind = 'CLOSE';
+      return {
+        type: kind,
+        trade: nextTrade,
+        tone: nextTrade.result === 'WIN' ? 'win' : (nextTrade.result === 'LOSS' ? 'loss' : 'be')
+      };
+    }
+    if (prevTrade.result === 'OPEN' && (nextTrade.result === 'MISSED' || nextTrade.result === 'CANCELLED')) {
+      return {
+        type: nextTrade.result,
+        trade: nextTrade,
+        tone: 'neutral'
+      };
+    }
+    if (prevTrade.entryStatus !== 'ACTIVE' && nextTrade.entryStatus === 'ACTIVE') {
+      return {
+        type: 'FILLED',
+        trade: nextTrade,
+        tone: 'fill'
+      };
+    }
+    return null;
+  }
+
   root.AmyReplayIndicators = Object.freeze({
     computeEMA: computeEMA,
     computeBollingerBands: computeBollingerBands,
@@ -299,6 +364,8 @@
     computeMeasureStats: computeMeasureStats,
     classifyUtcSession: classifyUtcSession,
     computeSessionBands: computeSessionBands,
-    resolveCutBarTimestamp: resolveCutBarTimestamp
+    resolveCutBarTimestamp: resolveCutBarTimestamp,
+    filterVisibleTradeMarkers: filterVisibleTradeMarkers,
+    detectTradeEvents: detectTradeEvents
   });
 })(typeof window !== 'undefined' ? window : globalThis);

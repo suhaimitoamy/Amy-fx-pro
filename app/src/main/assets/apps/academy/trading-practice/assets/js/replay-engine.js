@@ -21,10 +21,12 @@
     this.provider = options.provider || root.AmyPracticeData;
     this.symbol = options.symbol || 'XAUUSD';
     this.timeframe = options.timeframe || 'M15';
+    this.stepTimeframe = String(options.stepTimeframe || 'AUTO').toUpperCase();
     this.sourceId = options.sourceId || null;
     this.cursor = null;
     this.startTime = null;
     this.timeline = [];
+    this.stepTimeline = [];
     this.playTimer = null;
     this.playSessionId = 0;
     this.requestSequence = 0;
@@ -35,6 +37,19 @@
     this.onEnd = typeof options.onEnd === 'function' ? options.onEnd : function () {};
   }
 
+  ReplayController.prototype.getEffectiveStepTimeframe = function () {
+    var req = String(this.stepTimeframe || 'AUTO').toUpperCase();
+    if (req === 'AUTO') return this.timeframe;
+    var reqSec = core.timeframeSeconds(req);
+    var chartSec = core.timeframeSeconds(this.timeframe);
+    if (!reqSec || !chartSec || reqSec >= chartSec) return this.timeframe;
+    return req;
+  };
+
+  ReplayController.prototype.activeTimeline = function () {
+    return (Array.isArray(this.stepTimeline) && this.stepTimeline.length) ? this.stepTimeline : this.timeline;
+  };
+
   ReplayController.prototype.loadTimeline = async function () {
     this.timeline = await this.provider.getTimeline({
       symbol: this.symbol,
@@ -42,7 +57,31 @@
       sourceId: this.sourceId
     });
     if (!this.timeline.length) throw new Error('Timeline replay kosong.');
+    var effStep = this.getEffectiveStepTimeframe();
+    if (effStep !== this.timeframe) {
+      try {
+        this.stepTimeline = await this.provider.getTimeline({
+          symbol: this.symbol,
+          timeframe: effStep,
+          sourceId: this.sourceId
+        });
+      } catch (_) {
+        this.stepTimeline = this.timeline;
+      }
+    } else {
+      this.stepTimeline = this.timeline;
+    }
     return this.timeline.slice();
+  };
+
+  ReplayController.prototype.setStepTimeframe = async function (stepTf) {
+    this.pause();
+    this.movePending = false;
+    this.requestSequence += 1;
+    var next = String(stepTf || 'AUTO').toUpperCase();
+    this.stepTimeframe = (next === 'AUTO' || core.timeframeSeconds(next)) ? next : 'AUTO';
+    await this.loadTimeline();
+    return this.emit('stepTimeframe', this.cursor);
   };
 
   ReplayController.prototype.start = async function (timestamp) {
@@ -53,13 +92,15 @@
     if (requested == null || requested < this.timeline[0] || requested > this.timeline[this.timeline.length - 1]) {
       index = Math.min(80, this.timeline.length - 1);
       this.isDefaultInitial = true;
+      this.cursor = this.timeline[index];
     } else {
-      index = lowerBound(this.timeline, requested);
-      if (this.timeline[index] !== requested && index > 0) index -= 1;
+      var tl = this.activeTimeline();
+      index = lowerBound(tl, requested);
+      if (tl[index] !== requested && index > 0) index -= 1;
+      index = Math.max(0, Math.min(index, tl.length - 1));
       this.isDefaultInitial = false;
+      this.cursor = tl[index];
     }
-    index = Math.max(0, Math.min(index, this.timeline.length - 1));
-    this.cursor = this.timeline[index];
     this.startTime = this.cursor;
     return this.emit('start', null);
   };
@@ -85,6 +126,7 @@
     this.cursor = null;
     this.startTime = null;
     this.timeline = [];
+    this.stepTimeline = [];
     this.isDefaultInitial = true;
     return this.start(timestamp == null ? null : timestamp);
   };
@@ -95,12 +137,13 @@
     this.isDefaultInitial = false;
     if (!this.timeline.length) await this.loadTimeline();
     if (autoplayToken != null && autoplayToken !== this.playSessionId) return null;
+    var tl = this.activeTimeline();
     var previous = this.cursor;
-    var insertion = lowerBound(this.timeline, this.cursor == null ? this.timeline[0] : this.cursor);
-    var currentIndex = this.timeline[insertion] === this.cursor ? insertion : insertion - 1;
-    var targetIndex = Math.max(0, Math.min(this.timeline.length - 1, currentIndex + Number(count || 0)));
-    this.cursor = this.timeline[targetIndex];
-    if (targetIndex === this.timeline.length - 1 && Number(count || 0) > 0) {
+    var insertion = lowerBound(tl, this.cursor == null ? tl[0] : this.cursor);
+    var currentIndex = tl[insertion] === this.cursor ? insertion : Math.max(0, insertion - 1);
+    var targetIndex = Math.max(0, Math.min(tl.length - 1, currentIndex + Number(count || 0)));
+    this.cursor = tl[targetIndex];
+    if (targetIndex === tl.length - 1 && Number(count || 0) > 0) {
       this.pause();
       this.onEnd();
       return this.emit(count < 0 ? 'previous' : 'advance', previous, null);
@@ -114,10 +157,11 @@
     if (!this.timeline.length) await this.loadTimeline();
     var requested = core.finite(timestamp);
     if (requested == null) throw new Error('Timestamp replay tidak valid.');
+    var tl = this.activeTimeline();
     var previous = this.cursor;
-    var index = lowerBound(this.timeline, requested);
-    index = Math.max(0, Math.min(index, this.timeline.length - 1));
-    this.cursor = this.timeline[index];
+    var index = lowerBound(tl, requested);
+    index = Math.max(0, Math.min(index, tl.length - 1));
+    this.cursor = tl[index];
     if (this.startTime == null) this.startTime = this.cursor;
     return this.emit('seek', previous);
   };
@@ -131,17 +175,18 @@
   };
 
   ReplayController.prototype.getProgress = function () {
-    var total = this.timeline.length;
+    var tl = this.activeTimeline();
+    var total = tl.length;
     if (!total) return { index: 0, total: 0, percent: 0, cursor: this.cursor, startTime: this.startTime, endTime: null };
-    var insertion = lowerBound(this.timeline, this.cursor == null ? this.timeline[0] : this.cursor);
-    var idx = this.timeline[insertion] === this.cursor ? insertion : Math.max(0, insertion - 1);
+    var insertion = lowerBound(tl, this.cursor == null ? tl[0] : this.cursor);
+    var idx = tl[insertion] === this.cursor ? insertion : Math.max(0, insertion - 1);
     return {
       index: idx,
       total: total,
       percent: total > 1 ? Math.round((idx / (total - 1)) * 1000) / 10 : 100,
       cursor: this.cursor,
-      startTime: this.timeline[0],
-      endTime: this.timeline[total - 1]
+      startTime: tl[0],
+      endTime: tl[total - 1]
     };
   };
 
@@ -149,9 +194,10 @@
     this.pause();
     this.isDefaultInitial = false;
     if (!this.timeline.length) await this.loadTimeline();
-    var idx = Math.max(0, Math.min(this.timeline.length - 1, Math.round(Number(targetIndex || 0))));
+    var tl = this.activeTimeline();
+    var idx = Math.max(0, Math.min(tl.length - 1, Math.round(Number(targetIndex || 0))));
     var previous = this.cursor;
-    this.cursor = this.timeline[idx];
+    this.cursor = tl[idx];
     if (this.startTime == null) this.startTime = this.cursor;
     return this.emit('seek', previous);
   };
@@ -159,9 +205,10 @@
   ReplayController.prototype.jumpToRandom = async function () {
     this.pause();
     if (!this.timeline.length) await this.loadTimeline();
-    if (this.timeline.length < 12) return this.seekByIndex(Math.floor(this.timeline.length / 2));
-    var minIdx = Math.max(10, Math.floor(this.timeline.length * 0.12));
-    var maxIdx = Math.max(minIdx + 1, Math.floor(this.timeline.length * 0.85));
+    var tl = this.activeTimeline();
+    if (tl.length < 12) return this.seekByIndex(Math.floor(tl.length / 2));
+    var minIdx = Math.max(10, Math.floor(tl.length * 0.12));
+    var maxIdx = Math.max(minIdx + 1, Math.floor(tl.length * 0.85));
     var idx = minIdx + Math.floor(Math.random() * (maxIdx - minIdx));
     return this.seekByIndex(idx);
   };
@@ -208,13 +255,18 @@
       }
     }
 
-    var endTime = this.timeline.length ? this.timeline[this.timeline.length - 1] : null;
+    var tl = this.activeTimeline();
+    var endTime = tl.length ? tl[tl.length - 1] : null;
     var progress = this.getProgress();
+    var effStep = this.getEffectiveStepTimeframe();
     var payload = {
       reason: reason,
       sourceId: this.sourceId,
       symbol: this.symbol,
       timeframe: this.timeframe,
+      stepTimeframe: this.stepTimeframe,
+      effectiveStepTimeframe: effStep,
+      isIntraBar: effStep !== this.timeframe,
       cursor: this.cursor,
       previousCursor: previousCursor,
       startTime: this.startTime,

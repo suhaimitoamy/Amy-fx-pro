@@ -1,3 +1,9 @@
+## 2.0.0-pro.486
+
+- feat(ai-studio): Sinkronisasi pembaruan `Amy-fx-ai-studio` (`523c303`):
+  1. **Cloud Video Publik GitHub:** Integrasi `apps/shared/cloud-video-sync.js`, proxy endpoint `/api/cloud-videos` (`lib/api-cloud-videos.mjs` melalui rewrite `vercel.json` + `tools/serve-local.mjs` agar batas 12 fungsi Vercel terjaga), auto-discovery tanpa token di galeri Video (`app.js`, `index.html`, `amyfx-natural-ui-pro355.css`), deduplikasi 3 lapis berbasis SHA-256, serta panel konfigurasi & backup di Pengaturan.
+  2. **Upgrade Candle Replay Pro Ala TradingView:** Penambahan intra-bar stepping (`M1`/`M5`/`M15`/`BAR`) dengan evaluasi sub-candle M1, split-screen 2 TF tersinkron, order `STOP` + edit SL/TP & level langsung di chart, marker trade zero-future-leak + auto-pause event toast, serta auto-stitch data lintas bulan (`tests/replay-tv-upgrades.test.mjs`, `tests/cloud-video-sync.test.mjs`).
+
 ## 2.0.0-pro.485
 
 - fix(notifications): Perbaikan menyeluruh 3 bug notifikasi pop-up:

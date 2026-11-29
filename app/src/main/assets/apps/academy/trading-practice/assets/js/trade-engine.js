@@ -103,8 +103,18 @@
     var geometry = validate(input);
     var currentPrice = core.finite(input.currentPrice);
     var requestedType = String(input.orderType || '').toUpperCase();
+    var isStop = requestedType === 'STOP';
+    var isLimit = requestedType === 'LIMIT';
+    if (isStop && currentPrice != null && geometry.entry != null) {
+      if (geometry.bias === 'BUY' && geometry.entry <= currentPrice) {
+        throw new Error('BUY STOP wajib memiliki Entry di atas harga saat ini (' + currentPrice.toFixed(2) + ').');
+      }
+      if (geometry.bias === 'SELL' && geometry.entry >= currentPrice) {
+        throw new Error('SELL STOP wajib memiliki Entry di bawah harga saat ini (' + currentPrice.toFixed(2) + ').');
+      }
+    }
     var isMarket = requestedType === 'MARKET' ||
-      (requestedType !== 'LIMIT' && currentPrice != null && geometry.entry != null && Math.abs(currentPrice - geometry.entry) <= 0.25);
+      (!isLimit && !isStop && currentPrice != null && geometry.entry != null && Math.abs(currentPrice - geometry.entry) <= 0.25);
     var activeAtSave = geometry.bias !== 'WAIT' && isMarket;
     var tradeTime = Number(input.tradeTime);
     if (!Number.isFinite(tradeTime)) throw new Error('Timestamp keputusan tidak valid. Tunggu sampai cursor replay siap.');
@@ -130,6 +140,7 @@
           : computeLotFromRisk(input.balanceUsd || 1000, input.riskPercent || 1, geometry.entry, geometry.stopLoss)));
 
     var riskUsd = geometry.bias === 'WAIT' ? 0 : round2(initialRiskPrice * lot * CONTRACT_OZ);
+    var resolvedOrderType = isStop ? 'STOP' : (isLimit ? 'LIMIT' : (activeAtSave ? 'MARKET' : 'LIMIT'));
 
     return {
       id: input.id || (input.lockDecision ? decisionId(input) : (root.AmyPracticeStorage ? root.AmyPracticeStorage.identifier('trade') : ('trade-' + Date.now()))),
@@ -139,7 +150,7 @@
       replayStartTime: Number(input.replayStartTime || input.tradeTime),
       tradeTime: tradeTime,
       decisionCandleTime: tradeTime,
-      orderType: requestedType === 'LIMIT' ? 'LIMIT' : (activeAtSave ? 'MARKET' : 'LIMIT'),
+      orderType: resolvedOrderType,
       placedAtPrice: currentPrice != null ? currentPrice : null,
       sourceId: String(input.sourceId || ''),
       locked: Boolean(input.lockDecision),
@@ -265,6 +276,73 @@
     return next;
   }
 
+  function modifyLevels(record, patch, currentPrice) {
+    if (!record || record.result !== 'OPEN' || !['BUY', 'SELL'].includes(record.bias)) {
+      throw new Error('Hanya posisi atau order OPEN yang bisa diubah levelnya.');
+    }
+    patch = patch || {};
+    var isActive = record.entryStatus === 'ACTIVE';
+    var nextEntry = (!isActive && core.finite(patch.entry) != null)
+      ? round2(Number(patch.entry))
+      : Number(record.entry);
+    var refEntry = isActive && Number.isFinite(Number(record.fillPrice)) ? Number(record.fillPrice) : nextEntry;
+    var nextSl = core.finite(patch.stopLoss) != null ? round2(Number(patch.stopLoss)) : Number(record.stopLoss);
+    var nextTp = core.finite(patch.takeProfit) != null ? round2(Number(patch.takeProfit)) : Number(record.takeProfit);
+    var px = core.finite(currentPrice);
+
+    if (![nextEntry, nextSl, nextTp].every(Number.isFinite)) {
+      throw new Error('Harga Entry, SL, dan TP harus berupa angka valid.');
+    }
+
+    if (isActive) {
+      if (record.bias === 'BUY') {
+        if (nextSl >= nextTp) throw new Error('SL BUY harus di bawah TP.');
+        if (px != null && nextSl >= px) throw new Error('SL BUY harus di bawah harga saat ini (' + px.toFixed(2) + ').');
+        if (px != null && nextTp <= px) throw new Error('TP BUY harus di atas harga saat ini (' + px.toFixed(2) + ').');
+      } else {
+        if (nextSl <= nextTp) throw new Error('SL SELL harus di atas TP.');
+        if (px != null && nextSl <= px) throw new Error('SL SELL harus di atas harga saat ini (' + px.toFixed(2) + ').');
+        if (px != null && nextTp >= px) throw new Error('TP SELL harus di bawah harga saat ini (' + px.toFixed(2) + ').');
+      }
+    } else {
+      if (record.bias === 'BUY' && !(nextSl < nextEntry && nextEntry < nextTp)) {
+        throw new Error('Order BUY wajib memiliki SL < Entry < TP.');
+      }
+      if (record.bias === 'SELL' && !(nextTp < nextEntry && nextEntry < nextSl)) {
+        throw new Error('Order SELL wajib memiliki TP < Entry < SL.');
+      }
+    }
+
+    var beFlag = isActive && (
+      (record.bias === 'BUY' && nextSl >= refEntry - 0.005) ||
+      (record.bias === 'SELL' && nextSl <= refEntry + 0.005)
+    );
+
+    var next = Object.assign({}, record, {
+      entry: nextEntry,
+      fillPrice: isActive ? record.fillPrice : nextEntry,
+      initialStopLoss: record.initialStopLoss != null ? record.initialStopLoss : record.stopLoss,
+      stopLoss: nextSl,
+      takeProfit: nextTp,
+      breakevenMoved: beFlag,
+      updatedAt: Date.now()
+    });
+
+    if (!isActive) {
+      var newRiskDist = Math.max(0.01, Math.abs(nextEntry - nextSl));
+      next.initialStopLoss = nextSl;
+      next.initialRiskPrice = newRiskDist;
+      next.riskUsd = round2(newRiskDist * Number(next.lot || 0.01) * CONTRACT_OZ);
+      next.plannedR = plannedR(next.bias, nextEntry, nextSl, nextTp);
+    } else {
+      var origRisk = initialRiskDist(next);
+      var rewardDist = Math.abs(nextTp - refEntry);
+      next.plannedR = origRisk > 0 && rewardDist > 0 ? round2(rewardDist / origRisk) : next.plannedR;
+    }
+
+    return next;
+  }
+
   function closePartial(record, currentPrice, fraction, closeTime) {
     if (!record || record.result !== 'OPEN' || record.entryStatus !== 'ACTIVE') {
       throw new Error('Hanya posisi aktif yang bisa di-partial close.');
@@ -328,8 +406,9 @@
     });
   }
 
-  function evaluate(record, candles) {
+  function evaluate(record, candles, options) {
     if (!record || !['BUY', 'SELL'].includes(record.bias)) return record;
+    options = options || {};
     var needsEvidenceRepair = ['WIN', 'LOSS'].includes(record.result) && !record.outcomeEvidence;
     if (record.result !== 'OPEN' && !needsEvidenceRepair) return record;
 
@@ -345,43 +424,67 @@
     var decisionTs = Number(next.tradeTime || 0);
     var activatedTs = Number(next.entryActivatedAt || decisionTs);
 
-    // Strictly evaluate candles AFTER decision candle (fixes M1 same-candle instant SL bug!)
-    var sequence = core.normalizeCandles(candles).filter(function (candle) {
+    // Prefer fine-grained subCandles (e.g. M1) when supplied for true intra-bar SL/TP chronology
+    var evalSource = (Array.isArray(options.subCandles) && options.subCandles.length)
+      ? options.subCandles
+      : candles;
+    var isTrusted = options.trustedSeries === true || (Array.isArray(options.subCandles) && options.subCandles.length > 0);
+    var baseSeq = isTrusted ? evalSource : core.normalizeCandles(evalSource);
+
+    // Strictly evaluate candles AFTER decision/activation timestamp (prevents same-candle instant SL!)
+    var sequence = baseSeq.filter(function (candle) {
+      if (!candle || !Number.isFinite(Number(candle.time))) return false;
       if (next.entryStatus === 'ACTIVE') {
-        return candle.time > activatedTs;
+        return Number(candle.time) > activatedTs;
       }
-      return candle.time > decisionTs;
+      return Number(candle.time) > decisionTs;
     });
+
+    var isStopOrder = String(next.orderType || '').toUpperCase() === 'STOP';
 
     for (var i = 0; i < sequence.length; i += 1) {
       var candle = sequence[i];
 
       if (next.entryStatus !== 'ACTIVE') {
-        var entryHit = touched(candle, next.entry);
+        var entryVal = Number(next.entry);
+        var slVal = Number(next.stopLoss);
+        var tpVal = Number(next.takeProfit);
+        var openPx = Number(candle.open);
+        var entryHit = false;
         var gapFillPrice = null;
-        if (!entryHit && next.placedAtPrice != null && Number.isFinite(Number(next.placedAtPrice))) {
-          var placed = Number(next.placedAtPrice);
-          var openPx = Number(candle.open);
-          var entryVal = Number(next.entry);
-          var slVal = Number(next.stopLoss);
-          var tpVal = Number(next.takeProfit);
+
+        if (isStopOrder) {
           if (next.bias === 'BUY') {
-            if (placed > entryVal && openPx <= entryVal && openPx > slVal) gapFillPrice = openPx;
-            else if (placed < entryVal && openPx >= entryVal && openPx < tpVal) gapFillPrice = openPx;
-          } else if (next.bias === 'SELL') {
-            if (placed < entryVal && openPx >= entryVal && openPx < slVal) gapFillPrice = openPx;
-            else if (placed > entryVal && openPx <= entryVal && openPx > tpVal) gapFillPrice = openPx;
+            if (openPx >= entryVal) gapFillPrice = openPx;
+            else if (Number(candle.high) >= entryVal) entryHit = true;
+          } else {
+            if (openPx <= entryVal) gapFillPrice = openPx;
+            else if (Number(candle.low) <= entryVal) entryHit = true;
+          }
+        } else {
+          entryHit = touched(candle, entryVal);
+          if (!entryHit && next.placedAtPrice != null && Number.isFinite(Number(next.placedAtPrice))) {
+            var placed = Number(next.placedAtPrice);
+            if (next.bias === 'BUY') {
+              if (placed > entryVal && openPx <= entryVal && openPx > slVal) gapFillPrice = openPx;
+              else if (placed < entryVal && openPx >= entryVal && openPx < tpVal) gapFillPrice = openPx;
+            } else if (next.bias === 'SELL') {
+              if (placed < entryVal && openPx >= entryVal && openPx < slVal) gapFillPrice = openPx;
+              else if (placed > entryVal && openPx <= entryVal && openPx > tpVal) gapFillPrice = openPx;
+            }
           }
         }
+
         if (entryHit || gapFillPrice != null) {
           next.entryStatus = 'ACTIVE';
           next.entryActivatedAt = candle.time;
           if (gapFillPrice != null) next.fillPrice = round2(gapFillPrice);
           // Evaluate SL/TP on fill candle conservatively (SL checked first)
         } else {
-          var targetHitBeforeEntry =
-            (next.bias === 'BUY' && Number(candle.high) >= Number(next.takeProfit)) ||
-            (next.bias === 'SELL' && Number(candle.low) <= Number(next.takeProfit));
+          var targetHitBeforeEntry = !isStopOrder && (
+            (next.bias === 'BUY' && Number(candle.high) >= tpVal) ||
+            (next.bias === 'SELL' && Number(candle.low) <= tpVal)
+          );
           if (targetHitBeforeEntry) {
             next.result = 'MISSED';
             next.entryStatus = 'EXPIRED_TARGET_HIT_FIRST';
@@ -390,15 +493,15 @@
             next.closedAt = candle.time;
             next.resolution = 'TARGET_HIT_BEFORE_FILL';
             next.outcomeEvidence = {
-              type: 'MISSED', level: Number(next.takeProfit), candleTime: candle.time,
+              type: 'MISSED', level: tpVal, candleTime: candle.time,
               candleHigh: Number(candle.high), candleLow: Number(candle.low),
               ambiguous: false
             };
             break;
           }
           var slHitBeforeEntry =
-            (next.bias === 'BUY' && Number(candle.low) <= Number(next.stopLoss)) ||
-            (next.bias === 'SELL' && Number(candle.high) >= Number(next.stopLoss));
+            (next.bias === 'BUY' && Number(candle.low) <= slVal) ||
+            (next.bias === 'SELL' && Number(candle.high) >= slVal);
           if (slHitBeforeEntry) {
             next.result = 'CANCELLED';
             next.entryStatus = 'CANCELLED_GAP_SL';
@@ -407,7 +510,7 @@
             next.closedAt = candle.time;
             next.resolution = 'SL_HIT_BEFORE_FILL';
             next.outcomeEvidence = {
-              type: 'CANCELLED_GAP', level: Number(next.stopLoss), candleTime: candle.time,
+              type: 'CANCELLED_GAP', level: slVal, candleTime: candle.time,
               candleHigh: Number(candle.high), candleLow: Number(candle.low),
               ambiguous: false
             };
@@ -478,6 +581,7 @@
     calculateExecutionFriction: calculateExecutionFriction,
     computeFloatingPnl: computeFloatingPnl,
     moveStopToBreakeven: moveStopToBreakeven,
+    modifyLevels: modifyLevels,
     closePartial: closePartial,
     closeManual: closeManual
   });

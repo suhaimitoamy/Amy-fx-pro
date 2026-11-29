@@ -10,10 +10,20 @@
   var ui = window.AmyPracticeUI;
 
   var chart = null;
+  var secondaryChart = null;
   var replay = null;
   var cloudUi = null;
 
   var visibleCandles = [];
+  var secondaryVisibleCandles = [];
+  var splitEnabled = false;
+  var secondaryTf = 'H1';
+  var autoPauseEnabled = true;
+  var orderPanelOpen = true;
+  var editingTradeId = null;
+  var eventToastTimer = null;
+  var activeContextMenuData = null;
+
   var activeSession = null;
   var profileParams = storage.readProfileAccountParams();
   var displayCurrency = profileParams.currency || 'IDR';
@@ -32,6 +42,11 @@
   var nextMonthCandidate = null;
   var cachedCloudManifest = null;
   var replayBookmarks = [];
+
+  try {
+    var savedPanelPref = localStorage.getItem('amy.replay.orderPanelOpen.v1');
+    if (savedPanelPref === '0') orderPanelOpen = false;
+  } catch (_) {}
 
   function enqueueTradeTask(taskFn) {
     var next = tradeQueue.then(taskFn, taskFn);
@@ -58,10 +73,19 @@
     return bar ? Number(bar.close) : null;
   }
 
+  // Seamless cross-month continuity: open XAUUSD positions remain active across monthly packs and Stitched All-Months mode
   function isTradeOnCurrentSource(t) {
     if (!t) return false;
     if (!t.sourceId || !replay || !replay.sourceId) return true;
-    return t.sourceId === replay.sourceId;
+    if (t.sourceId === replay.sourceId) return true;
+    var sym = String(t.symbol || 'XAUUSD').toUpperCase();
+    var curSym = String(replay.symbol || 'XAUUSD').toUpperCase();
+    if (sym !== curSym) return false;
+    // Allow cross-pack continuity whenever the dataset is stitched OR trade was created at/before current replay cursor
+    if (replay.sourceId === data.STITCHED_ALL_ID || t.sourceId === data.STITCHED_ALL_ID) return true;
+    var ts = Number(t.tradeTime);
+    if (replay.cursor != null && Number.isFinite(ts) && ts <= Number(replay.cursor)) return true;
+    return false;
   }
 
   function isTradeAfterCursor(t) {
@@ -74,6 +98,24 @@
     return sessionTrades.filter(function (t) {
       return t && t.result === 'OPEN' && t.bias !== 'WAIT';
     });
+  }
+
+  function showEventToast(message, tone) {
+    var el = ui.byId('tvEventToast');
+    if (!el) return;
+    el.textContent = message;
+    el.className = 'tv-event-toast is-' + (tone || 'neutral');
+    el.hidden = false;
+    clearTimeout(eventToastTimer);
+    eventToastTimer = setTimeout(function () {
+      el.hidden = true;
+    }, 4800);
+  }
+
+  function hideContextMenu() {
+    var menu = ui.byId('tvChartContextMenu');
+    if (menu) menu.hidden = true;
+    activeContextMenuData = null;
   }
 
   function getSessionStats() {
@@ -191,41 +233,93 @@
     sel.value = activeSession.id;
   }
 
-  // Keep active trade lines pinned on chart across every candle step (+ optional draft preview lines)
+  // Keep active trade lines pinned on chart across every candle step (+ interactive draggable pills & markers)
   function syncChartTradeLevels() {
     if (!chart) return;
     var levels = [];
+    var px = currentPrice();
     var openList = openTradesInSession().filter(function (t) {
       return isTradeOnCurrentSource(t) && !isTradeAfterCursor(t);
     });
 
     openList.forEach(function (t, idx) {
       var tag = openList.length > 1 ? (' #' + (idx + 1)) : '';
+      var isActive = t.entryStatus === 'ACTIVE';
       var entryPx = Number.isFinite(Number(t.fillPrice)) ? Number(t.fillPrice) : Number(t.entry);
-      var statusPrefix = t.entryStatus === 'ACTIVE' ? t.bias : (t.bias + ' LIMIT');
+      var remLot = Number(t.remainingLot != null ? t.remainingLot : (t.lot || 0.01));
+      var remFrac = Number(t.remainingFraction != null ? t.remainingFraction : 1);
+      var riskDist = Number.isFinite(Number(t.initialRiskPrice)) && Number(t.initialRiskPrice) > 0
+        ? Number(t.initialRiskPrice)
+        : Math.abs(entryPx - Number(t.stopLoss));
+      var pendingTag = t.orderType === 'STOP' ? 'STOP' : 'LIMIT';
+      var fl = isActive ? tradesApi.computeFloatingPnl(t, px) : null;
+      var entryPillText = isActive
+        ? (t.bias + tag + ' ' + remLot.toFixed(2) + 'L' + (fl ? (' · ' + (fl.floatingR >= 0 ? '+' : '') + fl.floatingR.toFixed(2) + 'R') : ''))
+        : (t.bias + ' ' + pendingTag + tag + ' ' + remLot.toFixed(2) + 'L @ ' + core.price(entryPx));
+
       levels.push({
         type: 'entry',
         price: entryPx,
-        solid: t.entryStatus === 'ACTIVE',
-        color: '#facc15',
-        title: statusPrefix + tag + ' ' + Number(t.remainingLot || t.lot || 0.01).toFixed(2) + 'L'
+        solid: isActive,
+        color: isActive ? '#facc15' : '#eab308',
+        title: entryPillText,
+        pillText: entryPillText,
+        tradeId: t.id,
+        field: 'entry',
+        draggable: !isActive,
+        canClose: true,
+        refEntry: entryPx,
+        riskDist: riskDist,
+        lot: remLot,
+        remFrac: remFrac,
+        bias: t.bias
       });
+
       if (Number.isFinite(Number(t.stopLoss))) {
+        var slPx = Number(t.stopLoss);
+        var slDiff = t.bias === 'BUY' ? (slPx - entryPx) : (entryPx - slPx);
+        var slR = riskDist > 0 ? (slDiff / riskDist) * remFrac : 0;
+        var slPill = (t.breakevenMoved ? 'BE' : 'SL') + tag + ' ' + core.price(slPx) + ' (' + (slR >= 0 ? '+' : '') + slR.toFixed(1) + 'R)';
         levels.push({
           type: 'stop',
-          price: Number(t.stopLoss),
+          price: slPx,
           solid: false,
           color: t.breakevenMoved ? '#38bdf8' : '#fb7185',
-          title: (t.breakevenMoved ? 'BE' : 'SL') + tag
+          title: slPill,
+          pillText: slPill,
+          tradeId: t.id,
+          field: 'stopLoss',
+          draggable: true,
+          canClose: false,
+          refEntry: entryPx,
+          riskDist: riskDist,
+          lot: remLot,
+          remFrac: remFrac,
+          bias: t.bias
         });
       }
+
       if (Number.isFinite(Number(t.takeProfit))) {
+        var tpPx = Number(t.takeProfit);
+        var tpDiff = t.bias === 'BUY' ? (tpPx - entryPx) : (entryPx - tpPx);
+        var tpR = riskDist > 0 ? (tpDiff / riskDist) * remFrac : 0;
+        var tpPill = 'TP' + tag + ' ' + core.price(tpPx) + ' (' + (tpR >= 0 ? '+' : '') + tpR.toFixed(1) + 'R)';
         levels.push({
           type: 'target',
-          price: Number(t.takeProfit),
+          price: tpPx,
           solid: false,
           color: '#2dd4bf',
-          title: 'TP' + tag
+          title: tpPill,
+          pillText: tpPill,
+          tradeId: t.id,
+          field: 'takeProfit',
+          draggable: true,
+          canClose: false,
+          refEntry: entryPx,
+          riskDist: riskDist,
+          lot: remLot,
+          remFrac: remFrac,
+          bias: t.bias
         });
       }
     });
@@ -246,17 +340,29 @@
       }
     }
 
+    var markers = (window.AmyReplayIndicators && typeof window.AmyReplayIndicators.filterVisibleTradeMarkers === 'function')
+      ? window.AmyReplayIndicators.filterVisibleTradeMarkers(sessionTrades, replay ? replay.cursor : null)
+      : [];
+
     chart.setTradeLevels(levels);
+    if (chart.setTradeMarkers) chart.setTradeMarkers(markers);
+
+    if (secondaryChart && splitEnabled) {
+      secondaryChart.setTradeLevels(levels);
+      if (secondaryChart.setTradeMarkers) secondaryChart.setTradeMarkers(markers);
+    }
   }
 
   function syncIctLevels() {
     if (!chart) return;
     if (!ictOverlayEnabled || !visibleCandles.length) {
       chart.setIctLevels([]);
+      if (secondaryChart && splitEnabled) secondaryChart.setIctLevels([]);
       return;
     }
     var levels = core.computeReplayIctLevels(visibleCandles, replay ? replay.cursor : null);
     chart.setIctLevels(levels);
+    if (secondaryChart && splitEnabled) secondaryChart.setIctLevels(levels);
   }
 
   function renderActivePositions() {
@@ -293,9 +399,27 @@
       } else if (isActive && fl) {
         pnlHtml = '<span class="bt-pos-pnl ' + (fl.floatingUsd >= 0 ? 'is-pos' : 'is-neg') + '">' + fmtMoney(fl.floatingUsd, true) + '<small>' + (fl.floatingR >= 0 ? '+' : '') + fl.floatingR.toFixed(2) + 'R</small></span>';
       } else {
-        pnlHtml = '<span class="bt-tag bt-tag-wait">LIMIT WAIT</span>';
+        pnlHtml = '<span class="bt-tag bt-tag-wait">' + (t.orderType === 'STOP' ? 'STOP WAIT' : 'LIMIT WAIT') + '</span>';
       }
-      var shortType = t.orderType === 'LIMIT' ? 'LMT' : 'MKT';
+      var shortType = t.orderType === 'LIMIT' ? 'LMT' : (t.orderType === 'STOP' ? 'STP' : 'MKT');
+      var isEditing = editingTradeId === t.id;
+      var cancelLabel = isActive ? 'Tutup Manual' : (t.orderType === 'STOP' ? 'Batal Stop' : 'Batal Limit');
+
+      var editFormHtml = isEditing
+        ? ('<form class="bt-pos-edit-form" data-pos-edit-form="' + escapeHtml(t.id) + '">' +
+            '<div class="bt-pos-edit-grid">' +
+              (!isActive
+                ? ('<label><span>Entry</span><input type="number" step="0.01" name="entry" class="bt-input tabular" value="' + Number(entryPx).toFixed(2) + '" required></label>')
+                : '') +
+              '<label><span>SL</span><input type="number" step="0.01" name="stopLoss" class="bt-input tabular" value="' + Number(t.stopLoss).toFixed(2) + '" required></label>' +
+              '<label><span>TP</span><input type="number" step="0.01" name="takeProfit" class="bt-input tabular" value="' + Number(t.takeProfit).toFixed(2) + '" required></label>' +
+            '</div>' +
+            '<div class="bt-pos-edit-btns">' +
+              '<button type="submit" class="bt-btn-sm bt-btn-primary">Simpan</button>' +
+              '<button type="button" class="bt-btn-sm" data-pos-edit-cancel="' + escapeHtml(t.id) + '">Batal</button>' +
+            '</div>' +
+          '</form>')
+        : '';
 
       return '<div class="bt-pos-card ' + (isBuy ? 'is-buy' : 'is-sell') + '">' +
         '<div class="bt-pos-top">' +
@@ -312,10 +436,12 @@
           '<span>TP ' + core.price(t.takeProfit) + '</span>' +
           (t.realizedUsd ? '<span>Terkunci ' + fmtMoney(t.realizedUsd, true) + '</span>' : '') +
         '</div>' +
+        editFormHtml +
         '<div class="bt-pos-actions">' +
+          '<button type="button" class="bt-btn-sm' + (isEditing ? ' is-active' : '') + '" data-pos-edit="' + escapeHtml(t.id) + '"' + (sameSource && !preEntry ? '' : ' disabled') + '>Edit SL/TP</button>' +
           (isActive ? '<button type="button" class="bt-btn-sm" data-pos-be="' + escapeHtml(t.id) + '"' + (canBe ? '' : ' disabled') + '>Set BE</button>' : '') +
           (isActive ? '<button type="button" class="bt-btn-sm" data-pos-partial="' + escapeHtml(t.id) + '"' + (canPartial ? '' : ' disabled') + '>Partial 50%</button>' : '') +
-          '<button type="button" class="bt-btn-sm bt-btn-danger" data-pos-close="' + escapeHtml(t.id) + '"' + (isActive && !canManageLive ? ' disabled' : '') + '>' + (isActive ? 'Tutup Manual' : 'Batal Limit') + '</button>' +
+          '<button type="button" class="bt-btn-sm bt-btn-danger" data-pos-close="' + escapeHtml(t.id) + '"' + (isActive && !canManageLive ? ' disabled' : '') + '>' + cancelLabel + '</button>' +
         '</div>' +
       '</div>';
     }).join('');
@@ -332,6 +458,8 @@
 
   function renderSessionTradesTable() {
     var tbody = ui.byId('replayTradesBody');
+    var drawerCount = ui.byId('historyDrawerCount');
+    if (drawerCount) drawerCount.textContent = sessionTrades.length + ' trade';
     if (!tbody) return;
     if (!sessionTrades.length) {
       tbody.innerHTML = '<tr><td colspan="7"><div class="bt-empty-inline">Belum ada trade di sesi ini.</div></td></tr>';
@@ -365,32 +493,91 @@
     var sid = activeSession ? activeSession.id : storage.getActiveSessionId();
     sessionTrades = await storage.listTrades(sid);
 
+    var triggeredEvents = [];
     if (visibleCandles.length) {
+      var evaluatable = [];
+      var minOpenTs = Infinity;
+      for (var k = 0; k < sessionTrades.length; k += 1) {
+        var cand = sessionTrades[k];
+        if (!cand || cand.result !== 'OPEN' || !['BUY', 'SELL'].includes(cand.bias)) continue;
+        if (!isTradeOnCurrentSource(cand) || isTradeAfterCursor(cand)) continue;
+        evaluatable.push(k);
+        var openTs = Number(cand.tradeTime);
+        if (Number.isFinite(openTs) && openTs < minOpenTs) minOpenTs = openTs;
+      }
+
+      // Fetch M1 sub-candles ONCE per tick when there are open trades for chronological SL-vs-TP precision
+      var subCandles = null;
+      if (evaluatable.length && replay && data && typeof data.getSubCandles === 'function') {
+        try {
+          subCandles = await data.getSubCandles({
+            symbol: replay.symbol || 'XAUUSD',
+            sourceId: replay.sourceId,
+            cursor: replay.cursor,
+            fromTime: Number.isFinite(minOpenTs) ? minOpenTs : null
+          });
+        } catch (_) {
+          subCandles = null;
+        }
+      }
+
       var changed = false;
-      for (var i = 0; i < sessionTrades.length; i += 1) {
+      for (var e = 0; e < evaluatable.length; e += 1) {
+        var i = evaluatable[e];
         var t = sessionTrades[i];
-        if (!t || t.result !== 'OPEN' || !['BUY', 'SELL'].includes(t.bias)) continue;
-        // Strictly scope evaluation to candles from the same dataset pack and after trade creation
-        if (!isTradeOnCurrentSource(t) || isTradeAfterCursor(t)) continue;
-        var updated = tradesApi.evaluate(t, visibleCandles);
+        var evalOpts = (subCandles && subCandles.length)
+          ? { subCandles: subCandles, trustedSeries: true }
+          : undefined;
+        var updated = tradesApi.evaluate(t, visibleCandles, evalOpts);
         if (updated.result !== t.result || updated.entryStatus !== t.entryStatus || updated.r !== t.r) {
           await storage.saveTrade(updated);
           sessionTrades[i] = updated;
           changed = true;
+
+          if (window.AmyReplayIndicators && typeof window.AmyReplayIndicators.detectTradeEvents === 'function') {
+            var ev = window.AmyReplayIndicators.detectTradeEvents(t, updated);
+            if (ev) triggeredEvents.push(ev);
+          }
+
+          var orderLabel = updated.orderType === 'STOP' ? 'Stop order' : 'Limit order';
           if (updated.result === 'WIN' || updated.result === 'LOSS' || updated.result === 'BE') {
             ui.status('tradeStatus', 'Posisi ' + updated.bias + ' selesai: ' + updated.result + ' (' + (updated.r >= 0 ? '+' : '') + Number(updated.r).toFixed(2) + 'R · ' + fmtMoney(updated.pnlUsd, true) + ').', updated.result === 'LOSS', updated.result === 'WIN');
           } else if (updated.result === 'MISSED') {
-            ui.status('tradeStatus', 'Limit order ' + updated.bias + ' MISSED (harga mencapai TP sebelum fill).', false, false);
+            ui.status('tradeStatus', orderLabel + ' ' + updated.bias + ' MISSED (harga mencapai TP sebelum fill).', false, false);
           } else if (updated.result === 'CANCELLED') {
-            ui.status('tradeStatus', 'Limit order ' + updated.bias + ' dibatalkan otomatis (harga menyentuh SL sebelum entry ter-fill).', true, false);
+            ui.status('tradeStatus', orderLabel + ' ' + updated.bias + ' dibatalkan otomatis (harga menyentuh SL sebelum entry ter-fill).', true, false);
           } else if (updated.entryStatus === 'ACTIVE' && t.entryStatus !== 'ACTIVE') {
-            ui.status('tradeStatus', 'Limit order ' + updated.bias + ' TER-FILL di ' + core.price(updated.fillPrice || updated.entry) + '!', false, true);
+            ui.status('tradeStatus', orderLabel + ' ' + updated.bias + ' TER-FILL di ' + core.price(updated.fillPrice || updated.entry) + '!', false, true);
           }
         }
       }
       if (changed) {
         sessionTrades = await storage.listTrades(sid);
       }
+    }
+
+    // Auto-Pause & sleek event toast when pending fills or SL/TP hits
+    if (triggeredEvents.length) {
+      var primaryEv = triggeredEvents[0];
+      var tr = primaryEv.trade;
+      var wasPlaying = Boolean(replay && replay.playTimer);
+      var didAutoPause = false;
+      if (autoPauseEnabled && wasPlaying) {
+        replay.pause();
+        setPlayButtonLabel(false);
+        didAutoPause = true;
+      }
+      var toastText = '';
+      if (primaryEv.type === 'FILLED') {
+        toastText = (tr.orderType === 'STOP' ? 'STOP' : 'LIMIT') + ' TER-FILL · ' + tr.bias + ' @ ' + core.price(tr.fillPrice || tr.entry);
+      } else if (primaryEv.type === 'TP' || primaryEv.type === 'SL' || primaryEv.type === 'BE') {
+        var tagTxt = primaryEv.type === 'TP' ? 'TP TERCAPAI' : (primaryEv.type === 'BE' ? 'KENA BREAKEVEN' : 'STOP LOSS');
+        toastText = tagTxt + ' · ' + tr.bias + ' ' + (Number(tr.r) >= 0 ? '+' : '') + Number(tr.r || 0).toFixed(2) + 'R (' + fmtMoney(tr.pnlUsd || 0, true) + ')';
+      } else {
+        toastText = tr.bias + ' ' + primaryEv.type;
+      }
+      if (didAutoPause) toastText += ' · Auto-Pause';
+      showEventToast(toastText, primaryEv.tone);
     }
 
     renderAccountBar();
@@ -831,7 +1018,7 @@
       });
     }
 
-    // Order type segmented buttons
+    // Order type segmented buttons (Market / Limit / Stop)
     var orderSeg = ui.byId('orderTypeSeg');
     if (orderSeg) {
       orderSeg.addEventListener('click', function (evt) {
@@ -840,9 +1027,20 @@
         var val = btn.dataset.orderType;
         syncOrderTypeButtons(val);
         var px = currentPrice();
+        var bias = form.elements.bias ? form.elements.bias.value : 'BUY';
         if (val === 'MARKET' && px != null) {
           slTpPinnedByUser = false;
           syncMarketOrderPrices(px);
+        } else if ((val === 'STOP' || val === 'LIMIT') && px != null && bias !== 'WAIT') {
+          var offset = 3;
+          var suggestedEntry = val === 'STOP'
+            ? (bias === 'BUY' ? px + offset : px - offset)
+            : (bias === 'BUY' ? px - offset : px + offset);
+          form.elements.entry.value = suggestedEntry.toFixed(2);
+          form.elements.stopLoss.value = (bias === 'BUY' ? suggestedEntry - 5 : suggestedEntry + 5).toFixed(2);
+          form.elements.takeProfit.value = (bias === 'BUY' ? suggestedEntry + 10 : suggestedEntry - 10).toFixed(2);
+          slTpPinnedByUser = true;
+          autoCalculateLot();
         }
         updateOrderPreview();
       });
@@ -924,7 +1122,51 @@
   function bindActivePositionActions() {
     var host = ui.byId('activePositionsList');
     if (!host) return;
+
+    host.addEventListener('submit', function (evt) {
+      var editForm = evt.target.closest('[data-pos-edit-form]');
+      if (!editForm) return;
+      evt.preventDefault();
+      var editId = editForm.dataset.posEditForm;
+      enqueueTradeTask(async function () {
+        var px = currentPrice();
+        var tr = sessionTrades.find(function (t) { return t.id === editId; });
+        if (!tr) return;
+        try {
+          var patch = {
+            stopLoss: core.finite(editForm.elements.stopLoss && editForm.elements.stopLoss.value),
+            takeProfit: core.finite(editForm.elements.takeProfit && editForm.elements.takeProfit.value)
+          };
+          if (editForm.elements.entry) {
+            patch.entry = core.finite(editForm.elements.entry.value);
+          }
+          var updated = tradesApi.modifyLevels(tr, patch, px);
+          await storage.saveTrade(updated);
+          editingTradeId = null;
+          ui.status('tradeStatus', 'Level ' + updated.bias + ' diperbarui (SL ' + core.price(updated.stopLoss) + ' · TP ' + core.price(updated.takeProfit) + ').', false, true);
+          await runRefreshTradesAndEvaluate();
+        } catch (err) {
+          ui.status('tradeStatus', err && err.message || 'Gagal memperbarui level SL/TP.', true);
+        }
+      });
+    });
+
     host.addEventListener('click', function (evt) {
+      var editBtn = evt.target.closest('[data-pos-edit]');
+      if (editBtn) {
+        var idE = editBtn.dataset.posEdit;
+        editingTradeId = editingTradeId === idE ? null : idE;
+        renderActivePositions();
+        return;
+      }
+
+      var cancelEditBtn = evt.target.closest('[data-pos-edit-cancel]');
+      if (cancelEditBtn) {
+        editingTradeId = null;
+        renderActivePositions();
+        return;
+      }
+
       var beBtn = evt.target.closest('[data-pos-be]');
       if (beBtn) {
         var idBe = beBtn.dataset.posBe;
@@ -979,8 +1221,9 @@
           try {
             var updatedC = tradesApi.closeManual(trC, px, ts);
             await storage.saveTrade(updatedC);
+            if (editingTradeId === idC) editingTradeId = null;
             ui.status('tradeStatus', updatedC.result === 'CANCELLED'
-              ? 'Limit order dibatalkan.'
+              ? 'Pending order dibatalkan.'
               : ('Posisi ditutup manual di ' + core.price(updatedC.exitPrice) + ' · ' + fmtMoney(updatedC.pnlUsd, true) + ' (' + (updatedC.r >= 0 ? '+' : '') + Number(updatedC.r).toFixed(2) + 'R).'), updatedC.result === 'LOSS', updatedC.result === 'WIN');
             await runRefreshTradesAndEvaluate();
           } catch (err) {
@@ -1195,12 +1438,98 @@
     syncCurrencyButtons();
     syncTapChips();
 
+    function handleChartTradeLevelDrag(payload) {
+      if (!payload || !payload.tradeId || !payload.field || !Number.isFinite(Number(payload.price))) return;
+      enqueueTradeTask(async function () {
+        var px = currentPrice();
+        var tr = sessionTrades.find(function (t) { return t.id === payload.tradeId; });
+        if (!tr) return;
+        try {
+          var patch = {};
+          patch[payload.field] = Number(payload.price);
+          var updated = tradesApi.modifyLevels(tr, patch, px);
+          await storage.saveTrade(updated);
+          var lbl = payload.field === 'stopLoss' ? 'SL' : (payload.field === 'takeProfit' ? 'TP' : 'Entry');
+          ui.status('tradeStatus', lbl + ' digeser langsung di chart ke ' + core.price(payload.price) + '.', false, true);
+          await runRefreshTradesAndEvaluate();
+        } catch (err) {
+          ui.status('tradeStatus', err && err.message || 'Level tidak valid.', true);
+          syncChartTradeLevels();
+        }
+      });
+    }
+
+    function handleChartTradeLevelClose(tradeId) {
+      if (!tradeId) return;
+      enqueueTradeTask(async function () {
+        var px = currentPrice();
+        var ts = replay ? replay.cursor : Math.floor(Date.now() / 1000);
+        var tr = sessionTrades.find(function (t) { return t.id === tradeId; });
+        if (!tr) return;
+        try {
+          var updated = tradesApi.closeManual(tr, px, ts);
+          await storage.saveTrade(updated);
+          if (editingTradeId === tradeId) editingTradeId = null;
+          ui.status('tradeStatus', updated.result === 'CANCELLED'
+            ? 'Pending order dibatalkan dari chart.'
+            : ('Posisi ditutup dari chart di ' + core.price(updated.exitPrice) + ' · ' + fmtMoney(updated.pnlUsd, true) + ' (' + (updated.r >= 0 ? '+' : '') + Number(updated.r).toFixed(2) + 'R).'), updated.result === 'LOSS', updated.result === 'WIN');
+          await runRefreshTradesAndEvaluate();
+        } catch (err) {
+          ui.status('tradeStatus', err && err.message || 'Gagal menutup posisi dari chart.', true);
+        }
+      });
+    }
+
+    function handleChartContextMenu(ctx) {
+      var menu = ui.byId('tvChartContextMenu');
+      var stage = document.querySelector('.tv-canvas-stage');
+      if (!menu || !stage || !ctx || !Number.isFinite(Number(ctx.price))) return;
+      var px = currentPrice();
+      var price = Number(ctx.price);
+      activeContextMenuData = { price: price, time: ctx.time };
+
+      var buyType = (px != null && price > px) ? 'STOP' : 'LIMIT';
+      var sellType = (px != null && price < px) ? 'STOP' : 'LIMIT';
+      var openList = openTradesInSession().filter(function (t) {
+        return isTradeOnCurrentSource(t) && !isTradeAfterCursor(t);
+      });
+      var primaryOpen = openList.length ? openList[0] : null;
+
+      var itemsHtml =
+        '<div class="tv-ctx-head tabular">Harga $' + core.price(price) + '</div>' +
+        '<button type="button" class="tv-ctx-item is-buy" data-ctx-action="pending" data-ctx-bias="BUY" data-ctx-type="' + buyType + '">Pasang BUY ' + buyType + ' @ ' + core.price(price) + '</button>' +
+        '<button type="button" class="tv-ctx-item is-sell" data-ctx-action="pending" data-ctx-bias="SELL" data-ctx-type="' + sellType + '">Pasang SELL ' + sellType + ' @ ' + core.price(price) + '</button>';
+
+      if (primaryOpen) {
+        itemsHtml += '<div class="tv-ctx-sep"></div>' +
+          '<button type="button" class="tv-ctx-item" data-ctx-action="move-sl" data-ctx-id="' + escapeHtml(primaryOpen.id) + '">Geser SL (' + escapeHtml(primaryOpen.bias) + ') ke ' + core.price(price) + '</button>' +
+          '<button type="button" class="tv-ctx-item" data-ctx-action="move-tp" data-ctx-id="' + escapeHtml(primaryOpen.id) + '">Geser TP (' + escapeHtml(primaryOpen.bias) + ') ke ' + core.price(price) + '</button>';
+      }
+
+      if (ctx.time != null) {
+        itemsHtml += '<div class="tv-ctx-sep"></div>' +
+          '<button type="button" class="tv-ctx-item" data-ctx-action="cut">Potong Replay di bar ini</button>';
+      }
+
+      menu.innerHTML = itemsHtml;
+      menu.hidden = false;
+
+      var stageRect = stage.getBoundingClientRect();
+      var left = Math.max(8, Math.min(stageRect.width - 228, ctx.clientX - stageRect.left));
+      var top = Math.max(8, Math.min(stageRect.height - menu.offsetHeight - 8, ctx.clientY - stageRect.top));
+      menu.style.left = left + 'px';
+      menu.style.top = top + 'px';
+    }
+
     var chartEl = ui.byId('chart');
     chart = new window.AmyCandleChart.CandleChart(chartEl, {
       storageKey: 'amy.backtest.replay.drawings.v2',
       followReplay: true,
       allowDrawingProjection: true,
       timeframeSeconds: 900,
+      onTradeLevelDrag: handleChartTradeLevelDrag,
+      onTradeLevelClose: handleChartTradeLevelClose,
+      onContextMenu: handleChartContextMenu,
       onCrosshair: function (candle, time) {
         if (candle) ui.renderOhlc('ohlc', candle, Number(time));
         else {
@@ -1223,7 +1552,10 @@
         if (form.elements.bias.value === 'WAIT') return;
         var field = tapTarget;
         if (field === 'entry' && form.elements.orderType.value === 'MARKET') {
-          syncOrderTypeButtons('LIMIT');
+          var pxNow = currentPrice();
+          var b = form.elements.bias.value;
+          var smartType = (pxNow != null && ((b === 'BUY' && pt.price > pxNow) || (b === 'SELL' && pt.price < pxNow))) ? 'STOP' : 'LIMIT';
+          syncOrderTypeButtons(smartType);
         }
         if (field === 'stopLoss' || field === 'takeProfit') {
           slTpPinnedByUser = true;
@@ -1240,6 +1572,195 @@
     });
     chart.setTool(null);
     ui.bindDrawingToolbar(chart);
+
+    function ensureSecondaryChart() {
+      if (secondaryChart) return secondaryChart;
+      var secEl = ui.byId('chartSecondary');
+      if (!secEl) return null;
+      secondaryChart = new window.AmyCandleChart.CandleChart(secEl, {
+        storageKey: '',
+        followReplay: true,
+        allowDrawingProjection: false,
+        timeframeSeconds: core.timeframeSeconds(secondaryTf) || 3600,
+        onTradeLevelDrag: handleChartTradeLevelDrag,
+        onTradeLevelClose: handleChartTradeLevelClose,
+        onContextMenu: handleChartContextMenu
+      });
+      secondaryChart.setTool(null);
+      if (chart) {
+        if (chart.chartStyle && secondaryChart.setChartStyle) secondaryChart.setChartStyle(chart.chartStyle);
+        if (chart.indicators && secondaryChart.setIndicators) secondaryChart.setIndicators(chart.indicators);
+      }
+      return secondaryChart;
+    }
+
+    async function syncSecondaryChart(reason) {
+      if (!splitEnabled || !replay || replay.cursor == null) return;
+      var sec = ensureSecondaryChart();
+      if (!sec) return;
+      try {
+        var res = await data.getCandles({
+          symbol: replay.symbol || 'XAUUSD',
+          timeframe: secondaryTf,
+          sourceId: replay.sourceId,
+          cursor: replay.cursor
+        });
+        secondaryVisibleCandles = (res && res.candles) ? res.candles : [];
+        sec.options.timeframeSeconds = core.timeframeSeconds(secondaryTf) || 3600;
+        sec.setWatermark('XAU/USD · ' + secondaryTf);
+        sec.setDrawingTimeBoundary(replay.cursor);
+        sec.setCandles(secondaryVisibleCandles, reason === 'split-open' || reason === 'tf2' || reason === 'start');
+        var last2 = secondaryVisibleCandles.length ? secondaryVisibleCandles[secondaryVisibleCandles.length - 1] : null;
+        ui.text('ohlc2Close', last2 ? (secondaryTf + ' · $' + core.price(last2.close)) : '—');
+        syncIctLevels();
+        syncChartTradeLevels();
+      } catch (err) {
+        ui.text('ohlc2Close', secondaryTf + ' · N/A');
+      }
+    }
+
+    function applyOrderPanelState(open) {
+      orderPanelOpen = Boolean(open);
+      var grid = ui.byId('replayGrid');
+      var panelBtn = ui.byId('toggleOrderPanelBtn');
+      if (grid) grid.classList.toggle('is-panel-collapsed', !orderPanelOpen);
+      if (panelBtn) {
+        panelBtn.setAttribute('aria-pressed', orderPanelOpen ? 'true' : 'false');
+        panelBtn.classList.toggle('active', orderPanelOpen);
+      }
+      try { localStorage.setItem('amy.replay.orderPanelOpen.v1', orderPanelOpen ? '1' : '0'); } catch (_) {}
+      requestAnimationFrame(function () {
+        if (chart && chart.resize) chart.resize();
+        if (secondaryChart && splitEnabled && secondaryChart.resize) secondaryChart.resize();
+      });
+    }
+
+    function setSplitEnabled(enabled) {
+      splitEnabled = Boolean(enabled);
+      var grid = ui.byId('tvChartsGrid');
+      var pane = ui.byId('secondaryChartPane');
+      var splitBtn = ui.byId('replaySplitToggle');
+      if (grid) grid.classList.toggle('is-split', splitEnabled);
+      if (pane) pane.hidden = !splitEnabled;
+      if (splitBtn) {
+        splitBtn.setAttribute('aria-pressed', splitEnabled ? 'true' : 'false');
+        splitBtn.classList.toggle('active', splitEnabled);
+      }
+      if (splitEnabled) {
+        // Default secondary TF to higher TF than primary if currently identical
+        if (replay && secondaryTf === replay.timeframe) {
+          secondaryTf = replay.timeframe === 'H1' ? 'M15' : 'H1';
+          syncSecondaryTfButtons(secondaryTf);
+        }
+        ensureSecondaryChart();
+        requestAnimationFrame(function () {
+          if (chart && chart.resize) chart.resize();
+          if (secondaryChart && secondaryChart.resize) secondaryChart.resize();
+          syncSecondaryChart('split-open');
+        });
+      } else {
+        requestAnimationFrame(function () {
+          if (chart && chart.resize) chart.resize();
+        });
+      }
+    }
+
+    function syncSecondaryTfButtons(tf) {
+      var bar = ui.byId('tfSecondaryBar');
+      if (!bar) return;
+      bar.querySelectorAll('button[data-tf2]').forEach(function (btn) {
+        var active = btn.dataset.tf2 === tf;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+
+    // Bind Right-Click Context Menu actions
+    var ctxMenu = ui.byId('tvChartContextMenu');
+    if (ctxMenu) {
+      ctxMenu.addEventListener('click', function (evt) {
+        var btn = evt.target.closest('[data-ctx-action]');
+        if (!btn || !activeContextMenuData) return;
+        var action = btn.dataset.ctxAction;
+        var price = activeContextMenuData.price;
+        var time = activeContextMenuData.time;
+        hideContextMenu();
+
+        if (action === 'cut' && time != null && replay) {
+          replay.pause();
+          setPlayButtonLabel(false);
+          var targetTs = window.AmyReplayIndicators
+            ? window.AmyReplayIndicators.resolveCutBarTimestamp(replay.timeline, time)
+            : time;
+          replay.seek(targetTs).then(function () {
+            ui.status('replayStatus', 'Replay dipotong langsung ke ' + core.formatWita(targetTs, true) + '.', false, true);
+          });
+          return;
+        }
+
+        if (action === 'move-sl' || action === 'move-tp') {
+          var tid = btn.dataset.ctxId;
+          handleChartTradeLevelDrag({
+            tradeId: tid,
+            field: action === 'move-sl' ? 'stopLoss' : 'takeProfit',
+            price: price
+          });
+          return;
+        }
+
+        if (action === 'pending') {
+          var bias = btn.dataset.ctxBias;
+          var oType = btn.dataset.ctxType;
+          var bar = currentBar();
+          if (!bar || !replay || replay.cursor == null) return;
+          var slDist = Math.max(0.5, Number(ui.byId('qtSlInput') ? ui.byId('qtSlInput').value : 5) || 5);
+          var tpDist = Math.max(0.5, Number(ui.byId('qtTpInput') ? ui.byId('qtTpInput').value : 10) || 10);
+          var slPx = bias === 'BUY' ? (price - slDist) : (price + slDist);
+          var tpPx = bias === 'BUY' ? (price + tpDist) : (price - tpDist);
+          enqueueTradeTask(async function () {
+            try {
+              var stats = getSessionStats();
+              var riskPct = activeSession ? Number(activeSession.riskPercent || 1) : 1;
+              var autoLot = tradesApi.computeLotFromRisk(stats.currentBalanceUsd, riskPct, price, slPx);
+              var rec = tradesApi.create({
+                bias: bias,
+                orderType: oType,
+                entry: price,
+                stopLoss: slPx,
+                takeProfit: tpPx,
+                lot: autoLot,
+                setupType: 'Auto',
+                notes: 'Order Chart (' + bias + ' ' + oType + ')',
+                sessionId: activeSession ? activeSession.id : storage.getActiveSessionId(),
+                symbol: 'XAUUSD',
+                timeframe: replay.timeframe,
+                sourceId: replay.sourceId,
+                replayStartTime: replay.startTime || replay.cursor,
+                tradeTime: replay.cursor,
+                currentPrice: Number(bar.close),
+                currentCandle: bar,
+                spreadUsd: spreadUsd,
+                balanceUsd: stats.currentBalanceUsd,
+                riskPercent: riskPct,
+                nonce: Date.now().toString(36)
+              });
+              await storage.saveTrade(rec);
+              ui.status('tradeStatus', bias + ' ' + oType + ' ' + rec.lot.toFixed(2) + 'L dipasang @ ' + core.price(price) + ' (geser garis SL/TP langsung di chart).', false, true);
+              await runRefreshTradesAndEvaluate();
+            } catch (err) {
+              ui.status('tradeStatus', err && err.message || 'Gagal memasang pending order.', true);
+            }
+          });
+        }
+      });
+    }
+
+    document.addEventListener('pointerdown', function (evt) {
+      var menu = ui.byId('tvChartContextMenu');
+      if (menu && !menu.hidden && !menu.contains(evt.target)) hideContextMenu();
+    });
+    var toastEl = ui.byId('tvEventToast');
+    if (toastEl) toastEl.addEventListener('click', function () { toastEl.hidden = true; });
 
     function setIctEnabled(enabled) {
       ictOverlayEnabled = Boolean(enabled);
@@ -1281,7 +1802,8 @@
         scrub.value = String(idx);
       }
       if (counter) {
-        counter.textContent = total > 0 ? ('Bar ' + (idx + 1).toLocaleString('id-ID') + ' / ' + total.toLocaleString('id-ID')) : 'Bar — / —';
+        var stepTag = payload.isIntraBar && payload.effectiveStepTimeframe ? (' · ' + payload.effectiveStepTimeframe) : '';
+        counter.textContent = total > 0 ? ('Bar ' + (idx + 1).toLocaleString('id-ID') + ' / ' + total.toLocaleString('id-ID') + stepTag) : 'Bar — / —';
       }
     }
 
@@ -1290,6 +1812,31 @@
     if (ictBtn) {
       ictBtn.addEventListener('click', function () { setIctEnabled(!ictOverlayEnabled); });
     }
+
+    // Wire Split 2 TF & Collapsible Order Panel toggles
+    var splitToggleBtn = ui.byId('replaySplitToggle');
+    if (splitToggleBtn) {
+      splitToggleBtn.addEventListener('click', function () { setSplitEnabled(!splitEnabled); });
+    }
+    var closeSplitBtn = ui.byId('closeSplitBtn');
+    if (closeSplitBtn) {
+      closeSplitBtn.addEventListener('click', function () { setSplitEnabled(false); });
+    }
+    var tfSecBar = ui.byId('tfSecondaryBar');
+    if (tfSecBar) {
+      tfSecBar.addEventListener('click', function (evt) {
+        var btn = evt.target.closest('button[data-tf2]');
+        if (!btn) return;
+        secondaryTf = btn.dataset.tf2;
+        syncSecondaryTfButtons(secondaryTf);
+        syncSecondaryChart('tf2');
+      });
+    }
+    var panelToggleBtn = ui.byId('toggleOrderPanelBtn');
+    if (panelToggleBtn) {
+      panelToggleBtn.addEventListener('click', function () { applyOrderPanelState(!orderPanelOpen); });
+    }
+    applyOrderPanelState(orderPanelOpen);
 
     var savedState = storage.loadReplayState();
     var initialSourceId = await populateSources(savedState && savedState.sourceId);
@@ -1300,6 +1847,7 @@
       provider: data,
       symbol: 'XAUUSD',
       timeframe: initialTf,
+      stepTimeframe: ui.byId('stepTfSelect') ? ui.byId('stepTfSelect').value : 'AUTO',
       sourceId: initialSourceId,
       speedMs: Number(ui.byId('speedSelect') ? ui.byId('speedSelect').value : 700),
       onEnd: function () {
@@ -1311,7 +1859,7 @@
         if (!payload) return;
         visibleCandles = payload.candles || [];
         chart.options.timeframeSeconds = core.timeframeSeconds(payload.timeframe) || 900;
-        chart.setWatermark('XAU/USD · ' + payload.timeframe);
+        chart.setWatermark('XAU/USD · ' + payload.timeframe + (payload.isIntraBar ? (' (' + payload.effectiveStepTimeframe + ')') : ''));
         chart.setDrawingTimeBoundary(payload.cursor);
         chart.setCandles(visibleCandles, payload.reason === 'start' || payload.reason === 'timeframe');
 
@@ -1324,7 +1872,8 @@
         var sess = core.classifyIctSession(payload.cursor);
         ui.text('replaySessionBadge', sess);
         ui.text('replaySourceBadge', payload.sampleOnly ? 'Sample · Jan 2025' : payload.source);
-        ui.status('replayStatus', payload.timeframe + ' · ' + visibleCandles.length.toLocaleString('id-ID') + ' candle terlihat · Sesi ' + sess);
+        var tfLabel = payload.isIntraBar ? (payload.timeframe + ' (Intra ' + payload.effectiveStepTimeframe + ')') : payload.timeframe;
+        ui.status('replayStatus', tfLabel + ' · ' + visibleCandles.length.toLocaleString('id-ID') + ' candle terlihat · Sesi ' + sess);
 
         if (payload.atEnd || (payload.endTime && payload.cursor >= payload.endTime)) {
           showNextMonthHandoff();
@@ -1339,6 +1888,9 @@
 
         persistReplayCursor();
         syncIctLevels();
+        if (splitEnabled) {
+          await syncSecondaryChart(payload.reason);
+        }
         await refreshTradesAndEvaluate();
         updateOrderPreview();
       }
@@ -1419,6 +1971,35 @@
       });
     }
 
+    // Intra-Bar Step Granularity Selector (Bar Aktif / M1 / M5 / M15)
+    var stepTfSel = ui.byId('stepTfSelect');
+    if (stepTfSel) {
+      stepTfSel.addEventListener('change', async function () {
+        try {
+          await replay.setStepTimeframe(stepTfSel.value);
+          var eff = replay.getEffectiveStepTimeframe ? replay.getEffectiveStepTimeframe() : replay.timeframe;
+          ui.status('replayStatus', stepTfSel.value === 'AUTO'
+            ? ('Mode langkah: per bar ' + replay.timeframe + '.')
+            : ('Mode Intra-Bar aktif: melangkah per ' + eff + ' di chart ' + replay.timeframe + '.'), false, true);
+        } catch (err) {
+          ui.status('replayStatus', err && err.message || 'Gagal mengganti langkah Intra-Bar.', true);
+        }
+      });
+    }
+
+    // Auto-Pause Toggle
+    var autoPauseBtn = ui.byId('autoPauseToggle');
+    if (autoPauseBtn) {
+      autoPauseBtn.addEventListener('click', function () {
+        autoPauseEnabled = !autoPauseEnabled;
+        autoPauseBtn.classList.toggle('is-active', autoPauseEnabled);
+        autoPauseBtn.setAttribute('aria-pressed', autoPauseEnabled ? 'true' : 'false');
+        ui.status('replayStatus', autoPauseEnabled
+          ? 'Auto-Pause aktif: replay otomatis jeda saat order ter-fill atau kena SL/TP.'
+          : 'Auto-Pause dimatikan: replay tetap berjalan terus.', false, false);
+      });
+    }
+
     // Killzone jump buttons
     document.querySelectorAll('[data-killzone]').forEach(function (btn) {
       btn.addEventListener('click', async function () {
@@ -1449,6 +2030,7 @@
     if (styleSel) {
       styleSel.addEventListener('change', function () {
         chart.setChartStyle(styleSel.value);
+        if (secondaryChart && secondaryChart.setChartStyle) secondaryChart.setChartStyle(styleSel.value);
       });
     }
 
@@ -1466,6 +2048,7 @@
         var patch = {};
         patch[key] = cb.checked;
         chart.setIndicators(patch);
+        if (secondaryChart && secondaryChart.setIndicators) secondaryChart.setIndicators(patch);
         var activeCount = Object.keys(chart.indicators).filter(function (k) { return chart.indicators[k]; }).length;
         var summaryEl = document.querySelector('#tvIndicatorMenu > summary');
         if (summaryEl) summaryEl.setAttribute('aria-pressed', activeCount > 0 ? 'true' : 'false');
@@ -1522,10 +2105,14 @@
         return;
       }
       var lotIn = ui.byId('qtLotInput');
+      var slDistIn = ui.byId('qtSlInput');
+      var tpDistIn = ui.byId('qtTpInput');
       var lotVal = Math.max(0.01, Math.min(50, Number(lotIn ? lotIn.value : 0.10) || 0.10));
+      var slDist = Math.max(0.5, Math.min(200, Number(slDistIn ? slDistIn.value : 5) || 5));
+      var tpDist = Math.max(0.5, Math.min(500, Number(tpDistIn ? tpDistIn.value : 10) || 10));
       var px = Number(bar.close);
-      var sl = direction === 'BUY' ? (px - 5) : (px + 5);
-      var tp = direction === 'BUY' ? (px + 10) : (px - 10);
+      var sl = direction === 'BUY' ? (px - slDist) : (px + slDist);
+      var tp = direction === 'BUY' ? (px + tpDist) : (px - tpDist);
       enqueueTradeTask(async function () {
         try {
           var stats = getSessionStats();
@@ -1588,7 +2175,10 @@
         }
         var px = currentPrice();
         var isNearMarket = px != null && Math.abs(pos.entry - px) <= 0.5;
-        syncOrderTypeButtons(isNearMarket ? 'MARKET' : 'LIMIT');
+        var smartOrderType = isNearMarket
+          ? 'MARKET'
+          : ((px != null && ((bias === 'BUY' && pos.entry > px) || (bias === 'SELL' && pos.entry < px))) ? 'STOP' : 'LIMIT');
+        syncOrderTypeButtons(smartOrderType);
         form.elements.entry.value = pos.entry.toFixed(2);
         form.elements.stopLoss.value = pos.stop.toFixed(2);
         form.elements.takeProfit.value = pos.target.toFixed(2);
@@ -1743,6 +2333,14 @@
           return;
         }
       }
+      if (key === 'Escape') {
+        hideContextMenu();
+      }
+      if (!evt.ctrlKey && !evt.metaKey && !evt.altKey && lower === 'p') {
+        evt.preventDefault();
+        applyOrderPanelState(!orderPanelOpen);
+        return;
+      }
       if (!evt.ctrlKey && !evt.metaKey && !evt.altKey && lower === 'm') {
         evt.preventDefault();
         chart.setTool(chart.activeTool === 'measure' ? null : 'measure');
@@ -1776,6 +2374,7 @@
     window.addEventListener('pagehide', function () {
       document.removeEventListener('keydown', handleReplayHotkeys);
       if (replay) replay.destroy();
+      if (secondaryChart) secondaryChart.destroy();
       if (chart) chart.destroy();
     }, { once: true });
   }
