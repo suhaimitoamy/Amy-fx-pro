@@ -363,6 +363,12 @@
     return result;
   }
 
+  function clampBatchSize(val) {
+    const num = Number(val);
+    if (!Number.isFinite(num) || num <= 0) return 5;
+    return Math.max(1, Math.min(25, Math.round(num)));
+  }
+
   function loadConfig(storage) {
     const saved = safeReadJson(storage, CONFIG_STORAGE_KEY, null);
     const base = saved && typeof saved === "object" ? saved : {};
@@ -370,6 +376,7 @@
       repo: typeof base.repo === "string" && base.repo.trim() ? base.repo.trim() : DEFAULT_PUBLIC_REPO,
       branch: typeof base.branch === "string" && base.branch.trim() ? base.branch.trim() : DEFAULT_BRANCH,
       token: typeof base.token === "string" ? base.token.trim() : "",
+      batchSize: clampBatchSize(base.batchSize || 5),
       autoBackup: Boolean(base.autoBackup),
       connected: Boolean(base.connected),
       isPrivate: typeof base.isPrivate === "boolean" ? base.isPrivate : null,
@@ -387,24 +394,30 @@
     next.repo = String(next.repo || DEFAULT_PUBLIC_REPO).trim();
     next.branch = String(next.branch || DEFAULT_BRANCH).trim();
     next.token = String(next.token || "").trim();
+    next.batchSize = clampBatchSize(next.batchSize || 5);
     next.autoBackup = Boolean(next.autoBackup);
     safeWriteJson(storage, CONFIG_STORAGE_KEY, next);
     return next;
   }
 
-  function resolveEffectiveToken(configOverride, storage) {
+  function resolveTokenSource(configOverride, storage) {
     const cfg = configOverride || loadConfig(storage);
     if (cfg && cfg.token && String(cfg.token).trim()) {
-      return String(cfg.token).trim();
+      return { token: String(cfg.token).trim(), isFallback: false };
     }
     try {
       const ghCfg = globalScope.AmyGitHubSync?.loadConfig?.(storage);
       if (ghCfg && ghCfg.token && String(ghCfg.token).trim()) {
-        return String(ghCfg.token).trim();
+        return { token: String(ghCfg.token).trim(), isFallback: true };
       }
     } catch (_) {}
     const rawSync = safeReadJson(storage, "amy_github_sync_config_v1", null);
-    return rawSync && typeof rawSync.token === "string" ? rawSync.token.trim() : "";
+    const tok = rawSync && typeof rawSync.token === "string" ? rawSync.token.trim() : "";
+    return { token: tok, isFallback: Boolean(tok) };
+  }
+
+  function resolveEffectiveToken(configOverride, storage) {
+    return resolveTokenSource(configOverride, storage).token;
   }
 
   function canUpload(storage) {
@@ -554,6 +567,7 @@
     if (status === 404) return "Repositori atau branch video tidak ditemukan (404).";
     if (status === 409) return "Konflik versi manifest di GitHub (409). Coba lagi.";
     if (status === 413 || status === 422) return "Ukuran video terlalu besar atau path ditolak GitHub (maks 50 MB).";
+    if (status === 429) return "Batas kecepatan GitHub tercapai (429). Tunggu sebentar lalu lanjutkan Part berikutnya.";
     return fallback || `Gagal menghubungi GitHub (HTTP ${status || "error"}).`;
   }
 
@@ -1136,21 +1150,242 @@
     }
   }
 
-  async function backupAllLocalVideosToCloud({ fetchImpl, storage, openDb = defaultOpenDb, onProgress, configOverride } = {}) {
-    const token = resolveEffectiveToken(configOverride, storage);
-    if (!token) return { ok: false, error: "Token PAT GitHub belum diisi." };
+  function delayMs(ms) {
+    if (!(ms > 0)) return Promise.resolve();
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
 
+  function isVideoItemRecord(it) {
+    if (!it || it.isCloudOnly || !it.fileId) return false;
+    return it.mediaKind === "video" ||
+      it.type === "Video Pembelajaran" ||
+      (it.mediaType && String(it.mediaType).startsWith("video/"));
+  }
+
+  async function readLocalMediaItems({ storage, openDb = defaultOpenDb } = {}) {
     const metaRec = await readStoreRecord(META_STORE, "items.v2", openDb);
     let localItems = Array.isArray(metaRec?.value) ? metaRec.value : null;
     if (!localItems) {
       localItems = safeReadJson(storage, "tradingLibraryManager.items.v1", []);
     }
-    const localVideos = (Array.isArray(localItems) ? localItems : []).filter((it) => {
-      if (!it || it.isCloudOnly || !it.fileId) return false;
-      return it.mediaKind === "video" ||
-        it.type === "Video Pembelajaran" ||
-        (it.mediaType && String(it.mediaType).startsWith("video/"));
-    });
+    return Array.isArray(localItems) ? localItems : [];
+  }
+
+  async function persistLocalMediaItems(items, { storage, openDb = defaultOpenDb } = {}) {
+    if (!Array.isArray(items)) return;
+    await writeMetaRecord("items.v2", items, openDb);
+    safeWriteJson(storage, "tradingLibraryManager.items.v1", items);
+  }
+
+  async function getLocalVideoBackupSummary({ storage, openDb = defaultOpenDb } = {}) {
+    const items = await readLocalMediaItems({ storage, openDb });
+    const videos = items.filter(isVideoItemRecord);
+    const synced = videos.filter((it) => Boolean(it.cloudSynced && (it.cloudUrl || it.cloudPath))).length;
+    return {
+      totalLocal: videos.length,
+      syncedLocal: synced,
+      pendingLocal: Math.max(0, videos.length - synced)
+    };
+  }
+
+  async function preflightUploadAccess(cfg, tokenInfo, { fetchImpl } = {}) {
+    const parsed = parseRepoSlug(cfg.repo);
+    if (!parsed.valid) return { ok: false, error: parsed.error };
+    const branchCheck = validateBranchName(cfg.branch);
+    if (!branchCheck.valid) return { ok: false, error: branchCheck.error };
+
+    const doFetch = resolveFetch(fetchImpl);
+    const headers = buildGithubHeaders(tokenInfo.token);
+    try {
+      const repoUrl = `${GITHUB_API_BASE}/repos/${encodeURIComponent(parsed.owner)}/${encodeURIComponent(parsed.name)}`;
+      const res = await doFetch(repoUrl, { method: "GET", headers, cache: "no-store" });
+      if (!res.ok) {
+        if ((res.status === 403 || res.status === 404) && tokenInfo.isFallback) {
+          return {
+            ok: false,
+            status: res.status,
+            error: `Token Cloud Sync di atas tidak punya akses ke ${parsed.slug}. Isi kotak "Token PAT Video" dengan token yang berizin Contents: Read and write untuk repo ini.`
+          };
+        }
+        return { ok: false, status: res.status, error: mapGithubError(res.status) };
+      }
+      const repoData = await res.json();
+      if (repoData && repoData.permissions && repoData.permissions.push === false) {
+        return {
+          ok: false,
+          status: 403,
+          error: tokenInfo.isFallback
+            ? `Token Cloud Sync di atas hanya bisa baca di ${parsed.slug}. Isi "Token PAT Video" dengan izin Contents: Read and write.`
+            : `Token PAT Video hanya punya izin baca (Read-only) di ${parsed.slug}. Aktifkan izin Contents: Read and write.`
+        };
+      }
+      return { ok: true, parsed, branchCheck, isPrivate: Boolean(repoData?.private) };
+    } catch (_) {
+      return { ok: false, error: "Gagal memeriksa akses repo GitHub. Periksa koneksi internet." };
+    }
+  }
+
+  async function commitManifestEntries(cfg, parsed, branchCheck, token, newEntries, remoteState, { fetchImpl, storage } = {}) {
+    if (!Array.isArray(newEntries) || !newEntries.length) {
+      return { ok: true, totalCloudCount: remoteState?.manifest?.videos?.length || getCachedCatalog(storage).videos.length };
+    }
+    const doFetch = resolveFetch(fetchImpl);
+    const headers = buildGithubHeaders(token);
+    let manifestSha = remoteState?.sha || null;
+    let currentVideos = Array.isArray(remoteState?.manifest?.videos) ? remoteState.manifest.videos.slice() : [];
+    const nowIso = new Date().toISOString();
+    const lastTitle = newEntries[0]?.title || "batch";
+
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const mergedVideos = deduplicateManifestVideos([...newEntries, ...currentVideos], parsed.slug, branchCheck.branch);
+      const nextManifest = {
+        schemaVersion: 1,
+        app: "amy-fx-pro",
+        updatedAt: nowIso,
+        videos: mergedVideos
+      };
+      const putBody = {
+        message: newEntries.length === 1
+          ? `video(manifest): add ${lastTitle}`
+          : `video(manifest): add ${newEntries.length} videos`,
+        content: encodeBase64Utf8(JSON.stringify(nextManifest, null, 2)),
+        branch: branchCheck.branch
+      };
+      if (manifestSha) putBody.sha = manifestSha;
+
+      const putManRes = await doFetch(
+        buildContentsUrl(parsed.owner, parsed.name, MANIFEST_PATH, ""),
+        {
+          method: "PUT",
+          headers: { ...headers, "Content-Type": "application/json" },
+          body: JSON.stringify(putBody)
+        }
+      );
+
+      if (putManRes.ok) {
+        const manJson = await putManRes.json().catch(() => null);
+        const savedCat = saveCachedCatalog({
+          repo: parsed.slug,
+          branch: branchCheck.branch,
+          updatedAt: nowIso,
+          videos: mergedVideos
+        }, storage);
+        saveConfig({ connected: true, lastBackupAt: nowIso, lastCatalogSyncAt: savedCat.fetchedAt }, storage);
+        emitEvent("amyfx:cloud-video-updated", savedCat);
+        return {
+          ok: true,
+          sha: manJson?.content?.sha || manifestSha,
+          videos: mergedVideos,
+          totalCloudCount: mergedVideos.length
+        };
+      }
+
+      if (putManRes.status === 409 && attempt === 0) {
+        const refreshed = await fetchRemoteManifestAuth(cfg, token, { fetchImpl });
+        if (refreshed.ok) {
+          manifestSha = refreshed.sha;
+          currentVideos = refreshed.manifest.videos;
+          continue;
+        }
+      }
+      return { ok: false, status: putManRes.status, error: mapGithubError(putManRes.status) };
+    }
+    return { ok: false, error: "Gagal memperbarui katalog video di GitHub." };
+  }
+
+  async function uploadSingleBinaryToCloud(cfg, parsed, branchCheck, token, item, blobInput, remoteManifest, { fetchImpl, onProgress } = {}) {
+    const size = Number(blobInput.size || blobInput.byteLength || item?.mediaSize || 0);
+    if (size <= 0) return { ok: false, error: "File video kosong." };
+    if (size > MAX_CLOUD_VIDEO_BYTES) {
+      return {
+        ok: false,
+        tooLarge: true,
+        error: `Ukuran "${item?.title || "video"}" (${(size / (1024 * 1024)).toFixed(1)} MB) melebihi batas 50 MB per video untuk Cloud GitHub.`
+      };
+    }
+
+    const report = (msg) => { if (typeof onProgress === "function") onProgress(msg); };
+    report("Menghitung sidik jari SHA-256...");
+    const sha256 = await computeSha256Hex(blobInput);
+    const fileName = String(item?.mediaName || blobInput.name || `${item?.title || "video"}.mp4`).trim();
+    const mimeType = String(item?.mediaType || blobInput.type || "video/mp4");
+    const cloudPath = buildSafeCloudPath(sha256, fileName, mimeType);
+    const title = String(item?.title || fileName.replace(/\.[^/.]+$/, "") || "Video Trading");
+
+    const dupCheck = findDuplicateVideo(
+      { sha256, cloudPath, fileName, title, size },
+      remoteManifest?.videos || []
+    );
+    if (dupCheck.duplicate && dupCheck.existing) {
+      return { ok: true, duplicate: true, reason: dupCheck.reason, sha256, entry: dupCheck.existing };
+    }
+
+    const doFetch = resolveFetch(fetchImpl);
+    const headers = buildGithubHeaders(token);
+    const existingFileRes = await doFetch(
+      buildContentsUrl(parsed.owner, parsed.name, cloudPath, branchCheck.branch),
+      { method: "GET", headers, cache: "no-store" }
+    );
+
+    if (!existingFileRes.ok) {
+      report(`Mengunggah "${title}" (${(size / (1024 * 1024)).toFixed(1)} MB)...`);
+      const base64Data = await blobToBase64(blobInput);
+      const putFileRes = await doFetch(
+        buildContentsUrl(parsed.owner, parsed.name, cloudPath, ""),
+        {
+          method: "PUT",
+          headers: { ...headers, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: `video(cloud): upload ${title}`,
+            content: base64Data,
+            branch: branchCheck.branch
+          })
+        }
+      );
+      if (!putFileRes.ok) {
+        return { ok: false, status: putFileRes.status, error: mapGithubError(putFileRes.status) };
+      }
+    }
+
+    const nowIso = new Date().toISOString();
+    const rawThumb = String(item?.thumbnailUrl || item?.videoThumb || "").trim();
+    const safeThumb = isSafeThumbnailUrl(rawThumb) ? rawThumb : "";
+    const newEntry = sanitizeCloudVideoEntry({
+      id: `cloud_vid_${sha256.slice(0, 16)}`,
+      sha256,
+      title,
+      category: String(item?.category || "Setup XAU"),
+      tags: Array.isArray(item?.tags) && item.tags.length ? item.tags : ["Video", "Cloud"],
+      notes: String(item?.notes || ""),
+      fileName,
+      cloudPath,
+      mediaUrl: buildRawVideoUrl(parsed.slug, branchCheck.branch, cloudPath),
+      thumbnailUrl: safeThumb,
+      mediaType: mimeType.startsWith("video/") ? mimeType : "video/mp4",
+      size,
+      uploadedAt: nowIso,
+      updatedAt: nowIso
+    }, parsed.slug, branchCheck.branch);
+
+    return { ok: true, duplicate: false, sha256, entry: newEntry };
+  }
+
+  async function backupAllLocalVideosToCloud({
+    fetchImpl,
+    storage,
+    openDb = defaultOpenDb,
+    onProgress,
+    configOverride,
+    batchSize,
+    shouldStop,
+    interUploadDelayMs = 300
+  } = {}) {
+    const cfg = configOverride ? { ...loadConfig(storage), ...configOverride } : loadConfig(storage);
+    const tokenInfo = resolveTokenSource(cfg, storage);
+    if (!tokenInfo.token) return { ok: false, error: "Token PAT GitHub belum diisi di Pengaturan → Cloud Sync." };
+
+    let localItems = await readLocalMediaItems({ storage, openDb });
+    const localVideos = localItems.filter(isVideoItemRecord);
 
     if (!localVideos.length) {
       return {
@@ -1158,22 +1393,143 @@
         uploadedCount: 0,
         skippedDuplicates: 0,
         failedCount: 0,
+        totalLocalVideos: 0,
+        syncedLocalCount: 0,
+        remainingCount: 0,
+        batchSize: clampBatchSize(batchSize ?? cfg.batchSize),
         totalCloudCount: getCachedCatalog(storage).videos.length,
         errors: [],
         message: "Belum ada video lokal di perangkat untuk dibackup."
       };
     }
 
-    let uploadedCount = 0;
-    let skippedDuplicates = 0;
-    let failedCount = 0;
-    const errors = [];
-    const updatedMap = new Map();
+    if (typeof onProgress === "function") {
+      onProgress("Memeriksa izin token & koneksi repo GitHub...");
+    }
+    const preflight = await preflightUploadAccess(cfg, tokenInfo, { fetchImpl });
+    if (!preflight.ok) {
+      return {
+        ok: false,
+        preflightFailed: true,
+        status: preflight.status,
+        error: preflight.error,
+        uploadedCount: 0,
+        skippedDuplicates: 0,
+        failedCount: 0,
+        totalLocalVideos: localVideos.length,
+        syncedLocalCount: localVideos.filter((v) => v.cloudSynced && (v.cloudUrl || v.cloudPath)).length,
+        remainingCount: localVideos.filter((v) => !(v.cloudSynced && (v.cloudUrl || v.cloudPath))).length,
+        batchSize: clampBatchSize(batchSize ?? cfg.batchSize),
+        totalCloudCount: getCachedCatalog(storage).videos.length,
+        errors: [preflight.error]
+      };
+    }
 
-    for (let i = 0; i < localVideos.length; i += 1) {
-      const item = localVideos[i];
+    const { parsed, branchCheck } = preflight;
+    const branchEnsure = await ensureVideoBranch(cfg, tokenInfo.token, { fetchImpl });
+    if (!branchEnsure.ok) {
+      return {
+        ok: false,
+        error: branchEnsure.error,
+        uploadedCount: 0,
+        skippedDuplicates: 0,
+        failedCount: 0,
+        totalLocalVideos: localVideos.length,
+        syncedLocalCount: localVideos.filter((v) => v.cloudSynced && (v.cloudUrl || v.cloudPath)).length,
+        remainingCount: localVideos.filter((v) => !(v.cloudSynced && (v.cloudUrl || v.cloudPath))).length,
+        batchSize: clampBatchSize(batchSize ?? cfg.batchSize),
+        totalCloudCount: getCachedCatalog(storage).videos.length,
+        errors: [branchEnsure.error]
+      };
+    }
+
+    const remote = await fetchRemoteManifestAuth(cfg, tokenInfo.token, { fetchImpl });
+    if (!remote.ok) {
+      return {
+        ok: false,
+        error: remote.error,
+        uploadedCount: 0,
+        skippedDuplicates: 0,
+        failedCount: 0,
+        totalLocalVideos: localVideos.length,
+        syncedLocalCount: localVideos.filter((v) => v.cloudSynced && (v.cloudUrl || v.cloudPath)).length,
+        remainingCount: localVideos.filter((v) => !(v.cloudSynced && (v.cloudUrl || v.cloudPath))).length,
+        batchSize: clampBatchSize(batchSize ?? cfg.batchSize),
+        totalCloudCount: getCachedCatalog(storage).videos.length,
+        errors: [remote.error]
+      };
+    }
+
+    // Reconcile any local video that already exists in remote manifest (mark cloudSynced immediately)
+    let reconciled = 0;
+    const pendingVideos = [];
+    const remoteVideos = remote.manifest.videos.slice();
+    for (const item of localVideos) {
+      const alreadyMarkedSynced = Boolean(item.cloudSynced && (item.cloudUrl || item.cloudPath));
+      if (alreadyMarkedSynced) continue;
+      const remoteDup = findDuplicateVideo(item, remoteVideos);
+      if (remoteDup.duplicate && remoteDup.existing) {
+        reconciled += 1;
+        localItems = localItems.map((it) => (it && it.id === item.id ? {
+          ...it,
+          contentHash: item.contentHash || remoteDup.existing.sha256 || "",
+          sha256: item.sha256 || remoteDup.existing.sha256 || "",
+          cloudSynced: true,
+          cloudId: remoteDup.existing.id,
+          cloudPath: remoteDup.existing.cloudPath,
+          cloudUrl: remoteDup.existing.mediaUrl,
+          mediaUrl: item.mediaUrl || remoteDup.existing.mediaUrl
+        } : it));
+      } else {
+        pendingVideos.push(item);
+      }
+    }
+    if (reconciled > 0) {
+      await persistLocalMediaItems(localItems, { storage, openDb });
+    }
+
+    const effectiveBatchSize = batchSize === Infinity || batchSize === 0
+      ? pendingVideos.length
+      : clampBatchSize(batchSize ?? cfg.batchSize);
+
+    if (!pendingVideos.length) {
+      const savedCat = saveCachedCatalog({
+        repo: parsed.slug,
+        branch: branchCheck.branch,
+        updatedAt: remote.manifest.updatedAt,
+        videos: remoteVideos
+      }, storage);
+      return {
+        ok: true,
+        uploadedCount: 0,
+        skippedDuplicates: reconciled,
+        failedCount: 0,
+        totalLocalVideos: localVideos.length,
+        syncedLocalCount: localVideos.length,
+        remainingCount: 0,
+        batchSize: effectiveBatchSize,
+        totalCloudCount: savedCat.videos.length,
+        errors: [],
+        message: `Semua ${localVideos.length} video sudah tersinkron di Cloud.`
+      };
+    }
+
+    const batch = pendingVideos.slice(0, effectiveBatchSize);
+    let uploadedCount = 0;
+    let skippedDuplicates = reconciled;
+    let failedCount = 0;
+    let stopped = false;
+    const errors = [];
+    const partEntries = [];
+
+    for (let i = 0; i < batch.length; i += 1) {
+      if (typeof shouldStop === "function" && shouldStop()) {
+        stopped = true;
+        break;
+      }
+      const item = batch[i];
       if (typeof onProgress === "function") {
-        onProgress(`Memproses video ${i + 1}/${localVideos.length}: ${item.title || item.mediaName || "Video"}...`);
+        onProgress(`Part (${i + 1}/${batch.length}): ${item.title || item.mediaName || "Video"}...`);
       }
       const fileRec = await readStoreRecord(FILE_STORE, item.fileId, openDb);
       if (!fileRec?.blob) {
@@ -1182,47 +1538,99 @@
         continue;
       }
 
-      const res = await uploadVideoToCloud(item, fileRec.blob, {
-        fetchImpl,
-        storage,
-        configOverride,
-        onProgress: (subMsg) => {
-          if (typeof onProgress === "function") onProgress(`[${i + 1}/${localVideos.length}] ${subMsg}`);
-        }
-      });
+      try {
+        const res = await uploadSingleBinaryToCloud(
+          cfg,
+          parsed,
+          branchCheck,
+          tokenInfo.token,
+          item,
+          fileRec.blob,
+          { videos: [...partEntries, ...remoteVideos] },
+          {
+            fetchImpl,
+            onProgress: (subMsg) => {
+              if (typeof onProgress === "function") onProgress(`[${i + 1}/${batch.length}] ${subMsg}`);
+            }
+          }
+        );
 
-      if (res.ok && res.entry) {
-        if (res.duplicate) skippedDuplicates += 1;
-        else uploadedCount += 1;
-        updatedMap.set(item.id, {
-          ...item,
-          contentHash: res.sha256 || res.entry.sha256 || item.contentHash || "",
-          sha256: res.sha256 || res.entry.sha256 || item.sha256 || "",
-          cloudSynced: true,
-          cloudId: res.entry.id,
-          cloudPath: res.entry.cloudPath,
-          cloudUrl: res.entry.mediaUrl,
-          mediaUrl: item.mediaUrl || res.entry.mediaUrl
-        });
-      } else {
+        if (res.ok && res.entry) {
+          if (res.duplicate) {
+            skippedDuplicates += 1;
+          } else {
+            uploadedCount += 1;
+            partEntries.push(res.entry);
+          }
+          // Immediate per-video checkpoint so progress survives interruption
+          localItems = localItems.map((it) => (it && it.id === item.id ? {
+            ...it,
+            contentHash: res.sha256 || res.entry.sha256 || it.contentHash || "",
+            sha256: res.sha256 || res.entry.sha256 || it.sha256 || "",
+            cloudSynced: true,
+            cloudId: res.entry.id,
+            cloudPath: res.entry.cloudPath,
+            cloudUrl: res.entry.mediaUrl,
+            mediaUrl: it.mediaUrl || res.entry.mediaUrl
+          } : it));
+          await persistLocalMediaItems(localItems, { storage, openDb });
+        } else {
+          failedCount += 1;
+          errors.push(`${item.title || item.id}: ${res.error || "gagal upload"}`);
+          if (res.status === 401 || res.status === 403 || res.status === 429) {
+            break; // Stop batch early on auth/rate-limit error
+          }
+        }
+      } catch (_) {
         failedCount += 1;
-        errors.push(`${item.title || item.id}: ${res.error || "gagal upload"}`);
+        errors.push(`${item.title || item.id}: gagal memproses video`);
+      }
+
+      if (i < batch.length - 1 && interUploadDelayMs > 0) {
+        await delayMs(interUploadDelayMs);
       }
     }
 
-    if (updatedMap.size > 0 && Array.isArray(localItems)) {
-      const nextItems = localItems.map((it) => (it && updatedMap.has(it.id) ? updatedMap.get(it.id) : it));
-      await writeMetaRecord("items.v2", nextItems, openDb);
-      safeWriteJson(storage, "tradingLibraryManager.items.v1", nextItems);
+    let manifestError = "";
+    let totalCloudCount = remoteVideos.length;
+    if (partEntries.length > 0) {
+      if (typeof onProgress === "function") {
+        onProgress(`Menyimpan katalog Part (${partEntries.length} video)...`);
+      }
+      const manRes = await commitManifestEntries(
+        cfg,
+        parsed,
+        branchCheck,
+        tokenInfo.token,
+        partEntries,
+        remote,
+        { fetchImpl, storage }
+      );
+      if (manRes.ok) {
+        totalCloudCount = manRes.totalCloudCount;
+      } else {
+        manifestError = manRes.error || "Gagal menyimpan katalog manifest Part.";
+        errors.push(manifestError);
+      }
     }
 
-    const totalCloudCount = getCachedCatalog(storage).videos.length;
+    const syncedLocalCount = localItems.filter(isVideoItemRecord).filter((v) => Boolean(v.cloudSynced && (v.cloudUrl || v.cloudPath))).length;
+    const remainingCount = Math.max(0, localVideos.length - syncedLocalCount);
+    const hasProgress = uploadedCount > 0 || skippedDuplicates > 0;
+    const firstError = manifestError || errors[0] || "";
+
     return {
-      ok: failedCount === 0 || uploadedCount > 0 || skippedDuplicates > 0,
+      ok: !manifestError && (failedCount === 0 || hasProgress),
       uploadedCount,
       skippedDuplicates,
       failedCount,
+      stopped,
+      totalLocalVideos: localVideos.length,
+      syncedLocalCount,
+      remainingCount,
+      batchSize: effectiveBatchSize,
       totalCloudCount,
+      error: (!manifestError && hasProgress) ? "" : firstError,
       errors
     };
   }
@@ -1258,6 +1666,8 @@
     syncPublicCatalog,
     ensureVideoBranch,
     testVideoCloudConnection,
+    preflightUploadAccess,
+    getLocalVideoBackupSummary,
     uploadVideoToCloud,
     deleteCloudVideo,
     backupAllLocalVideosToCloud

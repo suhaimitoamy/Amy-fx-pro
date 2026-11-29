@@ -333,3 +333,153 @@ test('/api/cloud-videos serverless handler validates inputs, blocks traversal, a
   assert.equal(emptyMan.body.empty, true);
   assert.deepEqual(emptyMan.body.videos, []);
 });
+
+test('backupAllLocalVideosToCloud fails fast on 403 fallback token with actionable error message', async () => {
+  const storage = createMemoryStorage({
+    amy_github_sync_config_v1: JSON.stringify({
+      repo: 'suhaimitoamy/amyfx-private-sync',
+      branch: 'main',
+      token: 'github_pat_private_only'
+    }),
+    'tradingLibraryManager.items.v1': JSON.stringify([
+      { id: 'v1', fileId: 'f1', title: 'Video 1', mediaKind: 'video', mediaName: 'v1.mp4', mediaType: 'video/mp4', mediaSize: 16 }
+    ])
+  });
+
+  let fetchCalls = 0;
+  const mockFetch = async () => {
+    fetchCalls += 1;
+    return { ok: false, status: 403, json: async () => ({ message: 'Resource not accessible by personal access token' }) };
+  };
+
+  const res = await CV.backupAllLocalVideosToCloud({
+    fetchImpl: mockFetch,
+    storage,
+    openDb: async () => null
+  });
+  assert.equal(res.ok, false);
+  assert.equal(res.preflightFailed, true);
+  assert.equal(fetchCalls, 1);
+  assert.match(res.error, /Token PAT Video/i);
+  assert.match(res.error, /suhaimitoamy\/Amy-fx/);
+});
+
+test('backupAllLocalVideosToCloud uploads in parts with single manifest commit per part and checkpoints immediately', async () => {
+  const items = [1, 2, 3, 4, 5].map((n) => ({
+    id: `vid_${n}`,
+    fileId: `file_${n}`,
+    title: `Setup ${n}`,
+    mediaKind: 'video',
+    mediaName: `setup-${n}.mp4`,
+    mediaType: 'video/mp4',
+    mediaSize: 12
+  }));
+  const storage = createMemoryStorage({
+    [CV.CONFIG_STORAGE_KEY]: JSON.stringify({
+      repo: 'suhaimitoamy/Amy-fx',
+      branch: 'cloud-videos',
+      token: 'ghp_video_write_token',
+      batchSize: 2
+    }),
+    'tradingLibraryManager.items.v1': JSON.stringify(items)
+  });
+
+  const fakeBlobs = new Map(items.map((it, idx) => [
+    it.fileId,
+    { id: it.fileId, blob: new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112, 109, 112, 52, idx + 1]) }
+  ]));
+  const fakeDb = {
+    objectStoreNames: { contains: () => true },
+    close() {},
+    transaction: () => ({
+      objectStore: () => ({
+        get: (id) => {
+          const req = { result: id === 'items.v2' ? { id, value: JSON.parse(storage.getItem('tradingLibraryManager.items.v1')) } : fakeBlobs.get(id) };
+          queueMicrotask(() => req.onsuccess?.());
+          return req;
+        },
+        put: (val) => {
+          if (val?.id === 'items.v2') storage.setItem('tradingLibraryManager.items.v1', JSON.stringify(val.value));
+          const req = { result: true };
+          queueMicrotask(() => req.onsuccess?.());
+          return req;
+        }
+      })
+    })
+  };
+
+  let branchExists = true;
+  let manifestPutCalls = 0;
+  const remoteFiles = new Map();
+  const mockFetch = async (url, init = {}) => {
+    const method = (init.method || 'GET').toUpperCase();
+    if (url.endsWith('/repos/suhaimitoamy/Amy-fx') && method === 'GET') {
+      return { ok: true, status: 200, json: async () => ({ private: false, permissions: { push: true } }) };
+    }
+    if (url.endsWith('/branches/cloud-videos') && method === 'GET') {
+      return branchExists
+        ? { ok: true, status: 200, json: async () => ({ name: 'cloud-videos' }) }
+        : { ok: false, status: 404, json: async () => ({}) };
+    }
+    const m = url.match(/\/contents\/([^?]+)/);
+    if (m) {
+      const p = decodeURIComponent(m[1]);
+      if (method === 'GET') {
+        if (!remoteFiles.has(p)) return { ok: false, status: 404, json: async () => ({}) };
+        const rec = remoteFiles.get(p);
+        return { ok: true, status: 200, json: async () => ({ sha: rec.sha, content: rec.content }) };
+      }
+      if (method === 'PUT') {
+        const body = JSON.parse(init.body);
+        if (p === 'videos/manifest.json') manifestPutCalls += 1;
+        const sha = `sha_${p}_${manifestPutCalls}_${Math.random()}`;
+        remoteFiles.set(p, { sha, content: body.content });
+        return { ok: true, status: 200, json: async () => ({ content: { sha } }) };
+      }
+    }
+    return { ok: false, status: 500, json: async () => ({}) };
+  };
+
+  // Part 1: uploads 2 videos, 1 manifest commit, 3 remaining
+  const p1 = await CV.backupAllLocalVideosToCloud({
+    fetchImpl: mockFetch,
+    storage,
+    openDb: async () => fakeDb,
+    batchSize: 2,
+    interUploadDelayMs: 0
+  });
+  assert.equal(p1.ok, true);
+  assert.equal(p1.uploadedCount, 2);
+  assert.equal(p1.syncedLocalCount, 2);
+  assert.equal(p1.remainingCount, 3);
+  assert.equal(manifestPutCalls, 1);
+
+  // Part 2: uploads next 2 videos, 1 remaining
+  const p2 = await CV.backupAllLocalVideosToCloud({
+    fetchImpl: mockFetch,
+    storage,
+    openDb: async () => fakeDb,
+    batchSize: 2,
+    interUploadDelayMs: 0
+  });
+  assert.equal(p2.ok, true);
+  assert.equal(p2.uploadedCount, 2);
+  assert.equal(p2.syncedLocalCount, 4);
+  assert.equal(p2.remainingCount, 1);
+  assert.equal(manifestPutCalls, 2);
+
+  // Part 3: uploads final 1 video, 0 remaining
+  const p3 = await CV.backupAllLocalVideosToCloud({
+    fetchImpl: mockFetch,
+    storage,
+    openDb: async () => fakeDb,
+    batchSize: 2,
+    interUploadDelayMs: 0
+  });
+  assert.equal(p3.ok, true);
+  assert.equal(p3.uploadedCount, 1);
+  assert.equal(p3.syncedLocalCount, 5);
+  assert.equal(p3.remainingCount, 0);
+  assert.equal(p3.totalCloudCount, 5);
+  assert.equal(manifestPutCalls, 3);
+});

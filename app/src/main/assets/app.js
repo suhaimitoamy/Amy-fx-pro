@@ -2844,8 +2844,19 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
 
             <div class="gh-video-meta-strip" id="ghVideoMetaStrip">
-              <span>Tampil otomatis di tab Video semua pengguna</span>
+              <span id="ghVideoLocalSummary">Tampil otomatis di tab Video semua pengguna</span>
               <strong>${cvCount} video</strong>
+            </div>
+
+            <div class="profile-switch-row">
+              <div class="profile-switch-copy">
+                <strong>Ukuran Upload Ber-Part</strong>
+              </div>
+              <select id="ghVideoBatchSizeSelect" class="gh-sync-input gh-video-part-select" aria-label="Jumlah video per part">
+                <option value="3" ${(cvCfg.batchSize || 5) === 3 ? 'selected' : ''}>3 video / part</option>
+                <option value="5" ${(cvCfg.batchSize || 5) === 5 ? 'selected' : ''}>5 video / part</option>
+                <option value="10" ${(cvCfg.batchSize || 5) === 10 ? 'selected' : ''}>10 video / part</option>
+              </select>
             </div>
 
             <div class="profile-switch-row">
@@ -2860,8 +2871,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             <div class="gh-sync-actions-grid">
               <button type="button" id="ghVideoTestBtn" class="profile-btn-ghost">Tes &amp; Muat Katalog</button>
-              <button type="button" id="ghVideoBackupAllBtn" class="profile-btn-primary">Backup Semua Video</button>
+              <button type="button" id="ghVideoBackupAllBtn" class="profile-btn-primary">Upload 1 Part (${cvCfg.batchSize || 5})</button>
             </div>
+            <button type="button" id="ghVideoBackupAutoPartsBtn" class="profile-btn-ghost gh-video-auto-btn">Upload Semua Ber-Part (Otomatis)</button>
 
             <p id="ghVideoFeedback" class="gh-sync-feedback" role="status" aria-live="polite"></p>
           </section>
@@ -3252,12 +3264,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const ghVideoBranchInput = document.getElementById('ghVideoBranchInput');
     const ghVideoTokenInput = document.getElementById('ghVideoTokenInput');
     const ghVideoTokenToggleBtn = document.getElementById('ghVideoTokenToggleBtn');
+    const ghVideoBatchSizeSelect = document.getElementById('ghVideoBatchSizeSelect');
     const ghVideoAutoToggle = document.getElementById('ghVideoAutoToggle');
     const ghVideoTestBtn = document.getElementById('ghVideoTestBtn');
     const ghVideoBackupAllBtn = document.getElementById('ghVideoBackupAllBtn');
+    const ghVideoBackupAutoPartsBtn = document.getElementById('ghVideoBackupAutoPartsBtn');
     const ghVideoStatusBadge = document.getElementById('ghVideoStatusBadge');
     const ghVideoMetaStrip = document.getElementById('ghVideoMetaStrip');
+    const ghVideoLocalSummary = document.getElementById('ghVideoLocalSummary');
     const ghVideoFeedback = document.getElementById('ghVideoFeedback');
+    let autoPartsStopRequested = false;
+    let autoPartsRunning = false;
 
     function setVideoFeedback(msg, tone = '') {
       if (!ghVideoFeedback) return;
@@ -3266,11 +3283,15 @@ document.addEventListener('DOMContentLoaded', () => {
       if (tone) ghVideoFeedback.classList.add(tone);
     }
 
-    function refreshVideoCloudBadges() {
+    async function refreshVideoCloudBadges() {
       if (!cvApi) return;
       const cat = cvApi.getCachedCatalog();
       const count = Array.isArray(cat?.videos) ? cat.videos.length : 0;
       const cfg = cvApi.loadConfig();
+      const batchSz = Number(ghVideoBatchSizeSelect?.value || cfg.batchSize || 5);
+      if (ghVideoBackupAllBtn && !autoPartsRunning) {
+        ghVideoBackupAllBtn.textContent = `Upload 1 Part (${batchSz})`;
+      }
       if (ghVideoStatusBadge) {
         ghVideoStatusBadge.classList.remove('is-ok', 'is-warn', 'is-public');
         if (cfg.isPrivate === true) {
@@ -3288,16 +3309,35 @@ document.addEventListener('DOMContentLoaded', () => {
         const strong = ghVideoMetaStrip.querySelector('strong');
         if (strong) strong.textContent = `${count} video`;
       }
+      if (ghVideoLocalSummary && typeof cvApi.getLocalVideoBackupSummary === 'function') {
+        try {
+          const sum = await cvApi.getLocalVideoBackupSummary();
+          if (sum.totalLocal > 0) {
+            ghVideoLocalSummary.textContent = `${sum.syncedLocal}/${sum.totalLocal} video lokal di Cloud · ${sum.pendingLocal} tersisa`;
+          } else {
+            ghVideoLocalSummary.textContent = 'Tampil otomatis di tab Video semua pengguna';
+          }
+        } catch (_) {}
+      }
     }
+    refreshVideoCloudBadges();
 
     function readVideoConfigPatch() {
       return {
         repo: String(ghVideoRepoInput?.value || 'suhaimitoamy/Amy-fx').trim(),
         branch: String(ghVideoBranchInput?.value || 'cloud-videos').trim(),
         token: String(ghVideoTokenInput?.value || '').trim(),
+        batchSize: Number(ghVideoBatchSizeSelect?.value || 5) || 5,
         autoBackup: Boolean(ghVideoAutoToggle?.checked)
       };
     }
+
+    ghVideoBatchSizeSelect?.addEventListener('change', () => {
+      if (!cvApi) return;
+      const patch = readVideoConfigPatch();
+      cvApi.saveConfig(patch);
+      refreshVideoCloudBadges();
+    });
 
     ghVideoTokenToggleBtn?.addEventListener('click', () => {
       if (!ghVideoTokenInput) return;
@@ -3358,8 +3398,23 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
+    function formatBatchSummary(res, partLabel = '') {
+      if (res.message) return res.message;
+      const parts = [];
+      if (partLabel) parts.push(partLabel);
+      if (res.uploadedCount > 0) parts.push(`${res.uploadedCount} diunggah`);
+      if (res.skippedDuplicates > 0) parts.push(`${res.skippedDuplicates} duplikat dilewati`);
+      if (res.failedCount > 0) parts.push(`${res.failedCount} gagal`);
+      if (Number.isFinite(res.remainingCount)) {
+        parts.push(res.remainingCount > 0 ? `${res.remainingCount} tersisa` : 'Semua selesai');
+      } else {
+        parts.push(`Total ${res.totalCloudCount} video di Cloud`);
+      }
+      return parts.join(' · ');
+    }
+
     ghVideoBackupAllBtn?.addEventListener('click', async () => {
-      if (!cvApi) return;
+      if (!cvApi || autoPartsRunning) return;
       const patch = readVideoConfigPatch();
       cvApi.saveConfig(patch);
       if (!cvApi.resolveEffectiveToken(patch)) {
@@ -3369,34 +3424,107 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       ghVideoBackupAllBtn.disabled = true;
       if (ghVideoTestBtn) ghVideoTestBtn.disabled = true;
-      setVideoFeedback('Memindai video lokal & memeriksa duplikat di Cloud...');
+      if (ghVideoBackupAutoPartsBtn) ghVideoBackupAutoPartsBtn.disabled = true;
+      setVideoFeedback(`Memulai Upload 1 Part (maks ${patch.batchSize} video)...`);
       try {
         const res = await cvApi.backupAllLocalVideosToCloud({
           configOverride: patch,
+          batchSize: patch.batchSize,
           onProgress: (msg) => setVideoFeedback(msg)
         });
-        refreshVideoCloudBadges();
+        await refreshVideoCloudBadges();
         if (res.ok) {
-          if (res.message) {
-            setVideoFeedback(res.message, 'is-ok');
-            showToast(res.message);
-          } else {
-            const parts = [];
-            if (res.uploadedCount > 0) parts.push(`${res.uploadedCount} diunggah`);
-            if (res.skippedDuplicates > 0) parts.push(`${res.skippedDuplicates} duplikat dilewati`);
-            if (res.failedCount > 0) parts.push(`${res.failedCount} gagal`);
-            parts.push(`Total ${res.totalCloudCount} video di Cloud`);
-            const summary = parts.join(' · ');
-            setVideoFeedback(summary, res.failedCount > 0 && res.uploadedCount === 0 ? 'is-error' : 'is-ok');
-            showToast(summary);
-          }
+          const summary = formatBatchSummary(res);
+          const tone = res.failedCount > 0 && res.uploadedCount === 0 && res.skippedDuplicates === 0 ? 'is-error' : 'is-ok';
+          setVideoFeedback(summary, tone);
+          showToast(summary);
         } else {
-          setVideoFeedback(res.error || 'Backup video ke Cloud gagal.', 'is-error');
-          showToast(res.error || 'Backup video gagal.');
+          const errMsg = res.error || res.errors?.[0] || 'Backup video ke Cloud gagal.';
+          setVideoFeedback(errMsg, 'is-error');
+          showToast(errMsg);
         }
       } finally {
         ghVideoBackupAllBtn.disabled = false;
         if (ghVideoTestBtn) ghVideoTestBtn.disabled = false;
+        if (ghVideoBackupAutoPartsBtn) ghVideoBackupAutoPartsBtn.disabled = false;
+      }
+    });
+
+    ghVideoBackupAutoPartsBtn?.addEventListener('click', async () => {
+      if (!cvApi) return;
+      if (autoPartsRunning) {
+        autoPartsStopRequested = true;
+        ghVideoBackupAutoPartsBtn.disabled = true;
+        ghVideoBackupAutoPartsBtn.textContent = 'Menghentikan setelah video ini...';
+        return;
+      }
+      const patch = readVideoConfigPatch();
+      cvApi.saveConfig(patch);
+      if (!cvApi.resolveEffectiveToken(patch)) {
+        setVideoFeedback('Isi Token PAT di Cloud Sync atau Token Video terlebih dahulu.', 'is-error');
+        showToast('Token PAT belum diisi.');
+        return;
+      }
+
+      autoPartsRunning = true;
+      autoPartsStopRequested = false;
+      if (ghVideoBackupAllBtn) ghVideoBackupAllBtn.disabled = true;
+      if (ghVideoTestBtn) ghVideoTestBtn.disabled = true;
+      ghVideoBackupAutoPartsBtn.textContent = '⏹ Hentikan Upload Ber-Part';
+
+      let partNumber = 0;
+      let totalUploaded = 0;
+      let totalSkipped = 0;
+      let totalFailed = 0;
+
+      try {
+        while (!autoPartsStopRequested) {
+          partNumber += 1;
+          setVideoFeedback(`Menyiapkan Part ${partNumber} (${patch.batchSize} video/part)...`);
+          const res = await cvApi.backupAllLocalVideosToCloud({
+            configOverride: patch,
+            batchSize: patch.batchSize,
+            shouldStop: () => autoPartsStopRequested,
+            onProgress: (msg) => setVideoFeedback(`Part ${partNumber} · ${msg}`)
+          });
+          await refreshVideoCloudBadges();
+
+          if (!res.ok) {
+            const errMsg = res.error || res.errors?.[0] || 'Backup video ke Cloud gagal.';
+            setVideoFeedback(errMsg, 'is-error');
+            showToast(errMsg);
+            break;
+          }
+
+          totalUploaded += Number(res.uploadedCount || 0);
+          totalSkipped += Number(res.skippedDuplicates || 0);
+          totalFailed += Number(res.failedCount || 0);
+
+          if (res.stopped || autoPartsStopRequested) {
+            const pauseMsg = `Dijeda di Part ${partNumber}: ${totalUploaded} diunggah · ${res.remainingCount || 0} tersisa (tersimpan aman).`;
+            setVideoFeedback(pauseMsg, 'is-ok');
+            showToast(pauseMsg);
+            break;
+          }
+
+          if (!res.remainingCount || res.remainingCount <= 0) {
+            const doneMsg = res.message || `Selesai (${partNumber} Part): ${totalUploaded} diunggah · ${totalSkipped} duplikat dilewati · Total ${res.totalCloudCount} di Cloud.`;
+            setVideoFeedback(doneMsg, 'is-ok');
+            showToast(doneMsg);
+            break;
+          }
+
+          setVideoFeedback(`Part ${partNumber} selesai (${totalUploaded} diunggah, ${res.remainingCount} tersisa). Jeda singkat...`, 'is-ok');
+          await new Promise((r) => setTimeout(r, 1200));
+        }
+      } finally {
+        autoPartsRunning = false;
+        autoPartsStopRequested = false;
+        if (ghVideoBackupAllBtn) ghVideoBackupAllBtn.disabled = false;
+        if (ghVideoTestBtn) ghVideoTestBtn.disabled = false;
+        ghVideoBackupAutoPartsBtn.disabled = false;
+        ghVideoBackupAutoPartsBtn.textContent = 'Upload Semua Ber-Part (Otomatis)';
+        refreshVideoCloudBadges();
       }
     });
 
@@ -3967,10 +4095,12 @@ document.addEventListener('DOMContentLoaded', () => {
         showToast('Atur Token PAT di Pengaturan → Cloud Sync dulu.');
         return;
       }
+      const cfgNow = cvApi.loadConfig?.() || { batchSize: 5 };
+      const partSize = cfgNow.batchSize || 5;
       cloudBackupAllHeadBtn.disabled = true;
-      showToast('Membackup video lokal ke Cloud (anti-duplikat)...');
+      showToast(`Membackup 1 Part (${partSize} video) ke Cloud...`);
       try {
-        const res = await cvApi.backupAllLocalVideosToCloud();
+        const res = await cvApi.backupAllLocalVideosToCloud({ batchSize: partSize });
         if (res?.ok) {
           if (res.message) {
             showToast(res.message);
@@ -3979,11 +4109,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (res.uploadedCount > 0) parts.push(`${res.uploadedCount} diunggah`);
             if (res.skippedDuplicates > 0) parts.push(`${res.skippedDuplicates} duplikat dilewati`);
             if (res.failedCount > 0) parts.push(`${res.failedCount} gagal`);
+            if (res.remainingCount > 0) parts.push(`${res.remainingCount} tersisa (klik lagi)`);
             showToast(parts.join(' · ') || `Total ${res.totalCloudCount} video di Cloud.`);
           }
           renderMedia({ autoPlay: false, skipCloudSync: true });
         } else {
-          showToast(res?.error || 'Gagal backup video ke Cloud.');
+          showToast(res?.error || res?.errors?.[0] || 'Gagal backup video ke Cloud.');
         }
       } finally {
         cloudBackupAllHeadBtn.disabled = false;

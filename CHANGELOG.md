@@ -1,3 +1,10 @@
+## 2.0.0-pro.488
+
+- fix(cloud-video): Perombakan backup Cloud Video Publik menjadi mode upload ber-part (`cloud-video-sync.js`, `app.js`, `amyfx-natural-ui-pro355.css`):
+  1. **Upload Ber-Part (`batchSize` 3/5/10) + 1 Manifest Commit Per Part:** Mengupload video per part dengan checkpoint lokal langsung per video (aman dilanjutkan kapan saja tanpa mengulang video yang sudah terunggah) dan 1x update `videos/manifest.json` per part agar bebas limit GitHub saat backup 52+ video.
+  2. **Preflight Cek Izin Token PAT & Pesan Error Spesifik:** Mengecek akses tulis repo target sebelum mulai loop, langsung menampilkan peringatan jelas jika Token PAT Video kosong dan token Cloud Sync atas hanya mengikat `amyfx-private-sync` (bukan `suhaimitoamy/Amy-fx`).
+  3. **Kontrol UI Lengkap:** Tambah ringkasan progres lokal (`X/Y di Cloud · Z tersisa`), tombol `Upload 1 Part`, dan tombol `Upload Semua Ber-Part (Otomatis)` lengkap dengan tombol `Hentikan`.
+
 ## 2.0.0-pro.487
 
 - feat(charts): Porting plugin chart `OpenCharts` v4 (`opencharts-plugins.js`) ke Vanilla JS Amy FX Pro (Fullscreen Mapping & Candle Replay Studio):
