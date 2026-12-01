@@ -70,7 +70,7 @@ test('profile displays a clean Amy FX Pro version while retaining the Pro update
   assert.match(version, /Versi Aplikasi/);
   assert.match(version, /data-profile-action=\\?"version/);
   assert.match(version, /AmyFXUpdate\?\.checkNow/);
-  assert.match(index, /<script src="app-version\.js"><\/script>\s*<script src="app\.js"><\/script>\s*<script src="update-checker\.js"><\/script>/);
+  assert.match(index, /<script(?:\s+defer)?\s+src="app-version\.js"><\/script>\s*<script(?:\s+defer)?\s+src="app\.js"><\/script>\s*<script(?:\s+defer)?\s+src="update-checker\.js"><\/script>/);
   const mappingUi = source(mappingUiUrl);
   assert.match(mappingUi, /window\.AmyFXUpdate\?\.checkNow\(\)/);
   assert.doesNotMatch(mappingUi, /window\.AmyFXUpdater/);

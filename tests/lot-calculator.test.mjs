@@ -172,9 +172,9 @@ test('Lot & Risk Calculator Engine: Formula Matematis & Presisi (Item 2.1)', asy
     rInput.value = '1.0';
     recalculateModalUI();
 
-    // SL diff = 6.50 pts. Risk = $30.00. Raw lot = 30 / 650 = 0.0461 -> 0.04 lot.
+    // SL diff = 6.50 pts. Target risk = $30.00. Raw lot = 30 / 650 = 0.0461 -> 0.04 lot -> actual risk = $26.00.
     assert.equal(lotRes.textContent, '0.04 LOT');
-    assert.ok(riskRes.textContent.includes('-$30.00'));
+    assert.ok(riskRes.textContent.includes('-$26.00'));
     assert.ok(riskRes.textContent.includes('-65 pips'));
 
     closeLotCalculator();

@@ -28,7 +28,8 @@ test('market intel page loads the ICT consumer without starting the legacy heatm
   assert.match(html, /data-amyfx-market-contract="v2"/);
   assert.match(html, /<script type="module" src="ict-intel\.js"><\/script>/);
   assert.doesNotMatch(html, /<script src="heatmap-v2\.js"/);
-  assert.ok(html.indexOf('data-amyfx-market-contract="v2"') < html.indexOf('<script src="app.js"></script>'));
+  const appScriptMatch = html.match(/<script(?:\s+defer)?\s+src="app\.js"><\/script>/);
+  assert.ok(appScriptMatch && html.indexOf('data-amyfx-market-contract="v2"') < appScriptMatch.index);
   assert.match(html, /Kalender/);
 });
 
