@@ -1,6 +1,7 @@
 import { buildMarketContext, isGoldMarketOpen, synthesizeD1FromH1 } from '../lib/scalper-engine/market-context.mjs';
 import { evaluateSixDrivers, SIX_ENGINE_VERSION } from '../lib/scalper-engine/six-drivers.mjs';
 import { baseVisuals } from '../lib/scalper-engine/amy-ict.mjs';
+import { analyzeAdaptivePlaybook, ADAPTIVE_TRAIL_MODES } from '../app/src/main/assets/apps/mapping/js/ict-workspace/adaptive-playbook-engine.js';
 
 let cachePayload = null;
 let cacheTime = 0;
@@ -222,6 +223,22 @@ export default async function handler(req, res) {
     const context = buildMarketContext({ h1, m15, m5, d1, calendar, nowSeconds: nowSec });
     const driverEvaluation = evaluateSixDrivers({ m15, m5, h1, d1, context, nowSeconds: nowSec });
 
+    const liveTickPrice = Number(context?.price) || m5.at(-1)?.close || m15.at(-1)?.close || NaN;
+    const levelsObj = context?.amy?.levels || {};
+    const adaptivePlaybook = analyzeAdaptivePlaybook({
+      h1Candles: h1,
+      m15Candles: m15,
+      m5Candles: m5,
+      livePrice: liveTickPrice,
+      nowMs: now,
+      pdh: Number(levelsObj.pdh),
+      pdl: Number(levelsObj.pdl),
+      asiaHigh: Number(levelsObj.asiaHigh),
+      asiaLow: Number(levelsObj.asiaLow),
+      trailMode: ADAPTIVE_TRAIL_MODES.R_STEP
+    });
+    context.adaptivePlaybook = adaptivePlaybook;
+
     const poiList = extractActivePoiList(context, m15, m5);
     context.poiList = poiList;
     if (context.amy) context.amy.poiList = poiList;
@@ -315,6 +332,7 @@ export default async function handler(req, res) {
       ok: true,
       mode: 'market_context',
       context,
+      adaptivePlaybook,
       event: context.event || null,
       generatedAt: new Date(nowSec * 1000).toISOString(),
       primary: active[0] || null,
@@ -331,6 +349,7 @@ export default async function handler(req, res) {
         result: {
           engine: 'amyfx-gold-context-v1',
           driverEvaluation,
+          adaptivePlaybook,
           context,
           news: context.news,
           event: context.event || null

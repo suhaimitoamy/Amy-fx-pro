@@ -1,19 +1,19 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.489/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.490/AmyFX-Pro-latest.apk",
   "changelog": [
-    "✦ Adaptive Multi-Playbook v11, Dealing Range Chart LWC & Anti-Paralysis Cockpit: Perombakan Mapping Cockpit dengan 1 Calm Decision Card (3 angka eksekusi M5 + Step-Trailing R-Step 2.5R / Pips 80-150), Quant & Macro-to-Mapping Bridge, Audit Kebocoran Disiplin di Jurnal, Daily Circuit Breaker lintas modul, Chart Dealing Range TradingView Lightweight Charts, pembaruan Bab 10–12 Academy, serta optimasi kompresi & lazy-load AMY."
+    "✦ Perombakan Menyeluruh Academy Bab 01–36 & Sinkronisasi Notifikasi Multi-Playbook v11: Seluruh 36 bab Academy (Level 0–6, Glosarium, Cheatsheet & AMY Knowledge Index) dirombak seragam dengan gaya pembahasan mendalam dan istilah teknis trading murni (Liquidity, Liquidity Pool, Market Context, Probabilitas, Order Flow), serta sinkronisasi penuh notifikasi HP Android terhadap Adaptive Multi-Playbook v11 (Calm Decision Card, Step-Trailing BEP 2.5R / Lock +1.5R)."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.489/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.490/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950489,
-  "latest_version_name": "2.0.0-pro.489",
+  "latest_version_code": 950490,
+  "latest_version_name": "2.0.0-pro.490",
   "mandatory": false,
   "releaseDate": "2026-12-01",
   "release_notes": [
-    "✦ Adaptive Multi-Playbook v11, Dealing Range Chart LWC & Anti-Paralysis Cockpit: Perombakan Mapping Cockpit dengan 1 Calm Decision Card (3 angka eksekusi M5 + Step-Trailing R-Step 2.5R / Pips 80-150), Quant & Macro-to-Mapping Bridge, Audit Kebocoran Disiplin di Jurnal, Daily Circuit Breaker lintas modul, Chart Dealing Range TradingView Lightweight Charts, pembaruan Bab 10–12 Academy, serta optimasi kompresi & lazy-load AMY."
+    "✦ Perombakan Menyeluruh Academy Bab 01–36 & Sinkronisasi Notifikasi Multi-Playbook v11: Seluruh 36 bab Academy (Level 0–6, Glosarium, Cheatsheet & AMY Knowledge Index) dirombak seragam dengan gaya pembahasan mendalam dan istilah teknis trading murni (Liquidity, Liquidity Pool, Market Context, Probabilitas, Order Flow), serta sinkronisasi penuh notifikasi HP Android terhadap Adaptive Multi-Playbook v11 (Calm Decision Card, Step-Trailing BEP 2.5R / Lock +1.5R)."
   ],
-  "version": "2.0.0-pro.489",
-  "versionCode": 950489,
+  "version": "2.0.0-pro.490",
+  "versionCode": 950490,
   "sha256": "68b9dcfd9feb0bb4866624c2ae75dabc4f38c9a2af9fde6c2fba189c26f40920"
 }

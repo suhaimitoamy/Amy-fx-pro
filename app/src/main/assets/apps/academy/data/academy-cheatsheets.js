@@ -57,12 +57,12 @@
           title: 'Aturan Baca Struktur & Top-Down',
           items: [
             '**Tren Naik (Bullish):** Higher High (HH) + Higher Low (HL) · **Tren Turun (Bearish):** Lower High (LH) + Lower Low (LL).',
-            '**Peran Timeframe:** H4/H1 = Kompas Peta Besar · M15 = Arena Struktur & POI · M5 = Konfirmasi Entry.',
+            '**Peran Timeframe:** H4/H1 = Penentu Trend & HTF Bias · M15 = Arena Struktur & POI · M5 = Konfirmasi Entry.',
             '**Dealing Range:** Diukur dari titik asal dorongan (*Strong Point*) ke ujung gelombang (*Weak Point*). Harga selalu berayun **ERL ↔ IRL**.'
           ]
         },
         {
-          title: '5 Kolam Liquidity Kunci Gold (BSL & SSL)',
+          title: '5 Liquidity Pool Kunci Gold (BSL & SSL)',
           items: [
             '**BSL (Atas):** Kumpulan SL Seller di atas **PDH**, **PWH**, **Asia High**, & **EQH** (Double Top rapi).',
             '**SSL (Bawah):** Kumpulan SL Buyer di bawah **PDL**, **PWL**, **Asia Low**, & **EQL** (Double Bottom rapi).',
@@ -87,7 +87,7 @@
       goldenLine: 'Jangan pernah trading di jam sepi atau menabrak News Lock — waktu yang tepat mengalahkan 10 indikator.',
       blocks: [
         {
-          title: 'Kompas Arah (DOL & AMD Harian)',
+          title: 'Panduan Bias (DOL & AMD Harian)',
           items: [
             '**DOL (Draw on Liquidity):** Magnet tujuan utama hari ini (Liquidity Pool Fresh terdekat atau HTF FVG/OB).',
             '**NY Midnight Open (`00:00 NY`):** **`12:00 WITA` (EDT Mar–Nov)** / **`13:00 WITA` (EST Nov–Mar)**. Hari Bullish = cari BUY di bawah garis ini; Hari Bearish = cari SELL di atas garis ini.',
@@ -193,7 +193,7 @@
           title: 'SOP Baku 6 Langkah Mapping Mandiri (10 Menit · Chart Kosong)',
           items: [
             '**1. Cek Kalender & Jam (1 mnt):** Cek berita merah USD (News Lock) & posisi jam Killzone WITA.',
-            '**2. Kompas Daily/H4 (2 mnt):** Tandai PDH/PDL, PWH/PWL, dan tentukan Daily Bias + DOL utama.',
+            '**2. Bias Daily/H4 (2 mnt):** Tandai PDH/PDL, PWH/PWL, dan tentukan Daily Bias + DOL utama.',
             '**3. Peta H1 (2 mnt):** Tandai Dealing Range aktif, NY Midnight Open, serta 1–2 POI HTF (FVG/OB/BPR) di Discount/Premium.',
             '**4. Saringan M15 (2 mnt):** Tandai Asia High/Low & cek apakah sudah terjadi Sweep atau masih menunggu.',
             '**5. Eksekusi M5 (2 mnt):** Tunggu konfirmasi Sweep → Displacement + MSS/CISD → pasang Limit + SL/TP (`R:R ≥ 1:2`).',

@@ -29,7 +29,8 @@ import {
   ADAPTIVE_PLAYBOOK_META,
   normalizeTrailMode,
   analyzeAdaptivePlaybook,
-  backfillAdaptivePlaybookTrades
+  backfillAdaptivePlaybookTrades,
+  evaluateAdaptiveNotificationEvents
 } from './adaptive-playbook-engine.js';
 import {
   BACKFILL_ENGINE_VERSION,
@@ -862,6 +863,7 @@ import {
     }
 
     syncAdaptiveAlarmButton();
+    dispatchAdaptivePlaybookNotifications(state, livePrice);
   }
 
   function renderAdaptiveAuditPanel(ctx) {
@@ -2745,10 +2747,44 @@ import {
     } catch (_) {}
   }
 
+  function loadActiveAdaptiveSetup() {
+    try {
+      const raw = localStorage.getItem('amyfx.adaptive.active_setup.v1');
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function saveActiveAdaptiveSetup(setup) {
+    try {
+      if (!setup) localStorage.removeItem('amyfx.adaptive.active_setup.v1');
+      else localStorage.setItem('amyfx.adaptive.active_setup.v1', JSON.stringify(setup));
+    } catch (_) {}
+  }
+
+  function dispatchAdaptivePlaybookNotifications(state, livePrice) {
+    const nowMs = Date.now();
+    if (!resolveGoldSessionState(nowMs).isOpen) return;
+    const prevSetup = loadActiveAdaptiveSetup();
+    const { alerts, nextActiveSetup } = evaluateAdaptiveNotificationEvents({
+      state,
+      activeSetup: prevSetup,
+      livePrice,
+      nowMs
+    });
+    saveActiveAdaptiveSetup(nextActiveSetup);
+    if (Array.isArray(alerts) && alerts.length > 0) {
+      dispatchPoiNotifications(alerts);
+    }
+  }
+
   function dispatchPoiNotifications(alerts) {
     if (!Array.isArray(alerts) || alerts.length === 0) return;
     for (const a of alerts) {
       if (!a || !a.title || !a.body) continue;
+      // When Adaptive Multi-Playbook v11 is active, suppress conflicting legacy POI popups
+      if (latestAdaptiveState && !String(a.type || '').startsWith('ADAPTIVE_')) continue;
       const dedupeKey = a.poiId && a.type ? `${a.poiId}:${a.type}` : `${a.title}|${a.body}`;
       if (hasRecentlyNotifiedPoi(dedupeKey)) continue;
       markPoiNotified(dedupeKey);

@@ -1331,7 +1331,12 @@ class MainActivity : Activity() {
                 val tLower = title.lowercase(java.util.Locale.ROOT)
                 val isUserPriceAlarm = tLower.contains("alarm harga") || tLower.contains("tes alarm") || tLower.contains("tes notifikasi")
                 val isLearning = tLower.contains("tingkatkan skill") || tLower.contains("materi terakhir") || tLower.contains("belajar")
-                val isPoiOrGold = tLower.contains("sentuh") || tLower.contains("disentuh") || tLower.contains("tp1") || tLower.contains("tp2") || tLower.contains("a+") || tLower.contains("peluru utama")
+                val isPoiOrGold = tLower.contains("sentuh") || tLower.contains("disentuh") || tLower.contains("tp1") || tLower.contains("tp2")
+                    || tLower.contains("a+") || tLower.contains("peluru utama")
+                    || tLower.contains("terkonfirmasi m5") || tLower.contains("siaga di lokasi")
+                    || tLower.contains("pullback m15") || tLower.contains("tepi range")
+                    || tLower.contains("judas sweep") || tLower.contains("fast breakout")
+                    || tLower.contains("bep") || tLower.contains("lock")
 
                 val channelId = when {
                     isUserPriceAlarm -> PriceAlertNativeEvaluator.CHANNEL_ID

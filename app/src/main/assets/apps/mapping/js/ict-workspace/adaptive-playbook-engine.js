@@ -1252,3 +1252,144 @@ export function backfillAdaptivePlaybookTrades({
     trailMode: mode
   };
 }
+
+/**
+ * Evaluates Adaptive Multi-Playbook state transitions and Step-Trailing SL milestones
+ * for top-of-screen phone notifications (WebView + Android NotificationGate).
+ */
+export function evaluateAdaptiveNotificationEvents({
+  state,
+  activeSetup = null,
+  livePrice = NaN,
+  nowMs = Date.now()
+} = {}) {
+  const alerts = [];
+  let nextActiveSetup = activeSetup ? { ...activeSetup } : null;
+
+  if (!state || !state.activePlaybook) {
+    return { alerts, nextActiveSetup };
+  }
+
+  const refPrice = Number.isFinite(Number(livePrice)) && Number(livePrice) > 0
+    ? Number(livePrice)
+    : Number(state.executionPlan?.entry);
+
+  // 1. Evaluate Step-Trailing SL Milestones & SL Hit for any active triggered setup (< 12h old)
+  if (nextActiveSetup && Number.isFinite(refPrice) && refPrice > 0) {
+    const ageMs = nowMs - (Number(nextActiveSetup.triggeredAt) || nowMs);
+    if (ageMs > 12 * 3600 * 1000) {
+      nextActiveSetup = null;
+    } else {
+      const isBuy = nextActiveSetup.side === 'BUY';
+      const hitSl = Number.isFinite(nextActiveSetup.sl)
+        && ((isBuy && refPrice <= nextActiveSetup.sl) || (!isBuy && refPrice >= nextActiveSetup.sl));
+      const hitLock1 = Number.isFinite(nextActiveSetup.lock1Price)
+        && ((isBuy && refPrice >= nextActiveSetup.lock1Price) || (!isBuy && refPrice <= nextActiveSetup.lock1Price));
+      const hitBep = Number.isFinite(nextActiveSetup.bepPrice)
+        && ((isBuy && refPrice >= nextActiveSetup.bepPrice) || (!isBuy && refPrice <= nextActiveSetup.bepPrice));
+
+      if (hitSl) {
+        if (!nextActiveSetup.slHit && !nextActiveSetup.bepHit && !nextActiveSetup.lock1Hit) {
+          alerts.push({
+            type: 'ADAPTIVE_SL',
+            poiId: `adp_${nextActiveSetup.id}`,
+            title: `🛡️ SL Ketat Tersentuh · ${nextActiveSetup.playbookName} ${nextActiveSetup.side}`,
+            body: `Batas SL Swing M5 $${Number(nextActiveSetup.sl).toFixed(2)} tersentuh (-${nextActiveSetup.riskPips}p). Disiplin risiko terjaga.`,
+            sound: 'default'
+          });
+        }
+        nextActiveSetup = null;
+      } else if (hitLock1 && !nextActiveSetup.lock1Hit) {
+        nextActiveSetup.bepHit = true;
+        nextActiveSetup.lock1Hit = true;
+        const lockLabel = nextActiveSetup.trailMode === ADAPTIVE_TRAIL_MODES.FIXED_USD ? '+150p Lock +50p' : '+4.0R Lock +1.5R';
+        alerts.push({
+          type: 'ADAPTIVE_LOCK',
+          poiId: `adp_${nextActiveSetup.id}`,
+          title: `🔒 ${lockLabel} · ${nextActiveSetup.playbookName} ${nextActiveSetup.side}`,
+          body: `Harga sentuh $${Number(nextActiveSetup.lock1Price).toFixed(2)}. Geser SL kunci profit ke $${Number(nextActiveSetup.lock1Sl).toFixed(2)}!`,
+          sound: 'gold'
+        });
+      } else if (hitBep && !nextActiveSetup.bepHit) {
+        nextActiveSetup.bepHit = true;
+        const bepLabel = nextActiveSetup.trailMode === ADAPTIVE_TRAIL_MODES.FIXED_USD ? '+80p BEP' : '+2.5R BEP';
+        alerts.push({
+          type: 'ADAPTIVE_BEP',
+          poiId: `adp_${nextActiveSetup.id}`,
+          title: `🛡️ ${bepLabel} Tercapai · ${nextActiveSetup.playbookName} ${nextActiveSetup.side}`,
+          body: `Harga sentuh $${Number(nextActiveSetup.bepPrice).toFixed(2)}. Geser SL ke Entry $${Number(nextActiveSetup.entry).toFixed(2)} (Bebas Risiko).`,
+          sound: 'gold'
+        });
+      }
+    }
+  }
+
+  const pb = state.activePlaybook;
+  const plan = state.executionPlan || {};
+  const sideIcon = plan.side === 'SELL' ? '🔴' : '🟢';
+  const isFixed = state.trailMode === ADAPTIVE_TRAIL_MODES.FIXED_USD;
+  const steps = Array.isArray(plan.trailing?.steps) ? plan.trailing.steps : [];
+  const bepStep = steps[0] || null;
+  const lockStep = steps[1] || null;
+
+  // 2. Evaluate Primary Adaptive Playbook Event
+  if (pb.status === 'BLOCKED' && pb.id === 'WHIPSAW_SHIELD' && state.killzone?.inKillzone) {
+    const bucket = Math.floor(nowMs / (30 * 60 * 1000));
+    alerts.push({
+      type: 'ADAPTIVE_WHIPSAW',
+      poiId: `adp_whipsaw_${bucket}`,
+      title: '🛡️ Perisai Whipsaw Aktif · Tahan Entry',
+      body: String(pb.detail || 'Volatilitas acak ekstrem. Tahan entry sampai struktur arah jelas.'),
+      sound: 'default'
+    });
+  } else if (pb.status === 'TRIGGERED' && plan.side && Number.isFinite(plan.entry) && Number.isFinite(plan.sl)) {
+    const setupId = `${pb.id}_${plan.side}_${plan.entry.toFixed(1)}_${plan.sl.toFixed(1)}`;
+    const bepText = bepStep
+      ? `BEP ${isFixed ? '+80p' : '+2.5R'} $${bepStep.triggerPrice.toFixed(2)}`
+      : (isFixed ? 'BEP +80p' : 'BEP +2.5R');
+    const targetText = pb.isRunner
+      ? (Number.isFinite(plan.maxRunnerPrice) ? `Runner 9R $${plan.maxRunnerPrice.toFixed(2)}` : 'Runner 2R–9R')
+      : (Number.isFinite(plan.swingTp) ? `Swing $${plan.swingTp.toFixed(2)}` : 'Scalp Swing');
+
+    if (!nextActiveSetup || nextActiveSetup.id !== setupId) {
+      nextActiveSetup = {
+        id: setupId,
+        playbookId: pb.id,
+        playbookName: pb.shortName || pb.name,
+        side: plan.side,
+        entry: plan.entry,
+        sl: plan.sl,
+        riskUsd: plan.riskUsd,
+        riskPips: plan.riskPips,
+        isRunner: Boolean(pb.isRunner),
+        swingTp: plan.swingTp,
+        trailMode: state.trailMode,
+        bepPrice: bepStep ? bepStep.triggerPrice : NaN,
+        lock1Price: lockStep ? lockStep.triggerPrice : NaN,
+        lock1Sl: lockStep ? lockStep.lockPrice : NaN,
+        bepHit: false,
+        lock1Hit: false,
+        slHit: false,
+        triggeredAt: nowMs
+      };
+      alerts.push({
+        type: 'ADAPTIVE_TRIGGERED',
+        poiId: `adp_${setupId}`,
+        title: `⚡ ${sideIcon} ${pb.shortName || pb.name} · Terkonfirmasi M5 (${plan.side})`,
+        body: `Entry $${plan.entry.toFixed(2)} | SL Ketat $${plan.sl.toFixed(2)} ($${Number(plan.riskUsd || 0).toFixed(2)}/${plan.riskPips}p) | ${bepText} | ${targetText}`,
+        sound: 'gold'
+      });
+    }
+  } else if (pb.status === 'ARMED' && plan.side && Number.isFinite(plan.entry) && Number.isFinite(plan.sl)) {
+    const armedId = `${pb.id}_${plan.side}_${plan.entry.toFixed(1)}`;
+    alerts.push({
+      type: 'ADAPTIVE_ARMED',
+      poiId: `adp_${armedId}`,
+      title: `👀 ${sideIcon} ${pb.shortName || pb.name} · Siaga di Lokasi (${plan.side})`,
+      body: `${pb.detail} · Zoom in M5, tunggu close M5 tembus $${plan.entry.toFixed(2)} (SL Ketat $${plan.sl.toFixed(2)}).`,
+      sound: 'gold'
+    });
+  }
+
+  return { alerts, nextActiveSetup };
+}

@@ -280,7 +280,7 @@
       term: 'Liquidity Run',
       fullName: 'Liquidity Run vs Sweep (Purge & Revert)',
       category: 'struktur',
-      simple: 'Tembusan level likuiditas (BSL/SSL) yang dilanjutkan ekspansi searah HTF Bias menuju DOL lebih jauh — kebalikan dari Liquidity Sweep (Purge & Revert) yang hanya menyapu SL lalu berbalik dengan CISD/MSS.',
+      simple: 'Tembusan level Liquidity (BSL/SSL) yang dilanjutkan ekspansi searah HTF Bias menuju DOL lebih jauh — kebalikan dari Liquidity Sweep (Purge & Revert) yang hanya menyapu SL lalu berbalik dengan CISD/MSS.',
       example: 'Pada hari Bullish menuju PDH, tembusan Asia High dengan Body Close penuh adalah Liquidity Run, bukan sinyal Sell counter-trend.',
       lessonId: 'inducement-idm-umpan-ritel',
       matchExact: ['Liquidity Run', 'Purge & Revert', 'Stop Hunt']

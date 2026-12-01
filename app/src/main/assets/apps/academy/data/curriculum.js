@@ -47,7 +47,7 @@
     {
       id: 2,
       code: 'Bagian III',
-      title: 'Kompas Arah: Draw on Liquidity, Bias & Waktu',
+      title: 'Panduan Bias: Draw on Liquidity, Daily Bias & Waktu',
       tagline: 'Pahami dulu ke mana harga menuju (DOL & Daily Bias) dan kapan algoritma bergerak (AMD, Killzone, Silver Bullet, Macro 20 menit, News Lock) sebelum mencari entry.'
     },
     {

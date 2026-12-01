@@ -23,7 +23,9 @@ public class AmyFxNotificationGate {
         if (t.contains("news") || t.contains("berita") || m.contains("breaking news")) return "News";
         if (t.contains("journal") || t.contains("jurnal")) return "Journal";
         if (t.contains("academy") || t.contains("akademi") || t.contains("belajar") || t.contains("materi") || t.contains("skill")) return "Academy";
-        if (t.contains("alarm harga") || t.contains("tes alarm") || t.contains("entry") || t.contains("sentuh") || t.contains("disentuh") || t.contains("tp1") || t.contains("tp2") || t.contains("jebol sl")) return "Dashboard";
+        if (t.contains("alarm harga") || t.contains("tes alarm") || t.contains("entry") || t.contains("sentuh") || t.contains("disentuh") || t.contains("tp1") || t.contains("tp2") || t.contains("jebol sl")
+                || t.contains("terkonfirmasi m5") || t.contains("siaga di lokasi") || t.contains("pullback m15") || t.contains("tepi range")
+                || t.contains("judas sweep") || t.contains("fast breakout") || t.contains("perisai whipsaw") || t.contains("bep") || t.contains("lock") || t.contains("sl ketat")) return "Dashboard";
         if (t.contains("target atas") || m.contains("bsl")) return "Analyze";
         if (t.contains("target bawah") || m.contains("ssl")) return "Analyze";
         if (t.contains("scanner") || m.contains("scanner")) return "Analyze";

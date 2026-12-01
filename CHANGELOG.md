@@ -1,3 +1,9 @@
+## 2.0.0-pro.490
+
+- feat(academy,notifications): Perombakan menyeluruh Amy FX Academy Bab 01–36 dan sinkronisasi notifikasi HP dengan Adaptive Multi-Playbook v11:
+  1. **Perombakan Total Academy Bab 01–36 (`level-0.js`, `levels-1-2.js`, `levels-3-4.js`, `levels-5-6.js`, `mastery-advanced.js`, `curriculum.js`, `academy-cheatsheets.js`, `ict-glossary.js`, `amy-local-knowledge.js`):** Menyeragamkan seluruh 36 bab dengan gaya penulisan mendalam setara Bab 10–12 (`6 bookSections` lengkap + tabel + studi kasus + `callout` + 5 soal `quiz` skenario) dan memurnikan seluruh terminologi menjadi bahasa teknis trading baku (`Liquidity`, `Liquidity Pool`, `HTF Market Context`, `Order Flow`, `Probabilitas`, `Wick`, `Body Close`) tanpa istilah non-trading, sekaligus sinkronisasi ulang 36 entri Index Pengetahuan AMY.
+  2. **Sinkronisasi Notifikasi Android & Web terhadap Adaptive Multi-Playbook v11 (`api/scalper-setups.js`, `adaptive-playbook-engine.js`, `dashboard-v2.js`, `DriverSetupSyncWorker.kt`, `AmyFxNotificationGate.java`, `MainActivity.kt`):** Menyelaraskan gate notifikasi background, cooldown, Step-Trailing milestone (`BEP 2.5R` / `Lock +1.5R` & `80p/150p`), serta status PLAYBOOK ARMED/TRIGGERED agar 100% konsisten dengan Mapping Cockpit terbaru.
+
 ## 2.0.0-pro.489
 
 - feat(ai-studio): Sinkronisasi menyeluruh fitur terbaru dari Google AI Studio (`Amy-fx-ai-studio` `7ac0cf9`, `0bf19ce`, `1e49a1c`) dengan tetap menjaga seluruh fitur eksklusif Pro (`OpenCharts v4` plugins, upload Cloud Video ber-part, & notifikasi POI terpadu):

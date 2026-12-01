@@ -207,7 +207,13 @@ class DriverSetupSyncWorker(
             notifBody = news?.optString("note", "Pasar sangat liar dan rawan slippage. Jangan entry sebelum volatilitas stabil.").orEmpty()
             notify = true
         } else {
-            // Evaluasi POI M5 & M15 (FVG & OB) sesuai sistem Mapping Cockpit
+            val adaptiveObj = payload?.optJSONObject("adaptivePlaybook") ?: contextObj.optJSONObject("adaptivePlaybook")
+            if (adaptiveObj != null) {
+                // Sinkronisasi penuh dengan Mapping Cockpit terbaru: Adaptive Multi-Playbook v11
+                processAdaptivePlaybookAlerts(adaptiveObj, contextObj, currentPrice, cHigh, cLow)
+                return
+            }
+            // Fallback legacy jika payload lama belum memiliki adaptivePlaybook
             processPoiAlerts(contextObj, amy, currentPrice, cHigh, cLow)
         }
 
@@ -322,6 +328,190 @@ class DriverSetupSyncWorker(
 
         showDriverNotification(notifTitle, notifBody, cacheKey)
         prefs.edit().putLong(cacheKey, System.currentTimeMillis()).apply()
+    }
+
+    private fun processAdaptivePlaybookAlerts(
+        adaptiveObj: JSONObject,
+        contextObj: JSONObject,
+        currentPrice: Double,
+        cHigh: Double,
+        cLow: Double
+    ) {
+        val prefs = applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val nowMs = System.currentTimeMillis()
+        val recentWin = contextObj.optJSONObject("recentWindow")
+        val winHigh = recentWin?.optDouble("high", 0.0) ?: 0.0
+        val winLow = recentWin?.optDouble("low", 0.0) ?: 0.0
+        val effHigh = listOf(cHigh, winHigh, currentPrice).filter { it > 0.0 }.maxOrNull() ?: currentPrice
+        val effLow = listOf(cLow, winLow, currentPrice).filter { it > 0.0 }.minOrNull() ?: currentPrice
+
+        // 1. Cek Step-Trailing Milestones (+2.5R BEP / +4R Lock +1.5R / SL Ketat) dari setup TRIGGERED terakhir
+        val savedJson = prefs.getString("active_adaptive_setup_json", null)
+        if (!savedJson.isNullOrBlank() && currentPrice > 0.0) {
+            try {
+                val active = JSONObject(savedJson)
+                val ageMs = nowMs - active.optLong("triggeredAt", nowMs)
+                if (ageMs > 12L * 3600L * 1000L) {
+                    prefs.edit().remove("active_adaptive_setup_json").apply()
+                } else {
+                    val id = active.optString("id", "")
+                    val pbName = active.optString("playbookName", "Adaptive M5")
+                    val side = active.optString("side", "BUY")
+                    val isBuy = side == "BUY"
+                    val entry = active.optDouble("entry", 0.0)
+                    val sl = active.optDouble("sl", 0.0)
+                    val riskPips = active.optInt("riskPips", 0)
+                    val bepPrice = active.optDouble("bepPrice", 0.0)
+                    val lock1Price = active.optDouble("lock1Price", 0.0)
+                    val lock1Sl = active.optDouble("lock1Sl", 0.0)
+                    var bepHit = active.optBoolean("bepHit", false)
+                    var lock1Hit = active.optBoolean("lock1Hit", false)
+
+                    val hitSl = sl > 0.0 && ((isBuy && (currentPrice <= sl || effLow <= sl)) || (!isBuy && (currentPrice >= sl || effHigh >= sl)))
+                    val hitLock1 = lock1Price > 0.0 && ((isBuy && (currentPrice >= lock1Price || effHigh >= lock1Price)) || (!isBuy && (currentPrice <= lock1Price || effLow <= lock1Price)))
+                    val hitBep = bepPrice > 0.0 && ((isBuy && (currentPrice >= bepPrice || effHigh >= bepPrice)) || (!isBuy && (currentPrice <= bepPrice || effLow <= bepPrice)))
+
+                    if (hitSl) {
+                        if (!bepHit && !lock1Hit) {
+                            val slKey = "adaptive_sl_$id"
+                            if (!prefs.contains(slKey)) {
+                                showDriverNotification(
+                                    "🛡️ SL Ketat Tersentuh · $pbName $side",
+                                    String.format(java.util.Locale.US, "Batas SL Swing M5 $%.2f tersentuh (-%dp). Disiplin risiko terjaga.", sl, riskPips),
+                                    slKey
+                                )
+                                prefs.edit().putLong(slKey, nowMs).apply()
+                            }
+                        }
+                        prefs.edit().remove("active_adaptive_setup_json").apply()
+                    } else if (hitLock1 && !lock1Hit) {
+                        active.put("bepHit", true)
+                        active.put("lock1Hit", true)
+                        prefs.edit().putString("active_adaptive_setup_json", active.toString()).apply()
+                        val lockKey = "adaptive_lock_$id"
+                        if (!prefs.contains(lockKey)) {
+                            showDriverNotification(
+                                "🔒 +4.0R Lock +1.5R · $pbName $side",
+                                String.format(java.util.Locale.US, "Harga sentuh $%.2f. Geser SL kunci profit ke $%.2f!", lock1Price, lock1Sl),
+                                lockKey
+                            )
+                            prefs.edit().putLong(lockKey, nowMs).apply()
+                        }
+                    } else if (hitBep && !bepHit) {
+                        active.put("bepHit", true)
+                        prefs.edit().putString("active_adaptive_setup_json", active.toString()).apply()
+                        val bepKey = "adaptive_bep_$id"
+                        if (!prefs.contains(bepKey)) {
+                            showDriverNotification(
+                                "🛡️ +2.5R BEP Tercapai · $pbName $side",
+                                String.format(java.util.Locale.US, "Harga sentuh $%.2f. Geser SL ke Entry $%.2f (Bebas Risiko).", bepPrice, entry),
+                                bepKey
+                            )
+                            prefs.edit().putLong(bepKey, nowMs).apply()
+                        }
+                    }
+                }
+            } catch (_: Exception) {}
+        }
+
+        // 2. Evaluasi Playbook Aktif (TRIGGERED / ARMED / WHIPSAW_SHIELD)
+        val pb = adaptiveObj.optJSONObject("activePlaybook") ?: return
+        val plan = adaptiveObj.optJSONObject("executionPlan") ?: return
+        val kz = adaptiveObj.optJSONObject("killzone")
+        val pbId = pb.optString("id", "")
+        val pbName = pb.optString("shortName", pb.optString("name", "Adaptive"))
+        val status = pb.optString("status", "STANDBY")
+        val side = plan.optString("side", "")
+        val entry = plan.optDouble("entry", 0.0)
+        val sl = plan.optDouble("sl", 0.0)
+        val riskUsd = plan.optDouble("riskUsd", 0.0)
+        val riskPips = plan.optInt("riskPips", 0)
+        val isRunner = pb.optBoolean("isRunner", false)
+        val swingTp = plan.optDouble("swingTp", 0.0)
+        val maxRunner = plan.optDouble("maxRunnerPrice", 0.0)
+        val trailing = plan.optJSONObject("trailing")
+        val steps = trailing?.optJSONArray("steps")
+        val bepStep = if (steps != null && steps.length() > 0) steps.optJSONObject(0) else null
+        val lockStep = if (steps != null && steps.length() > 1) steps.optJSONObject(1) else null
+        val bepPrice = bepStep?.optDouble("triggerPrice", 0.0) ?: 0.0
+        val lock1Price = lockStep?.optDouble("triggerPrice", 0.0) ?: 0.0
+        val lock1Sl = lockStep?.optDouble("lockPrice", 0.0) ?: 0.0
+
+        val sideIcon = if (side == "SELL") "🔴" else "🟢"
+
+        if (status == "BLOCKED" && pbId == "WHIPSAW_SHIELD" && kz?.optBoolean("inKillzone", false) == true) {
+            val bucket = nowMs / (30L * 60L * 1000L)
+            val key = "adaptive_whipsaw_$bucket"
+            if (!prefs.contains(key)) {
+                showDriverNotification(
+                    "🛡️ Perisai Whipsaw Aktif · Tahan Entry",
+                    pb.optString("detail", "Volatilitas acak ekstrem. Tahan entry sampai arah jelas."),
+                    key
+                )
+                prefs.edit().putLong(key, nowMs).apply()
+            }
+            return
+        }
+
+        if ((side != "BUY" && side != "SELL") || entry <= 0.0 || sl <= 0.0) return
+
+        if (status == "TRIGGERED") {
+            val setupId = String.format(java.util.Locale.US, "%s_%s_%.1f_%.1f", pbId, side, entry, sl)
+            val trigKey = "adaptive_trig_$setupId"
+            val bepText = if (bepPrice > 0.0) String.format(java.util.Locale.US, "BEP +2.5R $%.2f", bepPrice) else "BEP +2.5R"
+            val targetText = if (isRunner) {
+                if (maxRunner > 0.0) String.format(java.util.Locale.US, "Runner 9R $%.2f", maxRunner) else "Runner 2R–9R"
+            } else {
+                if (swingTp > 0.0) String.format(java.util.Locale.US, "Swing $%.2f", swingTp) else "Scalp Swing"
+            }
+
+            if (!prefs.contains(trigKey)) {
+                val activeJson = JSONObject().apply {
+                    put("id", setupId)
+                    put("playbookId", pbId)
+                    put("playbookName", pbName)
+                    put("side", side)
+                    put("entry", entry)
+                    put("sl", sl)
+                    put("riskPips", riskPips)
+                    put("bepPrice", bepPrice)
+                    put("lock1Price", lock1Price)
+                    put("lock1Sl", lock1Sl)
+                    put("bepHit", false)
+                    put("lock1Hit", false)
+                    put("triggeredAt", nowMs)
+                }
+                showDriverNotification(
+                    "⚡ $sideIcon $pbName · Terkonfirmasi M5 ($side)",
+                    String.format(
+                        java.util.Locale.US,
+                        "Entry $%.2f | SL Ketat $%.2f ($%.2f/%dp) | %s | %s",
+                        entry, sl, riskUsd, riskPips, bepText, targetText
+                    ),
+                    trigKey
+                )
+                prefs.edit()
+                    .putLong(trigKey, nowMs)
+                    .putString("active_adaptive_setup_json", activeJson.toString())
+                    .apply()
+            }
+        } else if (status == "ARMED") {
+            val armedId = String.format(java.util.Locale.US, "%s_%s_%.1f", pbId, side, entry)
+            val armedKey = "adaptive_armed_$armedId"
+            if (!prefs.contains(armedKey)) {
+                val detail = pb.optString("detail", "Setup siaga di lokasi")
+                showDriverNotification(
+                    "👀 $sideIcon $pbName · Siaga di Lokasi ($side)",
+                    String.format(
+                        java.util.Locale.US,
+                        "%s · Zoom in M5, tunggu close M5 tembus $%.2f (SL Ketat $%.2f).",
+                        detail, entry, sl
+                    ),
+                    armedKey
+                )
+                prefs.edit().putLong(armedKey, nowMs).apply()
+            }
+        }
     }
 
     private fun processPoiAlerts(
@@ -692,7 +882,11 @@ class DriverSetupSyncWorker(
             title.contains("Sentuh", ignoreCase = true) ||
             title.contains("Disentuh", ignoreCase = true) ||
             title.contains("TP1", ignoreCase = true) ||
-            title.contains("TP2", ignoreCase = true)
+            title.contains("TP2", ignoreCase = true) ||
+            title.contains("Terkonfirmasi M5", ignoreCase = true) ||
+            title.contains("Siaga di Lokasi", ignoreCase = true) ||
+            title.contains("BEP", ignoreCase = true) ||
+            title.contains("Lock", ignoreCase = true)
         val channelId = if (isAPlus) AmyFxApplication.GOLD_SIGNAL_CHANNEL_ID else AmyFxApplication.MARKET_CONTEXT_CHANNEL_ID
 
         val notification = NotificationCompat.Builder(applicationContext, channelId)

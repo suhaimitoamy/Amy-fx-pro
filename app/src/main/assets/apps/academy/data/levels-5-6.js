@@ -35,137 +35,162 @@
       levelId: 2,
       bookFormat: true,
       title: 'Siklus Harian ICT: Power of Three (AMD), NY Midnight Open & Judas Swing',
-      subtitle: 'Cara memahami tiga fase pembentukan candle harian pada Gold (XAU/USD), fungsi garis NY Midnight Open, cara menghindari jebakan Judas Swing, dan pengecualian di pasar live.',
-      readMinutes: 10,
+      subtitle: 'Panduan mendalam mekanisme tiga fase pembentukan candle harian (Accumulation–Manipulation–Distribution), fungsi patokan harga NY Midnight Open & True Day Open, struktur Judas Swing vs tren sah di Gold (XAU/USD), serta pengecualian di pasar live.',
+      readMinutes: 13,
       diagramId: 'amd-power-of-three',
       diagramAfterSection: 1,
-      summary: 'Pahami tiga fase Power of Three (Accumulation, Manipulation/Judas Swing, Distribution), peran NY Midnight Open (00:00 NY = 12:00 WITA / 11:00 WIB EDT atau 13:00 WITA / 12:00 WIB EST), 4 langkah praktis eksekusi AMD, kronologi intraday XAU/USD, serta pengecualian pada hari tren ekstrem dan berita besar.',
+      summary: 'Kuasai mekanisme Liquidity di balik Power of Three (AMD), cara menggunakan garis NY Midnight Open (12:00 WITA EDT / 13:00 WITA EST) & True Day Open sebagai filter murah-mahal harian, ciri teknis Judas Swing vs breakout sah di XAU/USD, kronologi intraday lengkap, serta 3 pengecualian pola AMD.',
       bookSections: [
         {
           number: '15.1',
-          heading: 'Pengertian Power of Three (AMD) & 3 Fase Candle Harian',
+          heading: 'Mengapa Candle Daily Tidak Pernah Naik atau Turun Lurus? (Mekanisme Liquidity AMD)',
           paragraphs: [
-            'Setelah memahami cara menyusun *Daily Bias* di Bab 14, pertanyaan selanjutnya adalah: **bagaimana satu batang candle harian (`Daily`) terbentuk dari pagi hingga malam?**',
-            'Satu candle *Daily Bullish* memiliki harga pembukaan (*Open*), sumbu bawah (*Low*), badan naik (*Body*), dan penutupan dekat puncak (*High*). Dalam konsep ICT, urutan terbentuknya bagian-bagian tersebut dikenal sebagai **Power of Three (`AMD`)** yang terdiri dari 3 fase:',
-            '1. **Accumulation (*Akumulasi*):** Setelah hari perdagangan dimulai—umumnya sepanjang Sesi Asia—harga bergerak menyamping dalam rentang sempit di sekitar harga pembukaan, sehingga pesanan Stop Loss menumpuk di atas (`Asia High`) dan di bawah (`Asia Low`).',
-            '2. **Manipulation (*Manipulasi / Judas Swing*):** Saat Sesi London atau awal Sesi New York dibuka, harga terlebih dahulu didorong **berlawanan dengan arah utama harian**. Pada hari *Bullish*, harga turun dulu membentuk sumbu bawah candle Daily. Gerakan tipuan awal inilah yang disebut **Judas Swing**.',
-            '3. **Distribution (*Distribusi*):** Setelah likuiditas di sisi berlawanan selesai disapu dan pesanan institusi terisi pada harga yang lebih menguntungkan, harga berbalik melaju ekspansif menuju target `DOL` sepanjang sisa hari—membentuk badan utama candle Daily.'
+            'Setelah menyusun *Daily Bias* pada Bab 14, pertanyaan praktis berikutnya adalah: **jika bias hari ini Bullish, mengapa saat Sesi London dibuka harga emas justru sering turun dulu `40–70 pips` menembus Low sesi Asia sebelum akhirnya terbang naik?**',
+            'Bagi trader ritel yang terbiasa memakai indikator *breakout*, penurunan awal sesi tersebut terlihat seperti sinyal jual yang sangat meyakinkan. Namun dalam metodologi ICT, gerakan awal yang berlawanan dengan tren harian itulah justru **bahan bakar wajib** agar candle harian bisa bergerak besar.',
+            'Secara mekanis, satu batang candle harian (`Daily`) terdiri dari empat titik harga: **Open**, **Low**, **High**, dan **Close**. Pada hari **Bullish (`OLHC`)**, algoritma jarang sekali bergerak langsung dari `Open` ke `High` tanpa *Lower Wick*. Sebaliknya, harga terlebih dahulu turun di bawah harga pembukaan untuk memicu *Sell Stop* ritel dan menjemput order *Buy* institusi di harga diskon, baru kemudian melesat ke atas.',
+            'Urutan pembentukan candle harian ini disebut **Power of Three (`AMD`)** karena berjalan dalam tiga fase berurutan: **Accumulation → Manipulation → Distribution**.'
           ]
         },
         {
           number: '15.2',
-          heading: 'Garis NY Midnight Open (00:00 NY) & Aturan Eksekusi Harian',
+          heading: 'Struktur Tiga Fase Power of Three (AMD) pada XAU/USD',
           paragraphs: [
-            'Agar tahu apakah harga intraday sedang berada di area murah (*Discount*) atau mahal (*Premium*) terhadap pembukaan hari New York, trader ICT menggunakan garis horizontal **New York Midnight Open (`00:00 NY`)**.',
-            'Dalam waktu Indonesia, garis `00:00 NY` terbentuk tepat pada pukul **`12:00 WITA` (`11:00 WIB`)** saat Musim Panas AS (`EDT`, Mar–Nov) dan pukul **`13:00 WITA` (`12:00 WIB`)** saat Musim Dingin AS (`EST`, Nov–Mar). Tarik garis horizontal dari harga pembukaan candle tersebut ke kanan sepanjang hari sebagai patokan.'
+            'Setiap fase dalam `Power of Three` memiliki fungsi spesifik dalam mengumpulkan dan menyalurkan Liquidity harian di pasar Gold:',
+            '1. **Fase 1 — Accumulation (*Akumulasi Order*):** Berlangsung sejak pembukaan hari hingga sepanjang **Sesi Asia**. Harga bergerak menyamping dalam kotak sempit (`$5–$12` pada kondisi normal). Akibatnya, trader *range* dan *breakout* menumpuk `Buy Stop` di atas `Asia High` dan `Sell Stop` di bawah `Asia Low`. Di fase inilah "kolam bahan bakar" harian dibangun.',
+            '2. **Fase 2 — Manipulation (*Judas Swing*):** Begitu Liquidity besar London (`14:00–16:00 WITA`) atau awal New York masuk, algoritma mendorong harga **berlawanan dengan Daily Bias**. Pada hari *Bullish*, harga menukik ke bawah menyapu `Asia Low` (*SSL*) untuk membentuk **Low of the Day (`LOD`)**. Pada hari *Bearish*, harga melesat ke atas menyapu `Asia High` (*BSL*) untuk membentuk **High of the Day (`HOD`)**. Gerakan tipuan inilah **Judas Swing**.',
+            '3. **Fase 3 — Distribution (*Ekspansi Menuju DOL*):** Setelah sisi berlawanan tersapu dan *Smart Money* terisi penuh pada harga terbaik, harga membalik arah secara impulsif (*Displacement* + `MSS`/`CISD`), menembus sisi seberang `Asia Range`, dan bergerak menuju target **`DOL` (`PDH`/`PDL` atau `HTF Liquidity`)** membentuk badan utama candle Daily. Pada akhir hari menjelang penutupan NY, sebagian institusi melakukan *profit-taking* sehingga terbentuk sedikit *Wick* penutupan.'
+          ],
+          callout: {
+            tone: 'warn',
+            title: 'Jangan Pernah Mengira Gerakan Pertama Pembukaan Sesi Adalah Tren Harian!',
+            body: 'Nama **Judas Swing** merujuk pada sifatnya yang "mengkhianati" trader *breakout* di awal sesi. Pada `XAU/USD`, gerakan tajam pertama yang menembus ujung `Asia Range` pukul `14:00–15:30 WITA` (EDT) paling sering justru berakhir sebagai **Wick manipulasi** sebelum arah harian sejati berjalan.'
+          }
+        },
+        {
+          number: '15.3',
+          heading: 'NY Midnight Open (00:00 NY) & True Day Open: Filter Murah vs Mahal Intraday',
+          paragraphs: [
+            'Agar tidak kebingungan menentukan apakah harga sudah berada di wilayah manipulasi atau justru sudah terlambat mengejar distribusi, trader ICT menarik garis horizontal **New York Midnight Open (`00:00 NY`)**—serta membandingkannya dengan **True Day Open (`08:30 NY` / pembukaan sesi utama AS)** bila trading di sesi malam.',
+            'Untuk waktu Indonesia, candle pembukaan **`00:00 NY`** lahir tepat pada pukul **`12:00 WITA` (`11:00 WIB`)** saat Musim Panas AS (`EDT`, Mar–Nov) dan pukul **`13:00 WITA` (`12:00 WIB`)** saat Musim Dingin AS (`EST`, Nov–Mar). Tarik garis horizontal dari harga **Open** candle tersebut lurus ke kanan sepanjang hari:'
           ],
           table: {
-            caption: 'Aturan Penggunaan NY Midnight Open (00:00 NY) Sesuai Daily Bias',
-            headers: ['Daily Bias Hari Ini', 'Lokasi Ideal Manipulasi (Judas Swing)', 'Aturan Eksekusi Disiplin', 'Kesalahan yang Harus Dihindari'],
+            caption: 'Aturan Eksekusi AMD Berdasarkan Posisi Harga Terhadap NY Midnight Open (00:00 NY)',
+            headers: ['Daily Bias Hari Ini', 'Wilayah Manipulasi (Judas Swing)', 'Zona Eksekusi Ideal', 'Tindakan Disiplin (Anti-Chase)'],
             rows: [
               [
-                '**BULLISH** (Target ke Atas)',
-                'Harga turun **di bawah** garis `NY Midnight Open` (membentuk sumbu bawah Daily).',
-                'Prioritaskan peluang **BUY di bawah atau dekat `NY Midnight Open`** setelah menyapu `Asia Low` / `SSL`.',
-                'Mengejar BUY jauh di atas Midnight Open setelah harga sudah naik `+$18`.'
+                '**BULLISH** (`DOL` di Atas)',
+                'Harga turun **di bawah** `NY Midnight Open` untuk menyapu `Asia Low` / `SSL` (membentuk *Lower Wick* Daily).',
+                'Cari setup **BUY di bawah atau tepat di sekitar `NY Midnight Open`** setelah konfirmasi `MSS`/`CISD` di `M5`.',
+                'DILARANG mengejar BUY jika harga sudah melesat `+$18` di atas Midnight Open tanpa koreksi.'
               ],
               [
-                '**BEARISH** (Target ke Bawah)',
-                'Harga naik **di atas** garis `NY Midnight Open` (membentuk sumbu atas Daily).',
-                'Prioritaskan peluang **SELL di atas atau dekat `NY Midnight Open`** setelah menyapu `Asia High` / `BSL`.',
-                'Mengejar SELL jauh di bawah Midnight Open setelah harga sudah turun `-$18`.'
+                '**BEARISH** (`DOL` di Bawah)',
+                'Harga naik **di atas** `NY Midnight Open` untuk menyapu `Asia High` / `BSL` (membentuk *Upper Wick* Daily).',
+                'Cari setup **SELL di atas atau tepat di sekitar `NY Midnight Open`** setelah konfirmasi `MSS`/`CISD` di `M5`.',
+                'DILARANG mengejar SELL jika harga sudah jatuh `-$18` di bawah Midnight Open tanpa koreksi.'
+              ],
+              [
+                '**NETRAL** (*Inside Bar / Pra-News*)',
+                'Harga berayun bolak-balik melintasi `NY Midnight Open` berulang kali.',
+                'Tunggu salah satu sisi (`Asia High/Low` atau `PDH/PDL`) tersapu tegas dengan *Displacement* balik.',
+                'Jangan memaksa entry di sekitar garis Midnight Open ketika struktur `M15` masih datar.'
               ]
             ]
           }
         },
         {
-          number: '15.3',
-          heading: '4 Langkah Praktis Memanfaatkan Siklus AMD & Judas Swing',
+          number: '15.4',
+          heading: 'Membedakan Judas Swing dari Breakout Tren Sah di Gold (XAU/USD)',
           paragraphs: [
-            'Agar Anda tidak lagi terjebak menjadi korban gerakan pertama pembukaan sesi, ikuti **4 langkah praktis** ini:',
-            '1. **Tarik Garis `NY Midnight Open` & Kotak Asia:** Tandai harga pembukaan `00:00 NY` beserta batas atas (`Asia High`) dan batas bawah (`Asia Low`) di `M15`.',
-            '2. **Kunci Daily Bias Lebih Dulu:** Pastikan arah prioritas hari ini (`Bullish` atau `Bearish`) dan garis invalidasi `H1` sudah jelas sejak pagi.',
-            '3. **Biarkan *Judas Swing* Terjadi:** Saat pembukaan Sesi London (`14:00–15:30 WITA` / `13:00–14:30 WIB`), jangan ikut mengejar penembusan awal yang berlawanan dengan Daily Bias. Tunggu harga melewati `NY Midnight Open` dan menyapu satu sisi `Asia Range` lebih dulu.',
-            '4. **Masuk Saat Transisi Manipulasi → Distribusi:** Setelah sweep selesai dan muncul konfirmasi **`MSS` / `CISD`** searah Daily Bias pada `M5`, cari peluang entry di `FVG` atau `Order Block` menuju target sisi seberang hingga `PDH`/`PDL`.'
+            'Pertanyaan kritis yang sering muncul adalah: *bagaimana cara tahu penurunan di pembukaan London itu benar-benar Judas Swing (akan berbalik naik) dan bukan awal tren turun yang sebenarnya?*',
+            'Gunakan **3 saringan objektif** berikut sebelum menganggap sebuah gerakan sebagai *Judas Swing*:',
+            '1. **Keselarasan Daily Bias & POI HTF:** *Judas Swing* hampir selalu bergerak berlawanan dengan Daily Bias `D1`/`H4`, lalu menabrak **POI HTF** (seperti `FVG`/`OB H1` di area *Discount*) atau menyapu **SSL/BSL** penting (`Asia Low/High`, `PDL/PDH`). Jika penurunan tersebut justru *searah* dengan tren Bearish `H4` setelah menyapu atas, itu bukan Judas Swing—melainkan fase Distribusi turun!',
+            '2. **Penolakan Wick & Kegagalan Body Close Berlanjut:** Pada `XAU/USD`, *Judas Swing* menembus `Asia Low/High` `15–45 pips` lalu gagal memperpanjang penutupan body `M15` di luar level tersebut, disusul candle penolakan tajam.',
+            '3. **Konfirmasi `MSS` / `CISD` Balik Melewati Batas Struktur:** Jangan pernah menebak *Judas Swing* hanya karena harga sudah melewati `NY Midnight Open`. Wajib tunggu candle `M5` atau `M15` mencetak **Market Structure Shift (`MSS`)** atau **CISD** berlawanan arah manipulasi yang meninggalkan `FVG` bersih.'
           ]
         },
         {
-          number: '15.4',
-          heading: 'Contoh Penerapan pada Gold (XAU/USD): Kronologi Hari Bullish',
+          number: '15.5',
+          heading: 'Kronologi Lengkap Siklus AMD: Studi Kasus Hari Bullish XAU/USD',
           paragraphs: [
-            'Berikut gambaran kronologi 3 fase `AMD` pada skenario hari *Bullish* `XAU/USD` (standar waktu Musim Panas / EDT):'
+            'Perhatikan bagaimana ketiga fase `AMD`, garis `NY Midnight Open`, dan eksekusi `M5` saling tersambung secara kronologis pada hari normal Musim Panas (`EDT`):'
           ],
           exampleBox: {
             title: 'Kronologi Hari Bullish XAU/USD (WITA / WIB — EDT)',
             rows: [
               {
-                label: '1. Fase Akumulasi (08:00 – 12:00 WITA / 07:00 – 11:00 WIB)',
-                detail: 'Gold bergerak menyamping dalam rentang sempit `2.646,00` (`Asia Low`) hingga `2.652,00` (`Asia High`). Tepat pukul `12:00 WITA` (`11:00 WIB`), garis **NY Midnight Open** terbentuk di `2.649,00`.'
+                label: '1. Accumulation (08:00 – 12:00 WITA / 07:00 – 11:00 WIB)',
+                detail: 'Gold bergerak sempit di dalam kotak `2.646,00` (`Asia Low`) hingga `2.652,00` (`Asia High`). Tepat pukul `12:00 WITA` (`11:00 WIB`), candle pembukaan `00:00 NY` mencetak garis **NY Midnight Open di `2.649,00`**. Daily Bias pagi sudah ditetapkan **Bullish** menuju `PDH 2.670,00`.'
               },
               {
-                label: '2. Fase Manipulasi / Judas Swing (14:15 – 15:15 WITA / 13:15 – 14:15 WIB)',
-                detail: 'Saat Sesi London dibuka, dua candle `M15` turun mendorong harga melewati `2.649,00` (di bawah Midnight Open) lalu menyapu **Asia Low (`2.646,00`)** hingga `2.642,80`. Trader breakout yang ikut menjual di titik ini terjebak tepat di ujung sumbu bawah harian.'
+                label: '2. Manipulation / Judas Swing (14:15 – 15:15 WITA / 13:15 – 14:15 WIB)',
+                detail: 'Begitu Sesi London dibuka, dua candle `M15` turun menembus `2.649,00` (masuk ke bawah Midnight Open = area diskon harian) dan menyapu **`Asia Low 2.646,00`** hingga `2.642,80`—tepat menyentuh `Bullish OB H1`. Trader *breakout* yang menekan Sell di `2.645,00` langsung terperangkap.'
               },
               {
-                label: '3. Fase Distribusi Menuju DOL (15:30 – 22:30 WITA / 14:30 – 21:30 WIB)',
-                detail: 'Setelah likuiditas bawah di `2.642,80` selesai disapu dan terkonfirmasi **`MSS` / `CISD`** naik di `M5`, harga berbalik ekspansif menembus `NY Midnight Open` (`2.649,00`), mengambil `Asia High` (`2.652,00`), lalu melaju menuju **`PDH` (`2.670,00`)**.'
+                label: '3. Konfirmasi Transisi di M5 (15:25 WITA / 14:25 WIB)',
+                detail: 'Dari `2.642,80`, muncul candle `M5` bullish berbadan tebal mematahkan *swing high* `2.646,20` (**`MSS Bullish`**) dan meninggalkan `Bullish FVG` di `2.644,20–2.645,80` (masih di bawah Midnight Open `2.649,00`!). Entry **Buy** diambil saat *retest* ke `2.645,00` dengan SL `2.642,00` (`30 pips`).'
+              },
+              {
+                label: '4. Distribution Menuju DOL (15:45 – 22:30 WITA / 14:45 – 21:30 WIB)',
+                detail: 'Harga melesat menembus kembali `NY Midnight Open` (`2.649,00`), menyapu **`Asia High 2.652,00`** sebagai `DOL 1`, lalu berlanjut pada sesi NY AM mencapai **`PDH 2.670,00`** (`DOL 2`, total `+250 pips` dari titik entry).'
               }
             ]
           }
         },
         {
-          number: '15.5',
-          heading: 'Dua Pengecualian Saat Pola AMD Tidak Muncul Rapi',
+          number: '15.6',
+          heading: 'Tiga Pengecualian Pola AMD & Latihan Audit 10 Hari',
           paragraphs: [
-            'Pola `Accumulation → Manipulation → Distribution` muncul pada sebagian besar hari normal, tetapi tidak terjadi secara identik setiap hari. Kenali dua pengecualian utama berikut agar Anda tidak memaksakan skenario:',
-            '1. **Hari Tren Satu Arah Ekstrem (*One-Sided Expansion*):** Jika sejak Sesi Asia harga sudah bergerak lebar satu arah (`+$18` atau lebih tanpa konsolidasi), Sesi London sering berubah menjadi fase konsolidasi atau koreksi dalam alih-alih manipulasi singkat klasik.',
-            '2. **Hari Menjelang Berita Makro Besar (`FOMC` / `NFP`):** Harga sering tertahan datar sepanjang Sesi Asia dan London hingga menjelang rilis berita malam. Pada hari seperti ini, fase manipulasi dan distribusi baru muncul pada Sesi New York.'
+            'Agar tidak kaku memaksakan satu pola pada setiap kondisi pasar, kenali **3 pengecualian utama** di mana siklus `AMD` klasik berubah bentuk:',
+            '1. **Hari Tren Satu Arah Ekstrem (*One-Sided Expansion dari Asia*):** Ketika sejak pukul `09:00 WITA` Gold sudah melaju lebar `+$18` atau lebih searah tren tanpa konsolidasi, Sesi London sering kali tidak mencetak *Judas Swing* ke bawah `Midnight Open`, melainkan langsung melanjutkan *Re-Accumulation* atau koreksi dangkal ke `FVG M15`.',
+            '2. **Hari Menjelang Berita Besar (`FOMC` / `NFP`):** Sepanjang Asia dan London harga kerap tertahan datar (*double accumulation*) karena institusi menunggu katalis malam. Dalam situasi ini, **Judas Swing** sering baru muncul beberapa menit setelah rilis data `20:30` / `21:30 WITA` pada Sesi New York.',
+            '3. **London Reversal (Puncak/Lembah Terjadi di NY Open):** Kadang Sesi London masih bergerak di dalam kotak, dan manipulasi sejati baru dilancarkan oleh `NY AM Open` (`20:00–21:30 WITA`) untuk menyapu `London High/Low` sebelum distribusi malam.'
           ],
           callout: {
-            tone: 'info',
-            title: 'Latihan Observasi 10 Hari di Grafik Historis',
-            body: 'Tandai pukul `00:00 NY` (`12:00 WITA` / `11:00 WIB` EDT atau `13:00 WITA` / `12:00 WIB` EST) dengan garis vertikal dan horizontal pada 10 hari terakhir di grafik `M15` `XAU/USD`. Amati seberapa sering titik terendah hari *Bullish* (atau titik tertinggi hari *Bearish*) terbentuk pada Sesi London atau awal New York tepat di sisi seberang garis `NY Midnight Open`.'
+            tone: 'tip',
+            title: 'Latihan Observasi Wajib: Audit 10 Hari NY Midnight Open',
+            body: 'Buka grafik `M15` `XAU/USD` 10 hari ke belakang, pasang garis vertikal tepat pada **`00:00 NY`** (`12:00 WITA` EDT / `13:00 WITA` EST) dan garis horizontal pada harga pembukaannya. Catat berapa kali titik terendah hari *Bullish* (atau titik tertinggi hari *Bearish*) terbentuk tepat di sisi berlawanan garis Midnight Open pada jam London atau awal NY!'
           }
         }
       ],
       keyTakeaways: [
-        'Pembentukan satu candle harian normal mengikuti 3 fase **Power of Three (`AMD`)**: **Accumulation** (Asia) → **Manipulation / Judas Swing** (gerakan awal berlawanan bias) → **Distribution** (ekspansi menuju DOL).',
-        '**NY Midnight Open (`00:00 NY`)** = **`12:00 WITA` (`11:00 WIB`)** saat EDT atau **`13:00 WITA` (`12:00 WIB`)** saat EST berfungsi sebagai patokan area murah dan mahal harian.',
-        'Pada hari **Bullish**, prioritaskan peluang **BUY di bawah `NY Midnight Open`** setelah sweep `Asia Low`; pada hari **Bearish**, prioritaskan **SELL di atas `NY Midnight Open`** setelah sweep `Asia High`.',
-        'Waspadai dua pengecualian utama—hari tren satu arah ekstrem sejak Asia dan hari pra-berita besar (`FOMC`/`NFP`)—agar tidak memaksakan pola AMD.'
+        '**Power of Three (`AMD`)** adalah struktur pembentuk candle Daily: **Accumulation** (konsolidasi Asia membangun kolam order) → **Manipulation / Judas Swing** (gerakan tipuan awal berlawanan Daily Bias membentuk *Wick* harian) → **Distribution** (ekspansi menuju DOL).',
+        '**NY Midnight Open (`00:00 NY`)** = **`12:00 WITA` (`11:00 WIB`)** saat EDT atau **`13:00 WITA` (`12:00 WIB`)** saat EST berfungsi memisahkan area diskon dan premium harian: cari **Buy di bawah Midnight Open** pada hari Bullish dan **Sell di atas Midnight Open** pada hari Bearish.',
+        'Jangan pernah menebak *Judas Swing* tanpa bukti: pastikan manipulasi berlawanan dengan Daily Bias `D1`/`H4`, menyapu Liquidity kunci (`Asia H/L` atau `PDH/PDL`) atau menyentuh POI HTF, dan diikuti **`MSS` / `CISD` + `FVG`** di `M5`.',
+        'Kenali 3 pengecualian pola AMD: hari tren satu arah ekstrem sejak Asia, hari pra-`FOMC`/`NFP` (manipulasi tertunda ke malam), serta manipulasi di `NY Open` yang menyapu `London High/Low`.'
       ],
-      bridgeNext: 'Setelah memahami bagaimana siklus harian `AMD` bekerja di sekitar garis `NY Midnight Open`, langkah berikutnya adalah mengetahui jendela waktu spesifik saat volume institusi aktif mengeksekusi pesanan. Jadwal lengkapnya dibahas di **Bab 16: Waktu Institusional — Killzone, Silver Bullet & Macro 20 Menit (Panduan WITA)**.',
+      bridgeNext: 'Setelah memahami bagaimana siklus harian `AMD` bekerja di sekitar `NY Midnight Open` dan mengapa manipulasi muncul pada pembukaan sesi, langkah selanjutnya adalah menguasai peta jam-jam spesifik saat algoritma paling aktif mengeksekusi order. Jadwal lengkapnya dibahas di **Bab 16: Waktu Institusional — Killzone, Silver Bullet & Macro 20 Menit (Panduan WITA)**.',
       conceptBlocks: [
         {
           heading: 'Power of Three (AMD), NY Midnight Open & Judas Swing',
           paragraphs: [
-            'Satu candle harian umumnya melewati tiga fase: Accumulation (Asia), Manipulation/Judas Swing (gerakan tipuan awal berlawanan bias di London/awal NY), dan Distribution (ekspansi arah utama).',
-            'NY Midnight Open (00:00 NY = 12:00 WITA / 11:00 WIB EDT atau 13:00 WITA / 12:00 WIB EST) memisahkan area murah dan mahal harian: Buy di bawah Midnight Open pada hari Bullish, Sell di atas Midnight Open pada hari Bearish.'
+            'Satu candle harian melewati tiga fase Liquidity: Accumulation (Asia), Manipulation/Judas Swing (gerakan tipuan berlawanan Daily Bias yang membentuk *Wick* harian), dan Distribution (ekspansi arah utama menuju DOL).',
+            'NY Midnight Open (00:00 NY = 12:00 WITA / 11:00 WIB EDT atau 13:00 WITA / 12:00 WIB EST) memisahkan area diskon dan premium harian: prioritaskan Buy di bawah Midnight Open pada hari Bullish dan Sell di atasnya pada hari Bearish setelah konfirmasi MSS/CISD.'
           ]
         }
       ],
       mappingSteps: [
         'Tarik garis horizontal NY Midnight Open tepat pukul 00:00 NY (12:00 WITA / 11:00 WIB EDT atau 13:00 WITA / 12:00 WIB EST).',
-        'Tandai rentang Accumulation Asia (08:00–12:00 WITA EDT / 09:00–13:00 WITA EST) dan pastikan Daily Bias sudah jelas.',
-        'Tunggu fase Manipulation (Judas Swing) melewati Midnight Open serta menyapu satu sisi Asia Range, lalu tunggu konfirmasi MSS/CISD sebelum mengikuti fase Distribution.'
+        'Tandai rentang Accumulation Asia (Asia High & Asia Low) dan pastikan Daily Bias + batas invalidasi H1 sudah terkunci.',
+        'Biarkan fase Manipulation (Judas Swing) melewati Midnight Open serta menyapu satu sisi Asia Range, lalu tunggu konfirmasi MSS/CISD + FVG di M5 sebelum masuk fase Distribution.'
       ],
       decisionTree: [
         {
-          condition: 'Daily Bias Bullish dan harga turun menembus NY Midnight Open serta menyapu Asia Low pada awal Sesi London.',
-          action: 'Fase Manipulation (Judas Swing) berpotensi selesai — pantau konfirmasi MSS/CISD pada M5 untuk mengikuti fase Distribution ke atas.'
+          condition: 'Daily Bias Bullish dan pada awal London harga turun melewati NY Midnight Open serta menyapu Asia Low menyentuh OB H1.',
+          action: 'Fase Manipulation (Judas Swing) berpotensi selesai — tunggu konfirmasi MSS/CISD + FVG pada M5 untuk mengikuti fase Distribution ke atas.'
         },
         {
-          condition: 'Daily Bias Bullish, tetapi harga sudah naik +$22 jauh di atas NY Midnight Open tanpa koreksi.',
-          action: 'Hindari mengejar posisi BUY di area mahal harian; tunggu koreksi sehat atau peluang baru di Sesi New York.'
+          condition: 'Daily Bias Bullish, tetapi sejak Sesi Asia harga sudah naik +$22 jauh di atas NY Midnight Open tanpa konsolidasi.',
+          action: 'Hari tren satu arah (pengecualian AMD) — jangan mengejar BUY di puncak; tunggu koreksi sehat ke FVG M15 atau peluang di Sesi New York.'
         }
       ],
       failedCase: {
-        context: 'Pada hari Bullish, trader langsung membuka SELL saat melihat 2 candle merah pembukaan London menembus ke bawah Asia Low.',
-        whyFailed: 'Penurunan awal sesi tersebut adalah Judas Swing (fase Manipulation) untuk mengambil likuiditas di bawah NY Midnight Open sebelum fase Distribution naik dimulai.'
+        context: 'Pada hari Bullish, trader langsung membuka SELL saat melihat 2 candle merah pembukaan London menembus ke bawah Asia Low tanpa melihat Daily Bias.',
+        whyFailed: 'Penurunan awal sesi tersebut adalah Judas Swing (fase Manipulation) di bawah NY Midnight Open untuk menyapu SSL sebelum fase Distribution naik mencetak +250 pips.'
       },
       validRules: [
-        'Gunakan NY Midnight Open sebagai acuan harian: Buy di bawah Midnight Open pada hari Bullish, Sell di atas Midnight Open pada hari Bearish.',
-        'Tunggu gerakan tajam pertama pembukaan sesi selesai dan terkonfirmasi MSS/CISD sebelum masuk pasar.'
+        'Gunakan NY Midnight Open sebagai filter harga harian: Buy di bawah Midnight Open pada hari Bullish, Sell di atas Midnight Open pada hari Bearish.',
+        'Tunggu gerakan tajam pertama pembukaan sesi selesai menyapu Liquidity dan terkonfirmasi MSS/CISD sebelum masuk pasar.'
       ],
       invalidRules: [
         'Mengejar breakout awal pembukaan sesi ke arah berlawanan Daily Bias.',
@@ -174,8 +199,8 @@
       xauScenario: {
         context: 'Hari Bullish XAU/USD (EDT): NY Midnight Open 2.649,00, Asia Range 2.646,00–2.652,00.',
         steps: [
-          'Pukul 14:30 WITA (13:30 WIB) Judas Swing turun ke 2.642,80 (di bawah Midnight Open & menyapu Asia Low).',
-          'Setelah konfirmasi MSS/CISD naik, fase Distribution mendorong harga menembus 2.649,00 → 2.652,00 → PDH 2.670,00.'
+          'Pukul 14:30 WITA (13:30 WIB) Judas Swing turun ke 2.642,80 (di bawah Midnight Open & menyapu Asia Low menyentuh OB H1).',
+          'Setelah konfirmasi MSS/CISD + FVG naik di M5 (2.645,00), fase Distribution mendorong harga menembus 2.649,00 → Asia High 2.652,00 → PDH 2.670,00.'
         ]
       },
       goldenRules: [
@@ -188,21 +213,21 @@
       },
       quiz: [
         {
-          question: 'Apa urutan 3 fase yang membentuk satu candle harian normal dalam konsep **ICT Power of Three (AMD)**?',
+          question: 'Pada hari **Daily Bullish**, mengapa candle harian pada `XAU/USD` hampir selalu membentuk *Lower Wick* lebih dulu melalui **Judas Swing** sebelum melesat naik?',
           options: [
-            'Distribution → Manipulation → Accumulation',
-            'Accumulation (Asia) → Manipulation / Judas Swing (awal sesi) → Distribution (ekspansi arah utama)',
-            'Breakout → Averaging → Cut Loss',
-            'Sideways → Rollover → Akhir Pekan'
+            'Karena server broker selalu mengalami error di pembukaan London',
+            'Untuk mengeksekusi fase **Manipulation**: mendorong harga turun di bawah `NY Midnight Open` guna memicu *Sell Stop* ritel di bawah `Asia Low` dan mengisi order **Buy** institusi pada harga diskon',
+            'Karena semua bank di Eropa tutup di jam pembukaan London',
+            'Agar indikator Moving Average bisa bersilangan ke bawah'
           ],
           answerIndex: 1,
-          explanation: 'Power of Three berjalan berurutan: akumulasi order, manipulasi ke arah berlawanan (Judas Swing), lalu distribusi harga menuju target DOL.'
+          explanation: 'Judas Swing memicu Sell Stop di bawah Asia Low sebagai counterparty bagi order Buy institusi pada harga murah (di bawah NY Midnight Open) sebelum fase Distribution naik.'
         },
         {
-          question: 'Pukul berapakah garis **NY Midnight Open (`00:00 NY`)** terbentuk dalam standar waktu **WITA (UTC+8)**?',
+          question: 'Pukul berapakah garis **NY Midnight Open (`00:00 NY`)** terbentuk dalam standar waktu **WITA (`UTC+8`)**?',
           options: [
             '00:00 WITA sepanjang tahun',
-            '**12:00 WITA** saat Musim Panas AS (EDT, +12 jam) dan **13:00 WITA** saat Musim Dingin AS (EST, +13 jam)',
+            '**`12:00 WITA`** saat Musim Panas AS (`EDT`, +12 jam) dan **`13:00 WITA`** saat Musim Dingin AS (`EST`, +13 jam)',
             '06:00 WITA saat EDT dan 07:00 WITA saat EST',
             '20:00 WITA setiap hari'
           ],
@@ -210,26 +235,37 @@
           explanation: '00:00 NY ditambah 12 jam (EDT) = 12:00 WITA (11:00 WIB); ditambah 13 jam (EST) = 13:00 WITA (12:00 WIB).'
         },
         {
-          question: 'Daily Bias XAU/USD hari ini adalah **BEARISH**. Menurut aturan `NY Midnight Open`, di area manakah lokasi paling ideal untuk mencari peluang **SELL**?',
+          question: 'Daily Bias XAU/USD hari ini **BEARISH**. Menurut aturan `NY Midnight Open`, di mana lokasi paling ideal untuk mencari entry **SELL** dan apa syarat konfirmasinya?',
           options: [
             'Jauh di bawah NY Midnight Open setelah harga sudah turun -$25',
-            'Di **atas** garis `NY Midnight Open` setelah terjadi manipulasi naik (*Judas Swing*) menyapu likuiditas atas',
+            'Di **atas** garis `NY Midnight Open` setelah **Judas Swing** naik menyapu `Asia High`/`BSL`, lalu terkonfirmasi **`MSS`/`CISD` + `FVG`** turun di `M5`',
             'Tepat di titik terendah pekan lalu',
             'Di jam rollover ketika spread melebar'
           ],
           answerIndex: 1,
-          explanation: 'Pada hari Bearish, menjual di atas NY Midnight Open menempatkan posisi pada area Premium harian setelah Judas Swing terbentuk.'
+          explanation: 'Pada hari Bearish, menjual di atas NY Midnight Open menempatkan posisi di area Premium harian setelah Judas Swing terbentuk dan dikonfirmasi MSS/CISD.'
         },
         {
-          question: 'Pada hari menjelang rilis berita makro besar seperti **FOMC** atau **NFP**, mengapa pola `AMD` tidak boleh dipaksakan pasti selesai di pagi/siang hari?',
+          question: 'Bagaimana cara membedakan penurunan awal sesi London sebagai **Judas Swing** (akan berbalik naik) vs **Distribusi Bearish sejati**?',
+          options: [
+            'Judas Swing hanya terjadi pada hari Jumat',
+            '**Judas Swing** berlawanan dengan Daily Bias `D1`/`H4`, menyapu `Asia Low`/`SSL` atau menyentuh POI HTF dengan penolakan, lalu mencetak **`MSS`/`CISD` balik ke atas**; sedangkan distribusi sejati searah tren HTF dan melanjutkan `BOS` turun',
+            'Keduanya bisa dibedakan cukup dari warna latar belakang TradingView',
+            'Jika candle M1 berwarna merah maka pasti tren turun 1 minggu'
+          ],
+          answerIndex: 1,
+          explanation: 'Konteks HTF, lokasi sweep/POI HTF, serta konfirmasi MSS/CISD balik di M5 menjadi pembeda objektif antara manipulasi Judas Swing dan kelanjutan tren.'
+        },
+        {
+          question: 'Pada hari menjelang rilis berita makro besar seperti **FOMC** atau **NFP**, mengapa pola `AMD` tidak boleh dipaksakan selesai di Sesi London?',
           options: [
             'Karena pasar tutup total di hari berita besar',
-            'Karena harga sering tertahan datar dalam konsolidasi hingga jam rilis berita malam, sehingga fase manipulasi dan distribusi baru terjadi saat Sesi New York',
+            'Karena harga sering tertahan datar (*double accumulation*) hingga rilis malam, sehingga fase manipulasi dan distribusi baru terjadi saat **Sesi New York**',
             'Karena NY Midnight Open tidak berlaku di bulan genap',
             'Karena Gold berhenti mengikuti USD saat berita besar'
           ],
           answerIndex: 1,
-          explanation: 'Pada hari katalis makro besar, pasar kerap tertahan dalam konsolidasi panjang hingga rilis berita memicu pergerakan manipulasi dan distribusi.'
+          explanation: 'Pada hari katalis makro besar, pasar kerap tertahan konsolidasi panjang hingga rilis berita memicu manipulasi dan distribusi di Sesi NY.'
         }
       ]
     },
@@ -243,140 +279,177 @@
       levelId: 2,
       bookFormat: true,
       title: 'Waktu Institusional: Killzone, Silver Bullet & Macro 20 Menit (Panduan WITA)',
-      subtitle: 'Penerapan prinsip "Time > Price" pada Gold (XAU/USD): jadwal eksak Killzone, jendela 60 menit Silver Bullet, dan Macro 20 menit dalam standar WITA (EDT & EST) disertai padanan WIB.',
-      readMinutes: 10,
+      subtitle: 'Panduan mendalam prinsip "Time > Price" dalam algoritma IPDA: jadwal eksak Killzone, Silver Bullet 60 menit, dan ICT Macro 20 menit dalam standar WITA (EDT & EST) plus padanan WIB, syarat ruang gerak Silver Bullet, serta zona waktu berbahaya di XAU/USD.',
+      readMinutes: 13,
       diagramId: 'killzones-wita-timeline',
       diagramAfterSection: 1,
-      summary: 'Pahami prinsip Time > Price, jadwal lengkap Killzone dan Silver Bullet (NY ke WITA EDT/EST & WIB), cara memanfaatkan ICT Macro 20 menit, langkah memilih 1 sesi fokus harian, serta jam Dead Zone dan Rollover yang wajib dihindari.',
+      summary: 'Kuasai prinsip Time > Price pada XAU/USD: peta lengkap Killzone & Silver Bullet dalam WITA (EDT vs EST) dan WIB, mekanisme 5 jendela ICT Macro 20 menit & 09:30 NY Equities Open, struktur setup Silver Bullet, cara memilih 1 sesi fokus harian agar bebas decision fatigue, serta jam Dead Zone & Rollover.',
       bookSections: [
         {
           number: '16.1',
-          heading: 'Pengertian Prinsip "Time > Price" dalam ICT',
+          heading: 'Prinsip "Time > Price": Mengapa Pola Sempurna di Jam Sepi Sering Gagal?',
           paragraphs: [
-            'Pada Bab 06 Anda sudah mengenal tiga sesi utama pasar global (Asia, London, dan New York). Kini saatnya mempersempit perhatian hanya pada jam-jam spesifik tempat volume transaksi institusi paling terkonsentrasi.',
-            'Dalam konsep ICT terdapat prinsip mendasar **"Time first, then Price"**—periksa waktunya terlebih dahulu sebelum menilai pola harga:',
-            '1. **Di luar jam aktif (*Dead Zone*, seperti `11:30 WITA` / `10:30 WIB` atau `18:30 WITA` / `17:30 WIB`):** Likuiditas tipis sehingga pola yang tampak rapi sekalipun sering bergerak lambat, bolak-balik (*choppy*), dan mudah menyentuh Stop Loss.',
-            '2. **Di dalam Killzone atau Silver Bullet:** Volume bank dan institusi besar masuk secara bersamaan sehingga pergerakan menuju target `DOL` berlangsung jauh lebih cepat dan terarah—sering tuntas dalam 15–45 menit.',
-            'Dengan membatasi transaksi hanya pada jendela waktu yang tepat, sebagian besar sinyal palsu tersaring otomatis sebelum Anda membuka posisi.'
+            'Pada Bab 06 Anda sudah mengenal pembagian umum tiga sesi pasar dunia. Namun bagi trader institusional, mengetahui perbedaan pagi, sore, dan malam secara kasar saja tidak cukup. Salah satu hukum paling terkenal dalam metodologi ICT adalah **"Time first, then Price"**—periksa jamnya terlebih dahulu sebelum Anda menilai bentuk *candlestick* atau *Fair Value Gap*.',
+            'Mengapa waktu lebih menentukan daripada bentuk pola di grafik? Karena algoritma pengiriman harga (*IPDA*) tidak menyuntikkan volume Liquidity secara merata sepanjang `24` jam:',
+            '1. **Di Luar Jendela Aktif (*Dead Zone*, misal `11:30–13:30 WITA` atau `17:30–19:30 WITA`):** Meja perdagangan bank besar sedang sepi atau beristirahat. `FVG` dan `Order Block` yang tampak sangat rapi di `M5` tidak memiliki dorongan volume untuk mencapai `DOL`, sehingga harga bolak-balik menggerogoti Stop Loss.',
+            '2. **Di Dalam Killzone, Macro, & Silver Bullet:** Pesanan institusional Eropa atau Amerika Serikat masuk serempak membuka atau menyeimbangkan posisi harian. Pada jendela inilah pergerakan `$10–$25` (`100–250 pips`) di Gold bisa tuntas dengan bersih dalam waktu `15–60` menit.',
+            'Dengan membatasi tombol eksekusi hanya di dalam jendela waktu resmi, sebagian besar sinyal palsu harian otomatis tersaring sebelum Anda mengeluarkan uang sepeser pun.'
           ]
         },
         {
           number: '16.2',
-          heading: 'Jadwal Lengkap Killzone & Silver Bullet ICT (NY ke WITA)',
+          heading: 'Peta Waktu Institusional Lengkap (NY ke WITA EDT/EST & WIB)',
           paragraphs: [
-            'Gunakan tabel ini sebagai panduan harian `XAU/USD`. Seluruh jadwal telah dikonversi dari jam **New York** ke **WITA (`UTC+8`)** untuk **Musim Panas AS (`EDT`, Mar–Nov, +12 jam)** dan **Musim Dingin AS (`EST`, Nov–Mar, +13 jam)**:'
+            'Amerika Serikat memberlakukan perubahan jam musim panas (**`EDT`**, Maret–November, selisih **`+12 jam` ke WITA**) dan musim dingin (**`EST`**, November–Maret, selisih **`+13 jam` ke WITA**). Selalu pastikan status musim aktif agar jam pengamatan Anda tidak meleset 1 jam—terutama saat awal November atau pertengahan Maret:'
           ],
           table: {
-            caption: 'Jadwal Killzone & Silver Bullet ICT untuk Gold (XAU/USD)',
-            headers: ['Jendela Waktu ICT', 'Waktu New York', 'WITA Musim Panas (EDT · Mar–Nov)', 'WITA Musim Dingin (EST · Nov–Mar)', 'Karakter & Fungsi Utama'],
+            caption: 'Jadwal Lengkap Killzone & Silver Bullet ICT untuk Gold (XAU/USD)',
+            headers: ['Jendela Waktu ICT', 'Waktu New York', 'WITA Musim Panas (EDT · Mar–Nov)', 'WITA Musim Dingin (EST · Nov–Mar)', 'Fungsi & Karakteristik di Gold'],
             rows: [
-              ['**Asia Range**', '`20:00 – 00:00 NY`', '`08:00 – 12:00 WITA`', '`09:00 – 13:00 WITA`', 'Fase Akumulasi; tandai `Asia High`/`Asia Low`, hindari overtrade di tengah rentang.'],
-              ['**London Killzone**', '`02:00 – 05:00 NY`', '`14:00 – 17:00 WITA`', '`15:00 – 18:00 WITA`', 'Jendela utama *Judas Swing* dan pembentukan High/Low harian Gold.'],
-              ['**London Silver Bullet**', '`03:00 – 04:00 NY`', '`15:00 – 16:00 WITA`', '`16:00 – 17:00 WITA`', 'Jendela fokus 60 menit mencari 1 dorongan bersih pasca pembukaan London.'],
-              ['**NY AM Killzone**', '`07:00 – 10:00 NY` (ext `11:00`)', '`19:00 – 22:00` (ext `23:00`) WITA', '`20:00 – 23:00` (ext `00:00`) WITA', 'Volume puncak harian, rilis data USD (`08:30 NY`), dan ekspansi utama.'],
-              ['**NY AM Silver Bullet**', '`10:00 – 11:00 NY`', '`22:00 – 23:00 WITA`', '`23:00 – 00:00 WITA`', 'Jendela 60 menit paling bersih setelah guncangan data `08:30` & pembukaan saham AS `09:30 NY` mereda.'],
-              ['**London Close**', '`10:00 – 12:00 NY`', '`22:00 – 00:00 WITA`', '`23:00 – 01:00 WITA`', 'Penutupan transaksi bank Eropa; sering muncul *profit-taking* atau koreksi balik.'],
-              ['**NY PM Silver Bullet**', '`14:00 – 15:00 NY`', '`02:00 – 03:00 WITA` (dini hari)', '`03:00 – 04:00 WITA` (dini hari)', 'Sesi sore NY; kurang praktis untuk trader Indonesia karena bertepatan dengan dini hari.']
+              ['**Asia Range**', '`20:00 – 00:00 NY`', '`08:00 – 12:00 WITA`', '`09:00 – 13:00 WITA`', 'Fase Akumulasi; tandai batas `Asia High`/`Asia Low`. Abaikan setup kecil di tengah kotak.'],
+              ['**London Killzone**', '`02:00 – 05:00 NY`', '`14:00 – 17:00 WITA`', '`15:00 – 18:00 WITA`', 'Pembentukan *Judas Swing*, sapuan `Asia Range`, dan sering mencetak High/Low harian Gold.'],
+              ['**London Silver Bullet**', '`03:00 – 04:00 NY`', '`15:00 – 16:00 WITA`', '`16:00 – 17:00 WITA`', 'Jendela fokus 60 menit menangkap ekspansi bersih setelah pembukaan sesi Eropa stabil.'],
+              ['**NY AM Killzone**', '`07:00 – 10:00 NY` (ext `11:00`)', '`19:00 – 22:00` (ext `23:00`) WITA', '`20:00 – 23:00` (ext `00:00`) WITA', 'Volume puncak harian, rilis data makro AS (`08:30 NY`), dan pembukaan saham AS (`09:30 NY`).'],
+              ['**NY AM Silver Bullet**', '`10:00 – 11:00 NY`', '`22:00 – 23:00 WITA`', '`23:00 – 00:00 WITA`', 'Jendela 60 menit terbaik setelah guncangan data `08:30` & pembukaan bursa `09:30 NY` selesai.'],
+              ['**London Close**', '`10:00 – 12:00 NY`', '`22:00 – 00:00 WITA`', '`23:00 – 01:00 WITA`', 'Penutupan meja Eropa; rawan *profit-taking* atau koreksi balik dari puncak/lembah hari.'],
+              ['**NY PM Silver Bullet**', '`14:00 – 15:00 NY`', '`02:00 – 03:00 WITA`', '`03:00 – 04:00 WITA`', 'Ekspansi penutupan NY; bertepatan dengan dini hari Indonesia (umumnya dilewati).']
             ]
           },
           paragraphsAfter: [
-            'Catatan konversi cepat: bagi pengguna waktu **WIB (`UTC+7`)**, cukup kurangi **1 jam** dari seluruh angka WITA pada tabel di atas (misalnya `London Killzone` EDT = `13:00–16:00 WIB`, dan `NY AM Silver Bullet` EDT = `21:00–22:00 WIB`).'
+            '**Konversi cepat ke WIB (`UTC+7`):** kurangi tepat **1 jam** dari seluruh angka WITA di atas (misalnya saat `EST` musim dingin: London Killzone = `14:00–17:00 WIB`, NY AM Killzone = `19:00–22:00 WIB`, dan NY AM Silver Bullet = `22:00–23:00 WIB`).'
           ]
         },
         {
           number: '16.3',
-          heading: 'ICT Macros: Jendela Algoritma 20 Menit (xx:50 – xx:10)',
+          heading: 'ICT Macros (20 Menit `xx:50–xx:10`) & Momen 09:30 NY Equities Open',
           paragraphs: [
-            'Di dalam durasi Killzone selama 3 jam, akselerasi harga dan *Liquidity Sweep* paling sering terjadi pada jendela sempit berdurasi **20 menit** yang disebut **ICT Macros**, yaitu **10 menit sebelum pergantian jam hingga 10 menit sesudahnya (`xx:50 – xx:10 NY`)** serta momen pembukaan sesi:',
-            '1. **Macro London:** `02:33–03:00 NY` (`14:33–15:00 WITA` / `13:33–14:00 WIB` EDT) dan `04:03–04:23 NY` (`16:03–16:23 WITA` / `15:03–15:23 WIB` EDT).',
-            '2. **Macro NY AM Utama:** `08:50–09:10 NY` (`20:50–21:10 WITA` / `19:50–20:10 WIB` EDT, setelah rilis data `08:30 NY`), **`09:50–10:10 NY` (`21:50–22:10 WITA` / `20:50–21:10 WIB` EDT, pemicu utama NY AM Silver Bullet)**, dan `10:50–11:10 NY` (`22:50–23:10 WITA` / `21:50–22:10 WIB` EDT).',
-            'Gunakan ICT Macro sebagai **filter penguat waktu**, bukan alasan membuka posisi tanpa konfirmasi. Jika harga sudah mendekati area pantau yang searah `DOL` tepat saat Macro `21:50–22:10 WITA` dimulai, peluang terjadinya sweep cepat diikuti dorongan bersih jauh lebih tinggi.'
+            'Di dalam durasi Killzone 3 jam, pergerakan paling eksplosif tidak terjadi di sembarang menit, melainkan terkonsentrasi pada jendela sempit berdurasi **20 menit** yang disebut **ICT Macros** (**10 menit sebelum pergantian jam hingga 10 menit sesudahnya: `xx:50 – xx:10 NY`**) serta momen pembukaan bursa saham AS pukul `09:30 NY`.',
+            'Pada menit-menit tersebut, algoritma re-pricing melakukan kalibrasi ulang kuotasi antarbank sehingga sangat sering menyapu `High`/`Low` terdekat lalu melaju cepat ke target `DOL`:'
+          ],
+          exampleBox: {
+            title: '5 Jendela Macro & Jam Kritis Paling Tajam di Pasar Gold (XAU/USD)',
+            rows: [
+              {
+                label: '1. London Open Macro (`02:33–03:00 NY`)',
+                detail: '`14:33–15:00 WITA` (EDT) / `15:33–16:00 WITA` (EST) — pemicu utama *Judas Swing* menyapu `Asia High/Low` menjelang London Silver Bullet.'
+              },
+              {
+                label: '2. London Mid-Session Macro (`04:03–04:23 NY`)',
+                detail: '`16:03–16:23 WITA` (EDT) / `17:03–17:23 WITA` (EST) — sering membentuk kelanjutan arah atau gelombang kedua Sesi London.'
+              },
+              {
+                label: '3. NY AM Post-News Macro (`08:50–09:10 NY`)',
+                detail: '`20:50–21:10 WITA` (EDT) / `21:50–22:10 WITA` (EST) — berjalan tepat 20 menit sesudah rilis data `08:30 NY`, menyaring ke arah mana harga mulai menetap.'
+              },
+              {
+                label: '4. 09:30 NY Equities Open (`21:30 WITA` EDT / `22:30 WITA` EST)',
+                detail: 'Pembukaan bursa saham AS (NYSE/Nasdaq) kerap menyuntikkan lonjakan Liquidity dadakan di `XAU/USD` (*stop hunt* singkat) sebelum arah menuju Silver Bullet terbentuk.'
+              },
+              {
+                label: '5. NY AM Silver Bullet Macro (`09:50–10:10 NY`)',
+                detail: '`21:50–22:10 WITA` (EDT) / `22:50–23:10 WITA` (EST) — jendela Macro terpenting malam hari yang melahirkan setup **NY AM Silver Bullet (`10:00–11:00 NY`)**.'
+              }
+            ]
+          },
+          paragraphsAfter: [
+            '**Aturan disiplin Macro:** Jangan pernah menekan BUY/SELL hanya karena jam sudah masuk menit `:50`. Gunakan Macro sebagai *alarm kesiapan fokus*: jika harga baru saja menyapu `SSL/BSL` dan tiba di POI HTF tepat saat jendela Macro dimulai, probabilitas konfirmasi `MSS` bersih melonjak tajam.'
           ]
         },
         {
           number: '16.4',
-          heading: '3 Langkah Praktis Memilih 1 Sesi Fokus Harian',
+          heading: 'Struktur Setup ICT Silver Bullet (Jendela Fokus 60 Menit)',
           paragraphs: [
-            'Banyak trader melanggar rencana trading akibat **kelelahan mengambil keputusan (*decision fatigue*)** karena menatap grafik dari pagi sampai tengah malam. Terapkan **3 langkah sederhana** ini:',
-            '1. **Cek Status Musim AS (`EDT` vs `EST`):** Pastikan Anda menggunakan selisih waktu yang benar (`+12 jam` WITA saat Mar–Nov, `+13 jam` WITA saat Nov–Mar) agar tidak meleset 1 jam.',
-            '2. **Pilih Satu Sesi Utama (2–3 Jam Saja):** Pilih jendela yang paling cocok dengan jadwal harian Anda—baik sore hari (*London Killzone*) maupun malam hari (*NY AM & Silver Bullet*)—lalu tutup grafik setelah jendela berakhir.',
-            '3. **Pastikan Masih Ada Ruang Menuju `DOL`:** Khusus saat membidik *Silver Bullet*, periksa apakah target harian (`PDH`/`PDL`) masih tersisa minimal `$10–$15`. Jika target utama sudah selesai tercapai sebelumnya, lebih baik *skip* daripada memaksa di pasar yang mulai mendatar.'
+            'Model **Silver Bullet** dirancang khusus bagi trader yang hanya punya waktu `1` jam fokus per hari. Mekanismenya ringkas namun menuntut 3 syarat wajib terpenuhi sekaligus di dalam jendela 60 menit (`03:00–04:00 NY` London atau `10:00–11:00 NY` New York):',
+            '1. **Syarat Ruang Gerak Minimum (`≥ $10–$15` / `100–150 pips`):** Sebelum jam Silver Bullet dimulai, periksa ke mana target `DOL` (`PDH`/`PDL`, `London H/L`, atau `EQH/EQL`). Jika jarak ke target tersisa kurang dari `$10` karena harga sudah kehabisan tenaga sejak sesi sebelumnya, **SKIP** Silver Bullet hari itu.',
+            '2. **Pemicu Sweep Liquidity Sebelum atau Awal Jendela:** Idealnya terjadi *sweep* terhadap `swing high/low` sesi sebelumnya atau `inducement` menjelang atau di 20 menit awal Silver Bullet (`xx:50–xx:10`).',
+            '3. **FVG Pertama Pasca-MSS (`M5` / `M1`):** Masuk hanya pada **Fair Value Gap (`FVG`) pertama** yang lahir dari *Displacement* pematahan struktur (`MSS`/`CISD`) di dalam jendela 60 menit tersebut, mengarah ke target `DOL` yang masih memiliki ruang gerak cukup.'
           ]
         },
         {
           number: '16.5',
-          heading: 'Contoh Pilihan Jadwal Fokus & Jam Wajib Dihindari (XAU/USD)',
+          heading: 'Strategi Anti-Decision Fatigue: Memilih 1 Sesi Fokus Harian',
           paragraphs: [
-            'Berikut dua opsi jadwal fokus yang paling realistis untuk trader Indonesia beserta batas jam yang sebaiknya dihindari:'
+            'Salah satu penyebab terbesar trader melanggar SOP bukanlah kurangnya teori, melainkan **kelelahan mengambil keputusan (*decision fatigue*)** akibat memelototi chart `XAU/USD` dari pukul `09:00` pagi sampai `01:00` dini hari. Pilih **satu saja** dari dua jadwal fokus paling efektif di bawah ini sesuai kesibukan Anda:'
           ],
           exampleBox: {
-            title: 'Dua Pilihan Jadwal Fokus Harian Trader Indonesia (EDT)',
+            title: 'Dua Pilihan Jadwal Fokus Harian Trader Indonesia (Sertakan Konversi EDT & EST)',
             rows: [
               {
-                label: 'Opsi A — Fokus London Killzone (14:00–17:00 WITA / 13:00–16:00 WIB)',
-                detail: 'Cocok jika Anda punya waktu luang di sore hari. Pantau sweep `Asia High`/`Asia Low` pada pembukaan London, tunggu konfirmasi `MSS`/`CISD`, ambil maksimal 1 setup terukur, lalu tutup grafik setelah pukul `17:00 WITA` (`16:00 WIB`).'
+                label: 'Opsi A — Fokus London Killzone (Sore Hari)',
+                detail: '**EDT (`Mar–Nov`):** `14:00–17:00 WITA` (`13:00–16:00 WIB`). **EST (`Nov–Mar`):** `15:00–18:00 WITA` (`14:00–17:00 WIB`). Fokus memantau *Judas Swing* terhadap `Asia High/Low` serta setup London Silver Bullet. Pukul `17:00/18:00 WITA` tutup chart eksekusi.'
               },
               {
-                label: 'Opsi B — Fokus NY AM & Silver Bullet (20:30–23:00 WITA / 19:30–22:00 WIB)',
-                detail: 'Ideal bagi pekerja atau mahasiswa. Biarkan rilis data `20:30 WITA` (`19:30 WIB`) stabil lebih dulu, amati struktur London, lalu fokus pada jendela **21:30–23:00 WITA** (`20:30–22:00 WIB`) yang mencakup Macro `21:50–22:10 WITA` dan Silver Bullet `22:00–23:00 WITA`.'
+                label: 'Opsi B — Fokus NY AM & Silver Bullet (Malam Hari)',
+                detail: '**EDT (`Mar–Nov`):** `20:30–23:00 WITA` (`19:30–22:00 WIB`). **EST (`Nov–Mar`):** `21:30–00:00 WITA` (`20:30–23:00 WIB`). Ideal bagi yang bekerja siang hari: biarkan rilis data `08:30 NY` & bursa saham `09:30 NY` selesai dulu, lalu fokus berburu setup bersih di jendela `NY AM Silver Bullet`.'
               }
             ]
-          },
+          }
+        },
+        {
+          number: '16.6',
+          heading: 'Zona Waktu Berbahaya di Gold (Dead Zone, Rollover & Akhir Pekan)',
+          paragraphs: [
+            'Sama pentingnya dengan mengetahui kapan harus masuk, Anda wajib mengunci daftar jam di mana tombol `Buy/Sell` harus **dikunci total**:',
+            '• **London Lunch & Pre-NY Dead Zone (`17:00–19:30 WITA` EDT / `18:00–20:30 WITA` EST):** Transisi sepi antara penutupan pagi Eropa dan persiapan data AS; pergerakan sering mendatar atau menipu di tengah kotak.',
+            '• **NY Lunch Dead Zone (`00:00–01:30 WITA` EDT / `01:00–02:30 WITA` EST):** Liquidity AS menurun drastis saat jam makan siang New York.',
+            '• **Daily Rollover Gold (`05:00–06:00 WITA` EDT / `06:00–07:00 WITA` EST · `17:00–18:00 NY`):** Pasar spot Gold tutup selama 1 jam penuh dan spread di berbagai broker bisa melompat menjadi `$1,50–$4,00`. Haram membuka transaksi baru di sekitar jam rollover!',
+            '• **Penutupan Akhir Pekan (Sabtu Subuh `05:00/06:00 WITA` s.d. Senin Subuh `05:00/06:00 WITA`):** Pasar Gold libur resmi; manfaatkan akhir pekan untuk evaluasi jurnal dan *backtest*.'
+          ],
           callout: {
-            tone: 'warn',
-            title: 'Jam Tidak Ideal (Dead Zone & Rollover) yang Wajib Dihindari',
-            body: 'Hindari membuka posisi baru pada jeda **London Lunch (`17:30–19:00 WITA` / `16:30–18:00 WIB` EDT)** dan **NY Lunch (`00:00–01:30 WITA` / `23:00–00:30 WIB` EDT)** karena volume menipis dan harga cenderung bergerak bolak-balik tanpa arah. Hentikan pula seluruh eksekusi saat **Rollover Harian (`04:00–07:00 WITA` / `03:00–06:00 WIB`)** ketika spread `XAU/USD` melebar tajam.'
+            tone: 'tip',
+            title: 'Checklist Disiplin Jam Trading Sebelum Melihat Setup',
+            body: '☐ Apakah saat ini kalender AS sedang **EDT (`+12j WITA`)** atau **EST (`+13j WITA`)**?\n☐ Apakah jam sekarang berada di dalam **1 sesi fokus** saya (`London KZ` atau `NY AM + Silver Bullet`), bukan *Dead Zone* / *Rollover*?\n☐ Jika mengincar *Silver Bullet*, apakah ruang menuju `DOL` masih tersisa minimal **`$10–$15`**?\n☐ Sudahkah saya menandai jendela **Macro 20 menit (`xx:50–xx:10`)** agar fokus penuh hanya pada menit berprobabilitas tertinggi?'
           }
         }
       ],
       keyTakeaways: [
-        'Prinsip **Time > Price**: prioritaskan transaksi hanya di dalam jendela likuiditas puncak (**Killzone**, **Silver Bullet**, dan **Macro 20 menit**).',
-        'Dua jendela paling efektif bagi trader Indonesia adalah **London Killzone** (`14:00–17:00 WITA` / `13:00–16:00 WIB` EDT) dan **NY AM Silver Bullet** (`22:00–23:00 WITA` / `21:00–22:00 WIB` EDT); geser `+1 jam` saat Musim Dingin (`EST`).',
-        '**ICT Macro 20 menit (`xx:50 – xx:10`)**—terutama `09:50–10:10 NY` (`21:50–22:10 WITA` EDT)—berfungsi sebagai penguat ketepatan waktu saat harga sudah mendekati area pantau.',
-        'Pilih **1 sesi fokus** per hari (2–3 jam) dan hindari *Dead Zone* serta *Rollover* agar terhindar dari *decision fatigue* dan *overtrading*.'
+        'Prinsip **Time > Price**: pola `FVG`/`OB` paling rapi sekalipun berisiko gagal di *Dead Zone*; fokuskan transaksi hanya di dalam **Killzone**, **ICT Macro 20 menit**, dan **Silver Bullet**.',
+        'Wajib cek pergeseran **DST AS**: konversi NY ke WITA adalah **`+12 jam` saat `EDT` (Mar–Nov)** dan **`+13 jam` saat `EST` (Nov–Mar)**—kurangi 1 jam untuk WIB.',
+        '**ICT Macros (`xx:50–xx:10 NY`)**—khususnya `09:50–10:10 NY` pasca-pembukaan bursa saham `09:30 NY`—berfungsi sebagai alarm fokus ketika harga mendekati POI HTF, bukan sinyal masuk tanpa konfirmasi `MSS`.',
+        'Pilih **1 sesi fokus** (`London KZ` sore atau `NY AM + Silver Bullet` malam), pastikan ruang gerak menuju `DOL` masih `≥ $10–$15`, dan jauhi **Dead Zone** serta **Daily Rollover (`17:00–18:00 NY`)**.'
       ],
-      bridgeNext: 'Setelah menguasai peta waktu institusional (`Killzone`, `Silver Bullet`, dan `Macro`), masih ada satu faktor penting pada Sesi New York yang dapat mengacaukan eksekusi dalam hitungan detik bila tidak dibatasi aturan proteksi, yaitu jadwal berita ekonomi AS. Bagian III ditutup pada **Bab 17: Berita Ekonomi USD (CPI, NFP, FOMC) & Protokol News Lock**.',
+      bridgeNext: 'Setelah menguasai jam-jam institusional (`Killzone`, `Macro 20 menit`, dan `Silver Bullet`), ada satu faktor kalender yang sanggup membatalkan semua struktur teknikal dalam 5 detik jika Anda abai: rilis data makro Amerika Serikat. Kita tutup Bagian III dengan **Bab 17: Berita Ekonomi USD (CPI, NFP, FOMC) & Protokol News Lock**.',
       conceptBlocks: [
         {
           heading: 'Killzone, Silver Bullet & ICT Macros 20 Menit (WITA / WIB)',
           paragraphs: [
-            'Time > Price: eksekusi paling bersih terjadi di dalam London Killzone (02:00–05:00 NY), NY AM Killzone (07:00–10:00 NY), dan jendela 60 menit Silver Bullet (03:00–04:00 NY & 10:00–11:00 NY).',
-            'ICT Macros 20 menit (seperti 09:50–10:10 NY) menandai jendela sempit saat algoritma sering memicu Liquidity Sweep dan ekspansi menuju DOL.'
+            'Time > Price: eksekusi paling bersih terjadi di dalam London Killzone (02:00–05:00 NY), NY AM Killzone (07:00–10:00 NY), dan jendela 60 menit Silver Bullet (03:00–04:00 NY & 10:00–11:00 NY) dengan penyesuaian DST (+12j EDT vs +13j EST ke WITA).',
+            'ICT Macros 20 menit (xx:50–xx:10 NY, terutama 09:50–10:10 NY setelah 09:30 Equities Open) menandai jendela re-pricing algoritma saat sweep dan ekspansi menuju DOL sering terjadi.'
           ]
         }
       ],
       mappingSteps: [
-        'Pastikan apakah Amerika Serikat sedang menerapkan Musim Panas (EDT, NY +12 jam WITA) atau Musim Dingin (EST, NY +13 jam WITA).',
-        'Tentukan 1 sesi fokus harian (London Killzone atau NY AM + Silver Bullet) dan tutup grafik eksekusi di luar jam tersebut.',
-        'Gunakan jendela Macro 20 menit (seperti 09:50–10:10 NY) sebagai penguat kewaspadaan saat harga tiba di area pantau.'
+        'Verifikasi apakah Amerika Serikat sedang menerapkan Musim Panas (EDT, NY +12 jam WITA) atau Musim Dingin (EST, NY +13 jam WITA).',
+        'Pilih 1 sesi fokus harian (London Killzone atau NY AM + Silver Bullet) dan pastikan ruang menuju DOL masih tersisa ≥ $10–$15.',
+        'Tandai jendela Macro 20 menit (xx:50–xx:10 NY) sebagai titik kewaspadaan saat harga menyentuh POI atau menyapu Liquidity, lalu kunci eksekusi di luar Killzone dan jam Rollover (17:00–18:00 NY).'
       ],
       decisionTree: [
         {
           condition: 'Muncul pola menarik pukul 18:15 WITA (17:15 WIB EDT) pada jeda London Lunch sebelum Sesi NY dibuka.',
-          action: 'Abaikan / Skip — tunggu Sesi NY AM Killzone dan rilis data 20:30 WITA selesai agar tidak terjebak pergerakan bolak-balik.'
+          action: 'Abaikan / Skip — itu termasuk Dead Zone; tunggu Sesi NY AM Killzone dan rilis data 08:30 NY selesai agar tidak terjebak pergerakan bolak-balik.'
         },
         {
-          condition: 'Pukul 22:05 WITA (21:05 WIB EDT · NY AM Silver Bullet) harga menyapu low M5 setelah berita 20:30 mereda dan masih ada ruang $15 menuju DOL.',
-          action: 'Syarat waktu dan ruang gerak terpenuhi — pantau konfirmasi MSS/CISD sesuai rencana risiko.'
+          condition: 'Pukul 22:05 WITA (EDT · NY AM Silver Bullet) harga menyapu low M5 setelah berita 20:30 & 09:30 NY Open mereda, dengan ruang $15 menuju DOL.',
+          action: 'Seluruh syarat waktu, ruang gerak, dan pemicu terpenuhi — pantau FVG pertama pasca-MSS untuk eksekusi terukur.'
         }
       ],
       failedCase: {
-        context: 'Trader memaksakan 4 transaksi di luar Killzone (11:30–13:30 WITA) karena tidak sabar menunggu pembukaan Sesi London.',
-        whyFailed: 'Di luar Killzone, volatilitas sempit dan bolak-balik membuat Stop Loss tersentuh berulang kali sebelum pergerakan utama Sesi London dimulai.'
+        context: 'Trader memaksakan 4 transaksi di luar Killzone (11:30–13:30 WITA) karena tidak sabar menunggu pembukaan Sesi London, lalu mengejar Silver Bullet ketika jarak ke PDH tinggal $3.',
+        whyFailed: 'Di luar Killzone Liquidity tipis dan choppy, sementara mengejar Silver Bullet tanpa ruang gerak ≥ $10–$15 membuat harga mentok di target dan langsung berbalik kena SL.'
       },
       validRules: [
-        'Fokus pada 1 jendela Killzone atau Silver Bullet yang konsisten setiap hari.',
+        'Fokus pada 1 jendela Killzone atau Silver Bullet yang konsisten setiap hari dengan ruang gerak menuju DOL minimal $10–$15.',
         'Sesuaikan jam lokal WITA/WIB terhadap pergantian musim AS (+12 jam WITA saat EDT vs +13 jam WITA saat EST).'
       ],
       invalidRules: [
-        'Memantau grafik sepanjang hari hingga kelelahan dan memaksa entry pada Dead Zone atau Rollover.',
-        'Membuka transaksi hanya karena jam menunjukkan Macro tanpa struktur atau target DOL yang jelas.'
+        'Memantau grafik sepanjang hari hingga kelelahan dan memaksa entry pada Dead Zone atau Daily Rollover (17:00–18:00 NY).',
+        'Membuka transaksi hanya karena jam menunjukkan menit Macro (:50–:10) tanpa sweep, POI, atau konfirmasi MSS.'
       ],
       xauScenario: {
-        context: 'Jadwal fokus NY AM Silver Bullet (EDT): berita 20:30 WITA selesai, pembukaan saham AS 21:30 WITA.',
+        context: 'Jadwal fokus NY AM Silver Bullet (EDT): data 20:30 WITA dan pembukaan saham AS 21:30 WITA (09:30 NY) telah lewat; jarak ke PDH masih $18.',
         steps: [
           'Pukul 21:50–22:10 WITA (Macro 09:50–10:10 NY): harga pullback menyapu swing low M5.',
-          'Pukul 22:15 WITA (dalam Silver Bullet 22:00–23:00 WITA): konfirmasi MSS/CISD muncul menuju target DOL harian.'
+          'Pukul 22:15 WITA (dalam Silver Bullet 22:00–23:00 WITA): konfirmasi MSS + FVG pertama muncul menuju target DOL harian.'
         ]
       },
       goldenRules: [
@@ -392,7 +465,7 @@
           question: 'Jam berapakah jendela **NY AM Silver Bullet (`10:00–11:00 NY`)** jika dikonversi secara eksak ke waktu **WITA (`UTC+8`)**?',
           options: [
             '10:00–11:00 WITA sepanjang tahun',
-            '**22:00–23:00 WITA** saat Musim Panas (EDT, +12 jam) dan **23:00–00:00 WITA** saat Musim Dingin (EST, +13 jam)',
+            '**`22:00–23:00 WITA`** saat Musim Panas (`EDT`, +12 jam) dan **`23:00–00:00 WITA`** saat Musim Dingin (`EST`, +13 jam)',
             '14:00–15:00 WITA saat EDT',
             '08:00–09:00 WITA setiap pagi'
           ],
@@ -400,37 +473,48 @@
           explanation: '10:00–11:00 NY + 12 jam (EDT) = 22:00–23:00 WITA (21:00–22:00 WIB); + 13 jam (EST) = 23:00–00:00 WITA (22:00–23:00 WIB).'
         },
         {
-          question: 'Mengapa jendela **NY AM Silver Bullet (`10:00–11:00 NY`)** menjadi salah satu waktu favorit trader `XAU/USD`?',
+          question: 'Selain jam masuk yang tepat, apa **3 syarat wajib** agar setup **Silver Bullet** (`60 menit`) layak dieksekusi pada `XAU/USD`?',
           options: [
-            'Karena spread selalu 0,00 di seluruh dunia',
-            'Karena terjadi setelah volatilitas berita `08:30 NY` dan pembukaan bursa saham AS `09:30 NY` mereda, sehingga arah ekspansi jauh lebih bersih',
-            'Karena pasar berhenti bergerak sehingga bebas risiko',
-            'Karena broker melarang kerugian pada jam tersebut'
+            'Cukup melihat warna candle M1 hijau dua kali berturut-turut',
+            'Masih ada **ruang gerak minimal `$10–$15`** menuju `DOL`, didahului **Sweep Liquidity / Inducement**, dan masuk di **FVG pertama pasca-`MSS`/`CISD`** di dalam jendela 60 menit',
+            'Harus terjadi saat jam Daily Rollover `17:00 NY`',
+            'Spread wajib di atas `$2,00` agar pergerakan cepat'
           ],
           answerIndex: 1,
-          explanation: 'Setelah guncangan awal data 08:30 NY dan pembukaan bursa saham AS 09:30 NY selesai, arah dominan pasar biasanya sudah lebih jelas pada 10:00–11:00 NY.'
+          explanation: 'Tanpa ruang gerak ≥ $10–$15 menuju DOL, harga berisiko mentok sebelum mencapai R:R sehat; pemicu sweep + FVG pertama pasca-MSS menjadi kunci presisi Silver Bullet.'
         },
         {
-          question: 'Bagaimana cara yang tepat menggunakan **ICT Macro 20 Menit** (seperti `09:50–10:10 NY` / `21:50–22:10 WITA` EDT)?',
+          question: 'Mengapa momen **`09:30 NY` (`21:30 WITA` EDT / `22:30 WITA` EST)** sering memicu lonjakan sesaat sebelum **NY AM Silver Bullet** dimulai?',
           options: [
-            'Langsung klik BUY atau SELL setiap kali jam menunjukkan menit `:50` tanpa melihat struktur',
-            'Sebagai filter penguat waktu saat harga sedang mendekati area pantau dan searah DOL, karena algoritma sering memicu sweep dan ekspansi pada jendela 20 menit tersebut',
-            'Untuk menggandakan ukuran lot menjadi 5% risiko',
-            'Sebagai pengingat untuk trading di akhir pekan'
+            'Karena pasar tutup pada jam tersebut',
+            'Karena merupakan jam **pembukaan bursa saham AS (*Equities Open*)** yang menyuntikkan lonjakan Liquidity dadakan dan sering menyapu *stop* singkat sebelum Macro `09:50–10:10 NY`',
+            'Karena jam tersebut adalah penutupan sesi Asia',
+            'Karena broker melakukan reset saldo mingguan setiap pukul 09:30 NY'
           ],
           answerIndex: 1,
-          explanation: 'Macro adalah jendela penguat ketepatan waktu yang digabungkan dengan DOL dan struktur — bukan sinyal tekan tombol tanpa konfirmasi.'
+          explanation: 'Pembukaan bursa saham AS pukul 09:30 NY kerap memicu volatilitas awal/stop hunt singkat sebelum arah ekspansi bersih muncul di Macro 09:50–10:10 NY.'
         },
         {
-          question: 'Mengapa prinsip ICT menempatkan **"Time > Price"** dan menyarankan fokus pada 1 sesi utama per hari?',
+          question: 'Bagaimana cara yang benar memanfaatkan **ICT Macro 20 Menit (`xx:50–xx:10 NY`)**?',
           options: [
-            'Agar trader terhindar dari kelelahan keputusan (*decision fatigue*) dan tidak terjebak sinyal palsu di luar jam likuiditas puncak (*Dead Zone*)',
-            'Karena grafik harga tidak ada gunanya sama sekali',
-            'Karena akun MT5 otomatis logout setelah 3 jam',
-            'Karena emas hanya diperdagangkan 1 jam per minggu'
+            'Langsung tekan BUY atau SELL setiap menit ke-50 tanpa melihat struktur',
+            'Sebagai **filter penguat fokus waktu** ketika harga sedang menyapu Liquidity atau tiba di POI HTF searah `DOL`, tetap wajib menunggu konfirmasi `MSS`/`FVG`',
+            'Untuk menggandakan risiko menjadi 5% per transaksi',
+            'Hanya dipakai pada hari Sabtu dan Minggu'
           ],
-          answerIndex: 0,
-          explanation: 'Fokus 2–3 jam pada jendela Killzone/Silver Bullet menjaga kualitas keputusan dan menyaring mayoritas sinyal palsu di jam sepi.'
+          answerIndex: 1,
+          explanation: 'Macro adalah jendela penguat ketepatan waktu yang digabungkan dengan DOL dan struktur — bukan sinyal tekan tombol buta.'
+        },
+        {
+          question: 'Pada jam berapakah **Daily Rollover Gold** berlangsung di waktu New York, dan mengapa dilarang membuka posisi baru di sekitar jam tersebut?',
+          options: [
+            '`09:00–10:00 NY`, karena volume terlalu besar',
+            '**`17:00–18:00 NY`** (`05:00–06:00 WITA` EDT / `06:00–07:00 WITA` EST), karena pasar Gold tutup sementara 1 jam dan **spread melebar ekstrem (`$1,50–$4,00`)**',
+            '`02:00–03:00 NY`, karena sesi London belum buka',
+            'Tidak pernah ada jam rollover di XAU/USD'
+          ],
+          answerIndex: 1,
+          explanation: 'Jam 17:00–18:00 NY adalah jeda penutupan harian spot Gold dengan spread sangat lebar yang mudah menyambar SL atau memberi harga isi buruk.'
         }
       ]
     },
@@ -444,142 +528,160 @@
       levelId: 2,
       bookFormat: true,
       title: 'Berita Ekonomi USD (CPI, NFP, FOMC) & Protokol News Lock',
-      subtitle: 'Pengaruh data ekonomi AS terhadap Gold (XAU/USD), 4 berita berdampak tinggi (Red Folder USD), risiko spread spike & slippage, serta aturan perlindungan modal melalui Protokol News Lock.',
-      readMinutes: 9,
+      subtitle: 'Panduan mendalam rantai transmisi makro The Fed/DXY/US10Y ke Gold (XAU/USD), karakter 4 berita Red Folder USD utama, mekanisme Spread Spike/Slippage/Two-Way Whipsaw, fenomena Spike Fade pasca-lonjakan berita, serta SOP Protokol News Lock (-15m s.d. +30m).',
+      readMinutes: 13,
       diagramId: 'news-lock-shield',
       diagramAfterSection: 2,
-      summary: 'Pahami hubungan data ekonomi USD dengan XAU/USD, jadwal 4 berita High Impact USD (CPI, NFP, FOMC, Core PCE/Jobless Claims) dalam WITA/WIB, risiko spread spike/slippage/whipsaw, Protokol News Lock -15m s.d. +30m, serta aturan khusus hari FOMC.',
+      summary: 'Kuasai rantai transmisi data makro AS (Suku Bunga -> US10Y -> DXY -> XAU/USD), karakter 4 katalis Red Folder USD (CPI, NFP, FOMC, Core PCE/ISM), 3 risiko teknis (Spread Spike, Slippage, Seek & Destroy), bahaya FOMO saat spike berita, serta SOP lengkap Protokol News Lock -15m s.d. +30m.',
       bookSections: [
         {
           number: '17.1',
-          heading: 'Pengaruh Berita Ekonomi AS terhadap Pergerakan Gold (XAU/USD)',
+          heading: 'Rantai Transmisi Makro: Mengapa Data Ekonomi AS Mengguncang Emas Seketika?',
           paragraphs: [
-            'Seperti dibahas di Bab 01, `XAU/USD` adalah nilai tukar emas terhadap **Dolar Amerika Serikat (`USD`)**. Setiap kali pemerintah AS atau bank sentral AS (**The Fed**) merilis data ekonomi utama yang memengaruhi arah suku bunga, institusi keuangan global langsung menyesuaikan harga `USD` secara serentak dalam hitungan detik.',
-            'Secara hubungan dasar:',
-            '1. Data inflasi atau tenaga kerja AS yang **lebih kuat dari perkiraan** mendorong The Fed mempertahankan suku bunga tinggi → **`USD` cenderung menguat** → **`XAU/USD` cenderung tertekan turun**.',
-            '2. Data ekonomi AS yang **lebih lemah dari perkiraan** atau sinyal pemangkasan suku bunga → **`USD` cenderung melemah** → **`XAU/USD` cenderung menguat naik**.',
-            'Meski begitu, **jangan pernah menebak posisi hanya dari angka rilis berita**. Pasar sangat sering sudah mengantisipasinya lebih dulu (*priced-in*) atau melakukan sweep tajam ke arah berlawanan sebelum bergerak mengikuti tren sebenarnya.'
+            'Karena `XAU/USD` diukur dalam **Dolar Amerika Serikat (`USD`)** dan emas sendiri adalah aset tanpa imbal hasil bunga (*non-yielding asset*), hampir setiap lonjakan ekstrem `XAU/USD` bersumber dari perubahan ekspektasi suku bunga **Federal Reserve (`The Fed`)**.',
+            'Memahami rantai transmisi makro di balik layar membuat Anda tidak mudah terkecoh oleh reaksi sesaat:',
+            '1. **Data Ekonomi AS Panas (Inflasi `CPI/PCE` tinggi atau `NFP` kuat):** Pasar memperkirakan The Fed harus menahan suku bunga tinggi lebih lama (*hawkish*). Imbal hasil obligasi AS (**`US10Y`**) dan indeks Dolar (**`DXY`**) melonjak → memegang emas menjadi kurang menarik → **`XAU/USD` cenderung tertekan turun**.',
+            '2. **Data Ekonomi AS Melemah / Sinyal Dovish:** Ekspektasi pemangkasan suku bunga meningkat → **`US10Y` & `DXY` melemah** → biaya peluang memegang emas turun → **`XAU/USD` cenderung menguat**.',
+            '3. **Mengapa Tidak Boleh Menebak dari Angka Rilis Saja?** Sering kali angka `CPI` keluar sesuai atau sedikit lebih panas dari ekspektasi, tetapi emas malah melonjak dulu `$12` menyapu `BSL` sebelum akhirnya jatuh `$30` (*Buy the Rumor, Sell the News* / jebakan Liquidity). Institusi menggunakan detik rilis berita untuk menyapu dua sisi kolam `Stop Loss` lebih dulu!'
           ]
         },
         {
           number: '17.2',
-          heading: '4 Berita Berdampak Tinggi (Red Folder USD) yang Wajib Dipantau',
+          heading: '4 Katalis Red Folder USD Utama & Karakternya di Pasar Gold',
           paragraphs: [
-            'Anda tidak perlu memantau puluhan rilis ekonomi dari seluruh dunia. Untuk trading `XAU/USD`, cukup tandai **4 kelompok berita High Impact USD** berikut setiap awal pekan:'
+            'Anda tidak perlu membaca seluruh kalender ekonomi dunia. Untuk trading `XAU/USD`, fokuskan kewaspadaan penuh setiap pekan pada **4 kelompok berita High Impact (`Red Folder USD`)** berikut:'
           ],
           table: {
-            caption: '4 Berita High Impact USD Utama untuk Gold (XAU/USD)',
-            headers: ['Nama Berita', 'Indikator yang Diukur', 'Jam Rilis NY', 'Jam WITA (EDT / EST)', 'Karakter Volatilitas di Gold'],
+            caption: '4 Katalis Red Folder USD Utama & Karakteristiknya pada XAU/USD',
+            headers: ['Nama Katalis', 'Fokus Data yang Dinilai Pasar', 'Jam Rilis NY', 'Jam WITA (EDT / EST)', 'Perilaku Khas di Gold (XAU/USD)'],
             rows: [
-              ['**US CPI (Inflasi)**', 'Laju kenaikan harga barang dan jasa konsumen AS.', '`08:30 NY` (pertengahan bulan)', '`20:30` (EDT) / `21:30` (EST)', 'Sangat tajam; sering menyapu dua arah `$15–$30` dalam 5 menit pertama.'],
-              ['**US NFP (Tenaga Kerja)**', 'Pertambahan lapangan kerja non-pertanian & tingkat pengangguran AS.', '`08:30 NY` (Jumat pekan ke-1)', '`20:30` (EDT) / `21:30` (EST)', 'Volatilitas bulanan tertinggi; sangat rawan *whipsaw* dan pelebaran spread ekstrem.'],
-              ['**FOMC & Konferensi Pers**', 'Keputusan suku bunga The Fed & pidato Ketua The Fed.', '`14:00 & 14:30 NY`', '`02:00 & 02:30` (EDT) / `03:00 & 03:30` (EST)', 'Dua gelombang: reaksi pertama saat angka suku bunga (`14:00`), potensi balik arah tajam saat pidato (`14:30`).'],
-              ['**Core PCE / Jobless Claims / ISM**', 'Inflasi acuan The Fed, klaim pengangguran mingguan, & indeks bisnis.', '`08:30` atau `10:00 NY`', '`20:30/22:00` (EDT) / `21:30/23:00` (EST)', 'Katalis rutin yang sering memicu *Liquidity Sweep* di awal Sesi New York.']
+              ['**US CPI & Core CPI**', 'Laju inflasi konsumen AS bulanan & tahunan.', '`08:30 NY` (pertengahan bulan)', '`20:30` (EDT) / `21:30` (EST)', 'Sangat eksplosif; kerap menyapu `$15–$35` dalam `1–5` menit pertama dan memicu tren besar malam hari.'],
+              ['**US NFP & Unemployment**', 'Penambahan tenaga kerja non-pertanian & tingkat pengangguran AS.', '`08:30 NY` (Jumat pekan ke-1)', '`20:30` (EDT) / `21:30` (EST)', 'Paling terkenal memicu *Two-Way Whipsaw* (sapu atas lalu balik sapu bawah dalam 3 menit).'],
+              ['**FOMC Rate & Powell Press Conf.**', 'Keputusan suku bunga The Fed + proyeksi (*Dot Plot*) + tanya-jawab.', '`14:00 & 14:30 NY`', '`02:00 & 02:30` (EDT) / `03:00 & 03:30` (EST)', 'Selalu berpotensi **2 gelombang**: arah awal pukul `14:00 NY` sering berbalik arah total saat konferensi pers `14:30 NY`.'],
+              ['**Core PCE / PPI / Jobless Claims / ISM**', 'Inflasi acuan utama The Fed, inflasi produsen, klaim pengangguran, & sektor jasa/manufaktur.', '`08:30` atau `10:00 NY`', '`20:30/22:00` (EDT) / `21:30/23:00` (EST)', 'Katalis rutin mingguan/bulanan yang kerap menjadi bahan bakar *Liquidity Sweep* di Sesi NY AM.']
             ]
           },
           paragraphsAfter: [
-            'Catatan konversi cepat: bagi pengguna waktu **WIB (`UTC+7`)**, kurangi **1 jam** dari angka WITA di atas (misalnya rilis `08:30 NY` = `19:30 WIB` saat EDT atau `20:30 WIB` saat EST).'
+            '**Catatan waktu WIB (`UTC+7`):** kurangi tepat **1 jam** dari angka WITA pada tabel di atas (`08:30 NY` = `19:30 WIB` EDT / `20:30 WIB` EST). **Perhatian khusus `10:00 NY` (`ISM` / *Consumer Sentiment*):** berita ini rilis tepat di awal jendela **NY AM Silver Bullet**, sehingga News Lock tetap wajib berlaku hingga `10:30 NY`!'
           ]
         },
         {
           number: '17.3',
-          heading: '3 Risiko Teknis Saat Detik Rilis Berita: Spread Spike, Slippage & Whipsaw',
+          heading: 'Mengapa Akun Bisa Jebol Saat Berita: Spread Spike, Slippage & Liquidity Void',
           paragraphs: [
-            'Sebagian pemula mengira memasang Stop Loss `$4` sudah cukup aman untuk menahan transaksi melewati rilis CPI atau NFP. Kenyataannya, pada detik rilis berita besar, penyedia likuiditas menarik sementara antrean order sehingga muncul **3 risiko teknis** sekaligus:',
-            '1. **Spread Spike:** Spread normal `XAU/USD` sebesar `$0,20–$0,35` dapat melebar mendadak menjadi **`$2,00–$5,00` (`20–50 pips`)**, sehingga Stop Loss bisa tersentuh hanya karena pelebaran spread meski harga grafik belum mencapainya.',
-            '2. **Slippage (*Lompatan Harga Eksekusi*):** Jika Stop Loss diletakkan di `2.650,00` dengan rencana rugi `$10`, tetapi harga melompat langsung dari `2.654,00` ke `2.642,00` tanpa antrean likuiditas di antaranya, penutupan tereksekusi di `2.642,00`. Kerugian nyata bisa membengkak **2 hingga 3 kali lipat** dari rencana awal.',
-            '3. **Whipsaw Dua Arah:** Memasang perangkap `Buy Stop` dan `Sell Stop` bersamaan sebelum rilis sangat berbahaya: lonjakan pertama menyentuh satu sisi lalu berbalik tajam dalam hitungan detik menyentuh sisi lainnya, membuat kedua posisi terkena Stop Loss bersamaan.'
-          ]
+            'Banyak trader merasa aman karena sudah memasang Stop Loss `$4,00`. Padahal saat detik rilis `CPI` atau `NFP`, penyedia Liquidity institusional menarik sementara order *limit* mereka dari buku order untuk menghindari kerugian sepihak—menyebabkan **3 bahaya teknis** sekaligus:',
+            '1. **Spread Spike (`20–50 Pips`):** Spread normal Gold `$0,25–$0,35` dapat melebar mendadak menjadi **`$2,00–$5,00`**. Posisi **SELL** bisa langsung terkena SL oleh garis *Ask* padahal candle chart (garis *Bid*) belum menyentuh level SL Anda.',
+            '2. **Liquidity Void & Slippage:** Karena buku order kosong di antara dua harga, harga melompat langsung melewati level SL Anda. Misalnya SL di `2.650,00` dengan rencana rugi `$10`, tetapi harga lompat dari `2.653,00` langsung ke `2.641,00`—eksekusi penutupan terjadi di `2.641,00` sehingga kerugian nyata membengkak menjadi **`$32` (`3,2×` lipat rencana risiko)**.',
+            '3. **Jebakan FOMO Spike & Two-Way Seek and Destroy:** Memasang `Buy Stop + Sell Stop` sebelum rilis atau mengejar candle hijau besar detik berita sangat berbahaya. Lonjakan awal kepanikan sering dijadikan alat oleh *Smart Money* untuk menyapu kolam `BSL/SSL` ritel (*Fade the Spike*) sebelum harga dibanting berbalik arah.'
+          ],
+          callout: {
+            tone: 'warn',
+            title: 'Haram FOMO Mengejar Candle Lonjakan Berita!',
+            body: 'Saat melihat candle `M1`/`M5` melonjak `$15` tepat pada menit rilis berita (atau headline geopolitik mendadak), jangan pernah langsung menekan tombol searah lonjakan tersebut. Biarkan lonjakan awal selesai menyapu Liquidity ekstrem (`Supply/Demand M15`), baru lihat apakah terbentuk **absorption wick + MSS pembalikan** atau **retracement ke FVG sah** setelah spread normal.'
+          }
         },
         {
           number: '17.4',
-          heading: '3 Langkah Protokol News Lock (-15 Menit s.d. +30 Menit)',
+          heading: 'SOP 3 Tahap Protokol News Lock (-15 Menit s.d. +30 Menit)',
           paragraphs: [
-            'Agar modal terlindungi dari tiga risiko di atas sekaligus tetap bisa menangkap tren bersih yang lahir sesudah berita, terapkan **Protokol News Lock** dalam 3 tahap praktis berikut:'
+            'Protokol **News Lock** bukan bertujuan membuat Anda takut terhadap berita, melainkan memisahkan **jendela perjudian detik rilis** dari **jendela probabilitas tinggi pasca-berita**:'
           ],
           exampleBox: {
-            title: 'SOP 3 Tahap Menghadapi Berita High Impact USD (Contoh US CPI 20:30 WITA / 19:30 WIB EDT)',
+            title: 'SOP Lengkap Menghadapi Red Folder USD (Contoh US CPI 20:30 WITA / 19:30 WIB EDT)',
             rows: [
               {
-                label: '1. 15 Menit Sebelum Rilis (20:15 WITA / 19:15 WIB · News Lock Aktif)',
-                detail: '**Stop membuka posisi baru.** Jika Anda masih memegang posisi profit dari Sesi London, amankan sebagian besar keuntungan (`Partial 70%–100%` atau geser SL ke BEP) maupun tutup penuh sebelum rilis.'
+                label: 'Tahap 1 — Pra-Rilis: News Lock Aktif (`20:15 WITA` / `-15 Menit`)',
+                detail: '**DILARANG membuka posisi baru** serta hapus pending order tipis yang terlalu dekat dengan harga berjalan. Jika Anda sudah memegang posisi profit dari Sesi London, amankan minimal **`70%–100%`** profit (atau kunci `BEP+` dengan jarak aman, sadar risiko *slippage* jika tetap ditahan).'
               },
               {
-                label: '2. Detik Rilis s.d. +30 Menit (20:30 – 21:00 WITA / 19:30 – 20:00 WIB · Observasi)',
-                detail: 'Jangan entry saat spread melebar dan harga berayun dua arah. Fokus mengamati **Liquidity Pool mana (`London High/Low`, `PDH/PDL`) yang baru disapu** oleh sumbu lonjakan berita.'
+                label: 'Tahap 2 — Detik Rilis s.d. `+30 Menit` (`20:30 – 21:00 WITA` · Observasi Murni)',
+                detail: 'Lepas tangan dari mouse/layar order. Perhatikan dua hal saja: **(a) Liquidity Pool mana (`London High/Low`, `PDH/PDL`) yang baru disapu oleh wick lonjakan berita**, dan **(b) ke mana arah penutupan body candle `M15` setelah menit ke-30**.'
               },
               {
-                label: '3. Sesudah +30 Menit (21:00+ WITA / 20:00+ WIB · Eksekusi Terukur)',
-                detail: 'Setelah spread kembali normal (`$0,20–$0,35`) dan muncul konfirmasi struktur bersih (**`MSS` / `CISD`**), susun peluang entry searah `DOL` menuju jendela **NY AM Silver Bullet (`22:00 WITA` / `21:00 WIB`)**.'
+                label: 'Tahap 3 — Pasca-Rilis (`21:00+ WITA` · Eksekusi Terukur)',
+                detail: 'Cek ulang spread di MT5 (`kembali normal $0,20–$0,35`). Jika lonjakan berita baru saja menyapu `PDH/PDL` atau `London H/L` lalu mencetak `Displacement` & **`MSS`/`CISD`** bersih, rancang entry *retracement* di `FVG`/`OB` menuju `DOL`—yang sering kali selaras sempurna dengan jendela **`NY AM Silver Bullet` (`22:00 WITA`)**!'
               }
             ]
           }
         },
         {
           number: '17.5',
-          heading: 'Aturan Khusus Hari FOMC & Ringkasan Bagian III',
+          heading: 'Menangkap Setup Bersih Pasca-Berita & Aturan Khusus Hari FOMC',
           paragraphs: [
-            'Khusus pada hari keputusan suku bunga **FOMC**, pasar sering bergerak bolak-balik tanpa arah jelas (*Seek & Destroy*) sepanjang Sesi Asia dan London karena pelaku besar menunggu pengumuman dini hari. Pada hari FOMC, bersikaplah lebih defensif: turunkan risiko menjadi **`0,5%`** atau pilih **No-Trade Day**, dan jika tetap memantau pasca-FOMC, tunggu hingga konferensi pers Ketua The Fed selesai sepenuhnya.'
+            'Setelah badai `30` menit mereda, berita ekonomi justru sering menjadi **sahabat terbaik** trader ICT. Mengapa? Karena volatilitas berita mempercepat proses Sweep Liquidity (`Sweep ERL`) yang biasanya memakan waktu berjam-jam menjadi hanya beberapa menit.',
+            'Contoh paling sering di `XAU/USD`: sebelum `CPI` (`20:30 WITA`), harga mengambang di tengah range. Tepat saat `CPI` rilis, harga menukik menyapu `London Low` & `PDL` (`SSL`), lalu pukul `20:45–21:00 WITA` candle `M15` berbalik menutup *body* di atas `PDL` dengan `Bullish Displacement`. Setelah pukul `21:00 WITA` spread normal, Anda punya *Origin* bawah yang sangat kuat untuk membidik `London High`/`PDH` pada sesi `NY AM Silver Bullet`.',
+            '**Pengecualian Keras Hari FOMC (`Rate Decision`):** Pada hari keputusan suku bunga `The Fed`, Sesi Asia hingga awal New York kerap mengalami kondisi **Seek and Destroy** (sapu atas lalu sapu bawah berulang tanpa arah karena seluruh bank menunggu pukul `14:00 NY` / `02:00` atau `03:00 WITA`). Pada hari FOMC, lebih bijak mengurangi risiko ke **`0,5%`** atau menjadikannya **No-Trade Day**.'
+          ]
+        },
+        {
+          number: '17.6',
+          heading: 'Ringkasan Bagian III (Panduan Bias & Waktu) + Checklist Keselamatan Berita',
+          paragraphs: [
+            'Dengan selesainya Bab 17, seluruh kerangka **Bagian III: Panduan Bias & Waktu** kini lengkap. Anda tidak lagi masuk ke pasar dengan mata tertutup: Anda tahu ke mana harga tertarik (**DOL Bab 13**), apa bias harian dan batas batalnya (**Daily Bias Bab 14**), bagaimana manipulasi harian terbentuk (**AMD & NY Midnight Open Bab 15**), kapan waktu terbaik mengeksekusi (**Killzone, Macro, Silver Bullet Bab 16**), serta kapan harus mengunci tangan dari badai berita (**News Lock Bab 17**).'
           ],
           callout: {
-            tone: 'info',
-            title: 'Ringkasan Pencapaian Bagian III (Kompas Arah — Bab 13–17)',
-            body: 'Seluruh pilar penentu arah dan waktu ICT kini sudah lengkap: **Draw on Liquidity (Bab 13)**, **Daily Bias & Garis Invalidasi (Bab 14)**, **Power of Three & NY Midnight Open (Bab 15)**, **Killzone, Silver Bullet & Macro WITA/WIB (Bab 16)**, serta **Protokol News Lock (Bab 17)**. Di **Bagian IV** berikutnya, seluruh kompas ini kita hubungkan dengan zona entry teknikal ICT.'
+            tone: 'tip',
+            title: 'Checklist 4 Langkah Sebelum Sesi Malam (Wajib Cek Kalender Market Intel)',
+            body: '☐ Apakah ada berita **Red Folder USD** (`CPI`, `NFP`, `FOMC`, `Core PCE`, `ISM`) pada sesi malam ini?\n☐ Sudahkah saya memasang alarm/pengingat **News Lock `-15 menit`** sebelum jam rilis?\n☐ Jika ada posisi aktif dari Sesi London, apakah profit sudah diamankan sebelum jendela News Lock?\n☐ Setelah `+30 menit` pasca-rilis, apakah **spread sudah normal** dan **Origin sweep berita** sudah terkonfirmasi oleh `MSS` / `CISD`?'
           }
         }
       ],
       keyTakeaways: [
-        'Cek Kalender Ekonomi setiap pagi khusus untuk 4 kelompok berita High Impact USD: **US CPI**, **US NFP**, **FOMC**, dan **Core PCE / Jobless Claims / ISM**.',
-        'Hindari menahan posisi ber-SL ketat atau memasang `Buy Stop + Sell Stop` saat detik rilis karena risiko **Spread Spike**, **Slippage**, dan **Whipsaw**.',
-        'Patuhi **Protokol News Lock**: **tidak ada entry baru dari `-15 menit` sebelum hingga `+30 menit` sesudah** rilis berita High Impact USD (khusus FOMC, tunggu sampai konferensi pers selesai).',
-        'Jadikan lonjakan berita sebagai pemicu penyapuan likuiditas, lalu cari peluang terukur setelah spread kembali normal dan arah struktur (`MSS`/`CISD`) terlihat jelas.'
+        'Rantai makro emas: data AS kuat → ekspektasi suku bunga tinggi → **`US10Y` & `DXY` naik** → `XAU/USD` cenderung tertekan turun (dan sebaliknya), namun detik rilis tetap rawan jebakan sapuan dua arah.',
+        'Empat katalis *Red Folder USD* utama: **US CPI**, **US NFP**, **FOMC + Konferensi Pers** (2 gelombang), dan **Core PCE / PPI / Jobless Claims / ISM**.',
+        'Jangan menahan posisi SL tipis atau memasang `Buy Stop + Sell Stop` saat detik rilis karena risiko **Spread Spike (`$2–$5`)**, **Slippage (rugi 2–3× lipat rencana)**, dan **Two-Way Whipsaw**.',
+        'Patuhi **Protokol News Lock (`-15 menit` s.d. `+30 menit`)**: amankan profit lama pra-rilis, amati pool mana yang disapu oleh wick berita, lalu cari entry terukur setelah spread normal dan struktur `MSS`/`CISD` terbentuk (dan kurangi risiko / skip pada hari **FOMC**).'
       ],
-      bridgeNext: 'Seluruh kerangka penentuan arah dan waktu di **Bagian III (Bab 13–17)** telah tuntas. Selanjutnya di **Bagian IV**, kita mulai membedah cara menentukan titik entry presisi, diawali dengan **Bab 18: Displacement — Mengenali Jejak Dorongan Institusi yang Valid**.',
+      bridgeNext: 'Seluruh panduan Bias dan waktu pada **Bagian III (Bab 13–17)** kini telah dikuasai sepenuhnya. Memasuki **Bagian IV (Mesin Zona Entry ICT / PD Arrays)**, kita mulai membedah alat pembentuk zona masuk paling presisi—dimulai dari syarat pertamanya di **Bab 18: Displacement — Mengenali Jejak Dorongan Institusi yang Sah**.',
       conceptBlocks: [
         {
-          heading: 'Protokol News Lock (-15m s.d. +30m) & 4 Berita High Impact USD',
+          heading: 'Rantai Makro USD, Bahaya Detik Rilis & Protokol News Lock (-15m s.d. +30m)',
           paragraphs: [
-            'Berita High Impact USD (CPI, NFP, FOMC, Core PCE) memicu spread spike, slippage, dan whipsaw dua arah yang dapat membuat kerugian melampaui rencana Stop Loss.',
-            'Terapkan News Lock (-15 menit hingga +30 menit rilis berita), amankan posisi profit pra-berita, waspadai chop pada hari FOMC, lalu susun entry terukur setelah spread kembali normal.'
+            'Berita Red Folder USD (CPI, NFP, FOMC, Core PCE/ISM) mengubah ekspektasi suku bunga The Fed, US10Y, dan DXY dalam hitungan detik, sekaligus memicu Spread Spike, Slippage (Liquidity Void), dan Two-Way Whipsaw.',
+            'Patuhi Protokol News Lock (-15 menit sebelum hingga +30 menit sesudah rilis; khusus FOMC tunggu konferensi pers selesai), amankan posisi profit sebelumnya, lalu manfaatkan Sweep Liquidity pasca-berita setelah spread normal.'
           ]
         }
       ],
       mappingSteps: [
-        'Cek tab Kalender Ekonomi di modul Market Intel setiap pagi sebelum menyusun rencana sesi.',
-        'Tandai jam rilis berita High Impact USD (CPI, NFP, FOMC, Core PCE) dalam waktu WITA/WIB dan aktifkan aturan News Lock -15m s.d. +30m.',
-        'Setelah +30 menit pasca rilis dan spread kembali normal, amati Liquidity Pool yang disapu berita lalu tunggu konfirmasi MSS/CISD sebelum entry.'
+        'Cek tab Kalender Ekonomi di modul Market Intel setiap pagi dan catat jam rilis Red Folder USD dalam WITA/WIB (EDT vs EST).',
+        'Aktifkan News Lock pada -15 menit sebelum rilis: tutup/amankan posisi berjalan dan dilarang membuka posisi atau pending order baru.',
+        'Pada +30 menit pasca-rilis, pastikan spread kembali normal ($0,20–$0,35) dan identifikasi Liquidity Pool yang baru disapu lonjakan berita sebelum mencari konfirmasi MSS/CISD.'
       ],
       decisionTree: [
         {
           condition: 'Tersisa 12 menit menuju rilis US CPI (20:30 WITA / 19:30 WIB EDT) dan muncul pola M5 yang tampak rapi.',
-          action: 'Stop — News Lock aktif (-15m). Jangan membuka posisi baru; tunggu hingga 21:00 WITA (20:00 WIB) setelah spread stabil.'
+          action: 'STOP — News Lock aktif (-15m). Jangan membuka posisi baru dan jangan mengejar candle spike; tunggu hingga 21:00 WITA setelah spread stabil.'
         },
         {
           condition: 'Sudah memegang posisi BUY profit +$12 dari Sesi London, dan 20 menit lagi NFP akan rilis.',
           action: 'Amankan minimal 70%–100% profit atau tutup penuh sebelum NFP agar keuntungan tidak tergerus whipsaw dan slippage.'
+        },
+        {
+          condition: '35 menit setelah rilis berita, spread sudah normal ($0,30) dan wick berita baru saja menyapu PDL diikuti MSS bullish bersih di M15/M5.',
+          action: 'Origin sweep berita sudah terbentuk — susun entry pullback FVG/OB secara terukur menuju DOL atas di NY AM Silver Bullet.'
         }
       ],
       failedCase: {
-        context: 'Trader memasang Buy Stop +$3 dan Sell Stop -$3 satu menit sebelum rilis NFP dengan Stop Loss ketat $3.',
-        whyFailed: 'Whipsaw 15 detik pertama menyapu kedua sisi disertai spread spike $3 — kedua order tereksekusi dan keduanya terkena Stop Loss dengan slippage.'
+        context: 'Trader memasang Buy Stop +$3 dan Sell Stop -$3 satu menit sebelum rilis NFP dengan Stop Loss ketat $3, serta ikut mengejar candle hijau pertama.',
+        whyFailed: 'Whipsaw 15 detik pertama menyapu kedua sisi disertai spread spike $3 dan slippage Liquidity Void — kedua order tereksekusi dan merugi jauh melampaui rencana -1%.'
       },
       validRules: [
         'Periksa Kalender Ekonomi Market Intel setiap pagi sebelum membuka grafik.',
-        'Patuhi News Lock -15 menit sebelum hingga +30 menit sesudah rilis Red Folder USD.'
+        'Patuhi News Lock -15 menit sebelum hingga +30 menit sesudah rilis Red Folder USD, dan jadikan hari FOMC sebagai mode defensif 0,5% / No-Trade Day.'
       ],
       invalidRules: [
         'Menahan posisi scalping ber-SL ketat melewati detik rilis CPI, NFP, atau FOMC.',
-        'Memasang perangkap Buy Stop & Sell Stop bersamaan tepat sebelum rilis berita.'
+        'Memasang perangkap Buy Stop & Sell Stop bersamaan atau FOMO mengejar candle lonjakan detik berita.'
       ],
       xauScenario: {
         context: 'Rabu malam EDT: rilis US CPI pukul 20:30 WITA (19:30 WIB).',
         steps: [
-          '20:15–21:00 WITA (19:15–20:00 WIB): News Lock aktif — tidak membuka posisi saat volatilitas whipsaw terjadi.',
-          '21:00+ WITA (20:00+ WIB): Spread kembali normal dan arah dorongan pasca-CPI lebih jelas menuju DOL untuk dipantau di Sesi NY.'
+          '20:15–21:00 WITA (19:15–20:00 WIB): News Lock aktif — tidak membuka posisi; amati bagaimana wick CPI menyapu PDL 2.635 lalu berbalik tutup di atasnya.',
+          '21:00+ WITA (20:00+ WIB): Spread kembali normal dan konfirmasi MSS/FVG bullish terbentuk menuju PDH 2.665 di Sesi NY AM.'
         ]
       },
       goldenRules: [
-        'Tunggu lonjakan berita selesai menyapu likuiditas dan spread kembali normal sebelum mengambil risiko eksekusi.'
+        'Tunggu lonjakan berita selesai menyapu Liquidity dan spread kembali normal sebelum mengambil risiko eksekusi.'
       ],
       practiceCta: {
         label: 'Buka Kalender Ekonomi & News Lock',
@@ -588,48 +690,59 @@
       },
       quiz: [
         {
-          question: 'Berapa rentang waktu baku **Protokol News Lock** di Amy FX Pro untuk berita ekonomi High Impact (*Red Folder*) USD?',
+          question: 'Secara rantai transmisi makro, jika data inflasi **US CPI** atau **NFP** dirilis jauh **lebih kuat/panas** dari perkiraan pasar, apa efek teoretisnya terhadap **`US10Y`**, **`DXY`**, dan **`XAU/USD`**?',
           options: [
-            '1 menit sebelum sampai 1 menit sesudah rilis',
-            '**15 menit sebelum hingga 30 menit sesudah** rilis berita (khusus FOMC tunggu sampai konferensi pers selesai)',
-            'Hanya 5 detik tepat saat angka keluar',
-            'Tidak perlu menunggu berita selama sudah memakai Stop Loss'
+            'The Fed langsung memangkas suku bunga ke 0% sehingga Gold terbang lurus tanpa pullback',
+            'Ekspektasi suku bunga The Fed bertahan tinggi → **`US10Y` & `DXY` cenderung menguat** → **menekan `XAU/USD` turun** (tetap waspadai *sweep* dua arah di menit awal)',
+            'DXY langsung jatuh bebas dan emas berhenti bergerak',
+            'Tidak ada hubungan antara suku bunga The Fed dengan Dolar AS'
           ],
           answerIndex: 1,
-          explanation: 'Rentang -15 menit hingga +30 menit melindungi modal dari pelebaran spread pra-rilis, slippage, dan whipsaw pasca-rilis.'
+          explanation: 'Data ekonomi AS yang lebih panas mendorong ekspektasi suku bunga tinggi lebih lama, sehingga US10Y & DXY menguat dan menekan emas (non-yielding asset).'
         },
         {
-          question: 'Mengapa memasang Stop Loss `$4` **tidak menjamin** kerugian terbatas di `$4` jika menahan posisi melewati detik rilis NFP atau CPI?',
+          question: 'Berapa rentang waktu baku **Protokol News Lock** untuk berita **Red Folder USD** dan apa pengecualian pada hari **FOMC**?',
           options: [
-            'Karena broker menghapus tombol SL saat NFP',
-            'Karena **Slippage** & **Spread Spike**: harga dapat melompat langsung melewati level SL tanpa antrean likuiditas, sehingga rugi nyata jauh lebih besar dari rencana',
-            'Karena NFP hanya memengaruhi mata uang Yen Jepang',
+            '1 menit sebelum sampai 1 menit sesudah rilis',
+            '**`-15 menit` sebelum hingga `+30 menit` sesudah rilis**; khusus **FOMC** wajib waspada dua gelombang (`14:00` rilis angka & `14:30 NY` konferensi pers) sehingga lebih bijak tunggu konferensi pers selesai atau `No-Trade Day`',
+            'Hanya 5 detik tepat saat angka keluar',
+            'Tidak perlu News Lock selama sudah memasang SL `$3`'
+          ],
+          answerIndex: 1,
+          explanation: 'Rentang -15m s.d. +30m melindungi dari spread spike pra-rilis dan whipsaw pasca-rilis; pada FOMC, pidato jam 14:30 NY kerap membalikkan reaksi jam 14:00 NY.'
+        },
+        {
+          question: 'Mengapa memasang SL `$4,00` **tidak menjamin** kerugian terbatas di `$4,00` jika menahan posisi melewati detik rilis **CPI** atau **NFP**?',
+          options: [
+            'Karena MT5 menghapus tombol SL saat berita rilis',
+            'Karena **Spread Spike (`$2–$5`)** dan **Liquidity Void / Slippage**: harga dapat melompat melewati level SL tanpa antrean Liquidity di antaranya, sehingga rugi nyata membengkak **2–3× lipat**',
+            'Karena NFP hanya berlaku untuk mata uang Euro',
             'Karena SL otomatis berubah menjadi Take Profit'
           ],
           answerIndex: 1,
-          explanation: 'Saat likuiditas menipis pada detik rilis berita besar, order SL tereksekusi di harga pasar tersedia berikutnya (slippage), sehingga kerugian dapat berlipat.'
+          explanation: 'Ketika Liquidity ditarik saat detik rilis berita besar, SL tereksekusi di harga pasar tersedia berikutnya (slippage) sehingga kerugian jauh melampaui rencana.'
         },
         {
-          question: 'Jika Anda sudah memegang posisi BUY dari Sesi London yang sedang profit `+$12`, lalu 20 menit lagi berita besar **US CPI (`20:30 WITA` / `19:30 WIB` EDT)** akan rilis, apa tindakan paling disiplin?',
+          question: 'Anda sudah memegang posisi BUY profit `+$12` dari Sesi London, dan `20 menit` lagi **US CPI (`20:30 WITA` EDT)** akan rilis. Langkah paling disiplin adalah...',
           options: [
-            'Menambah lot 2 kali lipat supaya profit membesar saat CPI',
-            'Mengamankan sebagian besar profit (`Partial 70%–100%`) atau menutup posisi penuh sebelum News Lock agar keuntungan tidak dipertaruhkan pada volatilitas acak',
+            'Menambah lot 2× lipat tepat sebelum CPI keluar',
+            'Mengamankan minimal **`70%–100%` profit** (atau tutup penuh sebelum jendela News Lock `-15m`) daripada mempertaruhkan profit pada volatilitas acak',
             'Menghapus Stop Loss agar tidak tersentuh whipsaw',
-            'Memasang Sell Stop berjarak $1 dari harga sekarang'
+            'Memasang Buy Stop + Sell Stop berjarak `$1`'
           ],
           answerIndex: 1,
-          explanation: 'Trader disiplin melindungi keuntungan yang sudah diperoleh daripada mempertaruhkannya pada volatilitas acak detik rilis CPI.'
+          explanation: 'Melindungi keuntungan yang sudah diraih sebelum jendela News Lock menghindarkan akun dari pembalikan instan dan slippage.'
         },
         {
-          question: 'Kapan saat terbaik bagi trader ICT untuk memanfaatkan hari yang memiliki berita High Impact USD seperti CPI atau NFP?',
+          question: 'Bagaimana cara paling cerdas memanfaatkan berita **Red Folder USD** setelah badai `30 menit` pasca-rilis selesai dan spread kembali normal (`$0,25–$0,35`)?',
           options: [
-            'Menebak arah 30 detik sebelum berita keluar',
-            'Menunggu 15–30 menit setelah rilis sampai whipsaw mereda dan spread kembali normal, lalu mengikuti struktur arah bersih pasca-berita menuju DOL',
-            'Menutup akun sepanjang bulan tersebut',
-            'Masuk posisi tanpa Stop Loss tepat pada menit rilis'
+            'Menebak arah 10 detik sebelum berita bulan depan keluar',
+            'Menggunakan *Wick* lonjakan berita yang menyapu **`PDH`/`PDL` atau `London H/L`** sebagai **Origin Sweep** yang sah, lalu menunggu konfirmasi **`MSS`/`CISD` + `FVG`** menuju `DOL`',
+            'Langsung entry tanpa SL karena berita sudah selesai',
+            'Berhenti trading selama 2 minggu penuh setelah setiap rilis CPI'
           ],
           answerIndex: 1,
-          explanation: 'Setelah volatilitas awal mereda dan likuiditas tersapu, pergerakan pasca-berita sering menghasilkan tren intraday yang jauh lebih bersih.'
+          explanation: 'Volatilitas berita sering mempercepat Sweep Liquidity penting; setelah spread normal dan MSS/CISD terkonfirmasi, arah pasca-berita jauh lebih bersih untuk dieksekusi.'
         }
       ]
     },
@@ -643,162 +756,181 @@
       levelId: 2,
       bookFormat: true,
       title: 'Menentukan Daily Bias & Membaca Arah Candle Harian (Next-Day Expansion)',
-      subtitle: 'Cara menyusun arah prioritas harian secara objektif menggunakan 4 pola penutupan candle Daily kemarin, filter korelasi DXY, dan aturan 1 Garis Invalidasi pada Gold (XAU/USD).',
-      readMinutes: 9,
+      subtitle: 'Panduan mendalam menyusun Daily Bias objektif tanpa Asumsi Bias Sepihak: struktur candle Daily (OLHC/OHLC), 4 pola Next-Day Expansion + Outside Bar di Gold, konfluensi terbalik DXY & US10Y beserta anomali Safe-Haven, aturan 1 Garis Invalidasi H1, dan studi kasus pagi hari.',
+      readMinutes: 13,
       diagramId: 'daily-bias-dol',
       diagramAfterSection: 1,
-      summary: 'Pahami pengertian Daily Bias, 4 pola penutupan candle Daily kemarin (Next-Day Expansion), filter pendukung korelasi terbalik DXY, 4 langkah praktis menyusun Bias lengkap dengan 1 Garis Invalidasi, serta contoh penerapan pagi hari pada XAU/USD.',
+      summary: 'Kuasai cara objektif menyusun Daily Bias pada XAU/USD: bedah formasi OLHC/OHLC, 4 pola penutupan candle Daily kemarin (Next-Day Expansion) + Outside Bar, filter DXY/US10Y dengan kewaspadaan anomali Safe-Haven, aturan baku 1 kalimat (Origin -> DOL -> Batas Batal H1), serta studi kasus pagi dan pembatalan intraday.',
       bookSections: [
         {
           number: '14.1',
-          heading: 'Pengertian Daily Bias & Dua Fungsi Utamanya',
+          heading: 'Prinsip Daily Bias: Filter Probabilitas Harian vs Jebakan Bias Subjektif',
           paragraphs: [
-            'Setelah memahami cara menentukan tujuan harga (`DOL`) di Bab 13, langkah berikutnya adalah menyusun arah prioritas untuk satu hari perdagangan penuh yang disebut **Daily Bias**.',
-            '**Daily Bias** adalah arah prioritas transaksi harian (**Bullish**, **Bearish**, atau **Netral**) yang disusun dari struktur candle harian dan target `DOL` terdekat—**bukan ramalan pasti** bahwa candle hari ini wajib ditutup hijau atau merah.',
-            'Daily Bias memiliki dua fungsi praktis bagi trader:',
-            '1. **Menyaring Peluang Entry:** Ketika Daily Bias sedang *Bullish*, Anda fokus mencari peluang **BUY** menuju target atas dan tidak tergoda mengambil posisi *SELL* spekulatif yang melawan arus.',
-            '2. **Memberi Titik Koreksi Cepat:** Jika pasar ternyata berbalik menembus garis invalidasi yang sudah ditentukan sejak pagi, Anda segera membatalkan skenario lama tanpa mempertahankan ego prediksi.'
+            'Setelah memahami ke mana harga tertarik (`Draw on Liquidity`, Bab 13), langkah berikutnya adalah merangkumnya menjadi arah prioritas satu hari penuh yang disebut **Daily Bias**.',
+            '**Daily Bias adalah arah prioritas transaksi untuk sesi hari ini (`Bullish`, `Bearish`, atau `Netral`) yang dibangun dari bukti struktur candle harian dan target `DOL` Fresh terdekat.** Pahami perbedaan krusial ini: **Daily Bias BUKAN ramalan mutlak** bahwa candle Daily hari ini wajib ditutup hijau atau merah.',
+            'Mengapa memperlakukan Daily Bias sebagai *ramalan mutlak* sangat berbahaya? Karena hal itu melahirkan penyakit psikologis bernama **Bias Subjektif**—yaitu ketika seorang trader sudah jatuh cinta pada opininya di pagi hari (misalnya *"hari ini Gold pasti terbang"*), sehingga ketika struktur `H1` berbalik mencetak `Bearish BOS` di Sesi London, ia tetap memaksakan entry Buy berkali-kali hingga akun hancur.',
+            'Sebaliknya, Daily Bias yang sehat memberi dua manfaat sekaligus: **(1) menyaring setup berprobabilitas rendah** yang melawan arus utama, dan **(2) menyediakan garis batal objektif** untuk mengakui bahwa kondisi pasar telah berubah.'
           ]
         },
         {
           number: '14.2',
-          heading: '4 Pola Penutupan Candle Harian (Next-Day Expansion)',
+          heading: 'Struktur Candle Daily & 4 Pola Next-Day Expansion pada Gold (XAU/USD)',
           paragraphs: [
-            'Cara paling objektif menyusun Daily Bias setiap pagi dalam waktu singkat adalah membuka grafik **Daily (`D1`)** `XAU/USD`, lalu mengamati **bagaimana candle kemarin ditutup** dibandingkan titik *High* dan *Low* candle 2 hari lalu:'
+            'Cara tercepat menyusun Daily Bias setiap pagi dalam 60 detik adalah membuka grafik **Daily (`D1`)** `XAU/USD`, lalu membandingkan penutupan candle kemarin (*Previous Day Candle*) terhadap *High* dan *Low* candle 2 hari lalu (**Model Next-Day Expansion**). Prinsipnya tetap sama dengan Bab 09 & Bab 12: apakah pasar **menerima** harga di luar batas lama (*Body Close*) atau **menolak** setelah mengambil Liquidity (*Wick Sweep*)?'
           ],
           table: {
-            caption: '4 Pola Penutupan Candle Daily (Model Next-Day Expansion ICT)',
-            headers: ['Pola Penutupan Candle Daily Kemarin', 'Makna Pergerakan Harga', 'Daily Bias Hari Ini', 'Target DOL Awal'],
+            caption: '4 Pola Penutupan Candle Daily (Next-Day Expansion) + Outside Bar pada XAU/USD',
+            headers: ['Pola Penutupan Candle Daily Kemarin', 'Pesan Algoritma di Baliknya', 'Daily Bias Hari Ini', 'Target DOL & Langkah Praktis'],
             rows: [
               [
-                '**1. Body Close di Atas High 2 Hari Lalu**',
-                'Pembeli menerima harga lebih tinggi dan menjaga momentum kenaikan.',
-                '**BULLISH** (lanjut naik)',
-                'Menembus **PDH kemarin** menuju `BSL` / Swing High atas (tunggu *pullback* dulu ke area *Discount*).'
+                '**1. Body Close Melewati High 2 Hari Lalu**',
+                'Pembeli menerima harga yang lebih tinggi (*Expansion / Liquidity Run* ke atas).',
+                '**BULLISH** (condong lanjut naik)',
+                'Targetkan **`PDH` kemarin** / `BSL` atas; tunggu *pullback* dulu ke area *Discount* (`NY Midnight Open` / `FVG H1`).'
               ],
               [
                 '**2. Wick Sweep High 2 Hari Lalu, lalu Body Close di Bawahnya**',
-                'Terjadi penolakan di atas; likuiditas atas baru disapu (*Origin* atas) dan harga kembali masuk range.',
-                '**BEARISH** (potensi balik turun)',
-                'Menuju **PDL kemarin** atau area `FVG` `H1` di sisi bawah.'
+                'Liquidity beli di atas sudah disapu (*Origin* atas) dan pembeli gagal mempertahankan penutupan di luar range.',
+                '**BEARISH** (condong berbalik turun)',
+                'Targetkan **`PDL` kemarin** atau `IRL` (`FVG`/`OB H1`) di bawah; cari entry **SELL** di area *Premium* intraday.'
               ],
               [
                 '**3. Wick Sweep Low 2 Hari Lalu, lalu Body Close di Atasnya**',
-                'Terjadi penolakan di bawah; likuiditas bawah baru disapu (*Origin* bawah) dan harga kembali masuk range.',
-                '**BULLISH** (potensi balik naik)',
-                'Menuju **PDH kemarin** atau area `FVG` `H1` di sisi atas.'
+                'Liquidity jual di bawah sudah disapu (*Origin* bawah) dan penjual gagal menutup body di bawah level lama.',
+                '**BULLISH** (condong berbalik naik)',
+                'Targetkan **`PDH` kemarin** atau `IRL` (`FVG`/`OB H1`) di atas; cari entry **BUY** di area *Discount* intraday.'
               ],
               [
-                '**4. Inside Bar (High & Low di Dalam Candle Sebelumnya)**',
-                'Pasar sedang berkonsolidasi menunggu pemicu sesi atau berita ekonomi.',
+                '**4. Inside Bar (High & Low Terjepit di Dalam Candle Kemarinnya)**',
+                'Pasar mengompres volatilitas (akumulasi energi) menjelang katalis sesi atau berita.',
                 '**NETRAL (WAIT)**',
-                'Jangan menebak di pagi hari; tunggu Sesi London atau New York menyapu salah satu sisi lebih dulu.'
+                'DILARANG menebak di pagi hari; tunggu Sesi London atau NY menyapu salah satu batas (`PDH/PDL` atau `Asia H/L`) lebih dulu.'
+              ],
+              [
+                '**5. Outside Bar / Engulfing Dua Arah**',
+                'Kemarin sudah menyapu kedua sisi (`High` dan `Low` 2 hari lalu). Perhatikan **dekat sisi mana body-nya ditutup**.',
+                'Ikuti **arah Body Close dominan** atau **Netral** jika *wick* atas-bawah sama panjang',
+                'Waspadai *retracement* dalam (`50%` rentang candle kemarin) sebelum ekspansi baru berjalan.'
               ]
             ]
-          },
-          paragraphsAfter: [
-            'Keempat pola di atas mengikuti prinsip yang sama dengan **Bab 09 (`BOS` vs `Sweep`)** dan **Bab 13 (`Origin → DOL`)**: pada timeframe Daily sekalipun, **Body Close** di luar batas lama menandakan penerimaan kelanjutan arah, sedangkan **Wick-Only Sweep** diikuti penutupan kembali di dalam range menandakan pengambilan likuiditas dan potensi pembalikan arah.'
-          ]
+          }
         },
         {
           number: '14.3',
-          heading: 'Filter Pendukung: Korelasi Terbalik DXY (US Dollar Index)',
+          heading: 'Filter Konfluensi Lintas Aset: DXY & US10Y (Plus Pengecualian Safe-Haven)',
           paragraphs: [
-            'Karena `XAU/USD` dipasangkan terhadap Dolar AS, Anda dapat memakai grafik **DXY (*US Dollar Index*)** pada timeframe `Daily` dan `H1` sebagai filter konfirmasi tambahan setiap pagi.',
-            'Secara umum, `DXY` dan `XAU/USD` cenderung bergerak **berlawanan arah (korelasi negatif)**:',
-            '1. Ketika `DXY` mengalami penolakan di area atas dan bergerak turun menuju `SSL`, kondisi ini mendukung **Daily Bias Bullish** pada `XAU/USD`.',
-            '2. Ketika `DXY` menembus naik kuat menuju `BSL`, berhati-hatilah sebelum memaksakan posisi **BUY** pada `XAU/USD`.',
-            'Gunakan `DXY` sebatas **konfirmasi pendukung**, bukan pemicu utama. Pada kondisi ketegangan geopolitik tertentu, emas dan Dolar AS bisa sama-sama menguat sebagai aset lindung nilai (*safe haven*), sehingga struktur grafik `XAU/USD` tetap menjadi acuan nomor satu.'
+            'Karena `XAU/USD` berhadapan langsung dengan Dolar AS, trader profesional selalu melirik grafik **Indeks Dolar (`DXY`)** dan imbal hasil obligasi AS 10 tahun (**`US10Y`**) pada timeframe `Daily` & `H1` sebagai filter konfirmasi pagi:',
+            '• **Korelasi Normal (Berlawanan Arah):** Jika `XAU/USD` menunjukkan Bias *Bullish* (misalnya pasca-sweep Low harian) **dan pada saat yang sama `DXY` baru menyapu High harian / menabrak `Bearish FVG H1`**, keyakinan Bias *Bullish* Gold menjadi jauh lebih solid.',
+            '• **Sinyal Peringatan Konflik:** Jika Anda ingin *Buy* Gold sementara `DXY` baru saja memantul agresif naik dari `SSL`/`Discount` menuju `BSL` atas, kurangi ukuran posisi atau tunggu konfirmasi tambahan di `M15`/`M5`.',
+            '• **Anomali Krisis Geopolitik (*Safe-Haven Dual Rally*):** Saat pecah eskalasi perang atau kepanikan perbankan global, investor bisa memborong Dolar AS sekaligus Emas secara bersamaan (*korelasi positif sementara*). Karena itu, gunakan `DXY` hanya sebagai **filter pendukung**—struktur harga murni pada grafik `XAU/USD` tetap pengambil keputusan utama.'
           ]
         },
         {
           number: '14.4',
-          heading: '4 Langkah Praktis Menyusun Daily Bias & Aturan 1 Garis Invalidasi',
+          heading: 'Protokol 4 Langkah Menyusun Kalimat Bias Baku & Garis Invalidasi H1',
           paragraphs: [
-            'Kesalahan yang paling sering terjadi saat memakai Daily Bias adalah **Narrative Bias**—yaitu terpaku pada opini pagi dan terus memaksakan posisi meski struktur intraday sudah berbalik. Cegah hal ini dengan mengikuti **4 langkah praktis** berikut:',
-            '1. **Buka Grafik Daily (`D1`) Setiap Pagi:** Tandai `PDH` dan `PDL`, lalu klasifikasikan candle kemarin (*Continuation Close*, *Wick Sweep*, atau *Inside Bar*).',
-            '2. **Cocokkan dengan Struktur `H1` & Target `DOL`:** Pastikan arah tersebut selaras dengan struktur `H1` dan arahkan target ke Liquidity Pool yang masih **Fresh**.',
-            '3. **Cek Cepat Arah `DXY`:** Pastikan pergerakan indeks Dolar AS mendukung (atau tidak bertabrakan keras dengan) rencana harian Anda.',
-            '4. **Tuliskan 1 Kalimat Baku + 1 Garis Invalidasi (`H1`):** Gunakan format wajib **`Origin → DOL → Batas Batal`**. Begitu candle `H1` menutup *body* melewati garis batal tersebut, hentikan skenario pagi dan evaluasi ulang grafik secara objektif.'
+            'Setiap pagi sebelum sesi aktif dimulai, susun Daily Bias Anda dalam waktu kurang dari 2 menit menggunakan formula wajib **`Origin → DOL → Batas Invalidasi H1`**:',
+            '1. **Baca Penutupan Candle `D1` Kemarin:** Tandai `PDH` dan `PDL`, lalu klasifikasikan apakah kemarin berbentuk *Body Close Expansion*, *Wick Sweep Reversal*, *Inside Bar*, atau *Outside Bar*.',
+            '2. **Selaraskan dengan Struktur `H1` & Target `DOL`:** Cari *Strong High* atau *Strong Low* di `H1` serta pastikan target `DOL` masih berstatus **Fresh**.',
+            '3. **Cek Sekilas `DXY` & Kalender Berita:** Pastikan tidak ada konflik keras dari `DXY` dan catat jam **News Lock** bila ada Red Folder USD hari ini.',
+            '4. **Kunci 1 Garis Invalidasi (`H1`) Secara Tertulis:** Tentukan level `H1` tertentu yang jika ditembus **body close**, maka skenario bias pagi **otomatis gugur**. Ini adalah rem pengaman paling ampuh melawan *Bias Subjektif*.'
           ]
         },
         {
           number: '14.5',
-          heading: 'Contoh Penerapan Daily Bias Pagi pada Gold (XAU/USD)',
+          heading: 'Studi Kasus Lengkap Pagi Hari & Skenario Pembatalan Intraday (XAU/USD)',
           paragraphs: [
-            'Berikut contoh nyata menyusun catatan Daily Bias pagi dalam 1 menit sebelum Sesi London dibuka:'
+            'Perhatikan contoh nyata bagaimana seorang trader menyusun catatan pagi dan langsung mengubah sikap secara objektif ketika pasar mematahkan garis invalidasi:'
           ],
           exampleBox: {
-            title: 'Contoh Catatan Daily Bias Pagi XAU/USD + Garis Invalidasi',
+            title: 'Catatan Daily Bias Pagi XAU/USD + Protokol Batal Real-Time',
             rows: [
               {
-                label: '1. Fakta Grafik Pagi (08:30 WITA / 07:30 WIB)',
-                detail: 'Candle `Daily` kemarin menyapu Low 2 hari lalu dengan *wick* panjang lalu ditutup *Bullish*. Struktur `H1` membentuk `HH–HL` dengan *Strong Low* di `2.640,00`. `PDH` masih **Fresh** di `2.672,00`, sementara `DXY` melemah mengarah ke `SSL`.'
+                label: '1. Data Grafik Pagi (08:30 WITA / 07:30 WIB)',
+                detail: 'Candle `Daily` kemarin turun menyapu Low 2 hari lalu dengan *Wick* panjang lalu menutup *body* Bullish di atasnya. Di `H1`, struktur membentuk `HH–HL` dengan *Strong Low* utama di **`2.640,00`**. `PDH` masih **Fresh** di **`2.672,00`**, dan `DXY` melemah dari `Premium` menuju `SSL`.'
               },
               {
-                label: '2. Rumusan Bias 1 Kalimat',
-                detail: '**"Bias hari ini BULLISH (Origin: Sweep Low harian) menuju DOL PDH `2.672,00`. Skenario ini BATAL jika candle H1 menutup body di bawah `2.640,00`."**'
+                label: '2. Rumusan Baku 1 Kalimat (Origin → DOL → Invalidasi)',
+                detail: '**"Bias hari ini BULLISH (Origin: Sweep Low harian & DXY melemah) menuju DOL `PDH 2.672,00`. Skenario ini BATAL total jika candle `H1` menutup body di bawah `2.640,00`."**'
               },
               {
-                label: '3. Tindakan Jika Garis Batal Ditembus (16:00 WITA / 15:00 WIB)',
-                detail: 'Jika pada Sesi London candle `H1` ternyata ditutup di `2.637,00`, skenario *Bullish* resmi dihentikan. Anda langsung berhenti mencari peluang BUY dan menilai ulang struktur pasar secara netral.'
+                label: '3. Skenario A — Berjalan Sesuai Rencana (London Killzone)',
+                detail: 'Pukul `15:15 WITA`, Gold menyapu `Asia Low` di `2.645,00` (masih di atas garis batal `2.640,00`!) lalu mencetak `MSS` naik di `M5` → trader masuk **BUY** terarah menuju `PDH 2.672,00`.'
+              },
+              {
+                label: '4. Skenario B — Garis Invalidasi Ditembus (16:00 WITA)',
+                detail: 'Jika pada pukul `16:00 WITA` terjadi berita mendadak dan candle `H1` menutup **body** di `2.637,00` (jebol di bawah `2.640,00`), trader **seketika membatalkan Bias Bullish**, tidak melakukan *averaging buy*, dan beralih netral menunggu struktur baru.'
               }
             ]
-          },
+          }
+        },
+        {
+          number: '14.6',
+          heading: '3 Jebakan Klasik Daily Bias di Gold & Checklist 60 Detik',
+          paragraphs: [
+            'Hindari tiga kesalahan paling mahal yang sering dilakukan trader saat menggunakan Daily Bias di `XAU/USD`:',
+            '1. **Memaksa Mencari Arah pada Hari `Inside Bar`:** Ketika candle Daily kemarin terjepit penuh di dalam candle sebelumnya, tidak ada petunjuk ekspansi yang kuat. Memaksa menebak arah di pagi hari sama dengan menebak lemparan koin—tetapkan **Bias Netral (`WAIT`)** sampai Sesi London atau New York menyapu salah satu sisi.',
+            '2. **Mengubah Bias Setiap Kali 1 Candle `M5` Berubah Warna:** Jangan mencampuradukkan *Daily Bias* dengan fluktuasi noise `M5`. Penurunan di `M5` yang masih berada di atas garis invalidasi `H1` sering kali hanyalah koreksi sehat ke zona *Discount* atau *Judas Swing* sebelum harga melesat searah bias.',
+            '3. **Lupa Mengecek Sisa Ruang di Hari Jumat / Akhir Pekan (*Friday Profit-Taking*):** Jika Senin–Kamis emas sudah reli satu arah `+$70` mendekati `PWH`, waspadai pola pembalikan parsial (*Friday TGIF*) di hari Jumat—bias tidak harus selalu mengejar puncak baru ketika target mingguan sudah tercapai.'
+          ],
           callout: {
             tone: 'tip',
-            title: 'Bias Netral adalah Keputusan yang Disiplin',
-            body: 'Tidak setiap hari memiliki arah pagi yang jelas. Saat candle `Daily` kemarin membentuk **Inside Bar** atau menjelang rilis berita berdampak besar seperti FOMC, menetapkan **Bias NETRAL (WAIT)** sampai Sesi London atau New York membentuk arah adalah sikap yang profesional.'
+            title: 'Checklist 60 Detik Menyusun Daily Bias Setiap Pagi',
+            body: '☐ Apa pola penutupan **candle Daily kemarin** (*Body Expansion*, *Wick Sweep*, *Inside Bar*, atau *Outside Bar*)?\n☐ Apakah arah tersebut sejalan dengan struktur **`H1`** dan target **`DOL` Fresh** (`PDH`/`PDL`)?\n☐ Apakah arah **`DXY`** mendukung atau justru berkonflik dengan rencana `XAU/USD`?\n☐ Sudahkah saya menuliskan **1 Garis Invalidasi (`H1`)** di jurnal sebelum jam sesi aktif dibuka?'
           }
         }
       ],
       keyTakeaways: [
-        '**Daily Bias** adalah arah prioritas harian (**Bullish**, **Bearish**, atau **Netral**) yang disusun dari penutupan candle Daily kemarin dan peta **DOL**—bukan ramalan pasti.',
-        'Aturan **Next-Day Expansion**: *Body Close* melewati High/Low lama = condong **lanjut arah**; *Wick-Only Sweep* + close kembali ke dalam = condong **berbalik ke sisi lawan**; *Inside Bar* = **Netral / Wait**.',
-        'Gunakan **DXY** sebagai filter konfirmasi korelasi terbalik, sambil tetap menjadikan struktur grafik `XAU/USD` sebagai acuan utama.',
-        'Wajib sertakan **1 Garis Invalidasi (`H1`)** dalam format 1 kalimat (`Origin → DOL → Batas Batal`) guna mencegah *Narrative Bias*.'
+        '**Daily Bias** adalah filter arah harian (**Bullish**, **Bearish**, atau **Netral**), bukan ramalan ego—wajib disertai **1 Garis Invalidasi `H1`** dalam format **`Origin → DOL → Batas Batal`** guna mencegah *Bias Subjektif*.',
+        'Model **Next-Day Expansion** di `D1`: *Body Close* melewati batas lama = condong **lanjut**; *Wick Sweep* + tutup kembali di dalam = condong **balik arah**; *Inside Bar* = **Netral (`WAIT`)**; *Outside Bar* = ikuti **arah body close dominan** atau **Netral** bila seimbang.',
+        'Gunakan **`DXY` & `US10Y`** sebagai konfirmasi korelasi terbalik di pagi hari, namun tetap utamakan struktur grafik `XAU/USD` karena pada krisis geopolitik emas dan USD dapat menguat bersamaan (*safe haven*).',
+        'Jangan goyah oleh fluktuasi `M5` selama garis invalidasi `H1` belum ditembus *body close*; sebaliknya, begitu garis invalidasi ditembus *body close*, wajib hentikan skenario pagi tanpa kompromi.'
       ],
-      bridgeNext: 'Setelah mampu menyusun kalimat Daily Bias lengkap beserta target `DOL` dan garis invalidasinya setiap pagi, langkah berikutnya adalah memahami bagaimana pergerakan satu hari penuh terbentuk dari Sesi Asia hingga New York. Materinya dibahas di **Bab 15: Siklus Harian ICT — Power of Three (AMD), NY Midnight Open & Judas Swing**.',
+      bridgeNext: 'Setelah mampu menyusun kalimat Daily Bias lengkap beserta target `DOL` dan garis invalidasinya setiap pagi, langkah berikutnya adalah memahami bagaimana pergerakan satu hari penuh terbentuk dari jam ke jam—mengapa harga kerap bergerak tipuan lebih dulu di pembukaan sesi sebelum menuju target Daily Bias. Materinya dibahas tuntas di **Bab 15: Siklus Harian ICT — Power of Three (AMD), NY Midnight Open & Judas Swing**.',
       conceptBlocks: [
         {
-          heading: 'Model Next-Day Expansion, Filter DXY & Garis Batal Daily Bias',
+          heading: 'Model Next-Day Expansion, Filter DXY/US10Y & Garis Batal Daily Bias',
           paragraphs: [
-            'Daily Bias dibaca objektif dari penutupan candle Daily kemarin: Body Close melewati High/Low lama mendukung kelanjutan, Wick Sweep mendukung pembalikan ke sisi lawan, dan Inside Bar menandakan Bias Netral.',
-            'Lengkapi Daily Bias dengan filter korelasi terbalik DXY serta satu Garis Invalidasi H1 yang tegas dalam format Origin → DOL → Batas Batal untuk mencegah Narrative Bias.'
+            'Daily Bias dibaca objektif dari penutupan candle Daily kemarin: Body Close melewati High/Low lama mendukung kelanjutan, Wick Sweep mendukung pembalikan ke sisi lawan, Inside Bar menandakan Bias Netral, dan Outside Bar mengikuti arah body close dominan.',
+            'Lengkapi Daily Bias dengan filter korelasi terbalik DXY/US10Y (waspadai pengecualian safe haven) serta satu Garis Invalidasi H1 yang tegas dalam format Origin → DOL → Batas Batal untuk mencegah Bias Subjektif.'
           ]
         }
       ],
       mappingSteps: [
-        'Buka chart Daily (D1) XAU/USD setiap pagi dan klasifikasikan candle kemarin: Continuation Close, Wick Sweep, atau Inside Bar.',
-        'Cocokkan dengan struktur H1, peta DOL terdekat yang masih Fresh, serta cek cepat arah DXY sebagai filter pendukung.',
-        'Tuliskan 1 kalimat Daily Bias lengkap beserta 1 harga Invalidasi H1 (garis batal) sebelum Sesi London dibuka.'
+        'Buka chart Daily (D1) XAU/USD setiap pagi, tandai PDH/PDL, dan klasifikasikan candle kemarin (Body Expansion, Wick Sweep, Inside Bar, atau Outside Bar).',
+        'Cocokkan dengan struktur H1 (Strong High/Low), peta DOL Fresh terdekat, serta cek cepat arah DXY sebagai filter pendukung.',
+        'Tuliskan 1 kalimat Daily Bias lengkap beserta 1 harga Invalidasi H1 (garis batal body close) sebelum Sesi London dibuka.'
       ],
       decisionTree: [
         {
           condition: 'Candle Daily kemarin berupa Inside Bar (terjepit penuh di dalam High–Low candle sebelumnya).',
-          action: 'Tetapkan Bias NETRAL (WAIT) — jangan menebak di pagi hari sampai Sesi London/NY menyapu salah satu sisi secara jelas.'
+          action: 'Tetapkan Bias NETRAL (WAIT) — jangan menebak di pagi hari sampai Sesi London/NY menyapu salah satu sisi PDH/PDL atau Asia Range lebih dulu.'
         },
         {
           condition: 'Daily Bias pagi hari Bullish dengan garis batal H1 di 2.640, lalu pukul 16:00 WITA (15:00 WIB) H1 menutup body di 2.637.',
-          action: 'Batalkan bias Bullish seketika. Berhenti mencari peluang BUY dan evaluasi ulang struktur secara objektif.'
+          action: 'Batalkan bias Bullish seketika tanpa kompromi. Berhenti mencari peluang BUY dan evaluasi ulang struktur secara netral.'
+        },
+        {
+          condition: 'Bias Gold Bullish, tetapi DXY baru saja memantul agresif naik dari SSL/Discount menuju BSL atas.',
+          action: 'Konflik lintas aset — kurangi ukuran risiko atau tunggu konfirmasi lebih ketat (sweep + MSS bersih) di XAU/USD.'
         }
       ],
       failedCase: {
-        context: 'Trader menetapkan Bias Bullish di pagi hari tanpa menulis garis batal, lalu terus memaksakan posisi BUY 3 kali meski H1 sudah mencetak Bearish BOS.',
-        whyFailed: 'Terjebak Narrative Bias karena tidak memiliki titik invalidasi objektif sehingga opini pagi mengalahkan fakta struktur pasar.'
+        context: 'Trader menetapkan Bias Bullish di pagi hari tanpa menulis garis batal H1, lalu terus memaksakan posisi BUY 3 kali meski H1 sudah mencetak Bearish BOS.',
+        whyFailed: 'Terjebak Bias Subjektif karena tidak memiliki titik invalidasi objektif sehingga opini pagi mengalahkan fakta struktur pasar.'
       },
       validRules: [
-        'Tentukan Daily Bias objektif dari pola penutupan candle Daily kemarin + peta DOL terdekat yang masih Fresh.',
-        'Selalu tuliskan 1 level Invalidasi H1 pada setiap rencana harian.'
+        'Tentukan Daily Bias objektif dari pola penutupan candle Daily kemarin + peta DOL terdekat yang masih Fresh + filter DXY.',
+        'Selalu tuliskan 1 level Invalidasi H1 pada setiap rencana harian dalam format Origin → DOL → Batas Batal.'
       ],
       invalidRules: [
         'Memaksakan opini arah pada hari Inside Bar yang masih berkonsolidasi.',
         'Terus membuka posisi searah opini pagi setelah garis invalidasi H1 ditembus oleh body close.'
       ],
       xauScenario: {
-        context: 'Pagi 08:30 WITA (07:30 WIB): candle Daily kemarin menyapu Low 2 hari lalu kemudian ditutup Bullish kuat; PDH Fresh di 2.672 dan Strong Low H1 di 2.640.',
+        context: 'Pagi 08:30 WITA (07:30 WIB): candle Daily kemarin menyapu Low 2 hari lalu kemudian ditutup Bullish kuat; PDH Fresh di 2.672, Strong Low H1 di 2.640, dan DXY melemah ke SSL.',
         steps: [
-          'Klasifikasi Daily = Sweep bawah + penutupan Bullish → Bias BULLISH.',
+          'Klasifikasi Daily = Sweep bawah + penutupan Bullish → Bias BULLISH selaras pelemahan DXY.',
           'Rumusan 1 kalimat: "Bias Bullish menuju DOL PDH 2.672; batal jika H1 body close di bawah 2.640."'
         ]
       },
@@ -815,45 +947,56 @@
           question: 'Pada grafik Daily (`D1`) XAU/USD, candle kemarin sempat menembus puncak 2 hari lalu hanya dengan **wick panjang** lalu ditutup (**body close**) kembali di bawahnya. Menurut model *Next-Day Expansion*, ke arah mana Daily Bias hari ini lebih condong?',
           options: [
             'Bullish sangat kuat karena sempat menyentuh harga tinggi',
-            '**Bearish** (potensi berbalik turun menuju `PDL` / area bawah), karena likuiditas atas baru saja disapu dan harga menunjukkan penolakan',
+            '**Bearish** (potensi berbalik turun menuju `PDL` / `IRL` bawah), karena Liquidity atas baru saja disapu (*Origin* atas) dan pembeli gagal menutup body di luar range',
             'Pasti sideways selama 1 bulan penuh',
             'Tidak bisa dibaca di grafik Daily'
           ],
           answerIndex: 1,
-          explanation: 'Wick Sweep pada puncak harian sebelumnya menandakan pengambilan likuiditas atas (Origin atas) dan memberi kecenderungan Bearish menuju likuiditas bawah (SSL).'
+          explanation: 'Wick Sweep pada puncak harian sebelumnya menandakan pengambilan Liquidity atas (Origin atas) dan memberi kecenderungan Bearish menuju Liquidity bawah (SSL).'
         },
         {
           question: 'Jika candle Daily kemarin membentuk **Inside Bar** (titik High dan Low-nya terjepit penuh di dalam rentang candle 2 hari lalu), sikap Daily Bias paling tepat adalah...',
           options: [
             'Memaksa mencari posisi BUY dengan lot 2 kali lebih besar',
-            'Menetapkan **Bias NETRAL (WAIT)** dan membiarkan Sesi London/NY membuka arah terlebih dahulu',
+            'Menetapkan **Bias NETRAL (`WAIT`)** dan membiarkan Sesi London/NY menyapu salah satu sisi lebih dulu',
             'Langsung membuka posisi SELL di pembukaan Sesi Asia',
             'Menghapus seluruh level PDH dan PDL'
           ],
           answerIndex: 1,
-          explanation: 'Inside Bar mencerminkan konsolidasi harian; menetapkan Bias Netral melindungi Anda dari whipsaw di tengah range.'
+          explanation: 'Inside Bar mencerminkan kompresi/konsolidasi harian; menetapkan Bias Netral melindungi Anda dari whipsaw menebak arah di pagi hari.'
         },
         {
-          question: 'Bagaimana hubungan korelasi umum antara indeks Dolar AS (**DXY**) dengan **XAU/USD**, serta apa catatan pentingnya?',
+          question: 'Bagaimana hubungan korelasi umum antara indeks Dolar AS (**`DXY`**) dengan **`XAU/USD`**, serta pengecualian apa yang perlu diwaspadai?',
           options: [
             'Selalu bergerak searah 100% setiap detik tanpa pengecualian',
-            'Umumnya **berkorelasi terbalik** (pelemahan DXY mendukung kenaikan XAU/USD), namun dipakai sebatas konfirmasi pendukung — struktur grafik XAU/USD tetap nomor satu',
+            'Umumnya **berkorelasi terbalik** (pelemahan `DXY` mendukung kenaikan `XAU/USD`), tetapi dipakai sebatas filter pendukung — pada krisis geopolitik keduanya bisa menguat bersamaan (*Safe-Haven Dual Rally*) sehingga struktur `XAU/USD` tetap nomor satu',
             'Tidak pernah berhubungan sama sekali',
             'Hanya berlaku pada hari Minggu'
           ],
           answerIndex: 1,
-          explanation: 'Karena emas dihargai dalam USD, pelemahan DXY umumnya mendukung Bullish Gold; namun pada kondisi krisis geopolitik keduanya bisa bergerak searah sehingga struktur XAU tetap diutamakan.'
+          explanation: 'DXY umumnya berkorelasi negatif dengan emas, namun pada kepanikan geopolitik/perbankan keduanya bisa diborong bersamaan sebagai aset lindung nilai.'
         },
         {
-          question: 'Apa fungsi utama menuliskan **1 Garis Invalidasi (`H1`)** pada setiap kalimat Daily Bias pagi?',
+          question: 'Apa fungsi utama menuliskan **1 Garis Invalidasi (`H1`)** pada setiap kalimat Daily Bias pagi, dan kapan skenario pagi resmi gugur?',
           options: [
             'Untuk hiasan catatan jurnal agar terlihat panjang',
-            'Mencegah *Narrative Bias*: menjadi batas objektif untuk berhenti memaksakan skenario pagi jika H1 ternyata menutup body melewati level tersebut',
+            'Mencegah **Bias Subjektif**: menjadi rem objektif untuk menghentikan skenario pagi seketika apabila candle **`H1` menutup body** melewati level batal tersebut',
             'Untuk menggantikan Stop Loss di MT5',
             'Agar bisa membuka posisi tanpa batas setiap hari'
           ],
           answerIndex: 1,
-          explanation: 'Garis invalidasi objektif memutus keterikatan emosional pada opini pagi begitu fakta struktur H1 membuktikan arah pasar berbalik.'
+          explanation: 'Garis invalidasi objektif memutus keterikatan emosional pada opini pagi (Bias Subjektif) begitu fakta penutupan body H1 membuktikan arah pasar berbalik.'
+        },
+        {
+          question: 'Daily Bias pagi hari **Bullish** dengan garis invalidasi `H1` di `2.640,00`. Pada pukul `15:00 WITA`, `M5` mencetak dua candle merah turun ke `2.646,00` (di atas `2.640,00`). Apakah Daily Bias sudah gugur?',
+          options: [
+            'Ya, langsung ubah Daily Bias menjadi Bearish setiap kali ada 2 candle merah di M5',
+            'Belum — selama garis invalidasi `H1` (`2.640,00`) belum ditembus *body close*, penurunan `M5` tersebut bisa jadi hanya koreksi *Discount* atau *Judas Swing*',
+            'Ya, segera buka Sell dengan lot 5× lipat',
+            'Wajib langsung tutup akun trading'
+          ],
+          answerIndex: 1,
+          explanation: 'Jangan mencampuradukkan fluktuasi M5 dengan invalidasi Daily Bias di H1; penurunan selama masih di atas Strong Low H1 kerap menjadi area diskon untuk setup Buy.'
         }
       ]
     },
@@ -1020,108 +1163,114 @@
       ]
     },
     // =========================================================================
-    // BAGIAN V — BAB 28: STOP LOSS STRUKTURAL, NAPAS SPREAD & TARGET LIKUIDITAS
+    // BAGIAN V — BAB 28: STOP LOSS STRUKTURAL, NAPAS SPREAD & TARGET LIQUIDITY
     // =========================================================================
     {
       id: 'sl-struktural-napas-spread-tp',
       number: 28,
       levelId: 4,
       title: 'Stop Loss Struktural, Buffer Spread & Target Liquidity Bertingkat (TP1/TP2)',
-      readMinutes: 10,
+      readMinutes: 14,
       diagramId: 'sl-tp-engineering',
       bookFormat: true,
       diagramAfterSection: 1,
-      summary: 'Prinsip penempatan Stop Loss pada titik invalidasi struktural ditambah buffer spread dan wick Gold (termasuk mekanisme Bid/Ask pada posisi SELL), pemetaan objektif TP1 dan TP2 berbasis Liquidity Pool, 4 langkah praktis perhitungan, serta studi kasus XAU/USD sesi London.',
+      summary: 'Mengapa jarak Stop Loss tetap ($2) keliru di XAU/USD, kalibrasi penuh mekanisme Bid vs Ask pada akun riil XAUUSD/XAUUSDc (spread 3,4 pips + napas $0,40–$1,20), skema TP1 Internal vs TP2 DOL yang dibatasi ADR 5 Hari, 4 langkah perhitungan pra-order, studi kasus BUY & SELL, serta jebakan pemotongan SL demi membesarkan lot.',
       bookSections: [
         {
           number: '28.1',
-          heading: 'Mengapa Stop Loss Jarak Tetap ($2 / 20 Pips) Tidak Cocok untuk XAU/USD?',
+          heading: 'Hukum Struktur vs Lot: Mengapa Stop Loss Jarak Tetap ($2) Menghancurkan Akun Gold',
           shortTitle: 'SL Struktural vs Jarak Tetap',
           paragraphs: [
-            'Pada Bab 03 Anda telah mempelajari rumus ukuran posisi (`Lot = Risiko $ ÷ [Jarak SL $ × 100]`) agar setiap kerugian selalu terkunci pada batas `0,5%–1%` modal. Pertanyaan berikutnya yang sama pentingnya adalah bagaimana menentukan jarak Stop Loss yang sah pada grafik.',
-            'Kesalahan yang kerap dilakukan adalah memasang jarak SL secara arbitrer — misalnya selalu memakai SL tetap `$2,00` (20 pips) di setiap transaksi agar dapat membuka ukuran lot lebih besar. Pada XAU/USD yang memiliki ekor (*wick*) retracement lebar, SL tetap yang diletakkan di tengah area fluktuasi normal sangat mudah tersentuh sesaat sebelum harga melaju ke arah target.',
-            'Prinsip baku manajemen risiko ICT adalah: **struktur grafik menentukan jarak Stop Loss, sedangkan rumus Lot menyesuaikan ukuran posisi agar nominal risiko tetap `0,5%–1%`**. Stop Loss wajib diletakkan pada **Titik Invalidasi Struktural** — level harga yang apabila ditembus secara objektif membatalkan skenario analisis Anda.'
+            'Pada Bab 03 Anda telah mempelajari rumus ukuran posisi (`Lot = Risiko $ ÷ [Jarak SL $ × 100]`) agar kerugian satu transaksi selalu terkunci di angka `0,5%–1%` saldo. Namun kesalahan fatal yang sangat sering terjadi di lapangan adalah membalik rumus itu: **menentukan ukuran lot besar terlebih dahulu lalu memaksakan jarak SL tetap `$2,00` (20 pips)** di setiap kondisi pasar.',
+            'Secara karakteristik, volatilitas XAU/USD berubah drastis antarsesi dan antarhari (kisaran **ADR 5 Hari** emas lazimnya `$25–$55` per hari). Ketika kaki Sweep + MSS M5 di sesi New York memiliki jarak invalidasi struktural `$4,50`, memaksakan SL hanya `$2,00` di tengah kotak FVG berarti menaruh order penghenti di dalam area fluktuasi normal — hasilnya Anda berulang kali terkena SL lalu menyaksikan harga terbang searah analisis Anda.',
+            'Hukum baku manajemen risiko ICT bersifat searah: **struktur grafik menentukan di mana titik invalidasi (SL) harus berada, sedangkan rumus Lot yang menyesuaikan ukuran posisi** agar nominal kerugian dalam dolar tetap persis `0,5%–1%`.'
           ]
         },
         {
           number: '28.2',
-          heading: 'Penempatan SL Struktural + Buffer Spread dan Mekanisme Bid/Ask pada SELL',
-          shortTitle: 'Buffer Spread & Bid/Ask',
+          heading: 'Fisika Spread Bid/Ask di XAUUSD / XAUUSDc: Menutup Celah Ghosting & Jilatan Spread',
+          shortTitle: 'Napas Spread Bid/Ask',
           paragraphs: [
-            'Menempelkan Stop Loss tepat pada ujung wick sweep (`$0,00` buffer) tetap berisiko tersentuh oleh fluktuasi spread normal XAU/USD (`$0,20–$0,45`, dan dapat melebar hingga `$0,80+` saat pergantian sesi). Oleh sebab itu, selalu tambahkan **buffer spread dan wick** di luar titik invalidasi struktur (`$0,60–$1,20` di luar ujung sweep/swing ekstrem, atau `$1,40–$3,00` apabila jangkar berada pada tepi kotak POI seperti pada **Mapping Cockpit Amy FX Pro**).',
-            'Khusus untuk posisi **SELL**, perhatikan kembali mekanisme **Bid vs Ask (Bab 02)**: grafik standar MT5 hanya menggambar garis **Bid**, padahal SL dan TP posisi SELL dieksekusi pada harga **Ask (`Bid + Spread`)**.'
+            'Pada akun live MT5 emas (seperti simbol standar **XAUUSD** maupun akun cent **XAUUSDc** dengan spread normal sekitar **`3,4 pips` / `$0,34`** yang dapat melebar ke `$0,60–$1,00` saat pergantian jam), kesalahpahaman terhadap garis **Bid** dan **Ask** menyebabkan dua masalah klasik: **(1) Stop Loss SELL terjilat duluan** sebelum wick Bid benar-benar menembus puncak, dan **(2) Take Profit SELL gagal terjemput (*ghost missed TP*)** meski garis Bid sudah menyentuh dasar SSL/PDL.',
+            'Penyebabnya murni mekanis: grafik candlestick standar MT5 hanya menggambar harga **Bid**. Posisi **BUY** dibuka di **Ask** (`Bid + spread`) dan ditutup (baik TP maupun SL) di **Bid**. Sebaliknya, posisi **SELL** dibuka di **Bid** dan ditutup (baik **TP** maupun **SL**) oleh harga **Ask (`Bid + spread`)**! Oleh karena itu, penyesuaian buffer wajib bersifat asimetris antara Buy dan Sell:'
           ],
           table: {
-            caption: 'Standar Penempatan SL dan TP pada Posisi BUY vs SELL di XAU/USD',
-            headers: ['Arah Posisi', 'Jangkar SL Struktural', 'Penyesuaian Buffer Spread (Wajib)', 'Penyesuaian Garis TP'],
+            caption: 'Standar Kalibrasi SL, Limit Order & TP terhadap Mekanisme Bid/Ask XAU/USD',
+            headers: ['Arah Posisi', 'Jangkar Invalidasi Struktural', 'Kalibrasi Limit Order & SL (Napas Spread)', 'Kalibrasi Garis Take Profit (TP)'],
             rows: [
-              ['**BUY**', 'Di bawah ujung wick terendah Sweep / Swing Low / OB', 'Kurangi **`$0,60 – $1,00`** di bawah ujung wick (SL Buy tereksekusi di garis Bid)', 'Tepat di depan Liquidity Pool BSL / PDH (kurangi `$0,30–$0,50` agar tidak kurang beberapa tick)'],
-              ['**SELL**', 'Di atas ujung wick tertinggi Sweep / Swing High / OB', 'Tambahkan **`$0,80 – $1,20`** di atas ujung wick untuk menampung garis **Ask**', 'Naikkan **`+$0,40 – $0,60`** di atas dasar SSL / PDL agar garis **Ask** benar-benar menyentuh TP']
+              ['**BUY**', 'Ujung wick terendah Sweep / Swing Low / dasar OB', '`Buy Limit` dinaikkan **`+$0,40 – $0,50`** di atas tepi lantai agar harga **Ask** terjemput; **SL** dikurangi **`-$0,50 – $1,00`** di bawah ujung wick (SL tereksekusi di **Bid**)', 'Tepat di depan BSL / PDH (`-$0,30 – $0,50` sebelum ekstrem atas) agar Bid menutup penuh sebelum pantulan'],
+              ['**SELL**', 'Ujung wick tertinggi Sweep / Swing High / puncak OB', '`Sell Limit` ditaruh di harga **Bid** zona SIBI/Supply; **SL** dinaikkan **`+$0,80 – $1,20`** di atas ujung wick untuk menampung **Ask (`Bid + spread`)**', 'WAJIB dinaikkan **`+$0,40 – $0,60`** di atas dasar SSL / PDL agar harga **Ask** ikut menyentuh target tanpa meleset']
             ]
           }
         },
         {
           number: '28.3',
-          heading: 'Pemetaan Target Liquidity Bertingkat: TP1 (Internal) vs TP2 (DOL Eksternal)',
-          shortTitle: 'Arsitektur TP1 & TP2',
+          heading: 'Skema Target Liquidity Bertingkat: TP1 Internal vs TP2 DOL (Batas ADR)',
+          shortTitle: 'TP1 & TP2 Berbasis DOL',
           paragraphs: [
-            'Sebagaimana Stop Loss, **Take Profit** ditentukan oleh struktur pasar — bukan berdasarkan nominal target harian pribadi. Harga bergerak dari satu Liquidity Pool menuju Liquidity Pool berikutnya.',
-            'Gunakan arsitektur **Target 2 Tingkat** berikut (selaras dengan Kartu Rencana Eksekusi pada Mapping Cockpit):',
-            '1. **TP1 (Target Utama / Pengamanan Profit · minimal `1,5R – 2R`):** Ditempatkan tepat di depan **Liquidity Pool terdekat atau internal** (misalnya Swing High/Low M15 pertama, Asia High/Low, atau tepi HTF FVG). Pada area ini, mayoritas volume posisi diamankan melalui *Partial Close* (Bab 29).',
-            '2. **TP2 (Target Lanjutan / DOL Utama · `3R – 5R+`):** Ditempatkan tepat di depan **Draw on Liquidity eksternal H1** (`PDH/PDL`, `PWH/PWL`, atau `EQH/EQL` utama), selama jaraknya masih berada dalam rentang wajar pergerakan harian Gold (**ADR 5 Hari**, umumnya `$25–$55`).'
+            'Sebagaimana Stop Loss berjangkar pada struktur invalidasi, **Take Profit** tidak pernah ditentukan berdasarkan kebutuhan uang pribadi ("ingin profit $50 hari ini"). Algoritma menggerakkan emas dari satu Liquidity Pool menuju Liquidity Pool berikutnya. Terapkan **Skema 2 Tingkat Target**:',
+            '1. **TP1 — Liquidity Pool Internal Terdekat (`1,5R – 2,2R`):** Diletakkan tepat di depan Liquidity Pool realistis pertama searah bias (Swing High/Low M15 terbaru, Asia High/Low, atau tepi HTF FVG pertama). TP1 wajib memberi ruang minimal **`1 : 1,8 – 1 : 2`** sebagai tempat mengamankan sebagian besar posisi (*Partial Close* di Bab 29).',
+            '2. **TP2 — Draw on Liquidity (DOL) Eksternal H1 (`3R – 5R+`):** Diletakkan tepat di depan target utama harian (`PDH/PDL`, `London High/Low`, atau `EQH/EQL` H1), dengan satu syarat mutlak: **cek ADR 5 Hari Gold**. Jika harga hari ini sudah bergerak `$42` dari total ADR `$45`, jangan memasang TP2 sejauh `$20` lagi — realistiskan keluar penuh di TP1 atau target terdekat.'
           ]
         },
         {
           number: '28.4',
-          heading: '4 Langkah Praktis Menghitung SL, Ukuran Lot, dan TP Sebelum Order',
-          shortTitle: '4 Langkah Hitung SL/TP',
+          heading: '4 Langkah Rutinitas Pra-Order: Hitung SL, Lot & Buffer Bid/Ask dalam 45 Detik',
+          shortTitle: '4 Langkah Hitung Pra-Order',
           paragraphs: [
-            'Jalankan 4 langkah singkat berikut tepat sebelum memasang Limit Order atau Market Execution di MetaTrader 5:',
-            '1. **Tentukan Jangkar Invalidasi + Buffer Spread:** Tandai ujung wick ekstrem Sweep/Swing/OB, lalu tambahkan buffer `$0,60–$1,00` (untuk BUY) atau `$0,80–$1,20` (untuk SELL).',
-            '2. **Ukur Jarak SL & Hitung Lot Otomatis:** Ukur selisih harga Entry ke SL memakai alat *Crosshair*, lalu masukkan ke rumus `Lot = Risiko $ ÷ (Jarak SL $ × 100)` dan bulatkan ke bawah. Jangan pernah mempersempit SL demi memperbesar Lot.',
-            '3. **Verifikasi Ruang R:R Menuju TP1:** Petakan TP1 tepat di depan Liquidity Pool terdekat. Pastikan rasio R:R minimal **`1 : 2`** (atau batas bawah `1 : 1,8`); jika lebih sempit, lewati setup tersebut.',
-            '4. **Cek Penyesuaian Garis Ask (Khusus SELL) & Kunci Order:** Untuk posisi SELL, pastikan garis TP sudah dinaikkan `+$0,40–$0,60` di atas dasar SSL/PDL agar tersentuh harga Ask, lalu isi kolom SL dan TP lengkap sebelum mengirim order.'
+            'Sebelum mengetik satu angka pun ke kolom order MT5, jalankan keempat langkah hitungan berurutan ini:',
+            '1. **Kunci Titik Invalidasi + Napas Spread:** Tandai ujung wick ekstrem Sweep/Swing/OB. Kurangi `$0,50–$1,00` untuk BUY atau tambahkan `$0,80–$1,20` untuk SELL.',
+            '2. **Ukur Jarak Dolar SL & Turunkan Rumus Lot:** Ukur selisih antara harga Entry dan garis SL tersebut menggunakan *Crosshair*, lalu hitung `Lot = Risiko $ ÷ (Jarak SL $ × 100)` dan **selalu bulatkan ke bawah**. (Pada Akun Cent `XAUUSDc`, gunakan pembagi yang sesuai spesifikasi kontrak cent agar risiko dolar/sen tetap konsisten `0,5%–1%`).',
+            '3. **Verifikasi Rasio R:R ke TP1 & Cek ADR:** Pastikan jarak menuju TP1 (Liquidity Pool pertama) minimal **`2×` jarak SL** (`≥ 1 : 2`) dan TP2 masih berada di dalam jangkauan ADR 5 Hari.',
+            '4. **Koreksi Ask/Bid Terakhir Sebelum Kirim:** Bila SELL → pastikan TP dinaikkan `+$0,40–$0,60` di atas SSL/PDL; bila BUY Limit → naikkan order `+$0,40–$0,50` di atas tepi lantai. Masukkan SL dan TP sekaligus sebelum menekan Place Order.'
           ]
         },
         {
           number: '28.5',
-          heading: 'Studi Kasus Lengkap XAU/USD: Perhitungan SL, Buffer Spread, TP1, dan TP2',
-          shortTitle: 'Studi Kasus SL & TP Gold',
+          heading: 'Studi Kasus Lengkap XAU/USD: Perhitungan BUY London & Kalibrasi SELL NY',
+          shortTitle: 'Studi Kasus BUY & SELL',
           paragraphs: [
-            'Berikut contoh penyusunan SL struktural, ukuran lot 1%, serta target TP1 dan TP2 pada skenario BUY XAU/USD M5 saat sesi London:'
+            'Bandingkan bagaimana rumus SL struktural, pembulatan lot aman, dan kalibrasi Bid/Ask diterapkan persis pada dua skenario berlawanan:'
           ],
           exampleBox: {
-            title: 'Perhitungan SL & TP1/TP2 — Bullish Setup XAU/USD M5 (London · 15:30 WITA / 14:30 WIB)',
+            title: 'Simulasi Perhitungan SL, Lot & Napas Spread — BUY London & SELL NY XAU/USD',
             rows: [
               {
-                label: 'Titik Entry & Jangkar Invalidasi',
-                detail: 'Pasca-sweep Asia Low pada ujung wick **`2.642,00`** pukul `15:25 WITA / 14:25 WIB`, muncul Bullish MSS dan Bullish FVG di zona Discount. **Buy Limit** tereksekusi di **`2.645,50`**.'
+                label: 'Skenario A — BUY XAU/USD M5 (London · 15:30 WITA / 14:30 WIB · Modal $1.000 · Risiko 1% = $10)',
+                detail: 'Pasca-sweep Asia Low dengan ujung wick **`2.642,00`**, Bullish MSS terbentuk dan tepi bawah support BISI berada di `2.645,00`. Untuk menghindari meleset oleh Ask, **Buy Limit** dipasang di **`2.645,50` (`+$0,50` napas)**. **SL** ditaruh di **`2.641,00`** (`2.642,00 - $1,00` buffer) → risiko **`$4,50` (45 pips)**. Lot = `$10 ÷ ($4,50 × 100) = 0,022` → **bulatkan ke bawah `0,02 lot`** (risiko riil `$9,00`). **TP1** di depan Asia High `2.655,00` → **`2.654,50`** (`+$9,00` = **`2,00R`**); **TP2** di depan `PDH 2.664,00` → **`2.663,50`** (`+$18,00` = **`4,00R`**).'
               },
               {
-                label: 'Penempatan SL Struktural + Buffer Spread',
-                detail: 'Ujung wick sweep `2.642,00` dikurangi buffer wick & spread **`$1,00`** → **SL di `2.641,00`**. Total jarak risiko = `2.645,50 - 2.641,00` = **`$4,50` (`1R`)**. Untuk modal `$1.000` dengan risiko maksimal `1% = $10`, perhitungan lot = `$10 ÷ $450 = 0,022` → dibulatkan aman ke **`0,02 lot`** (risiko aktual `$9,00` / `0,9%`).'
-              },
-              {
-                label: 'Pemetaan TP1 & TP2 Berbasis Liquidity',
-                detail: '1. **TP1 (Di depan Asia High `2.655,00`):** Ditempatkan di **`2.654,50`** (`+$9,00` = **`2,00R`**) untuk pengamanan profit.\n2. **TP2 (Di depan DOL PDH `2.664,00`):** Ditempatkan di **`2.663,50`** (`+$18,00` = **`4,00R`**) untuk sisa posisi.'
+                label: 'Skenario B — SELL XAU/USD M5 (NY AM · 21:00 WITA / 20:00 WIB · Spread Akun 3,4 Pips)',
+                detail: 'Sweep London High di **`2.660,00`**, **Sell Limit** di SIBI Premium **`2.657,00`**. **SL** wajib menampung spread Ask → `2.660,00 + $1,00 = ` **`2.661,00`** (risiko `$4,00` = 40 pips). Target teknikal berada di **`PDL 2.646,00`**, sehingga garis TP tidak boleh ditaruh di `2.646,00` — wajib dinaikkan **`+$0,50` ke `2.646,50`** (`+$10,50` = **`2,62R`**) agar saat Bid menyentuh `2.646,15`, harga Ask (`~2.646,49`) langsung menutup profit penuh.'
               }
             ]
-          },
+          }
+        },
+        {
+          number: '28.6',
+          heading: '3 Jebakan Mematikan Penentuan SL/TP & Checklist Final Pra-Order',
+          shortTitle: 'Jebakan & Checklist SL/TP',
+          paragraphs: [
+            'Sebagian besar akun bukan hancur karena salah membaca arah, melainkan karena tiga pelanggaran penempatan SL dan TP berikut:',
+            '1. **Mempersempit SL ke Tengah FVG Demi Memperbesar Lot:** Jika SL struktural seharusnya `$5,00` (`0,02 lot`), memotong SL jadi `$2,00` agar bisa klik `0,05 lot` membuat wick normal langsung menendang Anda keluar sebelum harga bergerak.',
+            '2. **Menggeser SL Menjauh Saat Harga Mendekat:** Ketika harga menghampiri titik invalidasi `-1R`, alasan setup Anda sebenarnya sudah terbukti keliru pada sesi tersebut. Menarik SL mundur hanya mengubah kerugian terukur `-1R` menjadi luka fatal `-5R` hingga Margin Call.',
+            '3. **Menaruh TP Melebihi Ruang ADR Tanpa Dasar Liquidity:** Memasang TP `$40` padahal hari itu Gold sudah berjalan `$38` membuat posisi yang sudah `+2,5R` berbalik habis saat sesi berakhir.'
+          ],
           callout: {
             tone: 'warn',
-            kicker: 'Aturan Mutlak Manajemen Risiko',
-            title: 'Jangan Pernah Menggeser Stop Loss Menjauh Saat Harga Mendekat',
-            body: 'Stop Loss yang tersentuh pada titik invalidasi bertugas membatasi kerugian tepat pada `-1R` sesuai rencana awal. Menggeser SL menjauh untuk menghindari rugi kecil akan merusak seluruh struktur manajemen risiko dan berisiko mengubah rugi `-1R` menjadi drawdown besar `-5R` hingga Margin Call.'
+            kicker: 'Hukum Besi SL Struktural',
+            title: 'Jangan Pernah Menarik Stop Loss Mundur atau Menghapusnya',
+            body: 'SL yang tersentuh di luar ujung wick sweep bukanlah kesalahan — ia bekerja menyelamatkan modal Anda tepat di `-1R` ketika skenario market berubah. Terapkan prinsip mutlak: **Struktur menentukan jarak SL + Buffer Spread Bid/Ask; Rumus 1% yang menyesuaikan Lot; TP1/TP2 dikunci pada Liquidity Pool di dalam ADR 5 Hari**.'
           }
         }
       ],
       keyTakeaways: [
-        '**Struktur grafik menentukan jarak SL (di luar titik invalidasi), sedangkan rumus Lot menyesuaikan ukuran posisi** agar risiko tetap terkunci pada `0,5%–1%` modal.',
-        'Tambahkan **Buffer Spread & Wick** (`$0,60–$1,20` di luar ujung sweep/swing ekstrem); khusus posisi **SELL**, perhitungkan garis **Ask** baik pada SL maupun TP.',
-        'Petakan target secara objektif: **TP1** di depan Liquidity Pool terdekat (`≥ 1,5R–2R`) dan **TP2** di depan DOL H1 (`PDH/PDL`) yang masih realistis dalam rentang ADR harian.',
-        'Jangan menggeser Stop Loss menjauh ketika harga mendekati titik invalidasi.'
+        '**Struktur grafik menentukan jarak SL (ujung wick invalidasi + buffer spread), sedangkan rumus Lot menyesuaikan ukuran posisi** agar risiko tetap `0,5%–1%` — dilarang memakai SL jarak tetap `$2` secara buta.',
+        'Pahami fisika **Bid vs Ask** di XAU/USD (spread normal ~`3,4 pips`): untuk **BUY**, naikkan `Buy Limit` `+$0,40–$0,50` dan beri buffer SL bawah `-$0,50–$1,00`; untuk **SELL**, naikkan SL atas `+$0,80–$1,20` dan naikkan **TP** `+$0,40–$0,60` di atas dasar SSL/PDL agar tersentuh harga Ask.',
+        'Petakan **TP1** di Liquidity Pool internal terdekat (`≥ 1 : 2R`) untuk mengamankan profit, dan **TP2** di DOL H1 (`PDH/PDL`) selama masih realistis di dalam rentang **ADR 5 Hari** (`$25–$55`).',
+        'Dilarang keras menggeser SL menjauh saat harga mendekati titik invalidasi atau mempersempit SL demi memperbesar Lot.'
       ],
-      bridgeNext: 'Setelah titik Entry, Stop Loss struktural, dan target TP1/TP2 tersusun rapi, tahap selanjutnya adalah mengelola posisi saat sudah aktif berjalan — kapan mengambil Partial Close, kapan memindahkan SL ke Breakeven, dan kapan menghentikan transaksi harian — yang dibahas pada **Bab 29: Manajemen Posisi Aktif: Partial Close, Breakeven (BEP) & Batas Berhenti Harian**.',
+      bridgeNext: 'Setelah order tereksekusi dengan titik Entry, SL struktural terkalibrasi spread, dan target TP1/TP2 terpasang rapi, tantangan tersulit berikutnya dimulai saat harga bergerak aktif: kapan mengambil Partial Close, kapan memindahkan SL ke BEP+, dan kapan mematikan layar untuk hari itu di **Bab 29: Manajemen Posisi Aktif: Partial Close, Breakeven (BEP) & Batas Berhenti Harian**.',
       practiceCta: {
         label: 'Lihat Rencana SL/TP1/TP2 Live di Mapping',
         description: 'Amati perhitungan otomatis SL struktural + buffer spread Gold, TP1, dan TP2 DOL pada Kartu Rencana Eksekusi Mapping Cockpit.',
@@ -1129,95 +1278,113 @@
       },
       conceptBlocks: [
         {
-          heading: 'Stop Loss Struktural, Buffer Spread & TP1/TP2 Berbasis Liquidity',
+          heading: 'Struktur Menentukan SL, Bid/Ask Menentukan Buffer & DOL Menentukan TP',
           paragraphs: [
-            'SL ditempatkan di luar titik invalidasi struktural ditambah buffer spread/wick (dengan penyesuaian garis Ask untuk posisi SELL), sedangkan TP1 dan TP2 diarahkan ke Liquidity Pool nyata (internal ≥ 1,5R–2R dan DOL H1).'
+            'Pada XAU/USD, memaksakan jarak SL tetap (misalnya $2) agar bisa membuka lot besar menyalahi volatilitas struktur. Letakkan SL di luar titik invalidasi struktural + buffer spread, lalu kecilkan lot sesuai rumus 1%.',
+            'Posisi SELL dieksekusi oleh harga Ask saat ditutup (baik SL maupun TP), sehingga wajib menambahkan napas spread di atas wick sweep untuk SL dan menaikkan garis TP +$0,40–$0,60 di atas dasar SSL/PDL agar tidak meleset.'
           ]
         }
       ],
       mappingSteps: [
-        'Tentukan titik invalidasi struktural (ujung wick Sweep / Swing ekstrem) dan tambahkan buffer spread ($0,60–$1,20).',
-        'Hitung ukuran lot dari jarak SL aktual tersebut agar risiko tetap 0,5%–1% modal.',
-        'Pasang TP1 tepat di depan Liquidity Pool terdekat (minimal 1,5R–2R) dan TP2 di depan DOL H1 (PDH/PDL), dengan penyesuaian garis Ask untuk posisi SELL.'
+        'Tentukan titik invalidasi struktural (ujung wick Sweep / Swing ekstrem) lalu tambah buffer spread (-$0,50 s.d. -$1,00 untuk BUY; +$0,80 s.d. +$1,20 untuk SELL).',
+        'Hitung Lot = Risiko $ ÷ (Jarak SL $ × 100) dan bulatkan ke bawah sehingga risiko tetap 0,5%–1% modal.',
+        'Petakan TP1 di Liquidity Pool terdekat (≥ 1,5R–2R) dan TP2 di DOL H1 yang masih di dalam rentang ADR 5 Hari, dengan menaikkan TP SELL +$0,40–$0,60 untuk harga Ask.'
       ],
       decisionTree: [
         {
-          condition: 'Jarak SL struktural pada setup M15 adalah $6,00, dua kali lebih lebar dari rata-rata ($3,00).',
-          action: 'Turunkan ukuran lot menjadi setengahnya sesuai rumus Lot agar nominal risiko tetap 1% — jangan mempersempit SL ke dalam area fluktuasi normal.'
+          condition: 'Jarak SL struktural pada setup M15 adalah $6,00 (dua kali lebih lebar dari $3,00 biasa).',
+          action: '**Turunkan ukuran lot menjadi setengahnya** lewat rumus Lot agar risiko tetap 1% — jangan menarik SL masuk ke tengah fluktuasi.'
         },
         {
-          condition: 'Harga hampir menyentuh garis SL struktural dan muncul dorongan menggeser SL $5 lebih jauh.',
-          action: 'Jangan menggeser SL — biarkan SL bekerja sesuai batas invalidasi awal dan terima kerugian -1R.'
+          condition: 'Target PDL untuk posisi SELL ada di 2.646,00 sementara spread normal XAUUSDc 3,4 pips ($0,34).',
+          action: '**Pasang garis TP SELL di 2.646,50** (`+$0,50` di atas PDL) agar harga Ask benar-benar memicu Take Profit ketika Bid menyentuh zona.'
+        },
+        {
+          condition: 'Harga mendekati garis SL struktural dan muncul godaan menggeser SL $5 lebih jauh.',
+          action: '**Jangan pernah menggeser SL menjauh** — titik invalidasi sudah ditetapkan secara objektif saat analisis jernih; terima rugi terukur -1R.'
         }
       ],
       validRules: [
-        'SL ditempatkan di luar ujung wick sweep/swing invalidasi ditambah buffer spread.',
-        'TP1 diarahkan ke Liquidity Pool terdekat (minimal 1,5R–2R) dan TP2 ke DOL H1 (PDH/PDL).'
+        'SL ditempatkan di luar ujung wick invalidasi + buffer spread, sementara ukuran Lot mengikuti jarak SL tersebut.',
+        'TP SELL dinaikkan +$0,40–$0,60 di atas SSL/PDL untuk mengompensasi garis Ask, dan Buy Limit dinaikkan +$0,40–$0,50 di atas lantai support.',
+        'TP1 diarahkan ke Liquidity Pool terdekat (≥ 1:2R) dan TP2 di DOL H1 tetap memerhatikan sisa ruang ADR 5 Hari.'
       ],
       invalidRules: [
-        'Memasang SL menempel tepat di ujung wick tanpa buffer spread.',
-        'Menggeser SL menjauh ketika posisi mendekati titik invalidasi.'
+        'Mempersempit SL dari titik invalidasi struktural demi menaikkan ukuran lot.',
+        'Menarik SL menjauh saat harga bergerak berlawanan atau menghapus SL.',
+        'Memasang TP SELL pas tepat di angka bulat dasar SSL/PDL tanpa ruang napas spread Ask.'
       ],
       xauScenario: {
-        context: 'Setup Buy XAU/USD M5 sesi London (15:30 WITA / 14:30 WIB) setelah sweep Asia Low 2.642,00; Entry FVG di 2.645,50.',
+        context: 'Perbandingan kalibrasi BUY (London 15:30 WITA) & SELL (NY 21:00 WITA) pada XAU/USD.',
         steps: [
-          'SL Struktural + Buffer Spread: 2.642,00 - $1,00 = 2.641,00 (risiko $4,50 = 1R; 0,02 lot untuk modal $1.000).',
-          'TP1 di 2.654,50 (+$9,00 / 2,00R) dan TP2 di 2.663,50 (+$18,00 / 4,00R).'
+          'BUY: Sweep 2.642,00 → Buy Limit 2.645,50 (+$0,50 Ask), SL 2.641,00 (risiko $4,50 → 0,02 lot untuk $1.000), TP1 2.654,50 (+2R), TP2 2.663,50 (+4R).',
+          'SELL: Sweep 2.660,00 → Sell Limit 2.657,00, SL 2.661,00 (+$1,00 Ask buffer → risiko $4,00), TP ke PDL 2.646,00 dinaikkan ke 2.646,50 (+$0,50 Ask buffer → +2,62R).'
         ]
       },
       failedCase: {
-        title: 'Kasus Gagal: SL Jarak Tetap $2 Tanpa Dasar Struktur',
-        context: 'Trader memaksakan SL $2,00 di tengah kotak FVG agar dapat menggunakan ukuran lot lebih besar.',
-        whyFailed: 'Wick retracement normal XAU/USD menyentuh SL sebelum harga bergerak naik +$15 menuju target awal.'
+        title: 'Kasus Gagal: Ghost Missed TP Sell & SL Dipangkas Demi Lot Besar',
+        context: 'Trader menaruh TP Sell pas di PDL 2.646,00 dan memotong SL ke $2,00 agar bisa memakai lot lebih besar.',
+        whyFailed: 'Retracement wick normal menyentuh SL sempit di sebagian trade, dan saat analisis benar harga berhenti di Bid 2.646,15 (Ask 2.646,49) lalu memantul meninggalkan TP tanpa tereksekusi.'
       },
       goldenRules: [
-        'SL yang tersentuh di titik invalidasi melindungi akun dari kerugian yang jauh lebih besar.',
-        'Struktur grafik menentukan jarak SL; rumus risiko 1% yang menentukan ukuran Lot.'
+        'Struktur grafik menentukan jarak SL dan TP; matematika 1% menentukan ukuran Lot — urutannya tidak pernah boleh dibalik.',
+        'Selalu beri napas spread Ask/Bid agar eksekusi akun live MT5 sama presisinya dengan pembacaan chart.'
       ],
       quiz: [
         {
-          question: 'Pada setup **BUY** pasca-sweep Asia Low dengan ujung wick terendah di `2.642,00`, di mana penempatan Stop Loss paling tepat?',
+          question: 'Mengapa prinsip manajemen risiko ICT melarang kebiasaan menentukan lot besar dulu lalu memaksakan **SL jarak tetap `$2,00`** pada setiap transaksi XAU/USD?',
           options: [
-            'Selalu berjarak tepat `$1,50` dari titik entry tanpa melihat wick',
-            '**Di bawah ujung wick terendah `2.642,00` ditambah buffer spread** (misalnya `2.641,00`)',
-            'Tepat di garis 50% FVG agar lot bisa 3× lebih besar',
-            'Di bawah harga terendah 6 bulan lalu'
+            'Karena MT5 menolak jarak SL di bawah `$5,00`',
+            'Karena volatilitas dan panjang *wick* Gold berubah per sesi; memotong SL di bawah titik invalidasi struktural menyebabkan posisi mudah tersapu fluktuasi wajar, seharusnya **struktur menentukan jarak SL lalu Lot menyesuaikan agar risiko tetap `0,5%–1%`**',
+            'Karena `$2,00` selalu menghasilkan R:R `1 : 10`',
+            'Karena ukuran Lot di Gold tidak memengaruhi nilai dolar'
           ],
           answerIndex: 1,
-          explanation: 'Ujung wick sweep adalah titik invalidasi struktural; penambahan buffer spread/wick melindungi posisi dari fluktuasi spread normal.'
+          explanation: 'Struktur grafik menentukan di mana analisis Anda batal; menyesuaikan ukuran Lot memastikan kerugian tetap konstan meski jarak SL berbeda-beda.'
         },
         {
-          question: 'Mengapa pada posisi **SELL** di XAU/USD Anda perlu menaikkan garis TP sedikit di atas dasar Liquidity Pool (`+$0,40 – $0,60`) dan menambah buffer lebih pada SL?',
+          question: 'Anda membuka **SELL XAU/USD** dengan spread akun riil `3,4 pips` (`$0,34`) membidik dasar **`PDL 2.646,00`**. Harga Bid sempat menyentuh `2.646,10` lalu langsung memantul naik dan order Anda gagal Take Profit (*ghost missed TP*). Mengapa hal ini terjadi dan apa solusinya?',
           options: [
-            'Karena broker hanya membuka pasar untuk posisi BUY',
-            'Karena chart standar hanya menampilkan garis **Bid**, padahal SL dan TP posisi **SELL** tereksekusi saat harga **Ask (`Bid + Spread`)** menyentuhnya',
-            'Supaya grafik terlihat lebih simetris',
-            'Karena spread tidak berlaku pada posisi SELL'
+            'Broker sengaja mencuri TP sehingga lebih baik tidak memakai TP',
+            'Karena **TP posisi SELL dieksekusi oleh harga Ask (`Bid + Spread ≈ 2.646,44`)**; solusinya **naikkan garis TP SELL `+$0,40–$0,60`** di atas PDL (misal ke `2.646,50`) agar Ask menyentuhnya mulus',
+            'Karena posisi SELL selalu membutuhkan timeframe Bulanan',
+            'Karena spread tidak memengaruhi harga Take Profit'
           ],
           answerIndex: 1,
-          explanation: 'Posisi Sell ditutup dengan membeli kembali pada harga Ask; tanpa penyesuaian spread Ask, TP Sell dapat gagal tereksekusi meski garis Bid sudah menyentuhnya.'
+          explanation: 'Menutup posisi Sell berarti membeli kembali pada harga Ask, sehingga garis TP Sell harus dipasang sedikit di atas level teknikal dasar SSL/PDL.'
         },
         {
-          question: 'Bagaimana prinsip objektif menentukan jarak **TP1** dan **TP2** di XAU/USD?',
+          question: 'Pada setup **BUY Limit** pasca-sweep Asia Low dengan tepi lantai support di `2.645,00` dan ujung wick sweep di `2.642,00`, di mana penempatan **Entry** dan **SL** yang sudah terkalibrasi spread Gold?',
           options: [
-            'Sesuai nominal uang yang sedang dibutuhkan hari ini',
-            '**TP1** di depan Liquidity Pool terdekat (`≥ 1,5R–2R`) untuk mengamankan profit, dan **TP2** di depan **DOL H1** (`PDH/PDL`) yang masih realistis dalam rentang ADR',
-            'Selalu pasang TP 500 pips di semua kondisi pasar',
-            'Tutup acak begitu melihat angka hijau +$1'
+            'Buy Limit tepat `2.645,00` dan SL tepat `2.642,00` tanpa buffer',
+            '**Buy Limit dinaikkan ke `2.645,50`** (agar harga Ask mudah menjemput) dan **SL di `2.641,00`** (`-$1,00` buffer di bawah wick `2.642,00`)',
+            'Buy Limit di `2.642,00` dan SL di `2.645,00`',
+            'Buy Limit di `2.655,00` tanpa Stop Loss'
           ],
           answerIndex: 1,
-          explanation: 'Menempatkan TP1 dan TP2 pada Liquidity Pool nyata menyelaraskan titik keluar dengan area tujuan arus order institusi.'
+          explanation: 'Buy Limit dieksekusi oleh harga Ask sehingga butuh sedikit napas ke atas, sementara SL Buy dieksekusi oleh Bid dan dilindungi buffer di bawah ujung wick sweep.'
         },
         {
-          question: 'Harga bergerak mendekati garis Stop Loss struktural Anda. Tindakan mana yang **dilarang** dilakukan?',
+          question: 'Pada sesi NY AM, XAU/USD sudah menempuh gerak harian `$43` padahal rata-rata **ADR 5 Hari** hanya `$45`. Anda membidik **TP2** sejauh `+$22` lagi searah tren. Keputusan penentuan target mana yang paling realistis?',
           options: [
-            'Membiarkan SL bekerja sesuai rencana awal dan menerima risiko `-1R`',
-            '**Menggeser Stop Loss menjauh** sambil berharap harga berbalik',
-            'Mencatat hasil transaksi di Jurnal setelah posisi tertutup',
-            'Beristirahat sejenak untuk menjaga objektivitas analisis'
+            'Tetap memaksa menahan penuh demi TP2 `+$22` melampaui batas ADR',
+            '**Mengutamakan pengamanan besar atau keluar penuh di TP1 Liquidity Pool terdekat** karena energi gerak harian hampir jenuh mendekati ADR 5 Hari',
+            'Menambah lot 3× lipat supaya profit lebih cepat',
+            'Menggeser SL lebih jauh `$20` ke belakang'
           ],
           answerIndex: 1,
-          explanation: 'Menggeser SL menjauh merusak konsistensi manajemen risiko dan mengubah rugi kecil terukur menjadi drawdown besar.'
+          explanation: 'Memperhatikan ADR 5 Hari mencegah kita berharap ekspansi berlebih di penghujung hari ketika ruang gerak rata-rata emas sudah hampir habis.'
+        },
+        {
+          question: 'Harga mulai bergerak mendekati Stop Loss struktural Anda pada posisi aktif. Tindakan mana yang **wajib dilarang mutlak**?',
+          options: [
+            'Membiarkan SL menutup posisi tepat di titik invalidasi `-1R`',
+            '**Menarik SL menjauh** ke belakang atau menghapusnya sambil berharap harga segera memantul',
+            'Mencatat hasil transaksi di Jurnal Trading setelah tertutup',
+            'Mengambil jeda pendinginan 30 menit sesuai aturan disiplin'
+          ],
+          answerIndex: 1,
+          explanation: 'Menarik SL menjauh menghilangkan batas risiko matematis Anda dan sering berujung pada drawdown ekstrem atau Margin Call.'
         }
       ]
     },
@@ -1229,202 +1396,227 @@
       number: 29,
       levelId: 4,
       title: 'Manajemen Posisi Aktif: Partial Close, Breakeven (BEP) & Batas Berhenti Harian',
-      readMinutes: 10,
+      readMinutes: 14,
       diagramId: 'trade-management-scale',
       bookFormat: true,
       diagramAfterSection: 1,
-      summary: 'Aturan mekanis mengelola posisi yang sedang berjalan: prosedur Partial Close 60%–75% di TP1, syarat sah memindahkan SL ke BEP+, Daily Loss Guard maksimal 2× SL/hari, 3 kondisi No-Trade Days, 4 langkah praktis pengelolaan posisi, serta simulasi 0,04 lot XAU/USD.',
+      summary: 'Dilema matematis pengelolaan posisi berjalan (BEP terlalu dini vs tanpa pengamanan), protokol bertingkat Partial Close 60%–75% di TP1 + BEP+ + Step-Trailing struktural di +2,5R, solusi 0,01 Standard Lot vs Akun Cent, benteng Daily Loss Guard (maks 2× SL/hari) & 3 No-Trade Days, serta simulasi komparatif 0,04 lot XAU/USD.',
       bookSections: [
         {
           number: '29.1',
-          heading: 'Dua Kesalahan Umum Saat Mengelola Posisi Aktif di XAU/USD',
-          shortTitle: '2 Kesalahan Trade Aktif',
+          heading: 'Dilema R-Multiple: Mengapa BEP Dini (+0,4R) & Tanpa Pengamanan Sama-Sama Merugikan',
+          shortTitle: 'Dilema Posisi Aktif',
           paragraphs: [
-            'Kualitas analisis entry tidak akan menghasilkan pertumbuhan akun yang stabil apabila pengelolaan saat posisi sedang terbuka (*running*) dilakukan secara emosional. Dua kesalahan yang paling sering menggerus hasil transaksi adalah:',
-            '1. **Membiarkan Profit `+2R` Berbalik Menjadi `-1R`:** Harga telah menyentuh Liquidity Pool pertama (`+2R`), tetapi Anda tidak mengamankan sebagian profit sama sekali demi mengejar `+5R`. Ketika harga berbalik arah, posisi yang semula profit penuh justru berakhir menyentuh Stop Loss awal.',
-            '2. **Memindahkan SL ke Breakeven Terlalu Dini (`+0,5R`):** Baru melihat floating profit tipis, posisi SL langsung digeser ke titik entry (*Break Even*) karena khawatir rugi. Retracement wajar XAU/USD segera menyentuh BEP (`$0`), lalu harga melaju ke TP2 tanpa posisi Anda.'
+            'Banyak trader mengira pekerjaan mereka selesai begitu tombol Buy atau Sell ditekan. Padahal di pasar emas, cara Anda mengelola posisi selama berstatus terbuka (*running trade*) mampu membalikkan sistem bermuatan positif menjadi rugi atau impas.',
+            'Secara statistik, ada dua kutub kesalahan yang sama-sama menghancurkan kurva ekuitas XAU/USD:',
+            '1. **Menggeser SL ke BEP Terlalu Dini (`+0,3R s.d. +0,6R`):** Baru melihat floating profit `$3` pada target risiko `$6`, trader panik menggeser SL ke titik entry demi "aman dari rugi". Pada emas, retracement normal M5 sebelum melanjutkan impuls hampir selalu menguji kembali batas dalam FVG/entry. Akibatnya Anda berulang kali keluar di `$0,00` padahal 15 menit kemudian harga meluncur mulus ke `+3R` (*expectancy* terpotong habis karena posisi menang Anda berubah jadi BE sementara posisi kalah tetap `-1R`).',
+            '2. **Mengincar `+4R/+5R` Tanpa Partial Sama Sekali:** Di kutub berlawanan, harga sudah menyapu Liquidity Pool TP1 (`+2R`), tetapi Anda tidak menutup sepeser pun karena serakah mengejar DOL terjauh. Begitu sesi berganti atau muncul penolakan HTF, `+2R` yang sudah di depan mata berbalik menjadi `-1R` penuh. Emosi terluka akibat profit berubah jadi loss inilah pemicu terbesar *revenge trading*.'
           ]
         },
         {
           number: '29.2',
-          heading: 'Protokol Partial Close (60%–75%) & Syarat Sah Memindahkan SL ke BEP+',
-          shortTitle: 'Protokol Partial & BEP',
+          heading: 'Protokol 3 Fase Struktur: Hands-Off → Partial 60–75% + BEP+ → Step-Trailing',
+          shortTitle: 'Protokol 3 Fase Aktif',
           paragraphs: [
-            'Untuk mencegah kedua kesalahan di atas, jalankan prosedur manajemen posisi berbasis struktur berikut:',
-            '1. **Biarkan SL Tetap Sebelum Ada Konfirmasi Struktur Baru:** Selama posisi baru bergerak `+0,3R` hingga `+1,0R` di dalam ayunan yang sama, biarkan SL berada di titik invalidasi awal. Hindari pula **Trailing Stop otomatis ketat (`10–15 pips`)**, karena fluktuasi wick alami XAU/USD sangat mudah menyentuhnya sebelum tren berlanjut.',
-            '2. **Ambil Partial Close `60%–75%` di TP1 (`≥ 1,5R – 2R`):** Saat harga mencapai **TP1** (Liquidity Pool terdekat) atau mencetak penembusan struktur internal baru searah posisi, tutup `60%–75%` volume lot untuk merealisasikan sebagian besar profit ke saldo akun.',
-            '3. **Pindahkan SL Sisa Posisi (`25%–40%`) ke `BEP+`:** Setelah Partial Close selesai, geser SL sisa volume ke **harga entry ditambah buffer spread kecil (`BEP+`, sekitar `+$0,30–$0,50`)**. Posisi kini berstatus bebas risiko (*risk-free*) sambil tetap memberi ruang menuju TP2 DOL.'
+            'Untuk memetik hasil terbaik dari kedua kutub tersebut tanpa memotong kaki pemenang, jalankan **Protokol 3 Fase Berbasis Struktur** (bukan berdasarkan perasaan atau Trailing Stop otomatis sempit `10–15 pips` yang mudah disapu wick emas):',
+            '1. **Fase 1 — Zona Bebas Sentuh (`0R` s.d. `< +1,5R`):** Jangan menyentuh SL maupun tombol close sedikit pun. Biarkan harga bernapas menguji retracement internal di dalam range. SL hanya boleh berada di titik invalidasi awal.',
+            '2. **Fase 2 — Pengamanan Wajib di `TP1` (`≥ +1,5R – +2,0R`) atau Break Struktur Baru:** Begitu harga menyentuh **TP1 Liquidity Pool terdekat**, segera tutup **Partial Close `60%–75%` volume posisi** untuk mengunci uang riil masuk ke saldo akun, lalu geser SL sisa `25%–40%` lot ke **`BEP+` (`entry + spread/komisi ≈ +$0,35 s.d. +$0,50`)**. Sejak detik ini, seluruh risiko modal Anda pada transaksi tersebut nol mutlak (*risk-free*).',
+            '3. **Fase 3 — *Step-Trailing* Struktural Saat Mencapai `+2,5R+` Menuju TP2:** Ketika sisa posisi *runner* bergerak melampaui `+2,5R` dan membentuk Swing Low baru yang jelas (untuk Buy) atau Swing High baru yang jelas (untuk Sell) di M5/M15, pindahkan SL trailing secara manual tepat di belakang ayunan baru tersebut — **bukan** trailing robot jarak tetap setiap 10 pips.'
           ]
         },
         {
           number: '29.3',
-          heading: 'Daily Loss Guard & 3 Kondisi Wajib No-Trade Days',
+          heading: 'Daily Loss Guard & 3 Kondisi Wajib No-Trade Days (Profil Pasar Tidak Layak)',
           shortTitle: 'Daily Guard & No-Trade Days',
           paragraphs: [
-            'Manajemen risiko aktif mencakup ketegasan berhenti bertransaksi saat batas harian tercapai atau karakter pasar tidak mendukung. Modul **Jurnal Trading & Profil Amy FX Pro** menyediakan fitur **Daily Loss Guard** yang selaras dengan empat aturan pengaman modal berikut:'
+            'Pengelolaan modal profesional sama beratnya antara **mengelola trade yang sedang jalan** dengan **keberanian mematikan layar** ketika lingkungan pasar sedang beracun. Gunakan kerangka **Daily Loss Guard** (juga tertanam pada Jurnal Trading & Profil Amy FX Pro) beserta tiga hari terlarang berikut:'
           ],
           table: {
-            caption: 'Batas Pengaman Harian (Daily Loss Guard) & 3 Kondisi No-Trade Days',
-            headers: ['Pengaman / Kondisi Pasar', 'Ciri Objektif', 'Tindakan Wajib', 'Tujuan Perlindungan Modal'],
+            caption: 'Batas Pengaman Harian (Daily Loss Guard) & 3 Kondisi No-Trade Days XAU/USD',
+            headers: ['Pengaman / Kondisi Pasar', 'Ciri Objektif di Grafik / Kalender', 'Tindakan Wajib', 'Dampak Perlindungan Ekuitas'],
             rows: [
-              ['**Daily Loss Guard**', 'Tercapai **Maks 2× SL** atau rugi harian mencapai **`-2% s.d. -3%`**', '**Berhenti total** untuk hari tersebut, tutup platform, dan catat di Jurnal', 'Mencegah *revenge trading* agar satu hari rugi tidak menghapus hasil beberapa minggu'],
-              ['**US Bank Holiday**', 'Hari libur perbankan AS (mis. *Memorial Day, Independence Day, Thanksgiving*)', '**No-Trade** pada sesi New York', 'Volume institusi AS tutup sehingga harga cenderung datar dan rawan pergerakan tidak terarah'],
-              ['**Pagi–Sore Pra-FOMC**', 'Hari pengumuman suku bunga **FOMC** (dini hari WITA / WIB)', '**No-Trade** atau kurangi risiko 50% hingga konferensi pers selesai', 'Pasar sering bergerak konsolidasi menyapu atas-bawah sambil menunggu keputusan The Fed'],
-              ['**Profil Seek & Destroy**', 'Setelah hari ekspansi ekstrem (`> $60`), harga menyapu High lalu langsung menyapu Low berulang tanpa arah jelas', '**Berhenti bertransaksi** dan tunggu hari perdagangan berikutnya', 'Pergerakan dua arah cepat memicu SL baik pada trader tren maupun pembalikan']
+              ['**Daily Loss Guard**', 'Terjadi **Maks 2× SL** atau kerugian harian menyentuh **`-2% s.d. -3%`**', '**Berhenti total** hari itu, tutup aplikasi MT5, dan catat evaluasi di Jurnal', 'Memutus rantai *revenge trading* agar drawdown harian tetap dangkal'],
+              ['**US Bank Holiday**', 'Libur perbankan AS (*Memorial Day, Independence Day, Labor Day, Thanksgiving*)', '**No-Trade** sepanjang sesi New York', 'Liquidity institusi AS absen sehingga pergerakan datar lambat dan penuh wick tipis'],
+              ['**Pagi–Sore Hari FOMC**', 'Hari pengumuman suku bunga **FOMC** (biasanya 02:00 WITA / 01:00 WIB dini hari)', '**No-Trade** atau turunkan risiko `50%` hingga konferensi pers Powell usai', 'Pasar cenderung bolak-balik mengocok dua sisi sambil menunggu arahan kebijakan moneter'],
+              ['**Profil Seek & Destroy**', 'Setelah hari ekspansi ekstrem (`> $60`), harga menyapu High lalu langsung menyapu Low berulang kali tanpa Displacement searah', '**Tutup layar** dan tunggu pembukaan hari perdagangan berikutnya', 'Menghindari kondisi paling mahal yang menyapu trader breakout maupun reversal sekaligus']
             ]
           }
         },
         {
           number: '29.4',
-          heading: '4 Langkah Praktis Mengelola Posisi Aktif Hingga Penutupan',
-          shortTitle: '4 Langkah Trade Aktif',
+          heading: 'Solusi Akun Kecil (`0,01 Standard Lot` vs Akun Cent `XAUUSDc`)',
+          shortTitle: 'Akun Kecil & Cent',
           paragraphs: [
-            'Agar Anda tetap tenang tanpa terus-menerus memantau pergerakan candle M1, ikuti alur 4 langkah berikut sejak order tereksekusi:',
-            '1. **Fase Awal (`0R` s.d. `+1,0R`):** Jangan menyentuh garis Stop Loss. Beri ruang bagi posisi untuk melewati retracement wajar XAU/USD.',
-            '2. **Fase Pengamanan (`TP1 ≥ 1,5R–2R`):** Lakukan **Partial Close `60%–75%`** di TP1 untuk mengunci profit nyata ke saldo, lalu pindahkan SL sisa `25%–40%` ke **`BEP+`**.',
-            '3. **Fase Lanjutan (*Runner* Menuju TP2):** Setelah posisi berstatus bebas risiko, biarkan sisa volume bergerak menuju TP2 (DOL H1) atau tertutup otomatis di `BEP+` tanpa intervensi emosional.',
-            '4. **Penutupan Sesi & Batas Harian:** Apabila batas **Daily Loss Guard (`2× SL`)** tercapai atau struktur berubah menjadi *Seek & Destroy*, hentikan transaksi hari itu dan segera catat di Jurnal Trading.'
+            'Pertanyaan yang paling sering muncul di Indonesia: *"Bagaimana cara menjalankan Partial Close `70%/30%` jika ukuran lot minimum di broker adalah `0,01` dan perhitungan risiko 1% saya tepat menghasilkan `0,01 lot`?"*',
+            'Jangan pernah nekat menaikkan lot menjadi `0,02` (yang menggandakan risiko menjadi `2%`) hanya demi bisa melakukan Partial Close! Gunakan salah satu dari dua solusi matematis yang sehat berikut:',
+            '1. **Mode Single-Target `100%` di TP1 (`2,0R`) pada Akun Standard:** Apabila saldo baru mendukung `0,01 Standard Lot`, jadikan **TP1 (`2R` Liquidity Pool terdekat)** sebagai titik keluar penuh `100%`. Statistik R:R `1 : 2` murni sudah cukup memberi kurva ekuitas bertumbuh sangat stabil bila dikombinasikan Win Rate `45%–55%`.',
+            '2. **Memanfaatkan Akun Cent (`XAUUSDc`, mis. `0,10` atau `0,20 Cent Lot`):** Pada akun cent, `0,20` atau `0,40 Cent Lot` setara risiko modal sangat kecil tetapi dapat dipecah persis menjadi **Partial `75%` di TP1 + Runner `25%` di `BEP+` menuju TP2**, sambil melatih kebiasaan psikologis pengelolaan bertingkat tanpa tekanan nominal dolar besar.'
           ]
         },
         {
           number: '29.5',
-          heading: 'Simulasi Perhitungan Lengkap: Manajemen Posisi 0,04 Lot XAU/USD',
-          shortTitle: 'Simulasi Partial & BEP',
+          heading: 'Simulasi Perhitungan Komparatif: 0,04 Lot XAU/USD (Tanpa Partial vs BEP Dini vs Protokol 3 Fase)',
+          shortTitle: 'Simulasi 0,04 Lot',
           paragraphs: [
-            'Simulasi berikut menampilkan perhitungan nyata dari penerapan Partial Close `75%` pada TP1 dan pemindahan SL sisa lot ke `BEP+`:'
+            'Perhatikan perbedaan nyata hasil bersih dari satu setup **BUY `0,04 lot` di `2.645,00`** (`SL 2.641,00` = risiko `$16,00 = 1R`; `TP1 2.653,00` = `+2R`; `TP2 2.661,00` = `+4R`) di bawah tiga gaya manajemen berbeda:'
           ],
           exampleBox: {
-            title: 'Simulasi Trade Aktif — BUY 0,04 Lot XAU/USD (NY AM · 20:30 WITA / 19:30 WIB · 1R = $16,00)',
+            title: 'Simulasi Komparatif 0,04 Lot XAU/USD — Mengapa Partial 75% + BEP+ Paling Tangguh',
             rows: [
               {
-                label: 'Posisi Awal (Entry `2.645,00` · SL `2.641,00` · Risiko `$4,00 = $16,00`)',
-                detail: 'Rencana target: **TP1 `2.653,00`** (`+$8,00` = **`+2,0R`**) dan **TP2 `2.661,00`** (`+$16,00` = **`+4,0R`**).'
+                label: 'Gaya 1 — BEP Terlalu Dini (Geser SL ke `2.645,00` saat harga baru di `2.647,00` / `+0,5R`)',
+                detail: 'Harga menarik mundur sebentar ke `2.644,60` untuk me-retest FVG sebelum terbang ke `2.661,00`. Posisi Anda tertutup **`$0,00` (`0R`)** — melewatkan seluruh reli `+4R`.'
               },
               {
-                label: 'Fase 1 — Harga di `2.648,00` (`+0,75R`)',
-                detail: '**SL tidak diubah.** Biarkan posisi melewati fluktuasi normal tanpa memindahkan SL ke BEP terlalu dini.'
+                label: 'Gaya 2 — Tanpa Partial (Biarkan `0,04 lot` penuh ke `TP2 2.661,00`)',
+                detail: 'Harga mencapai `TP1 2.653,00` (`+$32,00` floating), tertolak Liquidity Pool tersebut lalu berbalik menembus ke bawah hingga mengenai SL awal. Floating `+2R` berubah pahit menjadi **`-$16,00` (`-1R`)**.'
               },
               {
-                label: 'Fase 2 — Harga Mencapai TP1 `2.653,00` (`+2,0R`)',
-                detail: 'Tutup **Partial `0,03 lot` (`75%`)** → profit terealisasi **`+$24,00`** (`0,03 × $8,00 × 100`) masuk ke saldo akun. Pindahkan SL sisa **`0,01 lot`** ke **`2.645,50` (`BEP+`)**.'
-              },
-              {
-                label: 'Fase 3 — Dua Skenario Akhir',
-                detail: '1. **Mencapai TP2 (`2.661,00`):** Sisa `0,01 lot` menambah **`+$16,00`** → total profit bersih **`+$40,00` (`+2,50R`)**.\n2. **Berbalik ke `BEP+` (`2.645,50`):** Sisa `0,01 lot` menambah `+$0,50` → total profit bersih tetap **`+$24,50` (`+1,53R`)**.'
+                label: 'Gaya 3 — Protokol 3 Fase (Partial `75%` / `0,03 lot` di TP1 + Runner `0,01 lot` di `BEP+ 2.645,50`)',
+                detail: 'Di `TP1 2.653,00`, profit **`+$24,00`** langsung masuk saldo; sisa `0,01 lot` bebas risiko di `BEP+`. **Skenario A (Berbalik kena BEP+):** Tetap kantongi profit bersih **`+$24,50` (`+1,53R`)**. **Skenario B (Lanjut kena TP2 `2.661,00`):** Tambah `+$16,00` → total profit **`+$40,00` (`+2,50R`)**. Tidak pernah lagi ada kemenangan `+2R` yang berubah menjadi rugi `-1R`!'
               }
             ]
-          },
+          }
+        },
+        {
+          number: '29.6',
+          heading: '3 Jebakan Manajemen Aktif & Checklist Eksekusi Running Trade',
+          shortTitle: 'Jebakan & Checklist',
+          paragraphs: [
+            'Jauhkan tiga kebiasaan berikut selama posisi Anda berstatus aktif di MT5:',
+            '1. **Terus Menatap Grafik M1 Tiap Menit:** Memicu emosi cemas pada setiap retracement mini dan mendorong Anda menutup manual di `+0,4R`. Tutup layar M1 setelah memasang alert harga di level TP1.',
+            '2. **Memakai Trailing Stop Ketat `10–15 Pips`:** Emas mudah bergerak `$1,50–$2,50` berlawanan sesaat di dalam satu candle M5 yang masih sehat; trailing ketat robot hampir pasti memotong runner Anda terlalu awal.',
+            '3. **Menutup Posisi Hanya Karena Warna Candle Berlawanan:** Satu candle merah koreksi di dalam tren naik bukan tanda invalidasi selama SL struktural atau swing baru Anda belum tersentuh.'
+          ],
           callout: {
             tone: 'tip',
-            kicker: 'Catatan Ukuran Posisi Minimum (0,01 Lot)',
-            title: 'Solusi Bila Ukuran Posisi Hanya 0,01 Lot',
-            body: 'Apabila saldo akun baru memungkinkan membuka `0,01 Standard Lot` (tidak dapat dipecah untuk Partial Close), gunakan salah satu dari dua pilihan: (1) tutup penuh `100%` volume pada **TP1 (`2R`)** secara konsisten, atau (2) gunakan **Akun Cent** (misalnya `0,10 Cent Lot`) agar teknik Partial Close `70%/30%` tetap dapat dilatih dengan batas risiko `1%`.'
+            kicker: 'Aturan Emas Trade Aktif',
+            title: 'Kunci Profit Nyata di TP1, Lepaskan Runner dengan Tenang',
+            body: 'Biasakan tiga disiplin inti saat trade berjalan: **(1)** Tahan tangan hingga `+1,5R–2R` tanpa menggeser BEP terlalu dini; **(2)** Ambil Partial **`60%–75%`** di TP1 lalu geser sisa ke **`BEP+`** (+ spread); **(3)** Patuhi penuh **Daily Loss Guard Maks `2× SL`/hari** dan hindari **US Bank Holiday, Pra-FOMC, serta Seek & Destroy**.'
           }
         }
       ],
       keyTakeaways: [
-        'Jangan menggeser SL ke BEP terlalu dini (`+0,5R`) dan hindari Trailing Stop ketat `10–15 pips`; tunggu hingga **TP1 (`≥ 1,5R–2R`)** atau terbentuk struktur baru searah posisi.',
-        'Saat TP1 tercapai, lakukan **Partial Close `60%–75%`** untuk merealisasikan profit ke saldo, lalu pindahkan SL sisa lot ke **`BEP+`**.',
-        'Patuhi **Daily Loss Guard (`Maks 2× SL` atau `-2% s.d. -3%/hari`)** untuk melindungi ekuitas dari keputusan emosional.',
-        'Hindari bertransaksi pada **3 kondisi No-Trade Days**: **US Bank Holiday**, **Pagi–Sore Pra-FOMC**, dan pasar **Seek & Destroy**.'
+        '**Jangan geser SL ke BEP terlalu dini (`+0,4R`)** dan hindari Trailing Stop ketat `10–15 pips`; beri ruang struktur hingga **TP1 (`≥ 1,5R–2R`)** atau terbentuk struktur baru searah posisi.',
+        'Saat TP1 tercapai, lakukan **Partial Close `60%–75%`** untuk mengunci uang nyata ke saldo, lalu pindahkan SL sisa `25%–40%` ke **`BEP+`** (titik entry + buffer spread `~$0,40`).',
+        'Untuk akun kecil berlot minimum `0,01`, tutup penuh `100%` di TP1 `2R` atau latih sistem Partial pada Akun Cent (`XAUUSDc`) — jangan paksakan naik lot.',
+        'Patuhi **Daily Loss Guard (`Maks 2× SL` / `-2% s.d. -3%`)** dan berhenti total pada **3 No-Trade Days** (**US Bank Holiday**, **Pra-FOMC**, dan **Seek & Destroy**).'
       ],
-      bridgeNext: 'Setelah seluruh aspek teknis dari analisis hingga manajemen posisi aktif lengkap, penutup Bagian V membahas pengelolaan faktor psikologis dan pembuktian kinerja secara statistik pada **Bab 30: Psikologi Eksekusi (Anti-FOMO/Revenge) & Protokol Jurnal 100 Sample**.',
+      bridgeNext: 'Setelah seluruh mesin teknis dari pemetaan konteks, entry model, SL/TP spread, hingga manajemen posisi berjalan rapi, faktor penentu terakhir yang memisahkan akun bertumbuh dengan akun bocor adalah kendali emosi eksekusi dan pembuktian statistik di **Bab 30: Psikologi Eksekusi (Anti-FOMO/Revenge) & Protokol Jurnal 100 Sample**.',
       practiceCta: {
         label: 'Atur Daily Loss Guard di Jurnal & Profil',
-        description: 'Aktifkan batas Maks SL & Maks Rugi Harian otomatis di Jurnal Trading dan praktikkan tombol Partial 50% + Set BE di Replay Lab.',
+        description: 'Aktifkan batas Maks SL & Maks Rugi Harian otomatis di Jurnal Trading dan praktikkan tombol Partial 50%/75% + Set BE di Replay Lab.',
         href: '../journal/index.html'
       },
       conceptBlocks: [
         {
-          heading: 'Partial Close, Syarat Sah BEP, Daily Loss Guard & No-Trade Days',
+          heading: 'Protokol 3 Fase Trade Aktif & Benteng No-Trade Days',
           paragraphs: [
-            'Lakukan Partial Close 60%–75% di TP1 (≥ 1,5R–2R) sebelum menggeser sisa lot ke BEP+, patuhi Daily Loss Guard (maksimal 2× SL/hari), dan hindari US Bank Holiday, Pra-FOMC, serta Seek & Destroy.'
+            'Manajemen posisi aktif mencegah dua kesalahan ekstrem: keluar di $0 akibat BEP terlalu dini (+0,4R) dan membiarkan profit +2R berbalik menjadi -1R tanpa Partial Close.',
+            'Lakukan Partial 60%–75% di TP1 (≥ 1,5R–2R), geser SL sisa lot ke BEP+, gunakan Step-Trailing di balik ayunan struktur saat mencapai +2,5R+, serta taati Daily Loss Guard maksimal 2× SL/hari.'
           ]
         }
       ],
       mappingSteps: [
-        'Biarkan SL tetap di posisi awal sebelum TP1 (≥ 1,5R–2R) atau struktur searah baru terkonfirmasi.',
-        'Saat TP1 tersentuh, tutup Partial 60%–75% lot dan pindahkan SL sisa posisi ke BEP+.',
-        'Periksa status Daily Loss Guard dan kondisi No-Trade Days (Bank Holiday / Pra-FOMC / Seek & Destroy) sebelum mencari peluang baru.'
+        'Biarkan SL di titik invalidasi awal selama posisi belum mencapai +1,5R–2R (TP1) atau break struktur baru searah.',
+        'Saat TP1 tercapai, tutup Partial 60%–75% lot dan pindahkan SL sisa ke BEP+ (+$0,35 s.d. +$0,50 di atas entry BUY / di bawah entry SELL).',
+        'Gunakan Step-Trailing manual di balik Swing High/Low M5/M15 baru saat runner melewati +2,5R+ menuju TP2.',
+        'Periksa status Daily Loss Guard (2× SL) dan kondisi No-Trade Days (US Bank Holiday / Pra-FOMC / Seek & Destroy) sebelum mencari peluang lanjutan.'
       ],
       decisionTree: [
         {
-          condition: 'Posisi Buy baru floating profit +0,6R dan belum menembus struktur baru maupun TP1.',
-          action: 'Biarkan SL tetap pada titik invalidasi awal — jangan menggeser BEP terlalu dini agar tidak tersentuh retracement normal Gold.'
+          condition: 'Posisi Buy baru floating +0,5R dan muncul retracement tipis di M5.',
+          action: '**Jangan sentuh garis SL** — BEP dini di +0,5R hampir selalu tersapu pullback sehat Gold sebelum melaju ke TP.'
         },
         {
-          condition: 'Pasar pagi–sore menjelang FOMC menyapu High lalu langsung menyapu Low berulang kali.',
-          action: 'Kondisi Seek & Destroy — tutup platform dan tetapkan sebagai No-Trade Day.'
+          condition: 'Modal hanya cukup membuka 0,01 Standard Lot pada risiko 1%, sehingga tidak bisa di-Partial.',
+          action: '**Tutup 100% posisi di TP1 (2R)** atau gunakan **Akun Cent (XAUUSDc)** — dilarang menaikkan risiko menjadi 2% hanya demi mengejar lot 0,02.'
+        },
+        {
+          condition: 'Setelah hari ekspansi kemarin > $60, hari ini London menyapu High lalu langsung menyapu Low dengan ekor panjang berulang.',
+          action: '**Kondisi Seek & Destroy** — tetapkan sebagai **No-Trade Day** dan tutup platform.'
         }
       ],
       validRules: [
-        'Tutup 60%–75% posisi (Partial) di TP1 (≥ 1,5R–2R), lalu geser SL sisanya ke BEP+.',
-        'Berhenti total untuk hari tersebut apabila batas Daily Loss Guard (2× SL) tercapai.'
+        'Tutup 60%–75% volume posisi di TP1 (≥ 1,5R–2R) dan geser sisa posisi ke BEP+.',
+        'Hentikan seluruh transaksi harian begitu batas Daily Loss Guard (2× SL / -2% s.d. -3%) tersentuh.'
       ],
       invalidRules: [
-        'Menggeser SL ke BEP saat baru floating profit tipis (+0,5R) atau memakai trailing stop 10 pips.',
-        'Membiarkan floating profit +2,5R berbalik penuh menjadi -1R tanpa pengamanan.'
+        'Memindahkan SL ke BEP pada +0,3R–+0,6R atau memakai trailing stop otomatis 10–15 pips di XAU/USD.',
+        'Membiarkan +2R tanpa Partial hingga berbalik menjadi -1R.',
+        'Melakukan transaksi agresif di tengah US Bank Holiday, pagi–sore Pra-FOMC, atau hari Seek & Destroy.'
       ],
       xauScenario: {
-        context: 'Buy 0,04 lot XAU/USD (NY AM · 20:30 WITA / 19:30 WIB) di 2.645,00, SL 2.641,00 (-$16 / 1R), TP1 2.653,00 (+2R), TP2 2.661,00 (+4R).',
+        context: 'Buy 0,04 lot XAU/USD (NY AM · 20:30 WITA) Entry 2.645,00, SL 2.641,00 (-$16 / 1R), TP1 2.653,00 (+2R), TP2 2.661,00 (+4R).',
         steps: [
-          'Saat +0,75R (2.648,00): SL tidak diubah.',
-          'Saat TP1 (2.653,00): Partial 0,03 lot (+$24 terealisasi), geser SL sisa 0,01 lot ke BEP+ 2.645,50 (skenario TP2 total +$40; skenario BEP+ tetap +$24,50).'
+          'Fase +0,5R (2.647,00): SL tidak digeser agar retracement sehat 2.644,60 tidak menendang keluar di $0.',
+          'Saat TP1 2.653,00: Partial 0,03 lot (+$24,00 masuk saldo) + geser 0,01 lot ke BEP+ 2.645,50 (berbalik kena BEP+ tetap +$24,50; kena TP2 total +$40,00).'
         ]
       },
       failedCase: {
-        title: 'Kasus Gagal: BEP Terlalu Dini di +0,4R',
-        context: 'Trader menggeser SL ke harga entry begitu floating profit mencapai +$1,80.',
-        whyFailed: 'Retracement normal M5 menyentuh BEP tepat di titik entry sebelum harga melanjutkan kenaikan +$16 menuju TP2.'
+        title: 'Kasus Gagal: BEP Dini di +0,4R & Tanpa Partial Saat +2R',
+        context: 'Trader menggeser SL ke entry saat baru profit +0,4R atau membiarkan 100% lot tanpa pengamanan di TP1 +2R.',
+        whyFailed: 'BEP dini memangkas peluang menang menjadi $0, sementara tanpa Partial membuat posisi unggul +2R berubah rugi -1R saat berbalik dari Liquidity Pool.'
       },
       goldenRules: [
-        'Jangan biarkan posisi yang sudah mencapai +2R berakhir menjadi kerugian.',
-        'Jangan memindahkan SL ke BEP sebelum struktur baru terbentuk atau TP1 tercapai.'
+        'Kemenangan +2R yang sudah tersentuh Liquidity Pool TP1 tidak boleh dibiarkan berubah kembali menjadi kerugian penuh -1R.',
+        'Berani berhenti pada hari Seek & Destroy dan saat Daily Loss Guard aktif adalah tanda kedewasaan menjaga ekuitas.'
       ],
       quiz: [
         {
-          question: 'Kapan waktu paling tepat memindahkan Stop Loss ke titik impas (**BEP+**) pada XAU/USD?',
+          question: 'Mengapa memindahkan Stop Loss ke titik impas (**BEP**) terlalu dini saat posisi baru floating **`+0,4R`** justru merusak performa jangka panjang XAU/USD?',
           options: [
-            'Segera setelah floating profit `+$1,00` (`+0,3R`)',
-            '**Setelah harga menyentuh TP1 (`≥ 1,5R–2R`) atau mencetak break struktur searah baru**, idealnya disertai Partial Close `60%–75%`',
-            'Sebelum harga menyentuh titik entry',
-            'Tidak pernah mengamankan posisi meski sudah `+4R`'
+            'Karena broker memberi denda komisi dua kali lipat',
+            'Karena **retracement wajar M5** di emas sering menguji kembali batas FVG/entry sebelum melanjutkan tren; BEP terlalu dini mengubah calon pemenang `+2R/+4R` menjadi `$0` sementara trade rugi tetap `-1R`',
+            'Karena BEP wajib dilakukan sebelum order terbuka',
+            'Karena harga tidak pernah kembali ke titik entry'
           ],
           answerIndex: 1,
-          explanation: 'Menunggu TP1 atau struktur baru memberi ruang bagi retracement normal Gold agar posisi tidak keluar terlalu awal.'
+          explanation: 'Menggeser SL sebelum struktur baru terbentuk atau sebelum TP1 memotong sisi probabilitas profit tanpa mengurangi ukuran posisi kalah.'
         },
         {
-          question: 'Mengapa fitur **Trailing Stop otomatis ketat (`10–15 pips` / `$1,00–$1,50`)** kurang sesuai untuk XAU/USD?',
+          question: 'Mengapa **Trailing Stop robot jarak ketat (`10–15 pips` / `$1,00–$1,50`)** tidak cocok digunakan pada posisi *runner* XAU/USD?',
           options: [
-            'Karena MT5 tidak memiliki fitur Trailing Stop',
-            'Karena volatilitas dan **wick retracement alami XAU/USD** lebih lebar dari `$1,50` sehingga trailing ketat sangat mudah tersentuh sebelum tren berlanjut',
-            'Karena trailing otomatis menggandakan ukuran lot',
-            'Karena `$1,50` terlalu lebar untuk Gold'
+            'Karena fitur MT5 hanya bekerja di forex mayor',
+            'Karena **fluktuasi dan wick retracement normal Gold** dalam satu ayunan sehat lebih lebar dari `$1,50`, sehingga sebaiknya memakai **Step-Trailing manual di balik Swing M5/M15 baru** setelah melewati `+2,5R`',
+            'Karena trailing stop menambah ukuran lot otomatis',
+            'Karena `$1,50` sudah mencakup pergerakan 1 minggu'
           ],
           answerIndex: 1,
-          explanation: 'Gunakan manajemen berbasis struktur (Partial Close di TP1 + BEP+), bukan trailing stop mekanis terlalu sempit pada Gold.'
+          explanation: 'Trailing berbasis struktur memberi ruang bagi fluktuasi normal emas sambil tetap mengunci profit di balik swing terbaru.'
         },
         {
-          question: 'Dalam simulasi **Buy `0,04 lot` di `2.645,00`** (`SL 2.641,00`, `TP1 2.653,00`), Anda menutup **Partial `0,03 lot`** di TP1 (`+$24,00`) lalu menggeser sisa `0,01 lot` ke `BEP+ 2.645,50`. Jika harga berbalik menyentuh `BEP+`, berapa hasil bersih transaksi tersebut?',
+          question: 'Dalam simulasi **Buy `0,04 lot` di `2.645,00`** (`SL 2.641,00`, `TP1 2.653,00`), Anda menutup **Partial `0,03 lot`** di TP1 (`+$24,00`) lalu memindahkan sisa `0,01 lot` ke **`BEP+ 2.645,50`**. Jika harga berbalik menyentuh `2.645,50`, berapa hasil akhirnya?',
           options: [
             'Rugi `-$16,00`',
             'Impas `$0,00`',
-            '**Tetap profit bersih `+$24,50`** (`+$24,00` dari Partial TP1 + `+$0,50` dari sisa lot di BEP+)',
-            'Rugi `-$8,00`'
+            '**Profit bersih `+$24,50` (`+1,53R`)** — aman dari kerugian meski harga berbalik penuh',
+            'Rugi `-$4,00`'
           ],
           answerIndex: 2,
-          explanation: 'Partial Close di TP1 langsung merealisasikan profit ke saldo akun sehingga pembalikan harga ke BEP+ tidak menghapus keuntungan tersebut.'
+          explanation: 'Partial 75% di TP1 sudah merealisasikan +$24,00 ke saldo, dan buffer +$0,50 di BEP+ menjaga sisa lot tetap bersih.'
         },
         {
-          question: 'Apa yang dimaksud kondisi pasar **"Seek & Destroy"** yang termasuk daftar wajib **No-Trade Days**?',
+          question: 'Jika saldo akun Anda sesuai rumus `1%` risiko hanya cukup untuk membuka **`0,01 Standard Lot`** (tidak bisa dipecah saat TP1), solusi manajemen yang paling tepat adalah...',
           options: [
-            'Tren searah yang rapi pada sesi London',
-            'Pasar yang **menyapu High lalu langsung menyapu Low berulang kali tanpa arah jelas** (sering muncul pra-FOMC atau sesudah hari ekspansi ekstrem `> $60`)',
-            'Jendela Silver Bullet NY AM',
-            'Hari ketika Daily Loss Guard aktif'
+            'Memaksakan buka `0,02 Standard Lot` sehingga risiko naik menjadi `2%`',
+            '**Keluar penuh `100%` di `TP1 (2R)` secara konsisten**, atau berlatih di **Akun Cent (`XAUUSDc`)** dengan lot cent terukur agar tetap bisa mempraktikkan Partial Close sesuai aturan `1%`',
+            'Tidak usah memakai Stop Loss',
+            'Menahan terus sampai TP5 tanpa pengamanan'
           ],
           answerIndex: 1,
-          explanation: 'Profil Seek & Destroy memicu Stop Loss di kedua sisi pasar; langkah terbaik adalah tidak bertransaksi hingga arah struktur kembali jelas.'
+          explanation: 'Jangan pernah melanggar batas risiko 1% hanya demi memperbesar lot agar bisa melakukan Partial.'
+        },
+        {
+          question: 'Manakah kondisi pasar yang masuk kategori **No-Trade Day ("Seek & Destroy")** sehingga wajib menutup grafik?',
+          options: [
+            'Tren searah yang bersih pada sesi London dengan Displacement tegas',
+            'Setelah hari ekspansi besar `> $60`, harga **menyapu High lalu langsung berbalik menyapu Low berulang kali** tanpa kelanjutan arah jelas (sering muncul pula pra-FOMC)',
+            'Pembukaan NY Silver Bullet setelah Sweep Asia Low rapi',
+            'Kondisi hari Selasa normal dengan ADR `$30`'
+          ],
+          answerIndex: 1,
+          explanation: 'Seek & Destroy memangsa trader tren maupun trader pembalikan di kedua sisi; tidak bertransaksi adalah pelindung modal terbaik.'
         }
       ]
     },
@@ -1435,10 +1627,10 @@
       title: 'Psikologi Scalper: Anti-FOMO, Revenge & Analysis Freeze',
       readMinutes: 5,
       diagramId: 'psychology-discipline-loop',
-      summary: '80% kebocoran profit di Analitik Jurnal bukan berasal dari teknik yang salah — melainkan dari 4 virus emosi: FOMO, Revenge Trading, Overtrading, dan Analysis Freeze.',
+      summary: '80% kebocoran profit di Analitik Jurnal bukan berasal dari teknik yang salah — melainkan dari 4 kesalahan emosi: FOMO, Revenge Trading, Overtrading, dan Analysis Freeze.',
       conceptBlocks: [
         {
-          heading: '4 Virus Emosi Terbesar & Penawarnya',
+          heading: '4 Kesalahan Emosi Terbesar & Penawarnya',
           paragraphs: [
             '1. **FOMO (Takut Ketinggalan):** Muncul saat melihat candle besar melesat tanpa kamu. Penawar: ingat hukum bus — setiap minggu ada puluhan sesi London & NY; ketinggalan 1 trade saldo tetap 100% utuh, mengejar trade jelek saldo berkurang.\n2. **Revenge Trading (Balas Dendam):** Muncul tepat 5 menit setelah kena SL karena ego terluka. Penawar: aturan jeda paksa 30 menit pasca-SL + batas mutlak maks 2 SL/hari.\n3. **Analysis Freeze (Kebanyakan Mikir):** Setup A+ sudah jelas tapi takut klik karena mencari "1 konfirmasi tambahan lagi". Penawar: batasi checklist hanya 5 poin utama; jika 5 poin terpenuhi dan risiko 0,5%–1% aman, tekan tombol dan serahkan hasil ke probabilitas.\n4. **Euphoria (Terlalu Percaya Diri):** Setelah 3x Win beruntun lalu mendadak menaikkan lot 3x lipat. Penawar: risiko persentase selalu tetap sama baik saat habis menang maupun habis kalah.'
           ]
@@ -1468,7 +1660,7 @@
       ],
       quiz: [
         {
-          question: 'Kamu baru saja terkena Stop Loss dan muncul dorongan kuat untuk langsung masuk posisi baru agar saldo hari ini kembali hijau. Virus emosi apakah ini?',
+          question: 'Kamu baru saja terkena Stop Loss dan muncul dorongan kuat untuk langsung masuk posisi baru agar saldo hari ini kembali hijau. Kesalahan emosi apakah ini?',
           options: [
             'Analysis Freeze',
             'Revenge Trading (Balas Dendam)',
@@ -1510,97 +1702,108 @@
       number: 30,
       levelId: 4,
       title: 'Psikologi Eksekusi (Anti-FOMO/Revenge) & Protokol Jurnal 100 Sample',
-      readMinutes: 11,
+      readMinutes: 14,
       diagramId: 'graduation-100-samples',
       bookFormat: true,
       diagramAfterSection: 2,
-      summary: 'Empat bias psikologis utama dalam eksekusi (FOMO, Revenge Trading, Analysis Freeze, Euphoria) beserta aturan pengendalian mekanisnya, Protokol 100 Sample (50 Backtest + 30 Forward + 20 Live), rutinitas audit mingguan jurnal, serta 4 metrik kelulusan objektif di Analitik Jurnal Pro.',
+      summary: 'Pemicu 4 kesalahan psikologi eksekusi (FOMO, Revenge Trading, Analysis Freeze, Win-Streak Euphoria) dan pagar mekanisnya, susunan Protokol 100 Sample (50 Backtest bebas Hindsight Bias + 30 Forward Demo/Cent + 20 Live Terukur), SOP Audit Akhir Pekan (Pemisahan SOP vs Kebocoran), 4 metrik kelulusan Profit Factor ≥ 1,40, serta studi kasus rapor 30 sampel.',
       bookSections: [
         {
           number: '30.1',
-          heading: 'Peran Psikologi Eksekusi terhadap Konsistensi Kinerja Akun',
-          shortTitle: 'Psikologi Eksekusi',
+          heading: 'Mengapa Teknik yang Profitabel Tetap Bisa Merugi: Kebocoran Eksekusi di Dunia Nyata',
+          shortTitle: 'Kebocoran Eksekusi Nyata',
           paragraphs: [
-            'Saat Anda meninjau tab **Performa → Kebocoran** pada modul **Jurnal Trading Amy FX Pro** setelah 30 transaksi, pola yang sering muncul adalah transaksi yang sesuai SOP sebenarnya sudah menghasilkan ekspektansi positif — tetapi hasil akhir akun justru tergerus oleh 4 hingga 5 transaksi impulsif di luar rencana.',
-            'Mengambil keputusan di tengah ketidakpastian dengan uang riil secara alami memicu empat bias psikologis utama. Pengendaliannya tidak cukup mengandalkan niat sesaat, melainkan memerlukan **aturan mekanis tertulis** yang membatasi tindakan sebelum tombol order ditekan.'
+            'Saat meninjau tab **Performa → Kebocoran** di **Jurnal Trading Amy FX Pro**, banyak trader mendapati kenyataan mengejutkan: apabila hanya menghitung transaksi yang benar-benar memenuhi seluruh checklist (`Sesuai Plan`), sistem mereka sebenarnya menghasilkan profit yang sehat. Namun saldo total tetap minus karena **5 hingga 6 transaksi emosional** yang memakan habis keuntungan 15 transaksi disiplin.',
+            'Hal ini terjadi karena pasar emas berkecepatan tinggi secara otomatis memicu respons psikologis manusia: rasa takut kehilangan peluang (**FOMO**), ego terluka setelah rugi (**Revenge**), keraguan berlebihan (**Analysis Freeze**), dan rasa tak terkalahkan setelah menang (**Euphoria**). Mengandalkan "niat baik untuk sabar besok" nyaris tidak pernah berhasil — pengendaliannya menuntut **aturan pagar mekanis** yang mengunci tangan Anda sebelum klik terjadi.'
           ]
         },
         {
           number: '30.2',
-          heading: 'Empat Bias Psikologis Eksekusi & Aturan Pengendalian Mekanisnya',
-          shortTitle: '4 Bias & Pengendaliannya',
+          heading: '4 Kesalahan Psikologi Eksekusi & Rem Mekanisnya di XAU/USD',
+          shortTitle: '4 Kesalahan Psikologi',
           paragraphs: [
-            'Kenali pemicu dan dampak dari keempat pola kesalahan psikologis berikut beserta aturan pengendalian mekanisnya:'
+            'Pahami pemicu 4 kesalahan psikologi eksekusi utama beserta rem mekanis yang langsung menghentikannya sebelum menggerus modal:'
           ],
           table: {
-            caption: '4 Bias Psikologis Utama di XAU/USD & Aturan Pengendalian Mekanis',
-            headers: ['Bias Psikologis', 'Pemicu & Perilaku Khas', 'Dampak terhadap Akun', 'Aturan Pengendalian Mekanis'],
+            caption: '4 Kesalahan Psikologi Eksekusi XAU/USD & Rem Mekanis Wajib',
+            headers: ['Kesalahan Psikologi', 'Pemicu Khas Saat Melihat Chart', 'Dampak Matematis ke Akun', 'Rem Mekanis (Wajib Dijalankan)'],
             rows: [
-              ['**1. FOMO** (*Fear of Missing Out*)', 'Melihat candle besar bergerak cepat tanpa posisi aktif lalu menekan Market Order di ujung candle', 'Jarak SL melebar, R:R jatuh di bawah `1 : 1`, rentan tersentuh retracement normal', 'Ingat probabilitas sesi: terdapat ratusan sesi London dan NY per tahun; melewatkan 1 peluang menjaga saldo tetap `100%` utuh'],
-              ['**2. Revenge Trading**', 'Terjadi segera setelah terkena SL untuk memaksakan balik modal dalam sesi yang sama, sering dengan lot diperbesar', 'Satu kali kerugian `-1%` berkembang menjadi `-6%` hingga `-15%` dalam satu hari', 'Terapkan **Jeda Wajib 30 Menit** pasca-SL + **Daily Loss Guard Maks 2× SL/hari**'],
-              ['**3. Analysis Freeze**', 'Setup memenuhi seluruh syarat, tetapi Anda menunda eksekusi demi mencari konfirmasi tambahan hingga harga meninggalkan zona', 'Melewatkan setup valid lalu cenderung masuk terlambat pada setup lemah', 'Gunakan **Checklist 5× Ya** + turunkan risiko sementara ke **`0,5%`** hingga eksekusi terasa objektif'],
-              ['**4. Euphoria / Overconfidence**', 'Mengalami `3–4× Win` beruntun lalu menaikkan risiko ke `3%–5%` atau melonggarkan filter sesi', 'Satu kali kerugian dengan lot besar menghapus keuntungan dari beberapa transaksi sebelumnya', 'Kunci risiko tetap pada **`0,5%–1%`** dalam semua kondisi, baik setelah menang maupun kalah']
+              ['**1. FOMO** (*Fear of Missing Out*)', 'Melihat candle M5 melesat `+$8` meninggalkan FVG tanpa order aktif → lalu menekan Market Order di ujung candle', 'SL struktural jadi sangat jauh (`$10+`), R:R jatuh ke `1 : 0,7`, rentan langsung terkena retracement', '**Hukum Bus & Probabilitas:** Terdapat `400+` sesi London/NY per tahun; melewatkan satu gerak menjaga saldo `100%` utuh'],
+              ['**2. Revenge Trading** (*Balas Dendam*)', 'Muncul `5 menit` setelah kena SL `-1R` karena ingin hari ini cepat impas, sering disertai lot `2×` lipat', 'Satu kekalahan kecil `-1%` meledak menjadi `-6%` s.d. `-15%` dalam satu sore', '**Jeda Pendinginan Wajib 30 Menit** (jauhkan HP/MT5) pasca-SL + **Daily Loss Guard Maks 2× SL/hari**'],
+              ['**3. Analysis Freeze** (*Ragu Klik*)', 'Semua 5 syarat Checklist terpenuhi rapi, tetapi Anda terus mencari "1 konfirmasi tambahan lagi" hingga harga terbang', 'Melewatkan setup Grade A+ lalu malah masuk terlambat pada setup Grade C demi kompensasi', 'Gunakan **Checklist 5× Ya** maksimal `30 detik` + turunkan risiko sementara ke **`0,5%`** sampai klik terasa ringan'],
+              ['**4. Win-Streak Euphoria** (*Overconfidence*)', 'Baru mencatat `3–4× Win` berturut-turut → langsung menaikkan risiko menjadi `3%–5%` atau masuk di luar Killzone', 'Satu kali kekalahan berikutnya dengan lot raksasa langsung menyapu seluruh profit 4 kemenangan sebelumnya', '**Kunci Persentase Risiko Tetap (`0,5%–1%`)** baik sesudah Win beruntun maupun sesudah Loss']
             ]
           }
         },
         {
           number: '30.3',
-          heading: 'Protokol 100 Sample: Validasi Bertahap Sebelum Scaling Modal',
+          heading: 'Tahapan Protokol 100 Sample: 50 Backtest → 30 Forward → 20 Live Terukur',
           shortTitle: 'Protokol 100 Sample',
           paragraphs: [
-            'Keyakinan eksekusi perlu dibangun dari bukti statistik, bukan sekadar keyakinan setelah membaca teori. Jalankan **Protokol 100 Sample** secara berurutan melalui **3 tahap bertingkat** berikut:',
-            '1. **Tahap 1 — 50 Sample Backtest Replay (Backtest Lab):** Kunci **1 Model Utama** (Bab 27). Jalankan **Candle Replay bar-by-bar** pada XAU/USD sesi London dan NY (WITA/WIB) tanpa melihat candle masa depan agar bebas dari *Hindsight Bias*. Catat seluruh transaksi (baik TP maupun SL) secara jujur.',
-            '2. **Tahap 2 — 30 Sample Forward Test (Akun Demo / Cent):** Jalankan model yang sama di pasar live menggunakan Akun Demo atau Akun Cent dengan risiko tetap **`0,5%–1%`**. Catat setiap posisi beserta **Tag Disiplin** (`Sesuai Plan`, `FOMO`, `Revenge`, dan lainnya) pada **Jurnal Trading** (dapat memanfaatkan fitur **Scan SS MT5**).',
-            '3. **Tahap 3 — 20 Sample Live Terukur & Scaling Bertahap:** Peningkatan modal ke akun riil atau scaling ukuran posisi dilakukan hanya setelah 30 transaksi Tahap 2 memenuhi keempat metrik evaluasi objektif di bawah ini.'
+            'Kepercayaan diri sejati bukan datang dari video motivasi atau menang 3 kali berturut-turut, melainkan dari **bukti data 100 sampel terstruktur** pada 1 Model Fokus Anda:',
+            '1. **Tahap 1 — 50 Sample Backtest Replay (Bebas Hindsight Bias):** Gunakan **Candle Replay Lab** bar-by-bar di sesi London/NY (WITA/WIB) pada data historis tanpa memajukan grafik ke kanan sebelum keputusan dibuat. Wajib catat *seluruh* setup yang memicu SL maupun TP. Mengakali backtest dengan hanya mencatat contoh bagus menghancurkan persiapan mental Anda.',
+            '2. **Tahap 2 — 30 Sample Forward Test (Akun Demo atau Cent `XAUUSDc`):** Eksekusi model yang sama di pasar live dengan kecepatan nyata dan pelebaran spread asli. Setiap trade wajib dicatat beserta tangkapan layar *Before–After* dan **Tag Disiplin** (`Sesuai Plan`, `FOMO`, `Revenge`, `Overtrade`, atau `Geser SL`).',
+            '3. **Tahap 3 — 20 Sample Live Terukur & Scaling Bertahap:** Akun riil dengan risiko penuh `1%` (dan kenaikan bertahap) hanya boleh dibuka setelah seluruh **30 Sample Forward Test Tahap 2** lulus melampaui **4 Metrik Kelulusan Objektif** di Jurnal Trading.'
           ]
         },
         {
           number: '30.4',
-          heading: '4 Langkah Rutinitas Audit Mingguan di Jurnal Trading',
-          shortTitle: 'Audit Mingguan Jurnal',
+          heading: 'SOP Audit Akhir Pekan (Sabtu/Minggu): Memisahkan Error Teknis vs Kebocoran Disiplin',
+          shortTitle: 'Audit Akhir Pekan',
           paragraphs: [
-            'Luangkan 20–30 menit setiap akhir pekan (Sabtu atau Minggu saat pasar tutup) untuk menjalankan audit mingguan berikut:',
-            '1. **Lengkapi Catatan Tanpa Seleksi:** Pastikan seluruh transaksi selama sepekan (Win, Loss, maupun BE) tercatat lengkap beserta tangkapan layar *Before–After* dan Tag Disiplin.',
-            '2. **Pisahkan Hasil Teknis vs Kebocoran Disiplin:** Bandingkan performa transaksi berlabel `Sesuai Plan` melawan transaksi yang melanggar SOP pada tab **Performa → Kebocoran**.',
-            '3. **Tutup 1 Sumber Kebocoran Termahal:** Identifikasi satu pola yang paling banyak mengurangi profit (misalnya entry sesi Asia atau transaksi ke-3 dalam sehari), lalu jadikan aturan larangan utama untuk pekan berikutnya.',
-            '4. **Periksa Progres Kelulusan Setiap 30 Sample:** Tinjau keempat metrik objektif di Analitik Jurnal Pro secara berkala sebelum menaikkan modal atau ukuran risiko.'
+            'Setiap akhir pekan saat pasar Gold tutup, sisihkan 25 menit sebelum memetakan pekan baru untuk menjalankan **4 Langkah Audit Jurnal** ini:',
+            '1. **Verifikasi Kelengkapan Data (`Zero Missing Trade`):** Pastikan seluruh trade Win, Loss, maupun BE selama sepekan masuk ke Jurnal Trading (manfaatkan **Scan SS MT5** agar cepat dan bebas lupa).',
+            '2. **Belah Rapor: `Sesuai Plan` vs `Pelanggaran SOP`:** Gunakan filter **Performa → Kebocoran** untuk melihat hasil murni jika Anda hanya mengeksekusi transaksi bertag `Sesuai Plan` dibandingkan kerugian yang ditimbulkan tag `FOMO` / `Revenge`.',
+            '3. **Tutup 1 Kebocoran Termahal Lebih Dulu:** Jangan mencoba memperbaiki 5 kebiasaan sekaligus. Jika data menunjukkan kebocoran terbesar pekan ini berasal dari "entry jam 12:00 WITA Dead Zone", jadikan **larangan mutlak sesi Dead Zone** sebagai fokus nomor satu pekan depan.',
+            '4. **Audit Metrik Kelulusan Tiap Blok 30 Sample:** Pantau kelayakan *Profit Factor*, *Expectancy*, *Max Drawdown*, dan *SOP Compliance Rate* pada setiap kelipatan 30 transaksi.'
           ]
         },
         {
           number: '30.5',
-          heading: '4 Metrik Kelulusan Objektif di Analitik Jurnal Pro & Ringkasan Bagian V',
-          shortTitle: '4 Metrik Kelulusan Jurnal',
+          heading: '4 Metrik Kelulusan Analitik Jurnal Pro & Rapor Nyata 30 Sample Forward Test',
+          shortTitle: '4 Metrik Kelulusan',
           paragraphs: [
-            'Gunakan **4 metrik statistik** berikut pada tab **Performa** Jurnal Trading sebagai patokan objektif kelayakan scaling modal:'
+            'Perhatikan bagaimana keempat indikator statistik pada Analitik Jurnal Pro menentukan secara objektif apakah seseorang sudah siap menuju Tahap Live Terukur:'
           ],
           exampleBox: {
-            title: 'Contoh Rapor 30 Transaksi Forward Test yang Memenuhi Standar Scaling',
+            title: 'Rapor Audit 30 Transaksi Forward Test — Standar Lulus Scaling Modal (1% = 1R)',
             rows: [
               {
-                label: 'Ringkasan 30 Sample (Model ICT 2022 · Risiko Tetap 1% = 1R)',
-                detail: '**15 Win** (rata-rata `+2,1R` = **`+31,5R`**) · **12 Loss** (`-1,0R` = **`-12,0R`**) · **3 BE** (`0R`). Dengan *Win Rate* **`50%`**, total hasil bersih mencapai **`+19,5R`**.'
+                label: 'Komposisi Hasil 30 Sample (Model ICT 2022 · London & NY AM)',
+                detail: '**15 Win** (rata-rata `+2,10R` = **`+31,50R`**) · **12 Loss** (`-1,00R` = **`-12,00R`**) · **3 BE** (`0R`). Dengan *Win Rate* realistis **`50%`**, pertumbuhan bersih mencapai **`+19,50R`** (setara **`+19,5%`** pada risiko `1%` per posisi).'
               },
               {
-                label: '4 Metrik Kelulusan Wajib di Analitik Jurnal Pro',
-                detail: '1. **Profit Factor `≥ 1,40`:** Pada contoh ini `31,5R ÷ 12,0R` = **`2,62`** (Memenuhi).\n2. **Expectancy Positif (`> +0,25R/transaksi`):** Pada contoh ini `+19,5R ÷ 30` = **`+0,65R` per transaksi** (Memenuhi).\n3. **Max Drawdown Terkendali (`< 8%`):** Tidak ada satu pun transaksi yang melampaui batas risiko `1%`.\n4. **Tingkat Pelanggaran SOP `< 10%`:** Maksimal 2–3 kesalahan disiplin dari total 30 transaksi.'
+                label: 'Evaluasi Terhadap 4 Metrik Kelulusan Wajib',
+                detail: '1. **Profit Factor `≥ 1,40`:** `31,50R ÷ 12,00R` = **`2,62`** (LULUS jauh di atas standar).\n2. **Expectancy Positif (`> +0,25R/trade`):** `+19,50R ÷ 30` = **`+0,65R` per transaksi** (LULUS).\n3. **Max Drawdown Terkendali (`< 8%`):** Drawdown terburuk hanya `4%` karena tidak ada pelanggaran lot maupun geser SL.\n4. **Tingkat Pelanggaran SOP `< 10%`:** Hanya 2 transaksi terlabeli kesalahan ringan (`6,7%`) — sisanya `28/30` (`93,3%`) patuh SOP (LULUS).'
               }
             ]
-          },
+          }
+        },
+        {
+          number: '30.6',
+          heading: '3 Jebakan Protokol 100 Sample & Ringkasan Penutup Bagian V',
+          shortTitle: 'Jebakan & Ringkasan V',
+          paragraphs: [
+            'Hindari tiga kesalahan yang paling sering membuat data 100 sampel menjadi tidak jujur:',
+            '1. **Cherry-Picking Saat Backtest (*Hindsight Bias*):** Hanya mencatat setup yang terlihat berhasil setelah melihat pergerakan selanjutnya, sehingga di Backtest Win Rate `80%` tetapi di Live anjlok ke `30%`.',
+            '2. **Merasa Sudah Ahli Setelah 5 Win Beruntun di Demo:** Baru menang 5 kali langsung melompat deposit besar ke akun standar tanpa menuntaskan 30 Forward Test penuh — langsung hancur saat bertemu varians loss pertama.',
+            '3. **Menghapus Trade Rugi dari Jurnal:** Menyembunyikan transaksi FOMO agar rapor terlihat cantik hanya menipu diri sendiri; justru baris FOMO itulah peta emas untuk memperbaiki profit.'
+          ],
           callout: {
             tone: 'tip',
-            kicker: 'Ringkasan Bagian V',
-            title: 'Sistem Eksekusi Inti XAU/USD (Bab 01–30) Telah Lengkap',
-            body: 'Hingga Bab 30 ini, seluruh kerangka kerja inti telah tersusun utuh: Fondasi (Bagian I), Struktur & Liquidity (Bagian II), Kompas Arah & Waktu (Bagian III), PD Arrays (Bagian IV), serta Model Entry, Manajemen SL/TP/Partial, Psikologi Eksekusi, dan Protokol 100 Sample (Bagian V). Bagian VI berikutnya mengulas konsep **ICT Institusional Lanjutan** dan ditutup dengan **Capstone Mapping Mandiri**.'
+            kicker: 'Ringkasan Bagian V (Bab 01–30 Lengkap)',
+            title: 'Fondasi Hingga Eksekusi Inti XAU/USD Telah Selesai',
+            body: 'Selamat menuntaskan Bagian V! Anda kini memiliki sistem operasional lengkap dari **Bab 01–30**: mekanisme pasar emas, struktur Market Maker & Liquidity, panduan Daily Bias/Killzone/News Lock, PD Arrays, 4 Model Entry & Filter 5 Bendera Merah, rekayasa SL/Spread/TP/Partial/BEP+, hingga Psikologi & Protokol 100 Sample. **Bagian VI (Bab 31–36)** berikutnya membawa Anda ke instrumen ICT institusional tingkat lanjut dan ditutup oleh **Capstone Mapping Mandiri**.'
           }
         }
       ],
       keyTakeaways: [
-        'Kendalikan 4 bias psikologis dengan aturan mekanis: **Probabilitas Sesi (FOMO)**, **Jeda 30 Menit + Maks 2 SL (Revenge)**, **Checklist 5× Ya + Risiko `0,5%` (Analysis Freeze)**, dan **Kunci Risiko Tetap (Euphoria)**.',
-        'Jalankan **Protokol 100 Sample** secara jujur: **50 Backtest Replay** (tanpa *Hindsight Bias*) → **30 Forward Test (Demo/Cent)** → **20 Live Terukur**.',
-        'Standar objektif sebelum scaling modal pada **Analitik Jurnal Pro**: **Profit Factor `≥ 1,40`**, **Expectancy positif**, **Max Drawdown `< 8%`**, dan **pelanggaran SOP `< 10%`**.',
-        'Lakukan evaluasi jurnal rutin setiap akhir pekan untuk mengenali dan menutup sumber kebocoran disiplin.'
+        'Pasang rem mekanis untuk 4 kesalahan psikologi: **Hukum Probabilitas Sesi (FOMO)**, **Jeda 30 Menit + Maks 2 SL (Revenge)**, **Checklist 5× Ya + Risiko `0,5%` (Analysis Freeze)**, dan **Risiko Persentase Tetap (Euphoria)**.',
+        'Bangun keyakinan eksekusi melalui **Protokol 100 Sample**: **50 Backtest Replay bar-by-bar** (jujur bebas Hindsight Bias) → **30 Forward Test (Demo/Cent)** → **20 Live Terukur**.',
+        'Lakukan **Audit Akhir Pekan** untuk memisahkan hasil `Sesuai Plan` melawan kebocoran `FOMO/Revenge`, dan tutup 1 kebocoran termahal terlebih dahulu.',
+        'Syarat lulus menuju scaling modal di **Analitik Jurnal Pro**: **Profit Factor `≥ 1,40`**, **Expectancy `> +0,25R`**, **Max Drawdown `< 8%`**, dan **pelanggaran SOP `< 10%`**.'
       ],
-      bridgeNext: 'Setelah menuntaskan Bagian V (Bab 25–30), **Bagian VI: ICT Institusional Lanjutan & Mapping Mandiri (Bab 31–36)** membahas instrumen lanjutan tanpa mengulang materi dasar, dimulai dari **Bab 31: Balanced Price Range (BPR), Volume Imbalance & Gap Pembukaan (NWOG / NDOG)**.',
+      bridgeNext: 'Setelah menuntaskan Bagian V (Bab 25–30), Anda resmi memasuki **Bagian VI: ICT Institusional Lanjutan & Mapping Mandiri (Bab 31–36)**. Kita mulai dengan membedah ketidakseimbangan pembukaan minggu/hari dan zona tumpang-tindih dua arah pada **Bab 31: Balanced Price Range (BPR), Volume Imbalance & Gap Pembukaan (NWOG / NDOG)**.',
       practiceCta: {
         label: 'Mulai 50 Sample Backtest & Audit Jurnal Pro',
         description: 'Buka Backtest Replay Lab untuk mengumpulkan 50 sample bar-by-bar, lalu evaluasi Profit Factor & Kebocoran Emosi di Jurnal Trading.',
@@ -1608,95 +1811,112 @@
       },
       conceptBlocks: [
         {
-          heading: '4 Bias Psikologis Eksekusi & Protokol 100 Sample Terukur',
+          heading: 'Pengendalian Psikologi Trading & Protokol 100 Sample',
           paragraphs: [
-            'Terapkan aturan mekanis terhadap FOMO, Revenge Trading, Analysis Freeze, dan Euphoria, lalu validasi kinerja melalui Protokol 100 Sample (50 Backtest Replay → 30 Forward Test → 20 Live) dengan standar Profit Factor ≥ 1,40 dan Max Drawdown < 8%.'
+            'FOMO, Revenge Trading, Analysis Freeze, dan Win-Streak Euphoria menggerus edge yang sudah profitabel secara teknis. Setiap bias dikendalikan oleh pagar mekanis: Jeda 30 Menit pasca-SL, Daily Loss Guard Maks 2× SL, Checklist 5× Ya, dan penguncian persentase risiko tetap 0,5%–1%.',
+            'Kepercayaan diri tervalidasi melalui Protokol 100 Sample (50 Backtest Replay jujur → 30 Forward Demo/Cent → 20 Live Terukur) dengan target kelulusan Profit Factor ≥ 1,40, Expectancy > +0,25R, Max Drawdown < 8%, dan Pelanggaran SOP < 10%.'
           ]
         }
       ],
       mappingSteps: [
-        'Selesaikan 50 sample Backtest Replay bar-by-bar pada 1 Model Utama tanpa melihat masa depan dan catat seluruh Win serta Loss.',
-        'Lanjutkan 30 sample Forward Test (Demo/Cent) dengan risiko tetap 0,5%–1% dan pencatatan tag disiplin di Jurnal Trading.',
-        'Audit 4 metrik di Analitik Jurnal Pro (Profit Factor ≥ 1,40, Expectancy positif, Max DD < 8%, pelanggaran SOP < 10%) setiap akhir pekan sebelum scaling modal.'
+        'Selesaikan 50 sample Backtest Replay bar-by-bar pada 1 Model Fokus tanpa melihat candle kanan dan catat seluruh TP maupun SL.',
+        'Jalankan 30 sample Forward Test (Demo/Cent) dengan risiko tetap 0,5%–1% beserta tag Disiplin (Sesuai Plan / FOMO / Revenge) di Jurnal Trading.',
+        'Lakukan Audit Akhir Pekan untuk menghitung selisih profit bersih SOP vs biaya kebocoran emosi.',
+        'Lanjutkan ke tahap 20 Live Terukur hanya jika seluruh 4 Metrik Kelulusan (PF ≥ 1,40, Expectancy > +0,25R, Max DD < 8%, Pelanggaran < 10%) terpenuhi.'
       ],
       decisionTree: [
         {
-          condition: 'Baru mengalami 4 kali Win beruntun dan muncul dorongan menaikkan risiko menjadi 4% per transaksi.',
-          action: 'Kenali bias Euphoria / Overconfidence — pertahankan risiko tetap `0,5%–1%` dan standar Checklist 5× Ya yang sama.'
+          condition: 'Baru saja mencatat 4 kali Win berturut-turut dan muncul keinginan menaikkan lot ke 4% per transaksi.',
+          action: '**Kenali Win-Streak Euphoria** — kunci risiko tetap pada `0,5%–1%` dan jaga filter Checklist 5× Ya tanpa kompromi.'
         },
         {
-          condition: 'Dari 30 transaksi Forward Test, Profit Factor masih 0,95 dan terdapat 9 transaksi berlabel FOMO/Revenge.',
-          action: 'Tunda kenaikan ke akun riil — perbaiki disiplin eksekusi pada Demo/Cent selama 30 sample tambahan hingga Profit Factor ≥ `1,40`.'
+          condition: 'Dari 30 transaksi Forward Test, Profit Factor masih 0,95 akibat 8 trade FOMO & Revenge padahal trade Sesuai Plan untung.',
+          action: '**Tunda masuk ke akun riil** — pasang jeda 30 menit pasca-SL & lakukan 30 sampel tambahan di Demo/Cent sampai kebocoran SOP turun di bawah 10%.'
+        },
+        {
+          condition: 'Semua 5 poin Checklist terpenuhi, namun tangan ragu menekan order (Analysis Freeze).',
+          action: '**Turunkan risiko ke 0,5%** untuk 10 trade berikutnya agar ketakutan rugi -1R berkurang dan eksekusi berjalan mekanis.'
         }
       ],
       validRules: [
-        'Selesaikan minimal 50 sample Backtest + 30 sample Forward Test dengan 1 model utama sebelum scaling modal.',
-        'Evaluasi performa melalui 4 metrik objektif di Analitik Jurnal Pro: Profit Factor, Expectancy, Max Drawdown, dan tingkat pelanggaran SOP.'
+        'Menuntaskan 50 Backtest Replay + 30 Forward Test jujur (dengan seluruh trade rugi tercatat) sebelum masuk modal live terukur.',
+        'Menerapkan Jeda 30 Menit pasca-SL, Daily Loss Guard 2× SL, dan Audit Jurnal Akhir Pekan memisahkan SOP vs Kebocoran.'
       ],
       invalidRules: [
-        'Langsung menyetor modal besar di akun riil tanpa catatan data minimal 30 transaksi di Jurnal.',
-        'Memanipulasi catatan backtest dengan hanya mencatat transaksi yang menyentuh TP dan menghapus yang menyentuh SL.'
+        'Melakukan cherry-picking saat backtest (menghapus SL agar Win Rate tampak tinggi) atau menyembunyikan trade FOMO dari jurnal.',
+        'Menaikkan ukuran risiko setelah menang beruntun (Euphoria) atau menggandakan lot setelah kalah (Revenge).'
       ],
       xauScenario: {
-        context: 'Rapor 30 transaksi Forward Test Model ICT 2022: 15 Win (+2,1R), 12 Loss (-1R), 3 BE.',
+        context: 'Rapor 30 transaksi Forward Test Model ICT 2022: 15 Win (+2,10R), 12 Loss (-1,00R), 3 BE.',
         steps: [
-          'Profit Factor = 31,5R ÷ 12,0R = 2,62 (≥ 1,40); Expectancy = +19,5R ÷ 30 = +0,65R/transaksi.',
-          'Max Drawdown < 8% dan pelanggaran SOP < 10% → memenuhi syarat menuju tahap 20 Sample Live Terukur.'
+          'Profit Factor = 31,50R ÷ 12,00R = 2,62 (≥ 1,40); Expectancy = +19,50R ÷ 30 = +0,65R/trade.',
+          'Max Drawdown = 4% (< 8%) dan pelanggaran SOP = 2/30 atau 6,7% (< 10%) → lulus penuh menuju 20 Sample Live Terukur.'
         ]
       },
       failedCase: {
-        title: 'Kasus Gagal: Backtest Tidak Objektif (Hindsight Bias)',
-        context: 'Trader meninjau grafik yang sudah terbentuk penuh lalu hanya mencatat setup yang berhasil mencapai TP.',
-        whyFailed: 'Data backtest yang tidak akurat tidak mencerminkan performa nyata di pasar live dan memicu kegagalan disiplin saat menghadapi drawdown.'
+        title: 'Kasus Gagal: Backtest Cherry-Picking & Melompat ke Live Terlalu Cepat',
+        context: 'Trader hanya mencatat setup TP saat melihat grafik penuh lalu deposit besar sesudah menang 4 kali di demo.',
+        whyFailed: 'Hindsight Bias menutupi kelemahan eksekusi, sehingga saat menghadapi rentetan loss wajar pertama di pasar live langsung panik dan melakukan Revenge Trading.'
       },
       goldenRules: [
-        'Data 100 sample memberikan dasar statistik objektif atas keunggulan suatu model.',
-        'Konsistensi hasil berasal dari pengulangan eksekusi SOP yang terukur dan disiplin.'
+        'Kejujuran mencatat setiap kerugian dan kebocoran di jurnal jauh lebih cepat menyelamatkan akun dibanding mencari indikator baru.',
+        'Statistik 100 sampel tidak pernah berbohong — disiplin adalah pengali profit terbesar dalam sistem ICT.'
       ],
       quiz: [
         {
-          question: 'Bagaimana urutan resmi **Protokol 100 Sample** sebelum melakukan scaling modal di akun riil?',
+          question: 'Bagaimana urutan resmi **Protokol 100 Sample** sebelum melakukan scaling modal penuh di akun riil?',
           options: [
-            'Langsung 100 transaksi di akun riil pada minggu pertama',
-            '**50 Sample Backtest Replay → 30 Sample Forward Test (Demo/Cent) → 20 Sample Live Terukur**',
-            '100 kali mengganti strategi setiap kali terkena 2 SL',
-            '5 transaksi menang lalu langsung memakai leverage penuh'
+            'Langsung 100 transaksi di akun riil pada bulan pertama',
+            '**50 Sample Backtest Replay (bar-by-bar) → 30 Sample Forward Test (Demo/Cent) → 20 Sample Live Terukur**',
+            '100 kali ganti model setelah tiap SL',
+            '5 kali profit besar lalu menaikkan risiko ke 10%'
           ],
           answerIndex: 1,
-          explanation: 'Tahapan 50–30–20 menguji keunggulan statistik pada data historis sekaligus memvalidasi disiplin eksekusi live dengan risiko terkendali.'
+          explanation: 'Tahapan 50–30–20 memvalidasi keunggulan strategi secara historis sekaligus membuktikan ketahanan disiplin psikologis di kondisi spread live.'
         },
         {
-          question: 'Setelah mengalami 1 kali SL, muncul dorongan kuat 5 menit kemudian untuk segera membuka posisi baru dengan **lot 2× lipat** agar kerugian cepat tertutup. Bias psikologis apa ini dan bagaimana pengendaliannya?',
+          question: 'Lima menit setelah terkena SL `-1R`, Anda merasakan dorongan kuat segera membuka posisi baru dengan **lot 2× lipat** untuk membalas kerugian hari ini. Bias apa ini dan apa rem mekanisnya?',
           options: [
-            'Analysis Freeze — pengendaliannya menambah 5 indikator',
-            '**Revenge Trading** — pengendaliannya **Jeda Wajib 30 Menit pasca-SL** dan kepatuhan **Daily Loss Guard Maks 2× SL/hari**',
-            'Disiplin SOP — pengendaliannya melanjutkan eksekusi',
-            'Hindsight Bias — pengendaliannya mengganti broker'
+            'Analysis Freeze — tambah 4 indikator tambahan',
+            '**Revenge Trading** — aktifkan **Jeda Pendinginan Wajib 30 Menit** menjauh dari layar dan patuhi **Daily Loss Guard Maks 2× SL/hari**',
+            'Hindsight Bias — langsung ganti timeframe ke M1',
+            'Euphoria — langsung ubah target jadi TP10'
           ],
           answerIndex: 1,
-          explanation: 'Dorongan impulsif untuk segera menutup kerugian dalam sesi yang sama dengan lot lebih besar adalah ciri Revenge Trading.'
+          explanation: 'Revenge Trading dipicu lonjakan emosi sesudah rugi; memutus akses layar selama 30 menit dan batas harian 2× SL mencegah kerusakan akun lebih dalam.'
         },
         {
-          question: 'Bagaimana sikap yang tepat setelah mencatat **4 kali Win beruntun**?',
+          question: 'Apa obat paling tepat untuk **Analysis Freeze** ketika seluruh 5 syarat Checklist sudah terpenuhi tetapi tangan tetap ragu mengeklik order?',
           options: [
-            'Langsung menaikkan risiko menjadi `5%` per transaksi',
-            '**Mempertahankan persentase risiko tetap (`0,5%–1%`)** dan standar Checklist 5× Ya yang sama — waspadai bias **Euphoria / Overconfidence**',
-            'Mulai bertransaksi di luar jam Killzone agar target lebih cepat tercapai',
-            'Berhenti mencatat transaksi ke Jurnal'
+            'Menambah 8 indikator konfirmasi baru agar makin yakin',
+            'Memakai **Checklist 5× Ya maksimal 30 detik** dan menurunkan risiko sementara ke **`0,5%`** hingga eksekusi kembali ringan dan objektif',
+            'Menunggu sampai harga tinggal `$1` dari target baru masuk',
+            'Menyuruh teman mengeklik order tanpa tahu rencananya'
           ],
           answerIndex: 1,
-          explanation: 'Euphoria setelah kemenangan beruntun sering memicu peningkatan lot berlebihan yang dapat menghapus profit sebelumnya dalam satu kerugian.'
+          explanation: 'Analysis Freeze dipicu oleh kelebihan syarat dan rasa takut akan `-1R`; meringkas ke 5 gerbang serta mengecilkan nominal risiko meredakan beban mental.'
         },
         {
-          question: 'Manakah standar rapor **30 transaksi Forward Test** di Analitik Jurnal Pro yang memenuhi syarat untuk lanjut ke tahap live terukur?',
+          question: 'Mengapa menaikkan persentase risiko dari `1%` menjadi `4%` setelah **4 kali Win beruntun** sangat berbahaya secara statistik?',
           options: [
-            'Satu kali profit `+$500` dengan risiko `15%` tanpa Jurnal',
-            '**Profit Factor `≥ 1,40`**, **Expectancy positif**, **Max Drawdown `< 8%`**, dan **tingkat pelanggaran SOP `< 10%`**',
-            'Melakukan lebih dari 150 transaksi per minggu tanpa jeda',
-            'Tidak pernah sekalipun mengalami Stop Loss'
+            'Karena broker melarang menang 5 kali berturut-turut',
+            'Karena termasuk **Win-Streak Euphoria**: secara probabilitas varians loss bisa datang tepat setelah win streak, sehingga 1 kali SL di risiko `4%` langsung menghapus seluruh hasil 4 transaksi disiplin sebelumnya',
+            'Karena 4% membuat spread melebar 10 kali',
+            'Karena lot lebih besar memperlambat eksekusi candle'
           ],
           answerIndex: 1,
-          explanation: 'Konsistensi diukur secara objektif dari Profit Factor, Expectancy, batas drawdown, dan tingkat kepatuhan terhadap SOP.'
+          explanation: 'Kestabilan kurva ekuitas menuntut ukuran risiko persentase tetap baik setelah kemenangan beruntun maupun setelah kekalahan.'
+        },
+        {
+          question: 'Dalam rapor **30 Sample Forward Test** berikut: `15 Win` rata-rata `+2,10R` (`+31,50R`) dan `12 Loss` (`-12,00R`), Max DD `4%`, serta pelanggaran SOP `6,7%`. Berapakah **Profit Factor** dan apakah memenuhi syarat kelulusan Analitik Jurnal Pro?',
+          options: [
+            '`Profit Factor = 0,95` — Belum lulus',
+            '**`Profit Factor = 2,62` (`31,50 ÷ 12,00`)** — **LULUS semua 4 metrik kelulusan** (`PF ≥ 1,40`, Expectancy `+0,65R > +0,25R`, Max DD `< 8%`, Pelanggaran `< 10%`)',
+            '`Profit Factor = 1,10` — Perlu mengulang backtest',
+            '`Profit Factor = 5,00` — Tetapi Max DD melewati 20%'
+          ],
+          answerIndex: 1,
+          explanation: 'Profit Factor 2,62 melampaui batas minimal 1,40 dengan Expectancy +0,65R/trade, drawdown terkendali, dan kepatuhan SOP di atas 90%.'
         }
       ]
     }

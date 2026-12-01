@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {
   ADAPTIVE_ENGINE_VERSION,
   ADAPTIVE_TRAIL_MODES,
@@ -7,7 +8,8 @@ import {
   computeStepTrailingLadder,
   aggregateBarsByPeriod,
   analyzeAdaptivePlaybook,
-  backfillAdaptivePlaybookTrades
+  backfillAdaptivePlaybookTrades,
+  evaluateAdaptiveNotificationEvents
 } from '../app/src/main/assets/apps/mapping/js/ict-workspace/adaptive-playbook-engine.js';
 
 function makeTrendingBars(count, startTsSec, stepSec, startPrice, driftPerBar, waveAmp = 1.2) {
@@ -190,4 +192,167 @@ test('backfillAdaptivePlaybookTrades runs causally without throwing and summariz
     assert.ok(Number.isFinite(tr.pnlR));
     assert.ok(tr.riskUsd > 0);
   }
+});
+
+test('evaluateAdaptiveNotificationEvents emits ARMED, TRIGGERED, BEP, Lock, and SL notifications matching Adaptive Playbook v11', () => {
+  const nowMs = Date.UTC(2026, 11, 1, 13, 0, 0);
+  const ladder = computeStepTrailingLadder({
+    side: 'BUY',
+    entry: 2700,
+    sl: 2696,
+    trailMode: ADAPTIVE_TRAIL_MODES.R_STEP,
+    isRunner: true,
+    swingTp: 2710
+  });
+
+  // 1. ARMED state -> Siaga di Lokasi
+  const armedRes = evaluateAdaptiveNotificationEvents({
+    state: {
+      trailMode: ADAPTIVE_TRAIL_MODES.R_STEP,
+      killzone: { inKillzone: true },
+      activePlaybook: {
+        id: 'EXPANSION_PULLBACK',
+        shortName: 'Pullback M15',
+        status: 'ARMED',
+        isRunner: true,
+        detail: 'Harga di FVG M15 ($2697.00–$2700.00)'
+      },
+      executionPlan: {
+        side: 'BUY',
+        entry: 2700,
+        sl: 2696,
+        riskUsd: 4,
+        riskPips: 40,
+        trailing: ladder
+      }
+    },
+    activeSetup: null,
+    livePrice: 2699.2,
+    nowMs
+  });
+  assert.equal(armedRes.alerts.length, 1);
+  assert.equal(armedRes.alerts[0].type, 'ADAPTIVE_ARMED');
+  assert.match(armedRes.alerts[0].title, /Pullback M15 · Siaga di Lokasi \(BUY\)/);
+  assert.equal(armedRes.nextActiveSetup, null);
+
+  // 2. TRIGGERED state -> Terkonfirmasi M5 + creates activeSetup
+  const trigRes = evaluateAdaptiveNotificationEvents({
+    state: {
+      trailMode: ADAPTIVE_TRAIL_MODES.R_STEP,
+      killzone: { inKillzone: true },
+      activePlaybook: {
+        id: 'EXPANSION_PULLBACK',
+        shortName: 'Pullback M15',
+        status: 'TRIGGERED',
+        isRunner: true,
+        detail: 'Break M5 atas'
+      },
+      executionPlan: {
+        side: 'BUY',
+        entry: 2700,
+        sl: 2696,
+        riskUsd: 4,
+        riskPips: 40,
+        maxRunnerPrice: 2736,
+        trailing: ladder
+      }
+    },
+    activeSetup: null,
+    livePrice: 2700.2,
+    nowMs
+  });
+  assert.equal(trigRes.alerts.length, 1);
+  assert.equal(trigRes.alerts[0].type, 'ADAPTIVE_TRIGGERED');
+  assert.match(trigRes.alerts[0].title, /Pullback M15 · Terkonfirmasi M5 \(BUY\)/);
+  assert.match(trigRes.alerts[0].body, /SL Ketat \$2696\.00/);
+  assert.match(trigRes.alerts[0].body, /BEP \+2\.5R \$2710\.00/);
+  assert.ok(trigRes.nextActiveSetup);
+
+  // 3. Re-evaluating same triggered setup emits no duplicate
+  const dupRes = evaluateAdaptiveNotificationEvents({
+    state: {
+      trailMode: ADAPTIVE_TRAIL_MODES.R_STEP,
+      killzone: { inKillzone: true },
+      activePlaybook: { id: 'EXPANSION_PULLBACK', shortName: 'Pullback M15', status: 'TRIGGERED', isRunner: true },
+      executionPlan: { side: 'BUY', entry: 2700, sl: 2696, riskUsd: 4, riskPips: 40, trailing: ladder }
+    },
+    activeSetup: trigRes.nextActiveSetup,
+    livePrice: 2702.0,
+    nowMs: nowMs + 60_000
+  });
+  assert.equal(dupRes.alerts.length, 0);
+
+  // 4. Price reaches BEP +2.5R ($2710) -> ADAPTIVE_BEP
+  const bepRes = evaluateAdaptiveNotificationEvents({
+    state: {
+      trailMode: ADAPTIVE_TRAIL_MODES.R_STEP,
+      killzone: { inKillzone: true },
+      activePlaybook: { id: 'EXPANSION_PULLBACK', shortName: 'Pullback M15', status: 'STANDBY', isRunner: true },
+      executionPlan: { side: 'BUY', entry: 2700, sl: 2696, trailing: ladder }
+    },
+    activeSetup: dupRes.nextActiveSetup,
+    livePrice: 2710.1,
+    nowMs: nowMs + 120_000
+  });
+  assert.equal(bepRes.alerts.length, 1);
+  assert.equal(bepRes.alerts[0].type, 'ADAPTIVE_BEP');
+  assert.match(bepRes.alerts[0].title, /\+2\.5R BEP Tercapai/);
+  assert.equal(bepRes.nextActiveSetup.bepHit, true);
+
+  // 5. Price reaches +4R Lock +1.5R ($2716) -> ADAPTIVE_LOCK
+  const lockRes = evaluateAdaptiveNotificationEvents({
+    state: {
+      trailMode: ADAPTIVE_TRAIL_MODES.R_STEP,
+      killzone: { inKillzone: true },
+      activePlaybook: { id: 'EXPANSION_PULLBACK', shortName: 'Pullback M15', status: 'STANDBY', isRunner: true },
+      executionPlan: { side: 'BUY', entry: 2700, sl: 2696, trailing: ladder }
+    },
+    activeSetup: bepRes.nextActiveSetup,
+    livePrice: 2716.2,
+    nowMs: nowMs + 180_000
+  });
+  assert.equal(lockRes.alerts.length, 1);
+  assert.equal(lockRes.alerts[0].type, 'ADAPTIVE_LOCK');
+  assert.match(lockRes.alerts[0].title, /\+4\.0R Lock \+1\.5R/);
+  assert.equal(lockRes.nextActiveSetup.lock1Hit, true);
+
+  // 6. Fresh setup hitting SL Ketat before BEP -> ADAPTIVE_SL & clears activeSetup
+  const slRes = evaluateAdaptiveNotificationEvents({
+    state: {
+      trailMode: ADAPTIVE_TRAIL_MODES.R_STEP,
+      killzone: { inKillzone: true },
+      activePlaybook: { id: 'EXPANSION_PULLBACK', shortName: 'Pullback M15', status: 'STANDBY', isRunner: true },
+      executionPlan: { side: 'BUY', entry: 2700, sl: 2696, trailing: ladder }
+    },
+    activeSetup: trigRes.nextActiveSetup,
+    livePrice: 2695.9,
+    nowMs: nowMs + 90_000
+  });
+  assert.equal(slRes.alerts.length, 1);
+  assert.equal(slRes.alerts[0].type, 'ADAPTIVE_SL');
+  assert.equal(slRes.nextActiveSetup, null);
+});
+
+test('Phone notification pipeline (api/scalper-setups, dashboard-v2, DriverSetupSyncWorker, NotificationGate, MainActivity) aligns with Adaptive Multi-Playbook v11', () => {
+  const apiSrc = fs.readFileSync('api/scalper-setups.js', 'utf8');
+  assert.match(apiSrc, /analyzeAdaptivePlaybook/);
+  assert.match(apiSrc, /adaptivePlaybook/);
+
+  const dashSrc = fs.readFileSync('app/src/main/assets/apps/mapping/js/ict-workspace/dashboard-v2.js', 'utf8');
+  assert.match(dashSrc, /dispatchAdaptivePlaybookNotifications/);
+  assert.match(dashSrc, /evaluateAdaptiveNotificationEvents/);
+
+  const workerSrc = fs.readFileSync('app/src/main/java/com/amyelitesuite/DriverSetupSyncWorker.kt', 'utf8');
+  assert.match(workerSrc, /processAdaptivePlaybookAlerts/);
+  assert.match(workerSrc, /Terkonfirmasi M5/);
+  assert.match(workerSrc, /Siaga di Lokasi/);
+  assert.match(workerSrc, /Perisai Whipsaw Aktif/);
+
+  const gateSrc = fs.readFileSync('app/src/main/java/com/amyelitesuite/AmyFxNotificationGate.java', 'utf8');
+  assert.match(gateSrc, /terkonfirmasi m5/);
+  assert.match(gateSrc, /pullback m15/);
+
+  const actSrc = fs.readFileSync('app/src/main/java/com/amyelitesuite/MainActivity.kt', 'utf8');
+  assert.match(actSrc, /terkonfirmasi m5/);
+  assert.match(actSrc, /siaga di lokasi/);
 });
