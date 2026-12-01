@@ -30,26 +30,58 @@ function timestampMs(value) {
   return number > 10_000_000_000 ? number : number * 1000;
 }
 
+const ZONED_PARTS_FMT_CACHE = new Map();
+function getZonedPartsFormatter(timeZone) {
+  let fmt = ZONED_PARTS_FMT_CACHE.get(timeZone);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23'
+    });
+    ZONED_PARTS_FMT_CACHE.set(timeZone, fmt);
+  }
+  return fmt;
+}
+
+const WITA_HM_FMT = new Intl.DateTimeFormat('id-ID', {
+  timeZone: DISPLAY_ZONE,
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false
+});
+
+const NY_CLOCK_FMT = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/New_York',
+  weekday: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23'
+});
+
 function zonedParts(timestamp, timeZone) {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hourCycle: 'h23'
-  }).formatToParts(new Date(timestamp));
-  const read = type => Number(parts.find(item => item.type === type)?.value || 0);
-  return {
-    year: read('year'),
-    month: read('month'),
-    day: read('day'),
-    hour: read('hour'),
-    minute: read('minute'),
-    second: read('second')
-  };
+  const parts = getZonedPartsFormatter(timeZone).formatToParts(new Date(timestamp));
+  let year = 0;
+  let month = 0;
+  let day = 0;
+  let hour = 0;
+  let minute = 0;
+  let second = 0;
+  for (let i = 0; i < parts.length; i += 1) {
+    const item = parts[i];
+    if (item.type === 'year') year = Number(item.value || 0);
+    else if (item.type === 'month') month = Number(item.value || 0);
+    else if (item.type === 'day') day = Number(item.value || 0);
+    else if (item.type === 'hour') hour = Number(item.value || 0);
+    else if (item.type === 'minute') minute = Number(item.value || 0);
+    else if (item.type === 'second') second = Number(item.value || 0);
+  }
+  return { year, month, day, hour, minute, second };
 }
 
 function sourceOffsetMinutes(timestamp, timeZone) {
@@ -113,12 +145,7 @@ function zonedTimestamp(dateParts, minuteOfDay, timeZone) {
 }
 
 function formatWita(timestamp) {
-  return new Intl.DateTimeFormat('id-ID', {
-    timeZone: DISPLAY_ZONE,
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false
-  }).format(new Date(timestamp)).replace('.', ':');
+  return WITA_HM_FMT.format(new Date(timestamp)).replace('.', ':');
 }
 
 function minuteInZone(timestamp, timeZone) {
@@ -234,18 +261,18 @@ function formatDuration(ms) {
 }
 
 function nyClockParts(timestamp) {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/New_York',
-    weekday: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23'
-  }).formatToParts(new Date(timestamp));
-  const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
-  const hour = Number(map.hour || 0);
-  const minute = Number(map.minute || 0);
+  const parts = NY_CLOCK_FMT.formatToParts(new Date(timestamp));
+  let weekday = '';
+  let hour = 0;
+  let minute = 0;
+  for (let i = 0; i < parts.length; i += 1) {
+    const p = parts[i];
+    if (p.type === 'weekday') weekday = p.value || '';
+    else if (p.type === 'hour') hour = Number(p.value || 0);
+    else if (p.type === 'minute') minute = Number(p.value || 0);
+  }
   return {
-    weekday: map.weekday || '',
+    weekday,
     hour,
     minute,
     totalMinutes: hour * 60 + minute
@@ -481,8 +508,17 @@ export function updateCockpitSessionPill(element, timestamp = Date.now()) {
 
 export function startCockpitSessionPill(element = 'cockpit-session-pill', intervalMs = 30000) {
   updateCockpitSessionPill(element);
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) updateCockpitSessionPill(element);
+    });
+  }
   if (typeof setInterval !== 'undefined' && intervalMs > 0) {
-    return setInterval(() => updateCockpitSessionPill(element), intervalMs);
+    return setInterval(() => {
+      if (typeof document === 'undefined' || !document.hidden) {
+        updateCockpitSessionPill(element);
+      }
+    }, intervalMs);
   }
   return null;
 }

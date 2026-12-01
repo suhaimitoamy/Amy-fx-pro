@@ -932,6 +932,159 @@
         nowMs: options.nowMs
       });
 
+      const disciplineAudit = (() => {
+        const engine = root.AmyDisciplineAudit;
+        if (!engine || typeof engine.computeDisciplineLeakAudit !== "function") return null;
+        const poiRecords = Array.isArray(options.poiRecords)
+          ? options.poiRecords
+          : engine.loadMappingPoiRecordsFromStorage();
+        return engine.computeDisciplineLeakAudit({
+          journalEntries: entries,
+          poiRecords,
+          range: uiState.range,
+          nowMs: options.nowMs,
+          defaultBalance,
+          defaultRisk
+        });
+      })();
+
+      const fmtAuditR = (v) => {
+        const n = Number(v) || 0;
+        const abs = Math.abs(n).toFixed(2);
+        return n > 0 ? `+${abs}R` : n < 0 ? `-${abs}R` : "0.00R";
+      };
+
+      const renderDisciplineStripHtml = (audit) => {
+        if (!audit || audit.empty) return "";
+        const compPct = audit.journalOverall.complianceRatePct ?? 0;
+        const compTone = compPct >= 80 ? "is-pos" : compPct >= 65 ? "is-warn" : "is-neg";
+        const gapVal = audit.executionGap.available
+          ? fmtAuditR(audit.executionGap.expDiffR)
+          : "Belum ada data";
+        const gapSub = audit.executionGap.available
+          ? `Mapping ${fmtAuditR(audit.mappingBenchmark.expectancyR)} · Jurnal ${fmtAuditR(audit.journalOverall.expectancyR)}`
+          : "Tarik riwayat POI di Mapping";
+        const leakVal = audit.totalLeakedR > 0 ? `-${audit.totalLeakedR.toFixed(2)}R` : "0.00R";
+        const leakTone = audit.totalLeakedR >= 3 ? "is-neg" : audit.totalLeakedR > 0 ? "is-warn" : "is-pos";
+        const leakSub = audit.violation.count > 0 || audit.earlyExit.count > 0
+          ? `${audit.violation.count} luar SOP · ${audit.earlyExit.count} cut dini`
+          : "Tidak ada pelanggaran SOP";
+
+        return `
+          <section class="jp-audit-strip" aria-label="Ringkasan Audit Disiplin Mapping vs Jurnal">
+            <div class="jp-audit-strip-head">
+              <div class="jp-audit-strip-title">
+                <span class="jp-audit-eyebrow">Audit Disiplin · Mapping vs Jurnal</span>
+                <span class="jp-audit-verdict ${escapeHtml(audit.tone)}">${escapeHtml(audit.label)}</span>
+              </div>
+              ${uiState.subtab !== "leaks"
+                ? `<button type="button" class="jp-audit-jump" data-jp-jump-leaks>Lihat Audit →</button>`
+                : ""}
+            </div>
+            <div class="jp-audit-strip-cells">
+              <div class="jp-audit-strip-cell">
+                <span class="jp-audit-cell-lbl">Kepatuhan SOP</span>
+                <span class="jp-audit-cell-val jp-tabular ${compTone}">${compPct}%</span>
+                <span class="jp-audit-cell-sub jp-tabular">${audit.compliant.count}/${audit.journalOverall.count} trade patuh</span>
+              </div>
+              <div class="jp-audit-strip-cell">
+                <span class="jp-audit-cell-lbl">Gap vs Sistem Mapping</span>
+                <span class="jp-audit-cell-val jp-tabular ${escapeHtml(audit.executionGap.tone)}">${escapeHtml(gapVal)}</span>
+                <span class="jp-audit-cell-sub jp-tabular">${escapeHtml(gapSub)}</span>
+              </div>
+              <div class="jp-audit-strip-cell">
+                <span class="jp-audit-cell-lbl">Estimasi Kebocoran</span>
+                <span class="jp-audit-cell-val jp-tabular ${leakTone}">${escapeHtml(leakVal)}</span>
+                <span class="jp-audit-cell-sub jp-tabular">${escapeHtml(leakSub)}</span>
+              </div>
+            </div>
+          </section>
+        `;
+      };
+
+      const renderDisciplineAuditDetailHtml = (audit) => {
+        if (!audit || audit.empty) return "";
+        const mapBench = audit.mappingBenchmark;
+        const mapVal = mapBench.available
+          ? `${fmtAuditR(mapBench.expectancyR)}/trd`
+          : "Belum ada data";
+        const mapSub = mapBench.available
+          ? `WR ${mapBench.winRatePct}% · ${mapBench.count} POI (${mapBench.scopeLabel})`
+          : "Buka Mapping → Riwayat POI";
+        const mapTone = mapBench.available
+          ? (mapBench.expectancyR > 0 ? "is-pos" : mapBench.expectancyR < 0 ? "is-neg" : "is-flat")
+          : "is-flat";
+
+        const jAll = audit.journalOverall;
+        const jTone = jAll.expectancyR > 0 ? "is-pos" : jAll.expectancyR < 0 ? "is-neg" : "is-flat";
+        const jSub = audit.executionGap.available
+          ? `WR ${jAll.winRatePct}% · ${jAll.count} trd · Gap ${fmtAuditR(audit.executionGap.expDiffR)}`
+          : `WR ${jAll.winRatePct}% · ${jAll.count} trade`;
+
+        const sop = audit.compliant;
+        const sopVal = sop.count > 0 ? `${fmtAuditR(sop.expectancyR)}/trd` : "—";
+        const sopTone = sop.count > 0 ? (sop.expectancyR > 0 ? "is-pos" : sop.expectancyR < 0 ? "is-neg" : "is-flat") : "is-flat";
+        const sopSub = sop.count > 0 ? `WR ${sop.winRatePct}% · ${sop.count} trd · ${fmtAuditR(sop.totalR)}` : "Belum ada trade patuh";
+
+        const vio = audit.violation;
+        const vioVal = vio.count > 0 ? `${fmtAuditR(vio.expectancyR)}/trd` : "0 trade";
+        const vioTone = vio.count > 0 ? (vio.expectancyR < 0 ? "is-neg" : "is-warn") : "is-pos";
+        const vioSub = vio.count > 0
+          ? `WR ${vio.winRatePct}% · ${vio.count} trd · -${vio.lostR.toFixed(1)}R`
+          : "Nihil pelanggaran SOP";
+
+        const causesHtml = audit.topCauses.length
+          ? `<div class="jp-audit-causes">
+              ${audit.topCauses.map((c) => `
+                <div class="jp-audit-cause-row">
+                  <div class="jp-audit-cause-top">
+                    <span class="jp-audit-cause-name">${escapeHtml(c.key)}</span>
+                    <span class="jp-audit-cause-cost jp-tabular is-neg">${c.leakedR > 0 ? `-${c.leakedR.toFixed(2)}R` : `${c.count}×`} · ${c.count}×</span>
+                  </div>
+                  <p class="jp-audit-cause-tip">${escapeHtml(c.tip)}</p>
+                </div>
+              `).join("")}
+            </div>`
+          : `<p class="jp-empty-inline">Eksekusi konsisten mengikuti rencana SOP. Tidak ada kebocoran disiplin yang terdeteksi.</p>`;
+
+        return `
+          <section class="jp-ledger-section jp-audit-panel" aria-label="Audit Kebocoran Disiplin Mapping vs Jurnal">
+            <div class="jp-panel-head">
+              <h4>Audit Kebocoran Disiplin (Mapping vs Jurnal) <button type="button" class="amy-info-btn" data-info-tip="Membandingkan ekspektasi ideal Sistem Mapping (Riwayat POI) melawan hasil eksekusi nyata di Jurnal, lalu memisahkan trade patuh SOP vs impulsif/luar SOP dan cut profit dini." aria-label="Info audit disiplin" aria-expanded="false">i</button></h4>
+              <span class="jp-audit-badge ${escapeHtml(audit.tone)}">${escapeHtml(audit.label)}</span>
+            </div>
+            <p class="jp-audit-summary">${escapeHtml(audit.summary)}</p>
+            <div class="jp-audit-matrix">
+              <div class="jp-audit-box">
+                <span class="jp-audit-box-lbl">Sistem Mapping</span>
+                <span class="jp-audit-box-val jp-tabular ${mapTone}">${escapeHtml(mapVal)}</span>
+                <span class="jp-audit-box-sub jp-tabular">${escapeHtml(mapSub)}</span>
+              </div>
+              <div class="jp-audit-box">
+                <span class="jp-audit-box-lbl">Eksekusi Jurnal</span>
+                <span class="jp-audit-box-val jp-tabular ${jTone}">${escapeHtml(`${fmtAuditR(jAll.expectancyR)}/trd`)}</span>
+                <span class="jp-audit-box-sub jp-tabular">${escapeHtml(jSub)}</span>
+              </div>
+              <div class="jp-audit-box">
+                <span class="jp-audit-box-lbl">Trade Ikut SOP</span>
+                <span class="jp-audit-box-val jp-tabular ${sopTone}">${escapeHtml(sopVal)}</span>
+                <span class="jp-audit-box-sub jp-tabular">${escapeHtml(sopSub)}</span>
+              </div>
+              <div class="jp-audit-box">
+                <span class="jp-audit-box-lbl">Luar SOP / Impulsif</span>
+                <span class="jp-audit-box-val jp-tabular ${vioTone}">${escapeHtml(vioVal)}</span>
+                <span class="jp-audit-box-sub jp-tabular">${escapeHtml(vioSub)}</span>
+              </div>
+            </div>
+            <div class="jp-audit-causes-head">
+              <span>Sumber Kebocoran Utama</span>
+              <span class="jp-tabular">Total bocor: ${audit.totalLeakedR > 0 ? `-${audit.totalLeakedR.toFixed(2)}R` : "0.00R"}</span>
+            </div>
+            ${causesHtml}
+          </section>
+        `;
+      };
+
       const renderPlaybookTable = (rows, emptyMsg) => {
         if (!rows || !rows.length) {
           return `<p class="jp-empty-inline">${escapeHtml(emptyMsg)}</p>`;
@@ -995,6 +1148,7 @@
       } else if (uiState.subtab === "leaks") {
         activePaneHtml = `
           <div class="jp-subtab-pane" data-jp-pane="leaks">
+            ${renderDisciplineAuditDetailHtml(disciplineAudit)}
             ${briefHtml}
             <div class="jp-ledger-section">
               <div class="jp-panel-head">
@@ -1096,6 +1250,8 @@
 
           ${weeklyOverviewHtml}
 
+          ${renderDisciplineStripHtml(disciplineAudit)}
+
           <div class="jp-subtabs-bar" role="tablist" aria-label="Detail Analitik Performa">
             ${subtabDefs.map((tab) => `
               <button
@@ -1135,6 +1291,13 @@
           uiState.subtab = btn.getAttribute("data-jp-subtab") || defaultSubtab;
           renderView();
         });
+      });
+
+      container.querySelector("[data-jp-jump-leaks]")?.addEventListener("click", () => {
+        uiState.subtab = "leaks";
+        renderView();
+        const pane = container.querySelector('[data-jp-pane="leaks"]');
+        pane?.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
       });
 
       if (typeof options.onBindCalendar === "function") {

@@ -300,6 +300,7 @@
   // saat pengguna sedang berada di halaman Mapping, Beranda, Jurnal, atau Akademi.
   function checkBreakingNews() {
     if (typeof window === 'undefined' || !window.location) return;
+    if (typeof document !== 'undefined' && document.hidden) return;
     if (window.location.pathname.includes('/market-intel/')) return; // Ditangani oleh market-intel/app.js
 
     const now = Date.now();

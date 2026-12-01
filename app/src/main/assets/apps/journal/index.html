@@ -267,8 +267,12 @@
 
           <div class="journal-list jl-ledger-list" id="journalList"></div>
           <div class="empty-state jl-empty-state" id="journalEmpty" hidden>
-            <h3>Belum ada trade</h3>
-            <button class="jl-primary-btn" id="emptyNewJournalBtn" type="button">+ Catat Trade</button>
+            <h3>Belum ada trade tercatat</h3>
+            <p class="jl-empty-sub">Catat trade manual atau scan screenshot history MT5 untuk memulai evaluasi performa dan Daily Loss Guard.</p>
+            <div class="jl-empty-actions">
+              <button class="jl-primary-btn" id="emptyNewJournalBtn" type="button">+ Catat Trade</button>
+              <button class="jl-ghost-btn" id="emptyScanMt5Btn" type="button">Scan MT5</button>
+            </div>
           </div>
         </section>
 
@@ -1073,7 +1077,8 @@
     <script src="../shared/trader-insights-engine.js?v=20261121-v1" defer></script>
     <script src="../shared/github-cloud-sync.js?v=20261122-v1" defer></script>
     <script src="../shared/mt5-ocr-parser.js?v=20261123-v3" defer></script>
-    <script src="../shared/journal-analytics-pro.js?v=20261121-sim1" defer></script>
+    <script src="../shared/discipline-leak-audit.js?v=20261129-v1" defer></script>
+    <script src="../shared/journal-analytics-pro.js?v=20261129-v1" defer></script>
     <script src="./journal-analytics.js?v=20261120-1" defer></script>
     <script src="./journal-export.js?v=20261125-1" defer></script>
     <script src="./app.js?v=20261121-sim1" defer></script>
@@ -1200,7 +1205,9 @@
   }
 
   wrapAll();
-  setInterval(wrapAll,1500);
+  setTimeout(wrapAll,1500);
+  setTimeout(wrapAll,4000);
+  setTimeout(wrapAll,8000);
 
   window.__amyfxNotifyAllow=allow;
   window.__amyfxNotifyOpenRoute=openRoute;

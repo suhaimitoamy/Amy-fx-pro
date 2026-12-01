@@ -1,3 +1,11 @@
+## 2.0.0-pro.489
+
+- feat(ai-studio): Sinkronisasi menyeluruh fitur terbaru dari Google AI Studio (`Amy-fx-ai-studio` `7ac0cf9`, `0bf19ce`, `1e49a1c`) dengan tetap menjaga seluruh fitur eksklusif Pro (`OpenCharts v4` plugins, upload Cloud Video ber-part, & notifikasi POI terpadu):
+  1. **Adaptive Multi-Playbook v11 & Anti-Paralysis Cockpit (`adaptive-playbook-engine.js`, `dashboard-v2.js`, `apps/mapping/index.html`, `ict-dashboard-v2.css`):** 1 Calm Decision Card (3 angka eksekusi M5 + Step-Trailing `R-Step 2.5R` / `Pips 80/150`), Progressive Disclosure panel analisis mendalam & arsip POI, serta validasi walk-forward 2019–2026 (8/8 tahun hijau).
+  2. **Dealing Range Chart TradingView LWC & Vertical Price Column (`dealing-range-chart.js`, `mapping-visuals.js`):** Mengganti SVG Dealing Range menjadi kanvas Lightweight Charts interaktif + indikator posisi harga vertikal 0%–100% & batas dynamic BSL/PDH–SSL/PDL.
+  3. **Quant Layer, Macro-to-Mapping Bridge, Daily Circuit Breaker & Audit Disiplin (`mapping-quant-engine.js`, `discipline-leak-audit.js`, `apps/market-intel/app.js`, `apps/journal/app.js`):** Penyesuaian lot adaptif terhadap rezim & Kompas Makro USD, kunci cooling-off Daily Guard lintas modul, serta komparasi performa SOP Mapping vs eksekusi Jurnal.
+  4. **Pembaruan Academy Bab 10–12 & Optimasi Performa (`levels-1-2.js`, `amy-local-assistant.js`, `tools/serve-local.mjs`, `vercel.json`):** Kurikulum mendalam IRL/ERL, Liquidity, Sweep vs Run, lazy-load modul AMY (-221 KB), kompresi Brotli/Gzip + ETag 304, dan jeda CPU background tab.
+
 ## 2.0.0-pro.488
 
 - fix(cloud-video): Perombakan backup Cloud Video Publik menjadi mode upload ber-part (`cloud-video-sync.js`, `app.js`, `amyfx-natural-ui-pro355.css`):

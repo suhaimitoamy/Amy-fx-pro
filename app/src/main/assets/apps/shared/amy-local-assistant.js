@@ -799,13 +799,33 @@
     const match=ranked[0];if(!match)return null;
     return {text:`Dari materi Academy: ${match.row.title}\n${match.row.text}`,links:[{label:'Buka materi lengkap',path:match.row.path}]};
   }
+  let extrasPromise=null;
+  function loadScriptOnce(url,timeoutMs=5000){
+    return new Promise(resolve=>{
+      const s=document.createElement('script');
+      const timer=setTimeout(resolve,timeoutMs);
+      const done=()=>{clearTimeout(timer);resolve();};
+      s.onload=done;s.onerror=done;s.async=true;s.src=url;
+      document.head.appendChild(s);
+    });
+  }
+  function ensureAssistantModules(){
+    if(extrasPromise)return extrasPromise;
+    if(!script){extrasPromise=Promise.resolve();return extrasPromise;}
+    extrasPromise=Promise.all([
+      loadScriptOnce(new URL('amy-local-knowledge.js',script).href,5000),
+      loadScriptOnce(new URL('amy-gemini-live-bridge.js',script).href,5000)
+    ]);
+    knowledgeReady=extrasPromise;
+    return extrasPromise;
+  }
   async function ask(question){
     let q=norm(question).slice(0,2000);const links=[];let text='';
     let intents=intent(q);
     const follow=/^(lalu|terus|kenapa|mengapa|jelaskan|detail|lanjut|yang terakhir|berapa|bagaimana)( itu| lagi| dong| nya)?$/.test(q);
     if(follow&&lastIntent){intents=lastIntent.split(',');q=lastQuery+' '+q;}
     const definition=/\b(apa itu|pengertian|definisi|arti|contoh|jelaskan konsep|cara kerja|perbedaan|bedanya)\b/.test(q);
-    if(definition){await knowledgeReady;const k=knowledge(q);if(k){text=k.text;links.push(...k.links);intents=[];}else if(!/saya|aku|sekarang|terakhir/.test(q)){text='Belum menemukan penjelasan yang cocok di indeks materi. Coba nama konsep yang lebih spesifik, misalnya FVG, liquidity sweep, atau order block.';links.push({label:'Buka Tutorial Trading',path:routes.academy[1]});}}
+    if(definition){await ensureAssistantModules();const k=knowledge(q);if(k){text=k.text;links.push(...k.links);intents=[];}else if(!/saya|aku|sekarang|terakhir/.test(q)){text='Belum menemukan penjelasan yang cocok di indeks materi. Coba nama konsep yang lebih spesifik, misalnya FVG, liquidity sweep, atau order block.';links.push({label:'Buka Tutorial Trading',path:routes.academy[1]});}}
     if(!text&&/^(hai|halo|hi|pagi|siang|malam|terima kasih|makasih)$/.test(q))text='Halo, saya Amy, asisten lokal aplikasi. Saya bisa membaca Mapping, berita tersimpan, jurnal, progres belajar, dan mencari penjelasan dari materi Academy. Apa yang ingin kamu cek?';
     if(!text&&/\b(versi|version|update|pembaruan)\b/.test(q)){text=`Versi aplikasi ${root.AmyFXAppVersion?.name||'lihat Profil → Versi Aplikasi'}. Untuk pembaruan, buka Profil → Versi Aplikasi. Notifikasi mengikuti manifest rilis yang sudah diterbitkan.`;links.push({label:'Buka Beranda / Profil',path:'index.html'});}
     if(/semua menu|semua modul|ringkasan aplikasi/.test(q))intents=['mapping','news','journal','academy'];
@@ -833,7 +853,7 @@
       }
       text=parts.filter(Boolean).join('\n\n');lastIntent=intents.join(',');lastQuery=q;
     }
-    if(!text){await knowledgeReady;const k=knowledge(q);if(k){text=k.text;links.push(...k.links);}}
+    if(!text){await ensureAssistantModules();const k=knowledge(q);if(k){text=k.text;links.push(...k.links);}}
     if(!text)text='Saya belum bisa menentukan maksud pertanyaan ini. Sebutkan data atau topiknya, misalnya “harga di Mapping”, “berita terbaru”, “evaluasi jurnal saya”, “progres belajar”, atau “apa itu FVG”. Jawaban saya berasal dari data dan materi aplikasi; pertanyaan bebas di luar cakupan itu belum didukung.';
     return {text,links,provider:'amy-local',model:'local-app-rules-v1',source:'Data lokal Amy FX Pro'};
   }
@@ -843,13 +863,12 @@
     const style=document.createElement('style');style.textContent=`#amy-local-root{font:14px/1.6 system-ui;color:#e4edf8;position:relative;z-index:2147483640;pointer-events:auto}#amy-local-root [hidden]{display:none!important}#amy-local-root button,#amy-local-root input,#amy-local-root a{font:inherit}@keyframes aiSparkBreathe{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.12);opacity:0.82}}#amy-local-fab{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:10000;display:inline-flex;align-items:center;gap:6px;background:rgba(15,23,40,0.92);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(245,196,81,0.42);border-radius:9999px;color:#f8fafc;font-size:11px;font-weight:750;letter-spacing:0.04em;padding:7px 13px;box-shadow:0 8px 22px rgba(0,0,0,0.42);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}#amy-local-fab.has-bottom-nav{bottom:calc(82px + env(safe-area-inset-bottom,0px))}#amy-local-fab:hover{transform:translateY(-1px);border-color:rgba(245,196,81,0.78);box-shadow:0 12px 28px rgba(0,0,0,0.52)}#amy-local-fab:active{transform:scale(0.97)}#amy-local-fab .ai-spark{color:#f5c451;font-size:12.5px;line-height:1;display:inline-block;animation:aiSparkBreathe 2.8s infinite ease-in-out}html[data-amyfx-theme="light"] #amy-local-fab,html[data-theme="light"] #amy-local-fab{background:rgba(255,255,255,0.95);color:#0f172a;border-color:rgba(180,118,8,0.34);box-shadow:0 8px 22px rgba(15,23,42,0.14)}html[data-amyfx-theme="light"] #amy-local-fab .ai-spark,html[data-theme="light"] #amy-local-fab .ai-spark{color:#b45309}#amy-local-panel{position:fixed;right:14px;bottom:calc(74px + env(safe-area-inset-bottom,0px));width:min(430px,calc(100vw - 24px));height:min(600px,75dvh);max-height:75vh;z-index:10001;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(16,24,45,0.96) 0%,rgba(8,12,22,0.98) 100%);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(245,196,81,0.3);border-radius:20px;box-shadow:0 24px 64px rgba(0,0,0,0.75);overflow:hidden;pointer-events:auto}#amy-local-panel header,#amy-local-panel form{display:flex;gap:8px;padding:12px;background:rgba(20,29,51,0.9)}#amy-local-panel header strong{flex:1;color:#f8fafc;font-weight:800}#amy-local-panel button{background:rgba(245,196,81,0.15);color:#f5c451;border:1px solid rgba(245,196,81,0.35);border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:700}#amy-local-panel button:hover{background:rgba(245,196,81,0.25)}#amy-local-panel input{min-width:0;flex:1;background:rgba(7,11,20,0.8);color:white;border:1px solid rgba(255,255,255,0.15);border-radius:10px;padding:8px 12px}#amy-local-messages{overflow:auto;flex:1;padding:12px;overscroll-behavior:contain}#amy-local-messages p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 14px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08)}#amy-local-messages a{color:#60a5fa;display:block}#amy-local-panel small{padding:4px 12px 0;color:#94a3b8;font-size:11px}#amy-local-panel .prompts{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px}#amy-local-panel .prompts button{background:rgba(255,255,255,0.06);color:#cbd5e1;border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:5px 10px;font-size:11px}#amy-local-panel .prompts button:hover{border-color:rgba(245,196,81,0.5);color:#fff}`;document.head.appendChild(style);
     const host=document.createElement('div');host.id='amy-local-root';host.innerHTML=`<button id="amy-local-fab" class="${hasBottomNav?'has-bottom-nav':''}" type="button" aria-label="Buka Asisten Amy"><span class="ai-spark">✦</span><span>AMY</span></button><section id="amy-local-panel" hidden aria-label="Asisten Amy"><header><strong>Amy · Asisten aplikasi</strong><button type="button" id="amy-local-close" aria-label="Tutup asisten">Tutup</button></header><small>Lokal · tanpa API AI / LLM · membaca data aplikasi</small><div class="prompts"></div><div id="amy-local-messages" aria-live="polite"></div><form><input aria-label="Pertanyaan untuk Amy" placeholder="Tanya data atau materi aplikasi…" maxlength="2000"><button type="submit">Kirim</button></form></section>`;document.body.appendChild(host);
     const panel=host.querySelector('section'),input=host.querySelector('input'),messages=host.querySelector('#amy-local-messages'),fab=host.querySelector('#amy-local-fab');
-    const open=()=>{try{if(typeof window.AmyFXCloseVideoReel==='function')window.AmyFXCloseVideoReel();}catch(_){}document.querySelectorAll('dialog[open]').forEach(d=>{if(!d.closest('#amy-local-root')){try{d.close();}catch(_){}d.removeAttribute('open');if(d.classList.contains('amy-reel-dialog'))d.style.display='none';}});panel.hidden=false;fab.hidden=true;input.focus();};const close=()=>{panel.hidden=true;fab.hidden=false;fab.focus();};fab.onclick=open;host.querySelector('#amy-local-close').onclick=close;panel.addEventListener('keydown',e=>{if(e.key==='Escape')close();});root.addEventListener('amyfx:open-mentor',open);
+    const open=()=>{ensureAssistantModules();try{if(typeof window.AmyFXCloseVideoReel==='function')window.AmyFXCloseVideoReel();}catch(_){}document.querySelectorAll('dialog[open]').forEach(d=>{if(!d.closest('#amy-local-root')){try{d.close();}catch(_){}d.removeAttribute('open');if(d.classList.contains('amy-reel-dialog'))d.style.display='none';}});panel.hidden=false;fab.hidden=true;input.focus();};const close=()=>{panel.hidden=true;fab.hidden=false;fab.focus();};fab.onclick=open;fab.addEventListener('pointerenter',ensureAssistantModules,{once:true});host.querySelector('#amy-local-close').onclick=close;panel.addEventListener('keydown',e=>{if(e.key==='Escape')close();});root.addEventListener('amyfx:open-mentor',open);
     function append(text,links=[]){const p=document.createElement('p');p.textContent=text;messages.appendChild(p);links.forEach(l=>{try{const url=new URL(l.path,base);if(!url.href.startsWith(base))return;const a=document.createElement('a');a.href=url.href;a.textContent=l.label;p.appendChild(a);}catch{}});while(messages.children.length>40)messages.firstChild.remove();messages.scrollTop=messages.scrollHeight;}
     let busy=false;async function send(q){if(busy||!q.trim())return;busy=true;input.value='';append('Anda: '+q);const button=host.querySelector('form button');button.disabled=true;try{const r=await ask(q);append(r.text,r.links);}catch{append('Data belum dapat dibaca. Buka menu terkait lalu coba lagi.');}finally{busy=false;button.disabled=false;input.focus();}}
     host.querySelector('form').onsubmit=e=>{e.preventDefault();send(input.value);};['Layak entry sekarang?','Harga Mapping','Evaluasi jurnal saya','Progres belajar'].forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>send(q);host.querySelector('.prompts').appendChild(b);});
     append('Saya membaca data aplikasi yang tersimpan dan materi Academy. Pilih pertanyaan di atas atau tulis pertanyaanmu.');
-    // Knowledge is packaged JavaScript, loaded locally; no network AI call.
-    if(script){knowledgeReady=new Promise(resolve=>{const s=document.createElement('script');const timer=setTimeout(resolve,5000);const done=()=>{clearTimeout(timer);resolve();};s.onload=done;s.onerror=done;s.src=new URL('amy-local-knowledge.js',script).href;document.head.appendChild(s);});const g=document.createElement('script');g.src=new URL('amy-gemini-live-bridge.js',script).href;g.async=true;document.head.appendChild(g);}
+    // Heavy knowledge index (94 KB) & Gemini live bridge (127 KB) are lazy-loaded on first assistant interaction.
   }
   function openWithPrompt(promptText) {
     if (!root.document) return false;

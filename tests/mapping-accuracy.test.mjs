@@ -2,6 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  getNyHour,
+  classifyGoldKillzone,
+  evaluateCausalWhipsawRegime,
+  computeM15Atr14,
+  computeAdaptivePoiBounds,
   evaluatePoiQualityGate,
   detectMarketRegime,
   requiresHybridRejection,
@@ -10,7 +15,10 @@ import {
   resolveSsotTelemetry,
   formatTp1Subtitle,
   selectScalperDualLayerPoi,
-  evaluateScalperPoiVerdict
+  evaluateScalperPoiVerdict,
+  MAPPING_SESSION_MODES,
+  normalizeSessionMode,
+  isAsiaDirectionalRegime
 } from '../app/src/main/assets/apps/mapping/js/ict-workspace/mapping-accuracy.js';
 import {
   resolveGoldSessionState,
@@ -474,29 +482,38 @@ test('10. Backend evaluateEconomicCalendar and Frontend evaluateMappingNewsLock 
   assert.equal(evaluateMappingNewsLock(mkEvent(110), nowMs).level, 'SAFE');
 });
 
-test('11. Shared SSOT POI Quality Gate blocks micro traps, Asia M5 chop, counter-trend M5/FVG, and sub-1.2R verdict', () => {
-  const londonMs = Date.UTC(2026, 10, 27, 8, 0, 0); // 16:00 WITA (London)
-  const asiaMs = Date.UTC(2026, 10, 27, 2, 0, 0);   // 10:00 WITA (Asia)
+test('11. Shared SSOT POI Quality Gate blocks micro traps, Asia/London M5 chop, counter-trend M5/FVG, and sub-1.2R verdict', () => {
+  const londonMs = Date.UTC(2026, 10, 27, 8, 0, 0);   // 16:00 WITA (London)
+  const nyMs = Date.UTC(2026, 10, 27, 13, 0, 0);      // 21:00 WITA (NY Distribution)
+  const asiaMs = Date.UTC(2026, 10, 27, 2, 0, 0);     // 10:00 WITA (Asia Accumulation)
   const rolloverMs = Date.UTC(2026, 10, 26, 21, 0, 0); // 05:00 WITA (Rollover)
 
-  // Micro $0.68 M5 OB trap (like live $3677.82-$3678.50) MUST be rejected by SSOT gate
-  assert.equal(evaluatePoiQualityGate({ tf: 'M5', kind: 'OB', side: 'BUY', width: 0.68, m15Dir: 1, nowMs: londonMs }).allowed, false);
-  // Asia M5 blocked, Asia M15 allowed
-  assert.equal(evaluatePoiQualityGate({ tf: 'M5', kind: 'OB', side: 'BUY', width: 2.5, m15Dir: 1, nowMs: asiaMs }).allowed, false);
-  assert.equal(evaluatePoiQualityGate({ tf: 'M15', kind: 'OB', side: 'BUY', width: 4.5, m15Dir: 1, nowMs: asiaMs }).allowed, true);
+  // Micro $0.68 M5 OB trap MUST be rejected by SSOT gate
+  assert.equal(evaluatePoiQualityGate({ tf: 'M5', kind: 'OB', side: 'BUY', width: 0.68, m15Dir: 1, nowMs: nyMs }).allowed, false);
+  // Asia blocks M5 always; blocks M15 backfill unless allowAsiaDisplay=true
+  assert.equal(evaluatePoiQualityGate({ tf: 'M5', kind: 'OB', side: 'BUY', width: 2.5, m15Dir: 1, nowMs: asiaMs }).reason, 'ASIA_M5_BLOCKED');
+  assert.equal(evaluatePoiQualityGate({ tf: 'M15', kind: 'OB', side: 'BUY', width: 4.5, m15Dir: 1, nowMs: asiaMs }).reason, 'ASIA_ACCUMULATION_BLOCKED');
+  assert.equal(evaluatePoiQualityGate({ tf: 'M15', kind: 'OB', side: 'BUY', width: 4.5, m15Dir: 1, nowMs: asiaMs, allowAsiaDisplay: true }).allowed, true);
+  // London Manipulation (03:00 EST) blocks M5 always & blocks M15 backfill unless allowOffKillzoneDisplay=true
+  assert.equal(evaluatePoiQualityGate({ tf: 'M5', kind: 'OB', side: 'BUY', width: 2.5, m15Dir: 1, nowMs: londonMs }).reason, 'LONDON_M5_BLOCKED');
+  assert.equal(evaluatePoiQualityGate({ tf: 'M15', kind: 'OB', side: 'BUY', width: 4.5, m15Dir: 1, nowMs: londonMs }).reason, 'LONDON_MANIPULATION_BLOCKED');
+  assert.equal(evaluatePoiQualityGate({ tf: 'M15', kind: 'OB', side: 'BUY', width: 4.5, m15Dir: 1, nowMs: londonMs, allowOffKillzoneDisplay: true }).allowed, true);
+  // NY COMEX Prime (08:00 EST) allows both M15 and M5
+  assert.equal(evaluatePoiQualityGate({ tf: 'M15', kind: 'OB', side: 'BUY', width: 4.5, m15Dir: 1, nowMs: nyMs }).allowed, true);
+  assert.equal(evaluatePoiQualityGate({ tf: 'M5', kind: 'OB', side: 'BUY', width: 2.5, m15Dir: 1, nowMs: nyMs }).allowed, true);
   // Dead Rollover blocks all
   assert.equal(evaluatePoiQualityGate({ tf: 'M15', kind: 'OB', side: 'BUY', width: 4.5, m15Dir: 1, nowMs: rolloverMs }).allowed, false);
   // Counter-trend M5 & M15 FVG/OB/iFVG blocked; structural M15 BB allowed only when H1 is not counter
-  assert.equal(evaluatePoiQualityGate({ tf: 'M5', kind: 'OB', side: 'SELL', width: 2.5, m15Dir: 1, h1Dir: 0, nowMs: londonMs }).allowed, false);
-  assert.equal(evaluatePoiQualityGate({ tf: 'M15', kind: 'FVG', side: 'SELL', width: 3.5, m15Dir: 1, h1Dir: 0, nowMs: londonMs }).allowed, false);
-  assert.equal(evaluatePoiQualityGate({ tf: 'M15', kind: 'OB', side: 'SELL', width: 3.5, m15Dir: 1, h1Dir: 0, nowMs: londonMs }).allowed, false);
-  assert.equal(evaluatePoiQualityGate({ tf: 'M15', kind: 'iFVG', side: 'SELL', width: 3.5, m15Dir: 1, h1Dir: 0, nowMs: londonMs }).allowed, false);
-  assert.equal(evaluatePoiQualityGate({ tf: 'M15', kind: 'BB', side: 'SELL', width: 3.5, m15Dir: 1, h1Dir: 0, nowMs: londonMs }).allowed, true);
+  assert.equal(evaluatePoiQualityGate({ tf: 'M5', kind: 'OB', side: 'SELL', width: 2.5, m15Dir: 1, h1Dir: 0, nowMs: nyMs }).allowed, false);
+  assert.equal(evaluatePoiQualityGate({ tf: 'M15', kind: 'FVG', side: 'SELL', width: 3.5, m15Dir: 1, h1Dir: 0, nowMs: nyMs }).allowed, false);
+  assert.equal(evaluatePoiQualityGate({ tf: 'M15', kind: 'OB', side: 'SELL', width: 3.5, m15Dir: 1, h1Dir: 0, nowMs: nyMs }).allowed, false);
+  assert.equal(evaluatePoiQualityGate({ tf: 'M15', kind: 'iFVG', side: 'SELL', width: 3.5, m15Dir: 1, h1Dir: 0, nowMs: nyMs }).allowed, false);
+  assert.equal(evaluatePoiQualityGate({ tf: 'M15', kind: 'BB', side: 'SELL', width: 3.5, m15Dir: 1, h1Dir: 0, nowMs: nyMs }).allowed, true);
   // Counter-H1 MUST block ALL zones (including OB, FVG, BB, iFVG)
-  assert.equal(evaluatePoiQualityGate({ tf: 'M15', kind: 'BB', side: 'SELL', width: 3.5, m15Dir: -1, h1Dir: 1, nowMs: londonMs }).reason, 'COUNTER_H1_BLOCKED');
-  assert.equal(evaluatePoiQualityGate({ tf: 'M15', kind: 'FVG', side: 'BUY', width: 3.5, m15Dir: 1, h1Dir: -1, nowMs: londonMs }).reason, 'COUNTER_H1_BLOCKED');
+  assert.equal(evaluatePoiQualityGate({ tf: 'M15', kind: 'BB', side: 'SELL', width: 3.5, m15Dir: -1, h1Dir: 1, nowMs: nyMs }).reason, 'COUNTER_H1_BLOCKED');
+  assert.equal(evaluatePoiQualityGate({ tf: 'M15', kind: 'FVG', side: 'BUY', width: 3.5, m15Dir: 1, h1Dir: -1, nowMs: nyMs }).reason, 'COUNTER_H1_BLOCKED');
 
-  // selectScalperDualLayerPoi MUST reject $0.68 micro M5 OB and pick clean M15 OB instead
+  // selectScalperDualLayerPoi MUST reject $0.68 micro M5 OB and pick clean M15 OB instead (live cockpit allows off-killzone planning visibility)
   const sel = selectScalperDualLayerPoi({
     side: 'BUY',
     livePrice: 3681.5,
@@ -578,12 +595,12 @@ test('12. Mapping POI Engine v8: detectMarketRegime, requiresHybridRejection, an
   // Neutral H1 -> SIDEWAYS
   assert.equal(detectMarketRegime(trendingBars, 0).regime, 'SIDEWAYS');
 
-  // Hybrid Rejection: M5 always true; M15 London (14-20 WITA = 06-12 UTC) true; Asia (10 WITA = 02 UTC) & NY (22 WITA = 14 UTC) false
+  // v9 Walk-Forward Proven Hybrid Rejection: M5 always true (NY-only); M15 always clean LIMIT_CE (London & NY)
   const asiaMs = Date.UTC(2026, 10, 20, 2, 0, 0);   // 10:00 WITA
   const londonMs = Date.UTC(2026, 10, 20, 7, 30, 0); // 15:30 WITA
   const nyMs = Date.UTC(2026, 10, 20, 14, 0, 0);     // 22:00 WITA
   assert.equal(requiresHybridRejection({ tf: 'M5', nowMs: nyMs }), true);
-  assert.equal(requiresHybridRejection({ tf: 'M15', nowMs: londonMs }), true);
+  assert.equal(requiresHybridRejection({ tf: 'M15', nowMs: londonMs }), false);
   assert.equal(requiresHybridRejection({ tf: 'M15', nowMs: asiaMs }), false);
   assert.equal(requiresHybridRejection({ tf: 'M15', nowMs: nyMs }), false);
 
@@ -594,5 +611,379 @@ test('12. Mapping POI Engine v8: detectMarketRegime, requiresHybridRejection, an
   assert.match(withRunner, /Runner 3\.5R \$4050\.00/);
 });
 
+test('13. Audit Fixes: partial BEP TP1 backed by structural DOL scores 5/5, UPCOMING news caps A+, and M5 Rejection surfaces in grade', () => {
+  const nyMs = Date.UTC(2026, 10, 20, 14, 0, 0);     // 22:00 WITA (NY)
+  const londonMs = Date.UTC(2026, 10, 20, 7, 30, 0); // 15:30 WITA (London - M15 Limit CE)
 
+  // Partial BEP TP1 (synthetic: true) backed by real structural DOL TP2 must NOT be falsely penalized
+  const bepWithDol = evaluateScalperPoiVerdict({
+    side: 'BUY',
+    h1Dir: 1,
+    m15Dir: 1,
+    m5Dir: 1,
+    zone: { tf: 'M15', low: 3570, high: 3576, inRightHalf: true, inOte: true, fresh: true, kind: 'FVG' },
+    livePrice: 3577.5,
+    slGuard: { dist: 6.5, status: 'ideal' },
+    rr1: 1.8,
+    tp1: { v: 3585, synthetic: true, hasStructuralDol: true },
+    tp2: { v: 3602, name: 'PDH', synthetic: false },
+    nowMs: nyMs
+  });
+  assert.equal(bepWithDol.score, 5);
+  assert.equal(bepWithDol.checks[4].ok, true);
+  assert.match(bepWithDol.checks[4].label, /BEP 1:1\.8 · DOL/);
+  assert.equal(bepWithDol.cls, 'is-ready');
+
+  // High-Impact USD news <30m (UPCOMING) must prevent green check #5 and downgrade from A+ SIAP EKSEKUSI
+  const upcomingNews = evaluateScalperPoiVerdict({
+    side: 'BUY',
+    h1Dir: 1,
+    m15Dir: 1,
+    m5Dir: 1,
+    zone: { tf: 'M15', low: 3570, high: 3576, inRightHalf: true, inOte: true, fresh: true, kind: 'FVG' },
+    livePrice: 3577.5,
+    slGuard: { dist: 6.5, status: 'ideal' },
+    rr1: 2.0,
+    tp1: { v: 3588, name: 'BSL M15', synthetic: false },
+    sessionGuard: { blocked: false, halfLot: true },
+    newsStatus: 'UPCOMING',
+    nowMs: nyMs
+  });
+  assert.equal(upcomingNews.score, 4);
+  assert.equal(upcomingNews.checks[4].ok, false);
+  assert.equal(upcomingNews.checks[4].warn, true);
+  assert.match(upcomingNews.grade, /WASPADA NEWS USD/);
+
+  // v10: London M15 keeps LIMIT_CE mode for planning but waits for NY COMEX Prime (08:00-12:59 NY)
+  const londonM15 = evaluateScalperPoiVerdict({
+    side: 'BUY',
+    h1Dir: 1,
+    m15Dir: 1,
+    m5Dir: 1,
+    zone: { tf: 'M15', low: 3570, high: 3576, inRightHalf: true, inOte: true, fresh: true, kind: 'FVG' },
+    livePrice: 3577.5,
+    slGuard: { dist: 6.5, status: 'ideal' },
+    rr1: 2.0,
+    tp1: { v: 3588, name: 'BSL M15', synthetic: false },
+    nowMs: londonMs
+  });
+  assert.equal(londonM15.entryMode, 'LIMIT_CE');
+  assert.equal(londonM15.isOffKillzone, true);
+  assert.equal(londonM15.cls, 'is-wait');
+  assert.match(londonM15.grade, /MANIPULASI LONDON/);
+
+  const nyM5Rej = evaluateScalperPoiVerdict({
+    side: 'BUY',
+    h1Dir: 1,
+    m15Dir: 1,
+    m5Dir: 1,
+    zone: { tf: 'M5', low: 3572, high: 3575, inRightHalf: true, inOte: true, fresh: true, kind: 'FVG' },
+    livePrice: 3576.0,
+    slGuard: { dist: 5.5, status: 'ideal' },
+    rr1: 2.0,
+    tp1: { v: 3587, name: 'BSL M15', synthetic: false },
+    nowMs: nyMs
+  });
+  assert.equal(nyM5Rej.entryMode, 'REJECTION');
+  assert.match(nyM5Rej.grade, /REJECTION CLOSE/);
+});
+
+test('14. Mapping POI Engine v9: Scale-invariant ATR14 bounds ($4,500+ Gold) & Asia Accumulation WAIT guard', () => {
+  // Build 20 high-volatility $4,500 Gold M15 bars (~$11 TR each)
+  const highVolBars = Array.from({ length: 20 }, (_, i) => ({
+    open: 4500 + i * 2,
+    high: 4506 + i * 2,
+    low: 4495 + i * 2,
+    close: 4502 + i * 2
+  }));
+  const atr = computeM15Atr14(highVolBars);
+  assert.ok(atr >= 10 && atr <= 12.5, `Expected ATR14 ~$11, got ${atr}`);
+
+  const bounds = computeAdaptivePoiBounds(atr, 'M15');
+  assert.ok(bounds.maxWidth >= 24.0, `High-vol M15 maxWidth must scale >= $24, got ${bounds.maxWidth}`);
+  assert.ok(bounds.slMaxIdeal >= 28.0, `High-vol SL maxIdeal must scale >= $28, got ${bounds.slMaxIdeal}`);
+
+  const nyMs = Date.UTC(2026, 10, 20, 14, 0, 0);   // 22:00 WITA (NY)
+  const asiaMs = Date.UTC(2026, 10, 20, 2, 0, 0);  // 10:00 WITA (Asia Accumulation)
+
+  // $16 wide M15 FVG with $20 SL at ATR $11 MUST be accepted & score 5/5 (never falsely rejected as bloated/wide SL!)
+  const gateHighVol = evaluatePoiQualityGate({ tf: 'M15', kind: 'FVG', side: 'BUY', width: 16.0, m15Dir: 1, h1Dir: 1, nowMs: nyMs, atr14: atr });
+  assert.equal(gateHighVol.allowed, true);
+
+  const highVolVerdict = evaluateScalperPoiVerdict({
+    side: 'BUY',
+    h1Dir: 1,
+    m15Dir: 1,
+    m5Dir: 1,
+    zone: { tf: 'M15', low: 4500, high: 4516, inRightHalf: true, inOte: true, fresh: true, kind: 'FVG' },
+    livePrice: 4520,
+    slGuard: { dist: 20.0, status: 'ideal' },
+    rr1: 1.8,
+    tp1: { v: 4556, name: 'PDH', synthetic: false },
+    nowMs: nyMs,
+    atr14: atr
+  });
+  assert.equal(highVolVerdict.score, 5);
+  assert.equal(highVolVerdict.cls, 'is-ready');
+
+  // Asia Accumulation (10:00 WITA) MUST flag isAsiaAccumulation=true & WAIT grade (while keeping mapped POI visible)
+  const asiaVerdict = evaluateScalperPoiVerdict({
+    side: 'BUY',
+    h1Dir: 1,
+    m15Dir: 1,
+    m5Dir: 1,
+    zone: { tf: 'M15', low: 4500, high: 4510, inRightHalf: true, inOte: true, fresh: true, kind: 'FVG' },
+    livePrice: 4512,
+    slGuard: { dist: 16.0, status: 'ideal' },
+    rr1: 1.8,
+    tp1: { v: 4545, name: 'PDH', synthetic: false },
+    nowMs: asiaMs,
+    atr14: atr
+  });
+  assert.equal(asiaVerdict.isAsiaAccumulation, true);
+  assert.equal(asiaVerdict.skip, true);
+  assert.equal(asiaVerdict.cls, 'is-wait');
+  assert.match(asiaVerdict.grade, /AKUMULASI ASIA/);
+});
+
+test('15. Mapping POI Engine v10: DST-exact America/New_York COMEX Prime (08-12 NY) & Causal VOLATILE_WHIPSAW Shield', () => {
+  // Summer EDT (UTC-4): July 15, 2026
+  const summerPreNy = Date.UTC(2026, 6, 15, 11, 15, 0);   // 07:15 EDT -> PRE_NY_TRAP
+  const summerComex = Date.UTC(2026, 6, 15, 12, 30, 0);   // 08:30 EDT -> NY_COMEX
+  const summerPost = Date.UTC(2026, 6, 15, 17, 0, 0);     // 13:00 EDT -> POST_COMEX
+  const summerRoll = Date.UTC(2026, 6, 15, 21, 0, 0);     // 17:00 EDT -> ROLLOVER_DEAD
+
+  assert.equal(getNyHour(summerPreNy), 7);
+  assert.equal(getNyHour(summerComex), 8);
+  assert.equal(getNyHour(summerPost), 13);
+  assert.equal(classifyGoldKillzone(summerPreNy), 'PRE_NY_TRAP');
+  assert.equal(classifyGoldKillzone(summerComex), 'NY_COMEX');
+  assert.equal(classifyGoldKillzone(summerPost), 'POST_COMEX');
+  assert.equal(classifyGoldKillzone(summerRoll), 'ROLLOVER_DEAD');
+
+  // Winter EST (UTC-5): Nov 20, 2026 (DST shifts UTC by +1h, NY stays locked at 08:00-12:59!)
+  const winterPreNy = Date.UTC(2026, 10, 20, 12, 15, 0);  // 07:15 EST -> PRE_NY_TRAP
+  const winterComex = Date.UTC(2026, 10, 20, 13, 30, 0);  // 08:30 EST -> NY_COMEX
+  const winterPost = Date.UTC(2026, 10, 20, 18, 0, 0);    // 13:00 EST -> POST_COMEX
+  const winterRoll = Date.UTC(2026, 10, 20, 22, 0, 0);    // 17:00 EST -> ROLLOVER_DEAD
+
+  assert.equal(getNyHour(winterPreNy), 7);
+  assert.equal(getNyHour(winterComex), 8);
+  assert.equal(getNyHour(winterPost), 13);
+  assert.equal(classifyGoldKillzone(winterPreNy), 'PRE_NY_TRAP');
+  assert.equal(classifyGoldKillzone(winterComex), 'NY_COMEX');
+  assert.equal(classifyGoldKillzone(winterPost), 'POST_COMEX');
+  assert.equal(classifyGoldKillzone(winterRoll), 'ROLLOVER_DEAD');
+
+  // Gate blocks Pre-NY Trap & Post-COMEX in strict mode, allows NY COMEX Prime
+  assert.equal(evaluatePoiQualityGate({ tf: 'M15', kind: 'FVG', side: 'BUY', width: 4.0, m15Dir: 1, h1Dir: 1, nowMs: winterPreNy }).reason, 'PRE_NY_TRAP_BLOCKED');
+  assert.equal(evaluatePoiQualityGate({ tf: 'M15', kind: 'FVG', side: 'BUY', width: 4.0, m15Dir: 1, h1Dir: 1, nowMs: winterPost }).reason, 'POST_COMEX_BLOCKED');
+  assert.equal(evaluatePoiQualityGate({ tf: 'M15', kind: 'FVG', side: 'BUY', width: 4.0, m15Dir: 1, h1Dir: 1, nowMs: winterComex }).allowed, true);
+
+  // Causal Whipsaw detector: calm trend -> safe; sudden extreme oscillating spike -> VOLATILE_WHIPSAW
+  const calmTrend = Array.from({ length: 65 }, (_, i) => ({
+    open: 3600 + i * 2.0,
+    high: 3602.5 + i * 2.0,
+    low: 3599.5 + i * 2.0,
+    close: 3602.0 + i * 2.0
+  }));
+  const calmReg = evaluateCausalWhipsawRegime(calmTrend);
+  assert.equal(calmReg.ready, true);
+  assert.equal(calmReg.isVolatileWhipsaw, false);
+  assert.ok(calmReg.er >= 0.7, `Clean trend must have high ER, got ${calmReg.er}`);
+
+  const whipsawBars = Array.from({ length: 50 }, (_, i) => ({
+    open: 3600 + (i % 2 ? 0.5 : -0.5),
+    high: 3602,
+    low: 3598,
+    close: 3600 + (i % 2 ? -0.5 : 0.5)
+  }));
+  // Append 15 violent oscillating wide-range spikes (ATR explodes to >= 85th pct, net displacement ~0 -> ER < 0.32)
+  for (let i = 0; i < 15; i += 1) {
+    const up = i % 2 === 0;
+    whipsawBars.push({
+      open: up ? 3592 : 3608,
+      high: 3616,
+      low: 3584,
+      close: up ? 3608 : 3592
+    });
+  }
+  const whipReg = evaluateCausalWhipsawRegime(whipsawBars);
+  assert.equal(whipReg.ready, true);
+  assert.equal(whipReg.isVolatileWhipsaw, true, `Expected VOLATILE_WHIPSAW (atrPct=${whipReg.atrPercentile}, er=${whipReg.er})`);
+  assert.equal(whipReg.regime, 'VOLATILE_WHIPSAW');
+
+  // Gate & Verdict must hard-block VOLATILE_WHIPSAW even during NY COMEX Prime
+  const whipGate = evaluatePoiQualityGate({
+    tf: 'M15', kind: 'FVG', side: 'BUY', width: 4.5, m15Dir: 1, h1Dir: 1,
+    nowMs: winterComex, quantRegime: whipReg
+  });
+  assert.equal(whipGate.allowed, false);
+  assert.equal(whipGate.reason, 'VOLATILE_WHIPSAW_BLOCKED');
+
+  const whipVerdict = evaluateScalperPoiVerdict({
+    side: 'BUY', h1Dir: 1, m15Dir: 1, m5Dir: 1,
+    zone: { tf: 'M15', low: 3595, high: 3600, inRightHalf: true, inOte: true, fresh: true, kind: 'FVG' },
+    livePrice: 3601, slGuard: { dist: 7.0, status: 'ideal' }, rr1: 2.0,
+    tp1: { v: 3615, name: 'PDH', synthetic: false },
+    nowMs: winterComex,
+    quantRegime: whipReg
+  });
+  assert.equal(whipVerdict.isVolatileWhipsaw, true);
+  assert.equal(whipVerdict.skip, true);
+  assert.equal(whipVerdict.cls, 'is-skip');
+  assert.match(whipVerdict.grade, /VOLATIL WHIPSAW/);
+
+  // Pre-NY Trap & Post-COMEX verdicts produce explicit WAIT messages
+  const preNyVerdict = evaluateScalperPoiVerdict({
+    side: 'BUY', h1Dir: 1, m15Dir: 1, m5Dir: 1,
+    zone: { tf: 'M15', low: 3595, high: 3600, inRightHalf: true, inOte: true, fresh: true, kind: 'FVG' },
+    livePrice: 3601, slGuard: { dist: 7.0, status: 'ideal' }, rr1: 2.0,
+    tp1: { v: 3615, name: 'PDH', synthetic: false },
+    nowMs: winterPreNy
+  });
+  assert.equal(preNyVerdict.killzone, 'PRE_NY_TRAP');
+  assert.equal(preNyVerdict.cls, 'is-wait');
+  assert.match(preNyVerdict.grade, /TRANSISI PRE-NY/);
+
+  const postComexVerdict = evaluateScalperPoiVerdict({
+    side: 'BUY', h1Dir: 1, m15Dir: 1, m5Dir: 1,
+    zone: { tf: 'M15', low: 3595, high: 3600, inRightHalf: true, inOte: true, fresh: true, kind: 'FVG' },
+    livePrice: 3601, slGuard: { dist: 7.0, status: 'ideal' }, rr1: 2.0,
+    tp1: { v: 3615, name: 'PDH', synthetic: false },
+    nowMs: winterPost
+  });
+  assert.equal(postComexVerdict.killzone, 'POST_COMEX');
+  assert.equal(postComexVerdict.cls, 'is-wait');
+  assert.match(postComexVerdict.grade, /PASCA-COMEX/);
+});
+
+test('16. Session Mode Switch (NY_COMEX | ASIA_NY): unlocks Directional Asia M15 while blocking Asia Sideways, Whipsaw & Asia M5', () => {
+  assert.equal(normalizeSessionMode('ASIA_NY'), MAPPING_SESSION_MODES.ASIA_NY);
+  assert.equal(normalizeSessionMode('asia_ny'), MAPPING_SESSION_MODES.ASIA_NY);
+  assert.equal(normalizeSessionMode('NY_COMEX'), MAPPING_SESSION_MODES.NY_COMEX);
+  assert.equal(normalizeSessionMode('unknown'), MAPPING_SESSION_MODES.NY_COMEX);
+  assert.equal(normalizeSessionMode(null), MAPPING_SESSION_MODES.NY_COMEX);
+
+  const asiaMs = Date.UTC(2026, 10, 20, 2, 0, 0); // 10:00 WITA / 21:00 EST -> ASIA_ACCUMULATION
+  const trendRegime = { ready: true, regime: 'TREND_EXPANSION', isVolatileWhipsaw: false, er: 0.52, atrPercentile: 62 };
+  const balancedRegime = { ready: true, regime: 'BALANCED', isVolatileWhipsaw: false, er: 0.31, atrPercentile: 55 };
+  const sidewaysRegime = { ready: true, regime: 'MEAN_REVERSION', isVolatileWhipsaw: false, er: 0.14, atrPercentile: 40 };
+  const whipsawRegime = { ready: true, regime: 'VOLATILE_WHIPSAW', isVolatileWhipsaw: true, er: 0.18, atrPercentile: 92 };
+
+  // Helper check: Directional Asia requires TREND_EXPANSION (strong breakout) or BALANCED with non-zero H1
+  assert.equal(isAsiaDirectionalRegime(trendRegime, 1), true);
+  assert.equal(isAsiaDirectionalRegime(balancedRegime, -1), true);
+  assert.equal(isAsiaDirectionalRegime(balancedRegime, 0), false);
+  assert.equal(isAsiaDirectionalRegime(trendRegime, 0), true);
+  assert.equal(isAsiaDirectionalRegime(sidewaysRegime, 1), false);
+  assert.equal(isAsiaDirectionalRegime(whipsawRegime, 1), false);
+
+  // 1) Default NY_COMEX mode still blocks Asia M15 even when trending
+  assert.equal(
+    evaluatePoiQualityGate({
+      tf: 'M15', kind: 'FVG', side: 'BUY', width: 4.5, m15Dir: 1, h1Dir: 1,
+      nowMs: asiaMs, quantRegime: trendRegime, sessionMode: MAPPING_SESSION_MODES.NY_COMEX
+    }).reason,
+    'ASIA_ACCUMULATION_BLOCKED'
+  );
+
+  // 2) ASIA_NY mode allows Directional Asia M15 (TREND_EXPANSION & BALANCED)
+  assert.equal(
+    evaluatePoiQualityGate({
+      tf: 'M15', kind: 'FVG', side: 'BUY', width: 4.5, m15Dir: 1, h1Dir: 1,
+      nowMs: asiaMs, quantRegime: trendRegime, sessionMode: MAPPING_SESSION_MODES.ASIA_NY
+    }).allowed,
+    true
+  );
+  assert.equal(
+    evaluatePoiQualityGate({
+      tf: 'M15', kind: 'OB', side: 'SELL', width: 5.0, m15Dir: -1, h1Dir: -1,
+      nowMs: asiaMs, quantRegime: balancedRegime, sessionMode: MAPPING_SESSION_MODES.ASIA_NY
+    }).allowed,
+    true
+  );
+
+  // 3) ASIA_NY mode still strictly blocks Asia Sideways (MEAN_REVERSION or BALANCED w/ h1Dir=0), Whipsaw, and Asia M5
+  assert.equal(
+    evaluatePoiQualityGate({
+      tf: 'M15', kind: 'FVG', side: 'BUY', width: 4.5, m15Dir: 1, h1Dir: 1,
+      nowMs: asiaMs, quantRegime: sidewaysRegime, sessionMode: MAPPING_SESSION_MODES.ASIA_NY
+    }).reason,
+    'ASIA_SIDEWAYS_BLOCKED'
+  );
+  assert.equal(
+    evaluatePoiQualityGate({
+      tf: 'M15', kind: 'FVG', side: 'BUY', width: 4.5, m15Dir: 1, h1Dir: 0,
+      nowMs: asiaMs, quantRegime: balancedRegime, sessionMode: MAPPING_SESSION_MODES.ASIA_NY
+    }).reason,
+    'ASIA_SIDEWAYS_BLOCKED'
+  );
+  assert.equal(
+    evaluatePoiQualityGate({
+      tf: 'M15', kind: 'FVG', side: 'BUY', width: 4.5, m15Dir: 1, h1Dir: 1,
+      nowMs: asiaMs, quantRegime: whipsawRegime, sessionMode: MAPPING_SESSION_MODES.ASIA_NY
+    }).reason,
+    'VOLATILE_WHIPSAW_BLOCKED'
+  );
+  assert.equal(
+    evaluatePoiQualityGate({
+      tf: 'M5', kind: 'OB', side: 'BUY', width: 2.5, m15Dir: 1, h1Dir: 1,
+      nowMs: asiaMs, quantRegime: trendRegime, sessionMode: MAPPING_SESSION_MODES.ASIA_NY
+    }).reason,
+    'ASIA_M5_BLOCKED'
+  );
+
+  // 4) evaluateScalperPoiVerdict in ASIA_NY mode:
+  //    a) Directional Asia M15 unlocks full Grade A+ (isAsiaDirectionalActive=true, isOffKillzone=false, skip=false)
+  const asiaReadyVerdict = evaluateScalperPoiVerdict({
+    side: 'BUY',
+    h1Dir: 1,
+    m15Dir: 1,
+    m5Dir: 1,
+    zone: { tf: 'M15', low: 4500, high: 4506, inRightHalf: true, inOte: true, fresh: true, kind: 'FVG' },
+    livePrice: 4507,
+    slGuard: { dist: 8.0, status: 'ideal' },
+    rr1: 2.0,
+    tp1: { v: 4523, name: 'PDH', synthetic: false },
+    nowMs: asiaMs,
+    quantRegime: trendRegime,
+    sessionMode: MAPPING_SESSION_MODES.ASIA_NY
+  });
+  assert.equal(asiaReadyVerdict.isAsiaDirectionalActive, true);
+  assert.equal(asiaReadyVerdict.isOffKillzone, false);
+  assert.equal(asiaReadyVerdict.skip, false);
+  assert.equal(asiaReadyVerdict.cls, 'is-ready');
+  assert.match(asiaReadyVerdict.grade, /GRADE A\+/);
+
+  //    b) Sideways Asia in ASIA_NY mode yields WAIT · ASIA SIDEWAYS
+  const asiaChopVerdict = evaluateScalperPoiVerdict({
+    side: 'BUY',
+    h1Dir: 1,
+    m15Dir: 1,
+    m5Dir: 1,
+    zone: { tf: 'M15', low: 4500, high: 4506, inRightHalf: true, inOte: true, fresh: true, kind: 'FVG' },
+    livePrice: 4507,
+    slGuard: { dist: 8.0, status: 'ideal' },
+    rr1: 2.0,
+    tp1: { v: 4523, name: 'PDH', synthetic: false },
+    nowMs: asiaMs,
+    quantRegime: sidewaysRegime,
+    sessionMode: MAPPING_SESSION_MODES.ASIA_NY
+  });
+  assert.equal(asiaChopVerdict.isAsiaDirectionalActive, false);
+  assert.equal(asiaChopVerdict.isAsiaSidewaysWait, true);
+  assert.equal(asiaChopVerdict.isOffKillzone, true);
+  assert.equal(asiaChopVerdict.skip, true);
+  assert.equal(asiaChopVerdict.cls, 'is-wait');
+  assert.match(asiaChopVerdict.grade, /ASIA SIDEWAYS/);
+
+  //    c) Causal regime evaluator produces BALANCED when H1!=0 & 0.25<=ER<0.42, and MEAN_REVERSION when H1=0
+  const moderateDrift = Array.from({ length: 65 }, (_, i) => {
+    const base = 3600 + i * 0.6 + (i % 2 === 0 ? 1.0 : -1.0);
+    return { open: base - 0.3, high: base + 1.5, low: base - 1.5, close: base };
+  });
+  assert.equal(evaluateCausalWhipsawRegime(moderateDrift, 1).regime, 'BALANCED');
+  assert.equal(evaluateCausalWhipsawRegime(moderateDrift, 0).regime, 'MEAN_REVERSION');
+});
 

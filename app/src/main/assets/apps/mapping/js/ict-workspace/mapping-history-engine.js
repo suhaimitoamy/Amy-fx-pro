@@ -7,16 +7,21 @@
 
 import {
   POI_QUALITY_RULES,
+  computeM15Atr14,
+  computeAdaptivePoiBounds,
   getWitaHour,
+  getNyHour,
+  classifyGoldKillzone,
+  evaluateCausalWhipsawRegime,
   requiresHybridRejection,
   evaluatePoiQualityGate
 } from './mapping-accuracy.js';
 
 export const HISTORY_STORAGE_KEY = 'amyfx.mapping.reaction_history.v1';
-export const BACKFILL_ENGINE_VERSION = 8;
+export const BACKFILL_ENGINE_VERSION = 10;
 export const GOLD_SL_MIN_USD = 6.0;  // 60 pips XAU/USD ($1.00 = 10 pips)
 export const GOLD_TIGHT_SL_MIN_USD = 4.5; // 45 pips XAU/USD (Smart Tight SL after rejection/sweep)
-export const GOLD_SL_MAX_USD = 10.0; // 100 pips XAU/USD
+export const GOLD_SL_MAX_USD = 10.0; // 100 pips XAU/USD (base ceiling; scales via ATR14 in v9)
 export const GOLD_SPREAD_USD = 0.30; // 3.0 pips realistic XAU/USD broker spread
 export const GOLD_PIPS_PER_USD = 10;
 export const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
@@ -395,10 +400,12 @@ export function computeGoldSlBuffer(tf, zoneWidth) {
 }
 
 /**
- * Compute Gold XAU/USD SL price anchored to CE with strict 60-100 pips ($6.00-$10.00) guardrail,
- * always placed outside the zone invalidation boundary ([low, high]).
+ * Compute Gold XAU/USD SL price anchored to CE.
+ * - v9 scale-invariant mode (when options.atr14 is supplied): adapts SL floor/ceiling/buffer to M15 ATR(14)
+ *   so Gold works consistently from $1,200 to $5,000+.
+ * - Legacy fallback (when options.atr14 is omitted): preserves strict 60–100 pips ($6.00–$10.00) guardrail.
  */
-export function computeGoldSlPrice(side, low, high, ce, tf = 'M15', structuralSl = NaN) {
+export function computeGoldSlPrice(side, low, high, ce, tf = 'M15', structuralSl = NaN, options = {}) {
   const isSell = String(side || '').toUpperCase() === 'SELL';
   const lo = num(low);
   const hi = num(high);
@@ -407,16 +414,37 @@ export function computeGoldSlPrice(side, low, high, ce, tf = 'M15', structuralSl
 
   const width = (Number.isFinite(lo) && Number.isFinite(hi) && hi > lo) ? (hi - lo) : 2.0;
   const isM5 = String(tf || 'M15').toUpperCase() === 'M5';
-  const defaultDist = isM5
-    ? Math.max(GOLD_SL_MIN_USD, Math.min(8.0, 6.0 + width * 0.55))
-    : Math.max(7.0, Math.min(GOLD_SL_MAX_USD, 7.0 + width * 0.60));
+  const hasAtr = Number.isFinite(Number(options?.atr14)) && Number(options.atr14) > 0;
+  const bounds = hasAtr ? computeAdaptivePoiBounds(Number(options.atr14), tf) : null;
+  const isRejection = Boolean(options?.isRejection);
+
+  const minFloor = bounds
+    ? (isRejection ? bounds.slMinRejection : bounds.slMinLimit)
+    : (isRejection ? GOLD_TIGHT_SL_MIN_USD : GOLD_SL_MIN_USD);
+  const maxCap = bounds ? bounds.slMaxIdeal : GOLD_SL_MAX_USD;
+
+  let defaultDist;
+  if (bounds) {
+    const rawEdgeSl = isSell
+      ? (Number.isFinite(hi) ? hi + bounds.slBuffer : entryCe + minFloor)
+      : (Number.isFinite(lo) ? lo - bounds.slBuffer : entryCe - minFloor);
+    const rawEdgeRisk = Math.abs(entryCe - rawEdgeSl);
+    defaultDist = Math.max(minFloor, Math.min(maxCap, rawEdgeRisk));
+  } else {
+    defaultDist = isM5
+      ? Math.max(GOLD_SL_MIN_USD, Math.min(8.0, 6.0 + width * 0.55))
+      : Math.max(7.0, Math.min(GOLD_SL_MAX_USD, 7.0 + width * 0.60));
+  }
 
   let desiredDist = defaultDist;
   const structNum = num(structuralSl);
+  const preserveStructural = Boolean(options?.preserveStructural);
   if (Number.isFinite(structNum)) {
     const rawDist = isSell ? (structNum - entryCe) : (entryCe - structNum);
     if (rawDist > 0) {
-      desiredDist = Math.max(GOLD_SL_MIN_USD, Math.min(GOLD_SL_MAX_USD, rawDist));
+      desiredDist = preserveStructural
+        ? Math.max(minFloor, rawDist)
+        : Math.max(minFloor, Math.min(maxCap, rawDist));
     }
   }
 
@@ -470,11 +498,12 @@ export function evaluateZoneLifecycleOnCandles(zone, candles, lookbackMs, nowMs,
   }
   if (startIdx < 0 || startIdx >= candles.length) return null;
 
-  // Realistic 60-100 pip Gold SL when structural SL is not explicitly provided
+  // Scale-invariant ATR14 Gold SL when atr14 is supplied, else legacy 60-100 pip Gold SL
   const hasExplicitSl = Number.isFinite(num(zone.sl));
+  const atrOpt = Number.isFinite(Number(options?.atr14)) && Number(options.atr14) > 0 ? Number(options.atr14) : NaN;
   const sl = hasExplicitSl
     ? Number(num(zone.sl).toFixed(2))
-    : computeGoldSlPrice(zone.side, lo, hi, ce, tf);
+    : computeGoldSlPrice(zone.side, lo, hi, ce, tf, NaN, Number.isFinite(atrOpt) ? { atr14: atrOpt } : {});
 
   // Find first VALID-SIDE candle touching [lo - 0.15, hi + 0.15].
   // - Rejects pre-broken zones that open on the wrong side immediately after confirmation (no prior valid-side bar).
@@ -583,8 +612,12 @@ export function evaluateZoneLifecycleOnCandles(zone, candles, lookbackMs, nowMs,
       if (isSell) rejExtreme = Math.max(rejExtreme, candles[k].high);
       else rejExtreme = Math.min(rejExtreme, candles[k].low);
     }
-    const rawTightRisk = isSell ? (rejExtreme + 2.0 - rejEntry) : (rejEntry - (rejExtreme - 2.0));
-    const tightRisk = Math.max(GOLD_TIGHT_SL_MIN_USD, Math.min(GOLD_SL_MAX_USD, rawTightRisk));
+    const rejBounds = Number.isFinite(atrOpt) ? computeAdaptivePoiBounds(atrOpt, tf) : null;
+    const rejBuf = rejBounds ? rejBounds.slBuffer : 2.0;
+    const rejMin = rejBounds ? rejBounds.slMinRejection : GOLD_TIGHT_SL_MIN_USD;
+    const rejMax = rejBounds ? rejBounds.slMaxIdeal : GOLD_SL_MAX_USD;
+    const rawTightRisk = isSell ? (rejExtreme + rejBuf - rejEntry) : (rejEntry - (rejExtreme - rejBuf));
+    const tightRisk = Math.max(rejMin, Math.min(rejMax, rawTightRisk));
     const effSl = Number((isSell ? (rejEntry + tightRisk) : (rejEntry - tightRisk)).toFixed(2));
     const effTp1 = Number((isSell ? (rejEntry - tightRisk * 1.5) : (rejEntry + tightRisk * 1.5)).toFixed(2));
     const effTp2 = Number((isSell ? (rejEntry - tightRisk * 2.5) : (rejEntry + tightRisk * 2.5)).toFixed(2));
@@ -593,14 +626,24 @@ export function evaluateZoneLifecycleOnCandles(zone, candles, lookbackMs, nowMs,
     let rejStatus = 'TESTING';
     let rejResolvedAt = null;
     let rejMaxFav = 0;
+    let rejBepStopped = false;
     for (let i = rejIdx + 1; i < candles.length; i += 1) {
       const c = candles[i];
       const barTs = c.closeTime * 1000;
-      const hitSl = isSell ? (c.high + spreadUsd > effSl) : (c.low < effSl);
-      if (hitSl && rejStatus !== 'TP1_HIT' && rejStatus !== 'TP2_HIT') {
-        rejStatus = 'SL_HIT';
-        rejResolvedAt = barTs;
-        break;
+      if (rejStatus === 'TP1_HIT') {
+        // Honest BEP lifecycle (v9): once TP1 is secured, SL sits at entry (BEP); returning to BEP closes runner cleanly.
+        const hitBep = isSell ? (c.high + spreadUsd >= rejEntry) : (c.low <= rejEntry);
+        if (hitBep) {
+          rejBepStopped = true;
+          break;
+        }
+      } else {
+        const hitSl = isSell ? (c.high + spreadUsd > effSl) : (c.low < effSl);
+        if (hitSl) {
+          rejStatus = 'SL_HIT';
+          rejResolvedAt = barTs;
+          break;
+        }
       }
       const fav = isSell ? Math.max(0, rejEntry - c.low) : Math.max(0, c.high - rejEntry);
       if (fav > rejMaxFav) rejMaxFav = fav;
@@ -646,6 +689,7 @@ export function evaluateZoneLifecycleOnCandles(zone, candles, lookbackMs, nowMs,
       touchPrice: rejEntry,
       maxFavorable: Number(rejMaxFav.toFixed(2)),
       status: rejStatus,
+      bepStopped: rejBepStopped,
       resolvedAt: rejResolvedAt,
       notifiedCe: true,
       notifiedTp1: rejStatus === 'TP1_HIT' || rejStatus === 'TP2_HIT',
@@ -659,6 +703,7 @@ export function evaluateZoneLifecycleOnCandles(zone, candles, lookbackMs, nowMs,
   let status = 'TESTING';
   let resolvedAt = null;
   let maxFavorable = 0;
+  let bepStopped = false;
   let touchCount = 0;
   let ceTouched = false;
   let ceFillIdx = -1;
@@ -771,9 +816,15 @@ export function evaluateZoneLifecycleOnCandles(zone, candles, lookbackMs, nowMs,
       ? (isSell ? (c.close + spreadUsd <= tp2) : (c.close >= tp2))
       : (isSell ? (c.low + spreadUsd <= tp2) : (c.high >= tp2));
 
-    // Conservative SL-first when both hit on the same candle (unless TP1 was already secured on an earlier bar).
-    // Must check SL BEFORE updating maxFavorable so a stopped-out bar never logs phantom post-SL profit!
-    if (hitSl && status !== 'TP1_HIT' && status !== 'TP2_HIT') {
+    // Conservative SL-first & Honest BEP enforcement (v9):
+    // Once TP1_HIT is achieved on a prior bar, SL moves to BEP (ce); returning to ce closes the runner at TP1_HIT!
+    if (status === 'TP1_HIT') {
+      const hitBep = isSell ? (c.high + spreadUsd >= ce) : (c.low <= ce);
+      if (hitBep) {
+        bepStopped = true;
+        break;
+      }
+    } else if (hitSl && status !== 'TP2_HIT') {
       status = 'SL_HIT';
       resolvedAt = barTs;
       break;
@@ -822,6 +873,7 @@ export function evaluateZoneLifecycleOnCandles(zone, candles, lookbackMs, nowMs,
     touchPrice: Number(touchPrice.toFixed(2)),
     maxFavorable: Number(maxFavorable.toFixed(2)),
     status,
+    bepStopped,
     resolvedAt,
     notifiedCe: true,
     notifiedTp1: status === 'TP1_HIT' || status === 'TP2_HIT',
@@ -869,8 +921,13 @@ export function detectCausalJudasAndSweepSetups({
     const touchedAt = entryBar.closeTime * 1000;
     if (nowMs - touchedAt > lookbackMs || touchedAt > nowMs + 60000) return null;
 
-    const rawRisk = isSell ? (sweepExtreme + 2.0 - entryPrice) : (entryPrice - (sweepExtreme - 2.0));
-    const risk = Math.max(GOLD_TIGHT_SL_MIN_USD, Math.min(GOLD_SL_MAX_USD, rawRisk));
+    const causalAtr = computeM15Atr14(candles.slice(Math.max(0, entryIdx - 30), entryIdx));
+    const bounds = computeAdaptivePoiBounds(causalAtr, 'M15');
+    const slBuf = Number.isFinite(causalAtr) ? bounds.slBuffer : 2.0;
+    const minRisk = Number.isFinite(causalAtr) ? bounds.slMinRejection : GOLD_TIGHT_SL_MIN_USD;
+    const maxRisk = Number.isFinite(causalAtr) ? bounds.slMaxIdeal : GOLD_SL_MAX_USD;
+    const rawRisk = isSell ? (sweepExtreme + slBuf - entryPrice) : (entryPrice - (sweepExtreme - slBuf));
+    const risk = Math.max(minRisk, Math.min(maxRisk, rawRisk));
     const sl = Number((isSell ? (entryPrice + risk) : (entryPrice - risk)).toFixed(2));
     const tp1 = Number((isSell ? (entryPrice - risk * 1.5) : (entryPrice + risk * 1.5)).toFixed(2));
     const tp2 = Number((isSell ? (entryPrice - risk * 2.5) : (entryPrice + risk * 2.5)).toFixed(2));
@@ -879,15 +936,24 @@ export function detectCausalJudasAndSweepSetups({
     let status = 'TESTING';
     let resolvedAt = null;
     let maxFavorable = 0;
+    let bepStopped = false;
 
     for (let j = entryIdx + 1; j < candles.length; j += 1) {
       const c = candles[j];
       const barTs = c.closeTime * 1000;
-      const hitSl = isSell ? (c.high + spreadUsd > sl) : (c.low < sl);
-      if (hitSl && status !== 'TP1_HIT' && status !== 'TP2_HIT') {
-        status = 'SL_HIT';
-        resolvedAt = barTs;
-        break;
+      if (status === 'TP1_HIT') {
+        const hitBep = isSell ? (c.high + spreadUsd >= entryPrice) : (c.low <= entryPrice);
+        if (hitBep) {
+          bepStopped = true;
+          break;
+        }
+      } else {
+        const hitSl = isSell ? (c.high + spreadUsd > sl) : (c.low < sl);
+        if (hitSl) {
+          status = 'SL_HIT';
+          resolvedAt = barTs;
+          break;
+        }
       }
       const fav = isSell ? Math.max(0, entryPrice - c.low) : Math.max(0, c.high - entryPrice);
       if (fav > maxFavorable) maxFavorable = fav;
@@ -936,6 +1002,7 @@ export function detectCausalJudasAndSweepSetups({
       touchPrice: Number(entryPrice.toFixed(2)),
       maxFavorable: Number(maxFavorable.toFixed(2)),
       status,
+      bepStopped,
       resolvedAt,
       notifiedCe: true,
       notifiedTp1: status === 'TP1_HIT' || status === 'TP2_HIT',
@@ -948,7 +1015,7 @@ export function detectCausalJudasAndSweepSetups({
 
   const results = [];
 
-  // ── A. Causal Daily Asia Range + London Judas Swing (14:00–21:00 WITA) ──
+  // ── A. Causal Daily Asia Range + NY COMEX Open Judas Swing (v10: DST-exact 08:00–09:59 NY + anti-whipsaw) ──
   const asiaByDay = new Map();
   const judasFired = new Set(); // `${dayKey}:SELL` or `${dayKey}:BUY`
 
@@ -956,6 +1023,7 @@ export function detectCausalJudasAndSweepSetups({
     const c = candles[i];
     const barMs = c.openTime * 1000;
     const witaH = getWitaHour(barMs);
+    const nyH = getNyHour(barMs);
     const dayKey = witaDateKey(barMs);
     if (!dayKey) continue;
 
@@ -968,39 +1036,42 @@ export function detectCausalJudasAndSweepSetups({
       continue;
     }
 
-    if (witaH >= 14 && witaH < 21) {
+    if (nyH >= 8 && nyH < 10) {
       const box = asiaByDay.get(dayKey);
       if (!box || box.count < 8) continue;
       const asiaRange = box.high - box.low;
-      if (asiaRange < 5.0 || asiaRange > 120.0) continue;
+      if (asiaRange < 5.0 || asiaRange > 150.0) continue;
+
+      const causalWhipsaw = evaluateCausalWhipsawRegime(candles.slice(Math.max(0, i - 180), i));
+      if (causalWhipsaw.isVolatileWhipsaw) continue;
 
       const h1Dir = resolveH1Dir(c.openTime);
       const prev = i > 0 ? candles[i - 1] : null;
-      const prevSameDayLondon = Boolean(prev && witaDateKey(prev.openTime * 1000) === dayKey && getWitaHour(prev.openTime * 1000) >= 14);
+      const prevSameDaySession = Boolean(prev && witaDateKey(prev.openTime * 1000) === dayKey && getNyHour(prev.openTime * 1000) >= 7);
 
-      // SELL London Judas: sweep >= $0.50 above Asia High (1–2 bars) + bearish close back inside Asia Range (H1 <= 0)
+      // SELL NY Judas: sweep >= $0.50 above Asia High (1–2 bars) + bearish close back inside Asia Range (H1 <= 0)
       if (h1Dir <= 0 && !judasFired.has(`${dayKey}:SELL`)) {
-        const sweepHigh = Math.max(c.high, prevSameDayLondon ? prev.high : -Infinity);
+        const sweepHigh = Math.max(c.high, prevSameDaySession ? prev.high : -Infinity);
         if (sweepHigh >= box.high + 0.50 && c.close < box.high && c.close < c.open && c.close > box.low) {
           judasFired.add(`${dayKey}:SELL`);
-          const rec = evaluateCloseTrade(i, 'SELL', c.close, sweepHigh, 'JUDAS', box.high, sweepHigh, 'London Judas · Sweep Asia High');
+          const rec = evaluateCloseTrade(i, 'SELL', c.close, sweepHigh, 'JUDAS', box.high, sweepHigh, 'NY COMEX Judas · Sweep Asia High');
           if (rec) results.push(rec);
         }
       }
 
-      // BUY London Judas: sweep >= $0.50 below Asia Low (1–2 bars) + bullish close back inside Asia Range (H1 >= 0)
+      // BUY NY Judas: sweep >= $0.50 below Asia Low (1–2 bars) + bullish close back inside Asia Range (H1 >= 0)
       if (h1Dir >= 0 && !judasFired.has(`${dayKey}:BUY`)) {
-        const sweepLow = Math.min(c.low, prevSameDayLondon ? prev.low : Infinity);
+        const sweepLow = Math.min(c.low, prevSameDaySession ? prev.low : Infinity);
         if (sweepLow <= box.low - 0.50 && c.close > box.low && c.close > c.open && c.close < box.high) {
           judasFired.add(`${dayKey}:BUY`);
-          const rec = evaluateCloseTrade(i, 'BUY', c.close, sweepLow, 'JUDAS', sweepLow, box.low, 'London Judas · Sweep Asia Low');
+          const rec = evaluateCloseTrade(i, 'BUY', c.close, sweepLow, 'JUDAS', sweepLow, box.low, 'NY COMEX Judas · Sweep Asia Low');
           if (rec) results.push(rec);
         }
       }
     }
   }
 
-  // ── B. Causal BSL / SSL Sweep Reversal (Turtle Soup, M15) ──
+  // ── B. Causal BSL / SSL Sweep Reversal (Turtle Soup, M15 — v9: NY Distribution 19:00–04:00 WITA ONLY) ──
   const swingHighs = [];
   const swingLows = [];
   let lastSweepIdx = -99;
@@ -1027,9 +1098,20 @@ export function detectCausalJudasAndSweepSetups({
     }
 
     const c = candles[i];
-    const witaH = getWitaHour(c.openTime * 1000);
-    if (witaH >= 4 && witaH < 7) continue; // Dead rollover blocked
+    const isNyComex = classifyGoldKillzone(c.openTime * 1000) === 'NY_COMEX';
+    if (!isNyComex) {
+      // Mark swings broken outside NY COMEX Prime (08:00–12:59 NY) as swept so stale levels never fire falsely
+      for (const sw of swingHighs) {
+        if (!sw.swept && i - sw.idx >= 4 && c.high >= sw.price + 0.50) sw.swept = true;
+      }
+      for (const sw of swingLows) {
+        if (!sw.swept && i - sw.idx >= 4 && c.low <= sw.price - 0.50) sw.swept = true;
+      }
+      continue;
+    }
     if (i - lastSweepIdx < 4) continue;    // Cooldown prevents cluster spam
+    const causalWhipsaw = evaluateCausalWhipsawRegime(candles.slice(Math.max(0, i - 180), i));
+    if (causalWhipsaw.isVolatileWhipsaw) continue;
 
     const h1Dir = resolveH1Dir(c.openTime);
 
@@ -1048,7 +1130,7 @@ export function detectCausalJudasAndSweepSetups({
       }
       if (targetHigh) {
         lastSweepIdx = i;
-        const rec = evaluateCloseTrade(i, 'SELL', c.close, c.high, 'SWEEP', targetHigh.price, c.high, 'BSL Sweep Reversal');
+        const rec = evaluateCloseTrade(i, 'SELL', c.close, c.high, 'SWEEP', targetHigh.price, c.high, 'NY BSL Sweep Reversal');
         if (rec) results.push(rec);
         continue;
       }
@@ -1069,7 +1151,7 @@ export function detectCausalJudasAndSweepSetups({
       }
       if (targetLow) {
         lastSweepIdx = i;
-        const rec = evaluateCloseTrade(i, 'BUY', c.close, c.low, 'SWEEP', c.low, targetLow.price, 'SSL Sweep Reversal');
+        const rec = evaluateCloseTrade(i, 'BUY', c.close, c.low, 'SWEEP', c.low, targetLow.price, 'NY SSL Sweep Reversal');
         if (rec) results.push(rec);
       }
     }
@@ -1183,7 +1265,8 @@ export function backfillFromCandles({
   ngM5 = null,
   ngH1 = null,
   nowMs = Date.now(),
-  lookbackHours = 30
+  lookbackHours = 30,
+  sessionMode = 'NY_COMEX'
 }) {
   const m15 = normalizeCandles(m15Candles);
   const m5 = normalizeCandles(m5Candles);
@@ -1340,10 +1423,13 @@ export function backfillFromCandles({
       ...obList.map(z => ({ ...z, kind: 'OB' })),
       ...fvgList.map(z => ({ ...z, kind: 'FVG' }))
     ];
-    const rules = POI_QUALITY_RULES[tf === 'M5' ? 'M5' : 'M15'];
-    const minW = rules.minWidth;
-    const maxW = rules.maxWidth;
     const seenKeys = new Set();
+    const resolveCausalAtr14 = tsMs => {
+      if (!m15.length) return NaN;
+      const targetSec = Math.floor(tsMs / 1000);
+      const prior = m15.filter(b => b.openTime < targetSec);
+      return computeM15Atr14(prior.slice(-30));
+    };
 
     for (const z of rawZones) {
       const sideStr = String(z.side || z.direction || '').toUpperCase();
@@ -1352,7 +1438,6 @@ export function backfillFromCandles({
       const hiVal = num(z.top ?? z.high);
       if (!Number.isFinite(loVal) || !Number.isFinite(hiVal) || hiVal <= loVal) continue;
       const zWidth = hiVal - loVal;
-      if (zWidth < minW || zWidth > maxW) continue;
       const dedupeKey = `${side}:${z.kind}:${loVal.toFixed(1)}-${hiVal.toFixed(1)}`;
       if (seenKeys.has(dedupeKey)) continue;
       seenKeys.add(dedupeKey);
@@ -1369,34 +1454,42 @@ export function backfillFromCandles({
         formedIndex: z.formedIndex
       };
 
-      // Mapping POI Engine v8 — Hybrid Rejection Gate:
-      // M5 ALWAYS requires rejection close; M15 during London (14:00–20:00 WITA) also requires rejection close.
+      // Pre-compute causal ATR14 at zone formation (or refine at touch time below)
+      const originTsMs = Number(z.formedTime || z.startTime || 0) * 1000;
+      const initAtr14 = originTsMs > 0 ? resolveCausalAtr14(originTsMs) : computeM15Atr14(m15.slice(-30));
+
+      // Mapping POI Engine v9 — Walk-Forward Validated:
+      // - M5 (NY Distribution only) requires rejection close.
+      // - M15 Core POI (London & NY Killzones) runs clean LIMIT_CE (zero London rejection latency).
       let evaluated = evaluateZoneLifecycleOnCandles(
         zoneInput,
         candles,
         lookbackMs,
         nowMs,
-        { requireRejection: tf === 'M5' }
+        { requireRejection: requiresHybridRejection({ tf }), atr14: initAtr14 }
       );
       if (!evaluated) continue;
 
-      if (tf === 'M15' && requiresHybridRejection({ tf: 'M15', nowMs: evaluated.touchedAt })) {
+      const touchAtr14 = resolveCausalAtr14(evaluated.touchedAt);
+      if (Number.isFinite(touchAtr14) && (!Number.isFinite(initAtr14) || Math.abs(touchAtr14 - initAtr14) >= 0.4)) {
         evaluated = evaluateZoneLifecycleOnCandles(
           zoneInput,
           candles,
           lookbackMs,
           nowMs,
-          { requireRejection: true }
+          { requireRejection: requiresHybridRejection({ tf }), atr14: touchAtr14 }
         );
         if (!evaluated) continue;
       }
 
-      // Apply the EXACT SAME SSOT Quality Gate used by Card Rencana Eksekusi POI:
-      // (1) Width bounds, (2) Dead Rollover & Asia M5 filter, (3) Causal H1 + M15 trend alignment.
+      // Apply the EXACT SAME SSOT v10 Quality Gate:
+      // (1) ATR-adaptive width bounds, (2) DST-exact NY COMEX Prime (08:00–12:59 NY), (3) Anti-VOLATILE_WHIPSAW, (4) Causal H1 + M15 trend alignment.
       const causalTrend = resolveCausalM15Trend(evaluated.touchedAt);
       const causalM15Dir = causalTrend === 'BULL' ? 1 : (causalTrend === 'BEAR' ? -1 : 0);
       const causalH1Trend = resolveCausalH1Trend(evaluated.touchedAt);
       const causalH1Dir = causalH1Trend === 'BULL' ? 1 : (causalH1Trend === 'BEAR' ? -1 : 0);
+      const priorM15ForRegime = m15.filter(b => b.openTime < Math.floor(evaluated.touchedAt / 1000)).slice(-180);
+      const causalWhipsaw = evaluateCausalWhipsawRegime(priorM15ForRegime, causalH1Dir);
       const gate = evaluatePoiQualityGate({
         tf,
         kind: z.kind,
@@ -1404,7 +1497,11 @@ export function backfillFromCandles({
         width: zWidth,
         m15Dir: causalM15Dir,
         h1Dir: causalH1Dir,
-        nowMs: evaluated.touchedAt
+        nowMs: evaluated.touchedAt,
+        atr14: Number.isFinite(touchAtr14) ? touchAtr14 : initAtr14,
+        quantRegime: causalWhipsaw,
+        sessionMode,
+        allowOffKillzoneDisplay: false
       });
       if (!gate.allowed) continue;
 
@@ -1638,7 +1735,7 @@ export function recordLivePoiProgress({
 
   // 2. Advance every open/active POI record against live price
   for (const rec of poiMap.values()) {
-    if (rec.status === 'SL_HIT' || rec.status === 'TP2_HIT') continue;
+    if (rec.status === 'SL_HIT' || rec.status === 'TP2_HIT' || rec.bepStopped) continue;
     // Skip stale open records older than 18 hours
     if (nowMs - rec.touchedAt > 18 * 3600 * 1000) continue;
 
@@ -1658,6 +1755,14 @@ export function recordLivePoiProgress({
     const hitTp2 = Number.isFinite(rec.tp2) && (isSell ? (price + GOLD_SPREAD_USD <= rec.tp2) : (price >= rec.tp2));
 
     const prevStatus = rec.status;
+    if (rec.status === 'TP1_HIT') {
+      const hitBep = Number.isFinite(rec.ce) && (isSell ? (price + GOLD_SPREAD_USD >= rec.ce) : (price <= rec.ce));
+      if (hitBep) {
+        rec.bepStopped = true;
+        changed = true;
+        continue;
+      }
+    }
     if (hitSl && rec.status !== 'TP1_HIT') {
       rec.status = 'SL_HIT';
       rec.resolvedAt = nowMs;
@@ -2551,7 +2656,8 @@ export function backfillMultiDayWalkForward({
   days = 30,
   stepHours = 12,
   nowMs = Date.now(),
-  existingState = null
+  existingState = null,
+  sessionMode = 'NY_COMEX'
 } = {}) {
   const dedupeAsc = rows => {
     const map = new Map();
@@ -2665,7 +2771,8 @@ export function backfillMultiDayWalkForward({
       ngM5,
       ngH1,
       nowMs: tMs,
-      lookbackHours: 48
+      lookbackHours: 48,
+      sessionMode
     });
 
     state = mergeHistoryState(state, bf, effectiveNowMs);

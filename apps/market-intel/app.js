@@ -945,6 +945,27 @@ async function loadSentiment(isBackground = false, forceCtxRefresh = false) {
     nowMs
   });
 
+  // Publish compact Kompas Makro Bridge for Mapping Cockpit Quant Risk Sizing
+  try {
+    const fDxy = k.factors?.find(f => f.key === 'dxy');
+    const fYield = k.factors?.find(f => f.key === 'us10y');
+    const fVix = k.factors?.find(f => f.key === 'vix');
+    localStorage.setItem('amy_kompas_macro_bridge_v1', JSON.stringify({
+      score: k.score,
+      tone: k.tone,
+      verdictTitle: k.verdictTitle,
+      isNewsLockWindow: Boolean(k.isNewsLockWindow),
+      activeFactorCount: Number(k.activeFactorCount) || 0,
+      dxyPrice: fDxy?.available ? fDxy.price : null,
+      dxyChangePct: fDxy?.available ? fDxy.changePct : null,
+      us10yPrice: fYield?.available ? fYield.price : null,
+      us10yChangeBps: fYield?.available ? fYield.changeBps : null,
+      vixPrice: fVix?.available ? fVix.price : null,
+      vixChangePct: fVix?.available ? fVix.changePct : null,
+      updatedAt: Date.now()
+    }));
+  } catch (_) {}
+
   // Honest sync label
   const liveQuotesCount = [
     macroSnap.quotes?.dxy,
@@ -968,7 +989,11 @@ async function loadSentiment(isBackground = false, forceCtxRefresh = false) {
 
   if (statusEl) {
     const calSummary = usdEvents.length > 0
-      ? `${todayUsd.length} agenda USD hari ini`
+      ? (todayUsd.length > 0
+        ? `${todayUsd.length} agenda USD hari ini`
+        : (k.displayEvents.length > 0
+          ? `0 agenda hari ini · ${k.displayEvents.length} agenda USD terdekat`
+          : '0 agenda USD hari ini'))
       : 'Kalender offline';
     statusEl.textContent = `${timeStrWita} · ${syncText} · ${calSummary}`;
   }
@@ -1575,6 +1600,7 @@ async function loadCalendar(silent = false) {
       loadSentiment(true);
     } else if (calendarEvents.length === 0) {
       status.textContent = 'Gagal memuat kalender. Periksa koneksi.';
+      updateSessionReadinessStrip();
       const list = document.getElementById('calendar-list');
       if (list && list.children.length === 0) {
         list.innerHTML = `
@@ -1587,7 +1613,10 @@ async function loadCalendar(silent = false) {
     }
   } catch (err) {
     if (err.name === 'AbortError') return;
-    if (calendarEvents.length === 0) status.textContent = 'Gagal memuat kalender. Coba lagi nanti.';
+    if (calendarEvents.length === 0) {
+      status.textContent = 'Gagal memuat kalender. Coba lagi nanti.';
+      updateSessionReadinessStrip();
+    }
   } finally {
     hideLoading();
   }

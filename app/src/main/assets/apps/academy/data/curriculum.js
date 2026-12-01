@@ -84,9 +84,9 @@
     { id: 'struktur-pasar-dasar', stageId: 1, titleOverride: 'Struktur Pasar Murni: Swing High/Low, Tren Naik, Tren Turun & Konsolidasi' },
     { id: 'multi-timeframe-h1-m15-m5', stageId: 1, titleOverride: 'Multi-Timeframe (Top-Down): Menyatukan H4/H1, M15, dan M5 Tanpa Bingung' },
     { id: 'bos-valid-vs-sweep-palsu', stageId: 1, titleOverride: 'Break of Structure (BOS) Valid vs Liquidity Sweep (Breakout Palsu)' },
-    { id: 'internal-external-dealing-range', stageId: 1, titleOverride: 'Dealing Range: Membaca Arena Eksternal (ERL) vs Internal (IRL)' },
-    { id: 'bsl-dan-ssl-liquidity', stageId: 1, titleOverride: 'Peta Liquidity Gold: BSL/SSL, EQH/EQL, PDH/PDL, PWH/PWL & Asia Range' },
-    { id: 'inducement-idm-umpan-ritel', stageId: 1, titleOverride: 'Liquidity Sweep vs Liquidity Run: Stop Hunt, Purge & Revert vs Ekspansi' },
+    { id: 'internal-external-dealing-range', stageId: 1, titleOverride: 'Dealing Range, IRL, dan ERL dalam Trading Gold (XAUUSD)' },
+    { id: 'bsl-dan-ssl-liquidity', stageId: 1, titleOverride: 'Liquidity dalam Trading Gold (XAUUSD)' },
+    { id: 'inducement-idm-umpan-ritel', stageId: 1, titleOverride: 'Liquidity Sweep vs. Liquidity Run dalam Trading Gold (XAUUSD)' },
 
     // Bagian III (Bab 13–17)
     { id: 'level-likuiditas-kunci-xauusd', stageId: 2, titleOverride: 'Draw on Liquidity (DOL) Tuntas: Cara Menemukan Magnet Harga Langkah demi Langkah' },

@@ -1,5 +1,11 @@
 # TODO Memory
 
+## 2026-11-29 — Ide Disimpan (Backlog Sesuai Permintaan User)
+Ide #1 (*Macro-to-Mapping Bridge*), #2 (*Adaptive Daily Drawdown Circuit Breaker*), dan #3 (*Audit Kebocoran Disiplin*) sudah diimplementasikan. Sisa 2 ide disimpan untuk tahap berikutnya jika user menginginkannya:
+- [x] **Ide #2 — Adaptive Session & Daily Drawdown Circuit Breaker:** Pengaman otomatis lintas modul saat mencapai batas rugi harian (`-2R` / 2× SL beruntun di Jurnal) yang mengunci rekomendasi lot di Mapping ke mode defensif/cooling-off.
+- [ ] **Ide #4 — Replay-to-Live Skill Readiness Gate:** Penghubung performa latihan Candle Replay & Latihan 100 Kasus ke profil kesiapan eksekusi akun Real (misal skor disiplin & expectancy Replay sebagai pembanding sebelum naik lot).
+- [ ] **Ide #5 — Multi-Session Liquidity & Volatility Playbook Heatmap:** Peta jam emas WITA (`07:00–03:00`) yang menggabungkan data ATR historis, win rate POI per jam, dan performa Jurnal pribadi agar trader langsung melihat jam eksekusi paling menguntungkan.
+
 ## 2026-11-27 — Bahan Perbaikan Selanjutnya: Audit Winrate Mapping POI v6 (Kalender Live & Simulasi 1 Bulan)
 - **Temuan 48 Jam (26–28 Nov 2026, 21 selesai):** Winrate `28,6%` (`6 TP / 15 SL`, Net `-3,0R`) — ternyata merupakan fase drawdown terberat di akhir Minggu 4.
 - **Temuan Simulasi Walk-Forward 1 Bulan Penuh (2–28 Nov 2026, 1.945 M15 + 3.756 M5 + 622 H1, 370 POI selesai):**

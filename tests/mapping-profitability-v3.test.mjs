@@ -130,18 +130,22 @@ test('3. nextgen-indicators spawns iFVG on broken FVG and Breaker Block (BB) on 
 });
 
 test('4. backfillFromCandles applies causal session/trend/overlap filters, includes iFVG/BB, and v3 merges cleanly', () => {
-  // 05:00 WITA = 21:00 UTC (Rollover — must skip)
-  const rolloverSec = Math.floor(Date.UTC(2026, 10, 23, 21, 0, 0) / 1000);
-  // 15:00 WITA = 07:00 UTC (London Open — active)
+  // 17:00 EST (22:00 UTC) = Rollover Dead — must skip
+  const rolloverSec = Math.floor(Date.UTC(2026, 10, 23, 22, 0, 0) / 1000);
+  // 02:00 EST (07:00 UTC) = London Manipulation — must skip in v10 backfill
   const londonSec = Math.floor(Date.UTC(2026, 10, 24, 7, 0, 0) / 1000);
-  const nowMs = (londonSec + 10 * 900) * 1000;
+  // 08:00 EST (13:00 UTC) = NY COMEX Prime — active!
+  const nyComexSec = Math.floor(Date.UTC(2026, 10, 24, 13, 0, 0) / 1000);
+  const nowMs = (nyComexSec + 10 * 900) * 1000;
 
   const m15 = [
     makeBar(rolloverSec, 3598, 3601, 3597.5, 3600.5),
     makeBar(rolloverSec + 900, 3600.5, 3601, 3598.2, 3600.2), // touches rollover zone
-    makeBar(londonSec, 3602, 3605, 3601.5, 3604.5),
-    makeBar(londonSec + 900, 3602.0, 3604.8, 3601.2, 3603.5), // touches BUY BB [3600.5, 3602.5] & closes bullish rejection (v8 London gate)
-    makeBar(londonSec + 1800, 3603.5, 3624.0, 3603.2, 3623.0) // hits TP2 (2.5R)!
+    makeBar(londonSec, 3599, 3602, 3598.5, 3601.5),
+    makeBar(londonSec + 900, 3601.5, 3602, 3599.2, 3601.2),   // touches London Manipulation zone
+    makeBar(nyComexSec, 3602, 3605, 3601.5, 3604.5),
+    makeBar(nyComexSec + 900, 3604.5, 3604.8, 3601.2, 3603.5), // touches BUY BB [3600.5, 3602.5] in NY COMEX
+    makeBar(nyComexSec + 1800, 3603.5, 3624.0, 3603.2, 3623.0) // hits TP2 (2.5R on 82p SL)!
   ];
 
   const ngM15 = {
@@ -153,16 +157,18 @@ test('4. backfillFromCandles applies causal session/trend/overlap filters, inclu
     keyLevels: {},
     poi: {
       historyFvg: [
-        // Rollover FVG (must be skipped by Rollover 04-07 WITA filter)
+        // Rollover FVG (must be skipped by Rollover filter)
         { side: 'BUY', bot: 3598, top: 3600, ce: 3599, startTime: rolloverSec, formedIndex: 0 },
+        // London Manipulation FVG (must be skipped by v10 NY COMEX Prime filter)
+        { side: 'BUY', bot: 3599, top: 3601, ce: 3600, startTime: londonSec, formedIndex: 2 },
         // Counter-trend SELL FVG during BULL trend (must be skipped by causal M15 trend filter)
-        { side: 'SELL', bot: 3603.5, top: 3605.0, ce: 3604.25, startTime: londonSec, formedIndex: 2 }
+        { side: 'SELL', bot: 3603.5, top: 3605.0, ce: 3604.25, startTime: nyComexSec, formedIndex: 4 }
       ],
       historyOb: [],
       historyIfvg: [],
       historyBb: [
-        // Aligned BUY Breaker Block during London Open (must be kept and win!)
-        { side: 'BUY', bot: 3600.5, top: 3602.5, ce: 3601.5, startTime: londonSec, formedIndex: 2 }
+        // Aligned BUY Breaker Block during NY COMEX Prime (must be kept and win!)
+        { side: 'BUY', bot: 3600.5, top: 3602.5, ce: 3601.5, startTime: nyComexSec, formedIndex: 4 }
       ]
     }
   };
@@ -178,7 +184,7 @@ test('4. backfillFromCandles applies causal session/trend/overlap filters, inclu
   });
 
   assert.equal(bf.engineVersion, BACKFILL_ENGINE_VERSION);
-  assert.equal(bf.poiRecords.length, 1, 'Only London aligned BUY BB should pass causal filters');
+  assert.equal(bf.poiRecords.length, 1, 'Only NY COMEX Prime aligned BUY BB should pass v10 causal filters');
   assert.equal(bf.poiRecords[0].kind, 'BB');
   assert.equal(bf.poiRecords[0].status, 'TP2_HIT');
 

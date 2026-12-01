@@ -2,6 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -1231,17 +1232,50 @@ const requestHandler = async (req, res) => {
       return;
     }
 
-    res.writeHead(200, {
+    const etag = `W/"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}"`;
+    const isCompressible = stat.size >= 1024 && (
+      ext === '.js' || ext === '.mjs' || ext === '.css' || ext === '.html' || ext === '.json' || ext === '.svg'
+    );
+
+    if (req.headers['if-none-match'] === etag) {
+      res.writeHead(304, {
+        'ETag': etag,
+        'Cache-Control': 'no-cache',
+        'Vary': 'Accept-Encoding'
+      });
+      res.end();
+      return;
+    }
+
+    const acceptEncoding = String(req.headers['accept-encoding'] || '').toLowerCase();
+    const chosenEncoding = isCompressible
+      ? (acceptEncoding.includes('br') ? 'br' : (acceptEncoding.includes('gzip') ? 'gzip' : ''))
+      : '';
+
+    const headers = {
       'Content-Type': contentType,
-      'Content-Length': stat.size,
-      'Cache-Control': 'no-cache, no-store, must-revalidate',
-      'Pragma': 'no-cache',
-      'Expires': '0',
+      'ETag': etag,
+      'Cache-Control': 'no-cache',
+      'Vary': 'Accept-Encoding',
       'Accept-Ranges': 'bytes'
-    });
+    };
+
+    if (chosenEncoding) {
+      headers['Content-Encoding'] = chosenEncoding;
+    } else {
+      headers['Content-Length'] = stat.size;
+    }
+
+    res.writeHead(200, headers);
 
     if (req.method === 'HEAD') {
       res.end();
+    } else if (chosenEncoding === 'br') {
+      fs.createReadStream(targetPath).pipe(zlib.createBrotliCompress({
+        params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 }
+      })).pipe(res);
+    } else if (chosenEncoding === 'gzip') {
+      fs.createReadStream(targetPath).pipe(zlib.createGzip({ level: 6 })).pipe(res);
     } else {
       fs.createReadStream(targetPath).pipe(res);
     }

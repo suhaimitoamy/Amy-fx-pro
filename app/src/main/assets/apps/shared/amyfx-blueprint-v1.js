@@ -988,17 +988,26 @@
     return;
   }
 
-  let domScheduled = false;
+  let domTimer = null;
+  let hasSyncedOnce = false;
+  function runSyncUi() {
+    domTimer = null;
+    if (document.hidden) return;
+    hasSyncedOnce = true;
+    ensureCommandCenter();
+    ensureModuleStatus();
+    ensureJournalTimeline();
+    ensureProfileSettings();
+  }
   function syncUi() {
-    if (domScheduled) return;
-    domScheduled = true;
-    nextFrame(() => {
-      domScheduled = false;
-      ensureCommandCenter();
-      ensureModuleStatus();
-      ensureJournalTimeline();
-      ensureProfileSettings();
-    });
+    if (document.hidden || domTimer) return;
+    if (!hasSyncedOnce) {
+      domTimer = nextFrame(runSyncUi);
+      return;
+    }
+    domTimer = setTimeout(() => {
+      domTimer = nextFrame(runSyncUi);
+    }, 250);
   }
 
   async function boot() {
@@ -1021,7 +1030,10 @@
       if (cc) updateCommandCenter(cc);
     });
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) refreshMentorContext();
+      if (!document.hidden) {
+        syncUi();
+        refreshMentorContext();
+      }
     });
     setInterval(() => {
       if (!document.hidden) refreshMentorContext();

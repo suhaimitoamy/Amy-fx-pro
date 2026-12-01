@@ -34,7 +34,7 @@ import {
 } from '../app/src/main/assets/apps/mapping/js/ict-workspace/mapping-history-engine.js';
 import { resolveSyncedProfileAccount } from '../app/src/main/assets/apps/mapping/js/ict-workspace/lot-calculator.js';
 
-const BASE_SEC = Math.floor(Date.UTC(2026, 3, 15, 4, 0, 0) / 1000); // 12:00 WITA
+const BASE_SEC = Math.floor(Date.UTC(2026, 3, 15, 7, 0, 0) / 1000); // 15:00 WITA (London Killzone)
 const NOW_MS = (BASE_SEC + 10 * 900) * 1000;
 
 function makeBar(idx, open, high, low, close, stepSec = 900) {
@@ -111,12 +111,19 @@ test('evaluateZoneLifecycleOnCandles: ignores touches on or before formedIndex',
 });
 
 test('backfillFromCandles: extracts BREAK, SWEEP, KEY_LEVEL, and POI_TOUCH/OUTCOME from M15/M5 candles', () => {
+  // Use NY COMEX Prime (2026-04-15 13:00Z = 09:00 EDT) for v10 active backfill reconstruction
+  const nyBaseSec = Math.floor(Date.UTC(2026, 3, 15, 13, 0, 0) / 1000);
+  const nyNowMs = (nyBaseSec + 10 * 900) * 1000;
+  const makeNyBar = (idx, open, high, low, close) => {
+    const openTime = nyBaseSec + idx * 900;
+    return { openTime, closeTime: openTime + 900, open_time: openTime, close_time: openTime + 900, open, high, low, close };
+  };
   const m15Candles = [
-    makeBar(0, 3000, 3004, 2999, 3003),
-    makeBar(1, 3003, 3010, 3002, 3009),
-    makeBar(2, 3009, 3010, 3001, 3004), // touches BUY FVG [3000, 3002] & hits Asia Low / PDL
-    makeBar(3, 3004, 3015, 3003, 3014), // hits TP1 + PDH (3011.5)
-    makeBar(4, 3014, 3024, 3013, 3023)  // hits TP2 (2.5R on 82p SL)
+    makeNyBar(0, 3000, 3004, 2999, 3003),
+    makeNyBar(1, 3003, 3010, 3002, 3009),
+    makeNyBar(2, 3009, 3010, 3001, 3004), // touches BUY FVG [3000, 3002] & hits Asia Low / PDL
+    makeNyBar(3, 3004, 3015, 3003, 3014), // hits TP1 + PDH (3011.5)
+    makeNyBar(4, 3014, 3024, 3013, 3023)  // hits TP2 (2.5R on 82p SL)
   ];
 
   const ctx = {
@@ -154,7 +161,7 @@ test('backfillFromCandles: extracts BREAK, SWEEP, KEY_LEVEL, and POI_TOUCH/OUTCO
     ctx,
     ngM15,
     ngM5: null,
-    nowMs: NOW_MS,
+    nowMs: nyNowMs,
     lookbackHours: 30
   });
 
@@ -838,9 +845,9 @@ test('backfillMultiDayWalkForward walks multi-day candles, populates dailyArchiv
   assert.ok(res.rangeStartKey && res.rangeEndKey && res.rangeStartKey <= res.rangeEndKey);
 });
 
-test('Mapping POI Engine v8: Hybrid Rejection skips falling knives and uses Smart Tight SL on clean rejection close', () => {
-  assert.equal(BACKFILL_ENGINE_VERSION, 8);
-  const t0 = Math.floor(Date.UTC(2026, 10, 20, 7, 0, 0) / 1000); // 15:00 WITA (London)
+test('Mapping POI Engine v10: Hybrid Rejection skips falling knives, enforces Honest BEP stop-out, and scales SL via ATR14', () => {
+  assert.equal(BACKFILL_ENGINE_VERSION, 10);
+  const t0 = Math.floor(Date.UTC(2026, 10, 20, 13, 0, 0) / 1000); // 21:00 WITA (NY Distribution)
   const makeBar = (idx, o, h, l, c) => ({
     openTime: t0 + idx * 900,
     closeTime: t0 + (idx + 1) * 900,
@@ -882,17 +889,41 @@ test('Mapping POI Engine v8: Hybrid Rejection skips falling knives and uses Smar
     (t0 + 5 * 900) * 1000,
     { requireRejection: true }
   );
-  assert.ok(rejRes, 'Clean rejection close must produce a valid v8 record');
+  assert.ok(rejRes, 'Clean rejection close must produce a valid v9 record');
   assert.equal(rejRes.entryMode, 'REJECTION');
   assert.equal(rejRes.ce, 4004);
   assert.equal(rejRes.sl, 3998.5); // wick 4000.5 - 2.0 = 3998.5 (risk $5.50 = 55p, within 45p-100p)
   assert.equal(rejRes.status, 'TP2_HIT');
   assert.ok(rejRes.tp3 > rejRes.tp2, 'Must populate Runner TP3 (3.5R)');
+
+  // Case C: Honest BEP stop-out (v9 bugfix): TP1 hit -> price retraces to CE (BEP) -> later surges past TP2 MUST stay TP1_HIT!
+  const bepCandles = [
+    makeBar(0, 4008, 4010, 4006, 4009),
+    makeBar(1, 4009, 4010, 4005, 4007),
+    makeBar(2, 4004, 4005, 4001.5, 4004.5), // touches CE 4002
+    makeBar(3, 4004.5, 4014.0, 4004.0, 4013.5), // hits TP1 (4012.5)
+    makeBar(4, 4013.5, 4014.0, 4001.0, 4003.0), // retraces back through CE 4002 -> BEP stopped!
+    makeBar(5, 4003.0, 4030.0, 4003.0, 4029.0)  // later surges past TP2 -> must NOT upgrade to TP2_HIT
+  ];
+  const bepRes = evaluateZoneLifecycleOnCandles(
+    { ...buyZone, sl: 3995.0, tp1: 4012.5, tp2: 4020.0 },
+    bepCandles,
+    48 * 3600 * 1000,
+    (t0 + 6 * 900) * 1000
+  );
+  assert.ok(bepRes);
+  assert.equal(bepRes.status, 'TP1_HIT', 'Honest BEP must stop runner at TP1_HIT when price retraces to CE');
+  assert.equal(bepRes.bepStopped, true);
+
+  // Case D: Scale-invariant ATR14 SL at $4,500+ Gold (ATR $10.5 -> SL scales proportionally > $15)
+  const highVolSl = computeGoldSlPrice('BUY', 4500, 4512, 4506, 'M15', NaN, { atr14: 10.5 });
+  const highVolRisk = 4506 - highVolSl;
+  assert.ok(highVolRisk >= 15.0 && highVolRisk <= 29.5, `ATR $10.5 SL must scale cleanly ($15-$29.5), got $${highVolRisk}`);
 });
 
-test('Mapping POI Engine v8: detectCausalJudasAndSweepSetups detects H1-aligned London Judas & Turtle Soup and blocks counter-H1', () => {
-  // Build one full day: Asia 07:00-13:45 WITA (23:00Z prev - 05:45Z) then London 14:00-17:00 WITA (06:00Z - 09:00Z)
-  const asiaStartSec = Math.floor(Date.UTC(2026, 10, 19, 23, 0, 0) / 1000); // 2026-11-20 07:00 WITA
+test('Mapping POI Engine v10: detectCausalJudasAndSweepSetups restricts Judas & Sweep to DST-exact NY COMEX (08:00-09:59 NY) and blocks Pre-NY/London/counter-H1', () => {
+  // Winter EST (UTC-5): Asia 18:00-01:45 EST (23:00Z prev - 06:45Z), London+Pre-NY 02:00-07:45 EST (07:00Z-12:45Z), NY COMEX Open 08:00 EST (13:00Z = 21:00 WITA)
+  const asiaStartSec = Math.floor(Date.UTC(2026, 10, 19, 23, 0, 0) / 1000); // 2026-11-20 07:00 WITA / 18:00 EST
   const bars = [];
   // 28 Asia M15 bars (07:00-13:45 WITA) inside range [4000, 4020]
   for (let i = 0; i < 28; i += 1) {
@@ -908,17 +939,22 @@ test('Mapping POI Engine v8: detectCausalJudasAndSweepSetups detects H1-aligned 
       close: 4011
     });
   }
-  // Bar 28 (14:00 WITA): approaches Asia High
-  const l0 = asiaStartSec + 28 * 900;
-  bars.push({ openTime: l0, closeTime: l0 + 900, open: 4015, high: 4019.5, low: 4014, close: 4018.5 });
-  // Bar 29 (14:15 WITA): London Judas sweeps above Asia High 4020 -> 4023.0 and closes bearish inside at 4018.0
-  const l1 = asiaStartSec + 29 * 900;
-  bars.push({ openTime: l1, closeTime: l1 + 900, open: 4019.5, high: 4023.0, low: 4017.5, close: 4018.0 });
-  // Bar 30 (14:30 WITA): drops cleanly to TP2 (< 4018 - 7.0 * 2.5 = 4000.5)
-  const l2 = asiaStartSec + 30 * 900;
-  bars.push({ openTime: l2, closeTime: l2 + 900, open: 4018.0, high: 4018.5, low: 3995.0, close: 3997.0 });
+  // 28 London + Pre-NY Trap M15 bars (06:00Z-12:45Z / 01:00-07:45 EST): quiet consolidation inside Asia range
+  for (let i = 28; i < 56; i += 1) {
+    const t = asiaStartSec + i * 900;
+    bars.push({ openTime: t, closeTime: t + 900, open: 4012, high: 4018.5, low: 4006, close: 4014 });
+  }
+  // Bar 56 (13:00Z = 08:00 EST NY COMEX Open / 21:00 WITA): approaches Asia High
+  const n0 = asiaStartSec + 56 * 900;
+  bars.push({ openTime: n0, closeTime: n0 + 900, open: 4015, high: 4019.5, low: 4014, close: 4018.5 });
+  // Bar 57 (13:15Z = 08:15 EST NY COMEX Judas): sweeps above Asia High 4020 -> 4023.0 and closes bearish inside at 4018.0
+  const n1 = asiaStartSec + 57 * 900;
+  bars.push({ openTime: n1, closeTime: n1 + 900, open: 4019.5, high: 4023.0, low: 4017.5, close: 4018.0 });
+  // Bar 58 (13:30Z = 08:30 EST): drops cleanly past ATR-adaptive TP2
+  const n2 = asiaStartSec + 58 * 900;
+  bars.push({ openTime: n2, closeTime: n2 + 900, open: 4018.0, high: 4018.5, low: 3978.0, close: 3980.0 });
 
-  const nowMs = (l2 + 1800) * 1000;
+  const nowMs = (n2 + 1800) * 1000;
   const h1Bear = [{ time: asiaStartSec, trend: 'BEAR' }];
   const h1Bull = [{ time: asiaStartSec, trend: 'BULL' }];
 
@@ -929,7 +965,7 @@ test('Mapping POI Engine v8: detectCausalJudasAndSweepSetups detects H1-aligned 
     lookbackMs: 48 * 3600 * 1000
   });
   const judasSell = bearSetups.find(r => r.kind === 'JUDAS' && r.side === 'SELL');
-  assert.ok(judasSell, 'H1 BEAR must detect London Judas SELL after Asia High sweep & reclaim');
+  assert.ok(judasSell, 'H1 BEAR must detect NY COMEX Judas SELL after Asia High sweep & reclaim at 08:15 EST');
   assert.equal(judasSell.status, 'TP2_HIT');
   assert.equal(judasSell.entryMode, 'REJECTION');
 
@@ -940,7 +976,7 @@ test('Mapping POI Engine v8: detectCausalJudasAndSweepSetups detects H1-aligned 
     nowMs,
     lookbackMs: 48 * 3600 * 1000
   });
-  assert.equal(bullSetups.filter(r => r.kind === 'JUDAS' && r.side === 'SELL').length, 0, 'Counter-H1 London Judas SELL must be blocked');
+  assert.equal(bullSetups.filter(r => r.kind === 'JUDAS' && r.side === 'SELL').length, 0, 'Counter-H1 NY Judas SELL must be blocked');
 
   // Verify calendar & breakdown track JUDAS & SWEEP buckets accurately
   const mockSweep = { ...judasSell, id: 'POI:M15:SWEEP:SELL:1', kind: 'SWEEP' };
@@ -1006,6 +1042,41 @@ test('Mapping POI Engine v8: selectActiveLiveJudasOrSweep filters stale/resolved
   });
   assert.equal(dead, null);
 });
+
+test('Audit Fixes: computeGoldSlPrice preserveStructural keeps SL outside invalidation and rollover candles mark broken swings swept', () => {
+  // 1) Explicit structural SL at $3665.20 (12.80 below CE $3678.00):
+  // Default clamps to $10.00 ($3668.00), while preserveStructural keeps honest $3665.20 outside Protected Low!
+  const clampedSl = computeGoldSlPrice('BUY', 3676.0, 3680.0, 3678.0, 'M15', 3665.20);
+  assert.equal(clampedSl, 3668.0);
+  const honestSl = computeGoldSlPrice('BUY', 3676.0, 3680.0, 3678.0, 'M15', 3665.20, { preserveStructural: true });
+  assert.equal(honestSl, 3665.2);
+
+  // 2) Swing High formed before rollover (03:00 WITA), broken during dead rollover (05:00 WITA),
+  // must NOT trigger a phantom Sweep Reversal after 07:00 WITA on a second touch
+  const startSec = Math.floor(Date.UTC(2026, 10, 19, 17, 0, 0) / 1000); // 01:00 WITA
+  const bars = [];
+  for (let i = 0; i < 32; i += 1) {
+    const t = startSec + i * 900; // 01:00 WITA -> 08:45 WITA
+    // Pivot high at i=6 (02:30 WITA) = 4020
+    let o = 4010, h = 4012, l = 4008, c = 4010;
+    if (i === 6) { o = 4015; h = 4020; l = 4014; c = 4016; }
+    // Rollover candle at i=16 (05:00 WITA) breaks decisively above 4020 -> 4024
+    if (i === 16) { o = 4015; h = 4024; l = 4014; c = 4022; }
+    // Post-rollover candle at i=25 (07:15 WITA) pokes 4021 and closes bearish below 4020
+    if (i === 25) { o = 4019.5; h = 4021.0; l = 4016; c = 4017.0; }
+    bars.push({ openTime: t, closeTime: t + 900, open: o, high: h, low: l, close: c });
+  }
+  const h1Bear = [{ time: startSec, trend: 'BEAR' }];
+  const sweeps = detectCausalJudasAndSweepSetups({
+    m15Candles: bars,
+    h1TrendSeries: h1Bear,
+    nowMs: (startSec + 32 * 900) * 1000,
+    lookbackMs: 48 * 3600 * 1000
+  });
+  const phantom = sweeps.filter(r => r.kind === 'SWEEP' && r.side === 'SELL' && r.low <= 4020.5 && r.high >= 4020.0);
+  assert.equal(phantom.length, 0, 'Swing High already swept during dead rollover must not re-fire post-07:00 WITA');
+});
+
 
 
 

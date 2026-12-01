@@ -245,7 +245,7 @@ body.amyfx-module--home .nav-btn.active::before {
 
 /* Padding main content menyesuaikan nav height baru */
 body.amyfx-module--home main {
-  padding-bottom: calc(64px + var(--amy-safe-bottom, 0px) + 16px) !important;
+  padding-bottom: calc(84px + var(--amy-safe-bottom, 0px) + 28px) !important;
 }
 
 

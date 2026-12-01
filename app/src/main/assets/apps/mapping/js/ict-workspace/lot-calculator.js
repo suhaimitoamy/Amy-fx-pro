@@ -33,26 +33,44 @@ export function calculateLotAndRisk({
   side = 'BUY'
 }) {
   const b = Math.max(0, Number(balance) || 0);
-  const rPct = Math.max(0, Number(riskPercent) || 0);
+  const rawRPct = Number(riskPercent);
+  const rPct = Number.isFinite(rawRPct) ? Math.max(0, rawRPct) : 0;
   const e = Number(entry) || 0;
   const s = Number(sl) || 0;
   const t1 = Number(tp1) || 0;
   const t2 = Number(tp2) || 0;
+  const normSide = String(side || 'BUY').toUpperCase() === 'SELL' ? 'SELL' : 'BUY';
 
   const slDiff = Math.abs(e - s);
   const slPips = Number((slDiff * 10).toFixed(1));
   const riskAmount = Number((b * (rPct / 100)).toFixed(2));
 
-  let lot = 0.01;
+  let rawLot = 0;
+  let lot = 0;
+  let clampedToMinLot = false;
   if (slDiff > 0 && riskAmount > 0) {
-    const rawLot = riskAmount / (slDiff * 100);
+    rawLot = riskAmount / (slDiff * 100);
     // Dibulatkan ke bawah per kelipatan 0.01 lot, batas minimum 0.01
-    lot = Math.floor(rawLot * 100) / 100;
-    if (lot < 0.01) lot = 0.01;
+    const floored = Math.floor(rawLot * 100) / 100;
+    if (floored < 0.01) {
+      lot = 0.01;
+      clampedToMinLot = true;
+    } else {
+      lot = floored;
+    }
   }
 
-  const tp1Diff = t1 ? Math.abs(t1 - e) : 0;
-  const tp2Diff = t2 ? Math.abs(t2 - e) : 0;
+  const actualRiskAmount = Number((lot * slDiff * 100).toFixed(2));
+  const actualRiskPct = b > 0 ? Number(((actualRiskAmount / b) * 100).toFixed(2)) : 0;
+  const overRisk = clampedToMinLot && actualRiskAmount > riskAmount + 0.01;
+
+  const tp1Valid = t1 > 0 && e > 0 && (normSide === 'SELL' ? t1 < e : t1 > e);
+  const tp2Valid = t2 > 0 && e > 0 && (normSide === 'SELL' ? t2 < e : t2 > e);
+  const tp1Invalid = Boolean(t1 > 0 && e > 0 && !tp1Valid);
+  const tp2Invalid = Boolean(t2 > 0 && e > 0 && !tp2Valid);
+
+  const tp1Diff = tp1Valid ? Math.abs(t1 - e) : 0;
+  const tp2Diff = tp2Valid ? Math.abs(t2 - e) : 0;
 
   const tp1Profit = Number((lot * tp1Diff * 100).toFixed(2));
   const tp2Profit = Number((lot * tp2Diff * 100).toFixed(2));
@@ -66,18 +84,25 @@ export function calculateLotAndRisk({
     balance: b,
     riskPercent: rPct,
     riskAmount,
+    actualRiskAmount,
+    actualRiskPct,
+    clampedToMinLot,
+    overRisk,
+    rawLot: Number(rawLot.toFixed(4)),
     entry: e,
     sl: s,
     tp1: t1,
     tp2: t2,
-    side,
+    side: normSide,
     slDiff: Number(slDiff.toFixed(2)),
     slPips,
     lot: Number(lot.toFixed(2)),
     tp1Profit,
     tp1Pips,
+    tp1Invalid,
     tp2Profit,
     tp2Pips,
+    tp2Invalid,
     rr1,
     rr2
   };
@@ -189,9 +214,10 @@ export function getSavedRiskPercent() {
 
 export function saveRiskPercent(pct) {
   if (typeof localStorage === 'undefined') return;
-  const p = Math.max(0.1, Number(pct) || 1.5);
+  const raw = Number(pct);
+  if (!Number.isFinite(raw) || raw < 0.1) return;
   try {
-    localStorage.setItem(RISK_PERCENT_KEY, String(p));
+    localStorage.setItem(RISK_PERCENT_KEY, String(raw));
   } catch {}
 }
 
@@ -703,11 +729,36 @@ export function openLotCalculator(plan = null) {
 
   const synced = resolveSyncedProfileAccount();
   if (balanceInput) balanceInput.value = synced.balanceUsd;
+
+  const isGuardLocked = plan?.dailyGuardStatus === 'LOCKED';
+  const isGuardWarn = plan?.dailyGuardStatus === 'WARNING';
+  const rawPlanRisk = plan?.suggestedRiskPct;
+  const hasExplicitPlanRisk = rawPlanRisk !== undefined && rawPlanRisk !== null && Number.isFinite(Number(rawPlanRisk));
+  const isPlanZeroRisk = (hasExplicitPlanRisk && Number(rawPlanRisk) === 0) || plan?.riskMultiplier === 0;
+  const hasQuantRisk = hasExplicitPlanRisk && Number(rawPlanRisk) > 0;
+  const effectiveRiskPct = (isGuardLocked || isPlanZeroRisk)
+    ? 0
+    : (hasQuantRisk ? Number(rawPlanRisk) : synced.riskPct);
   if (riskInput) {
-    riskInput.value = synced.riskPct;
-    updateActiveChip(synced.riskPct);
+    riskInput.value = effectiveRiskPct;
+    updateActiveChip(effectiveRiskPct);
   }
   updateSyncBanner(synced);
+  const syncEl = document.getElementById('lot-calc-sync-text');
+  if (syncEl) {
+    const defPct = Number(synced.riskPct || 1.5).toFixed(1);
+    if (isGuardLocked) {
+      syncEl.textContent = `Batas Harian Tercapai (Cooling-Off) · Disarankan 0.00 LOT / Tahan Entry (Default ${defPct}%)`;
+    } else if (isPlanZeroRisk) {
+      const reasonTxt = plan?.quantRiskReason ? ` (${plan.quantRiskReason})` : '';
+      syncEl.textContent = `Setup SKIP / Terkunci${reasonTxt} · Disarankan 0.00 LOT (Default ${defPct}%)`;
+    } else if (isGuardWarn && hasQuantRisk) {
+      syncEl.textContent = `Daily Guard 0.5× (${effectiveRiskPct}%) · Sisa 1 SL hari ini · Default ${defPct}%`;
+    } else if (hasQuantRisk && Number.isFinite(Number(plan?.riskMultiplier)) && Number(plan.riskMultiplier) < 1) {
+      const reasonTxt = plan.quantRiskReason ? ` · ${plan.quantRiskReason}` : '';
+      syncEl.textContent = `Saran Quant ${plan.riskMultiplier}× (${effectiveRiskPct}%)${reasonTxt} · Default ${defPct}%`;
+    }
+  }
 
   // Detect plan from argument, or fallback to DOM Card 4 values
   let eVal = plan?.entry;
@@ -759,8 +810,10 @@ export function closeLotCalculator() {
 export function recalculateModalUI() {
   if (typeof document === 'undefined') return;
 
-  const b = parseFloat(document.getElementById('lot-calc-balance')?.value || '1000');
-  const r = parseFloat(document.getElementById('lot-calc-risk-pct')?.value || '1.0');
+  const rawB = document.getElementById('lot-calc-balance')?.value;
+  const rawR = document.getElementById('lot-calc-risk-pct')?.value;
+  const b = rawB !== '' && rawB != null && Number.isFinite(Number(rawB)) ? Math.max(0, Number(rawB)) : 1000;
+  const r = rawR !== '' && rawR != null && Number.isFinite(Number(rawR)) ? Math.max(0, Number(rawR)) : 1.0;
   const e = parseFloat(document.getElementById('lot-calc-entry')?.value || '0');
   const s = parseFloat(document.getElementById('lot-calc-sl')?.value || '0');
   const t1 = parseFloat(document.getElementById('lot-calc-tp1')?.value || '0');
@@ -782,10 +835,28 @@ export function recalculateModalUI() {
   const tp2El = document.getElementById('lot-res-tp2');
   const pipsEl = document.getElementById('lot-res-pips');
 
-  if (lotEl) lotEl.textContent = `${res.lot.toFixed(2)} LOT`;
-  if (riskEl) riskEl.textContent = `-$${res.riskAmount.toFixed(2)} (-${res.slPips} pips)`;
-  if (tp1El) tp1El.textContent = `+$${res.tp1Profit.toFixed(2)} (1:${res.rr1.toFixed(1)})`;
-  if (tp2El) tp2El.textContent = `+$${res.tp2Profit.toFixed(2)} (1:${res.rr2.toFixed(1)})`;
+  if (lotEl) {
+    lotEl.textContent = res.lot === 0 ? '0.00 LOT (TAHAN)' : `${res.lot.toFixed(2)} LOT`;
+  }
+  if (riskEl) {
+    if (res.lot === 0) {
+      riskEl.textContent = `-$0.00 (Risiko 0%)`;
+    } else if (res.overRisk) {
+      riskEl.textContent = `-$${res.actualRiskAmount.toFixed(2)} (${res.actualRiskPct.toFixed(1)}% · Min 0.01 lot > target ${res.riskPercent}%)`;
+    } else {
+      riskEl.textContent = `-$${res.actualRiskAmount.toFixed(2)} (-${res.slPips} pips)`;
+    }
+  }
+  if (tp1El) {
+    tp1El.textContent = res.tp1Invalid
+      ? 'TP1 salah arah'
+      : `+$${res.tp1Profit.toFixed(2)} (1:${res.rr1.toFixed(1)})`;
+  }
+  if (tp2El) {
+    tp2El.textContent = res.tp2Invalid
+      ? 'TP2 salah arah'
+      : `+$${res.tp2Profit.toFixed(2)} (1:${res.rr2.toFixed(1)})`;
+  }
   if (pipsEl) pipsEl.textContent = `${res.slDiff.toFixed(2)} pts (${res.slPips} pips)`;
 }
 

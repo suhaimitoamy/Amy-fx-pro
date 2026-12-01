@@ -3073,8 +3073,9 @@ body.amyfx-module--academy .acd-risk-status.is-danger { color: #ff5c6c; }
 .acd-book-callout-body {
   margin: 0;
   font-size: 14.5px;
-  line-height: 1.7;
+  line-height: 1.75;
   color: var(--acd-ink-soft);
+  white-space: pre-line;
 }
 
 .acd-book-callout-body strong {

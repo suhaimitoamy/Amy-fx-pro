@@ -146,31 +146,219 @@
     </article>
 
     <!-- ══════════════════════════════════════
-         2. HERO RINGKAS (3-TF BIAS COMPASS) & DEALING RANGE (VERTICAL LADDER)
+         WORKSPACE MODE BAR · EKSEKUSI LIVE | RIWAYAT & AUDIT
          ══════════════════════════════════════ -->
-    <div class="cockpit-hero-split">
-      <!-- Hero Ringkas — Live Price + 3-TF Interactive Bias Compass + ADR Energy + Telemetry -->
-      <article id="hero-ict-context" class="cockpit-card hero-context-card" aria-label="Konteks Bias ICT Live">
-        <div class="hero-top-row">
-          <div class="hero-price-block">
-            <span class="hero-kicker">XAU/USD Live</span>
-            <div class="hero-price-line">
-              <span class="hero-live-price" id="hero-price">—</span>
-              <span class="hero-eq-meta" id="hero-eq">EQ —</span>
+    <nav class="cockpit-mode-bar" aria-label="Mode tampilan Mapping">
+      <div class="cockpit-mode-tabs" role="tablist" aria-label="Pilih mode Mapping">
+        <button type="button" role="tab" id="tab-workspace-exec" class="cockpit-mode-tab is-active" data-workspace-tab="EXECUTION" aria-selected="true" aria-controls="cockpit-view-execution">
+          <span>Eksekusi</span>
+        </button>
+        <button type="button" role="tab" id="tab-workspace-audit" class="cockpit-mode-tab" data-workspace-tab="AUDIT" aria-selected="false" aria-controls="cockpit-view-audit">
+          <span>Riwayat &amp; Audit</span>
+          <span class="cockpit-mode-count" id="workspace-audit-count" hidden></span>
+        </button>
+      </div>
+      <div class="cockpit-mode-meta">
+        <div class="cockpit-session-switch cockpit-trail-switch" role="group" aria-label="Mode Step-Trailing SL">
+          <button type="button" id="btn-trail-mode-rstep" class="cockpit-session-btn is-active" data-trail-mode="R_STEP" aria-pressed="true" title="Auto R-Step (BEP +2.5R · Lock +1.5R @ 4R · Step +1R · Validasi 8/8 Tahun Hijau)">R-Step 2.5R</button>
+          <button type="button" id="btn-trail-mode-fixed" class="cockpit-session-btn" data-trail-mode="FIXED_USD" aria-pressed="false" title="Gaya Manual Pips (+80p BEP · +150p Lock +50p · Tiap +50p naik +50p)">Pips 80/150</button>
+        </div>
+        <span class="cockpit-mode-clock" id="hero-clock">— WITA</span>
+      </div>
+    </nav>
+
+    <!-- ══════════════════════════════════════
+         TAB 1: MODE EKSEKUSI (Fokus 3 Detik · Anti-Paralize)
+         ══════════════════════════════════════ -->
+    <div id="cockpit-view-execution" class="cockpit-workspace-panel" role="tabpanel" aria-labelledby="tab-workspace-exec">
+
+    <!-- Safety Guards: Hanya muncul saat News Lock atau Daily Guard aktif -->
+    <div id="poi-news-lock-banner" class="poi-news-lock-banner" role="status" aria-live="polite" hidden>
+      <span class="poi-news-lock-tag" id="poi-news-lock-tag">NEWS LOCK</span>
+      <span class="poi-news-lock-msg" id="poi-news-lock-msg"></span>
+      <a class="poi-news-lock-link" href="../market-intel/index.html#kalender">Kalender →</a>
+    </div>
+
+    <div id="poi-circuit-breaker-banner" class="poi-circuit-breaker-banner" role="status" aria-live="polite" hidden>
+      <span class="poi-cb-tag" id="poi-cb-tag">DAILY GUARD</span>
+      <span class="poi-cb-msg" id="poi-cb-msg"></span>
+      <a class="poi-cb-link" href="../journal/index.html">Jurnal →</a>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         1B. KARTU KEPUTUSAN TUNGGAL (Adaptive Multi-Playbook)
+         3 Detik Scan: 1 Keputusan · 3 Angka · 1 Aksi Utama
+         ══════════════════════════════════════ -->
+    <article id="card-adaptive-cockpit" class="cockpit-card adaptive-deck adaptive-deck--calm" aria-label="Keputusan Eksekusi Adaptif">
+      <!-- Baris 1: Konteks Ringkas Tanpa Pil (Unboxed Typography) -->
+      <div class="adp-calm-meta">
+        <span id="adp-calm-context-line" class="adp-calm-ctx">Menyelaraskan H4 · H1 · M15 · M5…</span>
+        <span id="adp-calm-session-line" class="adp-calm-sess">—</span>
+      </div>
+
+      <!-- Baris 2: Satu Keputusan Utama (Focal Anchor Tunggal) -->
+      <div class="adp-verdict-hero is-standby" id="adp-decision-strip">
+        <div class="adp-verdict-kicker-row">
+          <span class="adp-status-text" id="adp-status-tag">Memantau</span>
+          <span class="adp-sep" aria-hidden="true">·</span>
+          <span class="adp-side-text" id="adp-side-tag">Netral</span>
+          <span class="adp-sep" aria-hidden="true">·</span>
+          <span class="adp-target-text" id="adp-target-mode-tag">Runner 2R–9R</span>
+        </div>
+        <h2 class="adp-verdict-title" id="adp-playbook-name">Memindai Playbook Aktif…</h2>
+        <p class="adp-verdict-cue" id="adp-headline-cue">Menyelaraskan struktur H4, H1, M15, posisi Dealing Range, dan konfirmasi zoom-in M5…</p>
+      </div>
+
+      <!-- Baris 3: Tiga Angka Utama (Entry · SL Ketat M5 · Target & BEP) -->
+      <div class="adp-three-nums" aria-label="Tiga Angka Eksekusi Utama">
+        <div class="adp-metric-block">
+          <span class="adp-metric-lbl">Trigger Entry M5</span>
+          <strong class="adp-metric-val" id="adp-plan-entry">—</strong>
+          <span class="adp-metric-sub" id="adp-m5-state-label">Menunggu break M5</span>
+        </div>
+        <div class="adp-metric-block">
+          <span class="adp-metric-lbl">SL Ketat (Swing M5)</span>
+          <strong class="adp-metric-val is-sell" id="adp-plan-sl">—</strong>
+          <span class="adp-metric-sub" id="adp-risk-badge">Risiko —</span>
+        </div>
+        <div class="adp-metric-block">
+          <span class="adp-metric-lbl">Target &amp; Proteksi</span>
+          <strong class="adp-metric-val is-buy" id="adp-plan-swing-tp">—</strong>
+          <span class="adp-metric-sub" id="adp-target-bep-sub">BEP — · Runner —</span>
+        </div>
+      </div>
+
+      <!-- Baris 4: Satu Aksi Utama + Dua Aksi Sekunder Tenang -->
+      <div class="adp-calm-actions">
+        <button type="button" class="adp-cta-primary" id="btn-adp-lot">Hitung Lot M5</button>
+        <div class="adp-calm-sec-group">
+          <button type="button" class="adp-cta-sec" id="btn-adp-alarm">Alarm M5</button>
+          <button type="button" class="adp-cta-sec" id="btn-adp-journal">Catat</button>
+        </div>
+      </div>
+
+      <!-- Baris 5: Progressive Disclosure (Tertutup Default agar Zero Paralize) -->
+      <div class="adp-disclosures">
+        <!-- Disclosure A: Tangga Step-Trailing & Konfirmasi Zoom-In M5 -->
+        <details class="adp-disclosure" id="adp-disc-trailing">
+          <summary class="adp-disclosure-sum">
+            <span class="adp-disclosure-title">Tangga Step-Trailing &amp; Level M5</span>
+            <span class="adp-disclosure-meta" id="adp-disc-trail-meta">R-Step 2.5R</span>
+          </summary>
+          <div class="adp-disclosure-body adp-disc-two-col">
+            <section class="adp-sub-col" aria-label="Tangga Step-Trailing SL">
+              <div class="adp-col-head">
+                <span>Step-Trailing SL</span>
+                <span class="adp-col-sub" id="adp-trail-mode-caption">R-Step (+2.5R BEP · +4R Lock +1.5R)</span>
+              </div>
+              <table class="adp-trail-table" aria-label="Tangga Proteksi Profit Step Trailing">
+                <thead>
+                  <tr>
+                    <th>Tahap</th>
+                    <th>Saat Harga</th>
+                    <th>Geser SL →</th>
+                  </tr>
+                </thead>
+                <tbody id="adp-trail-tbody">
+                  <tr><td colspan="3" class="adp-trail-empty">Menghitung tangga trailing…</td></tr>
+                </tbody>
+              </table>
+            </section>
+
+            <section class="adp-sub-col" aria-label="Level Konfirmasi Zoom-In M5">
+              <div class="adp-col-head">
+                <span>Zoom-In M5 &amp; Radar HTF</span>
+                <span class="adp-col-sub" id="adp-plan-runner-tp">—</span>
+              </div>
+              <div class="adp-kv-list">
+                <div class="adp-kv-row">
+                  <span>Break BUY (M5 High)</span>
+                  <strong class="adp-num is-buy" id="adp-m5-high">—</strong>
+                </div>
+                <div class="adp-kv-row">
+                  <span>Break SELL (M5 Low)</span>
+                  <strong class="adp-num is-sell" id="adp-m5-low">—</strong>
+                </div>
+                <div class="adp-kv-row">
+                  <span>Sweep Terakhir</span>
+                  <strong class="adp-num" id="adp-sweep-state">Belum ada</strong>
+                </div>
+                <div class="adp-kv-row">
+                  <span>Radar POI H4/H1</span>
+                  <strong class="adp-num" id="adp-htf-radar">Bebas hambatan POI H4/H1</strong>
+                </div>
+              </div>
+            </section>
+          </div>
+        </details>
+
+        <!-- Disclosure B: 4 Playbook Adaptif & Telemetri Rezim -->
+        <details class="adp-disclosure" id="adp-disc-playbooks">
+          <summary class="adp-disclosure-sum">
+            <span class="adp-disclosure-title">Status 4 Playbook &amp; Rezim Pasar</span>
+            <span class="adp-disclosure-meta" id="adp-disc-pb-meta">4 Playbook · 4-TF</span>
+          </summary>
+          <div class="adp-disclosure-body">
+            <div class="adp-telemetry-bar">
+              <span class="adp-tel-group">
+                <strong id="adp-regime-badge" class="adp-regime-inline is-balanced">Balanced</strong>
+                <span class="adp-sep" aria-hidden="true">·</span>
+                <span id="adp-regime-metrics" class="adp-mono-meta">ER — · ATR% — · M5 ATR —</span>
+              </span>
+              <div class="adp-tf-inline" aria-label="Arah Struktur 4 Timeframe">
+                <span class="adp-tf-item" id="adp-tf-h4">H4 <b id="adp-tf-h4-val">—</b></span>
+                <span class="adp-tf-item" id="adp-tf-h1">H1 <b id="adp-tf-h1-val">—</b></span>
+                <span class="adp-tf-item" id="adp-tf-m15">M15 <b id="adp-tf-m15-val">—</b></span>
+                <span class="adp-tf-item" id="adp-tf-m5">M5 <b id="adp-tf-m5-val">—</b></span>
+              </div>
             </div>
+            <div class="adp-kz-inline" role="group" aria-label="3 Killzone Intraday WITA">
+              <span class="adp-kz-lbl">Killzone:</span>
+              <span class="adp-kz-text" id="adp-kz-asia" data-kz="ASIA_KZ">Asia ~09 WITA</span>
+              <span class="adp-sep" aria-hidden="true">·</span>
+              <span class="adp-kz-text" id="adp-kz-london" data-kz="LONDON_KZ">London ~14 WITA</span>
+              <span class="adp-sep" aria-hidden="true">·</span>
+              <span class="adp-kz-text" id="adp-kz-ny" data-kz="NY_KZ">NY ~22/23 WITA</span>
+              <span class="adp-tier-inline" id="adp-tier-tag" hidden></span>
+            </div>
+            <div class="adp-playbook-list" id="adp-playbook-matrix" aria-label="Status 4 Playbook Adaptif"></div>
           </div>
-          <div class="hero-top-right">
-            <span class="hero-bias-pill bias-neutral" id="hero-bias-banner">Memuat bias…</span>
-            <span class="hero-clock" id="hero-clock">— WITA</span>
+        </details>
+      </div>
+    </article>
+
+    <!-- ══════════════════════════════════════
+         2. ANALISIS MENDALAM (Tertutup Default — Buka Saat Perlu Cek Detail)
+         Dealing Range · Konteks 3-TF · Peta POI Lengkap
+         ══════════════════════════════════════ -->
+    <details class="cockpit-deep-drawer" id="mapping-deep-analysis-drawer">
+      <summary class="cockpit-deep-summary">
+        <div class="cockpit-deep-summary-left">
+          <span class="cockpit-deep-title">Analisis Mendalam</span>
+          <span class="cockpit-deep-sub" id="mapping-deep-preview">Dealing Range · Struktur 3-TF · Peta Zona POI</span>
+        </div>
+        <svg class="cockpit-deep-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </summary>
+      <div class="cockpit-deep-body">
+    <div class="cockpit-hero-split">
+      <!-- Konteks Pasar Ringkas — 1 Arah Utama · 3-TF Struktur · 3 Batas Kondisi Pasar -->
+      <article id="hero-ict-context" class="cockpit-card hero-context-card hero-context-card--clean" aria-label="Konteks Pasar dan Arah Struktur ICT">
+        <div class="cockpit-card-head hero-clean-head">
+          <div class="cockpit-card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
+            <h3>Konteks Pasar</h3>
           </div>
+          <span class="hero-align-meta" id="hero-compass-caption">Menyelaraskan H1 · M15 · M5…</span>
         </div>
 
-        <!-- Interactive 3-TF Institutional Bias Compass -->
-        <div class="hero-compass-stage" aria-label="Kompas Bias 3 Timeframe">
-          <div class="hero-compass-dial" id="hero-bias-compass-svg"></div>
-          <div class="hero-compass-caption" id="hero-compass-caption">Menyelaraskan struktur H1 · M15 · M5…</div>
+        <!-- 1 Kalimat Arah Utama + Arahan Aksi Tenang -->
+        <div class="hero-direction-block">
+          <div class="hero-direction-headline bias-neutral" id="hero-bias-banner">Memuat arah struktur…</div>
+          <p class="hero-action-cue" id="hero-action-cue">Menunggu konfirmasi struktur H1, M15, dan posisi Dealing Range.</p>
+        </div>
 
-          <!-- Interactive TF Selector Strip (Tap H1 / M15 / M5) -->
+        <!-- 3 Pil Struktur Sejajar (H1 · M15 · M5 — Ketuk untuk detail BOS/MSS) -->
+        <div class="hero-tf-section" aria-label="Struktur 3 Timeframe">
           <div class="hero-tf-tabs" id="hero-tf-tabs" role="tablist" aria-label="Pilih timeframe struktur">
             <button type="button" class="hero-tf-tab" data-compass-tf="H1" role="tab" aria-selected="false">
               <span class="hero-tf-tab-key">H1</span>
@@ -188,39 +376,45 @@
           <div class="hero-tf-detail" id="hero-tf-detail" aria-live="polite">Ketuk H1, M15, atau M5 untuk detail struktur.</div>
         </div>
 
-        <!-- ADR Daily Range Energy Bar -->
-        <div class="hero-adr-meter" aria-label="Range Harian ADR">
-          <div class="hero-adr-head">
-            <span class="hero-ict-label">Range Harian (ADR)</span>
-            <strong class="hero-ict-val" id="hero-adr-val">Menghitung…</strong>
+        <!-- 3 Baris Batas Pasar Esensial (Hairline Dividers — Zero Nested Cards) -->
+        <div class="hero-condition-list" aria-label="Kondisi Sesi, ADR, dan Target Likuiditas">
+          <div class="hero-condition-row">
+            <span class="hero-condition-label">Sesi &amp; Berita</span>
+            <strong class="hero-condition-val" id="hero-session-news-val">Memeriksa sesi…</strong>
           </div>
-          <div class="hero-adr-track" aria-hidden="true">
-            <div class="hero-adr-fill is-neutral" id="hero-adr-bar-fill" style="width:0%"></div>
+
+          <div class="hero-condition-row hero-condition-row--adr">
+            <div class="hero-condition-adr-top">
+              <span class="hero-condition-label">Range Harian (ADR)</span>
+              <strong class="hero-condition-val" id="hero-adr-val">Menghitung…</strong>
+            </div>
+            <div class="hero-adr-track" aria-hidden="true">
+              <div class="hero-adr-fill is-neutral" id="hero-adr-bar-fill" style="width:0%"></div>
+              <span class="hero-adr-tick hero-adr-tick--mid" style="left:50%"></span>
+              <span class="hero-adr-tick hero-adr-tick--warn" style="left:80%"></span>
+            </div>
+          </div>
+
+          <div class="hero-condition-row">
+            <span class="hero-condition-label">Target DOL</span>
+            <strong class="hero-condition-val" id="hero-dol-val">—</strong>
+          </div>
+
+          <div class="hero-condition-row">
+            <span class="hero-condition-label">Jarak ke Zona POI</span>
+            <strong class="hero-condition-val" id="hero-entry-dist-val">Menghitung…</strong>
           </div>
         </div>
 
-        <!-- Compact ICT Telemetry Strip: Break · Sweep · DOL · Jarak Entry -->
-        <div class="hero-ict-strip hero-ict-strip--quad" aria-label="Telemetri Struktur, Sweep, DOL, dan Jarak Entry">
-          <div class="hero-ict-metric">
-            <span class="hero-ict-label">Break Terakhir</span>
-            <strong class="hero-ict-val" id="hero-break-val">—</strong>
-          </div>
-          <div class="hero-ict-metric">
-            <span class="hero-ict-label">Liquidity Sweep</span>
-            <strong class="hero-ict-val" id="hero-sweep-val">—</strong>
-          </div>
-          <div class="hero-ict-metric">
-            <span class="hero-ict-label">Target DOL</span>
-            <strong class="hero-ict-val" id="hero-dol-val">—</strong>
-          </div>
-          <div class="hero-ict-metric">
-            <span class="hero-ict-label">Jarak ke Entry</span>
-            <strong class="hero-ict-val" id="hero-entry-dist-val">Menghitung…</strong>
-          </div>
+        <!-- Quiet 1-Line Structure Evidence Footer (Unboxed Metadata) -->
+        <div class="hero-structure-foot" aria-label="Jejak struktur terakhir">
+          <span class="hero-foot-pair"><span class="hero-foot-k">Break:</span> <strong class="hero-ict-val" id="hero-break-val">—</strong></span>
+          <span class="hero-foot-sep" aria-hidden="true">·</span>
+          <span class="hero-foot-pair"><span class="hero-foot-k">Sweep:</span> <strong class="hero-ict-val" id="hero-sweep-val">—</strong></span>
         </div>
       </article>
 
-      <!-- Dealing Range Aktif — Interactive Vertical Price Ladder -->
+      <!-- Dealing Range Aktif — Chart Khusus Dealing Range (Lightweight Charts) -->
       <article id="card-dealing-range" class="cockpit-card dr-card" aria-label="Dealing Range Aktif">
         <div class="cockpit-card-head dr-card-head">
           <div class="cockpit-card-title">
@@ -232,40 +426,102 @@
               <button type="button" id="dr-mode-m15" class="dr-mode-btn is-active" data-dr-mode="M15" aria-pressed="true">M15</button>
               <button type="button" id="dr-mode-major" class="dr-mode-btn" data-dr-mode="MAJOR" aria-pressed="false">PDL–PDH</button>
             </div>
+            <button type="button" id="dr-chart-reset" class="dr-reset-btn" title="Reset fokus chart Dealing Range" aria-label="Reset fokus chart Dealing Range">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+            </button>
             <span id="dr-scope-badge" class="cockpit-meta-tag"><span id="dr-pct-tag">50%</span></span>
           </div>
         </div>
 
-        <!-- Interactive Vertical Institutional Price Ladder SVG -->
-        <div class="dr-ladder-stage" aria-label="Peta Harga Vertikal Dealing Range">
-          <div id="dr-ladder-svg" class="dr-ladder-svg-wrap"></div>
+        <!-- Dedicated TradingView Lightweight Charts Stage + Vertical 0%–100% Current Price Position Indicator -->
+        <div class="dr-visual-deck">
+          <div class="dr-chart-stage" aria-label="Chart Dealing Range Interaktif">
+            <div id="dr-chart-hud" class="dr-chart-hud" aria-live="off"></div>
+            <div id="dr-chart" class="dr-chart-canvas" data-chart-canvas="dealing-range" aria-label="Chart candlestick XAU/USD khusus Dealing Range"></div>
+          </div>
+
+          <!-- Vertical Current Price Position Indicator (0% Bottom SSL/PDL ↔ 100% Top BSL/PDH) -->
+          <aside id="dr-position-meter" class="dr-pos-meter dr-pos-meter--vertical" data-zone-tone="eq" aria-label="Current Price Position Indicator (0%-100% Dealing Range)">
+            <div class="dr-vpos-head">
+              <span class="dr-pos-kicker">Current Price</span>
+              <span id="dr-pos-readout" class="dr-pos-readout">—</span>
+              <span id="dr-pos-zone" class="dr-pos-zone">Menghitung…</span>
+            </div>
+
+            <!-- Dynamic Top Range Boundary Highlight (100% BSL / PDH) -->
+            <div class="dr-vpos-cap dr-vpos-cap--high" id="dr-pos-cap-high">
+              <span class="dr-vpos-cap-tag" id="dr-pos-high-lbl">100% · BSL</span>
+              <span class="dr-vpos-cap-price" id="dr-pos-high-price">—</span>
+            </div>
+
+            <!-- Vertical 0%–100% Track + Proportional OTE/EQ Zones + Live Price Pointer -->
+            <div class="dr-vpos-body">
+              <div class="dr-pos-track dr-vpos-track" role="img" id="dr-pos-track" aria-label="Posisi harga vertikal dari 0% hingga 100%">
+                <span class="dr-vpos-band dr-vpos-band--ote-sell" aria-hidden="true"></span>
+                <span class="dr-vpos-band dr-vpos-band--eq" aria-hidden="true"></span>
+                <span class="dr-vpos-band dr-vpos-band--ote-buy" aria-hidden="true"></span>
+                <span class="dr-vpos-eq-tick" aria-hidden="true"></span>
+                <span class="dr-vpos-poi dr-vpos-poi--sell" id="dr-pos-poi-sell" hidden aria-hidden="true"></span>
+                <span class="dr-vpos-poi dr-vpos-poi--buy" id="dr-pos-poi-buy" hidden aria-hidden="true"></span>
+                <div class="dr-vpos-marker is-eq" id="dr-pos-marker" style="bottom:50%" aria-hidden="true">
+                  <span class="dr-vpos-marker-needle"></span>
+                  <span class="dr-vpos-marker-diamond"></span>
+                  <span class="dr-vpos-marker-pct" id="dr-pos-marker-pct">50%</span>
+                </div>
+              </div>
+
+              <div class="dr-vpos-ticks" aria-hidden="true">
+                <span class="dr-vpos-tick dr-vpos-tick--top" style="bottom:100%">100%</span>
+                <span class="dr-vpos-tick dr-vpos-tick--sell" style="bottom:79%">79%</span>
+                <span class="dr-vpos-tick dr-vpos-tick--sell" style="bottom:62%">62%</span>
+                <span class="dr-vpos-tick dr-vpos-tick--eq" id="dr-pos-eq-lbl" style="bottom:50%">50%</span>
+                <span class="dr-vpos-tick dr-vpos-tick--buy" style="bottom:38%">38%</span>
+                <span class="dr-vpos-tick dr-vpos-tick--buy" style="bottom:21%">21%</span>
+                <span class="dr-vpos-tick dr-vpos-tick--bot" style="bottom:0%">0%</span>
+              </div>
+            </div>
+
+            <!-- Dynamic Bottom Range Boundary Highlight (0% SSL / PDL) -->
+            <div class="dr-vpos-cap dr-vpos-cap--low" id="dr-pos-cap-low">
+              <span class="dr-vpos-cap-tag" id="dr-pos-low-lbl">0% · SSL</span>
+              <span class="dr-vpos-cap-price" id="dr-pos-low-price">—</span>
+            </div>
+          </aside>
         </div>
 
         <!-- Hidden compat spans for downstream readers -->
         <span id="dr-ssl-val" hidden>—</span>
         <span id="dr-eq-val" hidden>—</span>
         <span id="dr-bsl-val" hidden>—</span>
+        <span id="no-trade-label" hidden>No-Trade EQ: —</span>
+        <span id="dr-major-range" hidden>—</span>
+        <span id="dr-major-eq" hidden>—</span>
 
         <!-- Interactive Status / Zone Inspector Readout -->
         <div class="dr-status-badge zone-eq" id="dr-status-badge" aria-live="polite">
           Menghitung posisi zona…
         </div>
 
-        <!-- Compact Footer: No-Trade EQ + PDL–PDH Context -->
-        <div class="dr-footer-meta">
-          <div class="no-trade-zone-badge dr-notrade-row" id="no-trade-label">
-            No-Trade EQ: Menghitung…
+        <!-- Clean 3-Column Tabular Metrics Strip: Lebar Range · Ke BSL/PDH · Ke SSL/PDL -->
+        <div class="dr-metrics-strip" aria-label="Metrik Jarak Likuiditas Dealing Range">
+          <div class="dr-metric-cell">
+            <span class="dr-metric-lbl" id="dr-metric-width-lbl">Lebar Range</span>
+            <span class="dr-metric-num" id="dr-metric-width">—</span>
           </div>
-          <div id="dr-major-context" class="dr-major-row">
-            <span>PDL–PDH: <strong id="dr-major-range">—</strong></span>
-            <span>EQ Mayor: <strong id="dr-major-eq">—</strong></span>
+          <div class="dr-metric-cell">
+            <span class="dr-metric-lbl" id="dr-metric-high-lbl">Ke BSL</span>
+            <span class="dr-metric-num is-sell" id="dr-metric-high-val">—</span>
+          </div>
+          <div class="dr-metric-cell">
+            <span class="dr-metric-lbl" id="dr-metric-low-lbl">Ke SSL</span>
+            <span class="dr-metric-num is-buy" id="dr-metric-low-val">—</span>
           </div>
         </div>
       </article>
     </div>
 
     <!-- ══════════════════════════════════════
-         4. PANEL EKSEKUSI POI TERPADU · TAB SWITCH BUY / SELL
+         3. PANEL EKSEKUSI POI · 1 KEPUTUSAN, 3 ANGKA, 1 TOMBOL
          ══════════════════════════════════════ -->
     <article id="card-poi-cockpit" class="cockpit-card poi-cockpit-card" aria-label="Rencana Eksekusi POI BUY dan SELL">
       <div class="poi-cockpit-top">
@@ -276,22 +532,14 @@
 
         <div class="poi-segmented" role="tablist" aria-label="Pilih arah setup POI">
           <button type="button" role="tab" id="tab-poi-buy" class="poi-tab-btn poi-tab-btn--buy is-active" data-poi-tab="BUY" aria-selected="true" aria-controls="card-poi-buy">
-            <span class="poi-tab-dot" id="tab-buy-dot" aria-hidden="true"></span>
             <span class="poi-tab-label">BUY Setup</span>
             <span class="poi-tab-tag" id="tab-buy-tag" hidden>Prioritas</span>
           </button>
           <button type="button" role="tab" id="tab-poi-sell" class="poi-tab-btn poi-tab-btn--sell" data-poi-tab="SELL" aria-selected="false" aria-controls="card-poi-sell">
-            <span class="poi-tab-dot" id="tab-sell-dot" aria-hidden="true"></span>
             <span class="poi-tab-label">SELL Setup</span>
             <span class="poi-tab-tag" id="tab-sell-tag" hidden>Prioritas</span>
           </button>
         </div>
-      </div>
-
-      <div id="poi-news-lock-banner" class="poi-news-lock-banner" role="status" aria-live="polite" hidden>
-        <span class="poi-news-lock-tag" id="poi-news-lock-tag">NEWS LOCK</span>
-        <span class="poi-news-lock-msg" id="poi-news-lock-msg"></span>
-        <a class="poi-news-lock-link" href="../market-intel/index.html#kalender">Kalender →</a>
       </div>
 
       <aside id="poi-live-sweep-banner" class="poi-live-sweep-banner" role="region" aria-label="Sinyal Live London Judas dan Sweep Reversal" hidden>
@@ -318,42 +566,32 @@
 
       <!-- TAB PANEL: BUY SETUP -->
       <section id="card-poi-buy" class="poi-tab-panel" role="tabpanel" aria-labelledby="tab-poi-buy">
-        <div class="poi-panel-status-row">
-          <span class="poi-badge poi-badge--buy" id="poi-buy-badge">Pijakan Retest — Jemput di Demand</span>
-          <div class="poi-panel-actions">
-            <button type="button" class="cockpit-alarm-btn" id="btn-alarm-buy" title="Pasang alarm harga otomatis di batas Entry BUY">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-              <span id="btn-alarm-buy-label">Alarm Entry</span>
-            </button>
-            <button type="button" class="cockpit-lot-btn" id="btn-lot-buy">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="11" x2="10" y2="11"></line><line x1="14" y1="11" x2="16" y2="11"></line><line x1="8" y1="16" x2="10" y2="16"></line><line x1="14" y1="16" x2="16" y2="16"></line></svg>
-              <span>Hitung Lot</span>
-            </button>
-            <button type="button" class="cockpit-journal-btn" id="btn-journal-buy" title="Catat setup BUY ini ke Jurnal Trading (otomatis terisi)">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-              <span>Catat</span>
-            </button>
-          </div>
-        </div>
-
-        <div id="poi-buy-zone-ban" class="poi-warning-box" hidden></div>
-
-        <!-- Scalper Pro Verdict & 5-Poin Confluence Gate (BUY) -->
-        <div class="poi-verdict-card is-wait" id="buy-verdict-bar" aria-label="Evaluasi Kelayakan Scalper BUY">
-          <div class="poi-verdict-head">
-            <div class="poi-verdict-main">
-              <strong class="poi-verdict-grade" id="buy-verdict-grade">Mengevaluasi</strong>
+        <!-- 1. Banner Keputusan Tunggal (Single Decision Banner) -->
+        <div class="poi-verdict-card poi-decision-card is-wait" id="buy-verdict-bar" aria-label="Keputusan Eksekusi BUY">
+          <div class="poi-decision-head">
+            <div class="poi-decision-primary">
+              <strong class="poi-decision-status" id="buy-decision-badge">MENGEVALUASI</strong>
+              <span class="poi-decision-sep" aria-hidden="true">·</span>
+              <span class="poi-verdict-grade" id="buy-verdict-grade">Menunggu</span>
               <span class="poi-verdict-score" id="buy-verdict-score">0/5</span>
+              <span class="poi-confluence-bars" id="buy-verdict-bars" aria-hidden="true"></span>
             </div>
-            <div class="poi-verdict-meta">
-              <span class="poi-regime-pill" id="buy-regime-pill" hidden></span>
-              <span class="poi-session-guard" id="buy-session-guard">Memeriksa Sesi &amp; Berita…</span>
+            <div class="poi-decision-meta">
+              <span class="poi-badge poi-badge--buy poi-badge--quiet" id="poi-buy-badge">Demand Diskon</span>
+              <span class="poi-decision-sep" aria-hidden="true">·</span>
+              <span class="poi-session-guard" id="buy-session-guard">Memeriksa Sesi…</span>
             </div>
           </div>
-          <div class="poi-checks-row" id="buy-verdict-checks"></div>
+          <p class="poi-decision-reason" id="buy-decision-reason">Menghitung struktur, jarak SL, dan kelayakan zona BUY…</p>
         </div>
 
-        <!-- 3 Kartu Level Eksekusi BUY -->
+        <!-- Compat hook (reason unified into single decision banner above) -->
+        <div id="poi-buy-zone-ban" class="poi-warning-box" hidden aria-hidden="true"></div>
+
+        <!-- 2. Peta Eksekusi (SL ↔ Entry ↔ TP1 ↔ TP2 + Live Cursor) -->
+        <div class="poi-plan-rail poi-plan-rail--buy" id="buy-plan-rail" hidden aria-label="Peta Risiko dan Target Eksekusi BUY"></div>
+
+        <!-- 3. Tiga Angka Utama (Entry · Target TP · Batas SL) -->
         <div class="poi-levels-grid">
           <div class="poi-level-tile poi-level-tile--entry-buy">
             <span class="poi-level-label">Entry Zona</span>
@@ -372,80 +610,100 @@
           </div>
         </div>
 
-        <!-- Rincian Level Pendukung (Collapsible agar hemat scroll) -->
-        <details class="cockpit-sop-accordion poi-details-accordion">
-          <summary class="cockpit-sop-summary poi-details-summary">
-            <span>Rincian Level &amp; Jarak ($)</span>
-            <svg class="cockpit-sop-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-          </summary>
-          <div class="poi-table-wrap poi-table-wrap--nested">
-            <table class="poi-table poi-table--buy" aria-label="Level POI Buy">
-              <thead>
-                <tr>
-                  <th>Komponen</th>
-                  <th>Level</th>
-                  <th>Keterangan</th>
-                </tr>
-              </thead>
-              <tbody id="buy-poi-tbody">
-                <tr><td colspan="3" style="text-align:center;padding:14px;color:var(--muted);">Memuat level BUY…</td></tr>
-              </tbody>
-            </table>
+        <!-- 4. Bar Aksi Utama (1 Primary CTA + 2 Secondary Controls) -->
+        <div class="poi-action-bar">
+          <button type="button" class="cockpit-lot-btn poi-primary-lot-cta" id="btn-lot-buy">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="11" x2="10" y2="11"></line><line x1="14" y1="11" x2="16" y2="11"></line><line x1="8" y1="16" x2="10" y2="16"></line><line x1="14" y1="16" x2="16" y2="16"></line></svg>
+            <span class="poi-lot-cta-label">Hitung Lot</span>
+            <span class="poi-lot-preview" id="btn-lot-buy-preview" hidden></span>
+          </button>
+          <div class="poi-secondary-actions">
+            <button type="button" class="cockpit-alarm-btn" id="btn-alarm-buy" title="Pasang alarm harga otomatis di batas Entry BUY">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+              <span id="btn-alarm-buy-label">Alarm Entry</span>
+            </button>
+            <button type="button" class="cockpit-journal-btn" id="btn-journal-buy" title="Catat setup BUY ini ke Jurnal Trading (otomatis terisi)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              <span>Catat Jurnal</span>
+            </button>
           </div>
-        </details>
+        </div>
 
-        <!-- Akordeon SOP Entry BUY -->
-        <details class="cockpit-sop-accordion sop-box--buy">
-          <summary class="cockpit-sop-summary">
-            <span>SOP Entry BUY · Napas Spread XAUUSDc</span>
+        <!-- 5. Laci Detail Terpadu (Tertutup Default — 5 Cek + Quant + Level + SOP) -->
+        <details class="cockpit-sop-accordion poi-detail-drawer sop-box--buy">
+          <summary class="cockpit-sop-summary poi-drawer-summary">
+            <span class="poi-drawer-title-group">
+              <span>Lihat Alasan, Quant &amp; SOP</span>
+              <span class="poi-drawer-meta" id="buy-drawer-summary-meta">0/5 cek</span>
+            </span>
             <svg class="cockpit-sop-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </summary>
-          <div class="cockpit-sop-body">
-            <ul id="buy-sop-list">
-              <li>Menunggu data Demand/SSL dari engine…</li>
-            </ul>
+          <div class="poi-drawer-body">
+            <div class="poi-drawer-section">
+              <div class="poi-drawer-subhead">Konfluensi Scalper (5 Syarat)</div>
+              <div class="poi-checks-row" id="buy-verdict-checks"></div>
+            </div>
+            <div class="poi-drawer-section">
+              <div class="poi-drawer-subhead">Ringkasan Quant, Makro &amp; Risiko</div>
+              <div class="poi-quant-strip" id="buy-quant-strip" aria-label="Ringkasan Quant BUY" hidden></div>
+            </div>
+            <div class="poi-drawer-section">
+              <div class="poi-drawer-subhead">Rincian Level &amp; Jarak ($)</div>
+              <div class="poi-table-wrap poi-table-wrap--nested">
+                <table class="poi-table poi-table--buy" aria-label="Level POI Buy">
+                  <thead>
+                    <tr>
+                      <th>Komponen</th>
+                      <th>Level</th>
+                      <th>Keterangan</th>
+                    </tr>
+                  </thead>
+                  <tbody id="buy-poi-tbody">
+                    <tr><td colspan="3" style="text-align:center;padding:14px;color:var(--muted);">Memuat level BUY…</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="poi-drawer-section">
+              <div class="poi-drawer-subhead">SOP Entry BUY · Napas Spread XAUUSDc</div>
+              <div class="cockpit-sop-body poi-drawer-sop">
+                <ul id="buy-sop-list">
+                  <li>Menunggu data Demand/SSL dari engine…</li>
+                </ul>
+              </div>
+            </div>
           </div>
         </details>
       </section>
 
       <!-- TAB PANEL: SELL SETUP -->
       <section id="card-poi-sell" class="poi-tab-panel" role="tabpanel" aria-labelledby="tab-poi-sell" hidden>
-        <div class="poi-panel-status-row">
-          <span class="poi-badge poi-badge--sell" id="poi-sell-badge">Target Pembalikan — Supply Premium</span>
-          <div class="poi-panel-actions">
-            <button type="button" class="cockpit-alarm-btn" id="btn-alarm-sell" title="Pasang alarm harga otomatis di batas Entry SELL">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-              <span id="btn-alarm-sell-label">Alarm Entry</span>
-            </button>
-            <button type="button" class="cockpit-lot-btn" id="btn-lot-sell">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="11" x2="10" y2="11"></line><line x1="14" y1="11" x2="16" y2="11"></line><line x1="8" y1="16" x2="10" y2="16"></line><line x1="14" y1="16" x2="16" y2="16"></line></svg>
-              <span>Hitung Lot</span>
-            </button>
-            <button type="button" class="cockpit-journal-btn" id="btn-journal-sell" title="Catat setup SELL ini ke Jurnal Trading (otomatis terisi)">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-              <span>Catat</span>
-            </button>
-          </div>
-        </div>
-
-        <div id="poi-sell-zone-ban" class="poi-warning-box" hidden></div>
-
-        <!-- Scalper Pro Verdict & 5-Poin Confluence Gate (SELL) -->
-        <div class="poi-verdict-card is-wait" id="sell-verdict-bar" aria-label="Evaluasi Kelayakan Scalper SELL">
-          <div class="poi-verdict-head">
-            <div class="poi-verdict-main">
-              <strong class="poi-verdict-grade" id="sell-verdict-grade">Mengevaluasi</strong>
+        <!-- 1. Banner Keputusan Tunggal (Single Decision Banner) -->
+        <div class="poi-verdict-card poi-decision-card is-wait" id="sell-verdict-bar" aria-label="Keputusan Eksekusi SELL">
+          <div class="poi-decision-head">
+            <div class="poi-decision-primary">
+              <strong class="poi-decision-status" id="sell-decision-badge">MENGEVALUASI</strong>
+              <span class="poi-decision-sep" aria-hidden="true">·</span>
+              <span class="poi-verdict-grade" id="sell-verdict-grade">Menunggu</span>
               <span class="poi-verdict-score" id="sell-verdict-score">0/5</span>
+              <span class="poi-confluence-bars" id="sell-verdict-bars" aria-hidden="true"></span>
             </div>
-            <div class="poi-verdict-meta">
-              <span class="poi-regime-pill" id="sell-regime-pill" hidden></span>
-              <span class="poi-session-guard" id="sell-session-guard">Memeriksa Sesi &amp; Berita…</span>
+            <div class="poi-decision-meta">
+              <span class="poi-badge poi-badge--sell poi-badge--quiet" id="poi-sell-badge">Supply Premium</span>
+              <span class="poi-decision-sep" aria-hidden="true">·</span>
+              <span class="poi-session-guard" id="sell-session-guard">Memeriksa Sesi…</span>
             </div>
           </div>
-          <div class="poi-checks-row" id="sell-verdict-checks"></div>
+          <p class="poi-decision-reason" id="sell-decision-reason">Menghitung struktur, jarak SL, dan kelayakan zona SELL…</p>
         </div>
 
-        <!-- 3 Kartu Level Eksekusi SELL -->
+        <!-- Compat hook (reason unified into single decision banner above) -->
+        <div id="poi-sell-zone-ban" class="poi-warning-box" hidden aria-hidden="true"></div>
+
+        <!-- 2. Peta Eksekusi (SL ↔ Entry ↔ TP1 ↔ TP2 + Live Cursor) -->
+        <div class="poi-plan-rail poi-plan-rail--sell" id="sell-plan-rail" hidden aria-label="Peta Risiko dan Target Eksekusi SELL"></div>
+
+        <!-- 3. Tiga Angka Utama (Entry · Target TP · Batas SL) -->
         <div class="poi-levels-grid">
           <div class="poi-level-tile poi-level-tile--entry-sell">
             <span class="poi-level-label">Entry Zona</span>
@@ -464,46 +722,130 @@
           </div>
         </div>
 
-        <!-- Rincian Level Pendukung (Collapsible agar hemat scroll) -->
-        <details class="cockpit-sop-accordion poi-details-accordion">
-          <summary class="cockpit-sop-summary poi-details-summary">
-            <span>Rincian Level &amp; Jarak ($)</span>
-            <svg class="cockpit-sop-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-          </summary>
-          <div class="poi-table-wrap poi-table-wrap--nested">
-            <table class="poi-table poi-table--sell" aria-label="Level POI Sell">
-              <thead>
-                <tr>
-                  <th>Komponen</th>
-                  <th>Level</th>
-                  <th>Keterangan</th>
-                </tr>
-              </thead>
-              <tbody id="sell-poi-tbody">
-                <tr><td colspan="3" style="text-align:center;padding:14px;color:var(--muted);">Memuat level SELL…</td></tr>
-              </tbody>
-            </table>
+        <!-- 4. Bar Aksi Utama (1 Primary CTA + 2 Secondary Controls) -->
+        <div class="poi-action-bar">
+          <button type="button" class="cockpit-lot-btn poi-primary-lot-cta" id="btn-lot-sell">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="11" x2="10" y2="11"></line><line x1="14" y1="11" x2="16" y2="11"></line><line x1="8" y1="16" x2="10" y2="16"></line><line x1="14" y1="16" x2="16" y2="16"></line></svg>
+            <span class="poi-lot-cta-label">Hitung Lot</span>
+            <span class="poi-lot-preview" id="btn-lot-sell-preview" hidden></span>
+          </button>
+          <div class="poi-secondary-actions">
+            <button type="button" class="cockpit-alarm-btn" id="btn-alarm-sell" title="Pasang alarm harga otomatis di batas Entry SELL">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+              <span id="btn-alarm-sell-label">Alarm Entry</span>
+            </button>
+            <button type="button" class="cockpit-journal-btn" id="btn-journal-sell" title="Catat setup SELL ini ke Jurnal Trading (otomatis terisi)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              <span>Catat Jurnal</span>
+            </button>
           </div>
-        </details>
+        </div>
 
-        <!-- Akordeon SOP Entry SELL -->
-        <details class="cockpit-sop-accordion sop-box--sell">
-          <summary class="cockpit-sop-summary">
-            <span>SOP Entry SELL · Napas Spread XAUUSDc</span>
+        <!-- 5. Laci Detail Terpadu (Tertutup Default — 5 Cek + Quant + Level + SOP) -->
+        <details class="cockpit-sop-accordion poi-detail-drawer sop-box--sell">
+          <summary class="cockpit-sop-summary poi-drawer-summary">
+            <span class="poi-drawer-title-group">
+              <span>Lihat Alasan, Quant &amp; SOP</span>
+              <span class="poi-drawer-meta" id="sell-drawer-summary-meta">0/5 cek</span>
+            </span>
             <svg class="cockpit-sop-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </summary>
-          <div class="cockpit-sop-body">
-            <ul id="sell-sop-list">
-              <li>Menunggu data Supply/BSL dari engine…</li>
-            </ul>
+          <div class="poi-drawer-body">
+            <div class="poi-drawer-section">
+              <div class="poi-drawer-subhead">Konfluensi Scalper (5 Syarat)</div>
+              <div class="poi-checks-row" id="sell-verdict-checks"></div>
+            </div>
+            <div class="poi-drawer-section">
+              <div class="poi-drawer-subhead">Ringkasan Quant, Makro &amp; Risiko</div>
+              <div class="poi-quant-strip" id="sell-quant-strip" aria-label="Ringkasan Quant SELL" hidden></div>
+            </div>
+            <div class="poi-drawer-section">
+              <div class="poi-drawer-subhead">Rincian Level &amp; Jarak ($)</div>
+              <div class="poi-table-wrap poi-table-wrap--nested">
+                <table class="poi-table poi-table--sell" aria-label="Level POI Sell">
+                  <thead>
+                    <tr>
+                      <th>Komponen</th>
+                      <th>Level</th>
+                      <th>Keterangan</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sell-poi-tbody">
+                    <tr><td colspan="3" style="text-align:center;padding:14px;color:var(--muted);">Memuat level SELL…</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="poi-drawer-section">
+              <div class="poi-drawer-subhead">SOP Entry SELL · Napas Spread XAUUSDc</div>
+              <div class="cockpit-sop-body poi-drawer-sop">
+                <ul id="sell-sop-list">
+                  <li>Menunggu data Supply/BSL dari engine…</li>
+                </ul>
+              </div>
+            </div>
           </div>
         </details>
       </section>
     </article>
+      </div><!-- /.cockpit-deep-body -->
+    </details><!-- /#mapping-deep-analysis-drawer -->
+
+    </div><!-- /#cockpit-view-execution -->
 
     <!-- ══════════════════════════════════════
-         5. RIWAYAT REAKSI & HASIL POI (Auto-Backfill + Live Tracker)
+         TAB 2: MODE RIWAYAT & AUDIT (Evaluasi Pasca-Sesi)
          ══════════════════════════════════════ -->
+    <div id="cockpit-view-audit" class="cockpit-workspace-panel" role="tabpanel" aria-labelledby="tab-workspace-audit" hidden>
+
+    <!-- ══════════════════════════════════════
+         4B. AUDIT ADAPTIVE MULTI-PLAYBOOK (Causal M5/M15/H1)
+         ══════════════════════════════════════ -->
+    <article class="cockpit-card adaptive-audit-card" id="card-adaptive-audit" aria-label="Audit Live Adaptive Multi-Playbook">
+      <div class="cockpit-card-head adp-audit-head">
+        <div class="cockpit-card-title">
+          <h3>Audit Playbook Adaptif</h3>
+        </div>
+        <span class="adp-audit-meta-inline" id="adp-audit-mode-badge">R-Step 2.5R · Validasi 2019–2026</span>
+      </div>
+      <div class="adp-audit-kpis" id="adp-audit-kpis">
+        <div class="adp-audit-kpi"><span>Total Setup</span><strong id="adp-audit-total">0</strong></div>
+        <div class="adp-audit-kpi"><span>Win Rate</span><strong id="adp-audit-wr">—</strong></div>
+        <div class="adp-audit-kpi"><span>Net R</span><strong id="adp-audit-netr">—</strong></div>
+        <div class="adp-audit-kpi"><span>Profit Factor</span><strong id="adp-audit-pf">—</strong></div>
+      </div>
+      <div class="adp-audit-pb-line" id="adp-audit-pb-strip"></div>
+      <div class="adp-audit-table-wrap">
+        <table class="adp-audit-table" aria-label="Daftar Trade Adaptive Playbook Terakhir">
+          <thead>
+            <tr>
+              <th>Waktu (WITA)</th>
+              <th>Playbook</th>
+              <th>Arah</th>
+              <th>Entry / SL</th>
+              <th>Peak</th>
+              <th>Hasil</th>
+            </tr>
+          </thead>
+          <tbody id="adp-audit-tbody">
+            <tr><td colspan="6" class="adp-trail-empty">Memindai histori candle M5/M15/H1…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <!-- ══════════════════════════════════════
+         5. ARSIP RIWAYAT POI & KALENDER 180 HARI (Tertutup Default)
+         ══════════════════════════════════════ -->
+    <details class="cockpit-deep-drawer" id="mapping-poi-archive-drawer">
+      <summary class="cockpit-deep-summary">
+        <div class="cockpit-deep-summary-left">
+          <span class="cockpit-deep-title">Arsip Reaksi POI &amp; Kalender 180 Hari</span>
+          <span class="cockpit-deep-sub">Rekap zona M15/M5 · Timeline · Kalender Bulanan</span>
+        </div>
+        <svg class="cockpit-deep-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </summary>
+      <div class="cockpit-deep-body">
     <article class="cockpit-card history-cockpit-card" id="mapping-history-card" aria-label="Riwayat Reaksi Market dan Hasil POI">
       <div class="history-cockpit-head">
         <div class="history-title-group">
@@ -547,6 +889,7 @@
         <div class="history-list" id="history-poi-list">
           <div class="history-empty">Memuat riwayat sentuhan POI…</div>
         </div>
+        <div class="poi-quant-health" id="history-quant-scorecard" hidden aria-label="Kesehatan Sistem Quant"></div>
         <div class="poi-breakdown-wrap" id="history-poi-breakdown" hidden aria-label="Performa Zona dan Sesi POI"></div>
       </section>
 
@@ -585,6 +928,10 @@
         <button type="button" class="history-clear-btn" id="btn-history-clear" title="Hapus riwayat lokal yang tersimpan">Reset Riwayat</button>
       </div>
     </article>
+      </div><!-- /.cockpit-deep-body -->
+    </details><!-- /#mapping-poi-archive-drawer -->
+
+    </div><!-- /#cockpit-view-audit -->
 
     <!-- ── Hidden Sync Timestamp Compat ── -->
     <div class="dashboard-footer-meta" hidden>
@@ -598,6 +945,9 @@
 
   <!-- Hidden compat elements — WAJIB ada agar JS lama tidak error -->
   <div style="display:none;" aria-hidden="true">
+    <span id="hero-price"></span><span id="hero-eq"></span>
+    <span id="buy-regime-pill"></span><span id="sell-regime-pill"></span>
+    <span id="tab-buy-dot"></span><span id="tab-sell-dot"></span>
     <div id="Dashboard"></div><div id="Analyze"></div><div id="History"></div>
     <span id="context-state"></span><strong id="market-state"></strong><p id="market-story"></p><small id="context-source"></small>
     <h2 id="execution-status"></h2><p id="execution-reason"></p><p id="news-awareness"></p><ul id="execution-checklist"></ul>

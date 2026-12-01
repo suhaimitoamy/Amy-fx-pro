@@ -576,6 +576,9 @@ function bindEvents() {
   dom.clearPinBtn?.addEventListener("click", clearLocalPin);
   dom.newJournalBtn?.addEventListener("click", () => { resetJournalForm(); openJournalEditor("new"); });
   dom.emptyNewJournalBtn?.addEventListener("click", () => { resetJournalForm(); openJournalEditor("new"); });
+  document.getElementById("emptyScanMt5Btn")?.addEventListener("click", () => {
+    document.getElementById("scanMt5Btn")?.click();
+  });
   dom.closeJournalSheetBtn?.addEventListener("click", closeJournalEditor);
   dom.journalSheetDialog?.addEventListener("click", (event) => {
     if (event.target === dom.journalSheetDialog) closeJournalEditor();
@@ -6681,6 +6684,23 @@ function renderJournalDailyGuard(entries) {
     balanceUsd,
     todayKey
   });
+
+  // Sync live Daily Drawdown Circuit Breaker state to Mapping Cockpit & Beranda
+  try {
+    localStorage.setItem("amy_daily_guard_snapshot_v1", JSON.stringify({
+      status: guard.status,
+      todayKey: guard.todayKey || todayKey,
+      lossCount: guard.lossCount || 0,
+      winCount: guard.winCount || 0,
+      maxDailySl: cfg.maxDailySl,
+      todayLossPct: guard.todayLossPct || 0,
+      maxDailyLossPct: cfg.maxDailyLossPct,
+      headline: guard.headline || "",
+      detail: guard.detail || "",
+      accountFilter: state.journalAccountFilter || "REAL",
+      updatedAt: Date.now()
+    }));
+  } catch (_) {}
 
   const toneClass = guard.status === "LOCKED"
     ? "is-locked"

@@ -1,19 +1,19 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.488/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.489/AmyFX-Pro-latest.apk",
   "changelog": [
-    "✦ Upload Cloud Video Ber-Part (Batch 3/5/10 Video) & Cek Izin Token Instan: Mengatasi gagal backup 52+ video dengan pemecahan upload ber-part (1 commit manifest per part, checkpoint langsung per video agar progres tidak hilang, tombol Upload 1 Part & Upload Semua Ber-Part Otomatis dengan tombol Jeda), serta pesan error spesifik saat Token PAT Video belum diisi untuk repo publik target."
+    "✦ Adaptive Multi-Playbook v11, Dealing Range Chart LWC & Anti-Paralysis Cockpit: Perombakan Mapping Cockpit dengan 1 Calm Decision Card (3 angka eksekusi M5 + Step-Trailing R-Step 2.5R / Pips 80-150), Quant & Macro-to-Mapping Bridge, Audit Kebocoran Disiplin di Jurnal, Daily Circuit Breaker lintas modul, Chart Dealing Range TradingView Lightweight Charts, pembaruan Bab 10–12 Academy, serta optimasi kompresi & lazy-load AMY."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.488/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.489/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950488,
-  "latest_version_name": "2.0.0-pro.488",
+  "latest_version_code": 950489,
+  "latest_version_name": "2.0.0-pro.489",
   "mandatory": false,
-  "releaseDate": "2026-11-29",
+  "releaseDate": "2026-12-01",
   "release_notes": [
-    "✦ Upload Cloud Video Ber-Part (Batch 3/5/10 Video) & Cek Izin Token Instan: Mengatasi gagal backup 52+ video dengan pemecahan upload ber-part (1 commit manifest per part, checkpoint langsung per video agar progres tidak hilang, tombol Upload 1 Part & Upload Semua Ber-Part Otomatis dengan tombol Jeda), serta pesan error spesifik saat Token PAT Video belum diisi untuk repo publik target."
+    "✦ Adaptive Multi-Playbook v11, Dealing Range Chart LWC & Anti-Paralysis Cockpit: Perombakan Mapping Cockpit dengan 1 Calm Decision Card (3 angka eksekusi M5 + Step-Trailing R-Step 2.5R / Pips 80-150), Quant & Macro-to-Mapping Bridge, Audit Kebocoran Disiplin di Jurnal, Daily Circuit Breaker lintas modul, Chart Dealing Range TradingView Lightweight Charts, pembaruan Bab 10–12 Academy, serta optimasi kompresi & lazy-load AMY."
   ],
-  "version": "2.0.0-pro.488",
-  "versionCode": 950488,
+  "version": "2.0.0-pro.489",
+  "versionCode": 950489,
   "sha256": "fa1e4c116b77bfa7debdcb7188738ff5660ac04ae6cd43993a0c23e2a34d0b2e"
 }

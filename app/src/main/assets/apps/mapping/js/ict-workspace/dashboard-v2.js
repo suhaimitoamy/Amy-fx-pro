@@ -8,6 +8,8 @@
  */
 
 import {
+  computeM15Atr14,
+  computeAdaptivePoiBounds,
   evaluatePoiQualityGate,
   detectMarketRegime,
   requiresHybridRejection,
@@ -16,12 +18,24 @@ import {
   resolveSsotTelemetry,
   formatTp1Subtitle,
   selectScalperDualLayerPoi,
-  evaluateScalperPoiVerdict
+  evaluateScalperPoiVerdict,
+  MAPPING_SESSION_MODES,
+  normalizeSessionMode
 } from './mapping-accuracy.js';
 import { calculateNextGenIndicators } from './nextgen-indicators.js';
 import { resolveGoldSessionState } from '../engine/market-session-clock.js';
 import {
+  ADAPTIVE_TRAIL_MODES,
+  ADAPTIVE_PLAYBOOK_META,
+  normalizeTrailMode,
+  analyzeAdaptivePlaybook,
+  backfillAdaptivePlaybookTrades
+} from './adaptive-playbook-engine.js';
+import {
   BACKFILL_ENGINE_VERSION,
+  GOLD_SL_MIN_USD,
+  GOLD_TIGHT_SL_MIN_USD,
+  GOLD_SPREAD_USD,
   computeGoldSlBuffer,
   computeGoldSlPrice,
   computePoiRecordPnl,
@@ -50,11 +64,29 @@ import {
   evaluateMappingNewsLock
 } from '../engine/cockpit-bridge-helpers.js';
 import {
+  resolveHeroBiasHeadline,
+  resolveMarketActionCue,
+  resolvePrimaryDecisionReason,
+  formatLotCtaPreview,
   computeBiasCompassModel,
   renderBiasCompassSvg,
   computeDealingLadderModel,
-  renderDealingLadderSvg
+  renderDealingLadderSvg,
+  computePoiExecutionRailModel,
+  renderPoiExecutionRailHtml,
+  renderConfluenceSegmentsHtml
 } from './mapping-visuals.js';
+import { calculateLotAndRisk, resolveSyncedProfileAccount } from './lot-calculator.js';
+import { createDealingRangeChart, computeDealingRangePosition } from './dealing-range-chart.js';
+import {
+  computeQuantRegime,
+  computeEmpiricalEdge,
+  computeDynamicRiskSizing,
+  computeQuantHealthScorecard,
+  computeMacroGoldBridge,
+  evaluateMacroAlignment,
+  readDailyCircuitBreaker
+} from './mapping-quant-engine.js';
 
 (function () {
   'use strict';
@@ -75,16 +107,90 @@ import {
   let userLockedTab = false;
   let latestBuyPlan = null;
   let latestSellPlan = null;
+  let latestBuyRailArgs = null;
+  let latestSellRailArgs = null;
   let latestLiveSweepPlan = null;
   let latestLiveSweepSignal = null;
   let latestBuyOverlay = null;
+  let latestCalendarNewsLock = { level: 'SAFE', locked: false, label: '', message: '' };
+
+  function syncPoiExecutionRail(side, args) {
+    const isSell = String(side).toUpperCase() === 'SELL';
+    const railEl = $(isSell ? 'sell-plan-rail' : 'buy-plan-rail');
+    if (!railEl) return;
+    if (!args) {
+      railEl.hidden = true;
+      railEl.innerHTML = '';
+      return;
+    }
+    const model = computePoiExecutionRailModel(args);
+    if (!model.valid) {
+      railEl.hidden = true;
+      railEl.innerHTML = '';
+      return;
+    }
+    railEl.hidden = false;
+    railEl.innerHTML = renderPoiExecutionRailHtml(model);
+  }
   let backupBuyOverlay = null;
   let latestSellOverlay = null;
   let backupSellOverlay = null;
   let lastPublishedPlanSig = '';
   const dualLayerCache = { m15Key: '', m15Ng: null, m5Key: '', m5Ng: null, h1Key: '', h1Ng: null };
+  const KOMPAS_BRIDGE_KEY = 'amy_kompas_macro_bridge_v1';
+  const MACRO_SNAPSHOT_KEY = 'amy_macro_snapshot_v1';
+  let macroBridgeLastFetchMs = 0;
+  let macroBridgeFetchInFlight = false;
 
-  /* ── Interactive Visual Instruments State (3-TF Bias Compass + Vertical Dealing Range Ladder) ── */
+  function readMacroBridgeState(nowMs = Date.now()) {
+    let kompasBridge = null;
+    let macroSnapshot = null;
+    try {
+      const rawKompas = localStorage.getItem(KOMPAS_BRIDGE_KEY);
+      if (rawKompas) kompasBridge = JSON.parse(rawKompas);
+    } catch (_) {}
+    try {
+      const rawSnap = localStorage.getItem(MACRO_SNAPSHOT_KEY);
+      if (rawSnap) macroSnapshot = JSON.parse(rawSnap);
+    } catch (_) {}
+    return computeMacroGoldBridge({ kompasBridge, macroSnapshot, nowMs });
+  }
+
+  async function refreshMacroBridgeFromApi(force = false) {
+    if (macroBridgeFetchInFlight) return;
+    const nowMs = Date.now();
+    if (!force && macroBridgeLastFetchMs > 0 && (nowMs - macroBridgeLastFetchMs) < 180_000) return;
+    const current = readMacroBridgeState(nowMs);
+    if (!force && current.available && !current.stale && (nowMs - current.updatedAt) < 180_000) {
+      macroBridgeLastFetchMs = nowMs;
+      return;
+    }
+    macroBridgeFetchInFlight = true;
+    macroBridgeLastFetchMs = nowMs;
+    try {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 7000) : null;
+      try {
+        const res = await fetch('/api/macro-snapshot', { cache: 'no-store', signal: ctrl?.signal });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.quotes) {
+            const payload = { ...data, _fetchedAt: Date.now() };
+            try { localStorage.setItem(MACRO_SNAPSHOT_KEY, JSON.stringify(payload)); } catch (_) {}
+            if (window.amyfxLastContext) renderPOICards(window.amyfxLastContext);
+          }
+        }
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    } catch (_) {
+      // Non-blocking: keep cached or offline state silently
+    } finally {
+      macroBridgeFetchInFlight = false;
+    }
+  }
+
+  /* ── Interactive Visual Instruments State (RSI Gauge + Lightweight Charts Dealing Range) ── */
   let selectedCompassTf = 'M15';
   let latestCompassModel = null;
   let drLadderMode = 'M15';
@@ -92,6 +198,7 @@ import {
   let latestLadderInputs = null;
   let latestLadderPois = { buy: null, sell: null };
   let latestDrDefaultStatus = { cls: 'zone-eq', text: 'Menghitung posisi zona…' };
+  let dealingRangeChart = null;
 
   /* ── Riwayat Reaksi & Hasil POI State (180 Hari Detail + Arsip Kalender Permanen + Cloud Sync) ── */
   const historyStorage = typeof window !== 'undefined' ? window.localStorage : null;
@@ -129,6 +236,38 @@ import {
         close: Number(c.close)
       }))
       .filter(c => Number.isFinite(c.time) && Number.isFinite(c.open) && Number.isFinite(c.high) && Number.isFinite(c.low) && Number.isFinite(c.close));
+  }
+
+  function extractVisualCandles(amy, tf = 'M15', livePrice = NaN) {
+    const upper = String(tf || 'M15').toUpperCase();
+    const rawFromAmy = amy?.chartCandles?.[upper];
+    let rows = Array.isArray(rawFromAmy) && rawFromAmy.length >= 6 ? rawFromAmy : null;
+    if (!rows && typeof window !== 'undefined') {
+      const chartTf = String(window.amyfxLastIndicators?.tf || document.getElementById('timeframe')?.value || 'M15').toUpperCase();
+      if (upper === 'M5' && Array.isArray(window.amyfxLastCandlesM5) && window.amyfxLastCandlesM5.length >= 6) {
+        rows = window.amyfxLastCandlesM5;
+      } else if (chartTf === upper && Array.isArray(window.amyfxLastCandles) && window.amyfxLastCandles.length >= 6) {
+        rows = window.amyfxLastCandles;
+      }
+    }
+    if (!rows) return [];
+    const normalized = rows
+      .map((c, idx) => ({
+        time: Number(c.open_time ?? c.time) || idx,
+        open: Number(c.open),
+        high: Number(c.high),
+        low: Number(c.low),
+        close: Number(c.close)
+      }))
+      .filter(c => Number.isFinite(c.open) && Number.isFinite(c.high) && Number.isFinite(c.low) && Number.isFinite(c.close) && c.open > 0);
+    if (normalized.length && Number.isFinite(livePrice) && livePrice > 0) {
+      const last = { ...normalized[normalized.length - 1] };
+      last.close = livePrice;
+      if (livePrice > last.high) last.high = livePrice;
+      if (livePrice < last.low) last.low = livePrice;
+      normalized[normalized.length - 1] = last;
+    }
+    return normalized;
   }
 
   function getDualLayerNextGen(amy, chartNg) {
@@ -197,23 +336,30 @@ import {
   }
 
   /* ── Jam WITA (Pill Sesi Header dimiliki 100% oleh market-session-clock.js agar bebas bentrok timer) ── */
+  const WITA_CLOCK_FMT = new Intl.DateTimeFormat('id-ID', {
+    timeZone: 'Asia/Makassar',
+    hour12: false,
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  });
+
   function getWITA() {
-    return new Date().toLocaleTimeString('id-ID', {
-      timeZone: 'Asia/Makassar',
-      hour12: false,
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit'
-    }) + ' WITA';
+    return WITA_CLOCK_FMT.format(new Date()) + ' WITA';
   }
 
   function startClock() {
-    const el = $('hero-clock');
-    if (el) el.textContent = getWITA();
-    setInterval(() => {
+    const syncClock = () => {
       const e = $('hero-clock');
       if (e) e.textContent = getWITA();
+    };
+    syncClock();
+    setInterval(() => {
+      if (!document.hidden) syncClock();
     }, 1000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) syncClock();
+    });
   }
 
   /* ── Single Source of Truth Sync: POI Scalper Pro -> Chart Gold & Hero Entry Distance ── */
@@ -333,6 +479,541 @@ import {
     }
   }
 
+  /* ── Workspace Mode Switcher: Eksekusi Live | Riwayat & Audit ── */
+  let activeWorkspaceTab = 'EXECUTION';
+  function setActiveWorkspaceTab(mode) {
+    const target = String(mode).toUpperCase() === 'AUDIT' ? 'AUDIT' : 'EXECUTION';
+    activeWorkspaceTab = target;
+    const isExec = target === 'EXECUTION';
+
+    const execBtn = $('tab-workspace-exec');
+    const auditBtn = $('tab-workspace-audit');
+    const execPanel = $('cockpit-view-execution');
+    const auditPanel = $('cockpit-view-audit');
+
+    if (execBtn) {
+      execBtn.classList.toggle('is-active', isExec);
+      execBtn.setAttribute('aria-selected', isExec ? 'true' : 'false');
+    }
+    if (auditBtn) {
+      auditBtn.classList.toggle('is-active', !isExec);
+      auditBtn.setAttribute('aria-selected', !isExec ? 'true' : 'false');
+    }
+    if (execPanel) execPanel.hidden = !isExec;
+    if (auditPanel) auditPanel.hidden = isExec;
+
+    if (isExec && typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => {
+        renderDealingLadderView();
+      });
+    }
+  }
+
+  /* ── Adaptive Step-Trailing Mode Switcher: Auto R-Step 2.5R (Default 8/8 Thn) | Manual Pips 80/150 ── */
+  const TRAIL_MODE_STORAGE_KEY = 'amy_adaptive_trail_mode_v1';
+  let activeTrailMode = (() => {
+    try {
+      return normalizeTrailMode(localStorage.getItem(TRAIL_MODE_STORAGE_KEY));
+    } catch (_) {
+      return ADAPTIVE_TRAIL_MODES.R_STEP;
+    }
+  })();
+  let latestAdaptiveState = null;
+  let latestAdaptiveAudit = null;
+  let latestAdaptiveAuditSig = '';
+
+  function setActiveTrailMode(mode, { persist = true, rerender = true } = {}) {
+    const target = normalizeTrailMode(mode);
+    const changed = target !== activeTrailMode;
+    activeTrailMode = target;
+    const isFixed = target === ADAPTIVE_TRAIL_MODES.FIXED_USD;
+
+    const rstepBtn = $('btn-trail-mode-rstep');
+    const fixedBtn = $('btn-trail-mode-fixed');
+    if (rstepBtn) {
+      rstepBtn.classList.toggle('is-active', !isFixed);
+      rstepBtn.setAttribute('aria-pressed', !isFixed ? 'true' : 'false');
+    }
+    if (fixedBtn) {
+      fixedBtn.classList.toggle('is-active', isFixed);
+      fixedBtn.setAttribute('aria-pressed', isFixed ? 'true' : 'false');
+    }
+
+    if (persist) {
+      try {
+        localStorage.setItem(TRAIL_MODE_STORAGE_KEY, activeTrailMode);
+      } catch (_) {}
+    }
+
+    if (changed && rerender) {
+      latestAdaptiveAuditSig = '';
+      if (window.amyfxLastContext) {
+        renderAdaptivePlaybookDeck(window.amyfxLastContext);
+        renderAdaptiveAuditPanel(window.amyfxLastContext);
+      } else {
+        renderAdaptivePlaybookDeck({});
+      }
+    }
+  }
+
+  function syncAdaptiveAlarmButton() {
+    const btn = $('btn-adp-alarm');
+    if (!btn) return;
+    const plan = latestAdaptiveState?.executionPlan;
+    const target = Number.isFinite(plan?.entry) ? plan.entry : NaN;
+    const existing = Number.isFinite(target) ? findActiveAlarmNear(target) : null;
+    if (existing) {
+      btn.classList.add('is-armed');
+      btn.textContent = `Alarm $${Number(existing.targetPrice).toFixed(2)}`;
+      btn.title = 'Alarm M5 sudah aktif — klik untuk kelola';
+    } else {
+      btn.classList.remove('is-armed');
+      btn.textContent = 'Alarm M5';
+      btn.title = Number.isFinite(target)
+        ? `Pasang alarm 1-klik di trigger M5 $${target.toFixed(2)}`
+        : 'Pasang alarm harga M5';
+    }
+  }
+
+  function getAdaptiveCandleSets(ctx) {
+    const amy = window.amyfxLastAmy || ctx?.amy || {};
+    const h1Candles = Array.isArray(amy?.chartCandles?.H1) ? amy.chartCandles.H1 : [];
+    const m15Candles = Array.isArray(amy?.chartCandles?.M15) && amy.chartCandles.M15.length
+      ? amy.chartCandles.M15
+      : (Array.isArray(window.amyfxLastCandles) && String(window.amyfxLastIndicators?.tf || 'M15').toUpperCase() === 'M15' ? window.amyfxLastCandles : []);
+    const m5Candles = Array.isArray(amy?.chartCandles?.M5) && amy.chartCandles.M5.length
+      ? amy.chartCandles.M5
+      : (Array.isArray(window.amyfxLastCandlesM5) ? window.amyfxLastCandlesM5 : []);
+    return { amy, h1Candles, m15Candles, m5Candles };
+  }
+
+  function renderAdaptivePlaybookDeck(ctx, overrideLivePrice = NaN) {
+    const deck = $('card-adaptive-cockpit');
+    if (!deck) return;
+
+    const { amy, h1Candles, m15Candles, m5Candles } = getAdaptiveCandleSets(ctx);
+    const { ngM15: ng } = getDualLayerNextGen(amy, window.amyfxLastIndicators);
+
+    const livePrice = Number.isFinite(overrideLivePrice) && overrideLivePrice > 0
+      ? overrideLivePrice
+      : (num(window.amyfxCurrentPrice) || num(ctx?.price) || num(amy?.livePrice));
+    const pdh = num(amy?.levels?.pdh ?? ng?.keyLevels?.pdh);
+    const pdl = num(amy?.levels?.pdl ?? ng?.keyLevels?.pdl);
+    const asiaHigh = num(amy?.levels?.asiaHigh ?? ng?.keyLevels?.asiaHigh);
+    const asiaLow = num(amy?.levels?.asiaLow ?? ng?.keyLevels?.asiaLow);
+
+    const state = analyzeAdaptivePlaybook({
+      h1Candles,
+      m15Candles,
+      m5Candles,
+      livePrice,
+      nowMs: Date.now(),
+      pdh,
+      pdl,
+      asiaHigh,
+      asiaLow,
+      trailMode: activeTrailMode
+    });
+    latestAdaptiveState = state;
+    try { window.AmyAdaptivePlaybook = state; } catch (_) {}
+
+    // 1. Calm 1-Line Context Summary (Zero pills, unboxed typography)
+    const regShort = state.regime.code === 'EXPANSION' ? 'Expansion'
+      : state.regime.code === 'RANGING' ? 'Ranging'
+      : state.regime.code === 'WHIPSAW' ? 'Whipsaw'
+      : 'Balanced';
+    const tfStr = (state.structure.h4.dir === state.structure.h1.dir && state.structure.h1.dir === state.structure.m15.dir && state.structure.h1.dir !== 0)
+      ? `H4/H1/M15 ${state.structure.h1.dir === 1 ? 'Bull' : 'Bear'}`
+      : `H4 ${state.structure.h4.label} · M15 ${state.structure.m15.label}`;
+    const ctxLineEl = $('adp-calm-context-line');
+    if (ctxLineEl) {
+      ctxLineEl.textContent = `${regShort} · ${tfStr} · DR ${state.regime.drPct}%`;
+    }
+    const sessLineEl = $('adp-calm-session-line');
+    if (sessLineEl) {
+      sessLineEl.textContent = state.killzone.inKillzone
+        ? `${state.killzone.label} (${state.killzone.shortLabel})`
+        : state.killzone.label;
+      sessLineEl.className = `adp-calm-sess${state.killzone.inKillzone ? ' is-kz' : ''}`;
+    }
+
+    const regEl = $('adp-regime-badge');
+    if (regEl) {
+      regEl.textContent = regShort;
+      regEl.className = `adp-regime-inline is-${state.regime.code.toLowerCase()}`;
+    }
+    const metEl = $('adp-regime-metrics');
+    if (metEl) {
+      metEl.textContent = `ER ${state.regime.er15.toFixed(2)} · ATR% ${state.regime.atrPct15}% · M5 ATR $${state.regime.atr5.toFixed(2)} · DR ${state.regime.drPct}%`;
+    }
+
+    // 2. 3 User Killzones Inline Text
+    const kzMap = [
+      { id: 'adp-kz-asia', code: 'ASIA_KZ' },
+      { id: 'adp-kz-london', code: 'LONDON_KZ' },
+      { id: 'adp-kz-ny', code: 'NY_KZ' }
+    ];
+    for (const item of kzMap) {
+      const el = $(item.id);
+      if (!el) continue;
+      const isNow = state.killzone.id === item.code;
+      el.classList.toggle('is-active', isNow);
+      el.setAttribute('aria-current', isNow ? 'true' : 'false');
+    }
+
+    // 3. 4-TF Structural Stack (inside disclosure)
+    const setTfCell = (cellId, valId, dir) => {
+      const cell = $(cellId);
+      const val = $(valId);
+      const tone = dir === 1 ? 'is-bull' : (dir === -1 ? 'is-bear' : 'is-neutral');
+      if (cell) cell.className = `adp-tf-item ${tone}`;
+      if (val) val.textContent = dir === 1 ? 'Bull' : (dir === -1 ? 'Bear' : 'Netral');
+    };
+    setTfCell('adp-tf-h4', 'adp-tf-h4-val', state.structure.h4.dir);
+    setTfCell('adp-tf-h1', 'adp-tf-h1-val', state.structure.h1.dir);
+    setTfCell('adp-tf-m15', 'adp-tf-m15-val', state.structure.m15.dir);
+    setTfCell('adp-tf-m5', 'adp-tf-m5-val', state.structure.m5.dir);
+
+    // 4. Primary Active Playbook Verdict Hero (Zero pills, zero thick border)
+    const pb = state.activePlaybook;
+    const strip = $('adp-decision-strip');
+    const stSlug = String(pb.status || 'STANDBY').toLowerCase();
+    if (strip) {
+      strip.className = `adp-verdict-hero is-${stSlug}${pb.side === 'BUY' ? ' is-buy' : (pb.side === 'SELL' ? ' is-sell' : '')}`;
+    }
+    const stTag = $('adp-status-tag');
+    if (stTag) {
+      const stLabels = {
+        TRIGGERED: 'Terkonfirmasi M5',
+        ARMED: 'Siaga di Lokasi',
+        STANDBY: 'Memantau',
+        BLOCKED: 'Tahan Entry',
+        INACTIVE: 'Menunggu'
+      };
+      stTag.textContent = stLabels[pb.status] || pb.status;
+      stTag.className = `adp-status-text is-${stSlug}`;
+    }
+    const pbNameEl = $('adp-playbook-name');
+    if (pbNameEl) pbNameEl.textContent = pb.name || 'Standby';
+    const tierEl = $('adp-tier-tag');
+    if (tierEl) tierEl.textContent = `${pb.tier}${pb.wfaTag ? ` · ${pb.wfaTag}` : ''}`;
+    const sideEl = $('adp-side-tag');
+    if (sideEl) {
+      sideEl.textContent = pb.side || 'Netral';
+      sideEl.className = `adp-side-text ${pb.side === 'BUY' ? 'is-buy' : (pb.side === 'SELL' ? 'is-sell' : 'is-neutral')}`;
+    }
+    const tgtModeEl = $('adp-target-mode-tag');
+    if (tgtModeEl) {
+      tgtModeEl.textContent = pb.status === 'BLOCKED'
+        ? 'Proteksi Modal'
+        : (pb.isRunner ? 'Target Runner 2R–9R' : 'Target Scalp Swing M5');
+    }
+    const cueEl = $('adp-headline-cue');
+    if (cueEl) cueEl.textContent = state.headlineCue;
+
+    // 5. Zoom-In M5 Details (used in Metric #1 sub + Disclosure A)
+    const m5StateEl = $('adp-m5-state-label');
+    if (m5StateEl) {
+      m5StateEl.textContent = state.structure.m5.bullBreak
+        ? 'Close M5 tembus atas ✓'
+        : (state.structure.m5.bearBreak ? 'Close M5 tembus bawah ✓' : `Tunggu close M5 tembus ${pb.side === 'SELL' ? 'bawah' : 'atas'}`);
+      m5StateEl.className = `adp-metric-sub ${state.structure.m5.bullBreak ? 'is-buy' : (state.structure.m5.bearBreak ? 'is-sell' : '')}`;
+    }
+    const m5HiEl = $('adp-m5-high');
+    if (m5HiEl) m5HiEl.textContent = Number.isFinite(state.structure.m5.triggerHigh) ? `$${state.structure.m5.triggerHigh.toFixed(2)}` : '—';
+    const m5LoEl = $('adp-m5-low');
+    if (m5LoEl) m5LoEl.textContent = Number.isFinite(state.structure.m5.triggerLow) ? `$${state.structure.m5.triggerLow.toFixed(2)}` : '—';
+
+    const swEl = $('adp-sweep-state');
+    if (swEl) {
+      if (state.activeSweep) {
+        swEl.textContent = `${state.activeSweep.levelName} $${state.activeSweep.levelPrice.toFixed(2)} → ${state.activeSweep.side}`;
+        swEl.className = `adp-num ${state.activeSweep.side === 'BUY' ? 'is-buy' : 'is-sell'}`;
+      } else {
+        swEl.textContent = 'Belum ada sweep';
+        swEl.className = 'adp-num is-muted';
+      }
+    }
+    const radarEl = $('adp-htf-radar');
+    if (radarEl) {
+      if (state.htfRadar.status === 'RADAR_ACTIVE' && state.htfRadar.zone) {
+        const z = state.htfRadar.zone;
+        radarEl.textContent = `Sentuh ${z.tf} ${z.kind} ${z.side} ($${z.lo.toFixed(1)}–$${z.hi.toFixed(1)})`;
+        radarEl.className = 'adp-num is-gold';
+      } else {
+        radarEl.textContent = 'Bebas hambatan POI H4/H1';
+        radarEl.className = 'adp-num is-muted';
+      }
+    }
+
+    // 6. 3 Main Execution Numbers (Trigger Entry · SL Ketat M5 · Target & BEP)
+    const plan = state.executionPlan;
+    const riskBadge = $('adp-risk-badge');
+    if (riskBadge) {
+      if (Number.isFinite(plan.riskUsd)) {
+        const slTag = plan.slStatus === 'WIDE' ? 'Lebar' : 'Ketat';
+        riskBadge.textContent = `Risiko $${plan.riskUsd.toFixed(2)} (${plan.riskPips}p) · ${slTag}`;
+        riskBadge.className = `adp-metric-sub ${plan.slStatus === 'WIDE' ? 'is-gold' : ''}`;
+      } else {
+        riskBadge.textContent = 'Risiko —';
+        riskBadge.className = 'adp-metric-sub';
+      }
+    }
+    const entryEl = $('adp-plan-entry');
+    if (entryEl) {
+      entryEl.textContent = Number.isFinite(plan.entry) ? `$${plan.entry.toFixed(2)}` : '—';
+      entryEl.className = `adp-metric-val ${plan.side === 'BUY' ? 'is-buy' : 'is-sell'}`;
+    }
+    const slEl = $('adp-plan-sl');
+    if (slEl) slEl.textContent = Number.isFinite(plan.sl) ? `$${plan.sl.toFixed(2)}` : '—';
+    const swingTpEl = $('adp-plan-swing-tp');
+    let rrText = '';
+    if (swingTpEl) {
+      if (Number.isFinite(plan.swingTp) && Number.isFinite(plan.entry) && Number.isFinite(plan.riskUsd) && plan.riskUsd > 0) {
+        const rr = Math.abs(plan.swingTp - plan.entry) / plan.riskUsd;
+        rrText = `${rr.toFixed(1)}R Swing`;
+        swingTpEl.textContent = `$${plan.swingTp.toFixed(2)}`;
+      } else {
+        swingTpEl.textContent = '—';
+      }
+    }
+    const bepStep = plan.trailing?.valid ? plan.trailing.steps[0] : null;
+    const targetBepSub = $('adp-target-bep-sub');
+    if (targetBepSub) {
+      const bepPart = bepStep ? `BEP $${bepStep.triggerPrice.toFixed(2)}` : 'BEP —';
+      const runPart = Number.isFinite(plan.maxRunnerPrice) ? `Maks 9R $${plan.maxRunnerPrice.toFixed(0)}` : '';
+      targetBepSub.textContent = [rrText, bepPart, runPart].filter(Boolean).join(' · ') || '—';
+    }
+    const runnerEl = $('adp-plan-runner-tp');
+    if (runnerEl) runnerEl.textContent = Number.isFinite(plan.maxRunnerPrice) ? `Runner 9R $${plan.maxRunnerPrice.toFixed(2)}` : '—';
+
+    // 7. Step-Trailing Protection Ladder (inside Disclosure A) + Summary preview
+    const trailCap = $('adp-trail-mode-caption');
+    if (trailCap) {
+      trailCap.textContent = state.trailMode === ADAPTIVE_TRAIL_MODES.FIXED_USD
+        ? 'Pips (+80p BEP · +150p Lock +50p)'
+        : 'R-Step (+2.5R BEP · +4R Lock +1.5R)';
+    }
+    const discTrailMeta = $('adp-disc-trail-meta');
+    if (discTrailMeta) {
+      const modeLbl = state.trailMode === ADAPTIVE_TRAIL_MODES.FIXED_USD ? 'Pips 80/150' : 'R-Step 2.5R';
+      discTrailMeta.textContent = bepStep
+        ? `${modeLbl} · BEP $${bepStep.triggerPrice.toFixed(2)}`
+        : modeLbl;
+    }
+    const trailBody = $('adp-trail-tbody');
+    if (trailBody) {
+      const steps = plan.trailing?.valid ? plan.trailing.steps : [];
+      if (!steps.length) {
+        trailBody.innerHTML = '<tr><td colspan="3" class="adp-trail-empty">Menunggu candle M5 untuk tangga SL…</td></tr>';
+      } else {
+        trailBody.innerHTML = steps.map(s => {
+          const trigMeta = state.trailMode === ADAPTIVE_TRAIL_MODES.FIXED_USD
+            ? `+${s.triggerPips}p`
+            : `+${s.triggerR}R`;
+          const stageText = s.stage === 'BEP'
+            ? 'BEP'
+            : (state.trailMode === ADAPTIVE_TRAIL_MODES.FIXED_USD ? `+${s.lockPips}p` : s.label.replace(/^Kunci\s+/, '').replace(/\s*·\s*Max 9R/, ''));
+          const lockMeta = s.stage === 'BEP'
+            ? 'Entry'
+            : (state.trailMode === ADAPTIVE_TRAIL_MODES.FIXED_USD ? `+${s.lockPips}p` : `+$${s.lockUsd.toFixed(0)}`);
+          return `<tr class="${s.stage === 'BEP' ? 'is-bep-row' : ''}">`
+            + `<td class="adp-tr-stage">${stageText}</td>`
+            + `<td class="adp-tr-num">$${s.triggerPrice.toFixed(2)} <em>${trigMeta}</em></td>`
+            + `<td class="adp-tr-lock">$${s.lockPrice.toFixed(2)} <em>${lockMeta}</em></td>`
+            + `</tr>`;
+        }).join('');
+      }
+    }
+
+    // 8. 4-Playbook Hairline List (inside Disclosure B) + Summary preview
+    const activeCount = state.playbooks.filter(p => p.status === 'TRIGGERED' || p.status === 'ARMED').length;
+    const discPbMeta = $('adp-disc-pb-meta');
+    if (discPbMeta) {
+      discPbMeta.textContent = activeCount > 0
+        ? `${activeCount} Siaga · ${regShort} (ER ${state.regime.er15.toFixed(2)})`
+        : `${regShort} · ER ${state.regime.er15.toFixed(2)}`;
+    }
+    const deepPreviewEl = $('mapping-deep-preview');
+    if (deepPreviewEl) {
+      deepPreviewEl.textContent = `Dealing Range ${state.regime.drPct}% · Struktur 3-TF · Peta Zona POI`;
+    }
+
+    const matrixEl = $('adp-playbook-matrix');
+    if (matrixEl) {
+      const statusText = s => {
+        if (s === 'TRIGGERED') return 'Aktif M5';
+        if (s === 'ARMED') return 'Siaga';
+        if (s === 'STANDBY') return 'Pantau';
+        if (s === 'BLOCKED') return 'Tahan';
+        return 'Off';
+      };
+      matrixEl.innerHTML = state.playbooks.map(p => {
+        const cls = String(p.status || 'INACTIVE').toLowerCase();
+        const isPrimary = pb.id === p.id;
+        return `<div class="adp-pb-row is-${cls}${isPrimary ? ' is-primary' : ''}">`
+          + `<div class="adp-pb-row-left">`
+          + `<strong class="adp-pb-title">${p.shortName}</strong>`
+          + `<span class="adp-pb-desc">${p.detail}</span>`
+          + `</div>`
+          + `<span class="adp-pb-status is-${cls}">${statusText(p.status)}${p.side ? ` · ${p.side}` : ''}</span>`
+          + `</div>`;
+      }).join('');
+    }
+
+    syncAdaptiveAlarmButton();
+  }
+
+  function renderAdaptiveAuditPanel(ctx) {
+    const card = $('card-adaptive-audit');
+    if (!card) return;
+
+    const { h1Candles, m15Candles, m5Candles } = getAdaptiveCandleSets(ctx);
+
+    const lastM5Ts = m5Candles.length ? Number(m5Candles[m5Candles.length - 1]?.open_time ?? m5Candles[m5Candles.length - 1]?.time ?? 0) : 0;
+    const sig = `${activeTrailMode}|${m5Candles.length}|${lastM5Ts}|${m15Candles.length}|${h1Candles.length}`;
+    if (sig !== latestAdaptiveAuditSig || !latestAdaptiveAudit) {
+      latestAdaptiveAuditSig = sig;
+      latestAdaptiveAudit = backfillAdaptivePlaybookTrades({
+        h1Candles,
+        m15Candles,
+        m5Candles,
+        trailMode: activeTrailMode
+      });
+    }
+
+    const res = latestAdaptiveAudit;
+    const s = res.summary;
+
+    const modeBadge = $('adp-audit-mode-badge');
+    if (modeBadge) {
+      modeBadge.textContent = activeTrailMode === ADAPTIVE_TRAIL_MODES.FIXED_USD
+        ? 'Mode Pips 80/150 · Validasi 2019–2026'
+        : 'R-Step 2.5R · Validasi 2019–2026 (8/8 Thn)';
+    }
+
+    const totEl = $('adp-audit-total');
+    if (totEl) totEl.textContent = s.open > 0 ? `${s.total} (+${s.open} aktif)` : String(s.total);
+    const wrEl = $('adp-audit-wr');
+    if (wrEl) wrEl.textContent = s.total ? `${s.wr.toFixed(1)}%` : '—';
+    const netEl = $('adp-audit-netr');
+    if (netEl) {
+      netEl.textContent = s.total ? `${s.netR >= 0 ? '+' : ''}${s.netR.toFixed(2)}R` : '—';
+      netEl.className = s.total ? (s.netR > 0 ? 'is-buy' : (s.netR < 0 ? 'is-sell' : '')) : '';
+    }
+    const pfEl = $('adp-audit-pf');
+    if (pfEl) {
+      pfEl.textContent = s.total ? s.pf.toFixed(2) : '—';
+      pfEl.className = s.total ? (s.pf >= 1.15 ? 'is-buy' : (s.pf < 1 ? 'is-sell' : '')) : '';
+    }
+
+    const stripEl = $('adp-audit-pb-strip');
+    if (stripEl) {
+      const order = ['EXPANSION_PULLBACK', 'RANGE_EDGE', 'JUDAS_SWEEP', 'EXPANSION_BREAKOUT'];
+      stripEl.innerHTML = order.map(key => {
+        const meta = ADAPTIVE_PLAYBOOK_META[key];
+        const stat = res.byPlaybook[key] || { n: 0, wins: 0, netR: 0 };
+        const netStr = stat.n ? `${stat.netR >= 0 ? '+' : ''}${stat.netR.toFixed(1)}R` : '0R';
+        const tone = stat.n ? (stat.netR > 0 ? 'is-buy' : (stat.netR < 0 ? 'is-sell' : '')) : '';
+        return `<span class="adp-audit-pb-inline">${meta.shortName} <b class="${tone}">${stat.n}x (${netStr})</b></span>`;
+      }).join('<span class="adp-sep" aria-hidden="true">·</span>');
+    }
+
+    const tbody = $('adp-audit-tbody');
+    if (tbody) {
+      if (!res.trades.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="adp-trail-empty">Belum ada setup terpicu pada buffer candle M5/M15/H1 saat ini.</td></tr>';
+      } else {
+        tbody.innerHTML = res.trades.slice(0, 15).map(tr => {
+          const clock = formatWitaClock(tr.t);
+          const sideCls = tr.side === 'BUY' ? 'is-buy' : 'is-sell';
+          const pnlCls = tr.exitReason === 'OPEN' ? 'is-gold' : (tr.pnlR > 0.05 ? 'is-buy' : (tr.pnlR < -0.05 ? 'is-sell' : 'is-muted'));
+          const reasonMap = {
+            TP: 'TP',
+            TRAIL_WIN: 'Trail ✓',
+            BEP: 'BEP',
+            SL: 'SL',
+            TIME: 'Tutup',
+            OPEN: 'Aktif'
+          };
+          const resLabel = tr.exitReason === 'OPEN'
+            ? 'Aktif'
+            : `${tr.pnlR >= 0 ? '+' : ''}${tr.pnlR.toFixed(2)}R · ${reasonMap[tr.exitReason] || tr.exitReason}`;
+          return `<tr>`
+            + `<td class="adp-td-mono">${clock}</td>`
+            + `<td><strong>${tr.playbookName}</strong><span class="adp-td-sub">${tr.killzone}</span></td>`
+            + `<td class="adp-td-side ${sideCls}">${tr.side}</td>`
+            + `<td class="adp-td-mono">$${tr.entry.toFixed(2)}<span class="adp-td-sub">SL $${tr.sl.toFixed(2)}</span></td>`
+            + `<td class="adp-td-mono">+${tr.peakR.toFixed(1)}R</td>`
+            + `<td class="adp-td-res ${pnlCls}">${resLabel}</td>`
+            + `</tr>`;
+        }).join('');
+      }
+    }
+
+    const auditCountEl = $('workspace-audit-count');
+    if (auditCountEl && res.trades.length > 0 && auditCountEl.hidden) {
+      auditCountEl.textContent = String(res.trades.length);
+      auditCountEl.hidden = false;
+    }
+  }
+
+  /* ── Session Mode Switcher: NY COMEX (Default v10) | Asia + NY (Directional Asia M15) ── */
+  const SESSION_MODE_STORAGE_KEY = 'amy_mapping_session_mode_v1';
+  let activeSessionMode = (() => {
+    try {
+      return normalizeSessionMode(localStorage.getItem(SESSION_MODE_STORAGE_KEY));
+    } catch (_) {
+      return MAPPING_SESSION_MODES.NY_COMEX;
+    }
+  })();
+
+  function setActiveSessionMode(mode, { persist = true, rerender = true } = {}) {
+    const target = normalizeSessionMode(mode);
+    const changed = target !== activeSessionMode;
+    activeSessionMode = target;
+    const isAsiaNy = target === MAPPING_SESSION_MODES.ASIA_NY;
+
+    const nyBtn = $('btn-session-mode-ny');
+    const asiaNyBtn = $('btn-session-mode-asia-ny');
+    if (nyBtn) {
+      nyBtn.classList.toggle('is-active', !isAsiaNy);
+      nyBtn.setAttribute('aria-pressed', !isAsiaNy ? 'true' : 'false');
+    }
+    if (asiaNyBtn) {
+      asiaNyBtn.classList.toggle('is-active', isAsiaNy);
+      asiaNyBtn.setAttribute('aria-pressed', isAsiaNy ? 'true' : 'false');
+    }
+
+    if (persist) {
+      try {
+        localStorage.setItem(SESSION_MODE_STORAGE_KEY, activeSessionMode);
+      } catch (_) {}
+    }
+
+    if (changed && rerender) {
+      // Refresh 48h BACKFILL records for the newly chosen session mode while preserving ALL LIVE records
+      const cutoff48h = Date.now() - 48 * 3600 * 1000;
+      if (mappingHistoryState && Array.isArray(mappingHistoryState.poiRecords)) {
+        mappingHistoryState = {
+          ...mappingHistoryState,
+          poiRecords: mappingHistoryState.poiRecords.filter(
+            r => !(r?.source === 'BACKFILL' && Number(r.touchedAt || 0) >= cutoff48h)
+          ),
+          timelineEvents: (mappingHistoryState.timelineEvents || []).filter(
+            e => !(e?.source === 'BACKFILL' && (e.category === 'POI_TOUCH' || e.category === 'POI_OUTCOME') && Number(e.ts || 0) >= cutoff48h)
+          )
+        };
+      }
+      lastHistoryBackfillKey = '';
+      if (window.amyfxLastContext) {
+        renderPOICards(window.amyfxLastContext);
+      } else {
+        renderMappingHistory();
+      }
+    }
+  }
+
   /* ── Tab Switcher BUY / SELL ── */
   function setActivePoiTab(side, isManual) {
     const target = String(side).toUpperCase() === 'SELL' ? 'SELL' : 'BUY';
@@ -368,7 +1049,7 @@ import {
     const captionEl = $('hero-compass-caption');
     if (captionEl) {
       captionEl.textContent = model.alignmentLabel;
-      captionEl.className = `hero-compass-caption is-${model.tone}`;
+      captionEl.className = `hero-align-meta is-${model.tone}`;
     }
     const segByKey = new Map(model.segments.map(s => [s.key, s]));
     const tabsRoot = $('hero-tf-tabs');
@@ -399,6 +1080,122 @@ import {
     }
   }
 
+  function ensureDealingRangeChart() {
+    if (dealingRangeChart) return dealingRangeChart;
+    const host = $('dr-chart');
+    if (!host || typeof window === 'undefined' || !window.LightweightCharts) return null;
+    dealingRangeChart = createDealingRangeChart(host, {
+      onCrosshairChange(info) {
+        const hud = $('dr-chart-hud');
+        if (!hud || !info) return;
+        const pctPart = info.pct !== null ? ` · ${info.pct}%` : '';
+        const modeTag = info.mode === 'MAJOR' ? 'PDL–PDH' : info.tf;
+        hud.textContent = `${modeTag} · O ${fmt(info.open)}  H ${fmt(info.high)}  L ${fmt(info.low)}  C ${fmt(info.close)}${pctPart}`;
+      }
+    });
+    return dealingRangeChart;
+  }
+
+  let latestDrPositionArgs = null;
+
+  function syncDealingPositionMeter(args) {
+    if (!args) return;
+    latestDrPositionArgs = args;
+    const meter = $('dr-position-meter');
+    if (!meter) return;
+    const pos = computeDealingRangePosition(args);
+    if (!pos.valid) return;
+
+    meter.dataset.zoneTone = pos.tone;
+    meter.dataset.outOfRange = pos.outOfRange;
+    meter.dataset.topBoundary = pos.topBoundaryHighlight.status;
+    meter.dataset.bottomBoundary = pos.bottomBoundaryHighlight.status;
+
+    const zoneEl = $('dr-pos-zone');
+    if (zoneEl) {
+      zoneEl.textContent = pos.shortZoneLabel || pos.zoneLabel;
+      zoneEl.className = `dr-pos-zone is-${pos.tone}`;
+      zoneEl.title = pos.zoneLabel;
+    }
+
+    const readoutEl = $('dr-pos-readout');
+    if (readoutEl) {
+      readoutEl.textContent = `$${fmt(pos.livePrice)}`;
+      readoutEl.className = `dr-pos-readout is-${pos.tone}`;
+      readoutEl.title = `$${fmt(pos.livePrice)} · ${pos.shortPctText}`;
+    }
+
+    const marker = $('dr-pos-marker');
+    if (marker) {
+      marker.style.bottom = `${pos.verticalBottomPct}%`;
+      marker.className = `dr-vpos-marker is-${pos.tone}${pos.outOfRange !== 'INSIDE' ? ' is-overflow' : ''}`;
+    }
+
+    const markerPctEl = $('dr-pos-marker-pct');
+    if (markerPctEl) {
+      markerPctEl.textContent = pos.markerPctLabel;
+    }
+
+    const track = $('dr-pos-track');
+    if (track) {
+      track.setAttribute(
+        'aria-label',
+        `Current Price Position $${fmt(pos.livePrice)} (${pos.shortPctText}) — ${pos.zoneLabel}, range ${pos.botName} $${fmt(pos.low)} to ${pos.topName} $${fmt(pos.high)}`
+      );
+    }
+
+    const capHigh = $('dr-pos-cap-high');
+    if (capHigh) {
+      capHigh.className = `dr-vpos-cap dr-vpos-cap--high${pos.topBoundaryHighlight.breached ? ' is-breached' : ''}`;
+    }
+    const capLow = $('dr-pos-cap-low');
+    if (capLow) {
+      capLow.className = `dr-vpos-cap dr-vpos-cap--low${pos.bottomBoundaryHighlight.breached ? ' is-breached' : ''}`;
+    }
+
+    const highLbl = $('dr-pos-high-lbl');
+    if (highLbl) {
+      const topSuffix = pos.topBoundaryHighlight.breached ? ` ${pos.topBoundaryHighlight.status}` : '';
+      highLbl.textContent = `100% ${pos.topName}${topSuffix}`;
+    }
+    const highPriceEl = $('dr-pos-high-price');
+    if (highPriceEl) {
+      highPriceEl.textContent = `$${fmt(pos.high)}`;
+    }
+
+    const lowLbl = $('dr-pos-low-lbl');
+    if (lowLbl) {
+      const botSuffix = pos.bottomBoundaryHighlight.breached ? ` ${pos.bottomBoundaryHighlight.status}` : '';
+      lowLbl.textContent = `0% ${pos.botName}${botSuffix}`;
+    }
+    const lowPriceEl = $('dr-pos-low-price');
+    if (lowPriceEl) {
+      lowPriceEl.textContent = `$${fmt(pos.low)}`;
+    }
+
+    const eqLbl = $('dr-pos-eq-lbl');
+    if (eqLbl) {
+      eqLbl.textContent = '50%';
+      eqLbl.title = `EQ 50% · $${fmt(pos.eq)}`;
+    }
+
+    const placePoiPin = (elId, poi) => {
+      const pin = $(elId);
+      if (!pin) return;
+      const ce = Number(poi?.ce ?? ((Number(poi?.low) + Number(poi?.high)) / 2));
+      if (!Number.isFinite(ce) || ce < pos.low || ce > pos.high) {
+        pin.hidden = true;
+        return;
+      }
+      const poiPct = Math.max(2, Math.min(98, ((ce - pos.low) / pos.span) * 100));
+      pin.style.bottom = `${poiPct.toFixed(1)}%`;
+      pin.title = `${poi.side || ''} ${poi.kind || 'POI'} CE $${fmt(ce)}`.trim();
+      pin.hidden = false;
+    };
+    placePoiPin('dr-pos-poi-buy', args.buyPoi);
+    placePoiPin('dr-pos-poi-sell', args.sellPoi);
+  }
+
   function renderDealingLadderView() {
     const inputs = latestLadderInputs || {};
     const model = computeDealingLadderModel({
@@ -407,9 +1204,32 @@ import {
       buyPoi: latestLadderPois.buy,
       sellPoi: latestLadderPois.sell
     });
-    const wrap = $('dr-ladder-svg');
-    if (wrap) {
-      wrap.innerHTML = renderDealingLadderSvg(model, selectedDrZone);
+
+    const drChartInst = ensureDealingRangeChart();
+    if (drChartInst) {
+      const candles = model.mode === 'MAJOR'
+        ? (Array.isArray(inputs.candlesH1) && inputs.candlesH1.length >= 6 ? inputs.candlesH1 : (inputs.candlesM15 || []))
+        : (Array.isArray(inputs.candlesM15) && inputs.candlesM15.length >= 6 ? inputs.candlesM15 : []);
+      drChartInst.update({
+        candles,
+        tf: model.candleTf,
+        mode: model.mode,
+        low: model.low,
+        high: model.high,
+        eq: model.eq,
+        topName: model.topName,
+        botName: model.botName,
+        isBslSwept: model.isBslSwept,
+        isSslSwept: model.isSslSwept,
+        isBullBreakout: model.isBullBreakout,
+        isBearBreakdown: model.isBearBreakdown,
+        buyPoi: latestLadderPois.buy,
+        sellPoi: latestLadderPois.sell,
+        livePrice: model.livePrice
+      });
+    } else {
+      const wrap = $('dr-ladder-svg') || $('dr-chart');
+      if (wrap) wrap.innerHTML = renderDealingLadderSvg(model, selectedDrZone);
     }
 
     const btnM15 = $('dr-mode-m15');
@@ -428,6 +1248,62 @@ import {
 
     const pctTag = $('dr-pct-tag');
     if (pctTag) pctTag.textContent = `${model.pct}%`;
+
+    syncDealingPositionMeter({
+      low: model.low,
+      high: model.high,
+      eq: model.eq,
+      livePrice: model.livePrice,
+      topName: model.topName,
+      botName: model.botName,
+      isBslSwept: model.isBslSwept,
+      isSslSwept: model.isSslSwept,
+      isBullBreakout: model.isBullBreakout,
+      isBearBreakdown: model.isBearBreakdown,
+      buyPoi: latestLadderPois.buy,
+      sellPoi: latestLadderPois.sell
+    });
+
+    // Populate clean 3-column Dealing Range telemetry strip
+    const widthLblEl = $('dr-metric-width-lbl');
+    const widthValEl = $('dr-metric-width');
+    const highLblEl = $('dr-metric-high-lbl');
+    const highValEl = $('dr-metric-high-val');
+    const lowLblEl = $('dr-metric-low-lbl');
+    const lowValEl = $('dr-metric-low-val');
+
+    if (widthLblEl) widthLblEl.textContent = model.mode === 'MAJOR' ? 'Lebar PDL–PDH' : 'Lebar Range';
+    if (widthValEl) {
+      widthValEl.textContent = Number.isFinite(model.rangeWidth) ? `$${model.rangeWidth.toFixed(2)}` : '—';
+    }
+    if (highLblEl) highLblEl.textContent = `Ke ${model.topName}`;
+    if (highValEl) {
+      if (!Number.isFinite(model.distToHigh)) {
+        highValEl.textContent = '—';
+        highValEl.className = 'dr-metric-num';
+      } else if (model.distToHigh <= 0) {
+        const over = Math.abs(model.distToHigh).toFixed(2);
+        highValEl.textContent = model.isBullBreakout ? `Break +$${over}` : `Tersapu +$${over}`;
+        highValEl.className = 'dr-metric-num is-gold';
+      } else {
+        highValEl.textContent = `+$${model.distToHigh.toFixed(2)}`;
+        highValEl.className = 'dr-metric-num is-sell';
+      }
+    }
+    if (lowLblEl) lowLblEl.textContent = `Ke ${model.botName}`;
+    if (lowValEl) {
+      if (!Number.isFinite(model.distToLow)) {
+        lowValEl.textContent = '—';
+        lowValEl.className = 'dr-metric-num';
+      } else if (model.distToLow >= 0) {
+        const under = Math.abs(model.distToLow).toFixed(2);
+        lowValEl.textContent = model.isBearBreakdown ? `Break -$${under}` : `Tersapu -$${under}`;
+        lowValEl.className = 'dr-metric-num is-gold';
+      } else {
+        lowValEl.textContent = `-$${Math.abs(model.distToLow).toFixed(2)}`;
+        lowValEl.className = 'dr-metric-num is-buy';
+      }
+    }
 
     const badge = $('dr-status-badge');
     if (badge) {
@@ -454,6 +1330,39 @@ import {
   }
 
   function bindCockpitInteractions() {
+    document.querySelectorAll('[data-workspace-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-workspace-tab');
+        setActiveWorkspaceTab(mode);
+      });
+    });
+
+    document.querySelectorAll('[data-session-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-session-mode');
+        setActiveSessionMode(mode, { persist: true, rerender: true });
+      });
+    });
+
+    document.querySelectorAll('[data-trail-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-trail-mode');
+        setActiveTrailMode(mode, { persist: true, rerender: true });
+      });
+    });
+
+    const deepDrawer = $('mapping-deep-analysis-drawer');
+    if (deepDrawer) {
+      deepDrawer.addEventListener('toggle', () => {
+        if (deepDrawer.open && typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(() => {
+            renderDealingLadderView();
+            if (window.amyfxLastContext) updateDealingRange(window.amyfxLastContext);
+          });
+        }
+      });
+    }
+
     document.querySelectorAll('[data-poi-tab]').forEach(btn => {
       btn.addEventListener('click', () => {
         const side = btn.getAttribute('data-poi-tab');
@@ -492,7 +1401,7 @@ import {
       });
     }
 
-    // Interactive Vertical Dealing Range Ladder: M15 | PDL–PDH mode switch + clickable zones
+    // Interactive Dealing Range Chart: M15 | PDL–PDH mode switch + Reset Focus button
     const setDrMode = mode => {
       drLadderMode = mode === 'MAJOR' ? 'MAJOR' : 'M15';
       selectedDrZone = null;
@@ -502,28 +1411,10 @@ import {
     if (btnDrM15) btnDrM15.addEventListener('click', () => setDrMode('M15'));
     const btnDrMajor = $('dr-mode-major');
     if (btnDrMajor) btnDrMajor.addEventListener('click', () => setDrMode('MAJOR'));
-
-    const ladderWrapEl = $('dr-ladder-svg');
-    if (ladderWrapEl) {
-      const toggleDrZone = zoneKey => {
-        if (!zoneKey) return;
-        selectedDrZone = selectedDrZone === zoneKey ? null : zoneKey;
-        renderDealingLadderView();
-      };
-      ladderWrapEl.addEventListener('click', ev => {
-        const z = ev.target?.closest?.('[data-dr-zone]');
-        if (z) toggleDrZone(z.getAttribute('data-dr-zone'));
-      });
-      ladderWrapEl.addEventListener('keydown', ev => {
-        if (ev.key === 'Enter' || ev.key === ' ') {
-          const z = ev.target?.closest?.('[data-dr-zone]');
-          if (z) {
-            ev.preventDefault();
-            toggleDrZone(z.getAttribute('data-dr-zone'));
-          }
-        }
-      });
-    }
+    const btnDrReset = $('dr-chart-reset');
+    if (btnDrReset) btnDrReset.addEventListener('click', () => {
+      ensureDealingRangeChart()?.resetView();
+    });
 
     const openLotFor = plan => {
       if (!plan || !Number.isFinite(plan.entry) || !Number.isFinite(plan.sl)) {
@@ -579,6 +1470,97 @@ import {
     const btnLotSweep = $('btn-lot-sweep');
     if (btnLotSweep) btnLotSweep.addEventListener('click', () => openLotFor(latestLiveSweepPlan));
 
+    const btnAdpLot = $('btn-adp-lot');
+    if (btnAdpLot) {
+      btnAdpLot.addEventListener('click', () => {
+        const p = latestAdaptiveState?.executionPlan;
+        if (!p || !Number.isFinite(p.entry) || !Number.isFinite(p.sl)) {
+          openLotFor(null);
+          return;
+        }
+        openLotFor({
+          side: p.side,
+          entry: p.entry,
+          sl: p.sl,
+          tp1: Number.isFinite(p.swingTp) ? p.swingTp : undefined,
+          tp2: Number.isFinite(p.maxRunnerPrice) ? p.maxRunnerPrice : undefined,
+          label: `${latestAdaptiveState?.activePlaybook?.shortName || 'Adaptive'} · M5 Swing SL`
+        });
+      });
+    }
+
+    const btnAdpAlarm = $('btn-adp-alarm');
+    if (btnAdpAlarm) {
+      btnAdpAlarm.addEventListener('click', () => {
+        const mgr = window.AmyPriceAlertManager;
+        const p = latestAdaptiveState?.executionPlan;
+        const target = Number.isFinite(p?.entry) ? p.entry : NaN;
+        if (!mgr) return;
+        if (!Number.isFinite(target) || target <= 0) {
+          mgr.openAddAlertDialog?.(undefined, { note: `Trigger M5 ${p?.side || 'XAUUSD'}` });
+          return;
+        }
+        const existing = findActiveAlarmNear(target);
+        if (existing) {
+          mgr.openAddAlertDialog?.(target, { tab: 'list' });
+          return;
+        }
+        try {
+          mgr.unlockAlertAudio?.();
+          const pbLabel = latestAdaptiveState?.activePlaybook?.shortName || 'Adaptive M5';
+          const note = `${pbLabel} ${p.side} · Trigger M5 $${target.toFixed(2)}`;
+          const created = mgr.addAlert(target, { direction: 'AUTO', note });
+          syncAdaptiveAlarmButton();
+          mgr.showInAppBanner?.({
+            targetPrice: created.targetPrice,
+            direction: created.direction,
+            note: `Alarm M5 Terpasang · ${note}`
+          }, Number(window.amyfxCurrentPrice) || created.targetPrice);
+        } catch (_) {
+          mgr.openAddAlertDialog?.(target, { note: `Trigger M5 ${p?.side || 'XAUUSD'}` });
+        }
+      });
+    }
+
+    const btnAdpJournal = $('btn-adp-journal');
+    if (btnAdpJournal) {
+      btnAdpJournal.addEventListener('click', () => {
+        const st = latestAdaptiveState;
+        const p = st?.executionPlan;
+        const side = p?.side || 'BUY';
+        const payload = buildMappingJournalPrefill(
+          p ? {
+            side,
+            entry: p.entry,
+            sl: p.sl,
+            tp1: p.swingTp,
+            tp2: p.maxRunnerPrice
+          } : { side },
+          {
+            side,
+            tf: 'M5',
+            kind: st?.activePlaybook?.id || 'ADAPTIVE_V11',
+            label: `${st?.activePlaybook?.name || 'Adaptive Playbook'} (${st?.regime?.code || 'BALANCED'})`,
+            sl: p?.sl,
+            tp1: p?.swingTp,
+            tp2: p?.maxRunnerPrice
+          },
+          {
+            side,
+            grade: `${st?.activePlaybook?.tier || 'TIER A'} · ${st?.activePlaybook?.shortName || 'Adaptive'}`,
+            bias: `H4:${st?.structure?.h4?.label || '—'} · H1:${st?.structure?.h1?.label || '—'} · M15:${st?.structure?.m15?.label || '—'}`,
+            session: st?.killzone?.label || '',
+            nowMs: Date.now()
+          }
+        );
+        try {
+          localStorage.setItem('amy_mapping_journal_prefill_v1', JSON.stringify(payload));
+          if (window.Android?.triggerHaptic) window.Android.triggerHaptic(35);
+        } catch (_) {}
+        window.location.href = '../journal/index.html?prefill=mapping';
+      });
+    }
+
     const btnJournalSweep = $('btn-journal-sweep');
     if (btnJournalSweep) {
       btnJournalSweep.addEventListener('click', () => {
@@ -619,18 +1601,24 @@ import {
       const banner = $('poi-news-lock-banner');
       const tagEl = $('poi-news-lock-tag');
       const msgEl = $('poi-news-lock-msg');
-      if (!banner || !tagEl || !msgEl) return;
       const status = evaluateMappingNewsLock(events, Date.now());
-      if (status.level === 'SAFE') {
-        banner.hidden = true;
-        banner.classList.remove('is-lock', 'is-warn');
-        return;
+      const prevLevel = latestCalendarNewsLock?.level || 'SAFE';
+      latestCalendarNewsLock = status;
+      if (banner && tagEl && msgEl) {
+        if (status.level === 'SAFE') {
+          banner.hidden = true;
+          banner.classList.remove('is-lock', 'is-warn');
+        } else {
+          banner.hidden = false;
+          banner.classList.toggle('is-lock', status.level === 'LOCK');
+          banner.classList.toggle('is-warn', status.level === 'WARN');
+          tagEl.textContent = status.level === 'LOCK' ? 'NEWS LOCK' : 'WASPADA BERITA';
+          msgEl.textContent = status.message;
+        }
       }
-      banner.hidden = false;
-      banner.classList.toggle('is-lock', status.level === 'LOCK');
-      banner.classList.toggle('is-warn', status.level === 'WARN');
-      tagEl.textContent = status.level === 'LOCK' ? 'NEWS LOCK' : 'WASPADA BERITA';
-      msgEl.textContent = status.message;
+      if (prevLevel !== status.level && window.amyfxLastContext) {
+        renderPOICards(window.amyfxLastContext);
+      }
     };
 
     const refreshNewsLockStatus = async () => {
@@ -668,7 +1656,9 @@ import {
     };
 
     void refreshNewsLockStatus();
-    setInterval(() => void refreshNewsLockStatus(), 60_000);
+    setInterval(() => {
+      if (!document.hidden) void refreshNewsLockStatus();
+    }, 60_000);
 
     // Riwayat Reaksi & Hasil POI interactions
     document.querySelectorAll('[data-history-tab]').forEach(btn => {
@@ -837,7 +1827,8 @@ import {
         days: 30,
         stepHours: 12,
         nowMs: Date.now(),
-        existingState: mappingHistoryState
+        existingState: mappingHistoryState,
+        sessionMode: activeSessionMode
       });
 
       // Explicitly pulling 30-day history clears any prior Reset Riwayat floor
@@ -1322,6 +2313,17 @@ import {
     if (tlCountEl) tlCountEl.textContent = String(timelineItems.length);
     if (calCountEl) calCountEl.textContent = String(calData.totalRecordedDays);
 
+    const auditCountEl = $('workspace-audit-count');
+    if (auditCountEl) {
+      if (poiStats.total > 0) {
+        auditCountEl.textContent = `· ${poiStats.total}`;
+        auditCountEl.hidden = false;
+      } else {
+        auditCountEl.textContent = '';
+        auditCountEl.hidden = true;
+      }
+    }
+
     // Scorecard bar
     const scoreMainEl = $('history-score-main');
     const scoreChipsEl = $('history-score-chips');
@@ -1410,6 +2412,54 @@ import {
       }
     }
 
+    const quantCardEl = $('history-quant-scorecard');
+    if (quantCardEl) {
+      const scopedQuant = computeQuantHealthScorecard(mappingHistoryState.poiRecords, { range: activeHistoryRange, nowMs });
+      const useArchive = scopedQuant.closedCount < 5;
+      const qCard = useArchive
+        ? computeQuantHealthScorecard(mappingHistoryState.poiRecords, { range: 'ALL', nowMs })
+        : scopedQuant;
+      if (qCard.closedCount === 0) {
+        quantCardEl.hidden = true;
+        quantCardEl.innerHTML = '';
+      } else {
+        const expSign = qCard.expectancyR > 0 ? '+' : '';
+        const expCls = qCard.expectancyR > 0 ? 'is-pos' : (qCard.expectancyR < 0 ? 'is-neg' : '');
+        const pfTxt = qCard.profitFactor === null ? '—' : (qCard.profitFactor >= 9.99 ? '9.99+' : qCard.profitFactor.toFixed(2));
+        const pfCls = qCard.profitFactor !== null ? (qCard.profitFactor >= 1.35 ? 'is-pos' : (qCard.profitFactor < 1.0 ? 'is-neg' : 'is-warn')) : '';
+        const ddTxt = qCard.maxDrawdownR > 0 ? `-${qCard.maxDrawdownR.toFixed(1)}R` : '0.0R';
+        const ddCls = qCard.maxDrawdownR >= 6 ? 'is-neg' : (qCard.maxDrawdownR >= 3.5 ? 'is-warn' : '');
+        const sqnPart = qCard.sqn !== null ? ` · SQN ${qCard.sqn.toFixed(1)}` : '';
+        const scopeTag = useArchive ? `Arsip ${qCard.closedCount} trade` : `${scopeLabel} · ${qCard.closedCount} trade`;
+        const driftPart = qCard.closedCount >= 16 ? ` · Tren ${qCard.driftLabel}` : '';
+        quantCardEl.hidden = false;
+        quantCardEl.innerHTML = `
+          <div class="pqh-head">
+            <span class="pqh-title">Kesehatan Sistem (Quant)</span>
+            <span class="pqh-scope">${esc(scopeTag)} · WR ${qCard.winRatePct}%${esc(driftPart)}</span>
+          </div>
+          <div class="pqh-grid">
+            <div class="pqh-cell">
+              <span class="pqh-label">Expectancy</span>
+              <span class="pqh-val ${expCls}">${expSign}${qCard.expectancyR.toFixed(2)}R</span>
+            </div>
+            <div class="pqh-cell">
+              <span class="pqh-label">Profit Factor</span>
+              <span class="pqh-val ${pfCls}">${pfTxt}</span>
+            </div>
+            <div class="pqh-cell">
+              <span class="pqh-label">Max Drawdown</span>
+              <span class="pqh-val ${ddCls}">${ddTxt}</span>
+            </div>
+            <div class="pqh-cell">
+              <span class="pqh-label">Status Edge</span>
+              <span class="pqh-val ${qCard.healthTone}">${esc(qCard.healthLabel)}${esc(sqnPart)}</span>
+            </div>
+          </div>
+        `;
+      }
+    }
+
     const breakdownEl = $('history-poi-breakdown');
     if (breakdownEl) {
       const bd = summarizePoiBreakdown(mappingHistoryState.poiRecords, activeHistoryRange, nowMs, poiLedger);
@@ -1426,11 +2476,13 @@ import {
         const renderBdRows = (rows) => rows.slice(0, 5).map(r => {
           const wrTxt = r.respectRate !== null ? `${r.respectRate}%` : '—';
           const pipsCls = r.netPips > 0 ? 'is-pos' : (r.netPips < 0 ? 'is-neg' : '');
-          const wrCls = r.respectRate === null ? '' : (r.respectRate >= 55 ? 'is-pos' : (r.respectRate < 45 ? 'is-neg' : ''));
+          const wrCls = r.respectRate === null ? '' : (r.respectRate >= 55 ? 'is-pos' : (r.respectRate < 45 ? 'is-neg' : 'is-warn'));
+          const barWidth = r.respectRate !== null ? Math.max(0, Math.min(100, Number(r.respectRate) || 0)) : 0;
           return `
             <div class="poi-bd-row">
               <span class="poi-bd-key">${esc(r.key)}</span>
               <span class="poi-bd-cnt">${r.wins}W/${r.losses}L${r.active ? ` · ${r.active}A` : ''}</span>
+              <span class="poi-bd-meter" aria-hidden="true"><span class="poi-bd-meter-fill ${wrCls}" style="width:${barWidth}%"></span></span>
               <span class="poi-bd-wr ${wrCls}">${wrTxt}</span>
               <span class="poi-bd-pips ${pipsCls}">${fmtPips(r.netPips)}</span>
             </div>
@@ -1516,6 +2568,7 @@ import {
 
   let latestHistoryM15Dir = 0;
   let latestHistoryH1Dir = 0;
+  let latestHistoryQuantRegime = null;
 
   function resolveH1Direction(ctx, ngH1 = null) {
     const h1BiasStr = String(ctx?.h1?.bias || '').toUpperCase();
@@ -1540,7 +2593,9 @@ import {
         width: hi - lo,
         m15Dir,
         h1Dir,
-        nowMs
+        nowMs,
+        quantRegime: latestHistoryQuantRegime,
+        sessionMode: activeSessionMode
       });
       return gate.allowed;
     });
@@ -1589,7 +2644,7 @@ import {
     const lastM15 = m15Candles[m15Candles.length - 1];
     const lastM5 = m5Candles[m5Candles.length - 1];
     const lastH1 = h1Candles[h1Candles.length - 1];
-    const backfillKey = `v${BACKFILL_ENGINE_VERSION}:${m15Candles.length}:${lastM15?.open_time || 0}:${m5Candles.length}:${lastM5?.open_time || 0}:${h1Candles.length}:${lastH1?.open_time || 0}:${historyResetFloorMs}`;
+    const backfillKey = `v${BACKFILL_ENGINE_VERSION}:${activeSessionMode}:${m15Candles.length}:${lastM15?.open_time || 0}:${m5Candles.length}:${lastM5?.open_time || 0}:${h1Candles.length}:${lastH1?.open_time || 0}:${historyResetFloorMs}`;
     const nowMs = Date.now();
     const marketOpen = resolveGoldSessionState(nowMs).isOpen;
     const hadBaseline = (mappingHistoryState?.poiRecords?.length || 0) > 0 || historyHydratedOnce;
@@ -1605,7 +2660,8 @@ import {
         ngM5,
         ngH1,
         nowMs,
-        lookbackHours: 48
+        lookbackHours: 48,
+        sessionMode: activeSessionMode
       });
       const filteredBackfill = historyResetFloorMs > 0
         ? {
@@ -2066,42 +3122,30 @@ import {
     const pipsToDemand = (livePrice > 0 && Number.isFinite(demandRef)) ? Math.max(0, ((livePrice - demandRef) * 10)).toFixed(1) : null;
     const pipsToSupply = (livePrice > 0 && Number.isFinite(supplyRef)) ? Math.max(0, ((supplyRef - livePrice) * 10)).toFixed(1) : null;
 
-    // Banner Utama Bias
+    // Banner Utama Bias + 1-Line Action Cue
     const bannerEl = $('hero-bias-banner');
+    const actionCueEl = $('hero-action-cue');
     const isPremiumZone = drState.isPremium;
     const isDiscountZone = drState.isDiscount;
     if (bannerEl) {
-      let bannerClass = 'bias-neutral';
-      let bannerText = 'Menunggu Data Bias';
-
-      if (m15Dir === -1 && m5Dir === -1) {
-        bannerClass = 'bias-bearish';
-        bannerText = h1Dir === 1 ? 'Bearish M15/M5 · Koreksi ke Demand HTF' : 'Bearish Tren Kuat · H1 + M15 Selaras';
-      } else if (m15Dir === 1 && m5Dir === 1) {
-        bannerClass = 'bias-bullish';
-        bannerText = h1Dir === -1 ? 'Bullish M15/M5 · Pullback ke Supply HTF' : 'Bullish Tren Kuat · H1 + M15 Selaras';
-      } else if (h1Dir === -1 && m15Dir === 1) {
-        bannerClass = 'bias-pullback';
-        bannerText = 'Pullback Naik M15 · Uji Supply HTF';
-      } else if (h1Dir === 1 && m15Dir === -1) {
-        bannerClass = 'bias-pullback';
-        bannerText = 'Koreksi Turun M15 · Uji Demand HTF';
-      } else if (m15Dir === 1 && isPremiumZone) {
-        bannerClass = 'bias-bullish';
-        bannerText = 'Bullish Lokal M15 · Zona Premium';
-      } else if (m15Dir === -1 && isDiscountZone) {
-        bannerClass = 'bias-bearish';
-        bannerText = 'Bearish Lokal M15 · Zona Diskon';
-      } else if (m15Dir === -1 || h1Dir === -1) {
-        bannerClass = 'bias-bearish';
-        bannerText = 'Bearish · Tekanan Sell Dominan';
-      } else if (m15Dir === 1 || h1Dir === 1) {
-        bannerClass = 'bias-bullish';
-        bannerText = 'Bullish · Momentum Buy Aktif';
-      }
-
-      bannerEl.className = `hero-bias-pill ${bannerClass}`;
-      bannerEl.textContent = bannerText;
+      const resolvedHero = resolveHeroBiasHeadline({
+        h1Dir,
+        m15Dir,
+        m5Dir,
+        isPremiumZone,
+        isDiscountZone
+      });
+      bannerEl.className = `hero-direction-headline ${resolvedHero.cls}`;
+      bannerEl.textContent = resolvedHero.text;
+    }
+    if (actionCueEl) {
+      actionCueEl.textContent = resolveMarketActionCue({
+        h1Dir,
+        m15Dir,
+        m5Dir,
+        isPremiumZone,
+        isDiscountZone
+      });
     }
 
     // 3-TF Interactive Bias Compass + Compat Sync
@@ -2146,6 +3190,7 @@ import {
       adrEl.className = `hero-ict-val ${adr.tone}`.trim();
     }
 
+    const m15VisualCandles = extractVisualCandles(amy, 'M15', livePrice);
     latestCompassModel = computeBiasCompassModel({
       h1Dir,
       m15Dir,
@@ -2155,7 +3200,10 @@ import {
       m5Desc,
       adrPct: adr.pct,
       adrText: adr.text,
-      adrTone: adr.tone
+      adrTone: adr.tone,
+      rsiTf: 'M15',
+      rsiPeriod: 14,
+      candles: m15VisualCandles
     });
     renderBiasCompassView();
 
@@ -2256,7 +3304,7 @@ import {
     }
     latestDrDefaultStatus = { cls, text };
 
-    // Update Interactive Vertical Price Ladder
+    // Update Mini Institutional Chart-Canvas Dealing Range
     latestLadderInputs = {
       rLow,
       rHigh,
@@ -2264,6 +3312,8 @@ import {
       livePrice,
       pdl,
       pdh,
+      candlesM15: extractVisualCandles(amy, 'M15', livePrice),
+      candlesH1: extractVisualCandles(amy, 'H1', livePrice),
       isBslSwept,
       isSslSwept,
       isBullBreakout,
@@ -2302,10 +3352,8 @@ import {
     if (m15Struct.includes('BEAR') || m15Control.includes('SELLER') || dashboard?.biasDir === -1) m15Dir = -1;
     else if (m15Struct.includes('BULL') || m15Control.includes('BUYER') || dashboard?.biasDir === 1) m15Dir = 1;
 
-    let h1Dir = 0;
-    const h1BiasStr = String(ctx.h1?.bias || '').toUpperCase();
-    if (h1BiasStr.includes('BEAR') || ctx.h1?.trend?.dir === -1 || ctx.h1Dir === -1) h1Dir = -1;
-    else if (h1BiasStr.includes('BULL') || ctx.h1?.trend?.dir === 1 || ctx.h1Dir === 1) h1Dir = 1;
+    // Single Source of Truth H1 direction (identical with History Tracker)
+    const h1Dir = resolveH1Direction(ctx, ngH1);
 
     if (sellBadgeEl && buyBadgeEl) {
       sellBadgeEl.className = 'poi-badge poi-badge--sell';
@@ -2504,9 +3552,15 @@ import {
       }
     }
 
-    // Filter Sesi Killzone & Berita High-Impact USD untuk Scalper (Single Source: market-session-clock.js)
-    const sessionState = resolveGoldSessionState(Date.now());
-    const newsStatus = String(ctx.news?.status || '').toUpperCase();
+    // Filter Sesi Killzone & Berita High-Impact USD untuk Scalper (Single Source: market-session-clock.js + /api/calendar + Kompas Bridge)
+    const nowCardMs = Date.now();
+    const sessionState = resolveGoldSessionState(nowCardMs);
+    const macroBridge = readMacroBridgeState(nowCardMs);
+    const rawCtxNews = String(ctx.news?.status || '').toUpperCase();
+    const calLockLevel = String(latestCalendarNewsLock?.level || 'SAFE').toUpperCase();
+    const newsStatus = (rawCtxNews === 'NEWS_LOCK' || calLockLevel === 'LOCK' || Boolean(macroBridge?.isNewsLock))
+      ? 'NEWS_LOCK'
+      : ((rawCtxNews === 'UPCOMING' || calLockLevel === 'WARN') ? 'UPCOMING' : rawCtxNews);
     let sessionGuard = { label: 'Sesi Aktif · Selektif M5', tone: 'is-caution', ok: true, halfLot: false, blocked: false };
     if (sessionState.isClosed) {
       sessionGuard = { label: sessionState.label, tone: 'is-danger', ok: false, halfLot: false, blocked: true };
@@ -2520,6 +3574,12 @@ import {
       sessionGuard = { label: `${sessionState.label} · Selektif M5`, tone: 'is-caution', ok: true, halfLot: false, blocked: false };
     } else {
       sessionGuard = { label: `${sessionState.label} · Luar Killzone (Lot 50%)`, tone: 'is-caution', ok: false, halfLot: true, blocked: false };
+    }
+
+    const heroSessionEl = $('hero-session-news-val');
+    if (heroSessionEl) {
+      heroSessionEl.textContent = sessionGuard.label;
+      heroSessionEl.className = `hero-condition-val ${sessionGuard.tone}`;
     }
 
     // Kandidat Likuiditas Riil (Single Source: NextGen DOL + keyLevels + Protected Swings + Dashboard)
@@ -2594,9 +3654,17 @@ import {
     const liqAbove  = livePrice > 0 ? highPools.filter(x => x.v > livePrice).sort((a, b) => a.v - b.v) : [];
     const liqBelow  = livePrice > 0 ? lowPools.filter(x => x.v < livePrice).sort((a, b) => b.v - a.v) : [];
 
-    const MAX_STRUCTURAL_SL_BUFFER = 9.0;
+    const rawM15ForLive = Array.isArray(amy?.chartCandles?.M15) ? amy.chartCandles.M15 : [];
+    const marketRegime = detectMarketRegime(rawM15ForLive, h1Dir);
+    const quantRegime = computeQuantRegime(rawM15ForLive, { h1Dir, livePrice });
+    latestHistoryQuantRegime = quantRegime;
+    const liveAtr14 = (Number.isFinite(quantRegime?.atrUsd) && quantRegime.atrUsd > 0)
+      ? quantRegime.atrUsd
+      : computeM15Atr14(rawM15ForLive);
+    const m15AdaptiveBounds = computeAdaptivePoiBounds(liveAtr14, 'M15');
+    const MAX_STRUCTURAL_SL_BUFFER = Math.max(9.0, Number((m15AdaptiveBounds.slMaxIdeal * 0.9).toFixed(2)));
 
-    // Helper pilih POI Scalper Dual-Layer (M5 Refinement + M15 Structural Swing + iFVG & Breaker Block)
+    // Helper pilih POI Scalper Dual-Layer (M5 Refinement NY-Only + M15 Structural Swing + ATR14 Adaptive)
     function selectDualLayerPOI(side) {
       const isSell = side === 'SELL';
       return selectScalperDualLayerPoi({
@@ -2612,7 +3680,8 @@ import {
         livePrice,
         m15Dir,
         h1Dir,
-        nowMs: Date.now(),
+        nowMs: nowCardMs,
+        atr14: liveAtr14,
         activeLeg,
         eqVal,
         protectedHigh,
@@ -2622,53 +3691,72 @@ import {
       });
     }
 
-    // Helper buffer SL realistis XAU/USD (anti wick-sweep $0.40 saat anchor tepat di tepi POI)
+    // Helper buffer SL realistis XAU/USD (ATR14 scale-invariant anti wick-sweep saat anchor di tepi POI)
     function resolveLiveSlBuffer(invObj, zone) {
       const isPoiEdge = !invObj || /^Batas (Atas|Bawah)/i.test(String(invObj.name || ''));
       if (isPoiEdge && zone) {
+        if (Number.isFinite(liveAtr14) && liveAtr14 > 0) {
+          return computeAdaptivePoiBounds(liveAtr14, zone.tf || 'M15').slBuffer;
+        }
         return computeGoldSlBuffer(zone.tf || 'M15', Math.max(0.5, zone.high - zone.low));
       }
       return 0.80;
     }
 
-    // Helper pilih Invalidasi & SL yang WAJIB berada di LUAR batas zona entry (anti-terbalik) + Guardrail SL Scalper
+    // Helper pilih Invalidasi & SL yang WAJIB berada di LUAR batas zona entry (anti-terbalik) + Guardrail SL ATR-Adaptif
     function resolveStructuralInvalidation(zone, side) {
       const isSell = side === 'SELL';
+      const ce = zone && Number.isFinite(zone.ce) ? zone.ce : NaN;
+      const zoneMaxIdealSl = computeAdaptivePoiBounds(liveAtr14, zone?.tf || 'M15').slMaxIdeal;
+      const fitsIdealSl = (anchorVal) => Number.isFinite(ce) && (Math.abs(anchorVal - ce) + 0.80) <= zoneMaxIdealSl;
       if (zone) {
         if (isSell) {
-          // Jika Protected High M15 di atas zona dan dalam jarak scalper yang wajar, prioritaskan
-          if (Number.isFinite(protectedHigh) && protectedHigh >= zone.high && (protectedHigh - zone.high) <= MAX_STRUCTURAL_SL_BUFFER) {
-            return { name: 'Protected High M15', k: 'H', v: protectedHigh };
+          // 1) Prioritaskan Protected High M15 bila masuk jarak SL scalper ideal (<= ATR-adaptive ceiling dari CE)
+          if (Number.isFinite(protectedHigh) && protectedHigh >= zone.high && fitsIdealSl(protectedHigh)) {
+            return { name: 'Protected High M15', k: 'H', v: protectedHigh, isStructural: true };
           }
           const validHighs = highPools
             .filter(x => x.v >= zone.high)
             .sort((a, b) => a.v - b.v);
+          const idealHigh = validHighs.find(x => fitsIdealSl(x.v));
+          if (idealHigh) return { ...idealHigh, isStructural: true };
+          // 2) Bila Protected High masih dekat (<= MAX_STRUCTURAL_SL_BUFFER dari tepi zona), tetap hormati secara jujur
+          if (Number.isFinite(protectedHigh) && protectedHigh >= zone.high && (protectedHigh - zone.high) <= MAX_STRUCTURAL_SL_BUFFER) {
+            return { name: 'Protected High M15', k: 'H', v: protectedHigh, isStructural: true };
+          }
           const nearHigh = validHighs.find(x => (x.v - zone.high) <= MAX_STRUCTURAL_SL_BUFFER);
-          if (nearHigh) return nearHigh;
-          return { name: `Batas Atas ${zone.kind || 'OB'}`, k: 'H', v: zone.high };
+          if (nearHigh) return { ...nearHigh, isStructural: true };
+          return { name: `Batas Atas ${zone.kind || 'OB'}`, k: 'H', v: zone.high, isStructural: false };
         } else {
-          if (Number.isFinite(protectedLow) && protectedLow <= zone.low && (zone.low - protectedLow) <= MAX_STRUCTURAL_SL_BUFFER) {
-            return { name: 'Protected Low M15', k: 'L', v: protectedLow };
+          if (Number.isFinite(protectedLow) && protectedLow <= zone.low && fitsIdealSl(protectedLow)) {
+            return { name: 'Protected Low M15', k: 'L', v: protectedLow, isStructural: true };
           }
           const validLows = lowPools
             .filter(x => x.v <= zone.low)
             .sort((a, b) => b.v - a.v);
+          const idealLow = validLows.find(x => fitsIdealSl(x.v));
+          if (idealLow) return { ...idealLow, isStructural: true };
+          if (Number.isFinite(protectedLow) && protectedLow <= zone.low && (zone.low - protectedLow) <= MAX_STRUCTURAL_SL_BUFFER) {
+            return { name: 'Protected Low M15', k: 'L', v: protectedLow, isStructural: true };
+          }
           const nearLow = validLows.find(x => (zone.low - x.v) <= MAX_STRUCTURAL_SL_BUFFER);
-          if (nearLow) return nearLow;
-          return { name: `Batas Bawah ${zone.kind || 'OB'}`, k: 'L', v: zone.low };
+          if (nearLow) return { ...nearLow, isStructural: true };
+          return { name: `Batas Bawah ${zone.kind || 'OB'}`, k: 'L', v: zone.low, isStructural: false };
         }
       }
       return isSell ? (liqAbove[0] || null) : (liqBelow[0] || null);
     }
 
-    function evaluateSlGuard(entryCe, slPrice) {
+    function evaluateSlGuard(entryCe, slPrice, minSlUsd = GOLD_SL_MIN_USD, maxSlUsd = m15AdaptiveBounds.slMaxIdeal) {
       if (!Number.isFinite(entryCe) || !Number.isFinite(slPrice)) {
         return { dist: NaN, status: 'unknown', label: 'Menunggu SL' };
       }
       const dist = Math.abs(entryCe - slPrice);
       const pips = Math.round(dist * 10);
-      if (dist < 6.0) return { dist, status: 'tight', label: `SL $${dist.toFixed(2)} (${pips}p) · Ketat` };
-      if (dist > 10.0) return { dist, status: 'wide', label: `SL $${dist.toFixed(2)} (${pips}p) · Lebar` };
+      const minThreshold = Number.isFinite(Number(minSlUsd)) ? Number(minSlUsd) : GOLD_SL_MIN_USD;
+      const maxThreshold = Number.isFinite(Number(maxSlUsd)) ? Number(maxSlUsd) : m15AdaptiveBounds.slMaxIdeal;
+      if (dist < minThreshold) return { dist, status: 'tight', label: `SL $${dist.toFixed(2)} (${pips}p) · Ketat` };
+      if (dist > maxThreshold) return { dist, status: 'wide', label: `SL $${dist.toFixed(2)} (${pips}p) · Lebar` };
       return { dist, status: 'ideal', label: `SL $${dist.toFixed(2)} (${pips}p)` };
     }
 
@@ -2734,7 +3822,7 @@ import {
         const fastVal = isSell ? (entryCe - fastDist) : (entryCe + fastDist);
         const stillBeforeDol = isSell ? (fastVal > healthyPool.v + 2.5) : (fastVal < healthyPool.v - 2.5);
         if (stillBeforeDol) {
-          tp1 = { name: `Partial BEP (1:${targetMult.toFixed(1)})`, k: isSell ? 'L' : 'H', v: Number(fastVal.toFixed(2)), synthetic: true };
+          tp1 = { name: `Partial BEP (1:${targetMult.toFixed(1)})`, k: isSell ? 'L' : 'H', v: Number(fastVal.toFixed(2)), synthetic: true, hasStructuralDol: true };
           tp2 = healthyPool;
         } else {
           tp1 = healthyPool;
@@ -2751,8 +3839,13 @@ import {
         tp2 = { name: 'Ekspansi 2.5R', k: isSell ? 'L' : 'H', v: Number(synth2.toFixed(2)), synthetic: true };
       }
 
-      const tp3Val = Number.isFinite(entryCe)
-        ? Number((isSell ? (entryCe - Math.max(risk * 3.5, 14.0)) : (entryCe + Math.max(risk * 3.5, 14.0))).toFixed(2))
+      const baseTp3Dist = Math.max(risk * 3.5, 14.0);
+      const tp2Dist = (tp2 && Number.isFinite(entryCe) && Number.isFinite(tp2.v)) ? Math.abs(tp2.v - entryCe) : 0;
+      const tp1Dist = (tp1 && Number.isFinite(entryCe) && Number.isFinite(tp1.v)) ? Math.abs(tp1.v - entryCe) : 0;
+      const minPriorDist = Math.max(tp1Dist, tp2Dist);
+      // Pastikan TP3 strictly lebih jauh dari TP2/TP1 minimal $2.00 (anti urutan target terbalik)
+      const tp3Val = (Number.isFinite(entryCe) && baseTp3Dist >= minPriorDist + 2.0)
+        ? Number((isSell ? (entryCe - baseTp3Dist) : (entryCe + baseTp3Dist)).toFixed(2))
         : NaN;
       const tp3 = Number.isFinite(tp3Val)
         ? { name: 'Runner 3.5R', k: isSell ? 'L' : 'H', v: tp3Val, synthetic: true }
@@ -2763,10 +3856,32 @@ import {
       return { tp1, tp2, tp3, risk, rr1, rr2, rr3 };
     }
 
-    const rawM15ForLive = Array.isArray(amy?.chartCandles?.M15) ? amy.chartCandles.M15 : [];
-    const marketRegime = detectMarketRegime(rawM15ForLive, h1Dir);
+    const baseProfileRiskPct = (() => {
+      try {
+        const v = parseFloat(localStorage.getItem('amy_default_risk') || '');
+        if (Number.isFinite(v) && v > 0) return Math.min(25, Math.max(0.1, v));
+      } catch (_) {}
+      return 1.5;
+    })();
 
-    // Live London Judas & BSL/SSL Sweep Reversal Signal Banner (v8)
+    const dailyGuard = readDailyCircuitBreaker();
+    const cbBannerEl = $('poi-circuit-breaker-banner');
+    const cbTagEl = $('poi-cb-tag');
+    const cbMsgEl = $('poi-cb-msg');
+    if (cbBannerEl && cbTagEl && cbMsgEl) {
+      if (dailyGuard.status === 'LOCKED' || dailyGuard.status === 'WARNING') {
+        cbBannerEl.hidden = false;
+        cbBannerEl.classList.toggle('is-locked', dailyGuard.status === 'LOCKED');
+        cbBannerEl.classList.toggle('is-warning', dailyGuard.status === 'WARNING');
+        cbTagEl.textContent = dailyGuard.status === 'LOCKED' ? 'COOLING-OFF' : 'DAILY GUARD';
+        cbMsgEl.textContent = `${dailyGuard.headline} — ${dailyGuard.detail}`;
+      } else {
+        cbBannerEl.hidden = true;
+        cbBannerEl.classList.remove('is-locked', 'is-warning');
+      }
+    }
+
+    // Live London Judas & BSL/SSL Sweep Reversal Signal Banner (v8 + Quant v9)
     const renderLiveSweepBanner = () => {
       const bannerEl = $('poi-live-sweep-banner');
       if (!bannerEl) return;
@@ -2802,12 +3917,34 @@ import {
       }
 
       const isSellSig = activeSignal.side === 'SELL';
+      const sweepEdge = computeEmpiricalEdge(mappingHistoryState.poiRecords, {
+        kind: activeSignal.kind,
+        tf: 'M15',
+        nowMs: Date.now()
+      });
+      const sweepMacro = evaluateMacroAlignment(macroBridge, activeSignal.side);
+      const sweepRisk = computeDynamicRiskSizing({
+        baseRiskPct: baseProfileRiskPct,
+        side: activeSignal.side,
+        kind: activeSignal.kind,
+        regime: quantRegime,
+        edge: sweepEdge,
+        sessionGuard,
+        macroAlignment: sweepMacro,
+        dailyGuard
+      });
+
       latestLiveSweepSignal = activeSignal;
       latestLiveSweepPlan = {
         entry: Number(activeSignal.ce.toFixed(2)),
         sl: Number(activeSignal.sl.toFixed(2)),
         tp1: Number(activeSignal.tp1.toFixed(2)),
-        tp2: Number(activeSignal.tp2.toFixed(2))
+        tp2: Number(activeSignal.tp2.toFixed(2)),
+        suggestedRiskPct: sweepRisk.suggestedRiskPct,
+        riskMultiplier: sweepRisk.multiplier,
+        quantRiskReason: sweepRisk.reasons[0] || '',
+        dailyGuardStatus: dailyGuard.status,
+        dailyGuardLabel: dailyGuard.shortLabel
       };
 
       bannerEl.hidden = false;
@@ -2823,7 +3960,7 @@ import {
       const tp2El = $('poi-sweep-tp2');
       const footEl = $('poi-sweep-foot');
 
-      if (kindTagEl) kindTagEl.textContent = activeSignal.kind === 'JUDAS' ? 'LONDON JUDAS' : 'SWEEP REVERSAL';
+      if (kindTagEl) kindTagEl.textContent = activeSignal.kind === 'JUDAS' ? 'NY JUDAS' : 'NY SWEEP';
       if (sideTagEl) sideTagEl.textContent = activeSignal.side;
       if (titleEl) titleEl.textContent = `${activeSignal.label || (isSellSig ? 'BSL Sweep Reversal' : 'SSL Sweep Reversal')} · ${formatWitaClock(activeSignal.touchedAt)}`;
 
@@ -2848,12 +3985,18 @@ import {
       if (footEl) {
         const ageStr = activeSignal.ageMinutes <= 1 ? 'Baru close' : `${activeSignal.ageMinutes}m lalu`;
         const sweepZone = fmtRange(activeSignal.low, activeSignal.high);
-        footEl.textContent = `Area sapuan ${sweepZone} · Close M15 terkonfirmasi (${ageStr}) · Searah H1 · Close 50% di TP1 lalu geser SL ke BEP.`;
+        const qEdgeStr = sweepEdge.hasData
+          ? `Edge ${sweepEdge.shrunkExpR >= 0 ? '+' : ''}${sweepEdge.shrunkExpR.toFixed(2)}R (${sweepEdge.sampleSize})`
+          : 'Sampel tipis';
+        const macroNote = sweepMacro.state !== 'OFFLINE' && sweepMacro.state !== 'NEUTRAL'
+          ? ` · Makro ${sweepMacro.shortLabel}`
+          : '';
+        footEl.textContent = `Area sapuan ${sweepZone} · Close M15 (${ageStr}) · ${qEdgeStr}${macroNote} · Saran ${sweepRisk.shortLabel}`;
       }
     };
     renderLiveSweepBanner();
 
-    // Helper Evaluasi & Render 5-Poin Scalper Verdict Gate (Delegasi ke pure module mapping-accuracy.js)
+    // Helper Evaluasi & Render 5-Poin Scalper Verdict Gate + Quant Strip (Delegasi ke mapping-accuracy.js & mapping-quant-engine.js)
     function evaluateAndRenderVerdict(side, cfg) {
       const isSell = side === 'SELL';
       const prefix = isSell ? 'sell' : 'buy';
@@ -2863,8 +4006,10 @@ import {
       const guardEl = $(`${prefix}-session-guard`);
       const regimeEl = $(`${prefix}-regime-pill`);
       const checksEl = $(`${prefix}-verdict-checks`);
-      if (!barEl) return { grade: 'WAIT', skip: false, score: 0, entryMode: 'LIMIT_CE', marketRegime };
+      const quantEl = $(`${prefix}-quant-strip`);
+      if (!barEl) return { grade: 'WAIT', skip: false, score: 0, entryMode: 'LIMIT_CE', marketRegime, quantRegime, quantEdge: null, quantRisk: null };
 
+      const nowEvalMs = Date.now();
       const verdict = evaluateScalperPoiVerdict({
         side,
         h1Dir,
@@ -2875,20 +4020,61 @@ import {
         slGuard: cfg.slGuard,
         rr1: cfg.rr1,
         tp1: cfg.tp1 || null,
+        tp2: cfg.tp2 || null,
         isSlHit: cfg.isSlHit,
         sessionGuard,
         newsStatus,
-        nowMs: Date.now(),
-        marketRegime
+        nowMs: nowEvalMs,
+        atr14: liveAtr14,
+        marketRegime,
+        quantRegime,
+        sessionMode: activeSessionMode
+      });
+
+      const quantEdge = computeEmpiricalEdge(mappingHistoryState.poiRecords, {
+        kind: cfg.zone?.kind || 'FVG',
+        tf: cfg.zone?.tf || 'M15',
+        nowMs: nowEvalMs
+      });
+      const macroAlignment = evaluateMacroAlignment(macroBridge, side);
+      const quantRisk = computeDynamicRiskSizing({
+        baseRiskPct: baseProfileRiskPct,
+        side,
+        kind: cfg.zone?.kind || 'FVG',
+        regime: quantRegime,
+        edge: quantEdge,
+        sessionGuard,
+        verdict,
+        macroAlignment,
+        dailyGuard
       });
 
       barEl.className = `poi-verdict-card ${verdict.cls}`;
-      if (gradeEl) gradeEl.textContent = verdict.grade;
+      if (gradeEl) {
+        const rawGrade = String(verdict.grade || '').trim();
+        const shortTier = rawGrade.split('·')[0].trim();
+        const compactGrade = shortTier
+          .replace(/^GRADE\s+/i, 'Grade ')
+          .replace(/^SKIP$/i, 'Skip')
+          .replace(/^NEWS LOCK$/i, 'News Lock');
+        gradeEl.textContent = compactGrade || rawGrade;
+        gradeEl.title = rawGrade;
+      }
       if (scoreEl) scoreEl.textContent = `${verdict.score}/5`;
-      if (regimeEl && marketRegime) {
-        regimeEl.hidden = false;
-        regimeEl.textContent = marketRegime.label;
-        regimeEl.className = `poi-regime-pill ${marketRegime.regime === 'SIDEWAYS' ? 'is-sideways' : 'is-trend'}`;
+      const barsEl = $(`${prefix}-verdict-bars`);
+      if (barsEl) barsEl.innerHTML = renderConfluenceSegmentsHtml(verdict.checks);
+      if (regimeEl) {
+        if (quantEl) {
+          regimeEl.hidden = true;
+        } else {
+          const useQuantLabel = quantRegime?.ready;
+          regimeEl.hidden = false;
+          regimeEl.textContent = useQuantLabel ? quantRegime.label : (marketRegime?.label || 'Seimbang');
+          const isTrendTone = useQuantLabel
+            ? quantRegime.regime === 'TREND_EXPANSION'
+            : marketRegime?.regime !== 'SIDEWAYS';
+          regimeEl.className = `poi-regime-pill ${isTrendTone ? 'is-trend' : 'is-sideways'}`;
+        }
       }
       if (guardEl) {
         guardEl.textContent = sessionGuard.label;
@@ -2901,8 +4087,51 @@ import {
           return `<span class="poi-check-item ${itemCls}"><span class="poi-check-mark">${mark}</span><span>${esc(c.label)}</span></span>`;
         }).join('');
       }
+      if (quantEl) {
+        const erTxt = quantRegime.er !== null ? `ER ${quantRegime.er.toFixed(2)}` : 'ER —';
+        const atrTxt = quantRegime.atrPercentile !== null ? `ATR ${quantRegime.atrPercentile}%` : 'ATR —';
+        const zTxt = quantRegime.zScore !== null
+          ? `Z ${quantRegime.zScore >= 0 ? '+' : ''}${quantRegime.zScore.toFixed(1)}σ`
+          : 'Z —';
+        const regimeTone = quantRegime.regime === 'TREND_EXPANSION'
+          ? 'is-pos'
+          : (quantRegime.regime === 'VOLATILE_WHIPSAW' ? 'is-neg' : 'is-warn');
 
-      return verdict;
+        const edgeMain = quantEdge.hasData
+          ? `${quantEdge.shrunkExpR >= 0 ? '+' : ''}${quantEdge.shrunkExpR.toFixed(2)}R · WR ${quantEdge.shrunkWrPct}%`
+          : 'Sampel tipis';
+        const edgeSub = quantEdge.hasData
+          ? `${quantEdge.scopeLabel} · ${quantEdge.sampleSize} trade`
+          : (quantEdge.globalSampleSize > 0
+              ? `Baru ${quantEdge.sampleSize} cocok · Tarik 30h di Kalender`
+              : 'Tarik riwayat 30 hari di Kalender');
+
+        quantEl.hidden = false;
+        quantEl.innerHTML = `
+          <div class="poi-quant-cell">
+            <span class="poi-quant-label">Regime Quant</span>
+            <span class="poi-quant-val ${regimeTone}">${esc(quantRegime.label)}</span>
+            <span class="poi-quant-sub">${esc(`${erTxt} · ${atrTxt} · ${zTxt}`)}</span>
+          </div>
+          <div class="poi-quant-cell">
+            <span class="poi-quant-label">Makro USD</span>
+            <span class="poi-quant-val ${macroAlignment.tone}">${esc(macroAlignment.shortLabel)}</span>
+            <span class="poi-quant-sub">${esc(macroAlignment.detail)}</span>
+          </div>
+          <div class="poi-quant-cell">
+            <span class="poi-quant-label">Edge Historis</span>
+            <span class="poi-quant-val ${quantEdge.tone}">${esc(edgeMain)}</span>
+            <span class="poi-quant-sub">${esc(edgeSub)}</span>
+          </div>
+          <div class="poi-quant-cell">
+            <span class="poi-quant-label">Saran Risiko</span>
+            <span class="poi-quant-val ${quantRisk.tone}">${esc(quantRisk.shortLabel)}</span>
+            <span class="poi-quant-sub">${esc(quantRisk.reasons[0] || '')}</span>
+          </div>
+        `;
+      }
+
+      return { ...verdict, quantRegime, quantEdge, macroAlignment, quantRisk };
     }
 
     // ══════════════════════════════════════════════
@@ -2921,19 +4150,44 @@ import {
     const prevSellEffectiveSl = Number.isFinite(Number(activeSellSession?.slLevel))
       ? Number(activeSellSession.slLevel)
       : (Number.isFinite(activeSellSession?.sl) ? activeSellSession.sl + prevSellBuf : NaN);
-    if (activeSellSession && Number.isFinite(prevSellEffectiveSl) && livePrice > prevSellEffectiveSl) {
+    if (activeSellSession && Number.isFinite(prevSellEffectiveSl) && (livePrice + GOLD_SPREAD_USD) > prevSellEffectiveSl) {
       isSellSlHit = true;
       activeSellSession = null;
+    }
+
+    // Pulihkan activeSellSession TERLEBIH DAHULU sebelum menghitung SL/TP/Guard/Verdict (anti SL/RR korup)
+    let restoredFromSellSession = false;
+    if (!primarySellZone && activeSellSession && activeSellSession.zone) {
+      if (Number.isFinite(activeSellSession.tp) && (livePrice + GOLD_SPREAD_USD) <= activeSellSession.tp) {
+        isSellTpHit = true;
+        primarySellZone = activeSellSession.zone;
+        restoredFromSellSession = true;
+      } else if (Date.now() - activeSellSession.lastSeenTime < 4 * 3600 * 1000) {
+        primarySellZone = activeSellSession.zone;
+        restoredFromSellSession = true;
+      }
     }
 
     const invSell = resolveStructuralInvalidation(primarySellZone, 'SELL');
     const trueSlBoundary = invSell ? invSell.v : (primarySellZone ? primarySellZone.high : NaN);
     const sellSlBuf = resolveLiveSlBuffer(invSell, primarySellZone);
     const rawSlSell = Number.isFinite(trueSlBoundary) ? Number((trueSlBoundary + sellSlBuf).toFixed(2)) : NaN;
-    const slLevelSellNum = primarySellZone
-      ? computeGoldSlPrice('SELL', primarySellZone.low, primarySellZone.high, primarySellZone.ce, primarySellZone.tf || 'M15', rawSlSell)
+    const sellNeedRej = Boolean(primarySellZone && requiresHybridRejection({ tf: primarySellZone.tf || 'M15', nowMs: nowCardMs }));
+    const sellBounds = computeAdaptivePoiBounds(liveAtr14, primarySellZone?.tf || 'M15');
+    const computedSellSl = primarySellZone
+      ? computeGoldSlPrice('SELL', primarySellZone.low, primarySellZone.high, primarySellZone.ce, primarySellZone.tf || 'M15', rawSlSell, {
+          preserveStructural: Boolean(invSell?.isStructural),
+          atr14: liveAtr14,
+          isRejection: sellNeedRej
+        })
       : rawSlSell;
-    const sellSlGuard = evaluateSlGuard(primarySellZone?.ce, slLevelSellNum);
+    const slLevelSellNum = (restoredFromSellSession && Number.isFinite(Number(activeSellSession?.slLevel)))
+      ? Number(activeSellSession.slLevel)
+      : computedSellSl;
+    const sellMinSl = Number.isFinite(liveAtr14) && liveAtr14 > 0
+      ? (sellNeedRej ? sellBounds.slMinRejection : sellBounds.slMinLimit)
+      : (sellNeedRej ? GOLD_TIGHT_SL_MIN_USD : GOLD_SL_MIN_USD);
+    const sellSlGuard = evaluateSlGuard(primarySellZone?.ce, slLevelSellNum, sellMinSl, sellBounds.slMaxIdeal);
     const sellTargets = resolveScalperTargets(primarySellZone, slLevelSellNum, 'SELL');
     const tpCandSell = sellTargets.tp1;
     const tpCandSell2 = sellTargets.tp2;
@@ -2941,7 +4195,7 @@ import {
 
     if (primarySellZone && primarySellZone.breached) {
       isSellSlHit = true;
-    } else if (primarySellZone && Number.isFinite(trueSlBoundary)) {
+    } else if (primarySellZone && !restoredFromSellSession && Number.isFinite(trueSlBoundary)) {
       const sameZone = activeSellSession?.zone
         && Math.abs(activeSellSession.zone.low - primarySellZone.low) < 0.25
         && Math.abs(activeSellSession.zone.high - primarySellZone.high) < 0.25;
@@ -2961,13 +4215,6 @@ import {
         triggeredPrice: prevTrigPrice || (inZoneNow ? livePrice : null),
         lastSeenTime: Date.now()
       };
-    } else if (activeSellSession && activeSellSession.zone) {
-      if (Number.isFinite(activeSellSession.tp) && livePrice <= activeSellSession.tp) {
-        isSellTpHit = true;
-        primarySellZone = activeSellSession.zone;
-      } else if (Date.now() - activeSellSession.lastSeenTime < 4 * 3600 * 1000) {
-        primarySellZone = activeSellSession.zone;
-      }
     }
 
     if (primarySellZone && !primarySellZone.breached && activeSellSession) {
@@ -2987,6 +4234,7 @@ import {
       slGuard: sellSlGuard,
       rr1: sellRr,
       tp1: tpCandSell,
+      tp2: tpCandSell2,
       isSlHit: isSellSlHit
     });
 
@@ -2995,10 +4243,16 @@ import {
     const sellSlVal = Number.isFinite(slLevelSellNum) ? slLevelSellNum : (Number.isFinite(activeSellSession?.sl) ? Number((activeSellSession.sl + (activeSellSession.slBuffer || 1.50)).toFixed(2)) : NaN);
     latestSellPlan = primarySellZone && Number.isFinite(sellSlVal)
       ? {
+          side: 'SELL',
           entry: Number(primarySellZone.ce.toFixed(2)),
           sl: sellSlVal,
           tp1: Number.isFinite(sellTpVal) ? Number(sellTpVal.toFixed(2)) : Number((primarySellZone.ce - 8).toFixed(2)),
-          tp2: tpCandSell2 ? Number(tpCandSell2.v.toFixed(2)) : undefined
+          tp2: tpCandSell2 ? Number(tpCandSell2.v.toFixed(2)) : undefined,
+          suggestedRiskPct: sellVerdict?.quantRisk?.suggestedRiskPct,
+          riskMultiplier: sellVerdict?.quantRisk?.multiplier,
+          quantRiskReason: sellVerdict?.quantRisk?.reasons?.[0] || '',
+          dailyGuardStatus: dailyGuard.status,
+          dailyGuardLabel: dailyGuard.shortLabel
         }
       : null;
     latestSellOverlay = primarySellZone && !primarySellZone.breached
@@ -3024,17 +4278,18 @@ import {
       if (!backupSellZone || backupSellZone.breached) return null;
       const bTf = backupSellZone.tf || 'M5';
       const bCe = Number(backupSellZone.ce.toFixed(2));
-      const bSl = computeGoldSlPrice('SELL', backupSellZone.low, backupSellZone.high, bCe, bTf);
+      const bSl = computeGoldSlPrice('SELL', backupSellZone.low, backupSellZone.high, bCe, bTf, NaN, { atr14: liveAtr14 });
       const bRisk = Math.max(1.8, Math.abs(bSl - bCe));
       const bTp1 = Number((bCe - Math.max(bRisk * 1.5, bTf === 'M5' ? 9.0 : 10.5)).toFixed(2));
       const bTp2 = Number((bCe - Math.max(bRisk * 2.5, bTf === 'M5' ? 15.0 : 17.5)).toFixed(2));
+      const backupBlocked = Boolean(sessionGuard.blocked || h1Dir === 1 || backupSellZone.outsideInvalidation);
       return {
         scalper: true,
         side: 'SELL',
         tf: bTf,
         kind: backupSellZone.kind || 'FVG',
         label: backupSellZone.label || backupSellZone.kind || 'POI',
-        skip: Boolean(sellVerdict?.skip),
+        skip: backupBlocked,
         alarmPrice: Number(backupSellZone.low.toFixed(2)),
         area: {
           low: Number(backupSellZone.low.toFixed(2)),
@@ -3080,9 +4335,28 @@ import {
     if (sellSlSubEl) {
       const slBase = Number.isFinite(trueSlBoundary) ? trueSlBoundary : activeSellSession?.sl;
       sellSlSubEl.textContent = Number.isFinite(slBase)
-        ? `${sellSlGuard.label} · ${invSell?.name || 'POI'}`
+        ? `${sellSlGuard.label} · ${invSell?.name || activeSellSession?.slName || 'POI'}`
         : 'Batas invalidasi BSL';
     }
+
+    latestSellRailArgs = primarySellZone && Number.isFinite(sellSlVal) && Number.isFinite(sellTpVal)
+      ? {
+          side: 'SELL',
+          entryLow: primarySellZone.low,
+          entryHigh: primarySellZone.high,
+          entryCe: primarySellZone.ce,
+          sl: sellSlVal,
+          tp1: sellTpVal,
+          tp2: tpCandSell2?.v,
+          livePrice,
+          rr1: sellRr,
+          rr2: sellTargets?.rr2,
+          tp1Label: tpCandSell?.name || 'TP1',
+          tp2Label: tpCandSell2?.name || 'TP2',
+          triggered: Boolean(isSellInPlay || isSellTpHit || activeSellSession?.triggered)
+        }
+      : null;
+    syncPoiExecutionRail('SELL', latestSellRailArgs);
 
     if (sellBadgeEl) {
       if (primarySellZone?.breached || isSellSlHit) {
@@ -3193,24 +4467,31 @@ import {
       const entryCe = primarySellZone?.ce;
       const slStr = Number.isFinite(sellSlVal) ? sellSlVal.toFixed(2) : (entryHi ? (entryHi + sellSlBuf).toFixed(2) : null);
       const slAnchorLabel = invSell?.name || activeSellSession?.slName || 'Batas Atas POI';
+      const sellSlBase = Number.isFinite(trueSlBoundary) ? trueSlBoundary : activeSellSession?.sl;
+      const actualSellBuf = (Number.isFinite(sellSlVal) && Number.isFinite(sellSlBase))
+        ? Math.max(0, sellSlVal - sellSlBase)
+        : sellSlBuf;
       const lotRule = sessionGuard.halfLot ? ' · <strong>Kurangi lot 50%</strong> (filter sesi/news).' : '';
 
       if (!Number.isFinite(entryLo) || !Number.isFinite(entryHi) || primarySellZone?.breached) {
         sopSell.innerHTML = '<li>Zona Supply tidak tersedia atau sudah tembus — <strong>jangan paksa entry Sell</strong> sampai struktur baru terbentuk.</li>';
       } else {
-        const sellRejMode = requiresHybridRejection({ tf: primarySellZone?.tf || 'M15', nowMs: Date.now() });
+        const sellRejMode = sellNeedRej;
         const sellEntryRule = sellRejMode
-          ? `<li><strong>Mode Hybrid Rejection (v8):</strong> Zona M5 / Sesi London wajib tunggu <strong>close candle rejection bearish</strong> di bawah CE $${fmt(entryCe)} lalu pasang SL ketat di atas wick (+$2.00, 45p–100p)${lotRule}</li>`
-          : `<li><strong>Konfirmasi Masuk:</strong> Tunggu pullback ke Supply $${fmt(entryLo)}–$${fmt(entryHi)} (50% CE $${fmt(entryCe)}) + Rejection / MSS Bearish M5${lotRule}</li>`;
+          ? `<li><strong>Mode Rejection NY (v9):</strong> Zona M5 (khusus NY 19:00–04:00 WITA) wajib tunggu <strong>close candle rejection bearish</strong> di bawah CE $${fmt(entryCe)} lalu pasang SL ATR-adaptif di atas wick${lotRule}</li>`
+          : `<li><strong>Konfirmasi Masuk (v9 Limit CE):</strong> Tunggu pullback ke Supply $${fmt(entryLo)}–$${fmt(entryHi)} (50% CE $${fmt(entryCe)}) di Killzone London/NY${lotRule}</li>`;
         sopSell.innerHTML = [
           sellEntryRule,
+          (!sellRejMode && Number.isFinite(entryCe))
+            ? `<li><strong>Pending Referensi (Bid):</strong> Sell Limit di <strong>$${fmt(entryCe)}</strong> (50% CE), hanya jika searah tren.</li>`
+            : '',
           Number.isFinite(sellTpVal)
             ? `<li><strong>TP1 Cepat (BEP):</strong> $${fmt(sellTpVal)} (${esc(tpCandSell?.name || 'TP1')}) · Pasang di <strong>$${fmt(sellTpVal + 0.50)}</strong> (spread Ask). Close 50–60% lalu geser SL ke BEP!</li>`
             : '<li><strong>TP1 Cepat:</strong> Likuiditas internal / 1:1.5 lalu geser SL ke BEP.</li>',
           tpCandSell2
             ? `<li><strong>TP2 DOL:</strong> $${fmt(tpCandSell2.v)} (${esc(tpCandSell2.name)})${sellTargets.tp3 ? ` · <strong>Runner 3.5R:</strong> $${fmt(sellTargets.tp3.v)}` : ''}.</li>`
             : (sellTargets.tp3 ? `<li><strong>Runner 3.5R:</strong> $${fmt(sellTargets.tp3.v)} · Biarkan sisa posisi berjalan bebas risiko.</li>` : ''),
-          `<li><strong>SL Scalper:</strong> di atas <strong>$${slStr}</strong> (${esc(slAnchorLabel)} + $${sellSlBuf.toFixed(2)} buffer wick Gold · ${esc(sellSlGuard.label)}).</li>`
+          `<li><strong>SL Scalper:</strong> di atas <strong>$${slStr}</strong> (${esc(slAnchorLabel)} + $${actualSellBuf.toFixed(2)} buffer wick Gold · ${esc(sellSlGuard.label)}).</li>`
         ].filter(Boolean).join('');
       }
     }
@@ -3236,14 +4517,39 @@ import {
       activeBuySession = null;
     }
 
+    // Pulihkan activeBuySession TERLEBIH DAHULU sebelum menghitung SL/TP/Guard/Verdict (anti SL/RR korup)
+    let restoredFromBuySession = false;
+    if (!primaryBuyZone && activeBuySession && activeBuySession.zone) {
+      if (Number.isFinite(activeBuySession.tp) && livePrice >= activeBuySession.tp) {
+        isBuyTpHit = true;
+        primaryBuyZone = activeBuySession.zone;
+        restoredFromBuySession = true;
+      } else if (Date.now() - activeBuySession.lastSeenTime < 4 * 3600 * 1000) {
+        primaryBuyZone = activeBuySession.zone;
+        restoredFromBuySession = true;
+      }
+    }
+
     const invBuy = resolveStructuralInvalidation(primaryBuyZone, 'BUY');
     const trueBuySlBoundary = invBuy ? invBuy.v : (primaryBuyZone ? primaryBuyZone.low : NaN);
     const buySlBuf = resolveLiveSlBuffer(invBuy, primaryBuyZone);
     const rawSlBuy = Number.isFinite(trueBuySlBoundary) ? Number((trueBuySlBoundary - buySlBuf).toFixed(2)) : NaN;
-    const slLevelBuyNum = primaryBuyZone
-      ? computeGoldSlPrice('BUY', primaryBuyZone.low, primaryBuyZone.high, primaryBuyZone.ce, primaryBuyZone.tf || 'M15', rawSlBuy)
+    const buyNeedRej = Boolean(primaryBuyZone && requiresHybridRejection({ tf: primaryBuyZone.tf || 'M15', nowMs: nowCardMs }));
+    const buyBounds = computeAdaptivePoiBounds(liveAtr14, primaryBuyZone?.tf || 'M15');
+    const computedBuySl = primaryBuyZone
+      ? computeGoldSlPrice('BUY', primaryBuyZone.low, primaryBuyZone.high, primaryBuyZone.ce, primaryBuyZone.tf || 'M15', rawSlBuy, {
+          preserveStructural: Boolean(invBuy?.isStructural),
+          atr14: liveAtr14,
+          isRejection: buyNeedRej
+        })
       : rawSlBuy;
-    const buySlGuard = evaluateSlGuard(primaryBuyZone?.ce, slLevelBuyNum);
+    const slLevelBuyNum = (restoredFromBuySession && Number.isFinite(Number(activeBuySession?.slLevel)))
+      ? Number(activeBuySession.slLevel)
+      : computedBuySl;
+    const buyMinSl = Number.isFinite(liveAtr14) && liveAtr14 > 0
+      ? (buyNeedRej ? buyBounds.slMinRejection : buyBounds.slMinLimit)
+      : (buyNeedRej ? GOLD_TIGHT_SL_MIN_USD : GOLD_SL_MIN_USD);
+    const buySlGuard = evaluateSlGuard(primaryBuyZone?.ce, slLevelBuyNum, buyMinSl, buyBounds.slMaxIdeal);
     const buyTargets = resolveScalperTargets(primaryBuyZone, slLevelBuyNum, 'BUY');
     const tpCandBuy = buyTargets.tp1;
     const tpCandBuy2 = buyTargets.tp2;
@@ -3251,7 +4557,7 @@ import {
 
     if (primaryBuyZone && primaryBuyZone.breached) {
       isBuySlHit = true;
-    } else if (primaryBuyZone && Number.isFinite(trueBuySlBoundary)) {
+    } else if (primaryBuyZone && !restoredFromBuySession && Number.isFinite(trueBuySlBoundary)) {
       const sameZone = activeBuySession?.zone
         && Math.abs(activeBuySession.zone.low - primaryBuyZone.low) < 0.25
         && Math.abs(activeBuySession.zone.high - primaryBuyZone.high) < 0.25;
@@ -3271,13 +4577,6 @@ import {
         triggeredPrice: prevTrigPrice || (inZoneNow ? livePrice : null),
         lastSeenTime: Date.now()
       };
-    } else if (activeBuySession && activeBuySession.zone) {
-      if (Number.isFinite(activeBuySession.tp) && livePrice >= activeBuySession.tp) {
-        isBuyTpHit = true;
-        primaryBuyZone = activeBuySession.zone;
-      } else if (Date.now() - activeBuySession.lastSeenTime < 4 * 3600 * 1000) {
-        primaryBuyZone = activeBuySession.zone;
-      }
     }
 
     if (primaryBuyZone && !primaryBuyZone.breached && activeBuySession) {
@@ -3297,6 +4596,7 @@ import {
       slGuard: buySlGuard,
       rr1: buyRr,
       tp1: tpCandBuy,
+      tp2: tpCandBuy2,
       isSlHit: isBuySlHit
     });
 
@@ -3305,10 +4605,16 @@ import {
     const buySlVal = Number.isFinite(slLevelBuyNum) ? slLevelBuyNum : (Number.isFinite(activeBuySession?.sl) ? Number((activeBuySession.sl - (activeBuySession.slBuffer || 1.50)).toFixed(2)) : NaN);
     latestBuyPlan = primaryBuyZone && Number.isFinite(buySlVal)
       ? {
+          side: 'BUY',
           entry: Number(primaryBuyZone.ce.toFixed(2)),
           sl: buySlVal,
           tp1: Number.isFinite(buyTpVal) ? Number(buyTpVal.toFixed(2)) : Number((primaryBuyZone.ce + 8).toFixed(2)),
-          tp2: tpCandBuy2 ? Number(tpCandBuy2.v.toFixed(2)) : undefined
+          tp2: tpCandBuy2 ? Number(tpCandBuy2.v.toFixed(2)) : undefined,
+          suggestedRiskPct: buyVerdict?.quantRisk?.suggestedRiskPct,
+          riskMultiplier: buyVerdict?.quantRisk?.multiplier,
+          quantRiskReason: buyVerdict?.quantRisk?.reasons?.[0] || '',
+          dailyGuardStatus: dailyGuard.status,
+          dailyGuardLabel: dailyGuard.shortLabel
         }
       : null;
     latestBuyOverlay = primaryBuyZone && !primaryBuyZone.breached
@@ -3334,17 +4640,18 @@ import {
       if (!backupBuyZone || backupBuyZone.breached) return null;
       const bTf = backupBuyZone.tf || 'M5';
       const bCe = Number(backupBuyZone.ce.toFixed(2));
-      const bSl = computeGoldSlPrice('BUY', backupBuyZone.low, backupBuyZone.high, bCe, bTf);
+      const bSl = computeGoldSlPrice('BUY', backupBuyZone.low, backupBuyZone.high, bCe, bTf, NaN, { atr14: liveAtr14 });
       const bRisk = Math.max(1.8, Math.abs(bCe - bSl));
       const bTp1 = Number((bCe + Math.max(bRisk * 1.5, bTf === 'M5' ? 9.0 : 10.5)).toFixed(2));
       const bTp2 = Number((bCe + Math.max(bRisk * 2.5, bTf === 'M5' ? 15.0 : 17.5)).toFixed(2));
+      const backupBlocked = Boolean(sessionGuard.blocked || h1Dir === -1 || backupBuyZone.outsideInvalidation);
       return {
         scalper: true,
         side: 'BUY',
         tf: bTf,
         kind: backupBuyZone.kind || 'FVG',
         label: backupBuyZone.label || backupBuyZone.kind || 'POI',
-        skip: Boolean(buyVerdict?.skip),
+        skip: backupBlocked,
         alarmPrice: Number(backupBuyZone.high.toFixed(2)),
         area: {
           low: Number(backupBuyZone.low.toFixed(2)),
@@ -3390,9 +4697,28 @@ import {
     if (buySlSubEl) {
       const slBase = Number.isFinite(trueBuySlBoundary) ? trueBuySlBoundary : activeBuySession?.sl;
       buySlSubEl.textContent = Number.isFinite(slBase)
-        ? `${buySlGuard.label} · ${invBuy?.name || 'POI'}`
+        ? `${buySlGuard.label} · ${invBuy?.name || activeBuySession?.slName || 'POI'}`
         : 'Batas invalidasi SSL';
     }
+
+    latestBuyRailArgs = primaryBuyZone && Number.isFinite(buySlVal) && Number.isFinite(buyTpVal)
+      ? {
+          side: 'BUY',
+          entryLow: primaryBuyZone.low,
+          entryHigh: primaryBuyZone.high,
+          entryCe: primaryBuyZone.ce,
+          sl: buySlVal,
+          tp1: buyTpVal,
+          tp2: tpCandBuy2?.v,
+          livePrice,
+          rr1: buyRr,
+          rr2: buyTargets?.rr2,
+          tp1Label: tpCandBuy?.name || 'TP1',
+          tp2Label: tpCandBuy2?.name || 'TP2',
+          triggered: Boolean(isBuyInPlay || isBuyTpHit || activeBuySession?.triggered)
+        }
+      : null;
+    syncPoiExecutionRail('BUY', latestBuyRailArgs);
 
     if (buyBadgeEl) {
       if (primaryBuyZone?.breached || isBuySlHit) {
@@ -3501,28 +4827,33 @@ import {
       const entryLo = primaryBuyZone?.low;
       const entryHi = primaryBuyZone?.high;
       const entryCe = primaryBuyZone?.ce;
-      const limitOrder = Number.isFinite(entryLo) ? (entryLo + 0.40).toFixed(2) : null;
+      // Anchor Buy Limit to 50% CE + $0.40 Ask spread so SOP, Lot Calculator, R:R, and History stay 100% synchronized
+      const limitOrder = Number.isFinite(entryCe) ? (entryCe + 0.40).toFixed(2) : null;
       const slStr = Number.isFinite(buySlVal) ? buySlVal.toFixed(2) : (Number.isFinite(entryLo) ? (entryLo - buySlBuf).toFixed(2) : null);
       const slAnchorLabel = invBuy?.name || activeBuySession?.slName || 'Batas Bawah POI';
+      const buySlBase = Number.isFinite(trueBuySlBoundary) ? trueBuySlBoundary : activeBuySession?.sl;
+      const actualBuyBuf = (Number.isFinite(buySlVal) && Number.isFinite(buySlBase))
+        ? Math.max(0, buySlBase - buySlVal)
+        : buySlBuf;
       const lotRule = sessionGuard.halfLot ? ' · <strong>Kurangi lot 50%</strong> (filter sesi/news).' : '';
 
       if (!Number.isFinite(entryLo) || !Number.isFinite(entryHi) || primaryBuyZone?.breached) {
         sopBuy.innerHTML = '<li>Zona Demand tidak tersedia atau sudah jebol — <strong>jangan menangkap pisau jatuh</strong>, tunggu MSS Bullish M5 atau zona baru.</li>';
       } else {
-        const buyRejMode = requiresHybridRejection({ tf: primaryBuyZone?.tf || 'M15', nowMs: Date.now() });
+        const buyRejMode = buyNeedRej;
         const buyEntryRule = buyRejMode
-          ? `<li><strong>Mode Hybrid Rejection (v8):</strong> Zona M5 / Sesi London wajib tunggu <strong>close candle rejection bullish</strong> di atas CE $${fmt(entryCe)} lalu pasang SL ketat di bawah wick (-$2.00, 45p–100p)${lotRule}</li>`
-          : `<li><strong>Konfirmasi Masuk:</strong> Tunggu retest Demand $${fmt(entryLo)}–$${fmt(entryHi)} (50% CE $${fmt(entryCe)}) + Rejection / MSS Bullish M5${lotRule}</li>`;
+          ? `<li><strong>Mode Rejection NY (v9):</strong> Zona M5 (khusus NY 19:00–04:00 WITA) wajib tunggu <strong>close candle rejection bullish</strong> di atas CE $${fmt(entryCe)} lalu pasang SL ATR-adaptif di bawah wick${lotRule}</li>`
+          : `<li><strong>Konfirmasi Masuk (v9 Limit CE):</strong> Tunggu retest Demand $${fmt(entryLo)}–$${fmt(entryHi)} (50% CE $${fmt(entryCe)}) di Killzone London/NY${lotRule}</li>`;
         sopBuy.innerHTML = [
           buyEntryRule,
-          !buyRejMode ? `<li><strong>Pending Referensi (Ask):</strong> Buy Limit di <strong>$${limitOrder}</strong> (+$0.40 spread), hanya jika searah tren.</li>` : '',
+          (!buyRejMode && limitOrder) ? `<li><strong>Pending Referensi (Ask):</strong> Buy Limit di <strong>$${limitOrder}</strong> (50% CE + $0.40 spread), hanya jika searah tren.</li>` : '',
           Number.isFinite(buyTpVal)
             ? `<li><strong>TP1 Cepat (BEP):</strong> $${fmt(buyTpVal)} (${esc(tpCandBuy?.name || 'TP1')}) · Close 50–60% lalu geser SL ke BEP!</li>`
             : '<li><strong>TP1 Cepat:</strong> Likuiditas internal / 1:1.5 lalu geser SL ke BEP.</li>',
           tpCandBuy2
             ? `<li><strong>TP2 DOL:</strong> $${fmt(tpCandBuy2.v)} (${esc(tpCandBuy2.name)})${buyTargets.tp3 ? ` · <strong>Runner 3.5R:</strong> $${fmt(buyTargets.tp3.v)}` : ''}.</li>`
             : (buyTargets.tp3 ? `<li><strong>Runner 3.5R:</strong> $${fmt(buyTargets.tp3.v)} · Biarkan sisa posisi berjalan bebas risiko.</li>` : ''),
-          `<li><strong>SL Scalper:</strong> di bawah <strong>$${slStr}</strong> (${esc(slAnchorLabel)} - $${buySlBuf.toFixed(2)} buffer wick Gold · ${esc(buySlGuard.label)}).</li>`
+          `<li><strong>SL Scalper:</strong> di bawah <strong>$${slStr}</strong> (${esc(slAnchorLabel)} - $${actualBuyBuf.toFixed(2)} buffer wick Gold · ${esc(buySlGuard.label)}).</li>`
         ].filter(Boolean).join('');
       }
     }
@@ -3577,45 +4908,119 @@ import {
       else if (buyPriority && !sellPriority) setActivePoiTab('BUY', false);
     }
 
-    // Zone-ban & Counter-trend warnings inside each tab panel
-    const sellWarn = $('poi-sell-zone-ban');
-    if (sellWarn) {
-      if (isDiscount) {
-        if (isSellReacting) {
-          sellWarn.className = 'poi-warning-box';
-          sellWarn.innerHTML = `<strong>Reaksi Sell Aktif:</strong> Harga telah masuk area Diskon (${pct}%) menuju target SSL. Jangan tambah posisi Sell baru di bawah; amankan SL ke BEP.`;
-          sellWarn.hidden = false;
-        } else {
-          sellWarn.className = 'poi-warning-box is-danger';
-          sellWarn.innerHTML = `<strong>Tunggu Pullback — Jangan Kejar Sell di Dasar (${pct}%):</strong> Tren memang Bearish, tetapi entry Sell yang sehat hanya setelah pullback ke Supply (${sellLabelZone ? fmtRange(sellLabelZone.low, sellLabelZone.high) : 'Supply atas'}) + Rejection M5.`;
-          sellWarn.hidden = false;
-        }
-      } else {
-        sellWarn.hidden = true;
-      }
-    }
+    // Unified Single Decision Banner + Live Lot CTA Preview + Collapsible Drawer Summary (Zero Competing Banners)
+    const syncedAccount = resolveSyncedProfileAccount();
+    const syncSideDecisionUi = ({
+      side,
+      verdict,
+      zone,
+      plan,
+      isInPlay,
+      isReacting,
+      isTpHit,
+      isSlHit,
+      isCounterTrend,
+      isWrongHalf,
+      needRej
+    }) => {
+      const prefix = side === 'SELL' ? 'sell' : 'buy';
+      const decision = resolvePrimaryDecisionReason({
+        side,
+        verdict,
+        sessionGuard,
+        newsLock: newsStatus === 'NEWS_LOCK'
+          ? { level: 'LOCK', message: latestCalendarNewsLock?.message || 'Berita berdampak tinggi USD aktif — risiko dikunci 0%.' }
+          : (newsStatus === 'UPCOMING'
+              ? { level: 'WARN', message: latestCalendarNewsLock?.message || 'Berita USD berdampak tinggi mendekat — kurangi lot 50%.' }
+              : latestCalendarNewsLock),
+        dailyGuard,
+        zone,
+        livePrice,
+        isInPlay,
+        isReacting,
+        isTpHit,
+        isSlHit,
+        isCounterTrend,
+        isWrongHalf,
+        pct,
+        needRej
+      });
 
-    const buyWarn = $('poi-buy-zone-ban');
-    if (buyWarn) {
-      if (h1Dir === -1 && m15Dir === -1 && m5Dir !== 1) {
-        buyWarn.className = 'poi-warning-box is-danger';
-        buyWarn.innerHTML = `<strong>Peringatan Counter-Trend (H1 + M15 Bearish):</strong> Jangan menangkap pisau jatuh hanya karena harga di zona Diskon (${pct}%). Buy scalping hanya layak setelah muncul <strong>Sweep + MSS Bullish M5</strong>.`;
-        buyWarn.hidden = false;
-      } else if (isPremium) {
-        if (isBuyReacting) {
-          buyWarn.className = 'poi-warning-box is-active-buy';
-          buyWarn.innerHTML = `<strong>Reaksi Buy Aktif:</strong> Harga telah masuk area Premium (${pct}%) menuju target BSL. Hindari tambah posisi Buy di pucuk; kunci profit secara bertahap.`;
-          buyWarn.hidden = false;
-        } else {
-          buyWarn.className = 'poi-warning-box is-danger';
-          const backupTxt = backupBuyZone ? ` · Cadangan ${backupBuyZone.tf}: ${fmtRange(backupBuyZone.low, backupBuyZone.high)}` : '';
-          buyWarn.innerHTML = `<strong>Dilarang FOMO Buy di Pucuk:</strong> Posisi berada di Zona Premium Makro (${pct}%). Tunggu retest ke POI terdekat (${buyLabelZone ? fmtRange(buyLabelZone.low, buyLabelZone.high) : 'Demand bawah'}${primaryBuyZone?.tf ? ` · ${primaryBuyZone.tf}` : ''})${backupTxt}.`;
-          buyWarn.hidden = false;
-        }
-      } else {
-        buyWarn.hidden = true;
+      const barEl = $(`${prefix}-verdict-bar`);
+      const badgeEl = $(`${prefix}-decision-badge`);
+      const reasonEl = $(`${prefix}-decision-reason`);
+      const drawerMetaEl = $(`${prefix}-drawer-summary-meta`);
+      const lotBtn = $(`btn-lot-${prefix}`);
+      const lotPrevEl = $(`btn-lot-${prefix}-preview`);
+
+      if (barEl) {
+        barEl.dataset.decisionState = decision.state;
+        barEl.className = `poi-verdict-card poi-decision-card ${verdict?.cls || 'is-wait'} is-decision-${decision.state.toLowerCase()}`;
       }
-    }
+      if (badgeEl) badgeEl.textContent = decision.badge;
+      if (reasonEl) reasonEl.textContent = decision.reason;
+
+      if (drawerMetaEl) {
+        const riskMeta = verdict?.quantRisk?.shortLabel ? ` · ${verdict.quantRisk.shortLabel}` : '';
+        drawerMetaEl.textContent = `${verdict?.score ?? 0}/5 cek${riskMeta}`;
+      }
+
+      const preview = formatLotCtaPreview({
+        plan,
+        balanceUsd: syncedAccount?.balanceUsd || 0,
+        baseRiskPct: baseProfileRiskPct,
+        verdictSkip: Boolean(verdict?.skip || dailyGuard?.status === 'HARD_STOP'),
+        newsLocked: newsStatus === 'NEWS_LOCK',
+        calculateLotFn: calculateLotAndRisk
+      });
+      if (lotPrevEl) {
+        if (preview.text) {
+          lotPrevEl.textContent = preview.text;
+          lotPrevEl.className = `poi-lot-preview is-${preview.tone}`;
+          lotPrevEl.hidden = false;
+        } else {
+          lotPrevEl.textContent = '';
+          lotPrevEl.hidden = true;
+        }
+      }
+      if (lotBtn) {
+        lotBtn.classList.toggle('is-hold', Boolean(preview.blocked));
+      }
+    };
+
+    syncSideDecisionUi({
+      side: 'SELL',
+      verdict: sellVerdict,
+      zone: primarySellZone,
+      plan: latestSellPlan,
+      isInPlay: isSellInPlay,
+      isReacting: isSellReacting,
+      isTpHit: isSellTpHit,
+      isSlHit: isSellSlHit,
+      isCounterTrend: h1Dir === 1 && m15Dir === 1 && m5Dir !== -1,
+      isWrongHalf: isDiscount,
+      needRej: sellNeedRej
+    });
+
+    syncSideDecisionUi({
+      side: 'BUY',
+      verdict: buyVerdict,
+      zone: primaryBuyZone,
+      plan: latestBuyPlan,
+      isInPlay: isBuyInPlay,
+      isReacting: isBuyReacting,
+      isTpHit: isBuyTpHit,
+      isSlHit: isBuySlHit,
+      isCounterTrend: h1Dir === -1 && m15Dir === -1 && m5Dir !== 1,
+      isWrongHalf: isPremium,
+      needRej: buyNeedRej
+    });
+
+    // Keep legacy zone-ban containers hidden so there are never duplicate competing warning boxes
+    const sellWarn = $('poi-sell-zone-ban');
+    if (sellWarn) sellWarn.hidden = true;
+    const buyWarn = $('poi-buy-zone-ban');
+    if (buyWarn) buyWarn.hidden = true;
 
     // Scenario Path Labels
     const sellZoneEl = $('sell-zone-label');
@@ -3695,6 +5100,7 @@ import {
             }
           : null,
         bias: { h1: dirLabel(h1Dir), m15: dirLabel(m15Dir), m5: dirLabel(m5Dir) },
+        sessionMode: activeSessionMode,
         sessionGuard: sessionGuard ? { label: sessionGuard.label || '', tone: sessionGuard.tone || '', halfLot: Boolean(sessionGuard.halfLot) } : null,
         newsStatus: newsStatus || 'SAFE',
         weekendClosed: Boolean(ctx?.marketClosed || ctx?.weekendClosed),
@@ -3715,6 +5121,8 @@ import {
   /* ── Master Update ── */
   function updateAll(ctx) {
     if (!ctx) return;
+    renderAdaptivePlaybookDeck(ctx);
+    renderAdaptiveAuditPanel(ctx);
     updateHeroCard(ctx);
     updateDealingRange(ctx);
     renderPOICards(ctx);
@@ -3736,37 +5144,82 @@ import {
 
   window.addEventListener('amyfx:price-alerts-updated', () => {
     syncEntryAlarmButtons();
+    syncAdaptiveAlarmButton();
   });
 
-  window.addEventListener('amyfx:twelvedata-price', event => {
+  let lastTickPrice = NaN;
+  let lastTickTs = 0;
+  let lastHeavyTickTs = 0;
+  let pendingLivePrice = NaN;
+  let liveTickRafId = 0;
+
+  function flushLivePriceTick() {
+    liveTickRafId = 0;
+    const p = pendingLivePrice;
+    pendingLivePrice = NaN;
+    if (!Number.isFinite(p) || p <= 0 || document.hidden) return;
+    applyHeroPrice(p);
+    if (dealingRangeChart) dealingRangeChart.updateLivePrice(p);
+    if (latestDrPositionArgs) syncDealingPositionMeter({ ...latestDrPositionArgs, livePrice: p });
+    if (latestBuyRailArgs) syncPoiExecutionRail('BUY', { ...latestBuyRailArgs, livePrice: p });
+    if (latestSellRailArgs) syncPoiExecutionRail('SELL', { ...latestSellRailArgs, livePrice: p });
+    const now = Date.now();
+    if (now - lastHeavyTickTs >= 400) {
+      lastHeavyTickTs = now;
+      if (window.amyfxLastContext) {
+        renderAdaptivePlaybookDeck(window.amyfxLastContext, p);
+        updateDealingRange(window.amyfxLastContext);
+      }
+      if (resolveGoldSessionState(now).isOpen) tickMappingHistory(p);
+    }
+  }
+
+  function handleLivePriceTick(event) {
     const p = Number(event?.detail?.price);
-    if (Number.isFinite(p) && p > 0) {
-      applyHeroPrice(p);
-      if (window.amyfxLastContext) updateDealingRange(window.amyfxLastContext);
-      if (resolveGoldSessionState(Date.now()).isOpen) tickMappingHistory(p);
+    if (!Number.isFinite(p) || p <= 0) return;
+    const now = Date.now();
+    if (p === lastTickPrice && now - lastTickTs < 350) return;
+    lastTickPrice = p;
+    lastTickTs = now;
+    pendingLivePrice = p;
+    if (document.hidden) return;
+    if (!liveTickRafId) {
+      liveTickRafId = requestAnimationFrame(flushLivePriceTick);
+    }
+  }
+
+  window.addEventListener('amyfx:twelvedata-price', handleLivePriceTick);
+  window.addEventListener('amyfx:live-price-display', handleLivePriceTick);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && Number.isFinite(pendingLivePrice) && pendingLivePrice > 0 && !liveTickRafId) {
+      liveTickRafId = requestAnimationFrame(flushLivePriceTick);
     }
   });
 
-  window.addEventListener('amyfx:live-price-display', event => {
-    const p = Number(event?.detail?.price);
-    if (Number.isFinite(p) && p > 0) {
-      applyHeroPrice(p);
-      if (window.amyfxLastContext) updateDealingRange(window.amyfxLastContext);
-      if (resolveGoldSessionState(Date.now()).isOpen) tickMappingHistory(p);
+  window.addEventListener('storage', event => {
+    if (event.key === KOMPAS_BRIDGE_KEY || event.key === MACRO_SNAPSHOT_KEY) {
+      if (window.amyfxLastContext) renderPOICards(window.amyfxLastContext);
     }
   });
 
   /* ── Init ── */
   function init() {
     bindCockpitInteractions();
+    setActiveTrailMode(activeTrailMode, { persist: false, rerender: false });
+    setActiveSessionMode(activeSessionMode, { persist: false, rerender: false });
     renderBiasCompassView();
     renderDealingLadderView();
     setActivePoiTab(activePoiTab, false);
     startClock();
     syncEntryAlarmButtons();
+    syncAdaptiveAlarmButton();
     renderMappingHistory();
+    refreshMacroBridgeFromApi(false);
     if (window.amyfxLastContext) {
       updateAll(window.amyfxLastContext);
+    } else {
+      renderAdaptivePlaybookDeck({});
+      renderAdaptiveAuditPanel({});
     }
   }
 

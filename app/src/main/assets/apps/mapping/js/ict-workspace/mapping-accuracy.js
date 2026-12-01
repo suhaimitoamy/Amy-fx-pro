@@ -222,25 +222,229 @@ export const POI_QUALITY_RULES = {
   M15: { minWidth: 1.50, maxWidth: 10.5 }
 };
 
+export const DEFAULT_GOLD_ATR14 = 3.5;
+
+/**
+ * Pure causal Wilder ATR(14) on M15 candles.
+ * Used to make SL, buffer, and zone width scale-invariant across Gold price regimes ($1,200 – $5,000+).
+ */
+export function computeM15Atr14(candles = []) {
+  const bars = Array.isArray(candles) ? candles : [];
+  if (bars.length < 15) return NaN;
+  const slice = bars.slice(-30);
+  let atr = 0;
+  let count = 0;
+  for (let i = 1; i < slice.length; i += 1) {
+    const cur = slice[i];
+    const prev = slice[i - 1];
+    const h = Number(cur?.high);
+    const l = Number(cur?.low);
+    const prevC = Number(prev?.close);
+    if (!Number.isFinite(h) || !Number.isFinite(l) || !Number.isFinite(prevC)) continue;
+    const tr = Math.max(h - l, Math.abs(h - prevC), Math.abs(l - prevC));
+    if (count < 14) {
+      atr += tr;
+      count += 1;
+      if (count === 14) atr /= 14;
+    } else {
+      atr = ((atr * 13) + tr) / 14;
+    }
+  }
+  return count >= 14 && Number.isFinite(atr) && atr > 0 ? Number(atr.toFixed(2)) : NaN;
+}
+
+/**
+ * Scale-invariant ATR14 volatility bounds (Mapping POI Engine v9 — Walk-Forward Validated 2019–2026).
+ * Preserves tight floors in calm markets while scaling smoothly when Gold trades at $3,500–$5,000+ (ATR $6–$12+).
+ */
+export function computeAdaptivePoiBounds(atr14 = NaN, tf = 'M15') {
+  const hasAtr = Number.isFinite(Number(atr14)) && Number(atr14) > 0;
+  const safeAtr = hasAtr ? Number(atr14) : DEFAULT_GOLD_ATR14;
+  const isM5 = String(tf || 'M15').toUpperCase() === 'M5';
+  const minWidth = hasAtr
+    ? (isM5 ? Math.max(1.0, Number((0.25 * safeAtr).toFixed(2))) : Math.max(1.25, Number((0.30 * safeAtr).toFixed(2))))
+    : POI_QUALITY_RULES[isM5 ? 'M5' : 'M15'].minWidth;
+  const maxWidth = isM5
+    ? Math.max(7.5, Number((1.65 * safeAtr).toFixed(2)))
+    : Math.max(10.5, Number((2.40 * safeAtr).toFixed(2)));
+  const slMinLimit = Math.max(5.0, Number((1.50 * safeAtr).toFixed(2)));
+  const slMinRejection = Math.max(4.0, Number((1.15 * safeAtr).toFixed(2)));
+  const slMaxIdeal = Math.max(10.0, Number((2.80 * safeAtr).toFixed(2)));
+  const slMaxAcceptable = Math.max(12.0, Number((3.35 * safeAtr).toFixed(2)));
+  const slBuffer = Math.max(1.8, Number(((isM5 ? 0.50 : 0.65) * safeAtr).toFixed(2)));
+  return {
+    atr14: safeAtr,
+    hasAtr,
+    minWidth,
+    maxWidth,
+    slMinLimit,
+    slMinRejection,
+    slMaxIdeal,
+    slMaxAcceptable,
+    slBuffer
+  };
+}
+
 export function getWitaHour(tsMs) {
   const d = new Date(Number(tsMs) + 8 * 3600 * 1000);
   return Number.isNaN(d.getTime()) ? 14 : d.getUTCHours();
 }
 
-/**
- * Mapping POI Engine v8 — Hybrid Rejection Entry Gate.
- * - M5 zones ALWAYS require a rejection close (cuts M5 falling-knife streaks & tightens SL).
- * - London session (14:00–20:00 WITA) M15 zones ALSO require a rejection close to avoid Judas whipsaws.
- * - Asia & NY M15 zones stay Limit-at-CE so strong directional expansions are not missed.
- */
-export function requiresHybridRejection({ tf = 'M15', nowMs = null } = {}) {
-  const normTf = String(tf || 'M15').toUpperCase() === 'M5' ? 'M5' : 'M15';
-  if (normTf === 'M5') return true;
-  if (Number.isFinite(Number(nowMs)) && Number(nowMs) > 0) {
-    const witaH = getWitaHour(Number(nowMs));
-    if (witaH >= 14 && witaH < 20) return true;
+const NY_HOUR_FORMATTER = (() => {
+  try {
+    return new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York',
+      hour: '2-digit',
+      hour12: false
+    });
+  } catch {
+    return null;
   }
-  return false;
+})();
+
+/**
+ * DST-exact America/New_York hour (0–23) for institutional Gold COMEX/NY Killzone alignment.
+ * Eliminates the 1-hour US Winter Standard Time drift present in fixed UTC+8 clocks.
+ */
+export function getNyHour(tsMs) {
+  const n = Number(tsMs);
+  if (!Number.isFinite(n) || n <= 0) return 9;
+  if (NY_HOUR_FORMATTER) {
+    try {
+      const raw = Number(NY_HOUR_FORMATTER.format(new Date(n)));
+      if (Number.isFinite(raw)) return raw === 24 ? 0 : raw;
+    } catch {
+      // Fallback below
+    }
+  }
+  return (getWitaHour(n) + 12) % 24;
+}
+
+/**
+ * Institutional Gold XAU/USD Killzone Classifier (Mapping POI Engine v10 — Walk-Forward Validated 2019–2026).
+ * Strictly follows DST-exact America/New_York COMEX institutional liquidity windows:
+ * - NY_COMEX (08:00–12:59 NY): COMEX Gold Open, 08:30 Macro, NYSE Open, Silver Bullet, London Close (ACTIVE)
+ * - PRE_NY_TRAP (07:00–07:59 NY): Pre-NY Handover Fakeout (WAIT)
+ * - LONDON_MANIPULATION (02:00–06:59 NY): London Manipulation / Liquidity Builder (WAIT)
+ * - POST_COMEX (13:00–16:59 NY): Post-COMEX Settlement Thin Liquidity (WAIT)
+ * - ROLLOVER_DEAD (17:00–17:59 NY): Daily Rollover Spread Spike (SKIP)
+ * - ASIA_ACCUMULATION (18:00–01:59 NY): Asia Accumulation Range (WAIT)
+ */
+export function classifyGoldKillzone(tsMs) {
+  const nyH = getNyHour(tsMs);
+  if (nyH >= 8 && nyH <= 12) return 'NY_COMEX';
+  if (nyH === 7) return 'PRE_NY_TRAP';
+  if (nyH >= 2 && nyH <= 6) return 'LONDON_MANIPULATION';
+  if (nyH >= 13 && nyH <= 16) return 'POST_COMEX';
+  if (nyH === 17) return 'ROLLOVER_DEAD';
+  return 'ASIA_ACCUMULATION';
+}
+
+export const MAPPING_SESSION_MODES = {
+  NY_COMEX: 'NY_COMEX',
+  ASIA_NY: 'ASIA_NY'
+};
+
+export function normalizeSessionMode(mode) {
+  return String(mode || '').toUpperCase() === 'ASIA_NY'
+    ? MAPPING_SESSION_MODES.ASIA_NY
+    : MAPPING_SESSION_MODES.NY_COMEX;
+}
+
+/**
+ * Pure SSOT directional check for Asia session (2025–2026 WFA Validated: PF 1.23, MaxDD -10.3R).
+ * Allows Asia M15 execution ONLY when market is directional (TREND_EXPANSION or BALANCED: ER >= 0.25 & H1 != 0)
+ * and strictly NOT MEAN_REVERSION sideways chop and NOT VOLATILE_WHIPSAW.
+ */
+export function isAsiaDirectionalRegime(quantRegime = null, h1Dir = 0) {
+  if (!quantRegime || quantRegime.ready === false) return false;
+  if (quantRegime.isVolatileWhipsaw || quantRegime.regime === 'VOLATILE_WHIPSAW') return false;
+  if (quantRegime.regime === 'MEAN_REVERSION') return false;
+  if (Number(h1Dir) === 0 && quantRegime.regime !== 'TREND_EXPANSION') return false;
+  return quantRegime.regime === 'TREND_EXPANSION' || quantRegime.regime === 'BALANCED';
+}
+
+/**
+ * Pure causal Quant Regime & VOLATILE_WHIPSAW detector (SSOT parity with mapping-quant-engine.js).
+ * Flags violent choppy markets where rolling ATR14 Percentile >= 85 and Kaufman ER(20) < 0.32,
+ * and classifies TREND_EXPANSION / BALANCED / MEAN_REVERSION identically to computeQuantRegime.
+ */
+export function evaluateCausalWhipsawRegime(m15Candles = [], h1Dir = null) {
+  const bars = Array.isArray(m15Candles) ? m15Candles : [];
+  const hasH1 = h1Dir !== null && h1Dir !== undefined;
+  const h1 = hasH1 ? (Number(h1Dir) || 0) : 1;
+  if (bars.length < 22) {
+    return { ready: false, isVolatileWhipsaw: false, regime: 'BALANCED', er: null, atrPercentile: null };
+  }
+  const winLen = Math.min(bars.length - 1, 20);
+  const startIdx = bars.length - 1 - winLen;
+  const endClose = Number(bars[bars.length - 1]?.close);
+  const startClose = Number(bars[startIdx]?.close);
+  if (!Number.isFinite(endClose) || !Number.isFinite(startClose)) {
+    return { ready: false, isVolatileWhipsaw: false, regime: 'BALANCED', er: null, atrPercentile: null };
+  }
+  let pathLen = 0;
+  for (let i = startIdx + 1; i < bars.length; i += 1) {
+    const c = Number(bars[i]?.close);
+    const p = Number(bars[i - 1]?.close);
+    if (Number.isFinite(c) && Number.isFinite(p)) pathLen += Math.abs(c - p);
+  }
+  const er = pathLen > 1e-6 ? Math.min(1, Math.max(0, Math.abs(endClose - startClose) / pathLen)) : 0;
+
+  const trList = [];
+  for (let i = 0; i < bars.length; i += 1) {
+    const h = Number(bars[i]?.high);
+    const l = Number(bars[i]?.low);
+    const prevC = i > 0 ? Number(bars[i - 1]?.close) : Number(bars[i]?.open);
+    if (!Number.isFinite(h) || !Number.isFinite(l) || !Number.isFinite(prevC)) continue;
+    trList.push(Math.max(h - l, Math.abs(h - prevC), Math.abs(l - prevC)));
+  }
+  if (trList.length < 18) {
+    return { ready: false, isVolatileWhipsaw: false, regime: 'BALANCED', er: Number(er.toFixed(2)), atrPercentile: null };
+  }
+  const period = 14;
+  const atrSeries = [];
+  let sum = 0;
+  for (let i = 0; i < trList.length; i += 1) {
+    sum += trList[i];
+    if (i >= period) sum -= trList[i - period];
+    if (i >= period - 1) atrSeries.push(sum / period);
+  }
+  const currentAtr = atrSeries[atrSeries.length - 1];
+  const hist = atrSeries.slice(-160);
+  let below = 0;
+  let equal = 0;
+  for (const v of hist) {
+    if (v < currentAtr - 1e-9) below += 1;
+    else if (Math.abs(v - currentAtr) <= 1e-9) equal += 1;
+  }
+  const midRank = (below + 0.5 * Math.max(0, equal - 1)) / Math.max(1, hist.length - 1);
+  const atrPercentile = Math.max(0, Math.min(100, Math.round(midRank * 100)));
+  const isVolatileWhipsaw = atrPercentile >= 85 && er < 0.32;
+  const regime = isVolatileWhipsaw
+    ? 'VOLATILE_WHIPSAW'
+    : (er >= 0.42 && (h1 !== 0 || er >= 0.50))
+      ? 'TREND_EXPANSION'
+      : (er < 0.25 || (hasH1 && h1 === 0))
+        ? 'MEAN_REVERSION'
+        : 'BALANCED';
+  return {
+    ready: true,
+    isVolatileWhipsaw,
+    regime,
+    er: Number(er.toFixed(2)),
+    atrPercentile
+  };
+}
+
+/**
+ * Mapping POI Engine v10 — Hybrid Rejection Entry Gate (Walk-Forward Validated 2019–2026).
+ * - M5 zones (strictly NY COMEX Prime 08:00–12:59 NY) ALWAYS require a rejection close.
+ * - M15 Core POI zones use clean LIMIT_CE (zero rejection chase latency).
+ */
+export function requiresHybridRejection({ tf = 'M15' } = {}) {
+  const normTf = String(tf || 'M15').toUpperCase() === 'M5' ? 'M5' : 'M15';
+  return normTf === 'M5';
 }
 
 /**
@@ -312,39 +516,74 @@ export function evaluatePoiQualityGate({
   width = NaN,
   m15Dir = 0,
   h1Dir = 0,
-  nowMs = null
+  nowMs = null,
+  atr14 = NaN,
+  quantRegime = null,
+  sessionMode = MAPPING_SESSION_MODES.NY_COMEX,
+  allowAsiaDisplay = false,
+  allowOffKillzoneDisplay = false
 } = {}) {
   const normTf = String(tf || 'M15').toUpperCase() === 'M5' ? 'M5' : 'M15';
   const normKind = String(kind || 'FVG').toUpperCase();
   const sideDir = String(side || '').toUpperCase() === 'SELL' ? -1 : 1;
-  const rules = POI_QUALITY_RULES[normTf];
+  const bounds = computeAdaptivePoiBounds(atr14, normTf);
+  const displayMode = Boolean(allowOffKillzoneDisplay || allowAsiaDisplay);
+  const normSessionMode = normalizeSessionMode(sessionMode);
 
-  if (!Number.isFinite(width) || width < rules.minWidth) {
+  if (!Number.isFinite(width) || width < bounds.minWidth) {
     return { allowed: false, reason: 'MICRO_WIDTH' };
   }
-  if (width > rules.maxWidth) {
+  if (width > bounds.maxWidth) {
     return { allowed: false, reason: 'OVERSIZED_WIDTH' };
   }
 
+  // Mapping POI Engine v10 — Quant VOLATILE_WHIPSAW Hard Shield (ATR Pct >= 85 & ER < 0.32):
+  const isWhipsaw = Boolean(quantRegime?.isVolatileWhipsaw || quantRegime?.regime === 'VOLATILE_WHIPSAW');
+  if (isWhipsaw && !displayMode) {
+    return { allowed: false, reason: 'VOLATILE_WHIPSAW_BLOCKED' };
+  }
+
+  // Mapping POI Engine v10 — DST-Exact America/New_York Killzone Discipline:
+  // - Default (NY_COMEX): Active execution strictly in NY COMEX Prime (08:00–12:59 NY).
+  // - Optional (ASIA_NY): Also enables directional Asia M15 (TREND_EXPANSION / BALANCED, never sideways chop).
+  // - Outside active killzones: block M5 always; block M15 backfill/execution unless displayMode is set for live cockpit planning.
   if (Number.isFinite(Number(nowMs)) && Number(nowMs) > 0) {
-    const witaH = getWitaHour(Number(nowMs));
-    // Dead Rollover (04:00-07:00 WITA): skip all new entries
-    if (witaH >= 4 && witaH < 7) {
+    const kz = classifyGoldKillzone(Number(nowMs));
+    if (kz === 'ROLLOVER_DEAD') {
       return { allowed: false, reason: 'ROLLOVER_DEAD' };
     }
-    // Asia Session (07:00-14:00 WITA): M15 structural zones only; block noisy M5 chop
-    if (witaH >= 7 && witaH < 14 && normTf === 'M5') {
-      return { allowed: false, reason: 'ASIA_M5_BLOCKED' };
+    if (kz !== 'NY_COMEX') {
+      if (normTf === 'M5') {
+        return {
+          allowed: false,
+          reason: kz === 'ASIA_ACCUMULATION'
+            ? 'ASIA_M5_BLOCKED'
+            : (kz === 'LONDON_MANIPULATION' ? 'LONDON_M5_BLOCKED' : 'OFF_KILLZONE_M5_BLOCKED')
+        };
+      }
+      const allowDirectionalAsia = kz === 'ASIA_ACCUMULATION'
+        && normSessionMode === MAPPING_SESSION_MODES.ASIA_NY
+        && isAsiaDirectionalRegime(quantRegime, h1Dir);
+      if (!allowDirectionalAsia && !displayMode) {
+        return {
+          allowed: false,
+          reason: kz === 'ASIA_ACCUMULATION'
+            ? (normSessionMode === MAPPING_SESSION_MODES.ASIA_NY ? 'ASIA_SIDEWAYS_BLOCKED' : 'ASIA_ACCUMULATION_BLOCKED')
+            : (kz === 'LONDON_MANIPULATION'
+              ? 'LONDON_MANIPULATION_BLOCKED'
+              : (kz === 'PRE_NY_TRAP' ? 'PRE_NY_TRAP_BLOCKED' : 'POST_COMEX_BLOCKED'))
+        };
+      }
     }
   }
 
-  // Causal H1 HTF trend discipline (v7): never take blind POI entries fighting the H1 structural trend.
+  // Causal H1 HTF trend discipline: never take blind POI entries fighting the H1 structural trend.
   const isCounterH1 = Number(h1Dir) !== 0 && Number(h1Dir) !== sideDir;
   if (isCounterH1) {
     return { allowed: false, reason: 'COUNTER_H1_BLOCKED' };
   }
 
-  // Causal M15 trend discipline (v7): block counter-trend M5 and counter-trend M15 FVG/OB/iFVG;
+  // Causal M15 trend discipline: block counter-trend M5 and counter-trend M15 FVG/OB/iFVG;
   // only structural M15 Breaker Block (BB) remains eligible during M15 transition (and never against H1).
   const isCounterM15 = Number(m15Dir) !== 0 && Number(m15Dir) !== sideDir;
   if (isCounterM15 && (normTf === 'M5' || normKind !== 'BB')) {
@@ -368,6 +607,7 @@ export function selectScalperDualLayerPoi({
   m15Dir = 0,
   h1Dir = 0,
   nowMs = null,
+  atr14 = NaN,
   activeLeg = null,
   eqVal = NaN,
   protectedHigh = NaN,
@@ -378,14 +618,16 @@ export function selectScalperDualLayerPoi({
   const isSell = side === 'SELL';
   const sideDir = isSell ? -1 : 1;
   const price = num(livePrice);
+  const m15Bounds = computeAdaptivePoiBounds(atr14, 'M15');
+  const m5Bounds = computeAdaptivePoiBounds(atr14, 'M5');
 
   const normalize = (list, tf, kind) => (Array.isArray(list) ? list : [])
     .map((z, idx) => {
       const lo = num(z.lo ?? z.low ?? z.bot ?? z.gapLow ?? z.zoneLow);
       const hi = num(z.hi ?? z.high ?? z.top ?? z.gapHigh ?? z.zoneHigh);
       const width = hi - lo;
-      const rules = POI_QUALITY_RULES[tf === 'M5' ? 'M5' : 'M15'];
-      if (!Number.isFinite(lo) || !Number.isFinite(hi) || width < rules.minWidth) return null;
+      const bounds = tf === 'M5' ? m5Bounds : m15Bounds;
+      if (!Number.isFinite(lo) || !Number.isFinite(hi) || width < bounds.minWidth) return null;
       const gate = evaluatePoiQualityGate({
         tf,
         kind,
@@ -393,7 +635,9 @@ export function selectScalperDualLayerPoi({
         width,
         m15Dir,
         h1Dir,
-        nowMs
+        nowMs,
+        atr14,
+        allowOffKillzoneDisplay: true
       });
       // Enforce session & counter-trend SSOT gate (allow oversized check below so cleanSizedPool fallback still works cleanly)
       if (!gate.allowed && gate.reason !== 'OVERSIZED_WIDTH') return null;
@@ -482,8 +726,8 @@ export function selectScalperDualLayerPoi({
         : false;
       const isContinuation = Boolean(!inRightHalf && (inImpulseHalf || dist <= 12.0));
       const width = z.high - z.low;
-      const rules = POI_QUALITY_RULES[z.tf === 'M5' ? 'M5' : 'M15'];
-      const oversized = width > rules.maxWidth;
+      const bounds = z.tf === 'M5' ? m5Bounds : m15Bounds;
+      const oversized = width > bounds.maxWidth;
       return {
         ...z,
         dist,
@@ -506,14 +750,16 @@ export function selectScalperDualLayerPoi({
   const rawBasePool = unbrokenInside.length
     ? unbrokenInside
     : (unbrokenAny.length ? unbrokenAny : (insideAny.length ? insideAny : candidates));
-  // Strictly enforce SSOT maxWidth cap (<= $10.5 M15 / <= $7.5 M5) so bloated zones never slip into execution
+  // Strictly enforce ATR-adaptive maxWidth cap so bloated zones never slip into execution
   const cleanSizedPool = rawBasePool.filter(z => !z.oversized);
   if (!cleanSizedPool.length) return { primary: null, backup: null, allRanked: [] };
   const basePool = cleanSizedPool;
 
-  // Dual-Layer Tiering: prefer actionable scalper distance (<= $12), else swing mid (<= $22), else full pool
-  const nearScalp = basePool.filter(z => z.dist <= 12.0);
-  const midSwing = basePool.filter(z => z.dist <= 22.0);
+  // Dual-Layer Tiering: scale actionable distance tiers smoothly with M15 ATR14
+  const nearDistCap = Math.max(12.0, 3.2 * m15Bounds.atr14);
+  const midDistCap = Math.max(22.0, 5.5 * m15Bounds.atr14);
+  const nearScalp = basePool.filter(z => z.dist <= nearDistCap);
+  const midSwing = basePool.filter(z => z.dist <= midDistCap);
   const activeTier = nearScalp.length ? nearScalp : (midSwing.length ? midSwing : basePool);
 
   const scoreZone = z => {
@@ -580,14 +826,35 @@ export function evaluateScalperPoiVerdict({
   slGuard = { dist: NaN, status: 'unknown' },
   rr1 = NaN,
   tp1 = null,
+  tp2 = null,
   isSlHit = false,
   sessionGuard = { blocked: false, halfLot: false },
   newsStatus = '',
   nowMs = null,
-  marketRegime = null
+  atr14 = NaN,
+  marketRegime = null,
+  quantRegime = null,
+  sessionMode = MAPPING_SESSION_MODES.NY_COMEX
 }) {
   const isSell = side === 'SELL';
   const sideDir = isSell ? -1 : 1;
+  const bounds = computeAdaptivePoiBounds(atr14, zone?.tf || 'M15');
+  const normSessionMode = normalizeSessionMode(sessionMode);
+  const hasClock = Number.isFinite(Number(nowMs)) && Number(nowMs) > 0;
+  const killzone = hasClock ? classifyGoldKillzone(Number(nowMs)) : 'NY_COMEX';
+  const isAsiaAccumulation = killzone === 'ASIA_ACCUMULATION';
+  const isVolatileWhipsaw = Boolean(quantRegime?.isVolatileWhipsaw || (quantRegime?.ready !== false && quantRegime?.regime === 'VOLATILE_WHIPSAW'));
+  const isZoneM5 = String(zone?.tf || 'M15').toUpperCase() === 'M5';
+  const isAsiaDirectionalActive = normSessionMode === MAPPING_SESSION_MODES.ASIA_NY
+    && isAsiaAccumulation
+    && !isZoneM5
+    && !isVolatileWhipsaw
+    && isAsiaDirectionalRegime(quantRegime, h1Dir);
+  const isAsiaSidewaysWait = normSessionMode === MAPPING_SESSION_MODES.ASIA_NY
+    && isAsiaAccumulation
+    && !isAsiaDirectionalActive
+    && !isVolatileWhipsaw;
+  const isOffKillzone = killzone !== 'NY_COMEX' && !isAsiaDirectionalActive;
 
   const isWithM15 = m15Dir === sideDir;
   const isWithH1 = h1Dir === sideDir;
@@ -599,9 +866,10 @@ export function evaluateScalperPoiVerdict({
   const zoneDist = (zone && Number.isFinite(livePrice) && livePrice > 0)
     ? (isSell ? Math.max(0, zone.low - livePrice) : Math.max(0, livePrice - zone.high))
     : NaN;
-  const isZoneFar = Number.isFinite(zoneDist) && zoneDist > 18.0;
+  const farThreshold = Math.max(18.0, 4.5 * bounds.atr14);
+  const isZoneFar = Number.isFinite(zoneDist) && zoneDist > farThreshold;
 
-  // 1. Trend Alignment (v7: HTF H1 alignment required for trendPass)
+  // 1. Trend Alignment (HTF H1 alignment required for trendPass)
   const trendPass = !isCounterH1 && (isWithM15 || (m15Dir === 0 && isWithH1));
   const trendLabel = isWithH1 && isWithM15
     ? 'Tren H1+M15'
@@ -648,27 +916,47 @@ export function evaluateScalperPoiVerdict({
   const m5Pass = isM5Aligned;
   const m5Label = isM5Aligned ? 'M5 Konfirm' : 'Tunggu M5';
 
-  // 5. Risk / Reward & SL Guard (Ideal Gold SL 60-100 pips / <= $10.0 + honest synthetic TP1 tag)
-  const slIdeal = slGuard.status === 'ideal' && Number.isFinite(slGuard.dist) && slGuard.dist >= 2.0 && slGuard.dist <= 10.0;
-  const slAcceptable = Number.isFinite(slGuard.dist) && slGuard.dist >= 2.0 && slGuard.dist <= 12.0;
+  // 5. Risk / Reward & SL Guard (v9: ATR-adaptive SL ceiling + honest structural DOL check)
+  const slIdeal = slGuard.status === 'ideal' && Number.isFinite(slGuard.dist) && slGuard.dist >= 2.0 && slGuard.dist <= bounds.slMaxIdeal;
+  const slAcceptable = Number.isFinite(slGuard.dist) && slGuard.dist >= 2.0 && slGuard.dist <= bounds.slMaxAcceptable;
   const rrOk = Number.isFinite(rr1) && rr1 >= 1.4;
-  const tpSynthetic = Boolean(tp1?.synthetic);
-  const rrSlPass = Boolean(zone) && slIdeal && rrOk && !tpSynthetic && !sessionGuard.blocked;
-  const rrSlWarn = Boolean(zone) && !sessionGuard.blocked && slAcceptable && rrOk && (!slIdeal || tpSynthetic || sessionGuard.halfLot);
+  const hasRealDolBehind = Boolean(tp1?.hasStructuralDol || (tp2 && !tp2.synthetic && Number.isFinite(Number(tp2.v))));
+  const tpPurelySynthetic = Boolean(tp1?.synthetic) && !hasRealDolBehind;
+  const isUpcomingNews = String(newsStatus || '').toUpperCase() === 'UPCOMING';
+  const rrSlPass = Boolean(zone) && slIdeal && rrOk && !tpPurelySynthetic && !sessionGuard.blocked && !isUpcomingNews && !isOffKillzone && !isVolatileWhipsaw;
+  const rrSlWarn = Boolean(zone) && !sessionGuard.blocked && slAcceptable && rrOk && (!slIdeal || tpPurelySynthetic || sessionGuard.halfLot || isUpcomingNews || isOffKillzone || isVolatileWhipsaw);
 
   const rrSlLabel = sessionGuard.blocked
     ? 'Sesi/News Lock'
-    : !zone
-      ? 'Menunggu R:R'
-      : slGuard.status === 'tight'
-        ? 'SL Terlalu Ketat'
-        : !slIdeal
-          ? `SL Lebar ($${Number.isFinite(slGuard.dist) ? slGuard.dist.toFixed(1) : '—'})`
-          : !rrOk
-            ? 'R:R Kecil'
-            : tpSynthetic
-              ? `Proyeksi 1:${rr1.toFixed(1)}`
-              : `DOL 1:${rr1.toFixed(1)}`;
+    : isVolatileWhipsaw
+      ? 'Pasar Whipsaw'
+      : isAsiaSidewaysWait
+        ? 'Asia Sideways'
+        : isOffKillzone
+          ? (killzone === 'ASIA_ACCUMULATION'
+            ? 'Akumulasi Asia'
+            : killzone === 'LONDON_MANIPULATION'
+              ? 'Manipulasi London'
+              : killzone === 'PRE_NY_TRAP'
+                ? 'Transisi Pre-NY'
+                : killzone === 'POST_COMEX'
+                  ? 'Pasca-COMEX'
+                  : 'Rollover')
+        : !zone
+          ? 'Menunggu R:R'
+          : slGuard.status === 'tight'
+            ? 'SL Terlalu Ketat'
+            : !slIdeal
+              ? `SL Lebar ($${Number.isFinite(slGuard.dist) ? slGuard.dist.toFixed(1) : '—'})`
+              : !rrOk
+                ? 'R:R Kecil'
+                : isUpcomingNews
+                  ? `News <30m · 1:${rr1.toFixed(1)}`
+                  : tpPurelySynthetic
+                    ? `Proyeksi 1:${rr1.toFixed(1)}`
+                    : (tp1?.synthetic && hasRealDolBehind)
+                      ? `BEP 1:${rr1.toFixed(1)} · DOL`
+                      : `DOL 1:${rr1.toFixed(1)}`;
 
   const checks = [
     { ok: trendPass, warn: !trendPass && isM5Aligned, label: trendLabel },
@@ -679,13 +967,15 @@ export function evaluateScalperPoiVerdict({
   ];
 
   const score = checks.reduce((n, c) => n + (c.ok ? 1 : 0), 0);
+  const needRejection = Boolean(zone && requiresHybridRejection({ tf: zone.tf || 'M15', nowMs }));
 
   let cls = 'is-wait';
   let gradeText = 'GRADE B · TUNGGU KONFIRMASI';
   let isSkip = false;
 
-  const isAtZone = Number.isFinite(zoneDist) && zoneDist <= 4.0;
-  const isPullbackWait = Number.isFinite(zoneDist) && zoneDist > 4.0 && zoneDist <= 18.0;
+  const atZoneThreshold = Math.max(4.0, 1.1 * bounds.atr14);
+  const isAtZone = Number.isFinite(zoneDist) && zoneDist <= atZoneThreshold;
+  const isPullbackWait = Number.isFinite(zoneDist) && zoneDist > atZoneThreshold && zoneDist <= farThreshold;
   const pullbackSign = isSell ? '+' : '-';
 
   if (sessionGuard.blocked) {
@@ -704,6 +994,28 @@ export function evaluateScalperPoiVerdict({
     cls = 'is-skip';
     gradeText = isCounterFull ? 'SKIP · COUNTER TREN H1+M15' : 'SKIP · COUNTER TREN H1';
     isSkip = true;
+  } else if (isVolatileWhipsaw) {
+    cls = 'is-skip';
+    gradeText = 'SKIP · PASAR VOLATIL WHIPSAW';
+    isSkip = true;
+  } else if (killzone === 'ROLLOVER_DEAD') {
+    cls = 'is-skip';
+    gradeText = 'SKIP · ROLLOVER SPREAD LEBAR';
+    isSkip = true;
+  } else if (isAsiaSidewaysWait) {
+    cls = 'is-wait';
+    gradeText = 'WAIT · ASIA SIDEWAYS (TUNGGU TREN BERARAH)';
+    isSkip = true;
+  } else if (isOffKillzone) {
+    cls = 'is-wait';
+    gradeText = killzone === 'ASIA_ACCUMULATION'
+      ? 'WAIT · AKUMULASI ASIA (TUNGGU NY COMEX 08:00 NY)'
+      : killzone === 'LONDON_MANIPULATION'
+        ? 'WAIT · MANIPULASI LONDON (TUNGGU NY COMEX 08:00 NY)'
+        : killzone === 'PRE_NY_TRAP'
+          ? 'WAIT · TRANSISI PRE-NY (TUNGGU 08:00 NY)'
+          : 'WAIT · PASCA-COMEX (SESI UTAMA SELESAI)';
+    isSkip = true;
   } else if (Number.isFinite(rr1) && rr1 < 1.2) {
     cls = 'is-skip';
     gradeText = `SKIP · R:R TERLALU KECIL (1:${rr1.toFixed(1)})`;
@@ -720,7 +1032,9 @@ export function evaluateScalperPoiVerdict({
   } else if (score === 5) {
     if (isAtZone) {
       cls = isSell ? 'is-ready-sell' : 'is-ready';
-      gradeText = 'GRADE A+ · SIAP EKSEKUSI SCALPER';
+      gradeText = needRejection
+        ? 'GRADE A+ · SIAP EKSEKUSI (REJECTION CLOSE)'
+        : 'GRADE A+ · SIAP EKSEKUSI SCALPER';
     } else {
       cls = 'is-wait';
       gradeText = `GRADE A+ · TUNGGU PULLBACK (${pullbackSign}$${zoneDist.toFixed(1)})`;
@@ -729,7 +1043,11 @@ export function evaluateScalperPoiVerdict({
     cls = 'is-wait';
     gradeText = isPullbackWait
       ? `GRADE A · TUNGGU PULLBACK (${pullbackSign}$${zoneDist.toFixed(1)})`
-      : (isM5Aligned ? 'GRADE A · SIAP EKSEKUSI' : 'GRADE A · SIAP PANTAU M5');
+      : (isUpcomingNews
+        ? 'GRADE A · WASPADA NEWS USD (LOT 50%)'
+        : (isM5Aligned
+          ? (needRejection ? 'GRADE A · TUNGGU REJECTION CLOSE' : 'GRADE A · SIAP EKSEKUSI')
+          : 'GRADE A · SIAP PANTAU M5'));
   } else if (score >= 3 && poiPass) {
     cls = 'is-wait';
     gradeText = isCounterFull ? 'GRADE B · SCALP REVERSAL M5' : 'GRADE B · TUNGGU PULLBACK & M5';
@@ -742,25 +1060,40 @@ export function evaluateScalperPoiVerdict({
     isSkip = true;
   }
 
-  const needRejection = Boolean(zone && requiresHybridRejection({ tf: zone.tf || 'M15', nowMs }));
-
   return {
     cls,
     grade: gradeText,
     skip: isSkip,
+    sessionMode: normSessionMode,
+    killzone,
+    isOffKillzone,
+    isAsiaAccumulation,
+    isAsiaDirectionalActive,
+    isAsiaSidewaysWait,
+    isVolatileWhipsaw,
     score,
     checks,
     zoneDist,
     isZoneFar,
     entryMode: needRejection ? 'REJECTION' : 'LIMIT_CE',
-    marketRegime: marketRegime || null
+    marketRegime: marketRegime || null,
+    quantRegime: quantRegime || null
   };
 }
 
 if (typeof window !== 'undefined') {
   window.AmyMappingAccuracy = {
     POI_QUALITY_RULES,
+    DEFAULT_GOLD_ATR14,
+    MAPPING_SESSION_MODES,
+    normalizeSessionMode,
+    isAsiaDirectionalRegime,
+    computeM15Atr14,
+    computeAdaptivePoiBounds,
     getWitaHour,
+    getNyHour,
+    classifyGoldKillzone,
+    evaluateCausalWhipsawRegime,
     requiresHybridRejection,
     detectMarketRegime,
     evaluatePoiQualityGate,

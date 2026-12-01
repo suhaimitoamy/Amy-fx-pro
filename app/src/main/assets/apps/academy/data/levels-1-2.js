@@ -629,164 +629,196 @@
     },
 
     // =========================================================================
-    // BAB 10 — DEALING RANGE (ERL VS IRL)
+    // BAB 10 — DEALING RANGE, IRL, DAN ERL DALAM TRADING GOLD (XAUUSD)
     // =========================================================================
     {
       id: 'internal-external-dealing-range',
       number: 10,
       levelId: 1,
       bookFormat: true,
-      title: 'Dealing Range: Membaca Arena Eksternal (ERL) vs Internal (IRL)',
-      subtitle: 'Cara memetakan Dealing Range dari Swing Low ke Swing High valid, memahami siklus ERL ↔ IRL, serta contoh penerapan lengkap pada tren naik (bullish) dengan zona Premium dan Discount.',
-      readMinutes: 11,
+      title: 'Dealing Range, IRL, dan ERL dalam Trading Gold (XAUUSD)',
+      subtitle: 'Panduan mendalam algoritma price delivery, syarat Dealing Range valid, pembagian Premium vs. Discount, perbedaan IRL vs. ERL, hukum siklus ERL → IRL → ERL, studi kasus bullish XAUUSD, jebakan umum, dan checklist eksekusi.',
+      readMinutes: 13,
       diagramId: 'dealing-range-ie',
       diagramAfterSection: 1,
-      summary: 'Pahami konsep Dealing Range, tabel perbandingan External Range Liquidity (ERL) vs Internal Range Liquidity (IRL), siklus pasar IRL → ERL → IRL, langkah praktis penggunaan dengan Premium & Discount, serta studi kasus tren naik XAU/USD.',
+      summary: 'Panduan mendalam Dealing Range, Internal Range Liquidity (IRL), dan External Range Liquidity (ERL) pada XAUUSD mencakup 3 syarat validasi, zona Premium–Discount, perbandingan lengkap IRL vs. ERL, hukum siklus ERL → IRL → ERL, studi kasus bullish NY Open, 4 jebakan umum Gold, dan checklist eksekusi.',
       bookSections: [
         {
           number: '10.1',
-          heading: 'Pengertian Dealing Range dan Perbandingan ERL vs IRL',
+          heading: 'Apa Itu Dealing Range dalam Trading Gold?',
           paragraphs: [
-            'Dalam metodologi ICT, **Dealing Range** adalah rentang harga aktif yang dibatasi oleh titik tertinggi (**Swing High**) dan titik terendah (**Swing Low**) yang valid, di mana algoritma pengiriman harga (**IPDA**) bekerja menyeimbangkan harga antara **External Range Liquidity (`ERL`)** dan **Internal Range Liquidity (`IRL`)**.',
-            'Memahami Dealing Range memberimu panduan arah yang jelas setiap kali membuka chart: kamu selalu tahu dari mana harga berasal, ke mana harga sedang mengarah, dan kapan harus bersabar menunggu koreksi sebelum membuka posisi.'
+            'Dalam pendekatan institusional seperti **Smart Money Concepts (SMC)** dan metodologi **Inner Circle Trader (ICT)**, pergerakan harga tidak dipandang sebagai pergerakan acak atau sekadar pantulan indikator. Harga digerakkan oleh algoritma pengiriman harga (*price delivery*) yang memiliki dua tujuan utama: **mengambil likuiditas** dan **menyeimbangkan ketidakefisienan harga**.',
+            'Pada instrumen **Gold (XAUUSD)** yang memiliki volatilitas tinggi, spread dinamis, serta sumbu (*wick*) manipulasi yang panjang—terutama saat pembukaan sesi London dan New York—memahami **Dealing Range**, **IRL**, dan **ERL** adalah fondasi utama agar trader tidak menjadi "likuiditas" itu sendiri.',
+            '**Dealing Range** adalah rentang harga spesifik (batas atas/High dan batas bawah/Low) di mana algoritma pasar sedang bekerja untuk mendistribusikan atau mengakumulasi order sebelum melakukan ekspansi ke arah berikutnya. Secara sederhana, Dealing Range adalah "kotak arena" atau peta kerja harga saat ini. Selama harga belum keluar dan membentuk struktur baru yang valid, seluruh fluktuasi harga di dalam kotak tersebut hanyalah proses *rebalancing* (penyeimbangan) dan pengumpulan bahan bakar (likuiditas).',
+            '**Syarat Terbentuknya Dealing Range yang Valid:** Tidak semua swing high dan swing low adalah Dealing Range. Agar valid, khususnya pada XAUUSD, sebuah Dealing Range harus memenuhi kriteria berikut: 1. **Liquidity Sweep (Pengambilan Likuiditas):** Rentang dimulai ketika harga menyapu (*sweep*) titik tinggi lama (**Buy-Side Liquidity / BSL**) atau titik rendah lama (**Sell-Side Liquidity / SSL**). 2. **Displacement (Pergerakan Impulsif):** Setelah menyapu likuiditas, harga bergerak cepat dan agresif ke arah berlawanan dengan candle berbadan besar yang meninggalkan **Fair Value Gap (FVG)** atau *imbalance*. 3. **Break of Structure / Reaching Opposing Liquidity:** Pergerakan impulsif tersebut menembus struktur internal (**Market Structure Shift / MSS**) atau mencapai titik likuiditas di sisi berlawanan, lalu mulai melambat untuk melakukan koreksi (*retracement*).',
+            '**Pembagian Zona Dealing Range (Premium vs. Discount):** Setelah titik terendah (`0%`) dan tertinggi (`100%`) dari Dealing Range teridentifikasi menggunakan alat *Fibonacci Retracement*, rentang tersebut dibagi menjadi tiga zona utama:',
+            '• **Premium Zone (`> 50%`):** Area harga "mahal". Institusi cenderung mencari posisi jual (**Sell**) atau melakukan *take profit* dari posisi beli di zona ini.',
+            '• **Equilibrium / EQ (`50%`):** Titik keseimbangan atau nilai wajar (*Fair Value*).',
+            '• **Discount Zone (`< 50%`):** Area harga "murah". Institusi cenderung mencari posisi beli (**Buy**) atau melakukan *take profit* dari posisi jual di zona ini.'
           ],
-          table: {
-            caption: 'Perbandingan External Range Liquidity (ERL) vs Internal Range Liquidity (IRL)',
-            headers: ['Aspek', 'External Range Liquidity (ERL)', 'Internal Range Liquidity (IRL)'],
-            rows: [
-              ['Lokasi di Grafik', 'Berada di batas luar Dealing Range (titik **Swing High** dan **Swing Low** utama)', 'Berada di bagian dalam Dealing Range (di antara Swing High dan Swing Low)'],
-              ['Bentuk Liquidity', '`Old Highs`, `Old Lows`, `Equal Highs (EQH)`, `Equal Lows (EQL)`, dan kumpulan Stop Loss ritel', '**Fair Value Gap (FVG)**, **Order Block (OB)**, **Breaker Block**, dan area Imbalance'],
-              ['Fungsi Utama', 'Target pergerakan tren (*expansion*) dan area pengambilan Stop Loss (*Liquidity Sweep*)', 'Area koreksi (*retracement / pullback*) untuk menyeimbangkan ketidakseimbangan harga'],
-              ['Peran bagi Trader', 'Sebagai **Target Profit (TP)** atau sinyal pembalikan arah jika terjadi sweep', 'Sebagai **Area Entry** berprobabilitas tinggi dengan risiko lebih terukur']
-            ]
-          },
-          paragraphsAfter: [
-            '*(Penjelasan detail mengenai Fair Value Gap, Order Block, dan Breaker Block dibahas mendalam pada Bagian IV. Pada bab ini, cukup pahami bahwa seluruh zona ketidakseimbangan di dalam rentang disebut **IRL**, sedangkan ujung batas atas dan bawah rentang disebut **ERL**.)*'
-          ]
+          callout: {
+            tone: 'tip',
+            title: 'Mengapa Dealing Range Sangat Krusial di Gold (XAUUSD)?',
+            body: 'Gold sangat sering melakukan gerakan ekspansi puluhan hingga ratusan pips dalam satu sesi, lalu memantul tajam. Tanpa memetakan Dealing Range, trader ritel sering terjebak melakukan **Buy di zona Premium** (karena FOMO melihat candle hijau besar) atau **Sell di zona Discount**, tepat sebelum harga melakukan retracement tajam yang menyapu Stop Loss mereka.'
+          }
         },
         {
           number: '10.2',
-          heading: 'Cara Kerja Siklus Pasar: IRL → ERL → IRL',
+          heading: 'Memahami ERL dan IRL Secara Mendalam',
           paragraphs: [
-            'Pasar tidak pernah bergerak lurus dalam satu arah selamanya. Algoritma harga secara konstan bergerak bolak-balik di antara dua jenis likuiditas ini dalam dua fase utama:',
-            '1. **Dari ERL ke IRL (Fase Koreksi / Retracement):** Ketika harga menyapu atau menembus likuiditas di batas luar (`ERL`) — misalnya melewati Swing High lama — dorongan searah tren melemah sementara. Harga kemudian turun masuk kembali ke dalam Dealing Range untuk mengisi celah ketidakseimbangan (`IRL`) seperti Fair Value Gap (`FVG`) atau menyentuh Order Block (`OB`).',
-            '2. **Dari IRL ke ERL (Fase Ekspansi / Expansion):** Setelah harga mendapatkan pijakan dan mengisi pesanan di area `IRL` (idealnya di area **Discount** pada tren naik, atau **Premium** pada tren turun), harga kembali terdorong kuat keluar untuk menargetkan `ERL` berikutnya (membentuk Swing High atau Swing Low baru).'
+            'Di dalam dan di sekitar Dealing Range, terdapat dua jenis likuiditas yang saling berkaitan erat: **ERL** dan **IRL**.',
+            '**A. External Range Liquidity (ERL):** ERL adalah likuiditas yang berada di batas luar (ekstrem) dari sebuah Dealing Range. Ini adalah tempat di mana kumpulan pesanan Stop Loss trader ritel dan pesanan Breakout (*Buy Stop / Sell Stop*) menumpuk. Bentuk-bentuk ERL meliputi:',
+            '• **Range High / Old High:** Menyimpan **Buy-Side Liquidity (BSL)**.',
+            '• **Range Low / Old Low:** Menyimpan **Sell-Side Liquidity (SSL)**.',
+            '• **Equal Highs (EQH) & Equal Lows (EQL):** Titik *double top/bottom* yang terlihat seperti *support/resistance* kuat bagi trader ritel, sehingga menyimpan likuiditas sangat besar bagi Smart Money.',
+            '• **Key Session/Timeframe Levels:** Previous Day High/Low (`PDH/PDL`), Previous Week High/Low (`PWH/PWL`), serta Asian/London Session High & Low.',
+            '**B. Internal Range Liquidity (IRL):** IRL adalah area likuiditas atau ketidakefisienan harga yang berada di dalam batas Dealing Range (di antara titik terendah dan tertinggi rentang tersebut).',
+            '**Catatan Teknis Penting:** Terdapat dua nuansa definisi IRL yang sering ditemui dalam komunitas trading, dan memahami keduanya akan membuat analisis Anda jauh lebih tajam: 1. **Perspektif ICT Murni (Imbalance):** IRL merujuk utamanya pada **Fair Value Gap (FVG)**—baik **BISI** (*Bullish FVG*) maupun **SIBI** (*Bearish FVG*)—serta **Order Block (OB)** atau *Volume Imbalance* yang berada di dalam Dealing Range. Ini adalah area yang harus "diisi ulang" atau dimitigasi oleh algoritma. 2. **Perspektif SMC Modern (Internal Structure):** Selain FVG/OB, titik-titik Swing High dan Swing Low kecil yang terbentuk di dalam Dealing Range (*Internal Swing Points*) juga dianggap sebagai likuiditas internal atau **Inducement (IDM)**. Harga sering menyapu *internal swing* ini terlebih dahulu sebelum benar-benar menyentuh FVG/OB terdalam di zona Discount/Premium.'
           ]
         },
         {
           number: '10.3',
-          heading: 'Langkah Praktis Menggunakan Dealing Range & Pembagian Premium–Discount',
+          heading: 'Perbandingan Mendalam: IRL vs. ERL',
           paragraphs: [
-            'Agar Dealing Range langsung bisa diterapkan di grafik harian tanpa kebingungan, ikuti empat langkah praktis berikut:',
-            '1. **Tentukan Batas Dealing Range:** Tarik garis dari **Swing Low** ke **Swing High** terbaru yang memicu **Break of Structure (BOS) valid** pada timeframe acuan kamu (misalnya `H4` atau `H1`). Pada tren naik, batas bawah adalah **Strong Low** dan batas atas adalah **Weak High**; pada tren turun berlaku sebaliknya.',
-            '2. **Bagi Rentang Menjadi Zona Premium dan Discount (`50% Equilibrium`):** Tarik Fibonacci (`0% – 50% – 100%`) dari batas bawah ke batas atas Dealing Range. Bagian atas (`50% – 100%`) adalah **Zona Premium** (harga relatif mahal — ideal untuk mencari **SELL** saat tren turun), sedangkan bagian bawah (`0% – 50%`) adalah **Zona Discount** (harga relatif murah — ideal untuk mencari **BUY** saat tren naik).',
-            '3. **Identifikasi Posisi Harga Saat Ini:** Jika harga baru saja menyapu atau menembus **ERL** (batas atas/bawah), jangan mengejar harga (*FOMO*) — bersiaplah menunggu harga masuk ke dalam mencari **IRL**. Sebaliknya, jika harga sudah berada di dalam **IRL** (misalnya menyentuh FVG di area Discount pada tren bullish), cari konfirmasi pembalikan pada timeframe lebih kecil (`M15`/`M5`) untuk membuka posisi beli.',
-            '4. **Tetapkan Target Profit & Perbarui Range Pasca-BOS Baru:** Jika kamu masuk di area `IRL`, tempatkan **Take Profit (TP)** pada batas `ERL` yang berlawanan. Setiap kali batas `ERL` tersebut ditembus dengan **BOS Valid** baru, hapus kotak lama dan tarik ulang Dealing Range mengikuti kaki dorongan terbaru.'
-          ]
+            'Tabel berikut merangkum perbedaan fundamental dan fungsional antara **Internal Range Liquidity (IRL)** dan **External Range Liquidity (ERL)**:'
+          ],
+          table: {
+            caption: 'Perbandingan Fundamental & Fungsional: IRL vs. ERL pada XAUUSD',
+            headers: ['Aspek Perbandingan', 'Internal Range Liquidity (IRL)', 'External Range Liquidity (ERL)'],
+            rows: [
+              ['Lokasi Harga', 'Di dalam batas Dealing Range (antara `0%` hingga `100%`).', 'Di batas luar/ekstrem Dealing Range (tepat di atas High atau di bawah Low).'],
+              ['Elemen Utama', 'Fair Value Gap (`FVG`), Inverse FVG (`IFVG`), Order Block (`OB`), Internal Swing (**Inducement**).', 'Swing High/Low utama (`BSL/SSL`), Equal Highs/Lows (`EQH/EQL`), `PDH/PDL`, `PWH/PWL`.'],
+              ['Tujuan Algoritma', '**Rebalancing / Mitigation:** Menyeimbangkan harga yang tidak efisien dan mengisi ulang order institusi.', '**Liquidity Purge / Expansion:** Mengumpulkan volume likuiditas besar (Stop Loss & Breakout orders) untuk mendorong atau membalikkan harga.'],
+              ['Peran dalam Trading', 'Umumnya digunakan sebagai **Area Entry** (*Point of Interest / POI*) untuk mengikuti tren/bias.', 'Umumnya digunakan sebagai **Target Profit** (*Draw on Liquidity / DOL*) atau titik pemicu pembalikan (*Reversal/Sweep*).'],
+              ['Kondisi Pasar', 'Harga sedang dalam fase **Retracement / Koreksi** (berjalan melambat atau zig-zag).', 'Harga sedang dalam fase **Ekspansi / Impulsif** (berjalan cepat menembus level).'],
+              ['Karakteristik di Gold (XAUUSD)', 'Gold sering menyentuh batas terluar FVG (*Consequent Encroachment / 50% FVG*) atau menyapu **Inducement** dulu sebelum memantul keras.', 'Gold sangat sering melakukan **Stop Hunt** (*wick* panjang menembus ERL lalu *close* di dalam range) sebelum berbalik arah drastis.']
+            ]
+          }
         },
         {
           number: '10.4',
-          heading: 'Contoh Penerapan Dealing Range pada Tren Naik (Bullish) dengan Premium & Discount',
+          heading: 'Hukum Siklus Pasar: ERL → IRL → ERL',
           paragraphs: [
-            'Misalkan pada timeframe `H1` XAU/USD, harga sedang berada dalam tren naik dan baru saja mencetak **Bullish BOS Valid** dari Swing Low **`2.640,00`** hingga puncak **`2.680,00`** (lebar rentang **`$40,00`**). Berikut pembagian peta Dealing Range lengkap dengan area Premium dan Discount-nya:'
+            'Inti dari pemahaman Dealing Range adalah hukum pergerakan harga yang bersifat siklis. Harga selalu bergerak dari satu jenis likuiditas ke jenis likuiditas lainnya: **`ERL → IRL → ERL`**, atau dalam bentuk kebalikannya: **`IRL → ERL → IRL`**.',
+            '**Cara Membaca Siklus Ini untuk Menentukan Bias (Draw on Liquidity):**',
+            '1. **Jika Harga Baru Saja Menyapu ERL:** Contoh pada XAUUSD timeframe `H4`, harga baru saja menyapu *Previous Day Low* (`ERL / SSL`) lalu ditutup kembali di atas level tersebut (*rejection/sweep*). **Ekspektasi:** Karena likuiditas eksternal sudah diambil, magnet harga berikutnya (*Draw on Liquidity*) adalah **IRL terdekat** di dalam Dealing Range (misalnya *Bearish FVG* di area Premium).',
+            '2. **Jika Harga Baru Saja Memitigasi IRL:** Contoh dalam tren bullish, harga melakukan koreksi turun ke zona Discount dan menyentuh *Bullish FVG* (`IRL`) di timeframe `H1`, lalu menunjukkan reaksi penolakan kuat. **Ekspektasi:** Karena ketidakefisienan internal sudah diseimbangkan, magnet harga berikutnya adalah **ERL di sisi berlawanan** (yaitu *Range High / BSL*).'
+          ]
+        },
+        {
+          number: '10.5',
+          heading: 'Aplikasi Praktis di Pasar Gold (XAUUSD)',
+          paragraphs: [
+            'Karena XAUUSD sangat menghormati struktur **Multi-Timeframe (MTF)**, kombinasi **HTF** (*High Timeframe*) untuk peta dan **LTF** (*Low Timeframe*) untuk eksekusi adalah metode yang paling efektif.',
+            '**Pemetaan Pasangan Timeframe (Timeframe Alignment):**',
+            '• **Swing / Position:** `Daily` (Dealing Range & IRL/ERL) → `H1` (Konfirmasi Entry).',
+            '• **Intraday (Paling Populer untuk Gold):** `H4` atau `H1` (Dealing Range & IRL/ERL) → `M15` atau `M5` (Konfirmasi Entry).',
+            '• **Scalping (Sesi NY/London):** `M15` (Dealing Range & IRL/ERL) → `M1` (Konfirmasi Entry).'
           ],
-          table: {
-            caption: 'Peta Pembagian Dealing Range Bullish XAU/USD (2.640,00 – 2.680,00)',
-            headers: ['Zona / Level', 'Rentang Harga XAU/USD', 'Persentase Range', 'Fungsi & Tindakan Trader (Tren Bullish)'],
-            rows: [
-              ['**ERL Atas** (*Weak High*)', '`2.680,00`', '`100%`', '**Target Profit utama (TP2)**; hindari mengejar BUY baru tepat di sini'],
-              ['**Zona Premium** (*Mahal*)', '`2.660,00 – 2.680,00`', '`50% – 100%`', 'Area terlalu mahal untuk BUY — bersabar menunggu harga turun melewati `50%`'],
-              ['**Equilibrium (EQ)**', '`2.660,00`', '`50%`', 'Garis batas tengah keseimbangan antara Premium dan Discount'],
-              ['**Zona Discount** (*Murah*)', '`2.640,00 – 2.660,00`', '`0% – 50%`', '**Area prioritas mencari BUY** pada zona IRL (Bullish FVG `2.650–2.654` / Bullish OB `2.646–2.650`)'],
-              ['**ERL Bawah** (*Strong Low*)', '`2.640,00`', '`0%`', 'Batas invalidasi struktur Bullish; jika ditembus Body Close, tren naik batal']
-            ]
-          },
           exampleBox: {
-            title: 'Simulasi Eksekusi Siklus Bullish Dealing Range XAU/USD (H1 → M5)',
+            title: 'Studi Kasus Skenario Bullish di Gold (XAUUSD) — Pembukaan Sesi New York',
             rows: [
               {
-                label: 'Tahap 1 — Pembentukan Range & Pembagian 50%',
-                detail: 'Gold naik dari **Strong Low `2.640,00` (`ERL Bawah`)** menembus Swing High lama dengan BOS Valid hingga **`2.680,00` (`ERL Atas`)**. Garis `50% Equilibrium` berada di **`2.660,00`**. Di zona **Discount (`< 2.660,00`)**, terlihat jelas area **IRL** berupa Bullish FVG pada **`2.650,00 – 2.654,00`**.'
+                label: '1. Identifikasi Bias & Sweep ERL (H1)',
+                detail: 'Harga XAUUSD turun menyapu *Asian Session Low* (`ERL/SSL`) di sekitar level **`$2620`**, lalu langsung melonjak tajam ke **`$2645`** dengan meninggalkan candle impulsif besar.'
               },
               {
-                label: 'Tahap 2 — Fase Koreksi (ERL → IRL)',
-                detail: 'Setelah mencapai `2.680,00` (`ERL Atas`), harga berhenti naik dan mulai terkoreksi turun. Saat harga masih di **`2.670,00` (Zona Premium `75%`)**, trader tetap disiplin tidak membuka BUY karena harga belum masuk ke area murah (`Discount`). Harga terus turun menembus `2.660,00` dan menyentuh Bullish FVG di **`2.652,00` (`30% Discount`)**.'
+                label: '2. Tentukan Dealing Range',
+                detail: 'Tarik Fibonacci dari titik terendah sweep (**`$2620 = 0%`**) ke titik tertinggi dorongan (**`$2645 = 100%`**). Titik **Equilibrium (`50%`)** berada di **`$2632.5`**.'
               },
               {
-                label: 'Tahap 3 — Konfirmasi & Eksekusi BUY di Discount IRL',
-                detail: 'Di dalam Bullish FVG `2.652,00`, timeframe `M5` mencetak Liquidity Sweep minor diikuti **MSS Bullish**. Trader membuka **BUY di `2.653,00`**, memasang **SL di `2.647,00`** (di bawah zona FVG/Order Block, risiko **`$6,00`**), **TP1** di internal high **`2.668,00`** (**`+$15,00` / `2,5R`**), dan **TP2** di **ERL Atas `2.680,00`** (**`+$27,00` / `4,5R`**).'
+                label: '3. Cari IRL di Zona Discount (< 50%)',
+                detail: 'Di bawah `$2632.5`, Anda menemukan **Bullish FVG (IRL)** di rentang **`$2626 – $2629`**, dengan satu *internal swing low* (**Inducement**) tepat di atasnya (**`$2630`**).'
               },
               {
-                label: 'Tahap 4 — Fase Ekspansi (IRL → ERL) & Pembaruan Range',
-                detail: 'Harga terdorong naik dari area Discount IRL menuju dan menembus **ERL Atas `2.680,00`** dengan Body Close hingga puncak baru **`2.694,00`**. Karena BOS Valid baru telah terjadi, Dealing Range lama (`2.640–2.680`) dihapus dan diperbarui menjadi **`2.652,00` (Strong Low baru) – `2.694,00` (Weak High baru)** dengan garis Equilibrium baru di **`2.673,00`**.'
+                label: '4. Tunggu Harga Masuk ke IRL',
+                detail: 'Jangan Buy saat harga masih di **`$2640` (Premium)**. Tunggu harga turun menyapu *inducement* di **`$2630`** dan masuk ke FVG **`$2626 – $2629`**.'
+              },
+              {
+                label: '5. Konfirmasi Eksekusi (M5 / M1)',
+                detail: 'Saat harga masuk ke FVG H1, turun ke `M5`/`M1`. Tunggu terjadinya **Market Structure Shift (MSS)** ke atas disertai FVG kecil sebagai sinyal bahwa institusi mulai masuk.'
+              },
+              {
+                label: '6. Target Profit (ERL)',
+                detail: 'Letakkan Stop Loss di bawah struktur low LTF (atau di bawah FVG H1). Targetkan **ERL terdekat**, yaitu *Range High* di **`$2645` (BSL)**.'
               }
             ]
-          },
+          }
+        },
+        {
+          number: '10.6',
+          heading: 'Jebakan Umum (Pitfalls) Khusus di Trading Gold & Checklist Eksekusi',
+          paragraphs: [
+            'Saat menerapkan Dealing Range, IRL, dan ERL di XAUUSD, waspadai empat jebakan berikut:',
+            '1. **Terkecoh Turtle Soup (Fake Breakout pada ERL):** Saat harga mencapai ERL (*Range High/Low*), Gold sangat sering menembus level tersebut sejauh `20 – 50 pips` hanya untuk mengambil likuiditas, lalu berbalik arah drastis. Perhatikan **Body Close**, bukan sekadar *wick*. Penutupan candle di dalam range setelah menyapu ERL adalah sinyal pembalikan kuat, bukan kelanjutan tren.',
+            '2. **Mengabaikan Inducement di Dalam Dealing Range:** Jika terdapat dua FVG di zona Discount (satu di dekat `50%` dan satu lagi di dekat `70% – 79%` / *Optimal Trade Entry*), Gold sangat sering menembus FVG pertama untuk memicu Stop Loss trader yang terburu-buru, baru kemudian memantul dari FVG yang lebih dalam.',
+            '3. **Tidak Memperhatikan Waktu (Killzones):** Pergerakan dari IRL menuju ERL paling bersih terjadi pada **London Open (`14:00–17:00 WIB`)** dan **New York Open (`19:00–22:00 WIB`)**. Di luar jam ini (seperti sesi Asia atau NY Lunch), harga cenderung berkonsolidasi di tengah Dealing Range.',
+            '4. **Rilis Berita High-Impact (NFP, CPI, FOMC):** Pada hari rilis berita besar AS, Gold sering kali menyapu kedua sisi ERL (baik High maupun Low dari Dealing Range sebelumnya) secara bersamaan (**Seek and Destroy**) sebelum menentukan arah sebenarnya. Sebaiknya tunggu Dealing Range baru terbentuk setelah volatilitas berita mereda.'
+          ],
           callout: {
-            tone: 'warn',
-            title: 'Dua Kesalahan Umum Saat Menggunakan Dealing Range',
-            body: '1. **Membeli di Zona Premium (`> 50%`) saat tren naik:** Harga yang masih berada di area mahal rawan turun lebih dalam menuju Discount IRL sehingga memicu Stop Loss lebih dulu sebelum tren berlanjut.\n2. **Mempertahankan Dealing Range usang:** Begitu batas ERL ditembus oleh BOS Valid baru, segera geser kotak ke kaki dorongan terakhir agar pembagian Premium–Discount tetap akurat.'
+            tone: 'tip',
+            title: 'Ringkasan Checklist Eksekusi (4 Pertanyaan Wajib Sebelum Buy/Sell XAUUSD)',
+            body: '☐ Di mana batas **Dealing Range** saat ini pada *High Timeframe*?\n☐ Apakah harga baru saja menyentuh **ERL** (siap koreksi ke IRL) atau baru saja memitigasi **IRL** (siap ekspansi ke ERL)?\n☐ Apakah area entry saya berada di zona yang tepat (**Discount** untuk Buy, **Premium** untuk Sell)?\n☐ Apakah ada **Target ERL** yang jelas untuk memberikan rasio *Risk-to-Reward* minimal **`1:2`**?'
           }
         }
       ],
       keyTakeaways: [
-        '**Dealing Range** adalah rentang harga valid dari **Swing Low** ke **Swing High** pasca-BOS yang membingkai pergerakan antara **ERL** (batas luar) dan **IRL** (area ketidakseimbangan di dalam).',
-        'Harga bergerak bolak-balik dalam siklus **`ERL → IRL → ERL`**: setelah menyapu batas luar (`ERL`), harga cenderung terkoreksi ke `IRL`, lalu berekspansi kembali menuju `ERL` yang berlawanan.',
-        'Bagi Dealing Range dengan garis **`50% Equilibrium`**: pada tren bullish, prioritaskan entry BUY hanya pada area `IRL` di **Zona Discount (`< 50%`)** dengan target TP di **ERL Atas (`100%`)**.',
-        'Setiap kali terjadi **BOS Valid** baru yang menembus batas ERL, segera perbarui Dealing Range mengikuti kaki dorongan terakhir.'
+        '**Dealing Range** yang valid di XAUUSD wajib memenuhi 3 syarat: **Liquidity Sweep (BSL/SSL)**, **Displacement** berbadan besar yang meninggalkan FVG, dan **MSS / mencapai likuiditas berlawanan**, lalu dibagi dengan garis `50%` menjadi **Premium (`> 50%`)** dan **Discount (`< 50%`)**.',
+        '**ERL** berada di batas luar range (`BSL/SSL`, `EQH/EQL`, `PDH/PDL`, `PWH/PWL`, `Asia/London H-L`) sebagai target profit/pemicu sweep, sedangkan **IRL** berada di dalam range mencakup perspektif ICT (`FVG/IFVG/OB`) sekaligus perspektif SMC (*Internal Swing* / **Inducement**).',
+        'Harga bergerak siklis mengikuti hukum **`ERL → IRL → ERL`**: setelah menyapu ERL, harga cenderung terkoreksi menuju IRL; setelah memitigasi IRL di zona yang tepat, magnet harga berikutnya adalah ERL di sisi berlawanan.',
+        'Waspadai 4 jebakan utama Gold (**Turtle Soup** perhatikan *Body Close*, **Inducement** FVG dangkal dekat `50%`, jam di luar **Killzones** London/NY, dan **Seek and Destroy** saat NFP/CPI/FOMC), serta selalu penuhi 4 checklist eksekusi sebelum entry.'
       ],
-      bridgeNext: 'Setelah memahami bingkai Dealing Range, pembagian Premium–Discount, serta siklus `ERL ↔ IRL`, langkah selanjutnya adalah mengenali bentuk-bentuk Liquidity Pool utama yang paling sering diincar pasar Gold. Di **Bab 11**, kita memetakan seluruh **Liquidity Pool Utama XAU/USD (`BSL/SSL`, `EQH/EQL`, `PDH/PDL`, `PWH/PWL`, dan `Asia Range`)**.',
+      bridgeNext: 'Setelah memahami Dealing Range, perbedaan IRL vs. ERL, siklus `ERL → IRL → ERL`, serta jebakan khusus di XAUUSD, langkah selanjutnya adalah memetakan seluruh titik kumpulan Stop Loss yang menjadi magnet utama Gold. Di **Bab 11**, kita mendalami **Peta Liquidity Gold (`BSL/SSL`, `EQH/EQL`, `PDH/PDL`, `PWH/PWL`, dan `Asia Range`)**.',
       conceptBlocks: [
         {
-          heading: 'Dealing Range Aktif, Premium–Discount & Siklus ERL ↔ IRL',
+          heading: 'Dealing Range, IRL vs. ERL & Hukum Siklus ERL → IRL → ERL',
           paragraphs: [
-            'Dealing Range dibatasi oleh Swing Low dan Swing High valid hasil BOS terakhir, lalu dibagi garis 50% Equilibrium menjadi Zona Premium (mahal) dan Zona Discount (murah).',
-            'Pergerakan harga berputar dalam siklus ERL → IRL → ERL: tunggu koreksi masuk ke IRL di Discount (untuk Buy) atau Premium (untuk Sell), lalu arahkan Take Profit ke batas ERL yang berlawanan.'
+            'Dealing Range yang valid di XAUUSD dimulai dari Liquidity Sweep, diikuti Displacement yang meninggalkan FVG, lalu MSS/mencapai likuiditas berlawanan dan dibagi menjadi Premium (>50%), EQ (50%), serta Discount (<50%).',
+            'Harga bergerak siklis dalam pola ERL → IRL → ERL: gunakan IRL di zona Discount/Premium (termasuk memperhatikan Inducement) sebagai area entry setelah konfirmasi LTF, dan targetkan ERL berlawanan sebagai Draw on Liquidity.'
           ]
         }
       ],
       mappingSteps: [
-        'Tentukan batas Dealing Range dari Swing Low ke Swing High terbaru yang memicu BOS Valid di H4 atau H1.',
-        'Tarik garis 50% Equilibrium untuk memisahkan Zona Premium (>50%) dan Zona Discount (<50%).',
-        'Amati posisi harga: jika baru menyapu ERL, tunggu koreksi masuk ke IRL; jika sudah di IRL (Discount untuk tren naik), cari konfirmasi LTF untuk entry.',
-        'Tempatkan Take Profit pada batas ERL berlawanan, dan perbarui Dealing Range setelah muncul BOS Valid baru.'
+        'Identifikasi batas Dealing Range valid pada High Timeframe (H4/H1 untuk intraday) setelah terjadi Liquidity Sweep + Displacement + MSS.',
+        'Tarik Fibonacci 0%–50%–100% untuk memisahkan Zona Premium (>50%), Equilibrium (50%), dan Zona Discount (<50%).',
+        'Tandai IRL (FVG/OB beserta Internal Swing / Inducement) di zona Discount untuk Buy atau Premium untuk Sell, lalu tunggu konfirmasi MSS di LTF (M15/M5/M1).',
+        'Arahkan Take Profit ke ERL terdekat yang memberikan R:R minimal 1:2, dan hindari entry di luar Killzones atau saat berita High-Impact (Seek and Destroy).'
       ],
       decisionTree: [
         {
-          condition: 'Tren H1 Bullish (range 2.640–2.680), harga sedang di 2.670 (75% Premium) tepat di bawah ERL Atas.',
-          action: 'Jangan FOMO membuka BUY di Zona Premium. Tunggu harga terkoreksi melewati Equilibrium 2.660 masuk ke IRL di Zona Discount.'
+          condition: 'XAUUSD H1 baru saja menyapu Asian Low ($2620) lalu melonjak ke $2645 (EQ $2632.5), harga kini di $2640 (Premium).',
+          action: 'Jangan Buy di zona Premium. Tunggu koreksi menyapu Inducement ($2630) dan masuk ke Bullish FVG Discount ($2626–$2629).'
         },
         {
-          condition: 'Harga menyentuh Bullish FVG (IRL) di 30% Discount (2.652) dan M5 mencetak MSS Bullish.',
-          action: 'Cari peluang BUY searah tren dengan target Take Profit menuju batas ERL Atas (2.680).'
+          condition: 'Harga masuk ke Bullish FVG H1 di Discount ($2626–$2629) lalu M5/M1 mencetak MSS bullish disertai FVG kecil.',
+          action: 'Eksekusi Buy dengan SL di bawah low struktur LTF/FVG H1 dan targetkan ERL terdekat di Range High $2645 (BSL).'
         },
         {
-          condition: 'Harga mencetak BOS Valid baru menembus batas ERL Atas (2.680) hingga 2.694.',
-          action: 'Hapus kotak lama dan perbarui Dealing Range mengikuti kaki dorongan baru (2.652–2.694).'
+          condition: 'Harga menembus ERL sejauh 20–50 pips dengan wick panjang lalu Body Close kembali di dalam Dealing Range.',
+          action: 'Waspadai Turtle Soup (Fake Breakout) — penutupan body di dalam range adalah sinyal pembalikan kuat menuju IRL, bukan kelanjutan tren.'
         }
       ],
       failedCase: {
-        context: 'Pada Dealing Range Bullish 2.640–2.680, trader langsung membeli di FVG kecil pada 2.671 (Zona Premium 77%) tepat setelah harga menyentuh ERL Atas.',
-        whyFailed: 'Harga masih berada di zona mahal (Premium) dan belum menyeimbangkan FVG utama di Discount (2.650–2.654); koreksi ERL → IRL menyapu SL terlebih dahulu sebelum harga berbalik naik ke 2.694.'
+        context: 'Pada Dealing Range Bullish $2620–$2645 (EQ $2632.5), trader langsung Buy di $2640 (Premium) atau terburu-buru masuk di FVG dangkal dekat 50% tanpa memperhatikan Inducement di atas FVG Discount terdalam.',
+        whyFailed: 'Gold menyapu Inducement dan menembus FVG pertama untuk memicu Stop Loss trader yang terburu-buru, baru kemudian memantul kuat dari FVG terdalam di zona Discount menuju ERL $2645.'
       },
       validRules: [
-        'Tentukan Dealing Range dari kaki dorongan yang menghasilkan BOS Valid terakhir.',
-        'Prioritaskan entry BUY pada IRL di Zona Discount (<50%) pada tren bullish, dan SELL pada IRL di Zona Premium (>50%) pada tren bearish.',
-        'Gunakan batas ERL berlawanan sebagai target Take Profit utama.'
+        'Pastikan Dealing Range memenuhi 3 syarat valid: Liquidity Sweep, Displacement ber-FVG, dan MSS / mencapai likuiditas berlawanan.',
+        'Entry hanya di zona tepat (Discount <50% untuk Buy, Premium >50% untuk Sell) pada jam Killzones dengan target ERL minimal 1:2.'
       ],
       invalidRules: [
-        'Mengejar posisi BUY di Zona Premium (>50%) tepat setelah harga menyapu ERL Atas.',
-        'Mempertahankan Dealing Range lama yang batas ERL-nya sudah ditembus BOS Valid baru.'
+        'Mengejar Buy di zona Premium (>50%) atau menganggap wick 20–50 pips di luar ERL sebagai breakout valid tanpa Body Close.',
+        'Memaksakan entry saat rilis berita High-Impact (NFP, CPI, FOMC) yang rentan memicu Seek and Destroy menyapu kedua sisi ERL.'
       ],
       xauScenario: {
-        context: 'Gold H1 Bullish membentuk Dealing Range 2.640,00 (ERL Bawah) hingga 2.680,00 (ERL Atas), dengan 50% Equilibrium di 2.660,00.',
+        context: 'Sesi New York Open: XAUUSD H1 menyapu Asian Low di $2620 (ERL/SSL) lalu melonjak ke $2645 (EQ 50% di $2632.5).',
         steps: [
-          'Harga terkoreksi dari ERL Atas 2.680 melewati Premium & EQ 2.660 masuk ke Bullish FVG (IRL) di Discount 2.650–2.654.',
-          'Konfirmasi M5 MSS di 2.652 → BUY 2.653, SL 2.647 ($6), TP1 2.668 (2,5R), TP2 ERL Atas 2.680 (4,5R); setelah BOS ke 2.694, range bergeser ke 2.652–2.694.'
+          'Tunggu harga turun dari $2640 (Premium) menyapu Inducement di $2630 dan masuk ke Bullish FVG Discount $2626–$2629.',
+          'Turun ke M5/M1, tunggu MSS ke atas + FVG kecil → entry Buy dengan SL di bawah struktur LTF/FVG H1 dan target ERL Range High $2645 (BSL).'
         ]
       },
       goldenRules: [
-        'Pasar bergerak dalam siklus IRL → ERL → IRL: masuk di area IRL pada lokasi murah/mahal yang tepat, lalu targetkan ERL di sisi berlawanan.'
+        'Ikuti hukum siklus ERL → IRL → ERL pada High Timeframe, eksekusi di zona Discount/Premium saat Killzones, dan selalu cek 4 checklist sebelum Buy/Sell.'
       ],
       practiceCta: {
         label: 'Lihat Dealing Range Live di Cockpit Mapping',
@@ -795,215 +827,296 @@
       },
       quiz: [
         {
-          question: 'Bagaimana cara menentukan batas bawah dan batas atas sebuah **Dealing Range Bullish** yang valid?',
+          question: 'Manakah **tiga syarat utama** agar sebuah **Dealing Range** dianggap valid pada XAUUSD?',
           options: [
-            'Mengambil harga pembukaan bulan lalu dan harga penutupan tahun lalu',
-            'Dari **Swing Low (Strong Low)** ke **Swing High (Weak High)** terbaru yang memicu Break of Structure (BOS) valid',
-            'Dari 2 candle M1 acak yang sedang berjalan',
-            'Dari garis indikator Bollinger Bands'
+            'Indikator RSI overbought, persilangan Moving Average, dan candle Doji',
+            '**Liquidity Sweep (BSL/SSL)**, **Displacement** berbadan besar yang meninggalkan FVG, serta **MSS / mencapai likuiditas berlawanan**',
+            'Dua candle M1 berturut-turut dengan warna sama di sesi Asia',
+            'Jarak harga tepat 10 pips tanpa perlu melihat struktur pasar'
           ],
           answerIndex: 1,
-          explanation: 'Dealing Range aktif selalu membingkai kaki dorongan sah terakhir: dari Swing Low asal BOS Valid hingga Swing High puncak gelombang.'
+          explanation: 'Tidak semua swing high dan swing low adalah Dealing Range. Dealing Range valid di XAUUSD diawali Liquidity Sweep, diikuti Displacement ber-FVG, lalu menembus struktur internal (MSS) atau mencapai likuiditas berlawanan.'
         },
         {
-          question: 'Dalam siklus pasar ICT (**`IRL → ERL → IRL`**), jika harga XAU/USD baru saja bereaksi dari area **IRL** (Bullish FVG) di Zona Discount pada tren bullish, di mana target Take Profit paling logis?',
+          question: 'Bagaimana perbedaan **dua perspektif definisi IRL** (ICT Murni vs. SMC Modern) di dalam Dealing Range?',
           options: [
-            'Berhenti di garis 50% tanpa target lanjutan',
-            'Pada batas **ERL Atas** (Swing High) di ujung seberang Dealing Range',
-            'Di bawah Swing Low 0%',
-            'Pada harga pembukaan tahun lalu'
+            'ICT Murni hanya memakai indikator MACD, sedangkan SMC Modern memakai Bollinger Bands',
+            'ICT Murni merujuk utamanya pada **Imbalance (`FVG/OB/Volume Imbalance`)**, sedangkan SMC Modern juga memasukkan **Internal Swing Points (Inducement / IDM)** yang sering disapu sebelum menyentuh FVG/OB terdalam',
+            'Keduanya sama-sama berarti titik High dan Low di luar Dealing Range',
+            'IRL hanya berlaku pada hari Jumat saja'
           ],
           answerIndex: 1,
-          explanation: 'Saat kamu masuk di area IRL, fase berikutnya adalah ekspansi IRL → ERL sehingga batas ERL berlawanan menjadi target Take Profit logis.'
+          explanation: 'Memahami kedua nuansa IRL (Imbalance FVG/OB dari perspektif ICT dan Internal Swing/Inducement dari perspektif SMC) membantu Anda tidak terburu-buru masuk sebelum Inducement disapu.'
         },
         {
-          question: 'Dealing Range Bullish H1 XAU/USD berada di `2.640,00 – 2.680,00` (Equilibrium `50%` di `2.660,00`). Jika harga saat ini sedang turun ke `2.670,00`, mengapa area tersebut belum ideal untuk membuka BUY?',
+          question: 'Pada studi kasus bullish XAUUSD sesi New York (`$2620` = 0% hingga `$2645` = 100%, EQ `$2632.5`), jika harga masih berada di `$2640` dengan Bullish FVG di `$2626–$2629` dan Inducement di `$2630`, langkah paling tepat adalah:',
           options: [
-            'Karena `2.670,00` masih berada di **Zona Premium (`75%`, mahal)** sehingga harga masih berpotensi turun lebih dalam menuju IRL di **Zona Discount (`< 2.660,00`)**',
-            'Karena tombol BUY dinonaktifkan broker di atas 2.660',
-            'Karena 2.670 berarti pasar sedang tutup',
-            'Karena spread selalu berubah menjadi $100 di atas 50%'
-          ],
-          answerIndex: 0,
-          explanation: 'Pada tren bullish, area entry probabilitas tinggi berada pada IRL di Zona Discount (di bawah 50% Equilibrium), bukan di Zona Premium.'
-        },
-        {
-          question: 'Kapan sebuah Dealing Range lama harus dihapus dan ditarik ulang?',
-          options: [
-            'Setiap 5 menit sekali walaupun harga tidak bergerak',
-            'Ketika batas ERL ditembus oleh **BOS Valid baru** dan harga membentuk kaki dorongan baru',
-            'Hanya setiap tanggal 1 awal bulan',
-            'Tidak pernah diperbarui selamanya'
+            'Langsung Buy di `$2640` agar tidak ketinggalan kereta',
+            'Menunggu harga turun meninggalkan zona Premium, menyapu **Inducement (`$2630`)**, masuk ke **FVG Discount (`$2626–$2629`)**, lalu menunggu konfirmasi **MSS di M5/M1** menuju target ERL `$2645`',
+            'Membuka Sell tanpa Stop Loss menuju `$2500`',
+            'Menghapus Dealing Range dan pindah ke timeframe bulanan'
           ],
           answerIndex: 1,
-          explanation: 'Begitu BOS Valid baru menembus batas ERL, rentang pergerakan aktif telah berpindah ke kaki dorongan terakhir sehingga Dealing Range wajib diperbarui.'
+          explanation: 'Level $2640 masih berada di Zona Premium (>50%). Disiplin menunggu sweep Inducement ($2630) + mitigasi IRL Discount ($2626–$2629) + konfirmasi MSS M5/M1 memberi R:R optimal menuju ERL $2645.'
+        },
+        {
+          question: 'Gold menembus batas **ERL (Range High)** sejauh `35 pips` dengan *wick* panjang lalu **Body Close** kembali di dalam Dealing Range. Berdasarkan jebakan umum Gold, apa artinya?',
+          options: [
+            'Konfirmasi breakout tren naik yang sangat aman untuk langsung Buy',
+            'Sinyal **Turtle Soup (Fake Breakout / Stop Hunt)** yang menandakan pembalikan kuat kembali menuju IRL, bukan kelanjutan tren',
+            'Tanda pasar tutup dan tidak akan bergerak lagi',
+            'Sinyal untuk memperbesar lot menjadi 10× lipat searah wick'
+          ],
+          answerIndex: 1,
+          explanation: 'Pada XAUUSD, selalu perhatikan Body Close dan bukan sekadar wick. Penutupan body di dalam range setelah menyapu ERL 20–50 pips adalah karakteristik Turtle Soup yang memicu pembalikan arah.'
         }
       ]
     },
 
     // =========================================================================
-    // BAB 11 — PETA LIKUIDITAS GOLD (BSL/SSL, EQH/EQL, PDH/PDL, PWH/PWL, ASIA)
+    // BAB 11 — LIQUIDITY DALAM TRADING GOLD (XAUUSD)
     // =========================================================================
     {
       id: 'bsl-dan-ssl-liquidity',
       number: 11,
       levelId: 1,
       bookFormat: true,
-      title: 'Peta Liquidity Gold: BSL/SSL, EQH/EQL, PDH/PDL, PWH/PWL & Asia Range',
-      subtitle: 'Pemetaan titik Stop Loss dan pending order utama pada XAU/USD (BSL/SSL, EQH/EQL, PDH/PDL, PWH/PWL, dan Asia Range), konsep Judas Swing, serta urutan pemetaan praktis sebelum trading.',
-      readMinutes: 11,
+      title: 'Liquidity dalam Trading Gold (XAUUSD)',
+      subtitle: 'Panduan mendalam mekanisme counterparty institusional, BSL vs. SSL, empat bentuk Liquidity Pool (EQH/EQL, Trendline, Key Levels, Inducement), perbedaan Liquidity Sweep vs. Run, LRLR vs. HRLR, karakteristik khusus Gold, serta alur eksekusi 3 langkah.',
+      readMinutes: 13,
       diagramId: 'bsl-ssl-pools',
       diagramAfterSection: 1,
-      summary: 'Pahami Peta Liquidity Gold (XAU/USD) mencakup BSL/SSL, EQH/EQL, PDH/PDL, PWH/PWL, Asia Range beserta konsep Judas Swing, status Fresh vs Taken, dan urutan pemetaan praktis sebelum Sesi London dan New York.',
+      summary: 'Pahami esensi Liquidity sebagai bahan bakar pergerakan harga XAUUSD, mekanisme BSL vs. SSL, 4 bentuk Liquidity Pool, tabel pembeda Liquidity Sweep vs. Liquidity Run, konsep LRLR vs. HRLR, 3 karakteristik unik Gold, dan strategi praktis 3 langkah.',
       bookSections: [
         {
           number: '11.1',
-          heading: 'Peta Liquidity Gold (XAU/USD): BSL & SSL sebagai Fondasi Dasar',
+          heading: 'Esensi Liquidity: Mengapa Institusi Membutuhkannya?',
           paragraphs: [
-            '**Peta Liquidity Gold (`XAU/USD`)** adalah pemetaan titik-titik harga krusial tempat terkumpulnya ribuan pesanan **Stop Loss** dan *pending order* para pelaku pasar—mencakup **BSL/SSL**, **EQH/EQL**, **PDH/PDL**, **PWH/PWL**, serta **Asia Range**—yang menjadi tujuan utama pergerakan harga emas harian.',
-            'Karena emas (`XAU/USD`) memiliki volatilitas tinggi dan sangat sensitif terhadap pergantian sesi perdagangan global, institusi besar secara rutin mengarahkan harga menuju peta likuiditas ini untuk mengisi volume pesanan mereka sebelum menjalankan pergerakan tren yang sebenarnya.',
-            'Fondasi dasar dari seluruh peta likuiditas di grafik terbagi menjadi dua sisi utama:'
+            'Dalam mekanisme pasar institusional (*Smart Money Concepts* / ICT), **Liquidity** adalah bahan bakar utama yang menggerakkan harga. Jika *Market Structure* adalah peta jalan dan *Dealing Range* adalah batas arenanya, maka **Liquidity** adalah tujuan akhir (*destination*) ke mana algoritma pasar akan membawa harga.',
+            'Di pasar Gold (`XAUUSD`), memahami di mana *Liquidity* berada jauh lebih penting daripada menghafal pola *candlestick* atau indikator teknikal. Secara mekanis, setiap transaksi di pasar membutuhkan pihak lawan (*counterparty*):',
+            '1. Jika *Smart Money* (bank sentral, *hedge fund*, *market maker*) ingin melakukan **Buy** dalam volume masif (ratusan hingga ribuan lot di `XAUUSD`), mereka membutuhkan tumpukan order **Sell** yang sama besarnya pada harga tersebut agar tidak terjadi *slippage* yang merugikan mereka.',
+            '2. Sebaliknya, jika mereka ingin melakukan **Sell** dalam volume besar, mereka membutuhkan tumpukan order **Buy**.',
+            'Di mana tumpukan order masif ini selalu berkumpul secara konsisten? **Di area *Stop Loss* dan *Breakout Pending Order* milik trader ritel.** Proses memicu *Stop Loss* ritel untuk mengisi order institusi inilah yang dikenal sebagai **Liquidity Grab**, **Liquidity Sweep**, atau **Stop Hunt**.'
           ],
-          exampleBox: {
-            title: 'Fondasi Peta Likuiditas: BSL vs. SSL',
-            rows: [
-              {
-                label: 'BSL (Buy-Side Liquidity)',
-                detail: 'Kumpulan pesanan **Stop Loss dari para seller** (yang secara mekanis tereksekusi sebagai order beli saat tersentuh) serta pesanan **Buy Stop dari trader breakout** yang menumpuk tepat **di atas** titik tertinggi (`Swing High` / Resistance).'
-              },
-              {
-                label: 'SSL (Sell-Side Liquidity)',
-                detail: 'Kumpulan pesanan **Stop Loss dari para buyer** (yang tereksekusi sebagai order jual saat tersentuh) serta pesanan **Sell Stop dari trader breakout** yang menumpuk tepat **di bawah** titik terendah (`Swing Low` / Support).'
-              }
-            ]
+          callout: {
+            tone: 'warn',
+            title: 'Prinsip Dasar Liquidity yang Wajib Dipegang',
+            body: '"Jika Anda tidak tahu di mana letak *Liquidity* di chart, maka posisi *Stop Loss* Anda adalah *Liquidity* itu sendiri."'
           }
         },
         {
           number: '11.2',
-          heading: 'EQH & EQL (Equal Highs & Equal Lows)',
+          heading: 'Klasifikasi Utama: BSL vs. SSL',
           paragraphs: [
-            'Pola yang sering disebut trader ritel sebagai *Double Top* atau *Double Bottom* justru menjadi salah satu target likuiditas terkuat bagi institusi:',
-            '1. **Equal Highs (`EQH`):** Dua atau lebih puncak harga yang sejajar secara horizontal. Banyak trader ritel menganggapnya sebagai Resistance kuat lalu menaruh Stop Loss tepat di atasnya, sehingga membentuk **Liquidity Pool `BSL`** yang sangat besar dan berprobabilitas tinggi untuk disapu (*sweep*).',
-            '2. **Equal Lows (`EQL`):** Dua atau lebih dasar harga yang sejajar secara horizontal. Banyak trader ritel menganggapnya sebagai Support kuat lalu memasang Stop Loss tepat di bawahnya, sehingga menciptakan **Liquidity Pool `SSL`** besar yang sangat sering disapu terlebih dahulu oleh harga emas sebelum bergerak naik.'
-          ]
-        },
-        {
-          number: '11.3',
-          heading: 'PDH/PDL & PWH/PWL (Liquidity Berbasis Waktu)',
-          paragraphs: [
-            'Algoritma pasar (`IPDA`) sangat menghormati batas harga dari periode waktu sebelumnya sebagai acuan harian dan mingguan. Level-level ini menjadi peta prioritas pada grafik `H4` dan `H1`:'
+            'Secara garis besar, seluruh *Liquidity Pool* (kolam penampungan order) di pasar dibagi menjadi dua sisi utama, yakni **Buy-Side Liquidity (BSL)** di atas area puncak dan **Sell-Side Liquidity (SSL)** di bawah area lembah.'
           ],
-          table: {
-            caption: 'PDH/PDL & PWH/PWL — Liquidity Berbasis Waktu pada Gold (XAU/USD)',
-            headers: ['Istilah', 'Kepanjangan', 'Lokasi & Fungsi Utama pada Gold (XAU/USD)'],
+          exampleBox: {
+            title: 'Dua Sisi Utama Liquidity Pool: BSL vs. SSL',
             rows: [
-              ['**PDH**', 'Previous Day High', 'Harga tertinggi hari kemarin (area **BSL harian**, reset 17:00 NY / 05:00 WITA EDT atau 06:00 WITA EST). Sering menjadi target utama atau area pembalikan arah di Sesi London dan New York.'],
-              ['**PDL**', 'Previous Day Low', 'Harga terendah hari kemarin (area **SSL harian**). Jika disapu dengan sumbu (*wick*) panjang lalu ditutup kembali di atasnya, sering memicu pembalikan naik (*bullish*).'],
-              ['**PWH**', 'Previous Week High', 'Harga tertinggi minggu lalu (area **BSL jangka menengah**). Menjadi target makro utama sekaligus penentu arah bias mingguan emas.'],
-              ['**PWL**', 'Previous Week Low', 'Harga terendah minggu lalu (area **SSL jangka menengah**). Penembusan valid dengan *body close* menandakan tren turun mingguan berlanjut.']
+              {
+                label: 'A. Buy-Side Liquidity (BSL) — Lokasi',
+                detail: 'Berada tepat di atas *Old Highs*, *Swing High*, area *Resistance*, atau *Equal Highs*.'
+              },
+              {
+                label: 'A. Buy-Side Liquidity (BSL) — Isi Order',
+                detail: '**(1) Stop Loss dari Short Sellers (Trader Sell):** Untuk menutup posisi *Sell*, sistem broker secara otomatis mengeksekusi **Buy Stop**. **(2) Breakout Buyers:** Trader ritel yang memasang **Buy Stop** di atas *resistance* dengan harapan harga akan *breakout* naik.'
+              },
+              {
+                label: 'A. Buy-Side Liquidity (BSL) — Cara Institusi Memanfaatkannya',
+                detail: 'Saat harga didorong naik menembus area BSL, jutaan order *Buy* ritel tereksekusi secara bersamaan. Institusi memanfaatkan gelombang *Buy* ini sebagai *counterparty* untuk memasukkan posisi **Sell** raksasa mereka, lalu menjatuhkan harga.'
+              },
+              {
+                label: 'B. Sell-Side Liquidity (SSL) — Lokasi',
+                detail: 'Berada tepat di bawah *Old Lows*, *Swing Low*, area *Support*, atau *Equal Lows*.'
+              },
+              {
+                label: 'B. Sell-Side Liquidity (SSL) — Isi Order',
+                detail: '**(1) Stop Loss dari Long Buyers (Trader Buy):** Untuk menutup posisi *Buy*, sistem broker mengeksekusi **Sell Stop**. **(2) Breakout Sellers:** Trader ritel yang memasang **Sell Stop** di bawah *support* karena mengira harga akan *breakdown*.'
+              },
+              {
+                label: 'B. Sell-Side Liquidity (SSL) — Cara Institusi Memanfaatkannya',
+                detail: 'Saat harga dijatuhkan menembus area SSL, gelombang order *Sell* ritel tereksekusi. Institusi menyerap seluruh order *Sell* tersebut untuk mengisi posisi **Buy** mereka dengan harga murah (*Discount*), lalu menerbangkan harga ke atas.'
+              }
             ]
           }
         },
         {
-          number: '11.4',
-          heading: 'Asia Range (Rentang Likuiditas Sesi Asia & Konsep Judas Swing)',
+          number: '11.3',
+          heading: 'Bentuk-Bentuk Liquidity Pool di Chart Gold',
           paragraphs: [
-            'Pada pasangan `XAU/USD`, Sesi Asia umumnya memiliki volume transaksi yang lebih tenang dan bergerak menyamping (*konsolidasi*) dibandingkan Sesi London dan New York:',
-            '1. **Waktu Acuan:** Rentang baku ICT **Asia Range** diukur pada pukul **`20:00–00:00 NY`** — setara **`08:00–12:00 WITA`** saat Musim Panas/EDT (`07:00–11:00 WIB`) atau **`09:00–13:00 WITA`** saat Musim Dingin/EST (`08:00–12:00 WIB`). Secara keseluruhan, fase konsolidasi Asia ini terus berlangsung hingga menjelang pembukaan Sesi London sekitar pukul **`14:00–15:00 WITA`** (`13:00–14:00 WIB`).',
-            '2. **Cara Kerja (Konsep Judas Swing):** Batas atas (**Asia High**) dan batas bawah (**Asia Low**) menjadi dua Liquidity Pool terdekat. Saat Sesi London dibuka, harga emas sangat sering melakukan gerakan tipuan (**Judas Swing**) dengan menyapu salah satu sisi Asia Range terlebih dahulu untuk menyerap tumpukan Stop Loss, lalu berbalik arah secara agresif menuju sisi berlawanannya hingga Sesi New York.'
-          ]
-        },
-        {
-          number: '11.5',
-          heading: 'Urutan Praktis Memetakan Liquidity Gold, Status Fresh vs Taken & Contoh XAU/USD',
-          paragraphs: [
-            'Agar peta grafik tetap bersih dan langsung siap pakai sebelum Sesi London dibuka, ikuti **5 langkah praktis** berikut secara berurutan:',
-            '1. **Tandai Level Mingguan & Harian:** Mulai dari timeframe `H4` atau `H1`, tarik garis horizontal pada **PWH**, **PWL**, **PDH**, dan **PDL**.',
-            '2. **Cari Pola Sejajar (`EQH` / `EQL`):** Perhatikan apakah ada dua puncak sejajar (`EQH`) atau dua dasar sejajar (`EQL`) yang terbentuk di dekat level harian tersebut.',
-            '3. **Tandai `Asia Range`:** Menjelang pembukaan Sesi London, tandai **Asia High** dan **Asia Low** pada timeframe `M15` sebagai batas likuiditas intraday terdekat.',
-            '4. **Pisahkan Status `FRESH` vs `TAKEN`:** Level yang belum tersentuh hari ini berstatus **FRESH** (Stop Loss di baliknya masih utuh dan sah dijadikan target). Begitu harga sudah melampauinya, langsung ubah statusnya menjadi **TAKEN / SWEPT** agar Anda tidak lagi menargetkan area yang likuiditasnya sudah terambil.',
-            '5. **Tunggu Sweep & Konfirmasi Struktur (`MSS` / `CISD`):** Jangan terburu-buru masuk saat harga baru menyentuh garis. Tunggu Sesi London atau New York menyapu salah satu sisi likuiditas terlebih dahulu, lalu tunggu konfirmasi perubahan struktur (**`MSS`** atau **`CISD`**) sebelum membuka posisi dengan target mengarah ke Liquidity Pool **FRESH** di sisi berlawanan.'
+            'Di chart `XAUUSD`, *Liquidity* tidak tersebar secara acak, melainkan terkonsentrasi pada pola-pola spesifik berikut:',
+            '**1. Equal Highs (EQH) & Equal Lows (EQL):** Dalam analisis teknikal konvensional, ini disebut *Double Top/Bottom* atau *Triple Top/Bottom*. Bagi ritel, ini dianggap *Support/Resistance* yang sangat kuat. Bagi algoritma pasar, EQH dan EQL (termasuk *Relative Equal Highs/Lows* yang tingginya hampir sejajar) adalah **magnet Liquidity terbesar** karena sangat banyak *Stop Loss* yang diletakkan tepat beberapa pips di atas/bawahnya.',
+            '**2. Trendline Liquidity:** Garis tren (*trendline*) yang disentuh `3` kali atau lebih menciptakan ilusi keamanan bagi trader ritel. Setiap pantulan di *trendline* membuat trader menggeser *Stop Loss* mereka tepat di bawah garis tersebut (untuk *uptrend*) atau di atasnya (untuk *downtrend*). Algoritma sering kali menyapu seluruh rangkaian *Stop Loss* sepanjang *trendline* ini dalam satu gerakan impulsif yang cepat.',
+            '**3. Structural & Time-Based Liquidity (Key Levels):** Level-level berbasis waktu memiliki bobot *Liquidity* yang sangat tinggi karena dipantau oleh trader institusional di seluruh dunia:'
           ],
           exampleBox: {
-            title: 'Contoh Penerapan Peta Liquidity Gold (XAU/USD) — Judas Swing Sesi London',
+            title: 'Level Kunci Structural & Time-Based Liquidity di Gold (XAUUSD)',
             rows: [
               {
-                label: '1. Peta Pra-London (13:45 WITA / 12:45 WIB)',
-                detail: 'Bias harian **Bullish**. Di grafik tercatat: **PDH** di `2.670,00` (Fresh), **Asia High** di `2.654,00` (Fresh), **Asia Low** di `2.646,00` (Fresh, sekaligus membentuk **EQL**), dan **PDL** tepat di bawahnya pada `2.644,50` (Fresh).'
+                label: 'PWH / PWL',
+                detail: '*Previous Week High / Low* — batas likuiditas mingguan utama.'
               },
               {
-                label: '2. Sweep SSL (Judas Swing 14:15 WITA)',
-                detail: 'Saat Sesi London dibuka, harga Gold turun cepat menembus `Asia Low` (`2.646,00`) sekaligus menyapu `PDL` (`2.644,50`) hingga menyentuh `2.642,80`, lalu segera ditarik kembali ke atas dengan sumbu (*wick*) panjang. Status `Asia Low` dan `PDL` kini berubah menjadi **TAKEN**.'
+                label: 'PDH / PDL',
+                detail: '*Previous Day High / Low* — batas likuiditas harian yang menjadi acuan utama pasar global.'
               },
               {
-                label: '3. Konfirmasi & Entry (M5)',
-                detail: 'Harga mencetak dorongan naik bertenaga (*Displacement*) yang memicu **`MSS` / `CISD` bullish** dan meninggalkan **Fair Value Gap (`FVG`)** di `2.647,00 – 2.649,00`. Trader masuk **BUY** saat pullback menyentuh `FVG` dengan Stop Loss aman di bawah titik terendah sweep (`2.641,50`).'
-              },
-              {
-                label: '4. Penetapan Target (TP)',
-                detail: '**TP1** diletakkan pada Liquidity Pool terdekat yang masih Fresh yaitu **Asia High (`2.654,00`)**, dan **TP2** diarahkan ke **PDH (`2.670,00`)** yang masih Fresh.'
+                label: 'Session Liquidity (Sangat Krusial di Gold)',
+                detail: '*Asian Range High/Low*, *London Session High/Low*, dan *New York Session High/Low*.'
               }
             ]
           },
+          paragraphsAfter: [
+            '**4. Inducement (IDM):** *Inducement* adalah *Minor Liquidity* (biasanya berupa *internal swing high/low* atau *Order Block* pertama yang terlihat terlalu "sempurna") yang berada tepat di depan *Point of Interest* (POI) sebenarnya. Fungsinya adalah sebagai **umpan** untuk memancing trader masuk terlalu cepat (*early buyers/sellers*) agar *Stop Loss* mereka disapu terlebih dahulu sebelum harga benar-benar bereaksi di zona *Extreme POI*.'
+          ]
+        },
+        {
+          number: '11.4',
+          heading: 'Perbedaan Krusial: Liquidity Sweep vs. Liquidity Run',
+          paragraphs: [
+            'Salah satu kesalahan terbesar saat trading Gold adalah gagal membedakan apakah penembusan *Liquidity* merupakan **jebakan pembalikan (*Sweep*)** atau **kelanjutan tren (*Run/Breakout*)**. Perhatikan empat indikator analisis berikut sebelum mengambil keputusan:'
+          ],
+          table: {
+            caption: 'Perbandingan Liquidity Sweep / Raid (Reversal) vs. Liquidity Run / Expansion (Continuation)',
+            headers: ['Indikator Analisis', 'Liquidity Sweep / Raid (Reversal)', 'Liquidity Run / Expansion (Continuation)'],
+            rows: [
+              [
+                '**Anatomi Candle (HTF)**',
+                'Harga menembus level BSL/SSL hanya dengan sumbu (*wick*), lalu **Candle Body ditutup kembali di dalam range**.',
+                'Harga menembus level BSL/SSL dengan **Candle Body yang besar dan solid** (*Displacement*) ditutup di luar range.'
+              ],
+              [
+                '**Kecepatan & Reaksi**',
+                'Terjadi penolakan (*rejection*) instan dan agresif setelah menyentuh level *Liquidity*.',
+                'Harga terus melanjutkan dorongan atau melakukan *consolidation/retracement* kecil di luar level tanpa penolakan kuat.'
+              ],
+              [
+                '**Struktur LTF (M5/M1)**',
+                'Setelah *sweep*, segera terbentuk **Market Structure Shift (MSS)** ke arah berlawanan yang disertai FVG.',
+                'Struktur LTF tetap searah dengan arah tembusan (*Break of Structure* / BOS berlanjut).'
+              ],
+              [
+                '**Konteks Dealing Range**',
+                'Sering terjadi saat harga berada di ujung ekstrem (*Premium* untuk BSL, *Discount* untuk SSL) atau setelah mencapai target HTF.',
+                'Sering terjadi saat harga baru saja memitigasi IRL (FVG/OB) di zona yang tepat dan sedang menuju target ERL yang lebih jauh.'
+              ]
+            ]
+          }
+        },
+        {
+          number: '11.5',
+          heading: 'Konsep Lanjutan: LRLR vs. HRLR',
+          paragraphs: [
+            'Dalam menentukan target *Liquidity* (*Draw on Liquidity* / DOL), Anda perlu memahami tingkat kesulitan harga untuk mencapai target tersebut. Jalur menuju target dibagi menjadi dua kondisi kontras: **Low Resistance Liquidity Run (LRLR)** dan **High Resistance Liquidity Run (HRLR)**.'
+          ],
+          exampleBox: {
+            title: 'Perbandingan LRLR vs. HRLR dalam Penentuan Target Gold',
+            rows: [
+              {
+                label: 'A. Low Resistance Liquidity Run (LRLR) — Definisi',
+                detail: 'Kondisi di mana pergerakan harga menuju target *Liquidity* sangat bersih, cepat, dan minim hambatan (*resistance*).'
+              },
+              {
+                label: 'A. Low Resistance Liquidity Run (LRLR) — Karakteristik',
+                detail: 'Terjadi ketika harga bergerak searah dengan tren utama HTF dan baru saja menyapu *Liquidity* di sisi berlawanan, lalu meninggalkan rangkaian *swing high/low* yang rapi atau *Equal Highs/Lows*.'
+              },
+              {
+                label: 'A. Low Resistance Liquidity Run (LRLR) — Aplikasi di Gold',
+                detail: 'Ini adalah kondisi **terbaik** untuk melakukan *entry*. Harga `XAUUSD` akan melesat cepat menuju target tanpa banyak *pullback* yang menguji mental.'
+              },
+              {
+                label: 'B. High Resistance Liquidity Run (HRLR) — Definisi',
+                detail: 'Kondisi di mana jalur menuju target *Liquidity* dipenuhi oleh banyak hambatan (seperti *Order Block* lama, *Swing Points* yang acak, atau berlawanan dengan tren HTF).'
+              },
+              {
+                label: 'B. High Resistance Liquidity Run (HRLR) — Karakteristik',
+                detail: 'Harga bergerak lambat, tersendat-sendat (*choppy*), dan penuh dengan sumbu atas-bawah.'
+              },
+              {
+                label: 'B. High Resistance Liquidity Run (HRLR) — Aplikasi di Gold',
+                detail: 'Sebaiknya hindari trading atau gunakan target profit yang lebih konservatif saat kondisi pasar berada dalam fase HRLR.'
+              }
+            ]
+          }
+        },
+        {
+          number: '11.6',
+          heading: 'Karakteristik Khusus Liquidity di Pasar Gold (XAUUSD)',
+          paragraphs: [
+            'Gold memiliki "kepribadian" unik dalam memburu *Liquidity* dibandingkan pasangan mata uang mayor seperti `EURUSD`:',
+            '**1. The Asian Range Sweep (Judas Swing):** Pada sesi Asia (`06:00–13:00 WIB`), Gold sering membentuk konsolidasi (*Asian Range*) yang membangun BSL di atas dan SSL di bawah. Saat memasuki pembukaan **London Killzone** (`14:00 WIB`) atau **New York Killzone** (`19:00 WIB`), Gold sangat sering melakukan gerakan palsu (*Judas Swing*) untuk menyapu salah satu sisi *Asian Range* terlebih dahulu sebelum bergerak ke arah tren harian yang sebenarnya.',
+            '**2. Psychological Round Numbers:** Level angka bulat pada `XAUUSD` (seperti `2600.00`, `2650.00`, `2700.00`, atau kelipatan `10` dan `20` seperti `2620.00`) selalu menjadi tempat berkumpulnya *Institutional Liquidity* dan *Stop Loss* ritel. Gold sering menembus angka bulat ini sekitar `15–40 pips` (`$1.5–$4.0` poin) untuk mengambil *Liquidity* sebelum berbalik arah.',
+            '**3. Aggressive Wick Engineering:** Karena volatilitasnya, Gold sering melakukan *Stop Hunt* yang lebih dalam dibandingkan Forex. Meletakkan *Stop Loss* persis di ujung *wick* (hanya berjarak `2–5 pips`) pada `XAUUSD` sangat berisiko terkena *sweep* tipis sebelum harga bergerak sesuai prediksi.'
+          ]
+        },
+        {
+          number: '11.7',
+          heading: 'Strategi Praktis: Mengubah Liquidity Menjadi Setup Trading',
+          paragraphs: [
+            'Agar tidak menjadi korban *Liquidity*, gunakan alur kerja berbasis **3 Langkah** ini setiap kali menganalisis `XAUUSD`:',
+            '**1. Tentukan Draw on Liquidity (DOL):** Lihat *timeframe* `H4` atau `H1`. Tanyakan: *Di mana Liquidity Pool besar terdekat yang belum disentuh (`EQH`, `EQL`, `PDH`, `PDL`, atau `Session High/Low`)?* Itulah target (*Take Profit*) Anda.',
+            '**2. Tunggu Liquidity Sweep / Inducement Terjadi:** Jangan masuk pasar sebelum ada pihak yang dirugikan (*Stop Loss* tersapu). Tunggu harga menyapu SSL (jika bias *Bullish*) atau menyapu BSL (jika bias *Bearish*), atau minimal tunggu *Inducement* di depan POI Anda diambil.',
+            '**3. Eksekusi Setelah Konfirmasi Displacement:** Setelah *Liquidity* tersapu, turun ke *timeframe* eksekusi (`M5`/`M1`). Pastikan ada *Displacement* kuat dan *Market Structure Shift* (MSS) yang meninggalkan FVG. Masuk saat harga melakukan *retracement* ke FVG tersebut, dengan target menuju DOL yang sudah Anda petakan di Langkah 1.'
+          ],
           callout: {
-            tone: 'info',
-            title: 'Rutinitas Pemetaan Harian Sebelum Sesi London',
-            body: 'Luangkan 5 menit setiap hari sekitar pukul **13:30–14:30 WITA** (`12:30–13:30 WIB`) untuk menandai **PWH/PWL**, **PDH/PDL**, **Asia High/Low**, dan **EQH/EQL** di chart `XAU/USD`. Perbarui status level dari **FRESH** menjadi **TAKEN** segera setelah tersapu agar fokus selalu tertuju pada area likuiditas yang masih utuh.'
+            tone: 'tip',
+            title: 'Ringkasan Alur Kerja 3 Langkah (XAUUSD)',
+            body: '1. Petakan **Draw on Liquidity (DOL)** di `H4`/`H1` (`EQH`, `EQL`, `PDH`, `PDL`, atau `Session High/Low`) sebagai target *Take Profit*.\n2. Tunggu **Liquidity Sweep** (SSL untuk *Bullish* / BSL untuk *Bearish*) atau minimal **Inducement (IDM)** di depan POI diambil terlebih dahulu.\n3. Turun ke `M5`/`M1`, konfirmasi **Displacement + MSS** yang meninggalkan **FVG**, lalu entry saat *retracement* ke FVG menuju DOL.'
           }
         }
       ],
       keyTakeaways: [
-        '**BSL** adalah tumpukan Stop Loss *seller* + *Buy Stop* di atas Swing High/Resistance; **SSL** adalah tumpukan Stop Loss *buyer* + *Sell Stop* di bawah Swing Low/Support.',
-        '**EQH** (*Double Top*) dan **EQL** (*Double Bottom*) merupakan area penumpukan Stop Loss ganda yang berprobabilitas tinggi untuk disapu (*sweep*).',
-        'Tandai level berbasis waktu utama (**PWH/PWL**, **PDH/PDL**) dan **Asia Range** (`20:00–00:00 NY` = `08:00–12:00 WITA` EDT / `09:00–13:00 WITA` EST) untuk mengantisipasi *Judas Swing* saat pembukaan Sesi London.',
-        'Selalu pisahkan status **FRESH** vs **TAKEN**, tunggu sweep terjadi terlebih dahulu, lalu konfirmasi arah lewat **`MSS` / `CISD`** sebelum membidik Liquidity Pool Fresh di sisi seberang.'
+        '**Liquidity adalah bahan bakar pasar:** Smart Money membutuhkan tumpukan *Stop Loss* & *Breakout Pending Order* ritel sebagai *counterparty* — di atas puncak ada **BSL** (untuk mengisi **Sell** institusi), dan di bawah lembah ada **SSL** (untuk mengisi **Buy** institusi).',
+        'Empat bentuk *Liquidity Pool* utama di `XAUUSD`: **EQH/EQL**, **Trendline Liquidity** (≥3 sentuhan), **Key Levels berbasis waktu** (`PWH/PWL`, `PDH/PDL`, `Asian/London/NY Session High/Low`), dan **Inducement (IDM)** sebagai umpan sebelum *Extreme POI*.',
+        'Bedakan **Liquidity Sweep** (*wick* tembus, *body close* di dalam range, *rejection* agresif + `MSS` LTF) dari **Liquidity Run** (*body close* solid di luar range + *Displacement* + `BOS` berlanjut); utamakan kondisi **LRLR** (jalur bersih searah HTF) dan hindari fase **HRLR** yang *choppy*.',
+        'Hormati 3 karakter khas Gold (**Asian Range Sweep / Judas Swing**, **Psychological Round Numbers** tembus `15–40 pips`, dan **Aggressive Wick Engineering**), lalu jalankan alur **3 Langkah**: Tentukan DOL (`H4`/`H1`) → Tunggu Sweep/Inducement → Eksekusi *retracement* FVG setelah `Displacement + MSS` (`M5`/`M1`).'
       ],
-      bridgeNext: 'Setelah mampu memetakan seluruh titik likuiditas utama (`BSL/SSL`, `EQH/EQL`, `PDH/PDL`, `PWH/PWL`, dan `Asia Range`), langkah penting berikutnya adalah membedakan penembusan yang langsung berbalik arah (**Liquidity Sweep**) dari penembusan yang terus melaju mengikuti tren (**Liquidity Run**). Pembahasannya ada di **Bab 12**.',
+      bridgeNext: 'Setelah memahami seluruh peta Liquidity Gold — dari BSL/SSL, EQH/EQL, Trendline, Inducement, hingga LRLR vs. HRLR — **Bab 12** membedah lebih dalam praktik membedakan *Liquidity Sweep (Purge & Revert)* dari *Liquidity Run (Expansion)* di berbagai skenario sesi harian XAUUSD.',
       conceptBlocks: [
         {
-          heading: 'Peta Liquidity Gold: BSL/SSL, EQH/EQL, PDH/PDL, PWH/PWL & Asia Range',
+          heading: 'Liquidity dalam Trading Gold (XAUUSD)',
           paragraphs: [
-            'BSL menumpuk di atas puncak (SL seller + Buy Stop) dan SSL menumpuk di bawah lembah (SL buyer + Sell Stop). Pola sejajar EQH/EQL menjadi target sweep prioritas karena menumpuk Stop Loss ganda.',
-            'Tandai PWH/PWL, PDH/PDL, dan Asia Range (20:00–00:00 NY) menjelang Sesi London untuk mengantisipasi Judas Swing, pisahkan status Fresh vs Taken, lalu tunggu konfirmasi MSS/CISD sebelum entry.'
+            'Liquidity adalah tujuan akhir (destination) pergerakan algoritma pasar. Smart Money memicu Stop Loss dan breakout pending order ritel di area BSL (di atas Old Highs/EQH) untuk mengisi posisi Sell, serta SSL (di bawah Old Lows/EQL) untuk mengisi posisi Buy.',
+            'Kenali 4 bentuk Liquidity Pool (EQH/EQL, Trendline Liquidity, Key Levels PWH/PWL/PDH/PDL/Session, dan Inducement), bedakan Sweep vs. Run serta LRLR vs. HRLR, dan terapkan alur 3 langkah: Tentukan DOL -> Tunggu Sweep/IDM -> Eksekusi FVG setelah Displacement + MSS.'
           ]
         }
       ],
       mappingSteps: [
-        'Tandai level mingguan & harian (PWH, PWL, PDH, PDL) pada timeframe H4/H1.',
-        'Cari pola puncak/dasar sejajar (EQH/EQL) di dekat level harian, lalu tandai Asia High & Asia Low di M15 menjelang Sesi London.',
-        'Pisahkan status FRESH vs TAKEN, tunggu sweep salah satu sisi, lalu tunggu konfirmasi MSS/CISD sebelum membuka posisi menuju Liquidity Pool Fresh di sisi seberang.'
+        'Tentukan Draw on Liquidity (DOL) di timeframe H4/H1: cari Liquidity Pool besar terdekat yang belum disentuh (EQH, EQL, PDH, PDL, atau Session High/Low) sebagai target Take Profit.',
+        'Tunggu Liquidity Sweep (SSL untuk bias Bullish, BSL untuk bias Bearish) atau minimal Inducement (IDM) di depan Extreme POI tersapu terlebih dahulu, lalu evaluasi apakah jalurnya LRLR (bersih) atau HRLR (choppy).',
+        'Turun ke M5/M1 setelah sweep, tunggu konfirmasi Displacement kuat + Market Structure Shift (MSS) yang meninggalkan FVG, lalu masuk saat retracement ke FVG menuju DOL.'
       ],
       decisionTree: [
         {
-          condition: 'Terdapat dua puncak sejajar (EQH) di M15 tepat di bawah PDH yang masih Fresh.',
-          action: 'Perlakukan EQH sebagai area BSL padat yang berpotensi disapu; hindari menaruh Stop Loss SELL terlalu rapat tepat di atasnya.'
+          condition: 'Harga XAUUSD menembus BSL di atas PDH/EQH hanya dengan wick lalu Candle Body HTF ditutup kembali di dalam range, disusul MSS + FVG turun di M5.',
+          action: 'Ini adalah **Liquidity Sweep / Raid (Reversal)** — hindari mengejar breakout; tunggu retracement ke FVG M5 untuk peluang SELL menuju target SSL / DOL di bawah.'
         },
         {
-          condition: 'Harga saat pembukaan Sesi London menyapu Asia Low + PDL dengan wick panjang lalu memicu MSS/CISD bullish.',
-          action: 'Ubah status Asia Low & PDL menjadi TAKEN, lalu cari peluang BUY dengan target ke Asia High (Fresh) dan PDH (Fresh).'
+          condition: 'Jalur menuju target Liquidity dipenuhi Order Block lama, swing acak, dan berlawanan arah tren HTF (HRLR) sehingga harga bergerak choppy penuh sumbu.',
+          action: 'Hindari memaksakan entry atau turunkan target profit secara konservatif; fokuskan modal hanya pada kondisi **LRLR** yang bersih searah tren HTF.'
         }
       ],
       failedCase: {
-        context: 'Trader melihat pola Double Top (EQH) di 2.665,00, langsung membuka SELL tanpa menunggu sweep atau konfirmasi, lalu menaruh SL rapat di 2.666,50.',
-        whyFailed: 'EQH menyimpan tumpukan BSL besar; harga naik menyapu 2.667,50 terlebih dahulu untuk menyerap Stop Loss ritel sebelum akhirnya berbalik turun.'
+        context: 'Trader masuk BUY terlalu cepat di Order Block pertama (Inducement) dekat angka bulat 2650.00 dan memasang Stop Loss sangat tipis (3 pips) tepat di ujung wick.',
+        whyFailed: 'Gold memiliki karakter Aggressive Wick Engineering dan sering menembus Psychological Round Numbers 15–40 pips ($1.5–$4.0) untuk menyapu Inducement dan SL tipis sebelum benar-benar bereaksi di Extreme POI.'
       },
       validRules: [
-        'Selalu petakan PWH/PWL, PDH/PDL, Asia Range, dan EQH/EQL sebelum Sesi London dibuka.',
-        'Pisahkan level yang masih Fresh dari yang sudah Taken/Swept agar target TP selalu rasional.'
+        'Selalu petakan Draw on Liquidity (DOL) di H4/H1 sebelum turun ke M5/M1 untuk mencari eksekusi.',
+        'Tunggu Liquidity Sweep (SSL/BSL) atau Inducement (IDM) diambil terlebih dahulu, lalu pastikan ada Displacement + MSS + FVG di M5/M1 sebelum entry.'
       ],
       invalidRules: [
-        'Menganggap Double Top (EQH) atau Double Bottom (EQL) sebagai batas anti-tembus untuk meletakkan Stop Loss tipis.',
-        'Tetap menjadikan PDH atau Asia High sebagai target segar padahal level tersebut sudah disapu (TAKEN).'
+        'Memasang Stop Loss terlalu tipis (2–5 pips) tepat di ujung wick atau di balik EQH/EQL dan trendline 3 sentuhan pada XAUUSD.',
+        'Memaksakan entry di fase High Resistance Liquidity Run (HRLR) yang choppy dan melawan tren utama HTF.'
       ],
       xauScenario: {
-        context: 'Pukul 14:15 WITA (EDT), Gold menyapu Asia Low 2.646,00 dan PDL 2.644,50 hingga 2.642,80 dengan wick panjang, sementara Asia High 2.654,00 dan PDH 2.670,00 masih Fresh.',
+        context: 'Sesi Asia (06:00–13:00 WIB) membentuk konsolidasi dengan BSL di atas Asian High dan SSL di bawah Asian Low dekat angka bulat 2650.00. Saat London Killzone (14:00 WIB), Gold menyapu SSL 25 pips di bawah 2650.00 lalu menutup body kembali di dalam range.',
         steps: [
-          'Tandai Asia Low dan PDL sebagai TAKEN; tunggu konfirmasi MSS/CISD bullish pada M5.',
-          'Masuk BUY saat pullback ke FVG dengan SL di bawah 2.642,80 dan arahkan target ke Asia High (2.654,00) serta PDH (2.670,00).'
+          'Identifikasi sweep SSL (Judas Swing) di bawah Asian Low + Psychological Round Number 2650.00, dengan jalur naik bersih (LRLR) menuju EQH/PDH di atas.',
+          'Turun ke M5/M1, konfirmasi Displacement naik + MSS yang meninggalkan Bullish FVG, lalu masuk BUY saat retracement ke FVG dengan target DOL di Asian High / PDH.'
         ]
       },
       goldenRules: [
-        'Kenali peta BSL/SSL, EQH/EQL, PDH/PDL, PWH/PWL, dan Asia Range sebelum entry — tunggu likuiditas disapu dan terkonfirmasi MSS/CISD agar tidak terjebak menjadi likuiditas pasar.'
+        'Jika Anda tidak tahu di mana letak Liquidity di chart, maka posisi Stop Loss Anda adalah Liquidity itu sendiri — selalu tunggu Sweep/Inducement dan konfirmasi Displacement + MSS sebelum masuk pasar.'
       ],
       practiceCta: {
         label: 'Amati PDH/PDL & Asia High/Low di Chart Gold',
@@ -1012,269 +1125,328 @@
       },
       quiz: [
         {
-          question: 'Secara mekanis di sistem bursa, mengapa kumpulan Stop Loss milik para trader **BUY** di bawah sebuah Swing Low disebut **Sell-Side Liquidity (SSL)**?',
+          question: 'Secara mekanis (*counterparty*), mengapa institusi mendorong harga naik menembus **Buy-Side Liquidity (BSL)** di atas *Old Highs* atau *Equal Highs* sebelum menjatuhkan harga?',
           options: [
-            'Karena hanya berlaku pada Sesi Asia',
-            'Karena ketika Stop Loss posisi BUY tersentuh, perintah yang tereksekusi adalah order **SELL** — menjadi pasokan jual bagi institusi yang ingin membeli dalam volume besar',
-            'Karena semua trader BUY wajib menutup akunnya',
-            'Karena SSL selalu berada di atas puncak tertinggi tahunan'
+            'Untuk membantu trader ritel meraih profit breakout lebih cepat',
+            'Untuk memicu gelombang **Buy Stop** (dari Stop Loss *short sellers* dan *breakout buyers*) sebagai *counterparty* guna mengisi posisi **Sell** raksasa institusi tanpa *slippage* merugikan',
+            'Karena institusi hanya boleh bertransaksi di atas garis moving average',
+            'Karena SSL tidak pernah ada di pasar Gold (XAUUSD)'
           ],
           answerIndex: 1,
-          explanation: 'Menutup posisi BUY secara otomatis mengeksekusi order SELL. Kumpulan Stop Loss BUY di bawah lembah membentuk Liquidity Pool pesanan jual (SSL).'
+          explanation: 'Saat harga menembus BSL, jutaan order Buy Stop ritel tereksekusi bersamaan. Institusi memanfaatkan gelombang Buy tersebut sebagai pihak lawan (counterparty) untuk mengisi order Sell raksasa mereka lalu menjatuhkan harga.'
         },
         {
-          question: 'Dalam kerangka ICT, bagaimana seharusnya trader memperlakukan dua puncak yang sejajar (**Equal Highs / EQH**) pada chart Gold?',
+          question: 'Dalam bentuk *Liquidity Pool* di chart Gold, apa fungsi utama dari **Inducement (IDM)** yang muncul tepat di depan *Extreme POI*?',
           options: [
-            'Sebagai Resistance kuat yang mustahil ditembus sehingga aman menaruh SL SELL rapat di atasnya',
-            'Sebagai area penumpukan BSL besar yang berprobabilitas tinggi untuk disapu (*sweep*) guna mengambil tumpukan Stop Loss ritel',
-            'Sebagai tanda pasar akhir pekan',
-            'Sebagai garis batas margin call'
+            'Sebagai tanda bahwa tren HTF sudah berakhir permanen',
+            'Sebagai **umpan** (*minor liquidity*) untuk memancing *early buyers/sellers* masuk terlalu cepat agar *Stop Loss* mereka disapu terlebih dahulu sebelum harga benar-benar bereaksi di *Extreme POI*',
+            'Sebagai indikator untuk menutup seluruh akun trading',
+            'Sebagai pengganti level PWH dan PWL mingguan'
           ],
           answerIndex: 1,
-          explanation: 'EQH/EQL menarik banyak trader ritel memasang SL rapat tepat di baliknya, sehingga menjadi salah satu target sweep utama pada XAU/USD.'
+          explanation: 'Inducement (IDM) adalah minor liquidity atau Order Block pertama yang terlihat terlalu sempurna di depan Extreme POI untuk memancing trader masuk prematur sebelum SL mereka disapu.'
         },
         {
-          question: 'Jam berapakah rentang baku **Asia Range (`20:00–00:00 NY`)** jika dikonversi ke waktu **WITA**?',
+          question: 'Apa perbedaan utama antara **Liquidity Sweep (Reversal)** dan **Liquidity Run (Continuation)** pada anatomi candle HTF serta struktur LTF (`M5`/`M1`)?',
           options: [
-            '00:00–04:00 WITA sepanjang tahun',
-            '**08:00–12:00 WITA** saat Musim Panas (EDT, +12 jam) dan **09:00–13:00 WITA** saat Musim Dingin (EST, +13 jam)',
-            '19:00–23:00 WITA sepanjang tahun',
-            '14:00–18:00 WITA setiap hari Jumat saja'
+            'Keduanya selalu ditutup dengan candle doji tanpa perubahan struktur',
+            'Sweep hanya menembus dengan *wick* lalu **body close di dalam range** disusul **MSS + FVG** berlawanan di LTF; sedangkan Run menembus dengan **body solid (*Displacement*) di luar range** dan struktur LTF melanjutkan **BOS** searah',
+            'Sweep selalu terjadi saat berita NFP saja, sedangkan Run hanya saat sesi Asia',
+            'Run selalu berbalik arah tajam, sedangkan Sweep selalu melanjutkan tren'
           ],
           answerIndex: 1,
-          explanation: 'Pada waktu WITA (UTC+8): saat EDT (+12 jam) 20:00–00:00 NY = 08:00–12:00 WITA (07:00–11:00 WIB); saat EST (+13 jam) = 09:00–13:00 WITA (08:00–12:00 WIB).'
+          explanation: 'Liquidity Sweep ditandai penembusan wick + body close kembali di dalam range dan MSS berlawanan di LTF, sedangkan Liquidity Run ditandai body solid (Displacement) di luar range dengan BOS searah berlanjut.'
         },
         {
-          question: 'PDH kemarin berada di `2.670,00`. Pada pukul 15:30 WITA hari ini, harga Gold sudah sempat naik ke `2.673,00` lalu turun ke `2.668,00`. Bagaimana status level `PDH 2.670,00` sekarang?',
+          question: 'Mengapa kondisi **LRLR (Low Resistance Liquidity Run)** lebih diutamakan daripada **HRLR**, dan berapa jauh Gold biasanya menembus **Psychological Round Numbers** (seperti `2650.00`) untuk mengambil *Liquidity*?',
           options: [
-            'Masih Fresh dan menjadi target BUY paling segar',
-            'Sudah **TAKEN / SWEPT** — Liquidity Pool di atas PDH sudah terambil sehingga tidak lagi diperlakukan sebagai target segar',
-            'Otomatis berubah menjadi PWL',
-            'Tidak valid karena terjadi pada hari kerja'
+            'LRLR bergerak sangat lambat dan choppy; Gold tidak pernah menembus angka bulat lebih dari 1 pip',
+            'LRLR memberi jalur bersih dan cepat searah tren HTF menuju target (sementara HRLR penuh hambatan/*choppy*); Gold sering menembus angka bulat sekitar **`15–40 pips` (`$1.5–$4.0` poin)** untuk menyapu *Liquidity* sebelum berbalik arah',
+            'HRLR adalah kondisi terbaik untuk entry agresif dengan SL 2 pips di ujung wick',
+            'LRLR hanya berlaku pada pasangan EURUSD dan tidak berlaku pada XAUUSD'
           ],
           answerIndex: 1,
-          explanation: 'Begitu harga melampaui PDH, likuiditas di atasnya sudah terambil (TAKEN/SWEPT). Evaluasi potensi pembalikan arah atau target Fresh berikutnya.'
+          explanation: 'LRLR adalah kondisi terbaik untuk entry karena minim hambatan searah HTF, sedangkan HRLR choppy dan sebaiknya dihindari. Pada XAUUSD, angka bulat psikologis sering ditembus 15–40 pips ($1.5–$4.0) sebelum berbalik.'
         }
       ]
     },
 
     // =========================================================================
-    // BAB 12 — LIQUIDITY SWEEP (PURGE & REVERT) VS LIQUIDITY RUN (EXPANSION)
+    // BAB 12 — LIQUIDITY SWEEP VS. LIQUIDITY RUN DALAM TRADING GOLD (XAUUSD)
     // =========================================================================
     {
       id: 'inducement-idm-umpan-ritel',
       number: 12,
       levelId: 1,
       bookFormat: true,
-      title: 'Liquidity Sweep vs Liquidity Run: Stop Hunt, Purge & Revert vs Ekspansi',
-      subtitle: 'Cara membedakan penembusan level likuiditas yang akan berbalik arah (Liquidity Sweep) dari penembusan yang terus melaju mengikuti tren (Liquidity Run) pada grafik Gold (XAU/USD).',
-      readMinutes: 11,
+      title: 'Liquidity Sweep vs. Liquidity Run dalam Trading Gold (XAUUSD)',
+      subtitle: 'Panduan mendalam membedakan niat institusional (Sweep vs. Run), anatomi teknis keduanya (Wick/IFVG vs. Solid Body/FVG Respect), matriks perbandingan 6 parameter, 4 faktor prediktif (DOL, SMT Divergence, Killzones, Tipe Pool), jebakan Delayed Sweep Gold, dan SOP eksekusi lengkap.',
+      readMinutes: 14,
       diagramId: 'inducement-trap',
       diagramAfterSection: 1,
-      summary: 'Pahami perbedaan Liquidity Sweep (Purge & Revert) dan Liquidity Run (Expansion), ciri masing-masing pada penutupan candle dan reaksi 1–3 candle berikutnya, langkah praktis menghindari salah tebak, serta studi kasus XAU/USD dalam satu hari trading.',
+      summary: 'Kuasai cara membedakan Liquidity Sweep (jebakan pembalikan) dari Liquidity Run (ekspansi tren) pada XAUUSD lewat anatomi HTF/LTF, matriks 6 parameter, 4 faktor prediktif (HTF Narrative, SMT Divergence, Killzones, Tipe Pool), jebakan Delayed Sweep, serta Playbook SOP Skenario A & B.',
       bookSections: [
         {
           number: '12.1',
-          heading: 'Perbandingan Liquidity Sweep vs. Liquidity Run',
-          shortTitle: 'Sweep vs Liquidity Run',
+          heading: 'Perbedaan Esensial: Niat Algoritma (Institutional Intent)',
+          shortTitle: 'Niat Algoritma (Sweep vs Run)',
           paragraphs: [
-            'Setelah mampu memetakan titik likuiditas utama di Bab 11 (`PWH/PWL`, `PDH/PDL`, `Asia High/Low`, dan `EQH/EQL`), tantangan paling krusial saat harga menyentuh salah satu garis tersebut adalah membaca niat pasar: apakah harga akan berbalik arah atau justru terus melaju?',
-            'Secara singkat, **Liquidity Sweep (*Purge & Revert*)** terjadi ketika harga menembus level likuiditas semata untuk menyapu pesanan Stop Loss lalu segera berbalik arah ke sisi berlawanan. Sebaliknya, **Liquidity Run (*Expansion*)** terjadi ketika harga menembus level likuiditas dengan tenaga penuh dan terus melanjutkan tren karena target utama (*Draw on Liquidity / DOL*) masih berada lebih jauh di arah yang sama.'
+            'Salah satu keterampilan tersulit sekaligus paling menguntungkan dalam metodologi *Smart Money Concepts* (SMC) dan *Inner Circle Trader* (ICT) adalah kemampuan membedakan apakah penembusan sebuah level *High* atau *Low* merupakan **Liquidity Sweep** (jebakan pembalikan) atau **Liquidity Run** (dorongan kelanjutan tren).',
+            'Di pasar Gold (`XAUUSD`) yang penuh dengan volatilitas tajam, salah membaca kedua fenomena ini akan berakibat fatal: Anda bisa melakukan *Counter-Trend* tepat di tengah **Liquidity Run** yang kuat, atau justru terkena *FOMO Breakout* tepat di puncak **Liquidity Sweep**.',
+            'Secara visual di *chart*, baik *Liquidity Sweep* maupun *Liquidity Run* diawali dengan kejadian yang sama: **harga menembus level BSL (*Buy-Side Liquidity*) atau SSL (*Sell-Side Liquidity*)**. Namun, tujuan institusi (*Institutional Intent*) di balik keduanya bertolak belakang:'
           ],
-          table: {
-            caption: 'Perbandingan Liquidity Sweep vs. Liquidity Run pada Gold (XAU/USD)',
-            headers: ['Aspek', 'Liquidity Sweep (Purge & Revert)', 'Liquidity Run (Expansion)'],
+          exampleBox: {
+            title: 'Dua Tujuan Institusional yang Bertolak Belakang',
             rows: [
-              [
-                '**Konteks Arah Tren (HTF Bias)**',
-                'Terjadi **melawan** arah tren utama (misalnya menyapu `Asia Low` saat bias harian *Bullish*) atau tepat menyentuh zona `FVG`/`Order Block` di timeframe besar.',
-                'Terjadi **searah** tren utama menuju target `DOL` yang lebih jauh dan masih *Fresh* (misalnya menembus `Asia High` menuju `PDH`/`PWH` saat hari *Bullish*).'
-              ],
-              [
-                '**Penutupan Candle (`Body` vs `Wick`)**',
-                'Harga hanya menusuk keluar dengan **sumbu (*wick*) panjang**, lalu badan candle (*body*) ditutup kembali di dalam area lama.',
-                'Badan candle (*body*) menutup **penuh dan solid di luar level** dengan sumbu penolakan yang sangat kecil.'
-              ],
-              [
-                '**Reaksi 1–3 Candle Berikutnya**',
-                'Segera muncul dorongan balik bertenaga (*Displacement*), meninggalkan `FVG` baru, dan mematahkan struktur internal (**`MSS` / `CISD`**).',
-                'Harga bertahan (*acceptance*) di luar level, koreksi tipis hanya menyentuh `FVG` searah, lalu melanjutkan ekspansi menembus level baru.'
-              ],
-              [
-                '**Waktu Kemunculan (Sesi)**',
-                'Paling sering muncul di awal **Sesi London** (`14:00–17:00 WITA` / `13:00–16:00 WIB`) atau awal **Sesi New York** (`19:00–22:00 WITA` / `18:00–21:00 WIB`) sebagai *Judas Swing*.',
-                'Terjadi pada fase ekspansi utama setelah sisi likuiditas berlawanan lebih dulu disapu pada awal sesi.'
-              ]
+              {
+                label: 'Liquidity Sweep (Raid / Purge / Turtle Soup)',
+                detail: 'Harga sengaja didorong melewati level *Liquidity* semata-mata untuk memicu *Stop Loss* dan *Breakout Order* ritel guna mendapatkan *counterparty* (bahan bakar), lalu **segera membalikkan arah harga** secara agresif.'
+              },
+              {
+                label: 'Liquidity Run (Expansion / Run on Stops)',
+                detail: 'Harga menembus level *Liquidity* dengan kekuatan penuh untuk **melanjutkan ekspansi tren** menuju target *Draw on Liquidity* (DOL) yang jauh lebih besar di *High Timeframe* (HTF). Level yang ditembus bukanlah titik balik, melainkan sekadar "batu loncatan" (*stepping stone*).'
+              }
             ]
           }
         },
         {
           number: '12.2',
-          heading: 'Ciri-Ciri Liquidity Sweep (Purge & Revert)',
-          shortTitle: 'Ciri Liquidity Sweep',
+          heading: 'Bedah Anatomi: Liquidity Sweep',
+          shortTitle: 'Anatomi Liquidity Sweep',
           paragraphs: [
-            '**Liquidity Sweep** menandakan institusi sedang mengambil kumpulan Stop Loss di satu sisi untuk mengisi posisi besar sebelum menggerakkan harga ke arah sebaliknya:',
-            '1. **Penolakan Sumbu (*Wick Rejection*):** Prinsip ICT menyebutkan *"Bodies tell the story, wicks do the damage"*. Saat candle `M15` atau `H1` menusuk melewati level hanya dengan sumbu lalu *body* ditutup kembali di dalam range, itu adalah tanda awal Stop Loss sudah diambil.',
-            '2. **Terjadi Melawan Bias atau di Zona HTF:** Penembusan `Asia Low` atau `PDL` pada hari *Bullish*—terutama jika menyentuh area `FVG` atau `Order Block` `H1`/`H4`—memiliki peluang tinggi berakhir sebagai sweep pembalikan.',
-            '3. **Diikuti Pembalikan Cepat (`Displacement` + `MSS` / `CISD`):** Dalam 1–3 candle `M5` setelahnya, harga langsung memantul impulsif meninggalkan `FVG` searah pembalikan dan mematahkan struktur internal (`MSS` atau `CISD`). Bahkan jika satu candle sempat menutup *body* tipis di luar level, kembalinya harga dengan `Displacement` kuat dan `CISD` tetap mengonfirmasi terjadinya sweep.'
+            '**Liquidity Sweep** terjadi ketika institusi menganggap harga sudah terlalu mahal (*Premium*) atau terlalu murah (*Discount*), atau ketika harga telah menyentuh *Point of Interest* (POI) HTF. Berikut **4 karakteristik teknis** yang menandainya:',
+            '**1. Wick Rejection & Body Close di Dalam Range (HTF):** Pada *timeframe* acuan (`H1`/`H4`), *candle* menembus level BSL/SSL hanya dengan sumbu (*wick*), sementara **Body Close** ditutup kembali di dalam batas *range* sebelumnya.',
+            '**2. Immediate Displacement ke Arah Berlawanan:** Setelah menyentuh area *Liquidity*, harga tidak berlama-lama di luar level tersebut. Muncul dorongan kuat (*energetic displacement*) ke arah sebaliknya yang meninggalkan *Fair Value Gap* (FVG).',
+            '**3. Market Structure Shift (MSS) di LTF:** Jika Anda turun ke *Low Timeframe* (`M5` atau `M1`), struktur tren kecil yang sebelumnya mendorong harga ke atas akan langsung dipatahkan (**MSS** / *CHoCH*) disertai FVG.',
+            '**4. Disrespect terhadap PDA Searah (Terbentuknya IFVG):** Jika harga naik menyapu BSL, lalu turun dengan kuat dan menembus *Bullish FVG* terakhir yang terbentuk saat kenaikan tersebut (mengubahnya menjadi *Bearish Inverse FVG* / **IFVG**), itu adalah konfirmasi valid bahwa penembusan tadi adalah **Sweep**.'
           ]
         },
         {
           number: '12.3',
-          heading: 'Ciri-Ciri Liquidity Run (Expansion)',
-          shortTitle: 'Ciri Liquidity Run',
+          heading: 'Bedah Anatomi: Liquidity Run',
+          shortTitle: 'Anatomi Liquidity Run',
           paragraphs: [
-            '**Liquidity Run** adalah kesalahan paling mahal jika dilawan dengan posisi *counter-trend*, karena harga memang sedang bergerak menuju target likuiditas yang lebih tinggi atau lebih rendah:',
-            '1. **Body Close Solid di Luar Level:** Candle `M15` atau `H1` menutup penuh di luar batas `Asia High/Low` atau `PDH/PDL` tanpa penolakan sumbu berarti. Ini menandakan pasar menerima (*acceptance*) harga baru tersebut.',
-            '2. **Searah Tren Utama & Masih Ada Target Lebih Jauh:** Ketika bias harian sedang *Bullish* dan `PDH` masih berjarak `$15` di atas, penembusan `Asia High` bukanlah akhir kenaikan, melainkan titik lintasan menuju `PDH`.',
-            '3. **Sisi Berlawanan Sudah Disapu Lebih Dulu:** Apabila `SSL` di sisi bawah (`Asia Low`/`PDL`) sudah disapu pada awal Sesi London, maka penembusan `BSL` di sisi atas (`Asia High`) setelahnya jauh lebih condong menjadi *Liquidity Run* yang melaju kencang.'
+            '**Liquidity Run** terjadi ketika *Institutional Order Flow* sedang sangat dominan ke satu arah—biasanya setelah harga memitigasi *Internal Range Liquidity* (IRL) di zona yang valid dan sedang mengejar *External Range Liquidity* (ERL) yang lebih jauh. Berikut **4 karakteristik teknis** yang menandainya:',
+            '**1. Solid Body Close di Luar Level (Displacement Breakout):** Pada *timeframe* acuan, *candle* menembus level BSL/SSL dengan **Body Close yang besar, solid, dan penuh** di luar level tersebut, dengan sumbu penolakan (*rejection wick*) yang sangat kecil atau hampir tidak ada.',
+            '**2. Pembentukan FVG Tepat di Area Penembusan:** Saat menembus BSL/SSL, harga meninggalkan *Fair Value Gap* (`BISI` untuk *Bullish*, `SIBI` untuk *Bearish*) tepat melintasi level *Liquidity* yang baru ditembus. Ini menandakan ketidakseimbangan order yang ekstrem.',
+            '**3. Respect terhadap PDA Searah:** Ketika harga melakukan *retracement* kecil kembali ke area *Liquidity* yang baru ditembus, harga justru **memantul (respect)** dari FVG atau *Breaker Block* searah, lalu kembali melesat melanjutkan tren.',
+            '**4. Struktur LTF Tetap Searah:** Di *timeframe* `M5`/`M1`, tidak ada *MSS* ke arah berlawanan. Yang terjadi hanyalah konsolidasi singkat (*re-accumulation* / *re-distribution*) diikuti *Break of Structure* (BOS) lanjutan.'
           ]
         },
         {
           number: '12.4',
-          heading: 'Langkah Praktis Menghindari Salah Tebak Sweep vs. Run',
-          shortTitle: 'Langkah Praktis',
+          heading: 'Matriks Perbandingan: Liquidity Sweep vs. Liquidity Run',
+          shortTitle: 'Matriks Perbandingan',
           paragraphs: [
-            'Agar tidak terjebak melawan tren saat *Liquidity Run* atau ikut mengejar breakout palsu saat *Liquidity Sweep*, terapkan **4 langkah praktis** berikut:',
-            '1. **Tentukan Peran Level Sebelum Tersentuh:** Sebelum Sesi London dibuka, catat mana level yang berlawanan dengan Bias harian (kandidat **Sweep**) dan mana level yang searah Bias menuju target lebih jauh (kandidat **Run**).',
-            '2. **Perlakukan Level sebagai Area Observasi, Bukan Tombol Entry:** Jangan langsung membuka posisi di detik pertama harga menyentuh `PDH/PDL` atau `Asia High/Low`. Tunggu candle `M15` selesai ditutup.',
-            '3. **Tunggu Bukti 1–3 Candle Berikutnya di `M5`:** Hanya cari entry pembalikan arah jika muncul `Displacement` balik disertai **`MSS` / `CISD`**. Jika harga bertahan di luar level tanpa tanda pembalikan, jangan sekali-kali memaksakan posisi lawan arah.',
-            '4. **Jadikan Level Liquidity Run sebagai Target Profit (`TP1`):** Jika Anda sudah memegang posisi searah tren dari area sweep awal, gunakan level pertama yang ditembus dalam *Liquidity Run* (seperti `Asia High`) sebagai `TP1` atau tempat mengamankan sebagian profit sambil membiarkan sisa posisi menuju `PDH`.'
-          ]
+            'Gunakan tabel ini sebagai *checklist* cepat saat mengamati reaksi harga `XAUUSD` di level *Key Liquidity* (`PDH`/`PDL`, *Session High/Low*, atau `EQH`/`EQL`):'
+          ],
+          table: {
+            caption: 'Matriks 6 Parameter: Liquidity Sweep (Reversal) vs. Liquidity Run (Continuation)',
+            headers: ['Parameter Analisis', 'Liquidity Sweep (Reversal)', 'Liquidity Run (Continuation)'],
+            rows: [
+              [
+                '**HTF Candle Close**',
+                'Menembus dengan *wick*, **Body Close di dalam range**.',
+                '**Body Close solid di luar range** dengan *Displacement*.'
+              ],
+              [
+                '**Reaksi Terhadap FVG Terakhir**',
+                '**Disrespect** (FVG searah ditembus balik menjadi **IFVG**).',
+                '**Respect** (Harga *retest* ke FVG searah lalu memantul lanjut).'
+              ],
+              [
+                '**Struktur LTF (M5/M1)**',
+                'Terjadi **MSS** (patah struktur) ke arah berlawanan.',
+                'Terjadi **BOS** lanjutan searah dengan penembusan.'
+              ],
+              [
+                '**Konteks HTF Narrative**',
+                'Harga baru saja menyentuh HTF POI (OB/FVG) atau target DOL utama sudah tercapai.',
+                'Harga baru saja meninggalkan HTF POI dan masih dalam perjalanan menuju target DOL yang lebih jauh.'
+              ],
+              [
+                '**Posisi di Dealing Range**',
+                'Umumnya terjadi di ujung ekstrem (*Premium* untuk BSL, *Discount* untuk SSL).',
+                'Umumnya terjadi pada *Internal High/Low* atau saat menembus *Equilibrium* (`50%`) menuju ERL utama.'
+              ],
+              [
+                '**Tipe Pergerakan**',
+                '*Turtle Soup* / *Stop Hunt* / *Judas Swing*.',
+                '*Low Resistance Liquidity Run* (LRLR) / *Expansion*.'
+              ]
+            ]
+          }
         },
         {
           number: '12.5',
-          heading: 'Contoh Penerapan pada Gold (XAU/USD): Sweep di Asia Low vs. Run di Asia High',
-          shortTitle: 'Contoh Kasus XAU/USD',
+          heading: 'Empat Faktor Penentu (Cara Memprediksi Sebelum Terjadi)',
+          shortTitle: '4 Faktor Prediktif',
           paragraphs: [
-            'Perhatikan bagaimana kedua kejadian ini sering muncul berurutan dalam satu hari trading yang sama pada `XAU/USD`:'
+            'Trader profesional tidak sekadar menunggu *candle* selesai terbentuk, melainkan sudah memiliki probabilitas tinggi sejak awal mengenai apakah sebuah level akan di-**Sweep** atau di-**Run**. Berikut **4 kuncinya**:',
+            '**1. HTF Narrative & Draw on Liquidity (DOL):** Selalu tanyakan: *"Ke mana arah tujuan besar (Daily/H4) saat ini?"* Jika bias Daily adalah **Bullish** dengan target *Previous Week High* (`PWH`), dan harga `H1` baru saja memantul dari *Discount FVG*, maka seluruh *Minor Swing High* atau *Asian High* di tengah jalan memiliki probabilitas tinggi untuk mengalami **Liquidity Run** (ditembus lurus ke atas). Sebaliknya, jika harga sudah mencapai target besar (misalnya `PWH`), maka penembusan di atas `PWH` memiliki probabilitas jauh lebih tinggi untuk menjadi **Liquidity Sweep** (awal koreksi atau pembalikan).',
+            '**2. SMT Divergence (Sangat Akurat di Gold):** *Smart Money Technique* (`SMT`) *Divergence* adalah perbandingan korelasi antara **Gold (`XAUUSD`)** dengan **Silver (`XAGUSD`)** atau korelasi terbalik dengan **DXY (*US Dollar Index*)**. **Sinyal Kuat Liquidity Sweep:** Jika `XAUUSD` naik menembus BSL (*Higher High*), tetapi pada waktu yang sama `XAGUSD` **gagal** menembus BSL-nya (*Lower High*), ini adalah indikasi institusional sangat kuat bahwa kenaikan Gold hanyalah **Liquidity Sweep**, bukan *Liquidity Run*. **Sinyal Kuat Liquidity Run:** Jika `XAUUSD` dan `XAGUSD` sama-sama menembus BSL secara serempak dengan *Displacement* kuat (dan `DXY` serempak menembus SSL ke bawah), maka itu adalah **Liquidity Run** yang valid.',
+            '**3. Time & Price (Killzones):** Di pasar Gold, **waktu** menentukan validitas penembusan. Penembusan *Asian High/Low* tepat pada jam pembukaan **London Open** (`14:00–15:00 WIB`) atau **New York Open** (`19:00–20:30 WIB`) sangat sering berupa **Liquidity Sweep** (*Judas Swing*) untuk menjebak trader sebelum pergerakan tren harian dimulai. Sebaliknya, penembusan yang terjadi setelah *Judas Swing* selesai (misalnya pukul `21:00–22:30 WIB` saat *NY AM Expansion*) umumnya berupa **Liquidity Run** yang sangat cepat.',
+            '**4. Tipe Liquidity Pool yang Ditembus:** **Inducement (IDM) di depan POI** hampir selalu berakhir sebagai **Liquidity Sweep**, karena fungsinya memang sekadar membersihkan *early traders* sebelum harga menyentuh *Extreme Order Block* / FVG. Sementara **Trendline Liquidity / Equal Highs searah tren HTF** cenderung mengalami **Liquidity Run** (`LRLR`) yang eksplosif begitu *order* mulai terpicu.'
+          ]
+        },
+        {
+          number: '12.6',
+          heading: 'Jebakan Khusus di Gold (XAUUSD): The "Delayed Sweep"',
+          shortTitle: 'Jebakan Delayed Sweep',
+          paragraphs: [
+            'Berbeda dengan pasangan mata uang Forex yang sering langsung memantul dalam satu *candle*, Gold memiliki sifat agresif yang sering memunculkan **Delayed Sweep** (*Sweep* bertahap / *multi-candle*):',
+            '**1. Candle Pertama (Pancingan):** Pada *timeframe* `M15`, Gold menembus BSL dan menutup *Body* tipis di atas level tersebut. Trader ritel mengira ini adalah **Liquidity Run** lalu langsung masuk *Buy*.',
+            '**2. Candle Berikutnya (Reversal Tajam):** Tepat pada *candle* `M15` berikutnya, Gold langsung mencetak *Bearish Engulfing* besar yang menutup kembali jauh di bawah level BSL tersebut.'
+          ],
+          callout: {
+            tone: 'warn',
+            title: 'Cara Menghindari Jebakan "Delayed Sweep" di Gold (XAUUSD)',
+            body: '1. Jangan mengonfirmasi *Liquidity Run* hanya dari *Body Close* tipis di `M5`/`M15`. Cek **HTF Body Close (`H1`/`H4`)** — sering kali dua *candle* `M15` yang menipu tersebut hanyalah satu sumbu (*wick*) panjang pada *candle* `H1`.\n2. Gunakan aturan **FVG Respect vs. IFVG**: selama harga tidak memantul dari *Bullish FVG* yang baru terbentuk di atas level BSL, jangan pernah berasumsi bahwa itu adalah *Liquidity Run* yang aman untuk di-entry.'
+          }
+        },
+        {
+          number: '12.7',
+          heading: 'Playbook Eksekusi (SOP Trading)',
+          shortTitle: 'Playbook SOP Eksekusi',
+          paragraphs: [
+            'Gunakan dua SOP eksekusi terpisah berikut agar Anda merespons **Liquidity Sweep** dan **Liquidity Run** secara disiplin pada `XAUUSD`:',
+            '**Skenario A — Cara Trading Liquidity Sweep (Reversal Setup):**',
+            '1. Identifikasi level *Key Liquidity* (`PDH`/`PDL`, *Session High/Low*, atau HTF POI). 2. Tunggu harga menembus level tersebut (sebaiknya disertai *SMT Divergence* dengan `XAGUSD`). 3. Turun ke `M5`/`M1`, lalu tunggu **Displacement** balik ke dalam *range* yang membentuk **MSS** atau **IFVG**. 4. **Entry:** Letakkan *Limit Order* pada FVG / IFVG yang baru terbentuk di zona *Premium* (untuk *Sell*) atau *Discount* (untuk *Buy*). 5. **Stop Loss:** Di atas/bawah titik ekstrem *wick* hasil *Sweep* (beri jarak ekstra `5–10 pips` khusus untuk *spread* & volatilitas Gold). 6. **Take Profit:** Targetkan *Opposing Liquidity* (IRL terdekat atau ERL di sisi seberang) dengan minimal Risk-to-Reward `1:2` atau `1:3`.'
           ],
           exampleBox: {
-            title: 'Studi Kasus Satu Hari Trading XAU/USD (Daily Bias: BULLISH · Target DOL: PDH 2.670,00)',
+            title: 'Skenario B — Cara Trading Liquidity Run (Continuation Setup)',
             rows: [
               {
-                label: '1. Peta Awal (Asia Range: 2.646,00 – 2.654,00)',
-                detail: 'Tren `Daily` dan `H1` sedang **Bullish** dengan target utama masih jauh di **PDH `2.670,00`** (*Fresh*). Artinya, `Asia Low` (`2.646,00`) berlawanan dengan Bias (**kandidat Sweep**), sedangkan `Asia High` (`2.654,00`) searah menuju `PDH` (**kandidat Liquidity Run**).'
+                label: '1. Validasi HTF Narrative',
+                detail: 'Pastikan HTF Narrative jelas searah dan target **DOL** utama masih jauh.'
               },
               {
-                label: '2. Kejadian A — 14:35 WITA (13:35 WIB) · Asia Low Ditembus',
-                detail: 'Saat pembukaan London, harga turun ke `2.643,20` menyapu `Asia Low` (`2.646,00`) dan menyentuh `H1 Discount FVG`. Candle `M15` ditutup kembali di `2.647,40` dengan *wick* bawah panjang. Dua candle `M5` berikutnya mencetak *Displacement* naik meninggalkan `Bullish FVG` dan memicu **`MSS` / `CISD`**. **Kesimpulan:** **Liquidity Sweep valid** — peluang ideal mencari **BUY**.'
+                label: '2. Tunggu Displacement Breakout',
+                detail: 'Tunggu harga menembus level *Liquidity* dengan **Candle Body solid** dan meninggalkan **FVG** (*Displacement*).'
               },
               {
-                label: '3. Kejadian B — 15:45 WITA (14:45 WIB) · Asia High Ditembus',
-                detail: 'Satu jam kemudian harga menembus `Asia High` (`2.654,00`). Candle `M15` menutup **body penuh di `2.657,80`** tanpa *wick* penolakan, sisi bawah sudah selesai disapu, dan `PDH` (`2.670,00`) masih `$12` di atas. Tiga candle berikutnya hanya koreksi tipis ke `2.655,50` lalu terus melaju hingga `2.669,50`. **Kesimpulan:** **Liquidity Run (Expansion)** — jadikan `Asia High` sebagai `TP1` posisi BUY, bukan tempat membuka SELL melawan arus.'
+                label: '3. Anti-FOMO & Tunggu Retracement',
+                detail: '**Jangan FOMO Entry di ujung candle!** Tunggu harga melakukan *retracement* ringan kembali ke FVG yang melintasi area *breakout* (atau ke *Breaker Block* di area tersebut).'
+              },
+              {
+                label: '4. Konfirmasi Respect di M1/M5',
+                detail: 'Pastikan di `M1`/`M5` harga menunjukkan reaksi penolakan (**respect**) di dalam FVG tersebut tanpa menembusnya.'
+              },
+              {
+                label: '5. Entry, Stop Loss & Target ERL',
+                detail: 'Masuk searah tren dengan **Stop Loss** di balik struktur *swing* LTF/FVG, dan targetkan level **Next External Liquidity (ERL)** berikutnya.'
               }
             ]
           },
           callout: {
             tone: 'info',
             title: 'Penutup Bagian II & Jembatan ke Bagian III',
-            body: 'Seluruh fondasi **Bagian II (Bab 07–12)** kini telah lengkap: struktur pasar 3-candle, analisis Top-Down, BOS Valid vs Sweep, Dealing Range `ERL ↔ IRL`, Peta Liquidity Gold, serta perbedaan **Liquidity Sweep vs. Liquidity Run**. Di **Bagian III (Bab 13–17)**, kita akan mendalami dua penentu utama arah dan waktu: **Draw on Liquidity (`DOL`)**, **Daily Bias**, serta jadwal sesi **Killzone & Macro**.'
+            body: 'Seluruh fondasi **Bagian II (Bab 07–12)** kini telah lengkap: struktur pasar murni, analisis Top-Down, BOS Valid vs. Sweep, Dealing Range `IRL ↔ ERL`, Liquidity Gold, hingga membedah **Liquidity Sweep vs. Liquidity Run**. Di **Bagian III (Bab 13–17)**, kita lanjut mendalami **Draw on Liquidity (DOL)**, **Daily Bias**, serta **Killzones & Macro**.'
           }
         }
       ],
       keyTakeaways: [
-        'Tidak semua penembusan level likuiditas berakhir pembalikan arah: bedakan **Liquidity Sweep (*Purge & Revert*)** dari **Liquidity Run (*Expansion*)**.',
-        'Uji setiap penembusan lewat 4 aspek utama: keselarasan **HTF Bias & target DOL**, penutupan **Wick vs Body Close**, reaksi **1–3 candle berikutnya (`Displacement` + `MSS`/`CISD`)**, dan **waktu sesi**.',
-        'Penembusan level yang **melawan Bias pada awal sesi** (seperti `Asia Low` saat hari *Bullish*) condong menjadi **Sweep**; penembusan level **searah Bias menuju DOL yang lebih jauh** condong menjadi **Liquidity Run**.',
-        'Perlakukan setiap garis likuiditas sebagai area observasi reaksi—tunggu penutupan candle dan konfirmasi `MSS`/`CISD` sebelum mengambil posisi pembalikan.'
+        '**Niat institusional bertolak belakang:** *Liquidity Sweep* (*Raid/Purge/Turtle Soup*) menembus BSL/SSL sekadar mencari *counterparty* lalu berbalik agresif; *Liquidity Run* (*Expansion*) menembus level sebagai batu loncatan menuju target DOL HTF yang lebih jauh.',
+        '**Anatomi pembeda utama:** *Sweep* = *wick* tembus + *Body Close* HTF di dalam range + **IFVG** (*Disrespect* FVG searah) + **MSS** LTF; *Run* = *Body Close* solid di luar level + FVG melintasi area *breakout* + **Respect** FVG/Breaker + **BOS** LTF berlanjut.',
+        '**4 Faktor Prediktif sebelum terjadi:** *HTF Narrative & DOL*, **SMT Divergence** (`XAUUSD` vs. `XAGUSD`/`DXY`), **Time & Price (Killzones)** (`14:00–15:00` & `19:00–20:30 WIB` rawan *Judas Swing*; `21:00–22:30 WIB` sering *Liquidity Run*), dan **Tipe Liquidity Pool** (`IDM` = *Sweep*, `Trendline/EQH` searah HTF = *Run*).',
+        '**Waspadai Delayed Sweep di Gold:** Jangan konfirmasi *Run* hanya dari *body close* tipis di `M15` — cek **H1/H4 Body Close** dan aturan **FVG Respect vs. IFVG**, lalu jalankan SOP Skenario A (SL ekstra `5–10 pips`, min R:R `1:2`–`1:3`) atau Skenario B (tunggu *retracement* ke FVG/Breaker, anti-FOMO).'
       ],
-      bridgeNext: 'Fondasi **Bagian II (Bab 07–12)** telah selesai. Selanjutnya di **Bagian III: Kompas Arah**, kita membahas penentu arah harian paling penting pada **Bab 13 — Draw on Liquidity (`DOL`): Cara Menentukan Target Utama Harga Langkah demi Langkah**.',
+      bridgeNext: 'Fondasi **Bagian II (Bab 07–12)** telah tuntas. Selanjutnya di **Bagian III: Kompas Arah**, **Bab 13 — Draw on Liquidity (`DOL`)** membedah cara menentukan magnet tujuan utama harga langkah demi langkah sebelum mengeksekusi *Sweep* maupun *Run*.',
       conceptBlocks: [
         {
-          heading: 'Liquidity Sweep (Purge & Revert) vs. Liquidity Run (Expansion)',
+          heading: 'Liquidity Sweep vs. Liquidity Run dalam Trading Gold (XAUUSD)',
           paragraphs: [
-            'Liquidity Sweep menembus level BSL/SSL untuk menyapu Stop Loss lalu segera berbalik dengan Displacement + MSS/CISD menuju sisi berlawanan.',
-            'Liquidity Run menembus level searah HTF Bias dengan Body Close solid dan bertahan di luar level karena Draw on Liquidity (DOL) utama masih berada lebih jauh di arah yang sama.'
+            'Liquidity Sweep (Raid/Purge/Turtle Soup) memicu Stop Loss ritel lalu berbalik dengan HTF Body Close di dalam range, Immediate Displacement, MSS di M5/M1, dan terbentuknya IFVG (disrespect FVG searah).',
+            'Liquidity Run (Expansion) menembus BSL/SSL dengan Body Close solid di luar level + FVG breakout + respect PDA searah + BOS berlanjut menuju target DOL yang lebih jauh, diprediksi lewat HTF Narrative, SMT Divergence (XAUUSD vs XAGUSD/DXY), Killzones, dan tipe Liquidity Pool.'
           ]
         }
       ],
       mappingSteps: [
-        'Tentukan peran level sebelum tersentuh: sisi melawan HTF Bias = kandidat Sweep (Purge & Revert); sisi searah menuju DOL lebih jauh = kandidat Liquidity Run.',
-        'Saat harga menembus PDH/PDL, Asia H/L, atau EQH/EQL, tunggu penutupan candle M15/H1 (Wick rejection kembali ke range vs Body Close penuh di luar level).',
-        'Amati 1–3 candle berikutnya di M5: hanya entry pembalikan jika muncul Displacement balik + MSS/CISD; jika harga bertahan di luar level, perlakukan sebagai Liquidity Run.'
+        'Tentukan probabilitas Sweep vs. Run sebelum level tersentuh melalui 4 faktor: HTF Narrative & DOL, SMT Divergence (XAUUSD vs XAGUSD/DXY), jam Killzones (London/NY Open vs NY AM Expansion), dan tipe pool (Inducement vs Trendline/EQH searah tren).',
+        'Saat level BSL/SSL ditembus, cek HTF Body Close (H1/H4) dan reaksi terhadap FVG terakhir (Disrespect menjadi IFVG = Sweep; Respect + pantulan = Run) agar terhindar dari jebakan Delayed Sweep di M15.',
+        'Eksekusi sesuai SOP: untuk Sweep (Skenario A) entry Limit di FVG/IFVG pasca-MSS dengan SL +5–10 pips buffer dan R:R minimal 1:2–1:3; untuk Run (Skenario B) tunggu retracement & respect di FVG/Breaker breakout tanpa FOMO.'
       ],
       decisionTree: [
         {
-          condition: 'Daily & H1 Bullish menuju PDH, lalu pembukaan London menyapu Asia Low hanya dengan wick dan M5 langsung mencetak Displacement naik + CISD.',
-          action: 'Liquidity Sweep (Purge & Revert) terkonfirmasi — valid mencari peluang BUY menuju Asia High dan PDH.'
+          condition: 'XAUUSD menembus BSL (Higher High) pada NY Open 19:30 WIB, tetapi XAGUSD gagal menembus BSL (Lower High), lalu M5 menembus Bullish FVG terakhir menjadi Bearish IFVG.',
+          action: 'Konfirmasi kuat **Liquidity Sweep (Reversal)** lewat SMT Divergence + IFVG — eksekusi SOP Skenario A (Sell Limit di IFVG/FVG Premium, SL 5–10 pips di atas ujung wick sweep).'
         },
         {
-          condition: 'Daily & H1 Bullish menuju PDH yang masih $15 di atas, lalu Asia High ditembus Body Close M15 penuh tanpa penolakan.',
-          action: 'Liquidity Run (Expansion) searah tren — hindari SELL melawan arah; jadikan Asia High sebagai TP1 atau tunggu pullback searah tren.'
+          condition: 'Bias Daily/H4 Bullish menuju PWH, XAUUSD & XAGUSD serempak menembus Asian High dengan Body Close solid meninggalkan Bullish FVG, lalu harga retest dan memantul dari FVG tersebut.',
+          action: 'Konfirmasi **Liquidity Run (Continuation)** — hindari Counter-Trend; jalankan SOP Skenario B untuk entry BUY searah tren menuju Next ERL / PWH.'
         }
       ],
       failedCase: {
-        context: 'Pada hari Bullish (target PDH 2.670) setelah Asia Low sudah disapu, trader langsung SELL saat harga menembus Asia High 2.654 hanya karena garis BSL tersentuh.',
-        whyFailed: 'Gagal membedakan Sweep vs Liquidity Run: tidak ada wick rejection, tidak ada MSS/CISD turun, dan target utama PDH masih $16 lebih tinggi.'
+        context: 'Candle M15 Gold menutup body tipis di atas BSL, trader langsung FOMO BUY mengira terjadi Liquidity Run tanpa menunggu H1 close atau reaksi FVG.',
+        whyFailed: 'Terjebak **Delayed Sweep** khas Gold: candle M15 berikutnya langsung mencetak Bearish Engulfing kembali jauh di bawah BSL (yang pada H1 hanyalah satu wick panjang).'
       },
       validRules: [
-        'Selalu kombinasikan 4 aspek: arah HTF Bias & DOL, Body Close vs Wick, reaksi 1–3 candle berikutnya (MSS/CISD), dan waktu sesi.',
-        'Perlakukan level likuiditas sebagai area pengamatan reaksi, bukan tombol eksekusi spontan saat candle masih berjalan.'
+        'Selalu kombinasikan HTF Body Close (H1/H4) dengan aturan FVG Respect vs. IFVG untuk menyaring jebakan Delayed Sweep pada M15.',
+        'Gunakan buffer Stop Loss ekstra 5–10 pips di atas/bawah ujung wick Sweep khusus untuk spread dan volatilitas XAUUSD, dengan target minimal R:R 1:2 atau 1:3.'
       ],
       invalidRules: [
-        'Menganggap setiap penembusan Old High / Old Low pasti langsung berbalik arah di tengah Liquidity Run.',
-        'Membuka posisi pembalikan sebelum muncul bukti Displacement balik dan MSS/CISD pada timeframe eksekusi.'
+        'Melakukan Counter-Trend di tengah Liquidity Run saat XAUUSD dan XAGUSD serempak menembus BSL/SSL dengan Displacement menuju target DOL HTF.',
+        'FOMO Entry di ujung candle breakout Liquidity Run tanpa menunggu retracement dan konfirmasi respect pada FVG atau Breaker Block.'
       ],
       xauScenario: {
-        context: 'XAU/USD Daily Bullish (DOL PDH 2.670), Asia Range 2.646–2.654. Pukul 14:35 WITA pembukaan London menyapu 2.643,20 lalu close balik di 2.647,40.',
+        context: 'Bias Daily Bullish ke PWH. Saat NY Open (19:30 WIB), Gold menyapu SSL Asian Low sementara Silver (XAGUSD) gagal membuat Lower Low (SMT Divergence), lalu M5 mencetak Displacement naik + MSS + Bullish FVG.',
         steps: [
-          'Konfirmasi Asia Low 2.646 sebagai Liquidity Sweep setelah M5 mencetak Displacement naik + MSS/CISD (cari Buy menuju Asia High & PDH).',
-          'Saat Asia High 2.654 ditembus Body Close penuh pukul 15:45 WITA, kenali sebagai Liquidity Run menuju PDH 2.670 dan hindari Sell melawan tren.'
+          'Jalankan SOP Skenario A (Liquidity Sweep): Buy Limit pada Bullish FVG Discount dengan SL 5–10 pips di bawah ujung wick sweep.',
+          'Saat pukul 21:15 WIB (NY AM Expansion) Gold & Silver serempak menembus Asian High dengan Body Close solid + FVG (Liquidity Run), hindari Sell dan gunakan retracement FVG (SOP Skenario B) menuju target PWH.'
         ]
       },
       goldenRules: [
-        'Penembusan melawan HTF Bias + Wick Rejection + MSS/CISD balik = Liquidity Sweep; penembusan searah HTF Bias + Body Close solid menuju DOL lebih jauh = Liquidity Run.'
+        'Cek HTF Body Close dan aturan FVG Respect vs. IFVG — Disrespect FVG + MSS/SMT menandai Liquidity Sweep, sedangkan Solid Body Close + FVG Respect searah DOL menandai Liquidity Run.'
       ],
       practiceCta: {
         label: 'Latih Deteksi Stop Hunt & Sweep di 100 Kasus',
-        description: 'Uji ketepatan membedakan Liquidity Sweep (Purge & Revert) valid dari jebakan penembusan dan Liquidity Run pada kasus XAU/USD.',
+        description: 'Uji ketepatan membedakan Liquidity Sweep (Reversal) valid dari jebakan Delayed Sweep dan Liquidity Run pada kasus XAU/USD.',
         href: 'trading-practice/index.html'
       },
       quiz: [
         {
-          question: 'Pada hari dengan Daily & H1 **Bullish** (target DOL masih jauh di `PDH 2.670`), harga baru saja selesai menyapu Asia Low pukul `14:35 WITA`, lalu pukul `15:45 WITA` menembus **Asia High `2.654`** dengan **Body Close M15 penuh** di `2.657,80` tanpa *wick* penolakan. Penembusan Asia High ini paling tepat dibaca sebagai...',
+          question: 'Pada anatomi **Liquidity Sweep**, apa bukti *price action* yang mengonfirmasi bahwa penembusan di atas BSL bukanlah *Liquidity Run*, melainkan jebakan pembalikan?',
           options: [
-            'Sinyal wajib langsung SELL melawan tren karena BSL Asia High sudah tersentuh',
-            '**Liquidity Run (Expansion)** searah HTF Bias menuju target PDH `2.670` — bukan area melawan tren',
-            'Tanda pasar memasuki sesi akhir pekan',
-            'Bukti bahwa Daily Bias otomatis berubah menjadi Bearish'
+            'Harga terus bertahan di atas BSL dengan body solid dan memantul dari Bullish FVG',
+            'HTF *candle* hanya menembus dengan *wick* lalu **Body Close di dalam range**, diikuti *Immediate Displacement* turun, **MSS** di LTF, dan **Disrespect** terhadap *Bullish FVG* terakhir menjadi **Bearish IFVG**',
+            'Volume transaksi hilang total selama 24 jam',
+            'Terbentuk dua candle bullish berturut-turut di atas BSL'
           ],
           answerIndex: 1,
-          explanation: 'Karena penembusan searah HTF Bias menuju target PDH yang masih jauh, SSL bawah sudah terambil, dan M15 menutup body penuh di luar level, itu adalah Liquidity Run (Expansion).'
+          explanation: 'Konfirmasi kuat Liquidity Sweep meliputi HTF Body Close kembali di dalam range, Immediate Displacement berlawanan, MSS di M5/M1, dan ditembusnya FVG searah menjadi Inverse FVG (IFVG).'
         },
         {
-          question: 'Manakah bukti reaksi **1–3 candle berikutnya** yang paling kuat mengonfirmasi bahwa penembusan di bawah `PDL / Asia Low` adalah **Liquidity Sweep (Purge & Revert)** dan bukan awal Liquidity Run turun?',
+          question: 'Bagaimana **SMT Divergence** antara **Gold (`XAUUSD`)** dan **Silver (`XAGUSD`)** membantu memprediksi **Liquidity Sweep** vs. **Liquidity Run**?',
           options: [
-            'Harga terus bertahan di bawah level selama 6 candle dengan body merah penuh',
-            'Candle segera kembali masuk ke dalam range diikuti **Displacement naik** yang meninggalkan **Bullish FVG** dan mematahkan struktur internal (**`MSS` / `CISD`**)',
-            'Spread melebar selama 2 menit di tengah jam sepi Asia',
-            'Muncul 1 candle doji kecil tanpa ada perubahan struktur sama sekali'
+            'Jika `XAUUSD` menembus BSL (*Higher High*) tetapi `XAGUSD` **gagal** menembus BSL-nya (*Lower High*), itu sinyal kuat **Liquidity Sweep**; jika keduanya serempak menembus BSL dengan *Displacement* kuat (dan `DXY` menembus SSL), itu sinyal **Liquidity Run**',
+            'SMT Divergence hanya berlaku jika harga Gold dan Silver berada di angka persis sama',
+            'Kegagalan `XAGUSD` menembus BSL menandakan Liquidity Run yang sangat kuat di Gold',
+            'SMT Divergence hanya digunakan untuk menentukan ukuran lot'
+          ],
+          answerIndex: 0,
+          explanation: 'Divergensi korelasi (XAUUSD Higher High sementara XAGUSD Lower High) adalah jejak manipulasi institusional (Liquidity Sweep), sedangkan penembusan serempak mengonfirmasi Liquidity Run.'
+        },
+        {
+          question: 'Apa yang dimaksud dengan jebakan **"Delayed Sweep"** pada Gold (`XAUUSD`), dan bagaimana cara paling efektif menghindarinya?',
+          options: [
+            'Spread broker yang terlambat muncul di hari Minggu',
+            'Candle `M15` pertama menutup *body* tipis di luar BSL (memancing *FOMO Buy*) lalu candle `M15` berikutnya langsung mencetak *Bearish Engulfing* jauh ke dalam range — hindari dengan mengecek **HTF Body Close (`H1`/`H4`)** dan aturan **FVG Respect vs. IFVG**',
+            'Harga yang bergerak sangat lambat di sesi Asia tanpa pernah menyentuh BSL/SSL',
+            'Keterlambatan eksekusi Limit Order lebih dari 5 detik'
           ],
           answerIndex: 1,
-          explanation: 'Konfirmasi objektif Liquidity Sweep adalah perpindahan kendali nyata: harga kembali masuk range disertai Displacement berlawanan, FVG baru, dan patah struktur internal (MSS/CISD).'
+          explanation: 'Dua candle M15 yang menipu pada Delayed Sweep sering kali hanyalah satu wick panjang di H1. Mengecek HTF Body Close serta menunggu apakah FVG dihormati (Respect) atau ditembus (IFVG) mencegah jebakan ini.'
         },
         {
-          question: 'Dalam konsep ICT, apa makna praktis prinsip **"Bodies tell the story, wicks do the damage"** saat menilai penembusan level likuiditas (`PDH/PDL` atau `Asia High/Low`)?',
+          question: 'Menurut **Playbook Eksekusi (SOP Trading)** Bab 12, bagaimana penempatan entry dan proteksi yang benar pada **Skenario A (Liquidity Sweep)** dan **Skenario B (Liquidity Run)**?',
           options: [
-            'Sumbu panjang di luar level tidak boleh dilihat di chart',
-            'Menusuk level hanya dengan **sumbu (*wick*)** lalu **Body Close kembali di dalam range** menandakan pengambilan likuiditas (*Sweep*), sedangkan **Body Close solid di luar level** menandakan penerimaan (*Liquidity Run*)',
-            'Semua candle yang memiliki sumbu wajib diabaikan saat menentukan tren',
-            'Body candle hanya berlaku pada timeframe M1, bukan M15 atau H1'
+            'Pada kedua skenario langsung klik Market Order di ujung candle penembusan tanpa Stop Loss',
+            '**Skenario A (Sweep):** Limit Order di FVG/IFVG pasca-MSS, SL di luar ekstrem *wick* sweep + jarak ekstra **`5–10 pips`** untuk Gold, target *Opposing Liquidity* min R:R **`1:2`–`1:3`**; **Skenario B (Run):** jangan FOMO di ujung candle, tunggu *retracement* & *respect* pada FVG/Breaker area *breakout* menuju *Next ERL*',
+            '**Skenario A:** SL cukup 1 pip di ujung wick; **Skenario B:** langsung Counter-Trend Sell di setiap FVG',
+            'Keduanya hanya boleh dieksekusi di timeframe Monthly tanpa melihat M5/M1'
           ],
           answerIndex: 1,
-          explanation: 'Sumbu di luar level menunjukkan pengambilan Stop Loss (*damage*), sementara posisi penutupan badan candle menunjukkan arah yang sebenarnya diterima pasar (*the story*).'
-        },
-        {
-          question: 'Harga XAU/USD baru saja menyentuh `PDH 2.670,00` pada pukul `20:55 WITA` (`19:55 WIB`), dan candle M15 masih berjalan. Tindakan paling disiplin adalah...',
-          options: [
-            'Langsung klik SELL Market detik itu juga agar mendapat harga puncak tertinggi',
-            'Langsung klik BUY Breakout tanpa melihat Daily Bias',
-            'Menjadikan `PDH 2.670,00` sebagai **area observasi** — tunggu penutupan candle dan reaksi 1–3 candle berikutnya (Wick vs Body Close + `MSS`/`CISD`) sebelum menyimpulkan Sweep atau Liquidity Run',
-            'Melepas Stop Loss agar posisi tahan ke dua arah'
-          ],
-          answerIndex: 2,
-          explanation: 'Level likuiditas adalah titik pengamatan reaksi, bukan tombol eksekusi spontan. Menunggu penutupan candle dan konfirmasi reaksi mencegah salah arah melawan Liquidity Run.'
+          explanation: 'SOP Skenario A mensyaratkan konfirmasi MSS/IFVG + buffer SL 5–10 pips khas Gold (R:R min 1:2–1:3), sementara SOP Skenario B melarang FOMO di ujung candle dan menunggu retracement + respect di FVG/Breaker searah tren.'
         }
       ]
     },

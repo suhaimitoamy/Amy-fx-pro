@@ -2949,6 +2949,103 @@ body.amyfx-module--journal .jl-ghost-btn {
   color: #dc2626;
 }
 
+/* ─── Jurnal Empty State Polish (Dark & Light Mode) ───────────────────────── */
+.jl-empty-state {
+  padding: 28px 20px;
+  border-radius: 14px;
+  border: 1px dashed var(--jl-line-strong, rgba(148, 163, 184, 0.25));
+  background: var(--jl-surface-subtle, rgba(255, 255, 255, 0.02));
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
 
+.jl-empty-state[hidden] {
+  display: none !important;
+}
 
+.jl-empty-state h3 {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--jl-text, #f8fafc);
+}
 
+.jl-empty-sub {
+  margin: 0 0 6px;
+  max-width: 380px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--jl-muted, #94a3b8);
+}
+
+.jl-empty-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* ─── Jurnal Light Mode Header & Floating Dock Parity ─────────────────────── */
+:is(html[data-amyfx-theme="light"], html[data-theme="light"]) body.amyfx-module--journal .app-header {
+  background: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(20px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.09) !important;
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04) !important;
+  color: #0f172a !important;
+}
+
+:is(html[data-amyfx-theme="light"], html[data-theme="light"]) body.amyfx-module--journal .app-header .brand-copy h1,
+:is(html[data-amyfx-theme="light"], html[data-theme="light"]) body.amyfx-module--journal .app-header .nav-arrow-btn,
+:is(html[data-amyfx-theme="light"], html[data-theme="light"]) body.amyfx-module--journal .app-header .icon-button {
+  color: #0f172a !important;
+}
+
+:is(html[data-amyfx-theme="light"], html[data-theme="light"]) body.amyfx-module--journal .app-header .nav-arrow-btn,
+:is(html[data-amyfx-theme="light"], html[data-theme="light"]) body.amyfx-module--journal .app-header .menu-button {
+  background: rgba(15, 23, 42, 0.05) !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+:is(html[data-amyfx-theme="light"], html[data-theme="light"]) body.amyfx-module--journal .app-header .menu-icon,
+:is(html[data-amyfx-theme="light"], html[data-theme="light"]) body.amyfx-module--journal .app-header .menu-icon::before,
+:is(html[data-amyfx-theme="light"], html[data-theme="light"]) body.amyfx-module--journal .app-header .menu-icon::after {
+  background: #0f172a !important;
+}
+
+:is(html[data-amyfx-theme="light"], html[data-theme="light"]) body.amyfx-module--journal .bottom-nav {
+  background: rgba(255, 255, 255, 0.94) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  border: 1px solid rgba(15, 23, 42, 0.10) !important;
+  border-top: 1px solid rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.10), 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+}
+
+:is(html[data-amyfx-theme="light"], html[data-theme="light"]) body.amyfx-module--journal .bottom-nav .nav-button {
+  color: #475569 !important;
+}
+
+:is(html[data-amyfx-theme="light"], html[data-theme="light"]) body.amyfx-module--journal .bottom-nav .nav-button:hover {
+  color: #0f172a !important;
+  background: rgba(15, 23, 42, 0.04) !important;
+}
+
+:is(html[data-amyfx-theme="light"], html[data-theme="light"]) body.amyfx-module--journal .bottom-nav .nav-button.is-active {
+  color: #b45309 !important;
+  background: rgba(217, 119, 6, 0.11) !important;
+}
+
+:is(html[data-amyfx-theme="light"], html[data-theme="light"]) body.amyfx-module--journal .bottom-nav .nav-button.is-active::before {
+  background: #d97706 !important;
+  box-shadow: 0 0 8px rgba(217, 119, 6, 0.45) !important;
+}
+
+:is(html[data-amyfx-theme="light"], html[data-theme="light"]) body.amyfx-module--journal .jl-empty-state {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.15);
+}

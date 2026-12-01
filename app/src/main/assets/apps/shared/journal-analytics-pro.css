@@ -37,6 +37,26 @@
   --jp-warn: #b45309;
 }
 
+[data-amyfx-theme="dark"] .jp-pro-root,
+[data-amyfx-theme="dark"] .jp-home-card,
+[data-amyfx-theme="dark"] .jp-journal-filter-bar,
+[data-amyfx-theme="dark"] .journal-date-head,
+[data-theme="dark"] .jp-pro-root,
+[data-theme="dark"] .jp-home-card,
+[data-theme="dark"] .jp-journal-filter-bar,
+[data-theme="dark"] .journal-date-head {
+  --jp-surface: #0f172a;
+  --jp-surface-soft: rgba(255, 255, 255, 0.045);
+  --jp-border: rgba(148, 163, 184, 0.2);
+  --jp-text: #f1f5f9;
+  --jp-muted: #94a3b8;
+  --jp-accent: #f5c451;
+  --jp-pos: #34d399;
+  --jp-neg: #f87171;
+  --jp-warn: #fbbf24;
+  color: var(--jp-text);
+}
+
 .jp-tabular {
   font-variant-numeric: tabular-nums;
 }
@@ -943,4 +963,282 @@ nav.bottom-nav.bottom-nav--focused {
     border-left: 0;
   }
 }
+
+/* ── Audit Kebocoran Disiplin (Mapping vs Jurnal) ──────────────────────── */
+.jp-audit-strip {
+  margin: 0 0 14px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--jp-border);
+  background: var(--jp-surface-soft);
+}
+
+.jp-audit-strip-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.jp-audit-strip-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.jp-audit-eyebrow {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--jp-muted);
+}
+
+.jp-audit-verdict {
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.3;
+  color: var(--jp-text);
+}
+
+.jp-audit-jump {
+  background: transparent;
+  border: none;
+  padding: 6px 2px;
+  min-height: 36px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--jp-accent);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.jp-audit-jump:hover {
+  text-decoration: underline;
+}
+
+.jp-audit-strip-cells {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--jp-border);
+}
+
+.jp-audit-strip-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 12px;
+  min-width: 0;
+}
+
+.jp-audit-strip-cell:first-child {
+  padding-left: 0;
+}
+
+.jp-audit-strip-cell + .jp-audit-strip-cell {
+  border-left: 1px solid var(--jp-border);
+}
+
+.jp-audit-cell-lbl,
+.jp-audit-box-lbl {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--jp-muted);
+}
+
+.jp-audit-cell-val,
+.jp-audit-box-val {
+  font-size: 14.5px;
+  font-weight: 750;
+  line-height: 1.25;
+  color: var(--jp-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.jp-audit-cell-sub,
+.jp-audit-box-sub {
+  font-size: 11px;
+  color: var(--jp-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Detailed Audit Panel inside Kebocoran tab */
+.jp-audit-panel {
+  padding-bottom: 18px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--jp-border);
+}
+
+.jp-audit-badge {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.jp-audit-summary {
+  margin: 10px 0 12px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--jp-text);
+}
+
+.jp-audit-matrix {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--jp-border);
+  border-bottom: 1px solid var(--jp-border);
+}
+
+.jp-audit-box {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 12px;
+  min-width: 0;
+  border-right: 1px solid var(--jp-border);
+}
+
+.jp-audit-box:first-child {
+  padding-left: 0;
+}
+
+.jp-audit-box:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+
+.jp-audit-causes-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--jp-border);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--jp-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.jp-audit-causes {
+  display: flex;
+  flex-direction: column;
+}
+
+.jp-audit-cause-row {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--jp-border);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.jp-audit-cause-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.jp-audit-cause-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.jp-audit-cause-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--jp-text);
+}
+
+.jp-audit-cause-cost {
+  font-size: 0.82rem;
+  font-weight: 750;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.jp-audit-cause-tip {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--jp-muted);
+}
+
+/* Explicit semantic tones (Dark & Light safe, immune to strong overrides) */
+.jp-audit-verdict.is-pos,
+.jp-audit-badge.is-pos,
+.jp-audit-cell-val.is-pos,
+.jp-audit-box-val.is-pos,
+.jp-audit-cause-cost.is-pos {
+  color: var(--jp-pos);
+}
+
+.jp-audit-verdict.is-warn,
+.jp-audit-badge.is-warn,
+.jp-audit-cell-val.is-warn,
+.jp-audit-box-val.is-warn,
+.jp-audit-cause-cost.is-warn {
+  color: var(--jp-warn);
+}
+
+.jp-audit-verdict.is-neg,
+.jp-audit-badge.is-neg,
+.jp-audit-cell-val.is-neg,
+.jp-audit-box-val.is-neg,
+.jp-audit-cause-cost.is-neg {
+  color: var(--jp-neg);
+}
+
+.jp-audit-verdict.is-neutral,
+.jp-audit-badge.is-neutral,
+.jp-audit-cell-val.is-neutral,
+.jp-audit-box-val.is-neutral {
+  color: var(--jp-muted);
+}
+
+@media (max-width: 720px) {
+  .jp-audit-strip-cells {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .jp-audit-strip-cell {
+    padding: 0;
+  }
+  .jp-audit-strip-cell + .jp-audit-strip-cell {
+    border-left: 0;
+    padding-top: 8px;
+    border-top: 1px solid var(--jp-border);
+  }
+  .jp-audit-matrix {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .jp-audit-box {
+    padding: 10px 10px;
+    border-right: none;
+    border-bottom: 1px solid var(--jp-border);
+  }
+  .jp-audit-box:nth-child(odd) {
+    padding-left: 0;
+    border-right: 1px solid var(--jp-border);
+  }
+  .jp-audit-box:nth-child(even) {
+    padding-right: 0;
+  }
+  .jp-audit-box:nth-last-child(-n+2) {
+    border-bottom: none;
+  }
+}
+
 

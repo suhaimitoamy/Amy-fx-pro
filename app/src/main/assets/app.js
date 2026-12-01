@@ -339,28 +339,64 @@ document.addEventListener('DOMContentLoaded', () => {
         hour12: false
       }).formatToParts(nowDate);
       const wd = nyParts.find((p) => p.type === 'weekday')?.value || '';
-      const nyHour = Number(nyParts.find((p) => p.type === 'hour')?.value || 0);
+      const rawH = Number(nyParts.find((p) => p.type === 'hour')?.value || 0);
+      const nyHour = rawH === 24 ? 0 : rawH;
+      const nyMin = Number(nyParts.find((p) => p.type === 'minute')?.value || 0);
       if (wd === 'Sat' || (wd === 'Fri' && nyHour >= 17) || (wd === 'Sun' && nyHour < 17)) {
         return { label: 'Pasar Tutup', tone: 'is-muted', detail: 'Akhir Pekan' };
       }
       if (nyHour === 17) {
         return { label: 'Rollover', tone: 'is-warn', detail: 'Spread lebar · 18:00 NY' };
       }
-      const witaHour = (nowDate.getUTCHours() + 8) % 24;
-      if (witaHour >= 15 && witaHour <= 18) return { label: 'London Killzone', tone: 'is-pos', detail: 'Likuiditas aktif' };
-      if (witaHour >= 20 && witaHour <= 23) return { label: 'NY AM Killzone', tone: 'is-pos', detail: 'Volatilitas puncak' };
-      if (witaHour >= 7 && witaHour <= 14) return { label: 'Sesi Asia', tone: 'is-flat', detail: 'Range likuiditas' };
-      if (witaHour === 19) return { label: 'Pre-NY', tone: 'is-warn', detail: 'Waspada data USD' };
+      if (nyHour >= 18 && nyHour < 20) {
+        const minsLeft = Math.max(1, (20 - nyHour) * 60 - nyMin);
+        const h = Math.floor(minsLeft / 60);
+        const m = minsLeft % 60;
+        const eta = h > 0 ? `${h}j ${m}m` : `${m}m`;
+        return { label: 'Transisi', tone: 'is-flat', detail: `Sesi Asia dalam ${eta}` };
+      }
+      if (nyHour >= 20) {
+        return { label: 'Sesi Asia', tone: 'is-flat', detail: 'Range likuiditas Asia' };
+      }
+      if (nyHour < 2) {
+        return { label: 'Pre-London', tone: 'is-warn', detail: 'Siap London Killzone' };
+      }
+      if (nyHour < 5) {
+        return { label: 'London Killzone', tone: 'is-pos', detail: 'Likuiditas aktif' };
+      }
+      if (nyHour < 7) {
+        return { label: 'London–NY', tone: 'is-flat', detail: 'Transisi ke NY AM' };
+      }
+      if (nyHour < 11) {
+        return { label: 'NY AM Killzone', tone: 'is-pos', detail: 'Volatilitas puncak' };
+      }
       return { label: 'NY PM', tone: 'is-flat', detail: 'Momentum melambat' };
     } catch (_) {
       return { label: 'Sesi Gold', tone: 'is-flat', detail: 'Aktif' };
     }
   }
 
+  function readHomeDailyGuardNote() {
+    try {
+      const raw = localStorage.getItem('amy_daily_guard_snapshot_v1');
+      if (!raw) return null;
+      const snap = JSON.parse(raw);
+      const shifted = new Date(Date.now() + (8 * 3600 * 1000));
+      const todayKey = `${shifted.getUTCFullYear()}-${String(shifted.getUTCMonth() + 1).padStart(2, '0')}-${String(shifted.getUTCDate()).padStart(2, '0')}`;
+      if (!snap || snap.dayKey !== todayKey) return null;
+      const st = String(snap.status || '').toUpperCase();
+      if (st === 'LOCKED') return { status: 'LOCKED', text: 'Batas Harian Tercapai' };
+      if (st === 'WARNING') return { status: 'WARNING', text: `Guard: Sisa ${Math.max(0, Number(snap.remainingLosses ?? 1))} SL` };
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   function resolveHomeNewsGuardNote() {
     try {
       const raw = localStorage.getItem('amyfx.market.calendar.v1') || localStorage.getItem('amy_economic_calendar_v1');
-      if (!raw) return 'Cek jadwal di Berita';
+      if (!raw) return null;
       const parsed = JSON.parse(raw);
       const events = Array.isArray(parsed?.events) ? parsed.events : (Array.isArray(parsed?.items) ? parsed.items : (Array.isArray(parsed) ? parsed : []));
       const nowMs = Date.now();
@@ -378,7 +414,7 @@ document.addEventListener('DOMContentLoaded', () => {
         .filter((ev) => Number.isFinite(ev._ts) && ev._ts >= nowMs - 15 * 60000 && ev._ts <= nowMs + 12 * 3600000)
         .filter((ev) => /high|tinggi|3/i.test(String(ev.impact || 'HIGH')))
         .sort((a, b) => a._ts - b._ts);
-      if (!upcomingHigh.length) return 'News Guard: Aman (tidak ada USD High)';
+      if (!upcomingHigh.length) return 'News Guard: Aman';
       const next = upcomingHigh[0];
       const diffMin = Math.round((next._ts - nowMs) / 60000);
       const title = String(next.title || next.event || 'USD High').slice(0, 22);
@@ -437,11 +473,12 @@ document.addEventListener('DOMContentLoaded', () => {
       openProject('intel');
     });
 
-    // Cell 1: Active Balance (Synced with Profile + Riwayat POI)
+    // Cell 1: Active Balance (Synced with Profile + Riwayat POI + Daily Circuit Breaker)
     const balValEl = document.getElementById('home-cmd-balance-val');
     const balSubEl = document.getElementById('home-cmd-balance-sub');
     if (balValEl && balSubEl) {
       try {
+        const guardNote = readHomeDailyGuardNote();
         const sim = window.AmyAccountSimEngine;
         if (sim && typeof sim.computeAccountSnapshot === 'function') {
           const params = sim.readParams();
@@ -460,28 +497,73 @@ document.addEventListener('DOMContentLoaded', () => {
             signed
           });
           balValEl.textContent = fmtMoney(snap.balanceUsd, false);
-          balValEl.className = `home-cmd-val ${snap.realizedAllUsd > 0 ? 'is-pos' : (snap.realizedAllUsd < 0 ? 'is-neg' : '')}`;
+          balValEl.className = `home-cmd-val ${guardNote?.status === 'LOCKED' ? 'is-neg' : (snap.realizedAllUsd > 0 ? 'is-pos' : (snap.realizedAllUsd < 0 ? 'is-neg' : ''))}`;
           const todayTxt = fmtMoney(snap.todayTotalUsd, true);
-          balSubEl.textContent = snap.poiClosedCount > 0
-            ? `Hari ini ${todayTxt} · ${snap.poiClosedCount} POI`
-            : `Hari ini ${todayTxt} · Risiko ${params.riskPct}%`;
+          if (guardNote) {
+            balSubEl.textContent = `${guardNote.text} · Hari ini ${todayTxt}`;
+          } else {
+            balSubEl.textContent = snap.poiClosedCount > 0
+              ? `Hari ini ${todayTxt} · ${snap.poiClosedCount} POI`
+              : `Hari ini ${todayTxt} · Risiko ${params.riskPct}%`;
+          }
         } else {
           const rawBal = Number(localStorage.getItem('amy_default_balance') || 5000);
           balValEl.textContent = `$${rawBal.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
-          balSubEl.textContent = `Risiko ${localStorage.getItem('amy_default_risk') || '1.5'}% · Profil`;
+          balSubEl.textContent = guardNote
+            ? guardNote.text
+            : `Risiko ${localStorage.getItem('amy_default_risk') || '1.5'}% · Profil`;
         }
       } catch (_) {}
     }
 
-    // Cell 2: Gold Session & News Guard
+    // Cell 2: Gold Session & News Guard (with non-blocking /api/calendar refresh)
     const sessValEl = document.getElementById('home-cmd-session-val');
     const sessSubEl = document.getElementById('home-cmd-session-sub');
     if (sessValEl && sessSubEl) {
       const sess = resolveHomeGoldSessionSummary();
       sessValEl.textContent = sess.label;
       sessValEl.className = `home-cmd-val ${sess.tone}`;
-      const newsNote = resolveHomeNewsGuardNote();
-      sessSubEl.textContent = sess.tone === 'is-muted' ? sess.detail : newsNote;
+      const renderSessionSub = () => {
+        const el = document.getElementById('home-cmd-session-sub');
+        if (!el) return;
+        const newsNote = resolveHomeNewsGuardNote();
+        if (sess.tone === 'is-muted' || sess.label === 'Transisi' || sess.label === 'Rollover') {
+          el.textContent = newsNote && newsNote.startsWith('News Lock:') ? newsNote : sess.detail;
+        } else {
+          el.textContent = newsNote || sess.detail;
+        }
+      };
+      renderSessionSub();
+
+      let calStale = true;
+      try {
+        const cachedCal = JSON.parse(localStorage.getItem('amy_economic_calendar_v1') || localStorage.getItem('amyfx.market.calendar.v1') || 'null');
+        const fetchedAt = Number(cachedCal?._fetchedAt || Date.parse(cachedCal?.updatedAt || '') || 0);
+        if (cachedCal && Array.isArray(cachedCal.events) && (Date.now() - fetchedAt) < 30 * 60 * 1000) {
+          calStale = false;
+        }
+      } catch (_) {}
+      if (calStale) {
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const tId = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
+        const calUrl = (typeof location !== 'undefined'
+          && !String(location.protocol || '').startsWith('file')
+          && String(location.hostname || '').toLowerCase() !== 'appassets.androidplatform.net')
+          ? '/api/calendar'
+          : 'https://amy-fx.vercel.app/api/calendar';
+        fetch(calUrl, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((data) => {
+            const events = Array.isArray(data?.events) ? data.events : (Array.isArray(data) ? data : []);
+            if (!events.length) return;
+            try {
+              localStorage.setItem('amy_economic_calendar_v1', JSON.stringify({ events, _fetchedAt: Date.now() }));
+            } catch (_) {}
+            renderSessionSub();
+          })
+          .catch(() => {})
+          .finally(() => { if (tId) clearTimeout(tId); });
+      }
     }
 
     // Cell 3: Kompas Makro XAU (instant cache + non-blocking refresh)
@@ -4572,7 +4654,9 @@ if (!window.amyHapticListenerAdded) {
   }
 
   wrapAll();
-  setInterval(wrapAll,1500);
+  setTimeout(wrapAll,1500);
+  setTimeout(wrapAll,4000);
+  setTimeout(wrapAll,8000);
 
   window.__amyfxNotifyAllow=allow;
   window.__amyfxNotifyOpenRoute=openRoute;
