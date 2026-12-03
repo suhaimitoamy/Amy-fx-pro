@@ -180,4 +180,36 @@ test('Lot & Risk Calculator Engine: Formula Matematis & Presisi (Item 2.1)', asy
     closeLotCalculator();
     assert.ok(!modalEl.classList.contains('active'), 'Modal harus ditutup');
   });
+
+  await t.test('6. Regression: IEEE-754 floor epsilon, $ stripping from DOM, and SELL side preservation with BEP SL', () => {
+    // 1) IEEE-754 float: balance=29000, risk=1% -> $290 risk, slDiff=10 -> rawLot=0.29 -> 0.29 * 100 = 28.999999999999996
+    const ieee = calculateLotAndRisk({
+      balance: 29000,
+      riskPercent: 1.0,
+      entry: 2650,
+      sl: 2640,
+      tp1: 2670,
+      side: 'BUY'
+    });
+    assert.equal(ieee.lot, 0.29, 'rawLot=0.29 must not floor to 0.28 due to IEEE-754 float error');
+
+    // 2) $ stripping from DOM Card 4 fallback & explicit SELL side with BEP SL below entry
+    const planEntryEl = createMockElement('plan-entry-val');
+    const planSlEl = createMockElement('plan-sl-val');
+    const planTp1El = createMockElement('plan-tp1-val');
+    planEntryEl.textContent = '$2,680.00';
+    planSlEl.textContent = '$2,678.00'; // BEP/Profit-locked SL below entry on a SELL trade!
+    planTp1El.textContent = '$2,660.00';
+
+    const eInput = createMockElement('lot-calc-entry');
+    const sInput = createMockElement('lot-calc-sl');
+    const t1Input = createMockElement('lot-calc-tp1');
+    const tp1Res = createMockElement('lot-res-tp1');
+
+    openLotCalculator({ side: 'SELL' });
+    assert.equal(eInput.value, 2680);
+    assert.equal(sInput.value, 2678);
+    assert.equal(t1Input.value, 2660);
+    assert.ok(!tp1Res.textContent.includes('salah arah'), 'Explicit SELL side with BEP SL < Entry must keep TP1 valid');
+  });
 });

@@ -95,8 +95,8 @@ test('Trade Lifecycle Tracker: ARMED -> ACTIVE -> TP & SL Flow', async (t) => {
   await t.test('3. Harga menyentuh Entry -> Transisi ke ACTIVE_RUNNING dan kirim Notifikasi Trigger', () => {
     notificationsSent.length = 0;
 
-    // Harga bergerak turun menyentuh entry 2650.00
-    updatePrice(2650.00, 2652.00, 2649.80);
+    // Harga bergerak turun menyentuh entry 2650.00 (Ask low 2649.60 + 0.30 = 2649.90 <= 2650.00)
+    updatePrice(2650.00, 2652.00, 2649.60);
 
     const history = loadTradeHistory();
     const trade = history.find(t => t.side === 'BUY');
@@ -349,6 +349,65 @@ test('Trade Lifecycle Tracker: ARMED -> ACTIVE -> TP & SL Flow', async (t) => {
     assert.ok(mockContainer.innerHTML.includes('MISSED (TP Duluan)'), 'Teks MISSED (TP Duluan) harus tampil');
     assert.ok(mockContainer.innerHTML.includes('closed-outcome-badge cancelled'), 'Badge CANCELLED harus ada');
     assert.ok(mockContainer.innerHTML.includes('CANCELLED (Gap SL)'), 'Teks CANCELLED (Gap SL) harus tampil');
+  });
+
+  await t.test('11. Regression: Entry-before-TP1 ordering, exclude MISSED/CANCELLED from winRate, closedAt on gap cancel, and Bid/Ask spread', () => {
+    localStorage.clear();
+    notificationsSent.length = 0;
+
+    // 1) Order of Entry before TP1 in ARMED_LIMIT: bar sweeps Entry AND TP1 -> fills Entry -> CLOSED_TP (NOT MISSED!)
+    const armedBuy = trackAssistantPlan({
+      side: 'BUY',
+      entry: 2800.00,
+      sl: 2790.00,
+      tp1: 2810.00,
+      signalName: 'BUY SAME BAR FILL'
+    }, 2805.00);
+    assert.equal(armedBuy.status, 'ARMED_LIMIT');
+    updatePrice(2811.00, 2812.00, 2799.50, 1770001000);
+    let hist = loadTradeHistory();
+    let updated = hist.find(x => x.id === armedBuy.id);
+    assert.equal(updated.status, 'CLOSED_TP', 'Candle touching Entry (Ask <= 2800) and TP1 must fill Entry and close at TP1');
+
+    // 2) Gap cancel sets closedAt cleanly
+    const gapBuy = trackAssistantPlan({
+      side: 'BUY',
+      entry: 2820.00,
+      sl: 2810.00,
+      tp1: 2835.00,
+      signalName: 'BUY GAP SL'
+    }, 2825.00);
+    updatePrice(2808.00, 2822.00, 2808.00, 1770002000);
+    hist = loadTradeHistory();
+    const cancelled = hist.find(x => x.id === gapBuy.id);
+    assert.equal(cancelled.status, 'CANCELLED');
+    assert.equal(cancelled.closedAt, 1770002000 * 1000, 'closedAt must be recorded on gap cancel');
+
+    // 3) computeWinRateStats excludes MISSED and CANCELLED/CANCELLED_GAP
+    const stats = computeWinRateStats([
+      { status: 'CLOSED_TP', profitPoints: 10 },
+      { status: 'MISSED', profitPoints: 0 },
+      { status: 'CANCELLED', profitPoints: 0 },
+      { status: 'CANCELLED_GAP', profitPoints: 0 }
+    ]);
+    assert.equal(stats.total, 1);
+    assert.equal(stats.wins, 1);
+    assert.equal(stats.winRate, 100);
+
+    // 4) Bid/Ask spread awareness: SELL TP1=2840 with Bid low=2839.80 (Ask=2840.10 > 2840) must stay ACTIVE_RUNNING until Ask <= 2840
+    localStorage.clear();
+    const sellSpread = trackAssistantPlan({
+      side: 'SELL',
+      entry: 2850.00,
+      sl: 2860.00,
+      tp1: 2840.00,
+      signalName: 'SELL SPREAD'
+    }, 2850.00);
+    assert.equal(sellSpread.status, 'ACTIVE_RUNNING');
+    updatePrice(2839.80, 2850.00, 2839.80);
+    assert.equal(loadTradeHistory()[0].status, 'ACTIVE_RUNNING', 'SELL TP1 must wait for Ask (low + 0.30 <= tp1)');
+    updatePrice(2839.60, 2841.00, 2839.60);
+    assert.equal(loadTradeHistory()[0].status, 'CLOSED_TP', 'SELL TP1 closes once Ask (2839.60 + 0.30 = 2839.90) <= 2840');
   });
 });
 

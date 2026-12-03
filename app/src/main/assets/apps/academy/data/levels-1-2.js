@@ -1150,7 +1150,7 @@
           heading: 'Karakteristik Khusus Liquidity di Pasar Gold (XAUUSD)',
           paragraphs: [
             'Gold memiliki "kepribadian" unik dalam memburu *Liquidity* dibandingkan pasangan mata uang mayor seperti `EURUSD`:',
-            '**1. The Asian Range Sweep (Judas Swing):** Pada sesi Asia (`07:00–14:00 WITA` / `06:00–13:00 WIB`), Gold sering membentuk konsolidasi (*Asian Range*) yang membangun BSL di atas dan SSL di bawah. Saat memasuki pembukaan **London Killzone** (`15:00 WITA` / `14:00 WIB`) atau **New York Killzone** (`20:00 WITA` / `19:00 WIB`), Gold sangat sering melakukan gerakan palsu (*Judas Swing*) untuk menyapu salah satu sisi *Asian Range* terlebih dahulu sebelum bergerak ke arah tren harian yang sebenarnya.',
+            '**1. The Asian Range Sweep (Judas Swing):** Pada sesi Asia (`20:00–00:00 NY`, yaitu `08:00–12:00 WITA` / `07:00–11:00 WIB` saat EDT atau `09:00–13:00 WITA` / `08:00–12:00 WIB` saat EST), Gold sering membentuk konsolidasi (*Asian Range*) yang membangun BSL di atas dan SSL di bawah. Saat memasuki pembukaan **London Killzone** (`02:00–05:00 NY`: `14:00–17:00 WITA` / `13:00–16:00 WIB` EDT; `15:00–18:00 WITA` / `14:00–17:00 WIB` EST) atau **New York Killzone** (`07:00–11:00 NY`: `19:00–23:00 WITA` / `18:00–22:00 WIB` EDT; `20:00–00:00 WITA` / `19:00–23:00 WIB` EST), Gold sangat sering melakukan gerakan palsu (*Judas Swing*) untuk menyapu salah satu sisi *Asian Range* terlebih dahulu sebelum bergerak ke arah tren harian yang sebenarnya.',
             '**2. Psychological Round Numbers:** Level angka bulat pada `XAUUSD` (seperti `2600.00`, `2650.00`, `2700.00`, atau kelipatan `10` dan `20` seperti `2620.00`) selalu menjadi tempat berkumpulnya *Institutional Liquidity* dan *Stop Loss* ritel. Gold sering menembus angka bulat ini sekitar `15–40 pips` (`$1.5–$4.0` poin) untuk mengambil *Liquidity* sebelum berbalik arah.',
             '**3. Aggressive Wick Engineering:** Karena volatilitasnya, Gold sering melakukan *Stop Hunt* yang lebih dalam dibandingkan Forex. Meletakkan *Stop Loss* persis di ujung *wick* (hanya berjarak `2–5 pips`) pada `XAUUSD` sangat berisiko terkena *sweep* tipis sebelum harga bergerak sesuai prediksi.'
           ]
@@ -1215,7 +1215,7 @@
         'Memaksakan entry di fase High Resistance Liquidity Run (HRLR) yang choppy dan melawan tren utama HTF.'
       ],
       xauScenario: {
-        context: 'Sesi Asia (07:00–14:00 WITA / 06:00–13:00 WIB) membentuk konsolidasi dengan BSL di atas Asian High dan SSL di bawah Asian Low dekat angka bulat 2650.00. Saat London Killzone (15:00 WITA / 14:00 WIB), Gold menyapu SSL 25 pips di bawah 2650.00 lalu menutup body kembali di dalam range.',
+        context: 'Sesi Asia (20:00–00:00 NY: 08:00–12:00 WITA / 07:00–11:00 WIB EDT; 09:00–13:00 WITA / 08:00–12:00 WIB EST) membentuk konsolidasi dengan BSL di atas Asian High dan SSL di bawah Asian Low dekat angka bulat 2650.00. Saat London Killzone (02:00–05:00 NY: 14:00–17:00 WITA / 13:00–16:00 WIB EDT; 15:00–18:00 WITA / 14:00–17:00 WIB EST), Gold menyapu SSL 25 pips di bawah 2650.00 lalu menutup body kembali di dalam range.',
         steps: [
           'Identifikasi sweep SSL (Judas Swing) di bawah Asian Low + Psychological Round Number 2650.00, dengan jalur naik bersih (LRLR) menuju EQH/PDH di atas.',
           'Turun ke M5/M1, konfirmasi Displacement naik + MSS yang meninggalkan Bullish FVG, lalu masuk BUY saat retracement ke FVG dengan target DOL di Asian High / PDH.'

@@ -59,18 +59,34 @@
     return { bias: bias, entry: entry, stopLoss: stopLoss, takeProfit: takeProfit };
   }
 
-  function calculateExecutionFriction(bias, entryPrice, candle, options) {
-    options = options || {};
-    if (!Number.isFinite(entryPrice)) return { fillPrice: entryPrice, spreadPips: 0, slippagePips: 0, frictionCost: 0 };
-    var candleRange = (candle && Number.isFinite(candle.high) && Number.isFinite(candle.low))
+  function resolveSpread(candle, spreadUsdOption) {
+    var candleRange = (candle && Number.isFinite(Number(candle.high)) && Number.isFinite(Number(candle.low)))
       ? Math.max(0.1, Number(candle.high) - Number(candle.low))
       : 2.0;
     var isVolatile = candleRange > 4.0;
-    var customSpreadUsd = core.finite(options.spreadUsd);
-    var spreadPoints = customSpreadUsd != null && customSpreadUsd >= 0
+    var customSpreadUsd = core.finite(spreadUsdOption);
+    var rawSpreadPoints = customSpreadUsd != null && customSpreadUsd >= 0
       ? customSpreadUsd
       : (isVolatile ? 0.45 : 0.20);
-    var baseSpreadPips = round2(spreadPoints * 10);
+    var baseSpreadPips = round2(rawSpreadPoints * 10);
+    var spreadPoints = round2(baseSpreadPips * 0.10);
+    return {
+      candleRange: candleRange,
+      spreadUsd: spreadPoints,
+      spreadPoints: spreadPoints,
+      baseSpreadPips: baseSpreadPips
+    };
+  }
+
+  function calculateExecutionFriction(bias, entryPrice, candle, options) {
+    options = options || {};
+    if (!Number.isFinite(entryPrice)) {
+      return { fillPrice: entryPrice, spreadPips: 0, spreadUsd: 0, spreadPoints: 0, slippagePips: 0, frictionCost: 0 };
+    }
+    var spreadInfo = resolveSpread(candle, options.spreadUsd);
+    var candleRange = spreadInfo.candleRange;
+    var spreadPoints = spreadInfo.spreadPoints;
+    var baseSpreadPips = spreadInfo.baseSpreadPips;
 
     var isMarket = Boolean(options.isMarket);
     var slippagePips = isMarket ? ((candleRange > 6.0 ? 1.5 : 0.5) * (options.slippageFactor !== undefined ? options.slippageFactor : 1.0)) : 0;
@@ -94,6 +110,8 @@
     return {
       fillPrice: rawFill,
       spreadPips: baseSpreadPips,
+      spreadUsd: spreadInfo.spreadUsd,
+      spreadPoints: spreadPoints,
       slippagePips: round2(slippagePips),
       frictionCost: round2(Math.abs(rawFill - entryPrice))
     };
@@ -119,6 +137,10 @@
     var tradeTime = Number(input.tradeTime);
     if (!Number.isFinite(tradeTime)) throw new Error('Timestamp keputusan tidak valid. Tunggu sampai cursor replay siap.');
 
+    var spreadInfo = geometry.bias === 'WAIT'
+      ? { spreadUsd: 0, spreadPoints: 0, baseSpreadPips: 0 }
+      : resolveSpread(input.currentCandle, input.spreadUsd);
+
     var friction = activeAtSave
       ? calculateExecutionFriction(geometry.bias, geometry.entry, input.currentCandle, {
           isMarket: true,
@@ -127,7 +149,14 @@
           stopLoss: geometry.stopLoss,
           takeProfit: geometry.takeProfit
         })
-      : { fillPrice: geometry.entry, spreadPips: 0, slippagePips: 0, frictionCost: 0 };
+      : {
+          fillPrice: geometry.entry,
+          spreadPips: spreadInfo.baseSpreadPips,
+          spreadUsd: spreadInfo.spreadUsd,
+          spreadPoints: spreadInfo.spreadPoints,
+          slippagePips: 0,
+          frictionCost: 0
+        };
 
     var initialRiskPrice = geometry.bias === 'WAIT'
       ? 0
@@ -159,6 +188,8 @@
       setupType: String(input.setupType || '').trim() || null,
       entry: geometry.entry,
       fillPrice: friction.fillPrice,
+      spreadUsd: friction.spreadUsd,
+      spreadPoints: friction.spreadPoints,
       spreadPips: friction.spreadPips,
       slippagePips: friction.slippagePips,
       frictionCost: friction.frictionCost,
@@ -186,8 +217,16 @@
     };
   }
 
-  function touched(candle, level) {
-    return Number(candle.low) <= Number(level) && Number(candle.high) >= Number(level);
+  function addSpread(price, spreadPoints) {
+    return Math.round((Number(price) + Number(spreadPoints || 0)) * 1e6) / 1e6;
+  }
+
+  function touched(candle, level, spreadPoints) {
+    var sp = Number(spreadPoints || 0);
+    var lo = addSpread(candle.low, sp);
+    var hi = addSpread(candle.high, sp);
+    var target = Number(level);
+    return lo <= target && hi >= target;
   }
 
   function directionalPriceDiff(bias, entryPrice, exitPrice) {
@@ -441,36 +480,49 @@
     });
 
     var isStopOrder = String(next.orderType || '').toUpperCase() === 'STOP';
+    var isBuy = next.bias === 'BUY';
+    var spreadPoints = Number.isFinite(Number(next.spreadPoints)) && Number(next.spreadPoints) >= 0
+      ? Number(next.spreadPoints)
+      : (Number.isFinite(Number(next.spreadUsd)) && Number(next.spreadUsd) >= 0
+        ? round2(Number(next.spreadUsd))
+        : (Number.isFinite(Number(next.spreadPips)) && Number(next.spreadPips) >= 0
+          ? round2(Number(next.spreadPips) * 0.10)
+          : 0));
 
     for (var i = 0; i < sequence.length; i += 1) {
       var candle = sequence[i];
+      var bidOpen = Number(candle.open);
+      var bidHigh = Number(candle.high);
+      var bidLow = Number(candle.low);
+      var askOpen = addSpread(bidOpen, spreadPoints);
+      var askHigh = addSpread(bidHigh, spreadPoints);
+      var askLow = addSpread(bidLow, spreadPoints);
 
       if (next.entryStatus !== 'ACTIVE') {
         var entryVal = Number(next.entry);
         var slVal = Number(next.stopLoss);
         var tpVal = Number(next.takeProfit);
-        var openPx = Number(candle.open);
         var entryHit = false;
         var gapFillPrice = null;
 
         if (isStopOrder) {
-          if (next.bias === 'BUY') {
-            if (openPx >= entryVal) gapFillPrice = openPx;
-            else if (Number(candle.high) >= entryVal) entryHit = true;
+          if (isBuy) {
+            if (askOpen >= entryVal) gapFillPrice = askOpen;
+            else if (askHigh >= entryVal) entryHit = true;
           } else {
-            if (openPx <= entryVal) gapFillPrice = openPx;
-            else if (Number(candle.low) <= entryVal) entryHit = true;
+            if (bidOpen <= entryVal) gapFillPrice = bidOpen;
+            else if (bidLow <= entryVal) entryHit = true;
           }
         } else {
-          entryHit = touched(candle, entryVal);
+          entryHit = touched(candle, entryVal, isBuy ? spreadPoints : 0);
           if (!entryHit && next.placedAtPrice != null && Number.isFinite(Number(next.placedAtPrice))) {
             var placed = Number(next.placedAtPrice);
-            if (next.bias === 'BUY') {
-              if (placed > entryVal && openPx <= entryVal && openPx > slVal) gapFillPrice = openPx;
-              else if (placed < entryVal && openPx >= entryVal && openPx < tpVal) gapFillPrice = openPx;
-            } else if (next.bias === 'SELL') {
-              if (placed < entryVal && openPx >= entryVal && openPx < slVal) gapFillPrice = openPx;
-              else if (placed > entryVal && openPx <= entryVal && openPx > tpVal) gapFillPrice = openPx;
+            if (isBuy) {
+              if (placed > entryVal && askOpen <= entryVal && askOpen > slVal) gapFillPrice = askOpen;
+              else if (placed < entryVal && askOpen >= entryVal && askOpen < tpVal) gapFillPrice = askOpen;
+            } else {
+              if (placed < entryVal && bidOpen >= entryVal && bidOpen < slVal) gapFillPrice = bidOpen;
+              else if (placed > entryVal && bidOpen <= entryVal && bidOpen > tpVal) gapFillPrice = bidOpen;
             }
           }
         }
@@ -482,8 +534,8 @@
           // Evaluate SL/TP on fill candle conservatively (SL checked first)
         } else {
           var targetHitBeforeEntry = !isStopOrder && (
-            (next.bias === 'BUY' && Number(candle.high) >= tpVal) ||
-            (next.bias === 'SELL' && Number(candle.low) <= tpVal)
+            (isBuy && bidHigh >= tpVal) ||
+            (!isBuy && askLow <= tpVal)
           );
           if (targetHitBeforeEntry) {
             next.result = 'MISSED';
@@ -494,14 +546,14 @@
             next.resolution = 'TARGET_HIT_BEFORE_FILL';
             next.outcomeEvidence = {
               type: 'MISSED', level: tpVal, candleTime: candle.time,
-              candleHigh: Number(candle.high), candleLow: Number(candle.low),
+              candleHigh: bidHigh, candleLow: bidLow,
               ambiguous: false
             };
             break;
           }
           var slHitBeforeEntry =
-            (next.bias === 'BUY' && Number(candle.low) <= slVal) ||
-            (next.bias === 'SELL' && Number(candle.high) >= slVal);
+            (isBuy && bidLow <= slVal) ||
+            (!isBuy && askHigh >= slVal);
           if (slHitBeforeEntry) {
             next.result = 'CANCELLED';
             next.entryStatus = 'CANCELLED_GAP_SL';
@@ -511,7 +563,7 @@
             next.resolution = 'SL_HIT_BEFORE_FILL';
             next.outcomeEvidence = {
               type: 'CANCELLED_GAP', level: slVal, candleTime: candle.time,
-              candleHigh: Number(candle.high), candleLow: Number(candle.low),
+              candleHigh: bidHigh, candleLow: bidLow,
               ambiguous: false
             };
             break;
@@ -520,27 +572,23 @@
         }
       }
 
-      // Gap-safe directional SL & TP hit detection (handles weekend/news gaps past level!)
-      var stopHit = next.bias === 'BUY'
-        ? Number(candle.low) <= Number(next.stopLoss)
-        : Number(candle.high) >= Number(next.stopLoss);
-      var targetHit = next.bias === 'BUY'
-        ? Number(candle.high) >= Number(next.takeProfit)
-        : Number(candle.low) <= Number(next.takeProfit);
+      // Gap-safe directional SL & TP hit detection using Bid (candle) for BUY exits & Ask (candle + spreadPoints) for SELL exits
+      var slLevel = Number(next.stopLoss);
+      var tpLevel = Number(next.takeProfit);
+      var stopHit = isBuy ? bidLow <= slLevel : askHigh >= slLevel;
+      var targetHit = isBuy ? bidHigh >= tpLevel : askLow <= tpLevel;
 
       if (stopHit) {
-        var gappedSl = next.bias === 'BUY'
-          ? Number(candle.open) < Number(next.stopLoss)
-          : Number(candle.open) > Number(next.stopLoss);
-        var slFill = gappedSl ? Number(candle.open) : Number(next.stopLoss);
+        var gappedSl = isBuy ? bidOpen < slLevel : askOpen > slLevel;
+        var slFill = gappedSl ? (isBuy ? bidOpen : askOpen) : slLevel;
         finalizeClose(next, slFill, candle.time,
           targetHit ? 'SL_FIRST_AMBIGUOUS_CANDLE' : (gappedSl ? 'SL_GAP_HIT' : (next.breakevenMoved ? 'BE_HIT' : 'SL_HIT')),
           {
             type: next.breakevenMoved ? 'BE' : 'SL',
             level: round2(slFill),
             candleTime: candle.time,
-            candleHigh: Number(candle.high),
-            candleLow: Number(candle.low),
+            candleHigh: bidHigh,
+            candleLow: bidLow,
             ambiguous: Boolean(targetHit),
             gapped: Boolean(gappedSl)
           });
@@ -548,16 +596,14 @@
       }
 
       if (targetHit) {
-        var gappedTp = next.bias === 'BUY'
-          ? Number(candle.open) > Number(next.takeProfit)
-          : Number(candle.open) < Number(next.takeProfit);
-        var tpFill = gappedTp ? Number(candle.open) : Number(next.takeProfit);
+        var gappedTp = isBuy ? bidOpen > tpLevel : askOpen < tpLevel;
+        var tpFill = gappedTp ? (isBuy ? bidOpen : askOpen) : tpLevel;
         finalizeClose(next, tpFill, candle.time, gappedTp ? 'TP_GAP_HIT' : 'TP_HIT', {
           type: 'TP',
           level: round2(tpFill),
           candleTime: candle.time,
-          candleHigh: Number(candle.high),
-          candleLow: Number(candle.low),
+          candleHigh: bidHigh,
+          candleLow: bidLow,
           ambiguous: false,
           gapped: Boolean(gappedTp)
         });

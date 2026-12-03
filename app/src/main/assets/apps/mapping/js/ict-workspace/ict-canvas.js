@@ -151,17 +151,17 @@ export function createIctCanvas(element, chart, series) {
 
     // 2. Asia Session High / Low (Layer: asia)
     const kl = indicators?.keyLevels;
-    if (showAsia && kl?.asiaStart && kl.asiaHigh != null && kl.asiaLow != null) {
-      const aX1 = leftAt(kl.asiaStart);
-      const aX2 = kl.asiaEnd ? leftAt(kl.asiaEnd) : lineRight;
+    if (showAsia && kl && kl.asiaHigh != null && kl.asiaLow != null) {
+      const aX1 = kl.asiaStart != null ? leftAt(kl.asiaStart) : null;
+      const aX2 = kl.asiaEnd != null ? leftAt(kl.asiaEnd) : lineRight;
       const aTop = y(kl.asiaHigh);
       const aBot = y(kl.asiaLow);
       if (aX1 != null && aTop != null && aBot != null) {
         ctx.fillStyle = light ? 'rgba(168, 85, 247, 0.06)' : 'rgba(168, 85, 247, 0.10)';
         ctx.fillRect(aX1, aTop, Math.max(0, Math.min(plotRight, aX2 ?? plotRight) - aX1), Math.max(0, aBot - aTop));
       }
-      line(kl.asiaHigh, `ASIA H ${kl.asiaHigh.toFixed(2)}`, '#a855f7', kl.asiaStart, null, true);
-      line(kl.asiaLow, `ASIA L ${kl.asiaLow.toFixed(2)}`, '#a855f7', kl.asiaStart, null, true);
+      line(kl.asiaHigh, `ASIA H ${kl.asiaHigh.toFixed(2)}`, '#a855f7', kl.asiaStart ?? null, null, true);
+      line(kl.asiaLow, `ASIA L ${kl.asiaLow.toFixed(2)}`, '#a855f7', kl.asiaStart ?? null, null, true);
     }
 
     // Helper: Draw pinpoint zone touch history markers directly on touched candles (Layer: touches)
@@ -462,7 +462,7 @@ export function createIctCanvas(element, chart, series) {
         ctx.font = 'bold ' + (fontSize + 2) + 'px sans-serif';
         ctx.fillStyle = sw.color;
         ctx.textAlign = 'center';
-        const offset = sw.side === 'BUY' ? -4 : (fontSize + 4);
+        const offset = sw.side === 'BUY' ? (fontSize + 4) : -4;
         ctx.fillText(sw.symbol, xx, yy + offset);
         ctx.textAlign = 'left';
 

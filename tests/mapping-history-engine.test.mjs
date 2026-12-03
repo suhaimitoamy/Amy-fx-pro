@@ -121,7 +121,7 @@ test('backfillFromCandles: extracts BREAK, SWEEP, KEY_LEVEL, and POI_TOUCH/OUTCO
   const m15Candles = [
     makeNyBar(0, 3000, 3004, 2999, 3003),
     makeNyBar(1, 3003, 3010, 3002, 3009),
-    makeNyBar(2, 3009, 3010, 3001, 3004), // touches BUY FVG [3000, 3002] & hits Asia Low / PDL
+    makeNyBar(2, 3009, 3010, 3000.6, 3004), // touches BUY FVG [3000, 3002] CE 3001 (Ask 3000.9 <= 3001) & hits Asia Low / PDL
     makeNyBar(3, 3004, 3015, 3003, 3014), // hits TP1 + PDH (3011.5)
     makeNyBar(4, 3014, 3024, 3013, 3023)  // hits TP2 (2.5R on 82p SL)
   ];
@@ -223,15 +223,15 @@ test('recordLivePoiProgress: tracks TESTING -> REACTING -> TP1_HIT -> TP2_HIT an
 
   let state = createEmptyHistoryState();
 
-  // 1. Touch inside zone
-  let r = recordLivePoiProgress({ state, plans: [plan], livePrice: 3001.0, nowMs: NOW_MS });
+  // 1. Touch inside zone (Ask 3000.6 + 0.30 = 3000.90 <= CE 3001.0)
+  let r = recordLivePoiProgress({ state, plans: [plan], livePrice: 3000.6, nowMs: NOW_MS });
   assert.equal(r.changed, true);
   assert.equal(r.state.poiRecords.length, 1);
   assert.equal(r.state.poiRecords[0].status, 'TESTING');
   state = r.state;
 
-  // 2. Small noisy tick (+$0.20) -> no unnecessary state write
-  r = recordLivePoiProgress({ state, plans: [plan], livePrice: 3001.2, nowMs: NOW_MS + 5000 });
+  // 2. Small noisy tick -> no unnecessary state write
+  r = recordLivePoiProgress({ state, plans: [plan], livePrice: 3000.9, nowMs: NOW_MS + 5000 });
   assert.equal(r.changed, false);
 
   // 3. Strong bounce (+$3.0 from CE) -> REACTING
@@ -742,7 +742,7 @@ test('backfillMultiDayWalkForward walks multi-day candles, populates dailyArchiv
     }
     const zones = [];
     // Pick a bar ~20 bars from the end during London/NY session
-    for (let idx = Math.max(5, slice.length - 40); idx < slice.length - 8; idx += 24) {
+    for (let idx = Math.max(5, slice.length - 56); idx < slice.length - 8; idx += 12) {
       const b = slice[idx];
       // Bullish FVG aligned with H1 BULLISH that gets touched & hits TP
       const lo = Number((b.low - 1.5).toFixed(2));
@@ -1075,6 +1075,59 @@ test('Audit Fixes: computeGoldSlPrice preserveStructural keeps SL outside invali
   });
   const phantom = sweeps.filter(r => r.kind === 'SWEEP' && r.side === 'SELL' && r.low <= 4020.5 && r.high >= 4020.0);
   assert.equal(phantom.length, 0, 'Swing High already swept during dead rollover must not re-fire post-07:00 WITA');
+});
+
+test('Regression: causal closeTime filtering, unconditional sw.swept in NY_COMEX, CE fill timestamp + Ask spread, and day-scoped makePoiId', () => {
+  // 1) makePoiId includes day key when timeRef is supplied so same-price POIs on different days do not collide
+  const tDay1 = Date.UTC(2026, 4, 1, 8, 0, 0);
+  const tDay2 = Date.UTC(2026, 4, 5, 8, 0, 0);
+  const b1 = [
+    { openTime: Math.floor(tDay1 / 1000), closeTime: Math.floor(tDay1 / 1000) + 900, open: 3604, high: 3606, low: 3600, close: 3605 },
+    { openTime: Math.floor(tDay1 / 1000) + 900, closeTime: Math.floor(tDay1 / 1000) + 1800, open: 3605, high: 3606, low: 3600.5, close: 3604 },
+    { openTime: Math.floor(tDay1 / 1000) + 1800, closeTime: Math.floor(tDay1 / 1000) + 2700, open: 3604, high: 3616, low: 3603, close: 3615 }
+  ];
+  const b2 = [
+    { openTime: Math.floor(tDay2 / 1000), closeTime: Math.floor(tDay2 / 1000) + 900, open: 3604, high: 3606, low: 3600, close: 3605 },
+    { openTime: Math.floor(tDay2 / 1000) + 900, closeTime: Math.floor(tDay2 / 1000) + 1800, open: 3605, high: 3606, low: 3600.5, close: 3604 },
+    { openTime: Math.floor(tDay2 / 1000) + 1800, closeTime: Math.floor(tDay2 / 1000) + 2700, open: 3604, high: 3616, low: 3603, close: 3615 }
+  ];
+  const r1 = evaluateZoneLifecycleOnCandles({ side: 'BUY', tf: 'M15', kind: 'FVG', low: 3600, high: 3603, ce: 3601.5, formedIndex: 0 }, b1, 48 * 3600 * 1000, tDay1 + 7200_000);
+  const r2 = evaluateZoneLifecycleOnCandles({ side: 'BUY', tf: 'M15', kind: 'FVG', low: 3600, high: 3603, ce: 3601.5, formedIndex: 0 }, b2, 48 * 3600 * 1000, tDay2 + 7200_000);
+  assert.ok(r1 && r2);
+  assert.notEqual(r1.id, r2.id, 'Same-price POIs on different days must produce distinct IDs');
+
+  // 2) LIMIT_CE uses ceFillIdx timestamp for touchedAt and requires Ask (low + spreadUsd <= ce) on BUY Limit
+  const tCe = Math.floor(Date.UTC(2026, 4, 1, 13, 0, 0) / 1000);
+  const mk = (idx, o, h, l, c) => ({ openTime: tCe + idx * 900, closeTime: tCe + (idx + 1) * 900, open: o, high: h, low: l, close: c });
+  const ceCandles = [
+    mk(0, 3600, 3604, 3599, 3603),
+    mk(1, 3605, 3606, 3602.5, 3604.5), // outer-edge touch only [3600, 3603], CE=3601.5 NOT touched
+    mk(2, 3604.5, 3605, 3601.3, 3604), // low 3601.3 + spread 0.30 = 3601.6 > CE 3601.5 -> Ask did NOT fill!
+    mk(3, 3604, 3604.5, 3601.0, 3603.5), // low 3601.0 + spread 0.30 = 3601.3 <= CE 3601.5 -> fills HERE (idx 3)!
+    mk(4, 3603.5, 3616, 3603, 3615)
+  ];
+  const ceRes = evaluateZoneLifecycleOnCandles({ side: 'BUY', tf: 'M15', kind: 'FVG', low: 3600, high: 3603, ce: 3601.5, formedIndex: 0 }, ceCandles, 48 * 3600 * 1000, (tCe + 6 * 900) * 1000);
+  assert.ok(ceRes);
+  assert.equal(ceRes.touchedAt, ceCandles[3].openTime * 1000, 'LIMIT_CE touchedAt must be ceFillIdx timestamp (Ask <= CE), not outer-edge bar');
+
+  // 3) Unconditional sw.swept in NY_COMEX: Swing High broken while h1Dir===1 must NOT refire later if H1 turns BEAR
+  const nyBase = Math.floor(Date.UTC(2026, 10, 20, 10, 0, 0) / 1000); // 05:00 EST
+  const swBars = [];
+  for (let i = 0; i < 36; i += 1) {
+    const t = nyBase + i * 900;
+    let o = 4000, h = 4002, l = 3998, c = 4000;
+    if (i === 5) { o = 4008; h = 4015; l = 4007; c = 4009; } // Pivot High at 06:15 EST (confirmed at i=8)
+    if (i === 14) { o = 4010; h = 4018; l = 4009; c = 4017; } // 08:30 EST (NY_COMEX) breaks 4015 while H1 is BULL
+    if (i === 24) { o = 4014; h = 4016; l = 4010; c = 4011; } // 11:00 EST (NY_COMEX) pokes 4015 after H1 flipped BEAR
+    swBars.push({ openTime: t, closeTime: t + 900, open: o, high: h, low: l, close: c });
+  }
+  const h1Flip = [
+    { time: nyBase - 3600, closeTime: nyBase, trend: 'BULL' },
+    { time: swBars[20].openTime - 3600, closeTime: swBars[20].openTime, trend: 'BEAR' }
+  ];
+  const swRes = detectCausalJudasAndSweepSetups({ m15Candles: swBars, h1TrendSeries: h1Flip, nowMs: (nyBase + 36 * 900) * 1000, lookbackMs: 48 * 3600 * 1000 });
+  const staleRefire = swRes.filter(r => r.kind === 'SWEEP' && r.side === 'SELL' && r.touchedAt === swBars[24].closeTime * 1000);
+  assert.equal(staleRefire.length, 0, 'Swing High already swept during H1 BULL in NY_COMEX must not refire when H1 turns BEAR');
 });
 
 

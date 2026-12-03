@@ -33,6 +33,11 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
 
 /* ── Helpers ── */
 function parsePrice(val) {
+  if (typeof val === 'string') {
+    const cleaned = val.replace(/[$,\s]/g, '');
+    const n = Number(cleaned);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  }
   const num = Number(val);
   return Number.isFinite(num) && num > 0 ? num : null;
 }
@@ -1268,10 +1273,13 @@ export function checkPrice(newPrice) {
   let lastCheckedDirty = false;
 
   for (const alert of activeAlerts) {
-    const target = alert.targetPrice;
-    const p = alert.lastCheckedPrice != null
-      ? alert.lastCheckedPrice
-      : (alert.createdPrice != null ? alert.createdPrice : (prev !== null ? prev : current));
+    const target = parsePrice(alert.targetPrice);
+    if (!target) continue;
+    const lastP = parsePrice(alert.lastCheckedPrice);
+    const createdP = parsePrice(alert.createdPrice);
+    const p = lastP !== null
+      ? lastP
+      : (createdP !== null ? createdP : (prev !== null ? prev : current));
 
     let isTriggered = false;
     if (alert.direction === 'CROSS_ABOVE') {
@@ -1458,7 +1466,8 @@ export function getAvailableIctLevels() {
   if (ctx) {
     let sslVal = null;
     if (Array.isArray(ctx.liquidity)) {
-      const s = ctx.liquidity.find(l => l.label === 'SSL' && Number.isFinite(Number(l.level)));
+      const s = ctx.liquidity.find(l => l.label === 'SSL' && l.status !== 'TAKEN' && Number.isFinite(Number(l.level)))
+        || ctx.liquidity.find(l => l.label === 'SSL' && Number.isFinite(Number(l.level)));
       if (s) sslVal = Number(s.level);
     }
     if (!sslVal && Number.isFinite(Number(ctx.amy?.dashboard?.ssl))) sslVal = Number(ctx.amy.dashboard.ssl);
@@ -1466,14 +1475,17 @@ export function getAvailableIctLevels() {
 
     let bslVal = null;
     if (Array.isArray(ctx.liquidity)) {
-      const b = ctx.liquidity.find(l => l.label === 'BSL' && Number.isFinite(Number(l.level)));
+      const b = ctx.liquidity.find(l => l.label === 'BSL' && l.status !== 'TAKEN' && Number.isFinite(Number(l.level)))
+        || ctx.liquidity.find(l => l.label === 'BSL' && Number.isFinite(Number(l.level)));
       if (b) bslVal = Number(b.level);
     }
     if (!bslVal && Number.isFinite(Number(ctx.amy?.dashboard?.bsl))) bslVal = Number(ctx.amy.dashboard.bsl);
     if (bslVal) pushLevel({ id: 'bsl', label: '⚡ BSL Sweep', price: bslVal, direction: 'CROSS_ABOVE', note: '⚡ BSL Sweep (Likuiditas Atas)' });
 
     const sp = typeof window !== 'undefined' ? window.amyfxScalperPlan : null;
-    const poi = sp?.area ? { high: sp.area.high, low: sp.area.low, ce: sp.area.ce, kind: sp.kind || 'OB', label: `${sp.side} ${sp.label || 'POI'}` } : (ctx.m15?.poi || ctx.amy?.dashboard?.poi);
+    const poi = sp?.area
+      ? { high: sp.area.high, low: sp.area.low, ce: sp.area.ce, kind: sp.kind || 'OB', label: `${sp.side} ${sp.label || 'POI'}` }
+      : (ctx.m15?.poi || ctx.amy?.dashboard?.poi || (ctx.primary?.area ? { ...ctx.primary.area, label: ctx.primary.label || ctx.primary.side } : null));
     if (poi) {
       const ce = Number(poi.ce);
       const poiPrice = Number.isFinite(ce) && ce > 0 ? ce : (Number(poi.high) + Number(poi.low)) / 2;
@@ -1489,8 +1501,8 @@ export function getAvailableIctLevels() {
       const l = ctx.liquidity.find(l => l.label === 'PDL' && Number.isFinite(Number(l.level)));
       if (l) pdlVal = Number(l.level);
     }
-    if (!pdhVal) pdhVal = Number(ctx.amy?.levels?.pdh || ng?.keyLevels?.pdh || ctx.amy?.dashboard?.pdh);
-    if (!pdlVal) pdlVal = Number(ctx.amy?.levels?.pdl || ng?.keyLevels?.pdl || ctx.amy?.dashboard?.pdl);
+    if (!pdhVal) pdhVal = Number(ctx.amy?.levels?.pdh || ctx.levels?.pdh || ng?.keyLevels?.pdh || ctx.amy?.dashboard?.pdh);
+    if (!pdlVal) pdlVal = Number(ctx.amy?.levels?.pdl || ctx.levels?.pdl || ng?.keyLevels?.pdl || ctx.amy?.dashboard?.pdl);
     if (Number.isFinite(pdhVal) && pdhVal > 0) pushLevel({ id: 'pdh', label: '📅 PDH (High Kemarin)', price: pdhVal, direction: 'CROSS_ABOVE', note: '📅 Break PDH (High Kemarin)' });
     if (Number.isFinite(pdlVal) && pdlVal > 0) pushLevel({ id: 'pdl', label: '📅 PDL (Low Kemarin)', price: pdlVal, direction: 'CROSS_BELOW', note: '📅 Break PDL (Low Kemarin)' });
 
@@ -1501,18 +1513,20 @@ export function getAvailableIctLevels() {
       const al = ctx.liquidity.find(l => (l.label === 'ASIA L' || l.label === 'ASIA LOW') && Number.isFinite(Number(l.level)));
       if (al) asiaL = Number(al.level);
     }
-    if (!asiaH) asiaH = Number(ctx.amy?.levels?.asiaHigh || ng?.keyLevels?.asiaHigh);
-    if (!asiaL) asiaL = Number(ctx.amy?.levels?.asiaLow || ng?.keyLevels?.asiaLow);
+    if (!asiaH) asiaH = Number(ctx.amy?.levels?.asiaHigh || ctx.levels?.asiaHigh || ng?.keyLevels?.asiaHigh);
+    if (!asiaL) asiaL = Number(ctx.amy?.levels?.asiaLow || ctx.levels?.asiaLow || ng?.keyLevels?.asiaLow);
     if (Number.isFinite(asiaH) && asiaH > 0) pushLevel({ id: 'asiah', label: 'Asia High', price: asiaH, direction: 'CROSS_ABOVE', note: 'Asia High Sweep' });
     if (Number.isFinite(asiaL) && asiaL > 0) pushLevel({ id: 'asial', label: 'Asia Low', price: asiaL, direction: 'CROSS_BELOW', note: 'Asia Low Sweep' });
 
-    if (ctx.plan && Number.isFinite(Number(ctx.plan.entry))) {
+    const execPlan = ctx.plan || ctx.amy?.assistant?.plan || ctx.execution?.plan || ctx.execution || ctx.primary;
+    const execEntry = Number(execPlan?.entry ?? execPlan?.area?.ce);
+    if (execPlan && Number.isFinite(execEntry) && execEntry > 0) {
       pushLevel({
         id: 'plan_entry',
-        label: `🎯 Entry: ${ctx.plan.signalName || 'Plan'}`,
-        price: Number(ctx.plan.entry),
+        label: `🎯 Entry: ${execPlan.signalName || execPlan.label || 'Plan'}`,
+        price: execEntry,
         direction: 'AUTO',
-        note: `🎯 Jemputan Entry Plan ($${Number(ctx.plan.entry).toFixed(2)})`
+        note: `🎯 Jemputan Entry Plan ($${execEntry.toFixed(2)})`
       });
     }
   }
@@ -1839,7 +1853,14 @@ export function initPriceAlertObserver() {
   });
 
   window.addEventListener('amyfx:market-context', event => {
-    const candles = event?.detail?.amy?.chartCandles?.M15;
+    const detail = event?.detail;
+    if (!detail || detail.marketClosed || detail.weekendClosed) return;
+    const liveP = parsePrice(detail.price) || parsePrice(detail?.amy?.dashboard?.candle?.close);
+    if (liveP) {
+      checkPrice(liveP);
+      return;
+    }
+    const candles = detail?.amy?.chartCandles?.M15;
     if (candles?.length) {
       const last = candles.at(-1);
       if (last?.close) checkPrice(last.close);

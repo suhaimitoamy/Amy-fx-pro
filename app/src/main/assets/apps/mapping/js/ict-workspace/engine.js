@@ -33,7 +33,10 @@ export function session(time) {
     hour: '2-digit', minute: '2-digit', weekday: 'short' }).formatToParts(new Date(time * 1000));
   const p = Object.fromEntries(parts.map(x => [x.type, x.value]));
   const minute = Number(p.hour)*60 + Number(p.minute);
-  if (p.weekday === 'Sat' || p.weekday === 'Sun') return 'CLOSED';
+  if (p.weekday === 'Sat') return 'CLOSED';
+  if (p.weekday === 'Fri' && minute >= 17 * 60) return 'CLOSED';
+  if (p.weekday === 'Sun' && minute < 17 * 60) return 'CLOSED';
+  if (minute >= 17 * 60 && minute < 18 * 60) return 'CLOSED';
   return minute >= 120 && minute < 300 ? 'LONDON' : minute >= 420 && minute < 600 ? 'NEW_YORK' : 'OUTSIDE';
 }
 function atrAt(cs, i) {

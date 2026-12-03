@@ -89,6 +89,32 @@ test('SessionBreaksPrimitive detects NY 17:00 Gold daily reset and incremental u
   assert.equal(listeners.size, 0);
 });
 
+test('SessionBreaksPrimitive wita-killzones aligns with DST-aware NY ICT windows and excludes 17:00-18:00 NY rollover', () => {
+  const prim = new Plugins.SessionBreaksPrimitive({ sessionStart: 'wita-killzones', visible: true });
+
+  // Summer EDT (UTC-4): 17:00 NY = 21:00 UTC, 20:00 NY = 00:00 UTC, 02:00 NY = 06:00 UTC, 07:00 NY = 11:00 UTC
+  const edtRollover = Date.parse('2026-07-15T21:15:00Z') / 1000; // 17:15 NY
+  const edtOffPreAsia = Date.parse('2026-07-15T22:30:00Z') / 1000; // 18:30 NY
+  const edtAsia = Date.parse('2026-07-16T01:00:00Z') / 1000; // 21:00 NY
+  const edtLondon = Date.parse('2026-07-16T06:30:00Z') / 1000; // 02:30 NY
+  const edtNy = Date.parse('2026-07-16T12:00:00Z') / 1000; // 08:00 NY
+  assert.match(prim._sessionKey(edtRollover), /:ROLLOVER$/);
+  assert.match(prim._sessionKey(edtOffPreAsia), /:OFF$/);
+  assert.match(prim._sessionKey(edtAsia), /:ASIA$/);
+  assert.match(prim._sessionKey(edtLondon), /:LONDON$/);
+  assert.match(prim._sessionKey(edtNy), /:NY$/);
+
+  // Winter EST (UTC-5): 17:00 NY = 22:00 UTC, 20:00 NY = 01:00 UTC, 02:00 NY = 07:00 UTC, 07:00 NY = 12:00 UTC
+  const estRollover = Date.parse('2026-01-15T22:15:00Z') / 1000; // 17:15 NY
+  const estAsia = Date.parse('2026-01-16T01:30:00Z') / 1000; // 20:30 NY
+  const estLondon = Date.parse('2026-01-16T07:30:00Z') / 1000; // 02:30 NY
+  const estNy = Date.parse('2026-01-16T12:30:00Z') / 1000; // 07:30 NY
+  assert.match(prim._sessionKey(estRollover), /:ROLLOVER$/);
+  assert.match(prim._sessionKey(estAsia), /:ASIA$/);
+  assert.match(prim._sessionKey(estLondon), /:LONDON$/);
+  assert.match(prim._sessionKey(estNy), /:NY$/);
+});
+
 test('DeltaTooltipPrimitive calculates Gold Pips, USD diff, and bar count on 2-point touch', () => {
   const elListeners = new Map();
   let activeRange = null;

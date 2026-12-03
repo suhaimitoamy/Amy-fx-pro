@@ -672,5 +672,24 @@ test('formatLotCtaPreview: shows truthful lot + dollar risk, 0.00 lot on lock/sk
   assert.match(overRisk.text, /0\.01 lot · Over-risk \(8\.0%\)/);
 });
 
+test('Regression: computeDealingRangePosition breakout/boundary consistency and resolvePrimaryDecisionReason LOCKED dailyGuard', () => {
+  const autoBreak = computeDealingRangePosition({ low: 3600, high: 3700, eq: 3650, livePrice: 3705 });
+  assert.equal(autoBreak.zoneKey, 'breakout_bull');
+  assert.equal(autoBreak.boundaryState.topStatus, 'BREAK', 'topStatus must match breakout_bull when rawPct > 102');
+
+  const autoBreakDown = computeDealingRangePosition({ low: 3600, high: 3700, eq: 3650, livePrice: 3595 });
+  assert.equal(autoBreakDown.zoneKey, 'breakdown_bear');
+  assert.equal(autoBreakDown.boundaryState.botStatus, 'BREAK', 'botStatus must match breakdown_bear when rawPct < -2');
+
+  const locked = resolvePrimaryDecisionReason({
+    side: 'BUY',
+    dailyGuard: { status: 'LOCKED', detail: '2 SL harian tercapai ($150)' },
+    zone: { low: 3630, high: 3635, kind: 'OB', tf: 'M15' }
+  });
+  assert.equal(locked.state, 'HOLD');
+  assert.match(locked.badge, /DAILY GUARD/);
+  assert.match(locked.reason, /2 SL harian tercapai/);
+});
+
 
 

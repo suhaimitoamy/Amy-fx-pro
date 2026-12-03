@@ -2,8 +2,27 @@
 // Deterministic, zero-dependency, safe calculation on closed/active candles.
 
 export function calculateNextGenIndicators(candles = [], options = {}) {
-  const safeCandles = Array.isArray(candles) ? candles.filter(c => c && Number.isFinite(c.time) && Number.isFinite(c.close)) : [];
-  if (safeCandles.length === 0) {
+  const opts = typeof options === 'string' ? { tf: options } : (options || {});
+  const tf = opts.tf || opts.timeframe || 'M15';
+  const expectedInterval = { M1: 60, M5: 300, M15: 900, H1: 3600 }[tf] || 900;
+  const nowSec = Number.isFinite(opts.nowSeconds)
+    ? opts.nowSeconds
+    : (Number.isFinite(opts.nowMs) ? opts.nowMs / 1000 : null);
+  const safeCandles = Array.isArray(candles)
+    ? candles.filter(c => c && Number.isFinite(c.time) && Number.isFinite(c.close))
+    : [];
+  const isBarClosed = (c) => {
+    if (c.isClosed === false || c.is_closed === false || c.closed === false) return false;
+    if (opts.closedOnly && nowSec != null) {
+      const barClose = Number.isFinite(c.closeTime)
+        ? c.closeTime
+        : (Number.isFinite(c.close_time) ? c.close_time : c.time + expectedInterval);
+      if (barClose > nowSec) return false;
+    }
+    return true;
+  };
+  const closedCandles = safeCandles.filter(isBarClosed);
+  if (closedCandles.length === 0) {
     return {
       keyLevels: {
         pdh: null, pdl: null, pdhConsumed: false, pdlConsumed: false,
@@ -18,15 +37,15 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
     };
   }
 
-  const swingLen = options.swingLen || 4;
-  const pdLookback = options.pdLookback || 80;
-  const obSearchBars = options.obSearchBars || 12;
-  const obUseBody = options.obUseBody !== false;
-  const context = options.context || {};
+  const swingLen = opts.swingLen || 4;
+  const pdLookback = opts.pdLookback || 80;
+  const obSearchBars = opts.obSearchBars || 12;
+  const obUseBody = opts.obUseBody !== false;
+  const context = opts.context || {};
   const serverLevels = context?.amy?.levels || {};
 
   // 1. Dealing Range: 80-bar lookback PD EQ
-  const recentSlice = safeCandles.slice(-pdLookback);
+  const recentSlice = closedCandles.slice(-pdLookback);
   const pdHigh = Math.max(...recentSlice.map(c => c.high));
   const pdLow = Math.min(...recentSlice.map(c => c.low));
   const pdEq = Number.isFinite(pdHigh) && Number.isFinite(pdLow) ? (pdHigh + pdLow) / 2 : null;
@@ -67,9 +86,9 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
   }
 
   // Pre-compute baseline scale / ATR estimate for key-level sweep depth guard
-  const sampleRanges = safeCandles.slice(-20).map(c => Math.max(0, c.high - c.low));
+  const sampleRanges = closedCandles.slice(-20).map(c => Math.max(0, c.high - c.low));
   const avgSampleRange = sampleRanges.length ? (sampleRanges.reduce((a, b) => a + b, 0) / sampleRanges.length) : 2.0;
-  const lastPriceHint = safeCandles[safeCandles.length - 1]?.close || 0;
+  const lastPriceHint = closedCandles[closedCandles.length - 1]?.close || 0;
   const minKeySweepDepth = lastPriceHint > 100
     ? Math.max(0.25, avgSampleRange * 0.08)
     : Math.max(0.01, avgSampleRange * 0.05);
@@ -85,8 +104,8 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
   const weekBuckets = new Map();
   const asiaBuckets = new Map();
 
-  for (let i = 0; i < safeCandles.length; i++) {
-    const c = safeCandles[i];
+  for (let i = 0; i < closedCandles.length; i++) {
+    const c = closedCandles[i];
     const ny = getNyParts(c.time);
     // Gold trading day bucket (17:00 NY Close cutoff)
     const tDayStr = ny.tradingDayKey;
@@ -101,13 +120,13 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
       asiaBuckets.get(tDayStr).push(c);
     }
 
-    // Week bucket: ISO week string
-    const utcDate = new Date(c.time * 1000);
-    const d = new Date(Date.UTC(utcDate.getUTCFullYear(), utcDate.getUTCMonth(), utcDate.getUTCDate()));
-    d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
-    const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-    const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
-    const weekStr = `${d.getUTCFullYear()}-W${weekNo}`;
+    // Week bucket: ISO week string anchored to NY tradingDayKey (17:00 America/New_York rollover)
+    const [nyY, nyM, nyD] = tDayStr.split('-').map(Number);
+    const wd = new Date(Date.UTC(nyY, nyM - 1, nyD));
+    wd.setUTCDate(wd.getUTCDate() + 4 - (wd.getUTCDay() || 7));
+    const yearStart = new Date(Date.UTC(wd.getUTCFullYear(), 0, 1));
+    const weekNo = Math.ceil((((wd - yearStart) / 86400000) + 1) / 7);
+    const weekStr = `${wd.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
     if (!weekBuckets.has(weekStr)) weekBuckets.set(weekStr, []);
     weekBuckets.get(weekStr).push(c);
   }
@@ -235,7 +254,7 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
     }
 
     // Check subsequent candles for Asia sweeps
-    const afterAsia = safeCandles.filter(c => c.time > asiaEnd);
+    const afterAsia = closedCandles.filter(c => c.time > asiaEnd);
     for (const c of afterAsia) {
       if (!asiaHighConsumed && c.high >= asiaHigh + minKeySweepDepth && c.close < asiaHigh) {
         sweeps.push({ time: c.time, price: c.high, level: asiaHigh, type: 'ASIA_HIGH_SWEEP', pool: 'Asia High', side: 'SELL', reactionSide: 'SELL', symbol: '◆', color: '#a855f7' });
@@ -252,7 +271,7 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
     asiaHigh = serverLevels.asiaHigh;
     asiaLow = serverLevels.asiaLow;
     const minCheckTime = Number(serverLevels.asiaTime || 0) + 4 * 3600;
-    for (const c of safeCandles) {
+    for (const c of closedCandles) {
       if (minCheckTime > 4 * 3600 && c.time < minCheckTime) continue;
       if (!asiaHighConsumed && c.high >= asiaHigh + minKeySweepDepth && c.close < asiaHigh) {
         sweeps.push({ time: c.time, price: c.high, level: asiaHigh, type: 'ASIA_HIGH_SWEEP', pool: 'Asia High', side: 'SELL', reactionSide: 'SELL', symbol: '◆', color: '#a855f7' });
@@ -296,18 +315,16 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
   let sslConsumed = false;
   let bslBroken = false;
   let sslBroken = false;
-  const tf = options.tf || options.timeframe || 'M15';
-  const expectedInterval = { M1: 60, M5: 300, M15: 900, H1: 3600 }[tf] || 900;
   // Causal evolution from candle 0 — never pre-seed from end-of-series future bias
   let trend = 'NEUTRAL';
 
   // Per-bar rolling ATR(14) & body moving average for displacement / thickness filters
-  const bodies = safeCandles.map(c => Math.abs(c.close - c.open));
+  const bodies = closedCandles.map(c => Math.abs(c.close - c.open));
   const meanBodies = [];
   const barAtrs = [];
-  for (let i = 0; i < safeCandles.length; i++) {
-    const c = safeCandles[i];
-    const prevC = i > 0 ? safeCandles[i - 1] : null;
+  for (let i = 0; i < closedCandles.length; i++) {
+    const c = closedCandles[i];
+    const prevC = i > 0 ? closedCandles[i - 1] : null;
     const tr = prevC ? Math.max(c.high - c.low, Math.abs(c.high - prevC.close), Math.abs(c.low - prevC.close)) : (c.high - c.low);
     if (i === 0) {
       barAtrs.push(Math.max(tr, 0.5));
@@ -326,9 +343,9 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
     return dt > 0 && dt <= expectedInterval * 3;
   };
 
-  for (let i = 0; i < safeCandles.length; i++) {
-    const c = safeCandles[i];
-    const prev = safeCandles[i - 1];
+  for (let i = 0; i < closedCandles.length; i++) {
+    const c = closedCandles[i];
+    const prev = closedCandles[i - 1];
     const curAtr = barAtrs[i] || 2.0;
     const isGoldScale = c.close > 100;
     const minSweepDepth = isGoldScale ? Math.max(0.25, curAtr * 0.08) : Math.max(0.01, curAtr * 0.05);
@@ -342,13 +359,13 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
     // Check pivot at k = i - swingLen (strictly causal: confirmed only at bar i)
     const k = i - swingLen;
     if (k >= swingLen) {
-      const target = safeCandles[k];
+      const target = closedCandles[k];
       let isPh = true;
       let isPl = true;
 
       for (let j = k - swingLen; j <= k + swingLen; j++) {
         if (j === k) continue;
-        const other = safeCandles[j];
+        const other = closedCandles[j];
         if (j < k) {
           if (other.high > target.high) isPh = false;
           if (other.low < target.low) isPl = false;
@@ -449,12 +466,12 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
     // Helper: find true structural origin extreme between two bar indices
     const findOriginExtreme = (startIdx, endIdx, mode) => {
       const from = Math.max(0, startIdx);
-      const to = Math.min(safeCandles.length - 1, endIdx);
+      const to = Math.min(closedCandles.length - 1, endIdx);
       let bestVal = mode === 'low' ? Infinity : -Infinity;
       let bestTime = null;
       let bestIdx = -1;
       for (let idx = from; idx <= to; idx++) {
-        const bar = safeCandles[idx];
+        const bar = closedCandles[idx];
         if (mode === 'low' && bar.low < bestVal) {
           bestVal = bar.low;
           bestTime = bar.time;
@@ -492,25 +509,30 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
     const rawBreakBull = canBreakBull && bullBreakLevel != null && c.close > bullBreakLevel && (prev ? prev.close <= bullBreakLevel : true);
     const rawBreakBear = canBreakBear && bearBreakLevel != null && c.close < bearBreakLevel && (prev ? prev.close >= bearBreakLevel : true);
 
-    const mssBull = rawBreakBull && trend === 'BEAR';
-    const mssBear = rawBreakBear && trend === 'BULL';
+    const barBullish = c.close >= c.open;
+    const fireBull = rawBreakBull && (!rawBreakBear || barBullish);
+    const fireBear = rawBreakBear && (!rawBreakBull || !barBullish);
 
-    if (rawBreakBull) {
+    const mssBull = fireBull && trend === 'BEAR';
+    const mssBear = fireBear && trend === 'BULL';
+
+    if (fireBull) {
       const prevTrend = trend;
       trend = 'BULL';
       bslBroken = true;
       sslBroken = false;
+      if (lastHigh != null && (bullBreakLevel === lastHigh || c.close > lastHigh)) {
+        bslConsumed = true;
+      }
 
-      // Lock true Protected Low: lowest point between broken swing high and break candle
+      // Lock true Protected Low: lowest point between broken swing high and break candle (including internal sweep extremes)
       const originSearchFrom = bullBreakIndex >= 0 ? bullBreakIndex : Math.max(0, i - 25);
       const originLow = findOriginExtreme(originSearchFrom, i, 'low');
       if (originLow) {
-        if (prevTrend !== 'BULL' || protectedLow == null || originLow.level >= protectedLow) {
-          protectedLow = originLow.level;
-          protectedLowTime = originLow.time;
-          protectedLowIndex = originLow.index;
-        }
-      } else if (lastLow != null && (prevTrend !== 'BULL' || protectedLow == null || lastLow > protectedLow)) {
+        protectedLow = originLow.level;
+        protectedLowTime = originLow.time;
+        protectedLowIndex = originLow.index;
+      } else if (lastLow != null) {
         protectedLow = lastLow;
         protectedLowTime = lastLowTime;
         protectedLowIndex = lastLowIndex;
@@ -519,7 +541,9 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
       protectedHighTime = null;
       protectedHighIndex = -1;
       legLow = protectedLow ?? lastLow ?? c.low;
-      legHigh = Math.max(bullBreakLevel, c.high);
+      legHigh = prevTrend === 'BULL' && legHigh != null
+        ? Math.max(legHigh, bullBreakLevel, c.high)
+        : Math.max(bullBreakLevel, c.high);
 
       for (const l of bslLines) {
         if (!l.consumed && Math.abs(l.level - bullBreakLevel) < 0.05) l.consumed = true;
@@ -540,7 +564,7 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
       const obMinIdx = Math.max(0, Math.min(i - 1, originSearchFrom - 2));
       for (let offset = 1; offset <= obSearchBars && i - offset >= obMinIdx; offset++) {
         const originIdx = i - offset;
-        const candidate = safeCandles[originIdx];
+        const candidate = closedCandles[originIdx];
         if (candidate.close < candidate.open) {
           const bodyTop = Math.max(candidate.open, candidate.close);
           const bodyBot = Math.min(candidate.open, candidate.close);
@@ -554,7 +578,7 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
           // Reject OB if already invalidated (closed below bot) between origin and break bar
           let preBroken = false;
           for (let mid = originIdx + 1; mid <= i; mid++) {
-            if (safeCandles[mid].close < bot) { preBroken = true; break; }
+            if (closedCandles[mid].close < bot) { preBroken = true; break; }
           }
           if (preBroken) continue;
           const dupOb = obList.find(z => !z.mitigated && z.side === 'BUY' && Math.abs(z.bot - bot) < 0.25 && Math.abs(z.top - top) < 0.25);
@@ -584,24 +608,23 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
           break;
         }
       }
-    }
-
-    if (rawBreakBear) {
+    } else if (fireBear) {
       const prevTrend = trend;
       trend = 'BEAR';
       sslBroken = true;
       bslBroken = false;
+      if (lastLow != null && (bearBreakLevel === lastLow || c.close < lastLow)) {
+        sslConsumed = true;
+      }
 
-      // Lock true Protected High: highest point between broken swing low and break candle
+      // Lock true Protected High: highest point between broken swing low and break candle (including internal sweep extremes)
       const originSearchFrom = bearBreakIndex >= 0 ? bearBreakIndex : Math.max(0, i - 25);
       const originHigh = findOriginExtreme(originSearchFrom, i, 'high');
       if (originHigh) {
-        if (prevTrend !== 'BEAR' || protectedHigh == null || originHigh.level <= protectedHigh) {
-          protectedHigh = originHigh.level;
-          protectedHighTime = originHigh.time;
-          protectedHighIndex = originHigh.index;
-        }
-      } else if (lastHigh != null && (prevTrend !== 'BEAR' || protectedHigh == null || lastHigh < protectedHigh)) {
+        protectedHigh = originHigh.level;
+        protectedHighTime = originHigh.time;
+        protectedHighIndex = originHigh.index;
+      } else if (lastHigh != null) {
         protectedHigh = lastHigh;
         protectedHighTime = lastHighTime;
         protectedHighIndex = lastHighIndex;
@@ -610,7 +633,9 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
       protectedLowTime = null;
       protectedLowIndex = -1;
       legHigh = protectedHigh ?? lastHigh ?? c.high;
-      legLow = Math.min(bearBreakLevel, c.low);
+      legLow = prevTrend === 'BEAR' && legLow != null
+        ? Math.min(legLow, bearBreakLevel, c.low)
+        : Math.min(bearBreakLevel, c.low);
 
       for (const l of sslLines) {
         if (!l.consumed && Math.abs(l.level - bearBreakLevel) < 0.05) l.consumed = true;
@@ -631,7 +656,7 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
       const obMinIdx = Math.max(0, Math.min(i - 1, originSearchFrom - 2));
       for (let offset = 1; offset <= obSearchBars && i - offset >= obMinIdx; offset++) {
         const originIdx = i - offset;
-        const candidate = safeCandles[originIdx];
+        const candidate = closedCandles[originIdx];
         if (candidate.close > candidate.open) {
           const bodyTop = Math.max(candidate.open, candidate.close);
           const bodyBot = Math.min(candidate.open, candidate.close);
@@ -645,7 +670,7 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
           // Reject OB if already invalidated (closed above top) between origin and break bar
           let preBroken = false;
           for (let mid = originIdx + 1; mid <= i; mid++) {
-            if (safeCandles[mid].close > top) { preBroken = true; break; }
+            if (closedCandles[mid].close > top) { preBroken = true; break; }
           }
           if (preBroken) continue;
           const dupOb = obList.find(z => !z.mitigated && z.side === 'SELL' && Math.abs(z.bot - bot) < 0.25 && Math.abs(z.top - top) < 0.25);
@@ -679,8 +704,8 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
 
     // Displacement & FVG check (3 strictly contiguous candles + ATR thickness filter + dedupe)
     if (i >= 2) {
-      const prev2 = safeCandles[i - 2];
-      const prev1 = safeCandles[i - 1];
+      const prev2 = closedCandles[i - 2];
+      const prev1 = closedCandles[i - 1];
       const contiguous3 = isContiguousPair(prev2, prev1) && isContiguousPair(prev1, c);
 
       if (contiguous3) {
@@ -791,7 +816,6 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
 
       if (brokeZone) {
         zone.mitigated = true;
-        zone.tested = false;
         zone.endTime = c.time;
         zone.brokenAt = c.time;
         zone.lifecycle = 'BROKEN';
@@ -851,7 +875,11 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
     for (const ob of obList) updateZoneTouches(ob, 'BB');
     for (const inv of ifvgList) updateZoneTouches(inv, null);
     for (const bb of bbList) updateZoneTouches(bb, null);
-    trendByTime.push({ time: c.time, trend });
+    trendByTime.push({
+      time: c.time,
+      closeTime: c.closeTime ?? c.close_time ?? (c.time + expectedInterval),
+      trend
+    });
   }
 
   // Fallback to context M15 bias only if causal loop remained NEUTRAL
@@ -875,7 +903,7 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
       trendInvalidation = invLevel;
       trendInvalidationText = `BULL INVALID < ${invLevel.toFixed(2)}`;
       trendInvalidationColor = '#ef4444';
-      trendInvalidationTime = protectedLowTime || lastLowTime || safeCandles.at(-1)?.time;
+      trendInvalidationTime = protectedLowTime || lastLowTime || closedCandles.at(-1)?.time;
     }
   } else if (trend === 'BEAR') {
     const invLevel = Number.isFinite(protectedHigh)
@@ -885,7 +913,7 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
       trendInvalidation = invLevel;
       trendInvalidationText = `BEAR INVALID > ${invLevel.toFixed(2)}`;
       trendInvalidationColor = '#f97316';
-      trendInvalidationTime = protectedHighTime || lastHighTime || safeCandles.at(-1)?.time;
+      trendInvalidationTime = protectedHighTime || lastHighTime || closedCandles.at(-1)?.time;
     }
   }
 
@@ -932,8 +960,8 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
 
   // Inducement (IDM V6.1): lookback 2 bars internal minor swing
   let idm = null;
-  if (safeCandles.length >= 5) {
-    const recent = safeCandles.slice(-15);
+  if (closedCandles.length >= 5) {
+    const recent = closedCandles.slice(-15);
     if (trend === 'BULL') {
       let minLow = Infinity;
       let minLowTime = null;
@@ -944,7 +972,7 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
         }
       }
       if (Number.isFinite(minLow) && minLow < Infinity) {
-        const lastBar = safeCandles[safeCandles.length - 1];
+        const lastBar = closedCandles[closedCandles.length - 1];
         const swept = lastBar.low < minLow;
         idm = { level: minLow, time: minLowTime, swept, side: 'BUY' };
       }
@@ -958,7 +986,7 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
         }
       }
       if (Number.isFinite(maxHigh) && maxHigh > -Infinity) {
-        const lastBar = safeCandles[safeCandles.length - 1];
+        const lastBar = closedCandles[closedCandles.length - 1];
         const swept = lastBar.high > maxHigh;
         idm = { level: maxHigh, time: maxHighTime, swept, side: 'SELL' };
       }
@@ -966,8 +994,8 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
   }
 
   // TradingView Parity: Active POI selection (unbroken only for active entry; expose touched/broken history separately)
-  const curP = safeCandles.at(-1)?.close || 3940;
-  const lastBarTime = safeCandles.at(-1)?.time || 0;
+  const curP = closedCandles.at(-1)?.close || 3940;
+  const lastBarTime = closedCandles.at(-1)?.time || 0;
   const stripInternal = (z, kind) => {
     const { _inTouch, ...rest } = z;
     return { ...rest, kind: rest.kind || kind };
@@ -979,7 +1007,7 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
 
   const isViablePoi = z => !z.mitigated || (z.tested && (!z.endTime || z.endTime >= lastBarTime - 3600));
   const pickNearestPair = list => {
-    const viable = list.filter(isViablePoi);
+    const viable = list.filter(z => !z.mitigated && isViablePoi(z));
     const nearestBull = viable.filter(z => z.side === 'BUY' && z.top <= curP + atr14 * 1.5).sort((a, b) => b.top - a.top)[0];
     const nearestBear = viable.filter(z => z.side === 'SELL' && z.bot >= curP - atr14 * 1.5).sort((a, b) => a.bot - b.bot)[0];
     return { viable, active: [nearestBull, nearestBear].filter(Boolean) };
@@ -1026,8 +1054,8 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
     .map(sw => {
       const isBuySw = sw.reactionSide === 'BUY' || sw.type?.includes('SSL') || sw.type?.includes('LOW') || sw.type?.includes('PDL') || sw.type?.includes('PWL');
       let broken = false;
-      for (let idx = safeCandles.length - 1; idx >= 0; idx--) {
-        const bar = safeCandles[idx];
+      for (let idx = closedCandles.length - 1; idx >= 0; idx--) {
+        const bar = closedCandles[idx];
         if (bar.time <= (sw.time || 0)) break;
         if (isBuySw && Number.isFinite(sw.level) && bar.close < sw.level - 0.15) {
           broken = true;
@@ -1045,7 +1073,14 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
         );
         if (laterOppositeBreak) broken = true;
       }
-      return { ...sw, broken };
+      const sweepBar = closedCandles.find(bar => bar.time === sw.time);
+      const closedBackInside = sweepBar
+        ? (Number.isFinite(sw.level)
+            ? (isBuySw ? sweepBar.close > sw.level : sweepBar.close < sw.level)
+            : true)
+        : false;
+      const reclaimed = !broken && closedBackInside;
+      return { ...sw, broken, reclaimed };
     });
 
   const latestSweepRaw = sortedSweeps.at(-1) || null;
@@ -1101,7 +1136,7 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
   }
 
   return {
-    tf: options.tf || 'M15',
+    tf,
     keyLevels: {
       pdh,
       pdl,
@@ -1143,7 +1178,7 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
     },
     dol,
     structure: {
-      events: structureEvents.slice(-options.structureHistory || -5),
+      events: structureEvents.slice(-(opts.structureHistory || 5)),
       lastEvent: structureEvents.at(-1) || null,
       trend,
       trendByTime,

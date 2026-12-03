@@ -316,11 +316,11 @@ export function resolvePrimaryDecisionReason({
       reason: newsLock.message || 'Berita berdampak tinggi USD sedang aktif — risiko dikunci 0%.'
     };
   }
-  if (dailyGuard?.status === 'HARD_STOP') {
+  if (dailyGuard?.status === 'LOCKED' || dailyGuard?.status === 'HARD_STOP') {
     return {
       state: 'HOLD',
       badge: 'TAHAN · DAILY GUARD',
-      reason: dailyGuard.message || 'Batas rugi harian tercapai — hentikan eksekusi hari ini.'
+      reason: dailyGuard.detail || dailyGuard.headline || dailyGuard.message || 'Batas rugi harian tercapai — hentikan eksekusi hari ini.'
     };
   }
   if (isSlHit) {

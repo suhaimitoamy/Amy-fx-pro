@@ -68,8 +68,17 @@ export function formatWitaClock(tsMs, includeDate = false) {
   return `${dateStr} · ${timeStr}`;
 }
 
-export function makePoiId(side, tf, kind, low, high) {
-  return `POI:${String(tf || 'M15').toUpperCase()}:${String(kind || 'FVG').toUpperCase()}:${String(side || 'BUY').toUpperCase()}:${Number(low).toFixed(1)}-${Number(high).toFixed(1)}`;
+export function makePoiId(side, tf, kind, low, high, timeRef = null) {
+  let dayTag = '';
+  if (typeof timeRef === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(timeRef)) {
+    dayTag = `:${timeRef}`;
+  } else if (timeRef != null && Number.isFinite(Number(timeRef)) && Number(timeRef) > 0) {
+    const numTs = Number(timeRef);
+    const tsMs = numTs > 1e11 ? numTs : numTs * 1000;
+    const dk = witaDateKey(tsMs);
+    if (dk) dayTag = `:${dk}`;
+  }
+  return `POI:${String(tf || 'M15').toUpperCase()}:${String(kind || 'FVG').toUpperCase()}:${String(side || 'BUY').toUpperCase()}${dayTag}:${Number(low).toFixed(1)}-${Number(high).toFixed(1)}`;
 }
 
 const MONTH_NAMES_ID = [
@@ -364,12 +373,16 @@ export function saveHistoryState(storage, state) {
   }
 }
 
-function normalizeCandles(rows) {
+function normalizeCandles(rows, defaultStepSec = 900) {
   if (!Array.isArray(rows)) return [];
+  const fallbackStep = Number.isFinite(Number(defaultStepSec)) && Number(defaultStepSec) > 0 ? Number(defaultStepSec) : 900;
   return rows
     .map(c => {
       const openTime = Number(c.open_time ?? c.openTime ?? c.time);
-      const closeTime = Number(c.close_time) || (openTime > 0 ? openTime + 300 : NaN);
+      const rawClose = Number(c.close_time ?? c.closeTime);
+      const closeTime = Number.isFinite(rawClose) && rawClose > openTime
+        ? rawClose
+        : (openTime > 0 ? openTime + fallbackStep : NaN);
       return {
         openTime,
         closeTime,
@@ -591,7 +604,7 @@ export function evaluateZoneLifecycleOnCandles(zone, candles, lookbackMs, nowMs,
       const ck = candles[k];
       const hitSlK = isSell ? (ck.high + spreadUsd > sl) : (ck.low < sl);
       if (hitSlK) return null;
-      if (isSell ? (ck.high >= ce) : (ck.low <= ce)) seenCe = true;
+      if (isSell ? (ck.high >= ce) : (ck.low + spreadUsd <= ce)) seenCe = true;
       const rejected = seenCe && (isSell
         ? (ck.close < ce && ck.close < ck.open)
         : (ck.close > ce && ck.close > ck.open));
@@ -663,7 +676,7 @@ export function evaluateZoneLifecycleOnCandles(zone, candles, lookbackMs, nowMs,
     }
 
     return {
-      id: makePoiId(zone.side, tf, zone.kind, lo, hi),
+      id: makePoiId(zone.side, tf, zone.kind, lo, hi, zone.formedTime || zone.startTime || rejBar.openTime),
       side: zone.side,
       tf,
       kind: zone.kind,
@@ -714,7 +727,7 @@ export function evaluateZoneLifecycleOnCandles(zone, candles, lookbackMs, nowMs,
   if (gapBlowoutSl) {
     const barTs = touchBar.closeTime * 1000;
     return {
-      id: makePoiId(zone.side, tf, zone.kind, lo, hi),
+      id: makePoiId(zone.side, tf, zone.kind, lo, hi, zone.formedTime || zone.startTime || touchBar.openTime),
       side: zone.side,
       tf,
       kind: zone.kind,
@@ -757,7 +770,7 @@ export function evaluateZoneLifecycleOnCandles(zone, candles, lookbackMs, nowMs,
     const barInZone = isSell
       ? (c.high >= lo - 0.15 && c.low <= hi + 0.15)
       : (c.low <= hi + 0.15 && c.high >= lo - 0.15);
-    const barHitCe = isSell ? (c.high >= ce) : (c.low <= ce);
+    const barHitCe = isSell ? (c.high >= ce) : (c.low + spreadUsd <= ce);
 
     // Realistic XAU/USD spread applied symmetrically:
     // - SELL SL triggers on Ask (high + spread >= sl); SELL TP triggers on Ask (low + spread <= tp)
@@ -852,8 +865,12 @@ export function evaluateZoneLifecycleOnCandles(zone, candles, lookbackMs, nowMs,
   // Strictly reject unfilled outer-edge grazes so Riwayat never inflates WR with missed CE trades!
   if (!ceTouched) return null;
 
+  const fillBar = (ceFillIdx >= 0 && candles[ceFillIdx]) ? candles[ceFillIdx] : touchBar;
+  const fillTouchedAt = fillBar.openTime * 1000;
+  if (nowMs - fillTouchedAt > lookbackMs) return null;
+
   return {
-    id: makePoiId(zone.side, tf, zone.kind, lo, hi),
+    id: makePoiId(zone.side, tf, zone.kind, lo, hi, zone.formedTime || zone.startTime || fillBar.openTime),
     side: zone.side,
     tf,
     kind: zone.kind,
@@ -865,7 +882,7 @@ export function evaluateZoneLifecycleOnCandles(zone, candles, lookbackMs, nowMs,
     tp2: Number(tp2.toFixed(2)),
     tp3: Number(tp3.toFixed(2)),
     entryMode: 'LIMIT_CE',
-    touchedAt,
+    touchedAt: fillTouchedAt,
     lastTouchAt,
     touchCount: Math.max(1, touchCount),
     ceTouched: true,
@@ -899,7 +916,7 @@ export function detectCausalJudasAndSweepSetups({
   lookbackMs = 48 * 3600 * 1000,
   spreadUsd = GOLD_SPREAD_USD
 } = {}) {
-  const candles = normalizeCandles(m15Candles);
+  const candles = normalizeCandles(m15Candles, 900);
   if (candles.length < 12) return [];
 
   const h1Series = Array.isArray(h1TrendSeries) ? h1TrendSeries : [];
@@ -907,7 +924,11 @@ export function detectCausalJudasAndSweepSetups({
     if (!h1Series.length) return 0;
     let trend = 'NEUTRAL';
     for (let i = 0; i < h1Series.length; i += 1) {
-      if (h1Series[i].time <= sec) trend = h1Series[i].trend || 'NEUTRAL';
+      const entry = h1Series[i];
+      const effTime = Number.isFinite(Number(entry?.closeTime ?? entry?.close_time))
+        ? Number(entry.closeTime ?? entry.close_time)
+        : (Number(entry?.time) + 3600);
+      if (effTime <= sec) trend = entry.trend || 'NEUTRAL';
       else break;
     }
     if (trend === 'BULL') return 1;
@@ -1027,7 +1048,7 @@ export function detectCausalJudasAndSweepSetups({
     const dayKey = witaDateKey(barMs);
     if (!dayKey) continue;
 
-    if (witaH >= 7 && witaH < 14) {
+    if (nyH >= 20 && nyH < 24) {
       const box = asiaByDay.get(dayKey) || { high: -Infinity, low: Infinity, count: 0 };
       if (c.high > box.high) box.high = c.high;
       if (c.low < box.low) box.low = c.low;
@@ -1045,7 +1066,7 @@ export function detectCausalJudasAndSweepSetups({
       const causalWhipsaw = evaluateCausalWhipsawRegime(candles.slice(Math.max(0, i - 180), i));
       if (causalWhipsaw.isVolatileWhipsaw) continue;
 
-      const h1Dir = resolveH1Dir(c.openTime);
+      const h1Dir = resolveH1Dir(c.closeTime);
       const prev = i > 0 ? candles[i - 1] : null;
       const prevSameDaySession = Boolean(prev && witaDateKey(prev.openTime * 1000) === dayKey && getNyHour(prev.openTime * 1000) >= 7);
 
@@ -1098,34 +1119,39 @@ export function detectCausalJudasAndSweepSetups({
     }
 
     const c = candles[i];
-    const isNyComex = classifyGoldKillzone(c.openTime * 1000) === 'NY_COMEX';
-    if (!isNyComex) {
-      // Mark swings broken outside NY COMEX Prime (08:00–12:59 NY) as swept so stale levels never fire falsely
-      for (const sw of swingHighs) {
-        if (!sw.swept && i - sw.idx >= 4 && c.high >= sw.price + 0.50) sw.swept = true;
+    // Always mark broken/swept swings unconditionally regardless of session, cooldown, whipsaw, or H1 direction
+    const sweptHighsNow = [];
+    for (let s = swingHighs.length - 1; s >= 0; s -= 1) {
+      const sw = swingHighs[s];
+      if (!sw.swept && i - sw.idx >= 4 && c.high >= sw.price + 0.50) {
+        sw.swept = true;
+        sweptHighsNow.push(sw);
       }
-      for (const sw of swingLows) {
-        if (!sw.swept && i - sw.idx >= 4 && c.low <= sw.price - 0.50) sw.swept = true;
-      }
-      continue;
     }
+    const sweptLowsNow = [];
+    for (let s = swingLows.length - 1; s >= 0; s -= 1) {
+      const sw = swingLows[s];
+      if (!sw.swept && i - sw.idx >= 4 && c.low <= sw.price - 0.50) {
+        sw.swept = true;
+        sweptLowsNow.push(sw);
+      }
+    }
+
+    const isNyComex = classifyGoldKillzone(c.openTime * 1000) === 'NY_COMEX';
+    if (!isNyComex) continue;
     if (i - lastSweepIdx < 4) continue;    // Cooldown prevents cluster spam
     const causalWhipsaw = evaluateCausalWhipsawRegime(candles.slice(Math.max(0, i - 180), i));
     if (causalWhipsaw.isVolatileWhipsaw) continue;
 
-    const h1Dir = resolveH1Dir(c.openTime);
+    const h1Dir = resolveH1Dir(c.closeTime);
 
     // BSL Sweep → SELL (strictly H1 <= 0)
-    if (h1Dir <= 0) {
+    if (h1Dir <= 0 && sweptHighsNow.length) {
       let targetHigh = null;
-      for (let s = swingHighs.length - 1; s >= 0; s -= 1) {
-        const sw = swingHighs[s];
-        if (sw.swept || i - sw.idx < 4) continue;
-        if (c.high >= sw.price + 0.50) {
-          sw.swept = true;
-          if (!targetHigh && c.close < sw.price && c.close < c.open) {
-            targetHigh = sw;
-          }
+      for (const sw of sweptHighsNow) {
+        if (c.close < sw.price && c.close < c.open) {
+          targetHigh = sw;
+          break;
         }
       }
       if (targetHigh) {
@@ -1137,16 +1163,12 @@ export function detectCausalJudasAndSweepSetups({
     }
 
     // SSL Sweep → BUY (strictly H1 >= 0)
-    if (h1Dir >= 0) {
+    if (h1Dir >= 0 && sweptLowsNow.length) {
       let targetLow = null;
-      for (let s = swingLows.length - 1; s >= 0; s -= 1) {
-        const sw = swingLows[s];
-        if (sw.swept || i - sw.idx < 4) continue;
-        if (c.low <= sw.price - 0.50) {
-          sw.swept = true;
-          if (!targetLow && c.close > sw.price && c.close > c.open) {
-            targetLow = sw;
-          }
+      for (const sw of sweptLowsNow) {
+        if (c.close > sw.price && c.close > c.open) {
+          targetLow = sw;
+          break;
         }
       }
       if (targetLow) {
@@ -1268,8 +1290,8 @@ export function backfillFromCandles({
   lookbackHours = 30,
   sessionMode = 'NY_COMEX'
 }) {
-  const m15 = normalizeCandles(m15Candles);
-  const m5 = normalizeCandles(m5Candles);
+  const m15 = normalizeCandles(m15Candles, 900);
+  const m5 = normalizeCandles(m5Candles, 300);
   const lookbackMs = lookbackHours * 3600 * 1000;
   const cutoffMs = nowMs - lookbackMs;
 
@@ -1388,18 +1410,22 @@ export function backfillFromCandles({
   // (e) Anti-opposite-overlap dedupe: never record conflicting BUY + SELL zones at the exact same price within 90m
   const m15TrendSeries = Array.isArray(ngM15?.structure?.trendByTime) ? ngM15.structure.trendByTime : [];
   const h1TrendSeries = Array.isArray(ngH1?.structure?.trendByTime) ? ngH1.structure.trendByTime : [];
-  const resolveCausalTrendFromSeries = (series, touchMs) => {
+  const resolveCausalTrendFromSeries = (series, touchMs, defaultStepSec = 900) => {
     if (!series.length) return 'NEUTRAL';
     const touchSec = Math.floor(touchMs / 1000);
     let lastTrend = 'NEUTRAL';
     for (let i = 0; i < series.length; i += 1) {
-      if (series[i].time <= touchSec) lastTrend = series[i].trend || 'NEUTRAL';
+      const entry = series[i];
+      const effTime = Number.isFinite(Number(entry?.closeTime ?? entry?.close_time))
+        ? Number(entry.closeTime ?? entry.close_time)
+        : (Number(entry?.time) + defaultStepSec);
+      if (effTime <= touchSec) lastTrend = entry.trend || 'NEUTRAL';
       else break;
     }
     return lastTrend;
   };
-  const resolveCausalM15Trend = touchMs => resolveCausalTrendFromSeries(m15TrendSeries, touchMs);
-  const resolveCausalH1Trend = touchMs => resolveCausalTrendFromSeries(h1TrendSeries, touchMs);
+  const resolveCausalM15Trend = touchMs => resolveCausalTrendFromSeries(m15TrendSeries, touchMs, 900);
+  const resolveCausalH1Trend = touchMs => resolveCausalTrendFromSeries(h1TrendSeries, touchMs, 3600);
 
   const candidatesEvaluated = [];
   const evalNgZones = (ng, candles, tf) => {
@@ -1427,7 +1453,7 @@ export function backfillFromCandles({
     const resolveCausalAtr14 = tsMs => {
       if (!m15.length) return NaN;
       const targetSec = Math.floor(tsMs / 1000);
-      const prior = m15.filter(b => b.openTime < targetSec);
+      const prior = m15.filter(b => b.closeTime <= targetSec);
       return computeM15Atr14(prior.slice(-30));
     };
 
@@ -1438,7 +1464,8 @@ export function backfillFromCandles({
       const hiVal = num(z.top ?? z.high);
       if (!Number.isFinite(loVal) || !Number.isFinite(hiVal) || hiVal <= loVal) continue;
       const zWidth = hiVal - loVal;
-      const dedupeKey = `${side}:${z.kind}:${loVal.toFixed(1)}-${hiVal.toFixed(1)}`;
+      const zDayTag = (z.formedTime || z.startTime) ? witaDateKey(Number(z.formedTime || z.startTime) * 1000) : '';
+      const dedupeKey = `${side}:${z.kind}:${zDayTag}:${loVal.toFixed(1)}-${hiVal.toFixed(1)}`;
       if (seenKeys.has(dedupeKey)) continue;
       seenKeys.add(dedupeKey);
 
@@ -1488,7 +1515,7 @@ export function backfillFromCandles({
       const causalM15Dir = causalTrend === 'BULL' ? 1 : (causalTrend === 'BEAR' ? -1 : 0);
       const causalH1Trend = resolveCausalH1Trend(evaluated.touchedAt);
       const causalH1Dir = causalH1Trend === 'BULL' ? 1 : (causalH1Trend === 'BEAR' ? -1 : 0);
-      const priorM15ForRegime = m15.filter(b => b.openTime < Math.floor(evaluated.touchedAt / 1000)).slice(-180);
+      const priorM15ForRegime = m15.filter(b => b.closeTime <= Math.floor(evaluated.touchedAt / 1000)).slice(-180);
       const causalWhipsaw = evaluateCausalWhipsawRegime(priorM15ForRegime, causalH1Dir);
       const gate = evaluatePoiQualityGate({
         tf,
@@ -1636,10 +1663,10 @@ export function recordLivePoiProgress({
 
     const tf = plan.tf || 'M15';
     const kind = plan.kind || 'FVG';
-    const id = makePoiId(plan.side, tf, kind, lo, hi);
+    const id = makePoiId(plan.side, tf, kind, lo, hi, plan.formedTime || plan.startTime || nowMs);
     const existing = poiMap.get(id);
     const ceVal = num(plan.area.ce) || (lo + hi) / 2;
-    const hitCeNow = isSell ? (price >= ceVal) : (price <= ceVal);
+    const hitCeNow = isSell ? (price >= ceVal) : (price + GOLD_SPREAD_USD <= ceVal);
     if (!existing) {
       const sl = num(plan.sl) || computeGoldSlPrice(plan.side, lo, hi, ceVal, tf);
       const risk = Math.max(1.8, Math.abs(ceVal - sl));
@@ -1742,7 +1769,7 @@ export function recordLivePoiProgress({
     const isSell = rec.side === 'SELL';
     // Check if live price just reached 50% CE on an outer-edge live watch record
     if (rec.ceTouched === false) {
-      const hitCeLive = isSell ? (price >= rec.ce) : (price <= rec.ce);
+      const hitCeLive = isSell ? (price >= rec.ce) : (price + GOLD_SPREAD_USD <= rec.ce);
       if (!hitCeLive) continue;
       rec.ceTouched = true;
       rec.lastTouchAt = nowMs;
@@ -2659,11 +2686,14 @@ export function backfillMultiDayWalkForward({
   existingState = null,
   sessionMode = 'NY_COMEX'
 } = {}) {
-  const dedupeAsc = rows => {
+  const dedupeAsc = (rows, stepSec = 900) => {
     const map = new Map();
-    for (const c of normalizeCandles(rows)) {
+    for (const c of normalizeCandles(rows, stepSec)) {
       map.set(c.openTime, {
         open_time: c.openTime,
+        close_time: c.closeTime,
+        openTime: c.openTime,
+        closeTime: c.closeTime,
         time: c.openTime,
         open: c.open,
         high: c.high,
@@ -2674,9 +2704,9 @@ export function backfillMultiDayWalkForward({
     return Array.from(map.values()).sort((a, b) => a.time - b.time);
   };
 
-  const m15All = dedupeAsc(m15Candles);
-  const m5All = dedupeAsc(m5Candles);
-  const h1All = dedupeAsc(h1Candles);
+  const m15All = dedupeAsc(m15Candles, 900);
+  const m5All = dedupeAsc(m5Candles, 300);
+  const h1All = dedupeAsc(h1Candles, 3600);
 
   const baseState = existingState && typeof existingState === 'object'
     ? {
@@ -2700,7 +2730,8 @@ export function backfillMultiDayWalkForward({
 
   const safeDays = Math.max(1, Math.min(90, Number(days) || 30));
   const safeStepMs = Math.max(4, Math.min(24, Number(stepHours) || 12)) * 3600 * 1000;
-  const lastM15Ms = m15All[m15All.length - 1].time * 1000;
+  const lastM15Bar = m15All[m15All.length - 1];
+  const lastM15Ms = (lastM15Bar.closeTime || (lastM15Bar.time + 900)) * 1000;
   const effectiveNowMs = Number.isFinite(nowMs) ? Math.max(nowMs, lastM15Ms) : lastM15Ms;
   const minWarmupIdx = Math.min(60, Math.max(25, Math.floor(m15All.length * 0.15)));
   const earliestAllowedMs = m15All[minWarmupIdx].time * 1000;
@@ -2734,13 +2765,16 @@ export function backfillMultiDayWalkForward({
 
   const beforeIds = new Set(state.poiRecords.map(r => r.id));
 
-  const sliceUpTo = (arr, maxSec, cap) => {
+  const sliceUpTo = (arr, maxSec, cap, defaultStepSec = 900) => {
     if (!arr.length) return [];
     let lo = 0;
     let hi = arr.length;
     while (lo < hi) {
       const mid = (lo + hi) >> 1;
-      if (arr[mid].time <= maxSec) lo = mid + 1;
+      const barClose = Number.isFinite(Number(arr[mid].closeTime ?? arr[mid].close_time))
+        ? Number(arr[mid].closeTime ?? arr[mid].close_time)
+        : (Number(arr[mid].time) + defaultStepSec);
+      if (barClose <= maxSec) lo = mid + 1;
       else hi = mid;
     }
     if (lo <= 0) return [];
@@ -2755,10 +2789,10 @@ export function backfillMultiDayWalkForward({
 
   for (const tMs of stepPoints) {
     const tSec = Math.floor(tMs / 1000);
-    const m15Slice = sliceUpTo(m15All, tSec, 320);
+    const m15Slice = sliceUpTo(m15All, tSec, 320, 900);
     if (m15Slice.length < 30) continue;
-    const m5Slice = sliceUpTo(m5All, tSec, 360);
-    const h1Slice = sliceUpTo(h1All, tSec, 240);
+    const m5Slice = sliceUpTo(m5All, tSec, 360, 300);
+    const h1Slice = sliceUpTo(h1All, tSec, 240, 3600);
 
     const ngM15 = calculateIndicators(m15Slice, { tf: 'M15' });
     const ngM5 = m5Slice.length >= 30 ? calculateIndicators(m5Slice, { tf: 'M5' }) : null;

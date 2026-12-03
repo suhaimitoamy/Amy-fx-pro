@@ -464,6 +464,18 @@ test('PriceAlertManager: getAvailableIctLevels extracts SSL, BSL, POI, and PDH/P
   const planEntry = levels.find(l => l.id === 'plan_entry');
   assert.ok(planEntry);
   assert.equal(planEntry.price, 2643.00);
+
+  // Regression: extracts ctx.execution / ctx.primary when ctx.plan is absent
+  window.AmyMarketContext = {
+    liquidity: [{ label: 'SSL', level: 2640.00, status: 'ACTIVE' }],
+    primary: { side: 'BUY', label: 'Primary Demand', entry: 2641.50, area: { low: 2640, high: 2643, ce: 2641.50 } },
+    execution: { entry: 2642.00, signalName: 'Exec Setup' }
+  };
+  const fallbackLevels = getAvailableIctLevels();
+  const execPlan = fallbackLevels.find(l => l.id === 'plan_entry');
+  assert.ok(execPlan, 'Must extract plan_entry from ctx.execution or ctx.primary');
+  assert.equal(execPlan.price, 2642.00);
+  assert.ok(fallbackLevels.some(l => l.id === 'poi' && l.price === 2641.50), 'Must extract poi from ctx.primary.area');
 });
 
 test('PriceAlertManager: SSL Sweep alert triggers custom sweep notification and gold chime', () => {

@@ -50,8 +50,8 @@ export function calculateLotAndRisk({
   let clampedToMinLot = false;
   if (slDiff > 0 && riskAmount > 0) {
     rawLot = riskAmount / (slDiff * 100);
-    // Dibulatkan ke bawah per kelipatan 0.01 lot, batas minimum 0.01
-    const floored = Math.floor(rawLot * 100) / 100;
+    // Dibulatkan ke bawah per kelipatan 0.01 lot, batas minimum 0.01 (+1e-9 cegah floor IEEE-754)
+    const floored = Math.floor(rawLot * 100 + 1e-9) / 100;
     if (floored < 0.01) {
       lot = 0.01;
       clampedToMinLot = true;
@@ -625,8 +625,11 @@ export function initLotCalculator() {
       updateActiveChip(riskInput.value);
       updateAndRecalc();
     });
-    entryInput?.addEventListener('input', recalculateModalUI);
-    slInput?.addEventListener('input', recalculateModalUI);
+    const clearModalSide = () => {
+      if (modal?.dataset) delete modal.dataset.planSide;
+    };
+    entryInput?.addEventListener('input', () => { clearModalSide(); recalculateModalUI(); });
+    slInput?.addEventListener('input', () => { clearModalSide(); recalculateModalUI(); });
     tp1Input?.addEventListener('input', recalculateModalUI);
     tp2Input?.addEventListener('input', recalculateModalUI);
 
@@ -730,7 +733,7 @@ export function openLotCalculator(plan = null) {
   const synced = resolveSyncedProfileAccount();
   if (balanceInput) balanceInput.value = synced.balanceUsd;
 
-  const isGuardLocked = plan?.dailyGuardStatus === 'LOCKED';
+  const isGuardLocked = plan?.dailyGuardStatus === 'LOCKED' || plan?.dailyGuardStatus === 'HARD_STOP';
   const isGuardWarn = plan?.dailyGuardStatus === 'WARNING';
   const rawPlanRisk = plan?.suggestedRiskPct;
   const hasExplicitPlanRisk = rawPlanRisk !== undefined && rawPlanRisk !== null && Number.isFinite(Number(rawPlanRisk));
@@ -760,26 +763,41 @@ export function openLotCalculator(plan = null) {
     }
   }
 
+  // Preserve explicit plan side (e.g. SELL with BEP/trailing SL <= entry)
+  const rawPlanSide = String(plan?.side || plan?.direction || (plan?.signalType > 0 ? 'BUY' : (plan?.signalType < 0 ? 'SELL' : ''))).toUpperCase();
+  if (rawPlanSide === 'BUY' || rawPlanSide === 'SELL') {
+    if (modal.dataset) modal.dataset.planSide = rawPlanSide;
+  } else if (modal.dataset) {
+    delete modal.dataset.planSide;
+  }
+
   // Detect plan from argument, or fallback to DOM Card 4 values
   let eVal = plan?.entry;
   let sVal = plan?.sl;
   let t1Val = plan?.tp1;
   let t2Val = plan?.tp2;
 
+  const parseDomPrice = id => {
+    const txt = document.getElementById(id)?.textContent || '';
+    const cleaned = txt.replace(/[$,]/g, '').trim();
+    const m = cleaned.match(/\d+(?:\.\d+)?/);
+    return m ? parseFloat(m[0]) : NaN;
+  };
+
   if (!eVal) {
-    const domEntry = parseFloat(document.getElementById('plan-entry-val')?.textContent || '');
+    const domEntry = parseDomPrice('plan-entry-val');
     if (Number.isFinite(domEntry) && domEntry > 0) eVal = domEntry;
   }
   if (!sVal) {
-    const domSl = parseFloat(document.getElementById('plan-sl-val')?.textContent || '');
+    const domSl = parseDomPrice('plan-sl-val');
     if (Number.isFinite(domSl) && domSl > 0) sVal = domSl;
   }
   if (!t1Val) {
-    const domTp1 = parseFloat(document.getElementById('plan-tp1-val')?.textContent || '');
+    const domTp1 = parseDomPrice('plan-tp1-val');
     if (Number.isFinite(domTp1) && domTp1 > 0) t1Val = domTp1;
   }
   if (!t2Val) {
-    const domTp2 = parseFloat(document.getElementById('plan-tp2-val')?.textContent || '');
+    const domTp2 = parseDomPrice('plan-tp2-val');
     if (Number.isFinite(domTp2) && domTp2 > 0) t2Val = domTp2;
   }
 
@@ -787,9 +805,10 @@ export function openLotCalculator(plan = null) {
   if (!eVal) {
     const livePrice = parseFloat(document.getElementById('chart-price')?.textContent?.replace(/[^0-9.]/g, '') || '2650');
     eVal = Number.isFinite(livePrice) && livePrice > 0 ? livePrice : 2650;
-    sVal = Number((eVal - 7).toFixed(2));
-    t1Val = Number((eVal + 10).toFixed(2));
-    t2Val = Number((eVal + 22).toFixed(2));
+    const isSellFallback = rawPlanSide === 'SELL';
+    sVal = Number((isSellFallback ? eVal + 7 : eVal - 7).toFixed(2));
+    t1Val = Number((isSellFallback ? eVal - 10 : eVal + 10).toFixed(2));
+    t2Val = Number((isSellFallback ? eVal - 22 : eVal + 22).toFixed(2));
   }
 
   if (entryInput) entryInput.value = eVal || '';
@@ -810,6 +829,8 @@ export function closeLotCalculator() {
 export function recalculateModalUI() {
   if (typeof document === 'undefined') return;
 
+  const modal = document.getElementById('amy-lot-calc-modal');
+  const explicitSide = modal?.dataset?.planSide;
   const rawB = document.getElementById('lot-calc-balance')?.value;
   const rawR = document.getElementById('lot-calc-risk-pct')?.value;
   const b = rawB !== '' && rawB != null && Number.isFinite(Number(rawB)) ? Math.max(0, Number(rawB)) : 1000;
@@ -818,6 +839,9 @@ export function recalculateModalUI() {
   const s = parseFloat(document.getElementById('lot-calc-sl')?.value || '0');
   const t1 = parseFloat(document.getElementById('lot-calc-tp1')?.value || '0');
   const t2 = parseFloat(document.getElementById('lot-calc-tp2')?.value || '0');
+  const resolvedSide = (explicitSide === 'BUY' || explicitSide === 'SELL')
+    ? explicitSide
+    : (e >= s ? 'BUY' : 'SELL');
 
   const res = calculateLotAndRisk({
     balance: b,
@@ -826,7 +850,7 @@ export function recalculateModalUI() {
     sl: s,
     tp1: t1,
     tp2: t2,
-    side: e >= s ? 'BUY' : 'SELL'
+    side: resolvedSide
   });
 
   const lotEl = document.getElementById('lot-res-lot');

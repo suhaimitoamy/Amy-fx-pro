@@ -126,33 +126,41 @@ export function getNyClockInfo(tsMs) {
       for (const p of parts) if (p.type !== 'literal') m[p.type] = p.value;
       const nyHour = Number(m.hour) === 24 ? 0 : Number(m.hour);
       const nyMinute = Number(m.minute) || 0;
-      let nyDayKey = `${m.year}-${m.month}-${m.day}`;
-      if (nyHour >= 17) {
-        const nextParts = NY_PARTS_FMT.formatToParts(new Date(n + 8 * 3600 * 1000));
-        const m2 = {};
-        for (const p of nextParts) if (p.type !== 'literal') m2[p.type] = p.value;
-        nyDayKey = `${m2.year}-${m2.month}-${m2.day}`;
-      }
-      return { nyHour, nyMinute, nyDayKey };
+      const dayDate = new Date(Date.UTC(Number(m.year), Number(m.month) - 1, Number(m.day)));
+      if (nyHour >= 17) dayDate.setUTCDate(dayDate.getUTCDate() + 1);
+      return { nyHour, nyMinute, nyDayKey: dayDate.toISOString().slice(0, 10) };
     } catch {
       // fallback below
     }
   }
-  const witaH = getWitaHourFromMs(n);
+  const utc = new Date(n);
+  const year = utc.getUTCFullYear();
+  const mar1Dow = new Date(Date.UTC(year, 2, 1)).getUTCDay();
+  const dstStartDay = 1 + ((7 - mar1Dow) % 7) + 7; // 2nd Sunday in March
+  const nov1Dow = new Date(Date.UTC(year, 10, 1)).getUTCDay();
+  const dstEndDay = 1 + ((7 - nov1Dow) % 7); // 1st Sunday in November
+  const dstStartMs = Date.UTC(year, 2, dstStartDay, 7, 0, 0); // 02:00 EST = 07:00 UTC
+  const dstEndMs = Date.UTC(year, 10, dstEndDay, 6, 0, 0); // 02:00 EDT = 06:00 UTC
+  const offsetHours = n >= dstStartMs && n < dstEndMs ? -4 : -5;
+  const nyDate = new Date(n + offsetHours * 3600 * 1000);
+  const nyHour = nyDate.getUTCHours();
+  const nyMinute = nyDate.getUTCMinutes();
+  const dayDate = new Date(Date.UTC(nyDate.getUTCFullYear(), nyDate.getUTCMonth(), nyDate.getUTCDate()));
+  if (nyHour >= 17) dayDate.setUTCDate(dayDate.getUTCDate() + 1);
   return {
-    nyHour: (witaH + 12) % 24,
-    nyMinute: 0,
-    nyDayKey: new Date(n).toISOString().slice(0, 10)
+    nyHour,
+    nyMinute,
+    nyDayKey: dayDate.toISOString().slice(0, 10)
   };
 }
 
 /**
- * Classifies the user's 3 core intraday Killzones + Rollover guard (DST-exact for NY):
- * - TRANSITION: 08:00–08:59 WITA (Pre-Asia transition — wait for Tokyo 09:00 WITA open)
- * - ASIA_KZ:    09:00–11:59 WITA (Tokyo/Asia Open 09:00–12:00 WITA)
- * - LONDON_KZ:  13:00–15:59 WITA (~14:00 WITA Frankfurt/London Open)
- * - NY_KZ:      08:00–12:59 America/New_York (~20:00–00:59 EDT / ~21:00–01:59 EST WITA)
+ * Classifies the user's 3 core intraday Killzones + Rollover guard (DST-exact for America/New_York):
  * - ROLLOVER:   17:00–17:59 America/New_York (Daily spread spike — skip)
+ * - NY_KZ:      07:00–11:00 America/New_York (DST-aware NY Killzone)
+ * - TRANSITION: 08:00–08:59 WITA (Pre-Asia transition — wait for Tokyo 09:00 WITA open)
+ * - ASIA_KZ:    20:00–00:00 America/New_York (DST-aware ICT Asia Killzone, post-09:00 WITA)
+ * - LONDON_KZ:  02:00–05:00 America/New_York (DST-aware London Killzone)
  * - ACTIVE:     Other open hours (valid for Expansion Pullback & Range Edge)
  */
 export function classifyUserKillzone(nowMs = Date.now()) {
@@ -166,19 +174,19 @@ export function classifyUserKillzone(nowMs = Date.now()) {
       shortLabel: 'Rollover',
       inKillzone: false,
       isRollover: true,
-      witaWindow: '05:00–06:59 WITA',
+      witaWindow: '05:00–06:59 WITA (DST/EST)',
       witaHour: witaH,
       nyHour: ny.nyHour
     };
   }
-  if (ny.nyHour >= 8 && ny.nyHour <= 12) {
+  if (ny.nyHour >= 7 && ny.nyHour < 11) {
     return {
       id: 'NY_KZ',
       label: 'NY Killzone',
-      shortLabel: 'NY ~22/23 WITA',
+      shortLabel: 'NY 07–11 NY',
       inKillzone: true,
       isRollover: false,
-      witaWindow: '20:00–01:59 WITA (DST/EST)',
+      witaWindow: '19:00–23:59 WITA (DST/EST)',
       witaHour: witaH,
       nyHour: ny.nyHour
     };
@@ -196,28 +204,28 @@ export function classifyUserKillzone(nowMs = Date.now()) {
       nyHour: ny.nyHour
     };
   }
-  if (witaH >= 9 && witaH <= 11) {
+  if (ny.nyHour >= 20 && ny.nyHour <= 23) {
     return {
       id: 'ASIA_KZ',
       label: 'Asia Killzone',
-      shortLabel: 'Asia 09–12 WITA',
+      shortLabel: 'Asia 20–00 NY',
       inKillzone: true,
       isRollover: false,
       isTransition: false,
-      witaWindow: '09:00–11:59 WITA',
+      witaWindow: '08:00–12:59 WITA (20–00 NY DST)',
       witaHour: witaH,
       nyHour: ny.nyHour
     };
   }
-  if (witaH >= 13 && witaH <= 15) {
+  if (ny.nyHour >= 2 && ny.nyHour < 5) {
     return {
       id: 'LONDON_KZ',
       label: 'London Killzone',
-      shortLabel: 'London ~14 WITA',
+      shortLabel: 'London 02–05 NY',
       inKillzone: true,
       isRollover: false,
       isTransition: false,
-      witaWindow: '13:00–15:59 WITA',
+      witaWindow: '14:00–17:59 WITA (02–05 NY DST)',
       witaHour: witaH,
       nyHour: ny.nyHour
     };
@@ -235,18 +243,39 @@ export function classifyUserKillzone(nowMs = Date.now()) {
   };
 }
 
-export function normalizeBars(rawBars = []) {
+export function normalizeBars(rawBars = [], options = {}) {
   if (!Array.isArray(rawBars) || rawBars.length === 0) return [];
+  const { closedOnly = false, nowMs = NaN, periodSec = 0 } = options || {};
+  const nowSec = Number.isFinite(Number(nowMs)) && Number(nowMs) > 0
+    ? Math.floor(Number(nowMs) / 1000)
+    : NaN;
   const out = [];
   for (let i = 0; i < rawBars.length; i += 1) {
     const b = rawBars[i];
     if (!b) continue;
+    if (b.isClosed === false || b.closed === false || b.is_closed === false || b.synthetic === true || b.amyfxSyntheticCurrent === true) {
+      continue;
+    }
     let rawT = Number(b.open_time ?? b.time ?? b.t);
     if (!Number.isFinite(rawT) && typeof b.datetime === 'string' && b.datetime.trim()) {
       const parsedMs = Date.parse(b.datetime);
       if (Number.isFinite(parsedMs)) rawT = parsedMs;
     }
     const t = rawT > 1e11 ? Math.floor(rawT / 1000) : Math.floor(rawT);
+    const explicitlyClosed = b.isClosed === true || b.closed === true || b.is_closed === true;
+    if (!explicitlyClosed && Number.isFinite(nowSec)) {
+      let rawCloseT = Number(b.close_time ?? b.closeTime);
+      if (!Number.isFinite(rawCloseT) && typeof b.close_datetime === 'string' && b.close_datetime.trim()) {
+        const parsedCloseMs = Date.parse(b.close_datetime);
+        if (Number.isFinite(parsedCloseMs)) rawCloseT = parsedCloseMs;
+      }
+      if (Number.isFinite(rawCloseT) && rawCloseT > 0) {
+        const closeT = rawCloseT > 1e11 ? Math.floor(rawCloseT / 1000) : Math.floor(rawCloseT);
+        if (closeT > nowSec) continue;
+      } else if (closedOnly && periodSec > 0 && (t + periodSec) > nowSec) {
+        continue;
+      }
+    }
     const o = Number(b.open ?? b.o);
     const h = Number(b.high ?? b.h);
     const l = Number(b.low ?? b.l);
@@ -291,8 +320,11 @@ export function aggregateBarsByPeriod(bars = [], periodSec = 14400) {
 function isSwingHigh(bars, center, left = 2, right = 2) {
   if (center - left < 0 || center + right >= bars.length) return false;
   const v = bars[center].h;
-  for (let i = center - left; i <= center + right; i += 1) {
-    if (i !== center && bars[i].h >= v) return false;
+  for (let i = center - left; i < center; i += 1) {
+    if (bars[i].h > v) return false;
+  }
+  for (let i = center + 1; i <= center + right; i += 1) {
+    if (bars[i].h >= v) return false;
   }
   return true;
 }
@@ -300,8 +332,11 @@ function isSwingHigh(bars, center, left = 2, right = 2) {
 function isSwingLow(bars, center, left = 2, right = 2) {
   if (center - left < 0 || center + right >= bars.length) return false;
   const v = bars[center].l;
-  for (let i = center - left; i <= center + right; i += 1) {
-    if (i !== center && bars[i].l <= v) return false;
+  for (let i = center - left; i < center; i += 1) {
+    if (bars[i].l < v) return false;
+  }
+  for (let i = center + 1; i <= center + right; i += 1) {
+    if (bars[i].l <= v) return false;
   }
   return true;
 }
@@ -441,31 +476,119 @@ export function analyzeTfStructure(bars = [], left = 2, right = 2) {
   };
 }
 
+const TF_PERIOD_SEC = { M5: 300, M15: 900, H1: 3600, H4: 14400 };
+
+function isContiguousZonePair(a, b, expectedSec = 900) {
+  if (!a || !b) return false;
+  const dt = b.t - a.t;
+  if (dt <= 0 || dt > expectedSec * 2) return false;
+  // Reject skipped rollover bars around 17:00 NY
+  if (dt > expectedSec) {
+    const nyA = getNyClockInfo(a.t * 1000);
+    const nyB = getNyClockInfo(b.t * 1000);
+    if (nyA.nyHour === 16 || nyA.nyHour === 17 || nyB.nyHour === 17 || nyB.nyHour === 18) return false;
+  }
+  return true;
+}
+
+function detectFvgAtIndex(bars, i, atr, expectedSec, tf) {
+  if (i < 2) return null;
+  const b0 = bars[i - 2];
+  const b1 = bars[i - 1];
+  const b2 = bars[i];
+  if (!isContiguousZonePair(b0, b1, expectedSec) || !isContiguousZonePair(b1, b2, expectedSec)) return null;
+
+  const b1Body = Math.abs(b1.c - b1.o);
+  const b1Range = Math.max(b1.h - b1.l, 0.01);
+  const b1Ratio = b1Body / b1Range;
+  let bodySum = 0;
+  let bodyCount = 0;
+  for (let j = Math.max(0, i - 5); j <= i - 1; j += 1) {
+    bodySum += Math.abs(bars[j].c - bars[j].o);
+    bodyCount += 1;
+  }
+  const meanBody = bodyCount ? bodySum / bodyCount : b1Body;
+  if (b1Ratio < 0.45 || b1Body < Math.max(atr * 0.45, meanBody * 0.9)) return null;
+
+  if (b1.c > b1.o && b2.l > b0.h && (b2.l - b0.h) >= atr * 0.22 && (b2.l - b0.h) <= atr * 2.6) {
+    return { side: 'BUY', kind: 'FVG', tf, lo: b0.h, hi: b2.l, ce: (b0.h + b2.l) / 2, createdIdx: i, mitigated: false };
+  }
+  if (b1.c < b1.o && b2.h < b0.l && (b0.l - b2.h) >= atr * 0.22 && (b0.l - b2.h) <= atr * 2.6) {
+    return { side: 'SELL', kind: 'FVG', tf, lo: b2.h, hi: b0.l, ce: (b2.h + b0.l) / 2, createdIdx: i, mitigated: false };
+  }
+  return null;
+}
+
+function findOriginObOnBreak(bars, breakIdx, side, atr, tf, maxBack = 10) {
+  const minObThick = Math.max(0.40, atr * 0.20);
+  const maxObWidth = atr * 2.6;
+  const isBuy = side === 'BUY';
+  for (let off = 1; off <= maxBack && breakIdx - off >= 0; off += 1) {
+    const originIdx = breakIdx - off;
+    const cand = bars[originIdx];
+    const nextBar = bars[originIdx + 1];
+    if (nextBar && (nextBar.t - cand.t) > 12 * 3600) break;
+    const isOpposing = isBuy ? cand.c < cand.o : cand.c > cand.o;
+    if (!isOpposing) continue;
+
+    const fullThick = cand.h - cand.l;
+    if (fullThick < minObThick) continue;
+    const bodyBot = Math.min(cand.o, cand.c);
+    const bodyTop = Math.max(cand.o, cand.c);
+    const bodyThick = bodyTop - bodyBot;
+    const useBodyRange = bodyThick >= minObThick && bodyThick <= maxObWidth;
+    const lo = useBodyRange ? bodyBot : cand.l;
+    const hi = useBodyRange ? bodyTop : cand.h;
+    if (hi <= lo || (hi - lo) > maxObWidth) continue;
+
+    let preBroken = false;
+    for (let m = originIdx + 1; m <= breakIdx; m += 1) {
+      if (isBuy ? bars[m].c < lo : bars[m].c > hi) {
+        preBroken = true;
+        break;
+      }
+    }
+    if (preBroken) continue;
+
+    return { side, kind: 'OB', tf, lo, hi, ce: (lo + hi) / 2, createdIdx: breakIdx, mitigated: false };
+  }
+  return null;
+}
+
 function extractActiveZones(bars = [], atrSeries = [], tf = 'M15') {
   const zones = [];
   if (bars.length < 5) return zones;
-  for (let i = 2; i < bars.length; i += 1) {
-    const b0 = bars[i - 2];
-    const b1 = bars[i - 1];
+  const expectedSec = TF_PERIOD_SEC[tf] || 900;
+  let lastSh = NaN;
+  let lastSl = NaN;
+
+  for (let i = 0; i < bars.length; i += 1) {
     const b2 = bars[i];
     const atr = atrSeries[i] || 3.0;
+    if (i >= 4) {
+      const cIdx = i - 2;
+      if (isSwingHigh(bars, cIdx, 2, 2)) lastSh = bars[cIdx].h;
+      if (isSwingLow(bars, cIdx, 2, 2)) lastSl = bars[cIdx].l;
+    }
 
-    // Bullish FVG
-    if (b2.l > b0.h && (b2.l - b0.h) >= atr * 0.22 && (b2.l - b0.h) <= atr * 2.6) {
-      zones.push({ side: 'BUY', kind: 'FVG', tf, lo: b0.h, hi: b2.l, ce: (b0.h + b2.l) / 2, createdIdx: i, mitigated: false });
+    const bullBreak = Number.isFinite(lastSh) && b2.c > lastSh;
+    const bearBreak = Number.isFinite(lastSl) && b2.c < lastSl;
+    if (bullBreak) {
+      lastSh = NaN;
+      const ob = findOriginObOnBreak(bars, i, 'BUY', atr, tf, 10);
+      if (ob && !zones.some(z => !z.mitigated && z.kind === 'OB' && z.side === ob.side && Math.abs(z.lo - ob.lo) < 0.05 && Math.abs(z.hi - ob.hi) < 0.05)) {
+        zones.push(ob);
+      }
+    } else if (bearBreak) {
+      lastSl = NaN;
+      const ob = findOriginObOnBreak(bars, i, 'SELL', atr, tf, 10);
+      if (ob && !zones.some(z => !z.mitigated && z.kind === 'OB' && z.side === ob.side && Math.abs(z.lo - ob.lo) < 0.05 && Math.abs(z.hi - ob.hi) < 0.05)) {
+        zones.push(ob);
+      }
     }
-    // Bearish FVG
-    if (b2.h < b0.l && (b0.l - b2.h) >= atr * 0.22 && (b0.l - b2.h) <= atr * 2.6) {
-      zones.push({ side: 'SELL', kind: 'FVG', tf, lo: b2.h, hi: b0.l, ce: (b2.h + b0.l) / 2, createdIdx: i, mitigated: false });
-    }
-    // Bullish OB
-    if (b1.c < b1.o && b2.c > b1.h && (b2.c - b2.o) >= atr * 0.60) {
-      zones.push({ side: 'BUY', kind: 'OB', tf, lo: b1.l, hi: b1.h, ce: (b1.l + b1.h) / 2, createdIdx: i, mitigated: false });
-    }
-    // Bearish OB
-    if (b1.c > b1.o && b2.c < b1.l && (b2.o - b2.c) >= atr * 0.60) {
-      zones.push({ side: 'SELL', kind: 'OB', tf, lo: b1.l, hi: b1.h, ce: (b1.l + b1.h) / 2, createdIdx: i, mitigated: false });
-    }
+
+    const fvg = detectFvgAtIndex(bars, i, atr, expectedSec, tf);
+    if (fvg) zones.push(fvg);
 
     // Mark breached zones on close through
     for (const z of zones) {
@@ -657,13 +780,14 @@ export function analyzeAdaptivePlaybook({
   ngM5 = null,
   ngH1 = null,
   manualSide = ADAPTIVE_MANUAL_MODES.AUTO,
-  trailMode = ADAPTIVE_TRAIL_MODES.R_STEP
+  trailMode = ADAPTIVE_TRAIL_MODES.R_STEP,
+  closedOnly = false
 } = {}) {
   const mode = normalizeTrailMode(trailMode);
   const controlMode = normalizeManualSide(manualSide);
-  const h1 = normalizeBars(h1Candles);
-  const m15 = normalizeBars(m15Candles);
-  const m5 = normalizeBars(m5Candles);
+  const h1 = normalizeBars(h1Candles, { closedOnly, nowMs, periodSec: 3600 });
+  const m15 = normalizeBars(m15Candles, { closedOnly, nowMs, periodSec: 900 });
+  const m5 = normalizeBars(m5Candles, { closedOnly, nowMs, periodSec: 300 });
   const h4 = aggregateBarsByPeriod(h1, 14400);
 
   const kz = classifyUserKillzone(nowMs);
@@ -829,19 +953,23 @@ export function analyzeAdaptivePlaybook({
   // Detect Liquidity Sweep (wick reject + close back inside) vs Liquidity Run (decisive body close through)
   const detectLiquidityEvent = () => {
     const highPools = [];
-    if (Number.isFinite(effPdh)) highPools.push({ name: 'PDH', price: effPdh });
-    if (Number.isFinite(effAsiaHigh)) highPools.push({ name: 'Asia High', price: effAsiaHigh });
+    if (Number.isFinite(effPdh) && !kl.pdhConsumed) highPools.push({ name: 'PDH', price: effPdh });
+    if (Number.isFinite(effAsiaHigh) && !kl.asiaHighConsumed) highPools.push({ name: 'Asia High', price: effAsiaHigh });
     if (Array.isArray(ngM15?.liquidity?.bsl)) {
-      for (const l of ngM15.liquidity.bsl) highPools.push({ name: l.label || 'BSL M15', price: Number(l.level) });
+      for (const l of ngM15.liquidity.bsl) {
+        if (!l.consumed) highPools.push({ name: l.label || 'BSL M15', price: Number(l.level) });
+      }
     } else {
       for (const sh of m15Struct.swingHighs.slice(-3)) highPools.push({ name: 'BSL M15', price: sh.price });
     }
 
     const lowPools = [];
-    if (Number.isFinite(effPdl)) lowPools.push({ name: 'PDL', price: effPdl });
-    if (Number.isFinite(effAsiaLow)) lowPools.push({ name: 'Asia Low', price: effAsiaLow });
+    if (Number.isFinite(effPdl) && !kl.pdlConsumed) lowPools.push({ name: 'PDL', price: effPdl });
+    if (Number.isFinite(effAsiaLow) && !kl.asiaLowConsumed) lowPools.push({ name: 'Asia Low', price: effAsiaLow });
     if (Array.isArray(ngM15?.liquidity?.ssl)) {
-      for (const l of ngM15.liquidity.ssl) lowPools.push({ name: l.label || 'SSL M15', price: Number(l.level) });
+      for (const l of ngM15.liquidity.ssl) {
+        if (!l.consumed) lowPools.push({ name: l.label || 'SSL M15', price: Number(l.level) });
+      }
     } else {
       for (const sl of m15Struct.swingLows.slice(-3)) lowPools.push({ name: 'SSL M15', price: sl.price });
     }
@@ -893,8 +1021,8 @@ export function analyzeAdaptivePlaybook({
       // Check upside Sweep (wick above pool + close back below)
       for (const lv of highPools) {
         if (b.h > lv.price + 0.20 && b.c < lv.price) {
-          // Ensure later bars haven't invalidated the sweep by closing above the sweep high
-          const invalidated = recentM5.slice(k + 1).some(nb => nb.c > b.h);
+          // Invalidate sweep if any subsequent M5 bar closes above lv.price (breaks the sweep)
+          const invalidated = recentM5.slice(k + 1).some(nb => nb.c > lv.price);
           if (!invalidated) {
             return {
               kind: 'SWEEP',
@@ -911,7 +1039,7 @@ export function analyzeAdaptivePlaybook({
       // Check downside Sweep (wick below pool + close back above)
       for (const lv of lowPools) {
         if (b.l < lv.price - 0.20 && b.c > lv.price) {
-          const invalidated = recentM5.slice(k + 1).some(nb => nb.c < b.l);
+          const invalidated = recentM5.slice(k + 1).some(nb => nb.c < lv.price);
           if (!invalidated) {
             return {
               kind: 'SWEEP',
@@ -932,16 +1060,21 @@ export function analyzeAdaptivePlaybook({
       ? ngM5.liquidity.latestSweep
       : ((ngM15?.liquidity?.latestSweep?.fresh && !ngM15.liquidity.latestSweep.broken) ? ngM15.liquidity.latestSweep : null);
     if (ngSw && Number.isFinite(Number(ngSw.level))) {
+      const swLvl = Number(ngSw.level);
       const swSide = ngSw.reactionSide === 'BUY' || ngSw.side === 'BUY' ? 'BUY' : 'SELL';
-      return {
-        kind: 'SWEEP',
-        side: swSide,
-        levelName: ngSw.pool || ngSw.type || 'Liquidity',
-        levelPrice: Number(Number(ngSw.level).toFixed(2)),
-        extreme: Number.isFinite(Number(ngSw.price)) ? Number(ngSw.price) : Number(ngSw.level),
-        barsAgo: 0,
-        warning: null
-      };
+      const swTime = Number(ngSw.time || 0);
+      const brokenByM5 = recentM5.some(nb => nb.t > swTime && (swSide === 'SELL' ? nb.c > swLvl : nb.c < swLvl));
+      if (!brokenByM5) {
+        return {
+          kind: 'SWEEP',
+          side: swSide,
+          levelName: ngSw.pool || ngSw.type || 'Liquidity',
+          levelPrice: Number(swLvl.toFixed(2)),
+          extreme: Number.isFinite(Number(ngSw.price)) ? Number(ngSw.price) : swLvl,
+          barsAgo: 0,
+          warning: null
+        };
+      }
     }
 
     return { kind: 'NONE', side: null, levelName: null, levelPrice: NaN, extreme: NaN, barsAgo: -1, warning: null };
@@ -986,6 +1119,52 @@ export function analyzeAdaptivePlaybook({
   const m5TriggerHigh = findUnbrokenM5High();
   const m5TriggerLow = findUnbrokenM5Low();
 
+  // Causal fallback trigger evaluated against bars PRIOR to lastM5 so lastM5 crossing is reachable
+  const findPriorBreakHigh = () => {
+    if (!prevM5 || m5.length < 3) return NaN;
+    const priorEndIdx = m5.length - 2;
+    const unbrokenPriorSh = m5Struct.swingHighs
+      .filter(sh => sh.idx <= m5.length - 4 && sh.price >= prevM5.c)
+      .filter(sh => {
+        for (let k = sh.idx + 3; k <= priorEndIdx; k += 1) {
+          if (m5[k].c > sh.price) return false;
+        }
+        return true;
+      })
+      .map(sh => sh.price)
+      .sort((a, b) => a - b);
+    if (unbrokenPriorSh.length) return Number(unbrokenPriorSh[0].toFixed(2));
+    const localAbove = m5.slice(-10, -1)
+      .map(b => b.h)
+      .filter(h => h >= prevM5.c);
+    if (localAbove.length) return Number(Math.max(...localAbove).toFixed(2));
+    return NaN;
+  };
+
+  const findPriorBreakLow = () => {
+    if (!prevM5 || m5.length < 3) return NaN;
+    const priorEndIdx = m5.length - 2;
+    const unbrokenPriorSl = m5Struct.swingLows
+      .filter(sl => sl.idx <= m5.length - 4 && sl.price <= prevM5.c)
+      .filter(sl => {
+        for (let k = sl.idx + 3; k <= priorEndIdx; k += 1) {
+          if (m5[k].c < sl.price) return false;
+        }
+        return true;
+      })
+      .map(sl => sl.price)
+      .sort((a, b) => b - a);
+    if (unbrokenPriorSl.length) return Number(unbrokenPriorSl[0].toFixed(2));
+    const localBelow = m5.slice(-10, -1)
+      .map(b => b.l)
+      .filter(l => l <= prevM5.c);
+    if (localBelow.length) return Number(Math.min(...localBelow).toFixed(2));
+    return NaN;
+  };
+
+  const priorBreakHigh = findPriorBreakHigh();
+  const priorBreakLow = findPriorBreakLow();
+
   // Causal M5 close confirmation on the latest bar — must align with m5Dir & live price (prevents stale/false triggers!)
   const latestM5Break = m5Struct.lastBreak;
   const isFreshM5Break = Boolean(latestM5Break && m5.length && latestM5Break.idx >= m5.length - 2);
@@ -994,13 +1173,13 @@ export function analyzeAdaptivePlaybook({
   const m5BullBreak = Boolean(
     lastM5 && prevM5 && m5Dir !== -1 && (
       (isFreshM5Break && latestM5Break.side === 'BUY' && bullBreakHeld && (lastM5.c - lastM5.o) >= atr5 * 0.25)
-      || (Number.isFinite(m5TriggerHigh) && lastM5.c > m5TriggerHigh && prevM5.c <= m5TriggerHigh && (!Number.isFinite(refPrice) || refPrice >= m5TriggerHigh - 0.15) && (lastM5.c - lastM5.o) >= atr5 * 0.25)
+      || (Number.isFinite(priorBreakHigh) && lastM5.c > priorBreakHigh && prevM5.c <= priorBreakHigh && (!Number.isFinite(refPrice) || refPrice >= priorBreakHigh - 0.15) && (lastM5.c - lastM5.o) >= atr5 * 0.25)
     )
   );
   const m5BearBreak = Boolean(
     lastM5 && prevM5 && m5Dir !== 1 && (
       (isFreshM5Break && latestM5Break.side === 'SELL' && bearBreakHeld && (lastM5.o - lastM5.c) >= atr5 * 0.25)
-      || (Number.isFinite(m5TriggerLow) && lastM5.c < m5TriggerLow && prevM5.c >= m5TriggerLow && (!Number.isFinite(refPrice) || refPrice <= m5TriggerLow + 0.15) && (lastM5.o - lastM5.c) >= atr5 * 0.25)
+      || (Number.isFinite(priorBreakLow) && lastM5.c < priorBreakLow && prevM5.c >= priorBreakLow && (!Number.isFinite(refPrice) || refPrice <= priorBreakLow + 0.15) && (lastM5.o - lastM5.c) >= atr5 * 0.25)
     )
   );
 
@@ -1565,9 +1744,13 @@ export function backfillAdaptivePlaybookTrades({
   let curDayL = Infinity;
   let pdh = NaN;
   let pdl = NaN;
+  let pdhConsumed = false;
+  let pdlConsumed = false;
   let asiaH = -Infinity;
   let asiaL = Infinity;
   let asiaReady = false;
+  let asiaHConsumed = false;
+  let asiaLConsumed = false;
 
   const m5SwingH = [];
   const m5SwingL = [];
@@ -1597,14 +1780,19 @@ export function backfillAdaptivePlaybookTrades({
       curNyDay = ny.nyDayKey;
       curDayH = bar.h;
       curDayL = bar.l;
+      pdhConsumed = false;
+      pdlConsumed = false;
       asiaH = -Infinity;
       asiaL = Infinity;
       asiaReady = false;
+      asiaHConsumed = false;
+      asiaLConsumed = false;
     } else {
       if (bar.h > curDayH) curDayH = bar.h;
       if (bar.l < curDayL) curDayL = bar.l;
     }
-    if (ny.nyHour >= 18 || ny.nyHour < 2) {
+    // ICT Asia Range: 20:00–00:00 America/New_York (DST-aware)
+    if (ny.nyHour >= 20 && ny.nyHour <= 23) {
       if (bar.h > asiaH) asiaH = bar.h;
       if (bar.l < asiaL) asiaL = bar.l;
     } else if (!asiaReady && Number.isFinite(asiaH) && Number.isFinite(asiaL)) {
@@ -1619,8 +1807,8 @@ export function backfillAdaptivePlaybookTrades({
         if (isSwingHigh(h4, cIdx, 2, 2)) lastH4Sh = h4[cIdx].h;
         if (isSwingLow(h4, cIdx, 2, 2)) lastH4Sl = h4[cIdx].l;
       }
-      if (Number.isFinite(lastH4Sh) && hb.c > lastH4Sh) h4Dir = 1;
-      else if (Number.isFinite(lastH4Sl) && hb.c < lastH4Sl) h4Dir = -1;
+      if (Number.isFinite(lastH4Sh) && hb.c > lastH4Sh) { h4Dir = 1; lastH4Sh = NaN; }
+      else if (Number.isFinite(lastH4Sl) && hb.c < lastH4Sl) { h4Dir = -1; lastH4Sl = NaN; }
     }
 
     while (h1Ptr + 1 < h1.length && (h1[h1Ptr + 1].t + 3600) <= closeT) {
@@ -1631,8 +1819,8 @@ export function backfillAdaptivePlaybookTrades({
         if (isSwingHigh(h1, cIdx, 2, 2)) lastH1Sh = h1[cIdx].h;
         if (isSwingLow(h1, cIdx, 2, 2)) lastH1Sl = h1[cIdx].l;
       }
-      if (Number.isFinite(lastH1Sh) && hb.c > lastH1Sh) h1Dir = 1;
-      else if (Number.isFinite(lastH1Sl) && hb.c < lastH1Sl) h1Dir = -1;
+      if (Number.isFinite(lastH1Sh) && hb.c > lastH1Sh) { h1Dir = 1; lastH1Sh = NaN; }
+      else if (Number.isFinite(lastH1Sl) && hb.c < lastH1Sl) { h1Dir = -1; lastH1Sl = NaN; }
     }
 
     while (m15Ptr + 1 < m15.length && (m15[m15Ptr + 1].t + 900) <= closeT) {
@@ -1644,20 +1832,26 @@ export function backfillAdaptivePlaybookTrades({
         if (isSwingHigh(m15, cIdx, 2, 2)) { lastM15Sh = m15[cIdx].h; m15SwingH.push({ price: m15[cIdx].h, swept: false }); if (m15SwingH.length > 10) m15SwingH.shift(); }
         if (isSwingLow(m15, cIdx, 2, 2)) { lastM15Sl = m15[cIdx].l; m15SwingL.push({ price: m15[cIdx].l, swept: false }); if (m15SwingL.length > 10) m15SwingL.shift(); }
       }
-      if (Number.isFinite(lastM15Sh) && mb.c > lastM15Sh) { m15Dir = 1; lastM15Sh = NaN; }
-      else if (Number.isFinite(lastM15Sl) && mb.c < lastM15Sl) { m15Dir = -1; lastM15Sl = NaN; }
-
-      if (m15Ptr >= 2) {
-        const b0 = m15[m15Ptr - 2], b1 = m15[m15Ptr - 1], b2 = m15[m15Ptr];
-        if (b2.l > b0.h && (b2.l - b0.h) >= atr15 * 0.22 && (b2.l - b0.h) <= atr15 * 2.5) m15Fvgs.push({ side: 'BUY', lo: b0.h, hi: b2.l, mitigated: false });
-        if (b2.h < b0.l && (b0.l - b2.h) >= atr15 * 0.22 && (b0.l - b2.h) <= atr15 * 2.5) m15Fvgs.push({ side: 'SELL', lo: b2.h, hi: b0.l, mitigated: false });
-        if (b1.c < b1.o && b2.c > b1.h && (b2.c - b2.o) >= atr15 * 0.6) m15Obs.push({ side: 'BUY', lo: b1.l, hi: b1.h, mitigated: false });
-        if (b1.c > b1.o && b2.c < b1.l && (b2.o - b2.c) >= atr15 * 0.6) m15Obs.push({ side: 'SELL', lo: b1.l, hi: b1.h, mitigated: false });
+      const m15BullBreak = Number.isFinite(lastM15Sh) && mb.c > lastM15Sh;
+      const m15BearBreak = Number.isFinite(lastM15Sl) && mb.c < lastM15Sl;
+      if (m15BullBreak) {
+        m15Dir = 1;
+        lastM15Sh = NaN;
+        const ob = findOriginObOnBreak(m15, m15Ptr, 'BUY', atr15, 'M15', 10);
+        if (ob) m15Obs.push(ob);
+      } else if (m15BearBreak) {
+        m15Dir = -1;
+        lastM15Sl = NaN;
+        const ob = findOriginObOnBreak(m15, m15Ptr, 'SELL', atr15, 'M15', 10);
+        if (ob) m15Obs.push(ob);
       }
+
+      const fvg = detectFvgAtIndex(m15, m15Ptr, atr15, 900, 'M15');
+      if (fvg) m15Fvgs.push(fvg);
       if (m15Fvgs.length > 12) m15Fvgs.shift();
       if (m15Obs.length > 12) m15Obs.shift();
-      for (const z of m15Fvgs) { if (z.side === 'BUY' && mb.c < z.lo) z.mitigated = true; if (z.side === 'SELL' && mb.c > z.hi) z.mitigated = true; }
-      for (const z of m15Obs) { if (z.side === 'BUY' && mb.c < z.lo) z.mitigated = true; if (z.side === 'SELL' && mb.c > z.hi) z.mitigated = true; }
+      for (const z of m15Fvgs) { if (z.createdIdx < m15Ptr && ((z.side === 'BUY' && mb.c < z.lo) || (z.side === 'SELL' && mb.c > z.hi))) z.mitigated = true; }
+      for (const z of m15Obs) { if (z.createdIdx < m15Ptr && ((z.side === 'BUY' && mb.c < z.lo) || (z.side === 'SELL' && mb.c > z.hi))) z.mitigated = true; }
     }
 
     const m5Center = i - 2;
@@ -1673,36 +1867,50 @@ export function backfillAdaptivePlaybookTrades({
     const regime = er15 >= 0.34 ? 'EXPANSION' : (er15 < 0.24 ? 'RANGING' : 'BALANCED');
 
     let drHigh = -Infinity, drLow = Infinity;
-    for (let k = Math.max(0, m15Ptr - 23); k <= m15Ptr; k += 1) {
+    for (let k = Math.max(0, m15Ptr - 79); k <= m15Ptr; k += 1) {
       if (m15[k].h > drHigh) drHigh = m15[k].h;
       if (m15[k].l < drLow) drLow = m15[k].l;
     }
     const drSpan = drHigh - drLow;
-    const drPos = drSpan > 0.5 ? (bar.c - drLow) / drSpan : 0.5;
+    const drPos = drSpan > 0.5 ? Math.min(1, Math.max(0, (bar.c - drLow) / drSpan)) : 0.5;
 
     const swH = [];
-    if (Number.isFinite(pdh)) swH.push({ name: 'PDH', price: pdh });
-    if (asiaReady && Number.isFinite(asiaH)) swH.push({ name: 'ASIA_H', price: asiaH });
+    if (Number.isFinite(pdh) && !pdhConsumed) swH.push({ name: 'PDH', price: pdh });
+    if (asiaReady && Number.isFinite(asiaH) && !asiaHConsumed) swH.push({ name: 'ASIA_H', price: asiaH });
     for (const sh of m15SwingH.slice(-3)) if (!sh.swept) swH.push({ name: 'BSL', price: sh.price, ref: sh });
     for (const lv of swH) {
       if (bar.h > lv.price + 0.20 && bar.c < lv.price) {
         activeSweep = { side: 'SELL', levelName: lv.name, levelPrice: lv.price, m5Idx: i };
-        if (lv.ref) lv.ref.swept = true;
+        if (lv.name === 'PDH') pdhConsumed = true;
+        else if (lv.name === 'ASIA_H') asiaHConsumed = true;
+        else if (lv.ref) lv.ref.swept = true;
         break;
       }
     }
     const swL = [];
-    if (Number.isFinite(pdl)) swL.push({ name: 'PDL', price: pdl });
-    if (asiaReady && Number.isFinite(asiaL)) swL.push({ name: 'ASIA_L', price: asiaL });
+    if (Number.isFinite(pdl) && !pdlConsumed) swL.push({ name: 'PDL', price: pdl });
+    if (asiaReady && Number.isFinite(asiaL) && !asiaLConsumed) swL.push({ name: 'ASIA_L', price: asiaL });
     for (const sl of m15SwingL.slice(-3)) if (!sl.swept) swL.push({ name: 'SSL', price: sl.price, ref: sl });
     for (const lv of swL) {
       if (bar.l < lv.price - 0.20 && bar.c > lv.price) {
         activeSweep = { side: 'BUY', levelName: lv.name, levelPrice: lv.price, m5Idx: i };
-        if (lv.ref) lv.ref.swept = true;
+        if (lv.name === 'PDL') pdlConsumed = true;
+        else if (lv.name === 'ASIA_L') asiaLConsumed = true;
+        else if (lv.ref) lv.ref.swept = true;
         break;
       }
     }
-    if (activeSweep && i - activeSweep.m5Idx > 6) activeSweep = null;
+    if (Number.isFinite(pdh) && bar.c > pdh) pdhConsumed = true;
+    if (Number.isFinite(pdl) && bar.c < pdl) pdlConsumed = true;
+    if (asiaReady && Number.isFinite(asiaH) && bar.c > asiaH) asiaHConsumed = true;
+    if (asiaReady && Number.isFinite(asiaL) && bar.c < asiaL) asiaLConsumed = true;
+
+    if (activeSweep && (
+      i - activeSweep.m5Idx > 6
+      || (i > activeSweep.m5Idx && (activeSweep.side === 'SELL' ? bar.c > activeSweep.levelPrice : bar.c < activeSweep.levelPrice))
+    )) {
+      activeSweep = null;
+    }
 
     if (i <= busyUntilIdx) continue;
 
@@ -1728,10 +1936,11 @@ export function backfillAdaptivePlaybookTrades({
 
     const effH4 = h4Ptr >= 6 && h4Dir !== 0 ? h4Dir : h1Dir;
     const htfAligned = effH4 === dir && h1Dir === dir;
+    const drAllows = side === 'BUY' ? drPos <= 0.52 : drPos >= 0.48;
     let playbook = null;
     let isRunner = false;
 
-    if ((regime === 'EXPANSION' || regime === 'BALANCED') && htfAligned && m15Dir === dir) {
+    if ((regime === 'EXPANSION' || regime === 'BALANCED') && htfAligned && m15Dir === dir && drAllows) {
       let tappedPoi = false;
       for (const z of [...m15Fvgs, ...m15Obs]) {
         if (z.mitigated || z.side !== side) continue;

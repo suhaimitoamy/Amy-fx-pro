@@ -517,3 +517,22 @@ test('AmyCandleChart viewport framing helpers anchor M1/M5 cleanly around cursor
   assert.deepEqual(kept, { from: 100, to: 160 });
 });
 
+test('AmyPracticeCore.findNextKillzoneCursor aligns NY Killzone start at 07:00 NY (DST-aware)', () => {
+  const ctx = createSandbox(['app/src/main/assets/apps/academy/trading-practice/assets/js/practice-core.js']);
+  const core = ctx.AmyPracticeCore;
+
+  // Winter EST (Jan 15 2025, UTC-5): 06:00 NY = 11:00 UTC, 07:00 NY = 12:00 UTC, 08:00 NY = 13:00 UTC
+  const est0600 = Date.UTC(2025, 0, 15, 11, 0) / 1000;
+  const est0700 = Date.UTC(2025, 0, 15, 12, 0) / 1000;
+  const est0800 = Date.UTC(2025, 0, 15, 13, 0) / 1000;
+  assert.equal(core.classifyIctSession(est0700), 'New York');
+  assert.equal(core.findNextKillzoneCursor([est0600, est0700, est0800], est0600, 'New York'), est0700);
+
+  // Summer EDT (Jul 15 2025, UTC-4): 06:00 NY = 10:00 UTC, 07:00 NY = 11:00 UTC, 08:00 NY = 12:00 UTC
+  const edt0600 = Date.UTC(2025, 6, 15, 10, 0) / 1000;
+  const edt0700 = Date.UTC(2025, 6, 15, 11, 0) / 1000;
+  const edt0800 = Date.UTC(2025, 6, 15, 12, 0) / 1000;
+  assert.equal(core.classifyIctSession(edt0700), 'New York');
+  assert.equal(core.findNextKillzoneCursor([edt0600, edt0700, edt0800], edt0600, 'NY'), edt0700);
+});
+

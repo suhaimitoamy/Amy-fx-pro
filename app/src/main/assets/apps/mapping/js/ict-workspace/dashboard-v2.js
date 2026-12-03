@@ -228,21 +228,41 @@ import {
   let historyHydratedOnce = false;
   let latestTrackableZones = [];
 
-  function toNgCandles(rows) {
+  function toNgCandles(rows, tf = '') {
     if (!Array.isArray(rows) || rows.length < 15) return [];
+    const upper = String(tf || '').toUpperCase();
+    const stepSec = upper === 'M5' ? 300 : (upper === 'H1' ? 3600 : (upper === 'M15' ? 900 : 0));
+    const nowSec = Math.floor(Date.now() / 1000);
     return rows
-      .map(c => ({
-        time: Number(c.open_time ?? c.time),
-        open: Number(c.open),
-        high: Number(c.high),
-        low: Number(c.low),
-        close: Number(c.close)
-      }))
+      .map(c => {
+        const time = Number(c.open_time ?? c.time);
+        const rawClose = Number(c.close_time ?? c.closeTime);
+        const closeTime = Number.isFinite(rawClose) && rawClose > time
+          ? rawClose
+          : (stepSec > 0 && time > 0 ? time + stepSec : undefined);
+        let isClosed = c.isClosed;
+        if (c.amyfxSyntheticCurrent === true || c.isClosed === false) {
+          isClosed = false;
+        } else if (isClosed === undefined && Number.isFinite(closeTime) && closeTime > nowSec) {
+          isClosed = false;
+        }
+        return {
+          time,
+          ...(Number.isFinite(closeTime) ? { closeTime } : {}),
+          open: Number(c.open),
+          high: Number(c.high),
+          low: Number(c.low),
+          close: Number(c.close),
+          ...(isClosed !== undefined ? { isClosed } : {})
+        };
+      })
       .filter(c => Number.isFinite(c.time) && Number.isFinite(c.open) && Number.isFinite(c.high) && Number.isFinite(c.low) && Number.isFinite(c.close));
   }
 
   function extractVisualCandles(amy, tf = 'M15', livePrice = NaN) {
     const upper = String(tf || 'M15').toUpperCase();
+    const stepSec = upper === 'M5' ? 300 : (upper === 'H1' ? 3600 : 900);
+    const nowSec = Math.floor(Date.now() / 1000);
     const rawFromAmy = amy?.chartCandles?.[upper];
     let rows = Array.isArray(rawFromAmy) && rawFromAmy.length >= 6 ? rawFromAmy : null;
     if (!rows && typeof window !== 'undefined') {
@@ -255,20 +275,31 @@ import {
     }
     if (!rows) return [];
     const normalized = rows
-      .map((c, idx) => ({
-        time: Number(c.open_time ?? c.time) || idx,
-        open: Number(c.open),
-        high: Number(c.high),
-        low: Number(c.low),
-        close: Number(c.close)
-      }))
+      .map((c, idx) => {
+        const time = Number(c.open_time ?? c.time) || idx;
+        const rawClose = Number(c.close_time ?? c.closeTime);
+        const closeTime = Number.isFinite(rawClose) && rawClose > time ? rawClose : (time > 1e8 ? time + stepSec : NaN);
+        return {
+          time,
+          closeTime,
+          open: Number(c.open),
+          high: Number(c.high),
+          low: Number(c.low),
+          close: Number(c.close),
+          isClosed: c.isClosed === false || c.amyfxSyntheticCurrent === true
+            ? false
+            : (c.isClosed === true ? true : (Number.isFinite(closeTime) ? closeTime <= nowSec : true))
+        };
+      })
       .filter(c => Number.isFinite(c.open) && Number.isFinite(c.high) && Number.isFinite(c.low) && Number.isFinite(c.close) && c.open > 0);
     if (normalized.length && Number.isFinite(livePrice) && livePrice > 0) {
-      const last = { ...normalized[normalized.length - 1] };
-      last.close = livePrice;
-      if (livePrice > last.high) last.high = livePrice;
-      if (livePrice < last.low) last.low = livePrice;
-      normalized[normalized.length - 1] = last;
+      const last = normalized[normalized.length - 1];
+      if (last.isClosed === false) {
+        const updated = { ...last, close: livePrice, isClosed: false };
+        if (livePrice > updated.high) updated.high = livePrice;
+        if (livePrice < updated.low) updated.low = livePrice;
+        normalized[normalized.length - 1] = updated;
+      }
     }
     return normalized;
   }
@@ -289,7 +320,7 @@ import {
       const lastBar = rawM15[rawM15.length - 1];
       const key = `${rawM15.length}:${lastBar?.open_time}:${lastBar?.close}:${Boolean(amy)}`;
       if (dualLayerCache.m15Key !== key) {
-        dualLayerCache.m15Ng = calculateNextGenIndicators(toNgCandles(rawM15), { tf: 'M15', context: amy ? { amy } : null });
+        dualLayerCache.m15Ng = calculateNextGenIndicators(toNgCandles(rawM15, 'M15'), { tf: 'M15', context: amy ? { amy } : null });
         dualLayerCache.m15Key = key;
       }
       ngM15 = dualLayerCache.m15Ng;
@@ -311,7 +342,7 @@ import {
       const lastBar = rawM5[rawM5.length - 1];
       const key = `${rawM5.length}:${lastBar?.open_time ?? lastBar?.time}:${lastBar?.close}:${Boolean(amy)}`;
       if (dualLayerCache.m5Key !== key) {
-        dualLayerCache.m5Ng = calculateNextGenIndicators(toNgCandles(rawM5), { tf: 'M5', context: amy ? { amy } : null });
+        dualLayerCache.m5Ng = calculateNextGenIndicators(toNgCandles(rawM5, 'M5'), { tf: 'M5', context: amy ? { amy } : null });
         dualLayerCache.m5Key = key;
       }
       ngM5 = dualLayerCache.m5Ng;
@@ -330,7 +361,7 @@ import {
       const lastBar = rawH1[rawH1.length - 1];
       const key = `${rawH1.length}:${lastBar?.open_time ?? lastBar?.time}:${lastBar?.close}:${Boolean(amy)}`;
       if (dualLayerCache.h1Key !== key) {
-        dualLayerCache.h1Ng = calculateNextGenIndicators(toNgCandles(rawH1), { tf: 'H1', context: amy ? { amy } : null });
+        dualLayerCache.h1Ng = calculateNextGenIndicators(toNgCandles(rawH1, 'H1'), { tf: 'H1', context: amy ? { amy } : null });
         dualLayerCache.h1Key = key;
       }
       ngH1 = dualLayerCache.h1Ng;
@@ -1861,8 +1892,10 @@ import {
     });
   }
 
-  function normalizeTwelveDataValues(values) {
+  function normalizeTwelveDataValues(values, interval = '') {
     if (!Array.isArray(values)) return [];
+    const iv = String(interval || '').toLowerCase();
+    const fallbackStep = iv === '5min' || iv === 'm5' ? 300 : (iv === '15min' || iv === 'm15' ? 900 : (iv === '1h' || iv === 'h1' ? 3600 : 0));
     const byTime = new Map();
     for (const v of values) {
       if (!v || v.amyfxSyntheticCurrent) continue;
@@ -1882,7 +1915,19 @@ import {
       if (!Number.isFinite(sec) || !Number.isFinite(open) || !Number.isFinite(high) || !Number.isFinite(low) || !Number.isFinite(close)) {
         continue;
       }
-      byTime.set(sec, { open_time: sec, time: sec, open, high, low, close });
+      const rawClose = Number(v.close_time ?? v.closeTime);
+      const closeTime = Number.isFinite(rawClose) && rawClose > sec
+        ? rawClose
+        : (fallbackStep > 0 ? sec + fallbackStep : undefined);
+      byTime.set(sec, {
+        open_time: sec,
+        time: sec,
+        ...(Number.isFinite(closeTime) ? { close_time: closeTime, closeTime } : {}),
+        open,
+        high,
+        low,
+        close
+      });
     }
     return Array.from(byTime.values()).sort((a, b) => a.time - b.time);
   }
@@ -1902,7 +1947,7 @@ import {
         const res = await fetch(url, { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const payload = await res.json();
-        const rows = normalizeTwelveDataValues(payload?.values);
+        const rows = normalizeTwelveDataValues(payload?.values, interval);
         if (rows.length >= 25) return rows;
         lastErr = new Error('Data candle tidak cukup');
       } catch (err) {
@@ -2110,7 +2155,13 @@ import {
       if (rawCf) {
         const list = JSON.parse(rawCf);
         if (Array.isArray(list)) {
-          cashflowTotalUsd = list.reduce((acc, item) => acc + (Number(item?.amountUsd) || 0), 0);
+          cashflowTotalUsd = list.reduce((acc, item) => {
+            const amt = Number(item?.amountUsd || 0);
+            if (!Number.isFinite(amt) || amt === 0) return acc;
+            const kind = String(item?.type || '').toUpperCase();
+            if (amt < 0) return acc + amt;
+            return acc + (kind === 'WITHDRAW' ? -amt : amt);
+          }, 0);
         }
       }
     } catch (_) {}
@@ -2692,8 +2743,10 @@ import {
   let latestHistoryM15Dir = 0;
   let latestHistoryH1Dir = 0;
   let latestHistoryQuantRegime = null;
+  let latestHistoryAtr14 = NaN;
 
   function resolveH1Direction(ctx, ngH1 = null) {
+    if (String(ctx?.h1?.health || '').toUpperCase() === 'INVALIDATED') return 0;
     const h1BiasStr = String(ctx?.h1?.bias || '').toUpperCase();
     if (h1BiasStr.includes('BEAR') || ctx?.h1?.trend?.dir === -1 || ctx?.h1Dir === -1) return -1;
     if (h1BiasStr.includes('BULL') || ctx?.h1?.trend?.dir === 1 || ctx?.h1Dir === 1) return 1;
@@ -2704,6 +2757,9 @@ import {
   }
 
   function filterTrackableLivePlans(plans, m15Dir = latestHistoryM15Dir, h1Dir = latestHistoryH1Dir, nowMs = Date.now()) {
+    const effAtr = Number.isFinite(latestHistoryAtr14) && latestHistoryAtr14 > 0
+      ? latestHistoryAtr14
+      : (Number.isFinite(latestHistoryQuantRegime?.atrUsd) && latestHistoryQuantRegime.atrUsd > 0 ? latestHistoryQuantRegime.atrUsd : NaN);
     return plans.filter(p => {
       if (!p || !p.area || p.skip) return false;
       const lo = Number(p.area.low);
@@ -2717,6 +2773,7 @@ import {
         m15Dir,
         h1Dir,
         nowMs,
+        atr14: effAtr,
         quantRegime: latestHistoryQuantRegime,
         sessionMode: activeSessionMode
       });
@@ -2726,6 +2783,7 @@ import {
 
   function collectTrackableNgPlans(ngM15, ngM5) {
     const out = [];
+    const effAtr = Number.isFinite(latestHistoryAtr14) && latestHistoryAtr14 > 0 ? latestHistoryAtr14 : NaN;
     const collect = (ng, tf) => {
       if (!ng?.poi) return;
       const pushZones = (arr, kind) => {
@@ -2742,8 +2800,9 @@ import {
             side,
             tf,
             kind,
+            formedTime: z.formedTime || z.startTime || null,
             area: { low: lo, high: hi, ce },
-            sl: computeGoldSlPrice(side, lo, hi, ce, tf)
+            sl: computeGoldSlPrice(side, lo, hi, ce, tf, NaN, Number.isFinite(effAtr) ? { atr14: effAtr } : {})
           });
         }
       };
@@ -2769,7 +2828,8 @@ import {
     const lastH1 = h1Candles[h1Candles.length - 1];
     const backfillKey = `v${BACKFILL_ENGINE_VERSION}:${activeSessionMode}:${m15Candles.length}:${lastM15?.open_time || 0}:${m5Candles.length}:${lastM5?.open_time || 0}:${h1Candles.length}:${lastH1?.open_time || 0}:${historyResetFloorMs}`;
     const nowMs = Date.now();
-    const marketOpen = resolveGoldSessionState(nowMs).isOpen;
+    const sessState = resolveGoldSessionState(nowMs);
+    const marketOpen = !sessState.isClosed && sessState.status !== 'OFFLINE';
     const hadBaseline = (mappingHistoryState?.poiRecords?.length || 0) > 0 || historyHydratedOnce;
 
     let stateChanged = false;
@@ -2886,7 +2946,8 @@ import {
 
   function dispatchAdaptivePlaybookNotifications(state, livePrice) {
     const nowMs = Date.now();
-    if (!resolveGoldSessionState(nowMs).isOpen) return;
+    const sessState = resolveGoldSessionState(nowMs);
+    if (sessState.isClosed || sessState.status === 'OFFLINE') return;
     const prevSetup = loadActiveAdaptiveSetup();
     const { alerts, nextActiveSetup } = evaluateAdaptiveNotificationEvents({
       state,
@@ -3112,7 +3173,7 @@ import {
     const m15Control = String(ctx?.m15?.control || '').toUpperCase();
     if (m15Struct.includes('BEAR') || m15Control.includes('SELLER') || dashboard?.biasDir === -1) m15Dir = -1;
     else if (m15Struct.includes('BULL') || m15Control.includes('BUYER') || dashboard?.biasDir === 1) m15Dir = 1;
-    const lastEv = ng?.structure?.lastEvent || null;
+    const lastEv = (ngIsM15 ? ng?.structure?.lastEvent : null) || null;
     const lastEvBear = Boolean(lastEv && (String(lastEv.direction || lastEv.side || '').toUpperCase().includes('BEAR') || lastEv.dir === -1));
     const lastEvBull = Boolean(lastEv && (String(lastEv.direction || lastEv.side || '').toUpperCase().includes('BULL') || lastEv.dir === 1));
     const sslDiff = isSslSwept ? (rLow - livePrice) : 0;
@@ -3212,7 +3273,10 @@ import {
     const h1Health = String(ctx.h1?.health || '').toUpperCase();
     const h1BreakType = String(ctx.h1?.lastBreak?.type || '').toUpperCase() || 'Break';
     const h1Pattern = (ctx.h1?.highPattern && ctx.h1?.lowPattern) ? ` (${ctx.h1.highPattern}/${ctx.h1.lowPattern})` : '';
-    if (h1BiasStr.includes('BEAR') || ctx.h1?.trend?.dir === -1 || ctx.h1Dir === -1) {
+    if (h1Health === 'INVALIDATED') {
+      h1Dir = 0;
+      h1Desc = `Struktur batal — tunggu break baru${h1Pattern}`;
+    } else if (h1BiasStr.includes('BEAR') || ctx.h1?.trend?.dir === -1 || ctx.h1Dir === -1) {
       h1Dir = -1;
       h1Desc = h1Health === 'WEAKENING'
         ? `${h1BreakType} Bear melemah${h1Pattern}`
@@ -3417,11 +3481,14 @@ import {
     if (dot)  dot.style.left = `${pct}%`;
 
     // Range Mayor (PDL–PDH urutan Low ke High agar konsisten dengan label)
-    const pdh = Number(amy?.levels?.pdh || ng?.keyLevels?.pdh || ctx.h1?.swingHigh);
-    const pdl = Number(amy?.levels?.pdl || ng?.keyLevels?.pdl || ctx.h1?.swingLow);
+    const ngIsM15 = !ng?.tf || String(ng.tf).toUpperCase() === 'M15';
+    const rawPdh = Number(amy?.levels?.pdh || (ngIsM15 ? ng?.keyLevels?.pdh : NaN) || ctx.h1?.swingHigh);
+    const rawPdl = Number(amy?.levels?.pdl || (ngIsM15 ? ng?.keyLevels?.pdl : NaN) || ctx.h1?.swingLow);
     const majorRangeEl = $('dr-major-range');
     const majorEqEl = $('dr-major-eq');
-    const majorFmt = formatPdlPdhRange(pdl, pdh);
+    const majorFmt = formatPdlPdhRange(rawPdl, rawPdh);
+    const pdl = majorFmt.low;
+    const pdh = majorFmt.high;
     if (majorRangeEl) majorRangeEl.textContent = majorFmt.rangeText;
     if (majorEqEl) majorEqEl.textContent = majorFmt.eqText;
 
@@ -3818,6 +3885,7 @@ import {
     const liveAtr14 = (Number.isFinite(quantRegime?.atrUsd) && quantRegime.atrUsd > 0)
       ? quantRegime.atrUsd
       : computeM15Atr14(rawM15ForLive);
+    latestHistoryAtr14 = liveAtr14;
     const m15AdaptiveBounds = computeAdaptivePoiBounds(liveAtr14, 'M15');
     const MAX_STRUCTURAL_SL_BUFFER = Math.max(9.0, Number((m15AdaptiveBounds.slMaxIdeal * 0.9).toFixed(2)));
 
@@ -4291,6 +4359,35 @@ import {
       return { ...verdict, quantRegime, quantEdge, macroAlignment, quantRisk };
     }
 
+    function validateSessionAgainstClosedCandles(session, side, candles, effectiveSl) {
+      if (!session || !Array.isArray(candles) || !candles.length) return { slHit: false, tpHit: false };
+      const sinceMs = Number(session.lastSeenTime) || 0;
+      if (!sinceMs) return { slHit: false, tpHit: false };
+      const isSell = side === 'SELL';
+      const tp = Number(session.tp);
+      const hasTp = Number.isFinite(tp) && tp > 0;
+      const hasSl = Number.isFinite(effectiveSl) && effectiveSl > 0;
+      for (const bar of candles) {
+        if (!bar || bar.isClosed === false) continue;
+        const openSec = Number(bar.open_time ?? bar.openTime ?? bar.time);
+        const closeSec = Number(bar.close_time ?? bar.closeTime);
+        const barCheckMs = Number.isFinite(closeSec) && closeSec > 0
+          ? closeSec * 1000
+          : (Number.isFinite(openSec) && openSec > 0 ? (openSec + 900) * 1000 : 0);
+        if (!barCheckMs || barCheckMs <= sinceMs) continue;
+        const hi = Number(bar.high);
+        const lo = Number(bar.low);
+        if (!Number.isFinite(hi) || !Number.isFinite(lo)) continue;
+        if (hasSl && (isSell ? (hi + GOLD_SPREAD_USD) > effectiveSl : lo < effectiveSl)) {
+          return { slHit: true, tpHit: false };
+        }
+        if (session.triggered && hasTp && (isSell ? (lo + GOLD_SPREAD_USD) <= tp : hi >= tp)) {
+          return { slHit: false, tpHit: true };
+        }
+      }
+      return { slHit: false, tpHit: false };
+    }
+
     // ══════════════════════════════════════════════
     // SELL SETUP COMPUTATION & RENDER (SCALPER PRO)
     // ══════════════════════════════════════════════
@@ -4304,24 +4401,43 @@ import {
     let isSellSlHit = false;
 
     const prevSellBuf = Number.isFinite(activeSellSession?.slBuffer) ? activeSellSession.slBuffer : 1.50;
-    const prevSellEffectiveSl = Number.isFinite(Number(activeSellSession?.slLevel))
+    const hasPrevSellSlLevel = activeSellSession?.slLevel != null && activeSellSession?.slLevel !== '' && Number.isFinite(Number(activeSellSession.slLevel));
+    const prevSellEffectiveSl = hasPrevSellSlLevel
       ? Number(activeSellSession.slLevel)
       : (Number.isFinite(activeSellSession?.sl) ? activeSellSession.sl + prevSellBuf : NaN);
-    if (activeSellSession && Number.isFinite(prevSellEffectiveSl) && (livePrice + GOLD_SPREAD_USD) > prevSellEffectiveSl) {
+    const sellHistCheck = validateSessionAgainstClosedCandles(activeSellSession, 'SELL', rawM15ForLive, prevSellEffectiveSl);
+    if (activeSellSession && (sellHistCheck.slHit || (Number.isFinite(prevSellEffectiveSl) && prevSellEffectiveSl > 0 && (livePrice + GOLD_SPREAD_USD) > prevSellEffectiveSl))) {
       isSellSlHit = true;
       activeSellSession = null;
     }
 
     // Pulihkan activeSellSession TERLEBIH DAHULU sebelum menghitung SL/TP/Guard/Verdict (anti SL/RR korup)
     let restoredFromSellSession = false;
-    if (!primarySellZone && activeSellSession && activeSellSession.zone) {
-      if (Number.isFinite(activeSellSession.tp) && (livePrice + GOLD_SPREAD_USD) <= activeSellSession.tp) {
-        isSellTpHit = true;
+    const sellSessionFresh = Boolean(activeSellSession && activeSellSession.zone && (Date.now() - (Number(activeSellSession.lastSeenTime) || 0) < 4 * 3600 * 1000));
+    const sellMatchesPrimary = Boolean(
+      primarySellZone && activeSellSession?.zone
+      && Math.abs(activeSellSession.zone.low - primarySellZone.low) < 0.25
+      && Math.abs(activeSellSession.zone.high - primarySellZone.high) < 0.25
+    );
+    const sellTpHitNow = Boolean(
+      activeSellSession?.triggered
+      && (sellHistCheck.tpHit || (Number.isFinite(activeSellSession.tp) && (livePrice + GOLD_SPREAD_USD) <= activeSellSession.tp))
+    );
+    if (sellTpHitNow) {
+      isSellTpHit = true;
+    }
+    if (activeSellSession && activeSellSession.zone && (!primarySellZone || (activeSellSession.triggered && !sellMatchesPrimary && !sellTpHitNow))) {
+      if (sellTpHitNow) {
+        if (!primarySellZone) {
+          primarySellZone = activeSellSession.zone;
+          restoredFromSellSession = true;
+        }
+      } else if (sellSessionFresh) {
         primarySellZone = activeSellSession.zone;
         restoredFromSellSession = true;
-      } else if (Date.now() - activeSellSession.lastSeenTime < 4 * 3600 * 1000) {
-        primarySellZone = activeSellSession.zone;
-        restoredFromSellSession = true;
+        activeSellSession.lastSeenTime = Date.now();
+      } else {
+        activeSellSession = null;
       }
     }
 
@@ -4338,7 +4454,8 @@ import {
           isRejection: sellNeedRej
         })
       : rawSlSell;
-    const slLevelSellNum = (restoredFromSellSession && Number.isFinite(Number(activeSellSession?.slLevel)))
+    const hasRestoredSellSl = restoredFromSellSession && activeSellSession?.slLevel != null && activeSellSession?.slLevel !== '' && Number.isFinite(Number(activeSellSession.slLevel));
+    const slLevelSellNum = hasRestoredSellSl
       ? Number(activeSellSession.slLevel)
       : computedSellSl;
     const sellMinSl = Number.isFinite(liveAtr14) && liveAtr14 > 0
@@ -4352,6 +4469,7 @@ import {
 
     if (primarySellZone && primarySellZone.breached) {
       isSellSlHit = true;
+      activeSellSession = null;
     } else if (primarySellZone && !restoredFromSellSession && Number.isFinite(trueSlBoundary)) {
       const sameZone = activeSellSession?.zone
         && Math.abs(activeSellSession.zone.low - primarySellZone.low) < 0.25
@@ -4360,18 +4478,23 @@ import {
       const prevTriggered = sameZone ? Boolean(activeSellSession.triggered) : false;
       const prevTrigPrice = sameZone ? activeSellSession.triggeredPrice : null;
 
-      activeSellSession = {
-        zone: primarySellZone,
-        sl: trueSlBoundary,
-        slBuffer: sellSlBuf,
-        slLevel: Number.isFinite(slLevelSellNum) ? slLevelSellNum.toFixed(2) : null,
-        slName: invSell?.name || 'Batas Atas POI',
-        tp: tpCandSell?.v,
-        tpName: tpCandSell?.name || 'SSL M15',
-        triggered: Boolean(prevTriggered || inZoneNow),
-        triggeredPrice: prevTrigPrice || (inZoneNow ? livePrice : null),
-        lastSeenTime: Date.now()
-      };
+      if (!(activeSellSession?.triggered && !sameZone && !isSellTpHit)) {
+        activeSellSession = {
+          zone: primarySellZone,
+          sl: trueSlBoundary,
+          slBuffer: sellSlBuf,
+          slLevel: Number.isFinite(slLevelSellNum) ? slLevelSellNum.toFixed(2) : null,
+          slName: invSell?.name || 'Batas Atas POI',
+          tp: tpCandSell?.v,
+          tpName: tpCandSell?.name || 'SSL M15',
+          triggered: Boolean(prevTriggered || inZoneNow),
+          triggeredPrice: prevTrigPrice || (inZoneNow ? livePrice : null),
+          lastSeenTime: Date.now()
+        };
+      }
+      if (activeSellSession?.triggered && Number.isFinite(activeSellSession.tp) && (livePrice + GOLD_SPREAD_USD) <= activeSellSession.tp) {
+        isSellTpHit = true;
+      }
     }
 
     if (primarySellZone && !primarySellZone.breached && activeSellSession) {
@@ -4379,7 +4502,7 @@ import {
         isSellTesting = true;
         activeSellSession.triggered = true;
         if (!activeSellSession.triggeredPrice) activeSellSession.triggeredPrice = livePrice;
-      } else if (activeSellSession.triggered && livePrice < primarySellZone.low - 0.30 && (!Number.isFinite(activeSellSession.tp) || livePrice > activeSellSession.tp)) {
+      } else if (!isSellTpHit && activeSellSession.triggered && livePrice < primarySellZone.low - 0.30 && (!Number.isFinite(activeSellSession.tp) || (livePrice + GOLD_SPREAD_USD) > activeSellSession.tp)) {
         isSellReacting = true;
       }
     }
@@ -4666,24 +4789,43 @@ import {
     let isBuySlHit = false;
 
     const prevBuyBuf = Number.isFinite(activeBuySession?.slBuffer) ? activeBuySession.slBuffer : 1.50;
-    const prevBuyEffectiveSl = Number.isFinite(Number(activeBuySession?.slLevel))
+    const hasPrevBuySlLevel = activeBuySession?.slLevel != null && activeBuySession?.slLevel !== '' && Number.isFinite(Number(activeBuySession.slLevel));
+    const prevBuyEffectiveSl = hasPrevBuySlLevel
       ? Number(activeBuySession.slLevel)
       : (Number.isFinite(activeBuySession?.sl) ? activeBuySession.sl - prevBuyBuf : NaN);
-    if (activeBuySession && Number.isFinite(prevBuyEffectiveSl) && livePrice < prevBuyEffectiveSl) {
+    const buyHistCheck = validateSessionAgainstClosedCandles(activeBuySession, 'BUY', rawM15ForLive, prevBuyEffectiveSl);
+    if (activeBuySession && (buyHistCheck.slHit || (Number.isFinite(prevBuyEffectiveSl) && prevBuyEffectiveSl > 0 && livePrice < prevBuyEffectiveSl))) {
       isBuySlHit = true;
       activeBuySession = null;
     }
 
     // Pulihkan activeBuySession TERLEBIH DAHULU sebelum menghitung SL/TP/Guard/Verdict (anti SL/RR korup)
     let restoredFromBuySession = false;
-    if (!primaryBuyZone && activeBuySession && activeBuySession.zone) {
-      if (Number.isFinite(activeBuySession.tp) && livePrice >= activeBuySession.tp) {
-        isBuyTpHit = true;
+    const buySessionFresh = Boolean(activeBuySession && activeBuySession.zone && (Date.now() - (Number(activeBuySession.lastSeenTime) || 0) < 4 * 3600 * 1000));
+    const buyMatchesPrimary = Boolean(
+      primaryBuyZone && activeBuySession?.zone
+      && Math.abs(activeBuySession.zone.low - primaryBuyZone.low) < 0.25
+      && Math.abs(activeBuySession.zone.high - primaryBuyZone.high) < 0.25
+    );
+    const buyTpHitNow = Boolean(
+      activeBuySession?.triggered
+      && (buyHistCheck.tpHit || (Number.isFinite(activeBuySession.tp) && livePrice >= activeBuySession.tp))
+    );
+    if (buyTpHitNow) {
+      isBuyTpHit = true;
+    }
+    if (activeBuySession && activeBuySession.zone && (!primaryBuyZone || (activeBuySession.triggered && !buyMatchesPrimary && !buyTpHitNow))) {
+      if (buyTpHitNow) {
+        if (!primaryBuyZone) {
+          primaryBuyZone = activeBuySession.zone;
+          restoredFromBuySession = true;
+        }
+      } else if (buySessionFresh) {
         primaryBuyZone = activeBuySession.zone;
         restoredFromBuySession = true;
-      } else if (Date.now() - activeBuySession.lastSeenTime < 4 * 3600 * 1000) {
-        primaryBuyZone = activeBuySession.zone;
-        restoredFromBuySession = true;
+        activeBuySession.lastSeenTime = Date.now();
+      } else {
+        activeBuySession = null;
       }
     }
 
@@ -4700,7 +4842,8 @@ import {
           isRejection: buyNeedRej
         })
       : rawSlBuy;
-    const slLevelBuyNum = (restoredFromBuySession && Number.isFinite(Number(activeBuySession?.slLevel)))
+    const hasRestoredBuySl = restoredFromBuySession && activeBuySession?.slLevel != null && activeBuySession?.slLevel !== '' && Number.isFinite(Number(activeBuySession.slLevel));
+    const slLevelBuyNum = hasRestoredBuySl
       ? Number(activeBuySession.slLevel)
       : computedBuySl;
     const buyMinSl = Number.isFinite(liveAtr14) && liveAtr14 > 0
@@ -4714,6 +4857,7 @@ import {
 
     if (primaryBuyZone && primaryBuyZone.breached) {
       isBuySlHit = true;
+      activeBuySession = null;
     } else if (primaryBuyZone && !restoredFromBuySession && Number.isFinite(trueBuySlBoundary)) {
       const sameZone = activeBuySession?.zone
         && Math.abs(activeBuySession.zone.low - primaryBuyZone.low) < 0.25
@@ -4722,18 +4866,23 @@ import {
       const prevTriggered = sameZone ? Boolean(activeBuySession.triggered) : false;
       const prevTrigPrice = sameZone ? activeBuySession.triggeredPrice : null;
 
-      activeBuySession = {
-        zone: primaryBuyZone,
-        sl: trueBuySlBoundary,
-        slBuffer: buySlBuf,
-        slLevel: Number.isFinite(slLevelBuyNum) ? slLevelBuyNum.toFixed(2) : null,
-        slName: invBuy?.name || 'Batas Bawah POI',
-        tp: tpCandBuy?.v,
-        tpName: tpCandBuy?.name || 'BSL M15',
-        triggered: Boolean(prevTriggered || inZoneNow),
-        triggeredPrice: prevTrigPrice || (inZoneNow ? livePrice : null),
-        lastSeenTime: Date.now()
-      };
+      if (!(activeBuySession?.triggered && !sameZone && !isBuyTpHit)) {
+        activeBuySession = {
+          zone: primaryBuyZone,
+          sl: trueBuySlBoundary,
+          slBuffer: buySlBuf,
+          slLevel: Number.isFinite(slLevelBuyNum) ? slLevelBuyNum.toFixed(2) : null,
+          slName: invBuy?.name || 'Batas Bawah POI',
+          tp: tpCandBuy?.v,
+          tpName: tpCandBuy?.name || 'BSL M15',
+          triggered: Boolean(prevTriggered || inZoneNow),
+          triggeredPrice: prevTrigPrice || (inZoneNow ? livePrice : null),
+          lastSeenTime: Date.now()
+        };
+      }
+      if (activeBuySession?.triggered && Number.isFinite(activeBuySession.tp) && livePrice >= activeBuySession.tp) {
+        isBuyTpHit = true;
+      }
     }
 
     if (primaryBuyZone && !primaryBuyZone.breached && activeBuySession) {
@@ -4741,7 +4890,7 @@ import {
         isBuyTesting = true;
         activeBuySession.triggered = true;
         if (!activeBuySession.triggeredPrice) activeBuySession.triggeredPrice = livePrice;
-      } else if (activeBuySession.triggered && livePrice > primaryBuyZone.high + 0.30 && (!Number.isFinite(activeBuySession.tp) || livePrice < activeBuySession.tp)) {
+      } else if (!isBuyTpHit && activeBuySession.triggered && livePrice > primaryBuyZone.high + 0.30 && (!Number.isFinite(activeBuySession.tp) || livePrice < activeBuySession.tp)) {
         isBuyReacting = true;
       }
     }
@@ -5126,7 +5275,7 @@ import {
         plan,
         balanceUsd: syncedAccount?.balanceUsd || 0,
         baseRiskPct: baseProfileRiskPct,
-        verdictSkip: Boolean(verdict?.skip || dailyGuard?.status === 'HARD_STOP'),
+        verdictSkip: Boolean(verdict?.skip || dailyGuard?.status === 'LOCKED' || dailyGuard?.status === 'HARD_STOP'),
         newsLocked: newsStatus === 'NEWS_LOCK',
         calculateLotFn: calculateLotAndRisk
       });
@@ -5327,7 +5476,8 @@ import {
         renderAdaptivePlaybookDeck(window.amyfxLastContext, p);
         updateDealingRange(window.amyfxLastContext);
       }
-      if (resolveGoldSessionState(now).isOpen) tickMappingHistory(p);
+      const sessNow = resolveGoldSessionState(now);
+      if (!sessNow.isClosed && sessNow.status !== 'OFFLINE') tickMappingHistory(p);
     }
   }
 

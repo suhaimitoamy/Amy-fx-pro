@@ -381,9 +381,20 @@ document.addEventListener('DOMContentLoaded', () => {
       const raw = localStorage.getItem('amy_daily_guard_snapshot_v1');
       if (!raw) return null;
       const snap = JSON.parse(raw);
-      const shifted = new Date(Date.now() + (8 * 3600 * 1000));
-      const todayKey = `${shifted.getUTCFullYear()}-${String(shifted.getUTCMonth() + 1).padStart(2, '0')}-${String(shifted.getUTCDate()).padStart(2, '0')}`;
-      if (!snap || snap.dayKey !== todayKey) return null;
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/New_York',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        hourCycle: 'h23'
+      }).formatToParts(new Date());
+      const p = Object.fromEntries(parts.map(x => [x.type, x.value]));
+      const base = new Date(Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day)));
+      if (Number(p.hour) >= 17) base.setUTCDate(base.getUTCDate() + 1);
+      const todayKey = base.toISOString().slice(0, 10);
+      const snapKey = snap && (snap.dayKey || snap.todayKey);
+      if (!snap || snapKey !== todayKey) return null;
       const st = String(snap.status || '').toUpperCase();
       if (st === 'LOCKED') return { status: 'LOCKED', text: 'Batas Harian Tercapai' };
       if (st === 'WARNING') return { status: 'WARNING', text: `Guard: Sisa ${Math.max(0, Number(snap.remainingLosses ?? 1))} SL` };
@@ -4388,6 +4399,7 @@ if (!window.amyHapticListenerAdded) {
       if (day === 'Sat') return false;
       if (day === 'Fri' && hour >= 17) return false;
       if (day === 'Sun' && hour < 17) return false;
+      if (hour === 17) return false;
       return true;
     } catch {
       return true;
@@ -4432,10 +4444,14 @@ if (!window.amyHapticListenerAdded) {
       .then(data => {
         if (!data || data.ok === false) return;
         const ctx = data.context || {};
+        if (!ctx.fresh) return;
         const price = Number(ctx.price || data.price || 0);
         const rw = ctx.recentWindow || null;
         const winHigh = Number((rw && rw.high) || (ctx.candle && ctx.candle.high) || price || 0);
         const winLow = Number((rw && rw.low) || (ctx.candle && ctx.candle.low) || price || 0);
+        const rwFromMs = rw && Number.isFinite(Number(rw.fromTime))
+          ? (Number(rw.fromTime) > 1e12 ? Number(rw.fromTime) : Number(rw.fromTime) * 1000)
+          : 0;
         if (!Number.isFinite(price) || price <= 0) return;
 
         // Sinkron & evaluasi alarm harga apabila price-alert-manager tidak aktif
@@ -4449,8 +4465,14 @@ if (!window.amyHapticListenerAdded) {
                 if (!item || item.status !== 'ACTIVE') return item;
                 const target = Number(item.targetPrice);
                 if (!Number.isFinite(target) || target <= 0) return item;
-                const crossedAbove = item.condition === 'CROSS_ABOVE' && (price >= target || winHigh >= target);
-                const crossedBelow = item.condition === 'CROSS_BELOW' && (price <= target || winLow <= target);
+                const rawCreated = item.createdAt;
+                const createdNum = Number(rawCreated);
+                const createdMs = rawCreated != null && rawCreated !== '' && Number.isFinite(createdNum)
+                  ? (createdNum > 1e12 ? createdNum : createdNum * 1000)
+                  : (rawCreated ? Date.parse(rawCreated) : 0);
+                const canUseWin = Boolean(rw && rwFromMs > 0 && (!Number.isFinite(createdMs) || createdMs <= 0 || rwFromMs >= createdMs));
+                const crossedAbove = item.condition === 'CROSS_ABOVE' && (price >= target || (canUseWin && winHigh >= target));
+                const crossedBelow = item.condition === 'CROSS_BELOW' && (price <= target || (canUseWin && winLow <= target));
                 if (!crossedAbove && !crossedBelow) return item;
                 changed = true;
                 const dirText = item.condition === 'CROSS_ABOVE' ? 'menembus ke atas' : 'menembus ke bawah';
@@ -4473,6 +4495,7 @@ if (!window.amyHapticListenerAdded) {
           }
         } catch {}
 
+        if (ctx.news?.status === 'NEWS_LOCK' || String(ctx.session || '').trim().toUpperCase() === 'PASAR TUTUP') return;
         const poiList = Array.isArray(ctx.poiList) ? ctx.poiList : [];
         if (!poiList.length) return;
         let notifiedMap = {};

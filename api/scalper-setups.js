@@ -2,6 +2,7 @@ import { buildMarketContext, isGoldMarketOpen, synthesizeD1FromH1 } from '../lib
 import { evaluateSixDrivers, SIX_ENGINE_VERSION } from '../lib/scalper-engine/six-drivers.mjs';
 import { baseVisuals } from '../lib/scalper-engine/amy-ict.mjs';
 import { analyzeAdaptivePlaybook, ADAPTIVE_TRAIL_MODES } from '../app/src/main/assets/apps/mapping/js/ict-workspace/adaptive-playbook-engine.js';
+import { calculateNextGenIndicators } from '../app/src/main/assets/apps/mapping/js/ict-workspace/nextgen-indicators.js';
 
 let cachePayload = null;
 let cacheTime = 0;
@@ -225,16 +226,38 @@ export default async function handler(req, res) {
 
     const liveTickPrice = Number(context?.price) || m5.at(-1)?.close || m15.at(-1)?.close || NaN;
     const levelsObj = context?.amy?.levels || {};
+    const toNgCandles = (rows) => (Array.isArray(rows) ? rows : [])
+      .map(c => ({
+        time: Number(c.open_time ?? c.time),
+        open: Number(c.open),
+        high: Number(c.high),
+        low: Number(c.low),
+        close: Number(c.close)
+      }))
+      .filter(c => Number.isFinite(c.time) && Number.isFinite(c.open) && Number.isFinite(c.high) && Number.isFinite(c.low) && Number.isFinite(c.close) && c.open > 0);
+    const ngM15 = m15.length >= 20 ? calculateNextGenIndicators(toNgCandles(m15), { tf: 'M15', context }) : null;
+    const ngM5 = m5.length >= 20 ? calculateNextGenIndicators(toNgCandles(m5), { tf: 'M5', context }) : null;
+    const ngH1 = h1.length >= 20 ? calculateNextGenIndicators(toNgCandles(h1), { tf: 'H1', context }) : null;
+    const ngKl = ngM15?.keyLevels || {};
     const adaptivePlaybook = analyzeAdaptivePlaybook({
       h1Candles: h1,
       m15Candles: m15,
       m5Candles: m5,
       livePrice: liveTickPrice,
       nowMs: now,
-      pdh: Number(levelsObj.pdh),
-      pdl: Number(levelsObj.pdl),
-      asiaHigh: Number(levelsObj.asiaHigh),
-      asiaLow: Number(levelsObj.asiaLow),
+      pdh: Number(ngKl.pdh ?? levelsObj.pdh),
+      pdl: Number(ngKl.pdl ?? levelsObj.pdl),
+      asiaHigh: Number(ngKl.asiaHigh ?? levelsObj.asiaHigh),
+      asiaLow: Number(ngKl.asiaLow ?? levelsObj.asiaLow),
+      pdhConsumed: Boolean(ngKl.pdhConsumed),
+      pdlConsumed: Boolean(ngKl.pdlConsumed),
+      pwhConsumed: Boolean(ngKl.pwhConsumed),
+      pwlConsumed: Boolean(ngKl.pwlConsumed),
+      asiaHighConsumed: Boolean(ngKl.asiaHighConsumed),
+      asiaLowConsumed: Boolean(ngKl.asiaLowConsumed),
+      ngM15,
+      ngM5,
+      ngH1,
       trailMode: ADAPTIVE_TRAIL_MODES.R_STEP
     });
     context.adaptivePlaybook = adaptivePlaybook;
@@ -265,28 +288,27 @@ export default async function handler(req, res) {
       // 1. Sinyal engine legacy (amy_entry_v3 / Pullback CISD) dinonaktifkan permanen
       // Sistem notifikasi kini 100% didedikasikan untuk siklus POI M5 & M15 (FVG & OB)
 
-      // 2. Evaluasi Six Drivers Turnamen
+      // 2. Evaluasi Six Drivers Turnamen (Silent server policy: hanya emit setup CONFIRMED)
       for (const driver of driverEvaluation.drivers || []) {
-        if (driver.plan && (driver.state === 'CONFIRMED' || driver.state === 'ARMED' || driver.state === 'WAITING_M5_BREAK')) {
-          const formedAtSec = driver.plan.formedAt ? Math.floor(new Date(driver.plan.formedAt).getTime() / 1000) : (m15.at(-1)?.close_time || m15[0]?.close_time || nowSec);
+        if (driver.plan && driver.state === 'CONFIRMED') {
+          const rawFormedAt = driver.plan.formedAt;
+          const formedAtNum = Number(rawFormedAt);
+          const parsedFormedSec = rawFormedAt != null && rawFormedAt !== '' && Number.isFinite(formedAtNum)
+            ? (formedAtNum > 1e12 ? Math.floor(formedAtNum / 1000) : Math.floor(formedAtNum))
+            : (rawFormedAt ? Math.floor(new Date(rawFormedAt).getTime() / 1000) : NaN);
+          const formedAtSec = Number.isFinite(parsedFormedSec) && parsedFormedSec > 0
+            ? parsedFormedSec
+            : (m15.at(-1)?.close_time || m15[0]?.close_time || nowSec);
           const setupId = driver.setupId || `${driver.id}_${driver.plan.direction}_${formedAtSec}`;
-          const isConfirmed = driver.state === 'CONFIRMED';
-          const actualEntry = isConfirmed && driver.plan.confirmedEntry
+          const isConfirmed = true;
+          const actualEntry = driver.plan.confirmedEntry
             ? driver.plan.confirmedEntry
             : driver.plan.entry;
           const actualRisk = Math.abs(actualEntry - driver.plan.stopLoss);
           const dirSign = driver.plan.direction === 'BUY' ? 1 : -1;
-          const actualTarget = isConfirmed && actualRisk > 0
+          const actualTarget = actualRisk > 0
             ? Math.round((actualEntry + dirSign * actualRisk * driver.rr) * 10000) / 10000
             : driver.plan.target;
-
-          // Cek apakah harga saat ini sudah mencapai/menyentuh entry limit
-          const curPrice = m5.at(-1)?.close || m15.at(-1)?.close || null;
-          const isLimitTriggered = !isConfirmed && curPrice != null && actualEntry != null && (
-            (driver.plan.direction === 'BUY' && curPrice <= actualEntry && curPrice > driver.plan.stopLoss) ||
-            (driver.plan.direction === 'SELL' && curPrice >= actualEntry && curPrice < driver.plan.stopLoss)
-          );
-          const finalStatus = isConfirmed || isLimitTriggered ? 'ACTIVE' : 'WAITING_TRIGGER';
 
           active.push({
             id: setupId,
@@ -298,7 +320,7 @@ export default async function handler(req, res) {
             timeframe: 'M15',
             symbol: 'XAU/USD',
             direction: driver.plan.direction,
-            status: finalStatus,
+            status: 'ACTIVE',
             recommendationStatus: 'VALID',
             entry: actualEntry,
             stopLoss: driver.plan.stopLoss,
@@ -312,15 +334,9 @@ export default async function handler(req, res) {
             marketEntry: driver.plan.marketEntry || actualEntry,
             dualEntry: driver.plan.dualEntry || null,
             risk: actualRisk > 0 ? Math.round(actualRisk * 100) / 100 : 1.5,
-            priority: isConfirmed ? 2 : (isLimitTriggered ? 2 : 3),
-            note: isConfirmed
-              ? 'Konfirmasi M5 close terpicu · Market Execution'
-              : (isLimitTriggered
-                  ? 'Harga menyentuh level limit · Posisi berjalan'
-                  : (driver.state === 'WAITING_M5_BREAK'
-                      ? 'Retest zona tercapai · Menunggu break M5'
-                      : `Menunggu pullback ke zona OTE [${driver.plan.zoneLow} – ${driver.plan.zoneHigh}]`)),
-            createdAt: driver.plan.formedAt || new Date(formedAtSec * 1000).toISOString()
+            priority: 2,
+            note: 'Konfirmasi M5 close terpicu · Market Execution',
+            createdAt: new Date(formedAtSec * 1000).toISOString()
           });
         }
       }

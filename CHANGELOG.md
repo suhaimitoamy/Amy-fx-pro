@@ -1,3 +1,10 @@
+## 2.0.0-pro.492
+
+- fix(ict-audit): Audit dan perbaikan menyeluruh logika koding ICT di seluruh modul Amy FX Pro:
+  1. **Disiplin Closed-Candle & Struktur ICT (`nextgen-indicators.js`, `adaptive-playbook-engine.js`, `ict-canvas.js`, `opencharts-plugins.js`):** Mencegah mutasi/repainting candle belum close, bucket `PWH`/`PWL` berbasis `17:00 America/New_York`, penandaan `bslConsumed`/`sslConsumed` saat BOS/MSS, pencegahan break dua arah serentak, penjagaan `protectedLow`/`protectedHigh` & Dealing Range, pelestarian EQH/EQL, invalidasi sweep pada body close melewati pool, syarat displacement+kontiguitas FVG dan BOS/MSS OB, serta perbaikan marker sweep & pemisah sesi NY DST.
+  2. **Cockpit Mapping, Causal Backtest & Eksekusi (`dashboard-v2.js`, `mapping-history-engine.js`, `mapping-visuals.js`, `dealing-range-chart.js`, `lot-calculator.js`, `advisor-panel.js`, `trade-lifecycle-tracker.js`, `price-alert-manager.js`):** Perbaikan `.isOpen` agar notifikasi Adaptive & live history berjalan, perbaikan `isSellTpHit`/`isBuyTpHit` saat POI utuh, guard `Number(null)` pada `slLevel`, *Ask spread* pada `isSellReacting` & BUY Limit CE, `dailyGuard === 'LOCKED'`, eliminasi *lookahead bias* (`closeTime <= targetSec`), urutan Entry sebelum TP1 di `ARMED_LIMIT`, serta pengetatan OTE & simulasi SELL.
+  3. **Session Clock, Backend Scalper, Replay & Academy (`market-session-clock.js`, `amy-ict.mjs`/`amy-ict.js`, `market-context.mjs`, `six-drivers.mjs`, `api/scalper-setups.js`, `app.js`, `engine.js`, `DriverSetupSyncWorker.kt`, `trade-engine.js`, `practice-core.js`, `levels-1-2.js`, `levels-5-6.js`):** Penyelarasan jam `17:00 NY` rollover & DST di backend/frontend/Android, toleransi rollover harian `six-drivers`, penutupan celah `MISSED`-as-`READY`, validasi `winFromMs >= triggeredAt` di Android Worker, simulasi Bid/Ask spread di semua order Replay, serta sinkronisasi jam sesi Academy.
+
 ## 2.0.0-pro.491
 
 - feat(ai-studio): Sinkronisasi penuh pembaruan dari Google AI Studio (`Amy-fx-ai-studio` `7eb7e27`) dengan mempertahankan fitur eksklusif Pro (`OpenCharts v4` plugins, tracking baca Academy Android, & notifikasi Android):

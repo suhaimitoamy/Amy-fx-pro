@@ -4,6 +4,7 @@
 // Dispatches Android notifications and renders Win Rate Archive tab.
 
 export const STORAGE_KEY = 'amyfx_trade_lifecycle_history';
+export const GOLD_SPREAD_USD = 0.30;
 export const UNIFIED_TRADE_STATES = Object.freeze({
   ARMED_LIMIT: 'ARMED_LIMIT',
   ACTIVE_RUNNING: 'ACTIVE_RUNNING',
@@ -131,6 +132,7 @@ export function trackAssistantPlan(plan, priceOverride = null) {
   }
 
   const currentPrice = priceOverride != null ? priceOverride : getCurrentPrice();
+  const spreadUsd = Number.isFinite(Number(plan?.spreadUsd)) ? Math.max(0, Number(plan.spreadUsd)) : GOLD_SPREAD_USD;
   let initialStatus = plan.status === 'ACTIVE' ? 'ACTIVE_RUNNING' : 'ARMED_LIMIT';
   let triggeredAt = plan.status === 'ACTIVE' ? Date.now() : null;
 
@@ -140,8 +142,8 @@ export function trackAssistantPlan(plan, priceOverride = null) {
       if (currentPrice >= tp1) {
         return null;
       }
-      // Jika harga saat ini sudah mencapai atau menyentuh entry (tapi belum tembus SL)
-      if (currentPrice <= entry && currentPrice > sl) {
+      // Jika Ask saat ini sudah mencapai atau menyentuh entry (tapi Bid belum tembus SL)
+      if (currentPrice + spreadUsd <= entry && currentPrice > sl) {
         initialStatus = 'ACTIVE_RUNNING';
         triggeredAt = Date.now();
       } else if (currentPrice <= sl) {
@@ -154,10 +156,10 @@ export function trackAssistantPlan(plan, priceOverride = null) {
       if (currentPrice <= tp1) {
         return null;
       }
-      if (currentPrice >= entry && currentPrice < sl) {
+      if (currentPrice >= entry && currentPrice + spreadUsd < sl) {
         initialStatus = 'ACTIVE_RUNNING';
         triggeredAt = Date.now();
-      } else if (currentPrice >= sl) {
+      } else if (currentPrice + spreadUsd >= sl) {
         // Harga sudah melampaui SL
         return null;
       }
@@ -172,6 +174,7 @@ export function trackAssistantPlan(plan, priceOverride = null) {
     sl,
     tp1,
     tp2,
+    spreadUsd,
     risk: Number((Math.abs(entry - sl)).toFixed(2)),
     status: initialStatus,
     signalName: plan.signalName || plan.driverName || plan.model || `${side} ENTRY`,
@@ -211,59 +214,59 @@ export function updatePrice(price, high = null, low = null, timestamp = null) {
     const trade = trades[i];
     trade.notified = trade.notified || {};
 
-    // 1. TRANSISI: ARMED_LIMIT -> ACTIVE_RUNNING
+    const spreadUsd = Number.isFinite(Number(trade.spreadUsd)) ? Math.max(0, Number(trade.spreadUsd)) : GOLD_SPREAD_USD;
+    const tsNum = Number(timestamp);
+    const normEventMs = Number.isFinite(tsNum) && tsNum > 0 ? (tsNum > 1e11 ? tsNum : tsNum * 1000) : Date.now();
+
+    // 1. TRANSISI: ARMED_LIMIT -> ACTIVE_RUNNING (cek Entry fill sebelum MISSED TP1)
     if (trade.status === 'ARMED_LIMIT') {
       let triggered = false;
 
       if (trade.side === 'BUY') {
-        const touchHigh = high != null && Number.isFinite(high) ? high : price;
-        if (touchHigh >= trade.tp1) {
-          trade.status = 'MISSED';
-          trade.cancelReason = 'TP1 reached before Entry fill';
-          trade.closedAt = timestamp ? (timestamp > 1e11 ? timestamp : timestamp * 1000) : Date.now();
-          changed = true;
-          continue;
-        }
-
         const touchLow = low != null && Number.isFinite(low) ? low : price;
-        if (touchLow <= trade.entry) {
-          // Validasi tidak langsung tembus SL
+        const touchHigh = high != null && Number.isFinite(high) ? high : price;
+        if (touchLow + spreadUsd <= trade.entry) {
+          // Validasi tidak langsung tembus SL (Bid low)
           if (touchLow <= trade.sl) {
             trade.status = 'CANCELLED';
             trade.cancelReason = 'Gapped through SL';
+            trade.closedAt = normEventMs;
             changed = true;
             continue;
           }
           triggered = true;
-        }
-      } else {
-        // SELL
-        const touchLow = low != null && Number.isFinite(low) ? low : price;
-        if (touchLow <= trade.tp1) {
+        } else if (touchHigh >= trade.tp1) {
           trade.status = 'MISSED';
           trade.cancelReason = 'TP1 reached before Entry fill';
-          trade.closedAt = timestamp ? (timestamp > 1e11 ? timestamp : timestamp * 1000) : Date.now();
+          trade.closedAt = normEventMs;
           changed = true;
           continue;
         }
-
+      } else {
+        // SELL: Entry fills on Bid high; SL/TP exit on Ask (+spreadUsd)
         const touchHigh = high != null && Number.isFinite(high) ? high : price;
+        const touchLow = low != null && Number.isFinite(low) ? low : price;
         if (touchHigh >= trade.entry) {
-          if (touchHigh >= trade.sl) {
+          if (touchHigh + spreadUsd >= trade.sl) {
             trade.status = 'CANCELLED';
             trade.cancelReason = 'Gapped through SL';
+            trade.closedAt = normEventMs;
             changed = true;
             continue;
           }
           triggered = true;
+        } else if (touchLow + spreadUsd <= trade.tp1) {
+          trade.status = 'MISSED';
+          trade.cancelReason = 'TP1 reached before Entry fill';
+          trade.closedAt = normEventMs;
+          changed = true;
+          continue;
         }
       }
 
       if (triggered) {
-        const tsNum = Number(timestamp);
-        const normMs = Number.isFinite(tsNum) && tsNum > 0 ? (tsNum > 1e11 ? tsNum : tsNum * 1000) : Date.now();
         trade.status = 'ACTIVE_RUNNING';
-        trade.triggeredAt = normMs;
+        trade.triggeredAt = normEventMs;
         changed = true;
 
         if (!trade.notified.ACTIVE_RUNNING) {
@@ -283,11 +286,10 @@ export function updatePrice(price, high = null, low = null, timestamp = null) {
       const curLow = low != null && Number.isFinite(low) ? low : curPrice;
 
       if (trade.side === 'BUY') {
-        // Cek Stop Loss terlebih dahulu (prinsip proteksi risiko)
+        // Cek Stop Loss terlebih dahulu (Bid low / curPrice)
         if (curLow <= trade.sl || curPrice <= trade.sl) {
-          const tsNum = Number(timestamp);
           trade.status = 'CLOSED_SL';
-          trade.closedAt = Number.isFinite(tsNum) && tsNum > 0 ? (tsNum > 1e11 ? tsNum : tsNum * 1000) : Date.now();
+          trade.closedAt = normEventMs;
           trade.closePrice = trade.sl;
           const lossPts = Number(Math.abs(trade.entry - trade.sl).toFixed(2));
           trade.profitPoints = -lossPts;
@@ -302,15 +304,14 @@ export function updatePrice(price, high = null, low = null, timestamp = null) {
             triggerHaptic(50);
           }
         }
-        // Cek Take Profit
+        // Cek Take Profit (Bid high / curPrice)
         else if (curHigh >= trade.tp1 || curPrice >= trade.tp1) {
           const hitTp2 = trade.tp2 && (curHigh >= trade.tp2 || curPrice >= trade.tp2);
           const tpPrice = hitTp2 ? trade.tp2 : trade.tp1;
           const gainPts = Number(Math.abs(tpPrice - trade.entry).toFixed(2));
-          const tsNum = Number(timestamp);
 
           trade.status = 'CLOSED_TP';
-          trade.closedAt = Number.isFinite(tsNum) && tsNum > 0 ? (tsNum > 1e11 ? tsNum : tsNum * 1000) : Date.now();
+          trade.closedAt = normEventMs;
           trade.closePrice = tpPrice;
           trade.profitPoints = gainPts;
           trade.closeReason = hitTp2 ? 'TP2' : 'TP1';
@@ -325,12 +326,10 @@ export function updatePrice(price, high = null, low = null, timestamp = null) {
           }
         }
       } else {
-        // SELL
-        // Cek Stop Loss terlebih dahulu
-        if (curHigh >= trade.sl || curPrice >= trade.sl) {
-          const tsNum = Number(timestamp);
+        // SELL: SL & TP exit on Ask (Bid + spreadUsd)
+        if (curHigh + spreadUsd >= trade.sl || curPrice + spreadUsd >= trade.sl) {
           trade.status = 'CLOSED_SL';
-          trade.closedAt = Number.isFinite(tsNum) && tsNum > 0 ? (tsNum > 1e11 ? tsNum : tsNum * 1000) : Date.now();
+          trade.closedAt = normEventMs;
           trade.closePrice = trade.sl;
           const lossPts = Number(Math.abs(trade.sl - trade.entry).toFixed(2));
           trade.profitPoints = -lossPts;
@@ -345,15 +344,14 @@ export function updatePrice(price, high = null, low = null, timestamp = null) {
             triggerHaptic(50);
           }
         }
-        // Cek Take Profit
-        else if (curLow <= trade.tp1 || curPrice <= trade.tp1) {
-          const hitTp2 = trade.tp2 && (curLow <= trade.tp2 || curPrice <= trade.tp2);
+        // Cek Take Profit (Ask low / curPrice + spreadUsd)
+        else if (curLow + spreadUsd <= trade.tp1 || curPrice + spreadUsd <= trade.tp1) {
+          const hitTp2 = trade.tp2 && (curLow + spreadUsd <= trade.tp2 || curPrice + spreadUsd <= trade.tp2);
           const tpPrice = hitTp2 ? trade.tp2 : trade.tp1;
           const gainPts = Number(Math.abs(trade.entry - tpPrice).toFixed(2));
-          const tsNum = Number(timestamp);
 
           trade.status = 'CLOSED_TP';
-          trade.closedAt = Number.isFinite(tsNum) && tsNum > 0 ? (tsNum > 1e11 ? tsNum : tsNum * 1000) : Date.now();
+          trade.closedAt = normEventMs;
           trade.closePrice = tpPrice;
           trade.profitPoints = gainPts;
           trade.closeReason = hitTp2 ? 'TP2' : 'TP1';
@@ -390,14 +388,17 @@ function dispatchLifecycleChange() {
 }
 
 export function computeWinRateStats(closedTrades = []) {
-  const total = closedTrades.length;
-  const wins = closedTrades.filter(t => t.status === 'CLOSED_TP' || (t.profitPoints != null && t.profitPoints > 0)).length;
-  const losses = closedTrades.filter(t => t.status === 'CLOSED_SL' || (t.profitPoints != null && t.profitPoints < 0)).length;
+  const executedTrades = (Array.isArray(closedTrades) ? closedTrades : []).filter(
+    t => t && t.status !== 'MISSED' && t.status !== 'CANCELLED' && t.status !== 'CANCELLED_GAP'
+  );
+  const total = executedTrades.length;
+  const wins = executedTrades.filter(t => t.status === 'CLOSED_TP' || (t.profitPoints != null && t.profitPoints > 0)).length;
+  const losses = executedTrades.filter(t => t.status === 'CLOSED_SL' || (t.profitPoints != null && t.profitPoints < 0)).length;
   const winRate = total > 0 ? (wins / total) * 100 : 0;
-  const totalPoints = closedTrades.reduce((acc, t) => acc + (Number(t.profitPoints) || 0), 0);
+  const totalPoints = executedTrades.reduce((acc, t) => acc + (Number(t.profitPoints) || 0), 0);
 
-  const winSum = closedTrades.filter(t => (t.profitPoints || 0) > 0).reduce((acc, t) => acc + t.profitPoints, 0);
-  const lossSum = Math.abs(closedTrades.filter(t => (t.profitPoints || 0) < 0).reduce((acc, t) => acc + t.profitPoints, 0));
+  const winSum = executedTrades.filter(t => (t.profitPoints || 0) > 0).reduce((acc, t) => acc + t.profitPoints, 0);
+  const lossSum = Math.abs(executedTrades.filter(t => (t.profitPoints || 0) < 0).reduce((acc, t) => acc + t.profitPoints, 0));
 
   const avgWin = wins > 0 ? winSum / wins : 0;
   const avgLoss = losses > 0 ? lossSum / losses : 0;

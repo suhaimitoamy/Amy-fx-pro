@@ -138,3 +138,16 @@ test('Item 1.45: computeFractalTwinMatches eliminates lookahead path bias on SEL
   assert.ok(matchedSellTrap, `Must match window at ${windowTargetTimeStr}`);
   assert.equal(matchedSellTrap.result, 'LOSS', 'Sell setup must be LOSS when spike hits SL first');
 });
+
+test('Regression: advisor-panel handles NEUTRAL bias safely and enforces strict OTE (21-38% / 62-79%)', () => {
+  const panel = setupEnvironment();
+  const neutralRes = panel.computeFractalTwinMatches([], 'NEUTRAL', { slBuf: 4.0, tpTarget: 6.4 }, 3.5);
+  assert.equal(neutralRes.total_matches_found, 0);
+  assert.equal(neutralRes.bullish_stats.winrate_pct, 0);
+  assert.equal(neutralRes.scalper_stats.scalp_winrate_pct, 0);
+
+  // SELL anchor matching on short buffer should orient anchors consistently
+  const sellAnchorRes = panel.computeFractalTwinMatches([], 'SELL', { slBuf: 4.0, tpTarget: 6.4 }, 3.5);
+  assert.equal(sellAnchorRes.total_matches_found, 6);
+  assert.ok(sellAnchorRes.average_similarity >= 80);
+});

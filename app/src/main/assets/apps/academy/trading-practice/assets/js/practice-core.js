@@ -141,12 +141,12 @@
   }
 
   // Find next cursor timestamp in timeline that enters targetSession killzone open
-  // targetSession: 'Asia' (20:00 NY), 'London' (02:00 NY), 'New York' (08:00 NY)
+  // targetSession: 'Asia' (20:00–00:00 NY), 'London' (02:00–05:00 NY), 'New York' (07:00–11:00 NY)
   function findNextKillzoneCursor(timeline, currentCursor, targetSession) {
     if (!Array.isArray(timeline) || !timeline.length) return null;
     var target = String(targetSession || 'London').toLowerCase();
-    var targetStartHour = target === 'asia' ? 20 : (target === 'new york' || target === 'ny' ? 8 : 2);
-    var targetEndHour = target === 'asia' ? 23 : (target === 'new york' || target === 'ny' ? 11 : 5);
+    var targetStartHour = target === 'asia' ? 20 : (target === 'new york' || target === 'ny' ? 7 : 2);
+    var targetEndHour = target === 'asia' ? 23 : (target === 'new york' || target === 'ny' ? 10 : 5);
 
     var cur = finite(currentCursor);
     var startIdx = 0;

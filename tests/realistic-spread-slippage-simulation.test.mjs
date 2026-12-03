@@ -78,3 +78,87 @@ test('Item 2.40: trade-engine records realistic fillPrice and adjusted realized 
   // 19.85 / 10.15 = 1.96 R (realistic, slightly lower than idealized 2.0 R due to spread & slippage!)
   assert.equal(evaluated.r, 1.96);
 });
+
+test('Bid/Ask spread is stored on LIMIT/STOP/MARKET and enforced on triggers and SL/TP exits', () => {
+  const engine = setupEngine();
+
+  // 1. BUY LIMIT stores spreadUsd/spreadPoints and triggers on Ask (low + spreadPoints <= entry), exits on Bid
+  const buyLimit = engine.create({
+    bias: 'BUY',
+    orderType: 'LIMIT',
+    entry: 2650.00,
+    stopLoss: 2645.00,
+    takeProfit: 2660.00,
+    tradeTime: 1000,
+    currentPrice: 2655.00,
+    spreadUsd: 0.34
+  });
+  assert.equal(buyLimit.spreadUsd, 0.34);
+  assert.equal(buyLimit.spreadPoints, 0.34);
+  assert.equal(buyLimit.spreadPips, 3.4);
+
+  // Bid low 2649.80 -> Ask low = 2650.14 > 2650.00 -> must NOT fill yet
+  const nearMiss = { time: 1060, open: 2653.00, high: 2654.00, low: 2649.80, close: 2652.00 };
+  const waitEval = engine.evaluate(buyLimit, [nearMiss]);
+  assert.equal(waitEval.entryStatus, 'WAITING_FILL');
+
+  // Bid low 2649.66 -> Ask low = 2650.00 <= 2650.00 -> fills at entry 2650.00
+  const askFillBar = { time: 1120, open: 2652.00, high: 2652.50, low: 2649.66, close: 2651.50 };
+  const filledBuy = engine.evaluate(buyLimit, [nearMiss, askFillBar]);
+  assert.equal(filledBuy.entryStatus, 'ACTIVE');
+  assert.equal(filledBuy.fillPrice, 2650.00);
+
+  // BUY TP exits on Bid (high >= 2660.00)
+  const tpBar = { time: 1180, open: 2651.50, high: 2660.00, low: 2651.00, close: 2659.50 };
+  const wonBuy = engine.evaluate(filledBuy, [nearMiss, askFillBar, tpBar]);
+  assert.equal(wonBuy.result, 'WIN');
+  assert.equal(wonBuy.exitPrice, 2660.00);
+
+  // 2. BUY STOP stores spreadUsd/spreadPoints and triggers on Ask (high + spreadPoints >= entry)
+  const buyStop = engine.create({
+    bias: 'BUY',
+    orderType: 'STOP',
+    entry: 2655.00,
+    stopLoss: 2650.00,
+    takeProfit: 2665.00,
+    tradeTime: 1000,
+    currentPrice: 2652.00,
+    spreadUsd: 0.30
+  });
+  assert.equal(buyStop.spreadUsd, 0.30);
+  assert.equal(buyStop.spreadPoints, 0.30);
+
+  // Bid high 2654.75 -> Ask high = 2655.05 >= 2655.00 -> triggers BUY STOP
+  const stopTriggerBar = { time: 1060, open: 2652.00, high: 2654.75, low: 2651.50, close: 2654.50 };
+  const activeStop = engine.evaluate(buyStop, [stopTriggerBar]);
+  assert.equal(activeStop.entryStatus, 'ACTIVE');
+  assert.equal(activeStop.fillPrice, 2655.00);
+
+  // 3. SELL LIMIT triggers on Bid, but SL & TP exit on Ask (candle + spreadPoints)
+  const sellLimit = engine.create({
+    bias: 'SELL',
+    orderType: 'LIMIT',
+    entry: 2660.00,
+    stopLoss: 2665.00,
+    takeProfit: 2650.00,
+    tradeTime: 1000,
+    currentPrice: 2655.00,
+    spreadUsd: 0.34
+  });
+  assert.equal(sellLimit.spreadUsd, 0.34);
+  assert.equal(sellLimit.spreadPoints, 0.34);
+
+  // Bid high reaches 2660.00 -> fills SELL LIMIT at 2660.00
+  const sellFillBar = { time: 1060, open: 2656.00, high: 2660.00, low: 2655.50, close: 2658.00 };
+  // Bid low 2650.00 -> Ask low = 2650.34 > 2650.00 -> TP NOT hit yet!
+  const sellTpMissBar = { time: 1120, open: 2658.00, high: 2659.00, low: 2650.00, close: 2651.00 };
+  const stillOpenSell = engine.evaluate(sellLimit, [sellFillBar, sellTpMissBar]);
+  assert.equal(stillOpenSell.entryStatus, 'ACTIVE');
+  assert.equal(stillOpenSell.result, 'OPEN');
+
+  // Bid high 2664.70 -> Ask high = 2665.04 >= 2665.00 -> SL hit on Ask!
+  const sellSlBar = { time: 1180, open: 2655.00, high: 2664.70, low: 2654.50, close: 2664.00 };
+  const lostSell = engine.evaluate(sellLimit, [sellFillBar, sellTpMissBar, sellSlBar]);
+  assert.equal(lostSell.result, 'LOSS');
+  assert.equal(lostSell.exitPrice, 2665.00);
+});

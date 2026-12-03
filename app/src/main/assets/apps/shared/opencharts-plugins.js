@@ -512,11 +512,14 @@
       if (ny.minutesOfDay >= 17 * 60) dayMs += 86400000;
       const tradingDay = Math.floor(dayMs / 86400000);
       if (this._options.sessionStart === 'wita-killzones') {
-        const wita = this._witaParts(timeSec);
-        const h = wita.hour;
-        // 08:00 Asia | 15:00/16:00 London | 20:00/21:00 NY
-        const nyHour = Math.floor(ny.minutesOfDay / 60);
-        const block = h >= 8 && nyHour < 3 ? 'ASIA' : (nyHour >= 3 && nyHour < 8 ? 'LONDON' : 'NY');
+        const m = ny.minutesOfDay;
+        // DST-aware America/New_York ICT windows:
+        // 20:00–00:00 NY ASIA | 02:00–05:00 NY LONDON | 07:00–17:00 NY NY | 17:00–18:00 NY ROLLOVER
+        let block = 'OFF';
+        if (m >= 17 * 60 && m < 18 * 60) block = 'ROLLOVER';
+        else if (m >= 20 * 60) block = 'ASIA';
+        else if (m >= 2 * 60 && m < 5 * 60) block = 'LONDON';
+        else if (m >= 7 * 60 && m < 17 * 60) block = 'NY';
         return `${tradingDay}:${block}`;
       }
       return tradingDay;

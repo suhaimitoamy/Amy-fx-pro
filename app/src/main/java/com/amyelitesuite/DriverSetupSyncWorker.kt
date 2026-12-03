@@ -108,14 +108,16 @@ class DriverSetupSyncWorker(
         val prefs = applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val news = result.optJSONObject("news")
         if (news?.optString("status") == "NEWS_LOCK") {
+            val nowMs = System.currentTimeMillis()
             val newsKey = "news_lock_" + (news.optString("note").hashCode())
-            if (!prefs.contains(newsKey)) {
+            val lastNewsMs = prefs.getLong(newsKey, 0L)
+            if (lastNewsMs <= 0L || nowMs - lastNewsMs >= 2L * 3600L * 1000L) {
                 showDriverNotification(
                     "🛡️ Tahan Dulu: Pasar Lagi Liar",
                     news.optString("note", "Ada rilis berita USD berdampak tinggi. Menunda eksekusi."),
                     "news_lock"
                 )
-                prefs.edit().putLong(newsKey, System.currentTimeMillis()).apply()
+                prefs.edit().putLong(newsKey, nowMs).apply()
             }
         }
     }
@@ -201,11 +203,9 @@ class DriverSetupSyncWorker(
         } catch (_: Exception) { 0L }
         val isPlanFresh = planFormedSec <= 0L || (nowSec - planFormedSec in 0L..900L)
 
-        if (newsStatus == "NEWS_LOCK") {
-            badge = "NEWS_LOCK"
-            notifTitle = "🛡️ Asisten Amy: NEWS LOCK Aktif"
-            notifBody = news?.optString("note", "Pasar sangat liar dan rawan slippage. Jangan entry sebelum volatilitas stabil.").orEmpty()
-            notify = true
+        if (newsStatus == "NEWS_LOCK" || newsStatus == "UNVERIFIED") {
+            android.util.Log.d("AmyFX-DriverWorker", "News gate ($newsStatus), assistant/setup alerts suppressed.")
+            return
         } else {
             val adaptiveObj = payload?.optJSONObject("adaptivePlaybook") ?: contextObj.optJSONObject("adaptivePlaybook")
             if (adaptiveObj != null) {
@@ -342,18 +342,30 @@ class DriverSetupSyncWorker(
         val recentWin = contextObj.optJSONObject("recentWindow")
         val winHigh = recentWin?.optDouble("high", 0.0) ?: 0.0
         val winLow = recentWin?.optDouble("low", 0.0) ?: 0.0
-        val effHigh = listOf(cHigh, winHigh, currentPrice).filter { it > 0.0 }.maxOrNull() ?: currentPrice
-        val effLow = listOf(cLow, winLow, currentPrice).filter { it > 0.0 }.minOrNull() ?: currentPrice
+        val winFromMs = (recentWin?.optLong("fromTime", 0L) ?: 0L) * 1000L
 
         // 1. Cek Step-Trailing Milestones (+1.2R BEP / +2.2R Lock +1.0R / SL Ketat) dari setup TRIGGERED terakhir
         val savedJson = prefs.getString("active_adaptive_setup_json", null)
         if (!savedJson.isNullOrBlank() && currentPrice > 0.0) {
             try {
                 val active = JSONObject(savedJson)
-                val ageMs = nowMs - active.optLong("triggeredAt", nowMs)
+                val triggeredAt = active.optLong("triggeredAt", nowMs)
+                val ageMs = nowMs - triggeredAt
                 if (ageMs > 12L * 3600L * 1000L) {
                     prefs.edit().remove("active_adaptive_setup_json").apply()
                 } else {
+                    val canUseWin = recentWin != null && winFromMs > 0L && winFromMs >= triggeredAt
+                    val effHigh = if (canUseWin) {
+                        listOf(cHigh, winHigh, currentPrice).filter { it > 0.0 }.maxOrNull() ?: currentPrice
+                    } else {
+                        listOf(cHigh, currentPrice).filter { it > 0.0 }.maxOrNull() ?: currentPrice
+                    }
+                    val effLow = if (canUseWin) {
+                        listOf(cLow, winLow, currentPrice).filter { it > 0.0 }.minOrNull() ?: currentPrice
+                    } else {
+                        listOf(cLow, currentPrice).filter { it > 0.0 }.minOrNull() ?: currentPrice
+                    }
+
                     val id = active.optString("id", "")
                     val pbName = active.optString("playbookName", "Adaptive M5")
                     val side = active.optString("side", "BUY")
@@ -364,6 +376,8 @@ class DriverSetupSyncWorker(
                     val bepPrice = active.optDouble("bepPrice", 0.0)
                     val lock1Price = active.optDouble("lock1Price", 0.0)
                     val lock1Sl = active.optDouble("lock1Sl", 0.0)
+                    val activeTrailMode = active.optString("trailMode", adaptiveObj.optString("trailMode", "R_STEP"))
+                    val isFixedTrail = activeTrailMode.equals("FIXED_USD", ignoreCase = true)
                     var bepHit = active.optBoolean("bepHit", false)
                     var lock1Hit = active.optBoolean("lock1Hit", false)
 
@@ -374,7 +388,8 @@ class DriverSetupSyncWorker(
                     if (hitSl) {
                         if (!bepHit && !lock1Hit) {
                             val slKey = "adaptive_sl_$id"
-                            if (!prefs.contains(slKey)) {
+                            val lastSlMs = prefs.getLong(slKey, 0L)
+                            if (lastSlMs <= 0L || nowMs - lastSlMs >= 12L * 3600L * 1000L) {
                                 showDriverNotification(
                                     "🛡️ SL Ketat Tersentuh · $pbName $side",
                                     String.format(java.util.Locale.US, "Batas SL Swing M5 $%.2f tersentuh (-%dp). Disiplin risiko terjaga.", sl, riskPips),
@@ -387,11 +402,16 @@ class DriverSetupSyncWorker(
                     } else if (hitLock1 && !lock1Hit) {
                         active.put("bepHit", true)
                         active.put("lock1Hit", true)
+                        if (lock1Sl > 0.0 && ((isBuy && lock1Sl > sl) || (!isBuy && lock1Sl < sl))) {
+                            active.put("sl", lock1Sl)
+                        }
                         prefs.edit().putString("active_adaptive_setup_json", active.toString()).apply()
                         val lockKey = "adaptive_lock_$id"
-                        if (!prefs.contains(lockKey)) {
+                        val lastLockMs = prefs.getLong(lockKey, 0L)
+                        if (lastLockMs <= 0L || nowMs - lastLockMs >= 12L * 3600L * 1000L) {
+                            val lockLabel = if (isFixedTrail) "+150p Lock +50p" else "+2.2R Lock +1.0R"
                             showDriverNotification(
-                                "🔒 +2.2R Lock +1.0R · $pbName $side",
+                                "🔒 $lockLabel · $pbName $side",
                                 String.format(java.util.Locale.US, "Harga sentuh $%.2f. Geser SL kunci profit ke $%.2f!", lock1Price, lock1Sl),
                                 lockKey
                             )
@@ -399,11 +419,16 @@ class DriverSetupSyncWorker(
                         }
                     } else if (hitBep && !bepHit) {
                         active.put("bepHit", true)
+                        if (entry > 0.0 && ((isBuy && entry > sl) || (!isBuy && entry < sl))) {
+                            active.put("sl", entry)
+                        }
                         prefs.edit().putString("active_adaptive_setup_json", active.toString()).apply()
                         val bepKey = "adaptive_bep_$id"
-                        if (!prefs.contains(bepKey)) {
+                        val lastBepMs = prefs.getLong(bepKey, 0L)
+                        if (lastBepMs <= 0L || nowMs - lastBepMs >= 12L * 3600L * 1000L) {
+                            val bepLabel = if (isFixedTrail) "+80p BEP" else "+1.2R BEP"
                             showDriverNotification(
-                                "🛡️ +1.2R BEP Tercapai · $pbName $side",
+                                "🛡️ $bepLabel Tercapai · $pbName $side",
                                 String.format(java.util.Locale.US, "Harga sentuh $%.2f. Geser SL ke Entry $%.2f (Bebas Risiko).", bepPrice, entry),
                                 bepKey
                             )
@@ -414,10 +439,12 @@ class DriverSetupSyncWorker(
             } catch (_: Exception) {}
         }
 
-        // 2. Evaluasi Playbook Aktif (TRIGGERED / ARMED / WHIPSAW_SHIELD)
+        // 2. Evaluasi Playbook Aktif (TRIGGERED / ARMED / WHIPSAW_SHIELD / ROLLOVER_SHIELD)
         val pb = adaptiveObj.optJSONObject("activePlaybook") ?: return
         val plan = adaptiveObj.optJSONObject("executionPlan") ?: return
         val kz = adaptiveObj.optJSONObject("killzone")
+        val trailMode = adaptiveObj.optString("trailMode", "R_STEP")
+        val isFixedMode = trailMode.equals("FIXED_USD", ignoreCase = true)
         val pbId = pb.optString("id", "")
         val pbName = pb.optString("shortName", pb.optString("name", "Adaptive"))
         val status = pb.optString("status", "STANDBY")
@@ -439,16 +466,18 @@ class DriverSetupSyncWorker(
 
         val sideIcon = if (side == "SELL") "🔴" else "🟢"
 
-        if (status == "BLOCKED" && pbId == "WHIPSAW_SHIELD" && kz?.optBoolean("inKillzone", false) == true) {
-            val bucket = nowMs / (30L * 60L * 1000L)
-            val key = "adaptive_whipsaw_$bucket"
-            if (!prefs.contains(key)) {
-                showDriverNotification(
-                    "🛡️ Perisai Whipsaw Aktif · Tahan Entry",
-                    pb.optString("detail", "Volatilitas acak ekstrem. Tahan entry sampai arah jelas."),
-                    key
-                )
-                prefs.edit().putLong(key, nowMs).apply()
+        if (status == "BLOCKED") {
+            if (pbId == "WHIPSAW_SHIELD" && kz?.optBoolean("inKillzone", false) == true) {
+                val bucket = nowMs / (30L * 60L * 1000L)
+                val key = "adaptive_whipsaw_$bucket"
+                if (!prefs.contains(key)) {
+                    showDriverNotification(
+                        "🛡️ Perisai Whipsaw Aktif · Tahan Entry",
+                        pb.optString("detail", "Volatilitas acak ekstrem. Tahan entry sampai arah jelas."),
+                        key
+                    )
+                    prefs.edit().putLong(key, nowMs).apply()
+                }
             }
             return
         }
@@ -458,14 +487,16 @@ class DriverSetupSyncWorker(
         if (status == "TRIGGERED") {
             val setupId = String.format(java.util.Locale.US, "%s_%s_%.1f_%.1f", pbId, side, entry, sl)
             val trigKey = "adaptive_trig_$setupId"
-            val bepText = if (bepPrice > 0.0) String.format(java.util.Locale.US, "BEP +1.2R $%.2f", bepPrice) else "BEP +1.2R"
+            val bepBaseLabel = if (isFixedMode) "BEP +80p" else "BEP +1.2R"
+            val bepText = if (bepPrice > 0.0) String.format(java.util.Locale.US, "%s $%.2f", bepBaseLabel, bepPrice) else bepBaseLabel
             val targetText = if (isRunner) {
                 if (maxRunner > 0.0) String.format(java.util.Locale.US, "Runner 9R $%.2f", maxRunner) else "Runner 2R–9R"
             } else {
                 if (swingTp > 0.0) String.format(java.util.Locale.US, "Swing $%.2f", swingTp) else "Scalp Swing"
             }
 
-            if (!prefs.contains(trigKey)) {
+            val lastTrigMs = prefs.getLong(trigKey, 0L)
+            if (lastTrigMs <= 0L || nowMs - lastTrigMs >= 12L * 3600L * 1000L) {
                 val activeJson = JSONObject().apply {
                     put("id", setupId)
                     put("playbookId", pbId)
@@ -477,6 +508,7 @@ class DriverSetupSyncWorker(
                     put("bepPrice", bepPrice)
                     put("lock1Price", lock1Price)
                     put("lock1Sl", lock1Sl)
+                    put("trailMode", trailMode)
                     put("bepHit", false)
                     put("lock1Hit", false)
                     put("triggeredAt", nowMs)
@@ -498,7 +530,8 @@ class DriverSetupSyncWorker(
         } else if (status == "ARMED") {
             val armedId = String.format(java.util.Locale.US, "%s_%s_%.1f", pbId, side, entry)
             val armedKey = "adaptive_armed_$armedId"
-            if (!prefs.contains(armedKey)) {
+            val lastArmedMs = prefs.getLong(armedKey, 0L)
+            if (lastArmedMs <= 0L || nowMs - lastArmedMs >= 4L * 3600L * 1000L) {
                 val detail = pb.optString("detail", "Setup siaga di lokasi")
                 showDriverNotification(
                     "👀 $sideIcon $pbName · Siaga di Lokasi ($side)",
@@ -857,7 +890,7 @@ class DriverSetupSyncWorker(
         if (!AmyFxNotificationGate.shouldNotify(applicationContext, gateKey, System.currentTimeMillis())) {
             return
         }
-        AmyFxNotificationGate.markNotified(applicationContext, "global|$title|$body", System.currentTimeMillis())
+        AmyFxNotificationGate.markNotified(applicationContext, gateKey, System.currentTimeMillis())
 
         createMarketContextChannel()
         val targetUrl = "https://appassets.androidplatform.net/assets/apps/mapping/index.html#Dashboard"

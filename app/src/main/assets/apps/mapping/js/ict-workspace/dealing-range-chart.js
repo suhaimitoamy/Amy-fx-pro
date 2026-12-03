@@ -155,20 +155,22 @@ export function computeDealingRangePosition({
     overflowUsd = Number((lo - price).toFixed(2));
   }
 
-  const topStatus = isBullBreakout ? 'BREAK' : (isBslSwept || outOfRange === 'ABOVE' ? 'SWEPT' : 'INTACT');
-  const botStatus = isBearBreakdown ? 'BREAK' : (isSslSwept || outOfRange === 'BELOW' ? 'SWEPT' : 'INTACT');
+  const bullBreakout = Boolean(isBullBreakout || (outOfRange === 'ABOVE' && rawPct > 102));
+  const bearBreakdown = Boolean(isBearBreakdown || (outOfRange === 'BELOW' && rawPct < -2));
+  const topStatus = bullBreakout ? 'BREAK' : (isBslSwept || outOfRange === 'ABOVE' ? 'SWEPT' : 'INTACT');
+  const botStatus = bearBreakdown ? 'BREAK' : (isSslSwept || outOfRange === 'BELOW' ? 'SWEPT' : 'INTACT');
 
   let zoneKey = 'no_trade_eq';
   let zoneLabel = 'Equilibrium · No-Trade';
   let shortZoneLabel = 'EQ · No-Trade';
   let tone = 'eq';
 
-  if (isBullBreakout || (outOfRange === 'ABOVE' && rawPct > 102)) {
+  if (bullBreakout) {
     zoneKey = 'breakout_bull';
     zoneLabel = `Breakout di atas ${tName}`;
     shortZoneLabel = `Breakout > ${tName}`;
     tone = 'break';
-  } else if (isBearBreakdown || (outOfRange === 'BELOW' && rawPct < -2)) {
+  } else if (bearBreakdown) {
     zoneKey = 'breakdown_bear';
     zoneLabel = `Breakdown di bawah ${bName}`;
     shortZoneLabel = `Breakdown < ${bName}`;
@@ -960,7 +962,8 @@ export function createDealingRangeChart(element, { onCrosshairChange = null } = 
     // 4. No-Trade EQ Band (47.5%–52.5%) with subtle diagonal hatch
     if (yNtHi != null && yNtLo != null && yNtLo > yNtHi) {
       const ntH = Math.max(8, yNtLo - yNtHi);
-      const ntTop = yEq - ntH / 2;
+      const ntMid = (yNtHi + yNtLo) / 2;
+      const ntTop = ntMid - ntH / 2;
       ctx.fillStyle = p.eqFill;
       ctx.fillRect(spineX, ntTop, plotRight - spineX, ntH);
 

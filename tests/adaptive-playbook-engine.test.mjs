@@ -5,6 +5,7 @@ import {
   ADAPTIVE_ENGINE_VERSION,
   ADAPTIVE_TRAIL_MODES,
   ADAPTIVE_MANUAL_MODES,
+  getNyClockInfo,
   classifyUserKillzone,
   computeStepTrailingLadder,
   aggregateBarsByPeriod,
@@ -613,4 +614,337 @@ test('Phone & Web/API notification pipeline (api/scalper-setups, dashboard-v2, D
   const actSrc = fs.readFileSync('app/src/main/java/com/amyelitesuite/MainActivity.kt', 'utf8');
   assert.match(actSrc, /terkonfirmasi m5/);
   assert.match(actSrc, /siaga di lokasi/);
+});
+
+test('Regression 1: Closed-candle discipline ignores forming M5 bar (isClosed: false / closedOnly) for breaks, RUN, and SWEEP', () => {
+  const nowSec = Math.floor(Date.UTC(2026, 4, 14, 6, 15, 0) / 1000); // London KZ
+  const h1 = makeTrendingBars(60, nowSec - 60 * 3600, 3600, 3500, 1.0, 1.2);
+  const m15 = makeTrendingBars(60, nowSec - 60 * 900, 900, 3580, 0.5, 1.0);
+  const m5Base = makeRangingBars(30, nowSec - 30 * 300, 300, 3615, 1.8);
+
+  // Case A: Unclosed forming M5 bar marked isClosed: false attempts a huge PDH RUN + break
+  const m5WithUnclosed = [
+    ...m5Base,
+    { time: nowSec, open: 3616.0, high: 3626.0, low: 3615.5, close: 3625.0, isClosed: false }
+  ];
+  const resA = analyzeAdaptivePlaybook({
+    h1Candles: h1,
+    m15Candles: m15,
+    m5Candles: m5WithUnclosed,
+    livePrice: 3625.0,
+    nowMs: nowSec * 1000,
+    pdh: 3620,
+    pdl: 3560
+  });
+  assert.equal(resA.liquidityEvent.kind, 'NONE');
+  assert.equal(resA.structure.m5.bullBreak, false);
+
+  // Case B: closedOnly: true ignores live unfinished bar whose t + 300 > nowSec
+  const m5WithFormingTs = [
+    ...m5Base,
+    { time: nowSec - 120, open: 3617.0, high: 3623.0, low: 3616.0, close: 3618.0 } // open 2m ago, closes at nowSec + 180
+  ];
+  const resB = analyzeAdaptivePlaybook({
+    h1Candles: h1,
+    m15Candles: m15,
+    m5Candles: m5WithFormingTs,
+    livePrice: 3618.0,
+    nowMs: nowSec * 1000,
+    pdh: 3620,
+    pdl: 3560,
+    closedOnly: true
+  });
+  assert.equal(resB.liquidityEvent.kind, 'NONE');
+  assert.equal(resB.structure.m5.bullBreak, false);
+});
+
+test('Regression 2: Fallback FVG requires displacement & contiguity (rejects weekend/rollover gap) and OB requires BOS/MSS + body range', () => {
+  // Friday 16:45 NY (20:45 UTC in May EDT) -> Sunday 18:00 NY (22:00 UTC) weekend gap
+  const friClosePreSec = Math.floor(Date.UTC(2026, 4, 15, 20, 45, 0) / 1000);
+  const sunOpenSec = Math.floor(Date.UTC(2026, 4, 17, 22, 0, 0) / 1000);
+  const h1 = makeTrendingBars(50, sunOpenSec - 50 * 3600, 3600, 3600, 0.2, 1.0);
+  const m15 = makeRangingBars(20, friClosePreSec - 20 * 900, 900, 3600, 1.0);
+  // Weekend gap FVG lookalike across Fri -> Sun
+  m15.push({ time: friClosePreSec, open: 3600, high: 3602, low: 3599, close: 3601 });
+  m15.push({ time: sunOpenSec, open: 3608, high: 3615, low: 3607, close: 3614 });
+  m15.push({ time: sunOpenSec + 900, open: 3614, high: 3617, low: 3613, close: 3616 });
+  // Follow with flat small candles so no real OB/FVG forms afterwards
+  for (let i = 2; i <= 10; i += 1) {
+    m15.push({ time: sunOpenSec + i * 900, open: 3616, high: 3616.4, low: 3615.6, close: 3616.1 });
+  }
+  const m5 = makeRangingBars(30, sunOpenSec + 10 * 900 - 30 * 300, 300, 3616, 0.4);
+  const res = analyzeAdaptivePlaybook({
+    h1Candles: h1,
+    m15Candles: m15,
+    m5Candles: m5,
+    livePrice: 3616.1,
+    nowMs: (sunOpenSec + 11 * 900) * 1000
+  });
+  assert.equal(res.zoneSource, 'LOCAL_FALLBACK');
+  // Must NOT create a phantom FVG across the weekend gap
+  assert.equal(res.watchZones.lower.poi, null);
+
+  // Now verify OB uses body range and only forms on a genuine BOS/MSS (not a 2-bar engulfing inside flat range)
+  const nowSec = Math.floor(Date.UTC(2026, 4, 14, 10, 0, 0) / 1000);
+  const h1Bull = makeTrendingBars(60, nowSec - 60 * 3600, 3600, 3450, 2.5, 1.0);
+  // Build M15 with an established swing high at 3610, followed by a bearish origin candle (body 3602..3605, wicks 3599..3606),
+  // then a BOS close at 3613 > 3610 (without forming an FVG by keeping next candle overlapping 3605)
+  const m15Bos = [];
+  const startM15 = nowSec - 30 * 900;
+  for (let i = 0; i < 20; i += 1) {
+    const base = 3600 + Math.sin(i * 0.6) * 2;
+    m15Bos.push({ time: startM15 + i * 900, open: base, high: base + 1.5, low: base - 1.5, close: base + 0.5 });
+  }
+  // Distinct swing high at index 20 = 3610
+  m15Bos.push({ time: startM15 + 20 * 900, open: 3604, high: 3610, low: 3603, close: 3606 });
+  m15Bos.push({ time: startM15 + 21 * 900, open: 3606, high: 3607, low: 3602, close: 3603 });
+  m15Bos.push({ time: startM15 + 22 * 900, open: 3603, high: 3606, low: 3601, close: 3604 });
+  // Bearish origin OB candle at index 23: body [3602, 3605], wicks [3599, 3606]
+  m15Bos.push({ time: startM15 + 23 * 900, open: 3605, high: 3606, low: 3599, close: 3602 });
+  // BOS break candle at index 24: closes at 3613 > 3610 (low 3601 overlaps index 22 high 3606 -> no FVG!)
+  m15Bos.push({ time: startM15 + 24 * 900, open: 3602, high: 3614, low: 3601, close: 3613 });
+  // Retest candles dipping to 3605.5 (<= 3606 so no FVG forms at index 25, while staying above OB lo 3602)
+  m15Bos.push({ time: startM15 + 25 * 900, open: 3613, high: 3614, low: 3605.5, close: 3609 });
+  m15Bos.push({ time: startM15 + 26 * 900, open: 3609, high: 3611, low: 3607, close: 3610 });
+
+  const m5Bos = makeRangingBars(30, startM15 + 26 * 900 - 30 * 300, 300, 3609, 0.8);
+  const resOb = analyzeAdaptivePlaybook({
+    h1Candles: h1Bull,
+    m15Candles: m15Bos,
+    m5Candles: m5Bos,
+    livePrice: 3609.0,
+    nowMs: (startM15 + 27 * 900) * 1000
+  });
+  assert.ok(resOb.watchZones.lower.poi, 'Expected OB formed on M15 BOS');
+  assert.equal(resOb.watchZones.lower.poi.kind, 'OB');
+  // Body range [3602, 3605] rather than wick range [3599, 3606]
+  assert.equal(resOb.watchZones.lower.poi.lo, 3602);
+  assert.equal(resOb.watchZones.lower.poi.hi, 3605);
+});
+
+test('Regression 3: detectLiquidityEvent respects consumed flags and invalidates SWEEP on subsequent M5 close beyond lv.price', () => {
+  const nowSec = Math.floor(Date.UTC(2026, 4, 14, 6, 15, 0) / 1000);
+  const h1 = makeTrendingBars(60, nowSec - 60 * 3600, 3600, 3500, 1.0, 1.2);
+  const m15 = makeTrendingBars(60, nowSec - 60 * 900, 900, 3580, 0.5, 1.0);
+  const m5Base = makeRangingBars(30, nowSec - 30 * 300, 300, 3614, 2.0);
+
+  // Case A: PDH sweep occurs, but next M5 bar closes ABOVE lv.price (3620.8 > 3620) even though below sweep high (3622.5)
+  const m5BrokenSweep = [
+    ...m5Base,
+    { time: nowSec - 300, open: 3617.5, high: 3622.5, low: 3616.8, close: 3618.2 },
+    { time: nowSec, open: 3618.2, high: 3621.2, low: 3618.0, close: 3620.8 }
+  ];
+  const brokenRes = analyzeAdaptivePlaybook({
+    h1Candles: h1,
+    m15Candles: m15,
+    m5Candles: m5BrokenSweep,
+    livePrice: 3620.8,
+    nowMs: nowSec * 1000,
+    pdh: 3620,
+    pdl: 3560
+  });
+  assert.notEqual(brokenRes.liquidityEvent.kind, 'SWEEP', 'Subsequent close past lv.price must invalidate SWEEP');
+
+  // Case B: pdhConsumed = true prevents re-firing RUN/SWEEP on PDH
+  const m5SweepPdh = [
+    ...m5Base,
+    { time: nowSec - 300, open: 3617.5, high: 3622.5, low: 3616.8, close: 3618.2 },
+    { time: nowSec, open: 3618.2, high: 3619.0, low: 3616.2, close: 3617.0 }
+  ];
+  const consumedRes = analyzeAdaptivePlaybook({
+    h1Candles: h1,
+    m15Candles: m15,
+    m5Candles: m5SweepPdh,
+    livePrice: 3617.0,
+    nowMs: nowSec * 1000,
+    ngM15: {
+      structure: { trend: 'BULL' },
+      dealingRange: { rangeLow: 3560, rangeHigh: 3625, eq: 3592.5 },
+      keyLevels: { pdh: 3620, pdl: 3560, pdhConsumed: true, pdlConsumed: false, asiaHighConsumed: false, asiaLowConsumed: false },
+      liquidity: { bsl: [], ssl: [], sweeps: [], latestSweep: null },
+      poi: { ob: [], fvg: [], bb: [], ifvg: [] }
+    }
+  });
+  assert.equal(consumedRes.liquidityEvent.kind, 'NONE');
+
+  // Case C: backfillAdaptivePlaybookTrades must mark PDH/ASIA_H consumed on same day so JUDAS_SWEEP does not refire repeatedly
+  const dayStartSec = Math.floor(Date.UTC(2026, 4, 14, 0, 0, 0) / 1000);
+  // Build Day 1 (range 3580..3620) + Day 2 (repeated sweeps above PDH 3620 during London KZ)
+  const bfM5 = [];
+  let bp = 3600;
+  // Day 1 (May 13 17:00 NY = May 13 21:00 UTC to May 14 21:00 UTC)
+  const d1Start = Math.floor(Date.UTC(2026, 4, 13, 21, 0, 0) / 1000);
+  for (let i = 0; i < 288; i += 1) {
+    const t = d1Start + i * 300;
+    const wave = Math.sin(i * 0.4) * 14;
+    const o = bp;
+    const c = Number((3600 + wave).toFixed(2));
+    const h = Number((Math.min(3620, Math.max(o, c) + 2.0)).toFixed(2));
+    const l = Number((Math.max(3580, Math.min(o, c) - 2.0)).toFixed(2));
+    bfM5.push({ time: t, open: o, high: h, low: l, close: c });
+    bp = c;
+  }
+  // Day 2: bearish trend context (Asia + London), with 3 separate wicks above PDH 3620 followed by M5 bear breaks
+  const d2Start = d1Start + 288 * 300;
+  for (let i = 0; i < 144; i += 1) {
+    const t = d2Start + i * 300;
+    let o = 3616;
+    let c = 3615;
+    let h = 3617.5;
+    let l = 3614;
+    if (i >= 80 && i <= 110 && i % 10 === 0) {
+      // Sweep above 3620, close back inside at 3617
+      o = 3617; h = 3622.5; l = 3616.5; c = 3617.2;
+    } else if (i >= 80 && i <= 110 && i % 10 === 1) {
+      // Bearish break candle
+      o = 3617.2; h = 3617.5; l = 3611.0; c = 3611.5;
+    } else if (i >= 80 && i <= 110 && i % 10 === 2) {
+      // Bounce back up
+      o = 3611.5; h = 3617.5; l = 3611.2; c = 3617.0;
+    }
+    bfM5.push({ time: t, open: o, high: h, low: l, close: c });
+  }
+  const agg = (bars, sec) => aggregateBarsByPeriod(bars, sec).map(b => ({ time: b.t, open: b.o, high: b.h, low: b.l, close: b.c }));
+  const bfAudit = backfillAdaptivePlaybookTrades({ h1Candles: agg(bfM5, 3600), m15Candles: agg(bfM5, 900), m5Candles: bfM5 });
+  const judasPdhCount = bfAudit.trades.filter(tr => tr.playbook === 'JUDAS_SWEEP' && tr.side === 'SELL').length;
+  assert.ok(judasPdhCount <= 1, `Expected at most 1 JUDAS_SWEEP SELL on same day PDH, got ${judasPdhCount}`);
+});
+
+test('Regression 4: backfillAdaptivePlaybookTrades clears lastH4Sh/Sl & lastH1Sh/Sl on break so h4Dir/h1Dir can reverse without freezing', () => {
+  // Multi-day H1/M15/M5: first rallies strongly (h4Dir=1, h1Dir=1), then reverses strongly bearish (h4Dir=-1, h1Dir=-1)
+  const startSec = Math.floor(Date.UTC(2026, 4, 4, 0, 0, 0) / 1000);
+  const m5 = [];
+  let p = 3300;
+  for (let hIdx = 0; hIdx < 320; hIdx += 1) {
+    const phase = hIdx < 160 ? 1 : -1;
+    // Macro H4 pullbacks every 40 hours (4h pullback vs 36h trend) so H4/H1 swings form and ER stays EXPANSION
+    const inH4Pb = (hIdx % 40) >= 20 && (hIdx % 40) <= 23;
+    const s = inH4Pb ? -phase : phase;
+    for (let q = 0; q < 12; q += 1) {
+      let d = s * 0.9;
+      if (hIdx % 4 === 1 && (q === 3 || q === 4 || q === 5)) d = -s * 1.4;
+      else if (hIdx % 4 === 1 && q === 6) d = s * 5.2;
+      const o = p;
+      const c = Number((o + d).toFixed(2));
+      const extra = (hIdx % 4 === 1 && q === 2) ? 0.5 : 0.25;
+      m5.push({
+        time: startSec + (hIdx * 12 + q) * 300,
+        open: o,
+        high: Number((Math.max(o, c) + extra).toFixed(2)),
+        low: Number((Math.min(o, c) - extra).toFixed(2)),
+        close: c
+      });
+      p = c;
+    }
+  }
+  const agg = (bars, sec) => aggregateBarsByPeriod(bars, sec).map(b => ({ time: b.t, open: b.o, high: b.h, low: b.l, close: b.c }));
+  const m15 = agg(m5, 900);
+  const h1 = agg(m5, 3600);
+
+  const audit = backfillAdaptivePlaybookTrades({ h1Candles: h1, m15Candles: m15, m5Candles: m5 });
+  const htfBuys = audit.trades.filter(t => t.side === 'BUY' && t.playbook !== 'RANGE_EDGE').length;
+  const htfSells = audit.trades.filter(t => t.side === 'SELL' && t.playbook !== 'RANGE_EDGE').length;
+  assert.ok(htfBuys > 0, `Expected HTF-aligned BUY trades in bullish phase, got ${htfBuys}`);
+  assert.ok(htfSells > 0, `Expected HTF-aligned SELL trades after bearish reversal (h4Dir/h1Dir must not freeze at +1), got ${htfSells}`);
+});
+
+test('Regression 5: Equal Highs/Lows (EQH/EQL) are preserved by swing tie-breaking', () => {
+  const nowSec = Math.floor(Date.UTC(2026, 4, 14, 10, 0, 0) / 1000);
+  const h1 = makeTrendingBars(60, nowSec - 60 * 3600, 3600, 3550, 0.8, 1.0);
+  const m15 = makeRangingBars(60, nowSec - 60 * 900, 900, 3600, 8.0);
+
+  // Build M5 with exact Equal High at 3612.00 (bars 20 & 21) and Equal Low at 3592.00 (bars 25 & 26)
+  const m5Eq = makeRangingBars(20, nowSec - 32 * 300, 300, 3600, 1.5);
+  const t0 = nowSec - 12 * 300;
+  m5Eq.push(
+    { time: t0 + 0 * 300, open: 3606, high: 3612.0, low: 3605, close: 3610 }, // EQH left
+    { time: t0 + 1 * 300, open: 3610, high: 3612.0, low: 3607, close: 3608 }, // EQH right (must be detected!)
+    { time: t0 + 2 * 300, open: 3608, high: 3609, low: 3602, close: 3603 },
+    { time: t0 + 3 * 300, open: 3603, high: 3604, low: 3598, close: 3599 },
+    { time: t0 + 4 * 300, open: 3599, high: 3600, low: 3595, close: 3596 },
+    { time: t0 + 5 * 300, open: 3596, high: 3597, low: 3592.0, close: 3594 }, // EQL left
+    { time: t0 + 6 * 300, open: 3594, high: 3596, low: 3592.0, close: 3595 }, // EQL right (must be detected!)
+    { time: t0 + 7 * 300, open: 3595, high: 3599, low: 3594, close: 3598 },
+    { time: t0 + 8 * 300, open: 3598, high: 3602, low: 3597, close: 3601 }
+  );
+
+  const res = analyzeAdaptivePlaybook({
+    h1Candles: h1,
+    m15Candles: m15,
+    m5Candles: m5Eq,
+    livePrice: 3601.0,
+    nowMs: (t0 + 9 * 300) * 1000
+  });
+  assert.ok(res.freshPools.above.some(p => p.price === 3612), 'EQH 3612 must be preserved in freshPools.above');
+  assert.ok(res.freshPools.below.some(p => p.price === 3592), 'EQL 3592 must be preserved in freshPools.below');
+});
+
+test('Regression 6: m5BullBreak/m5BearBreak fallback OR-clause is reachable when lastM5 closes past recent prior local high/low', () => {
+  const nowSec = Math.floor(Date.UTC(2026, 4, 14, 10, 0, 0) / 1000);
+  const h1 = makeTrendingBars(60, nowSec - 60 * 3600, 3600, 3540, 1.0, 1.0);
+  const m15 = makeTrendingBars(60, nowSec - 60 * 900, 900, 3580, 0.5, 0.8);
+
+  // Build M5 where bars[-3].h = 3610.0 is NOT yet a 2-right-bar confirmed fractal (only 2 bars follow),
+  // prevM5 closes at 3608.5 <= 3610.0, and lastM5 closes strongly at 3612.5 > 3610.0
+  const m5 = makeRangingBars(25, nowSec - 28 * 300, 300, 3604, 1.5);
+  m5.push(
+    { time: nowSec - 900, open: 3605.0, high: 3610.0, low: 3604.5, close: 3608.0 }, // i = n-3 (no 2 right bars < 3610)
+    { time: nowSec - 600, open: 3608.0, high: 3609.2, low: 3606.5, close: 3608.5 }, // prevM5
+    { time: nowSec - 300, open: 3608.5, high: 3613.2, low: 3608.0, close: 3612.5 }  // lastM5 breaks 3610.0
+  );
+  const resBull = analyzeAdaptivePlaybook({
+    h1Candles: h1,
+    m15Candles: m15,
+    m5Candles: m5,
+    livePrice: 3612.5,
+    nowMs: nowSec * 1000
+  });
+  assert.equal(resBull.structure.m5.bullBreak, true, 'Fallback trigger must allow m5BullBreak on lastM5 closing above prior local high');
+
+  // Symmetric bearish fallback trigger
+  const h1Bear = makeTrendingBars(60, nowSec - 60 * 3600, 3600, 3700, -1.0, 1.0);
+  const m15Bear = makeTrendingBars(60, nowSec - 60 * 900, 900, 3640, -0.5, 0.8);
+  const m5Bear = makeRangingBars(25, nowSec - 28 * 300, 300, 3606, 1.5);
+  m5Bear.push(
+    { time: nowSec - 900, open: 3605.0, high: 3605.5, low: 3600.0, close: 3602.0 },
+    { time: nowSec - 600, open: 3602.0, high: 3603.5, low: 3600.8, close: 3601.5 },
+    { time: nowSec - 300, open: 3601.5, high: 3602.0, low: 3597.0, close: 3597.5 }
+  );
+  const resBear = analyzeAdaptivePlaybook({
+    h1Candles: h1Bear,
+    m15Candles: m15Bear,
+    m5Candles: m5Bear,
+    livePrice: 3597.5,
+    nowMs: nowSec * 1000
+  });
+  assert.equal(resBear.structure.m5.bearBreak, true, 'Fallback trigger must allow m5BearBreak on lastM5 closing below prior local low');
+});
+
+test('Regression 7: DST-aware America/New_York killzones for London (02-05 NY), NY (07-11 NY), Asia (20-00 NY), and getNyClockInfo rollover', () => {
+  // Winter (EST = UTC-5): Jan 14, 2026
+  // 08:15 UTC = 16:15 WITA = 03:15 EST -> LONDON_KZ (02:00-05:00 NY)
+  const londonWinter = classifyUserKillzone(Date.UTC(2026, 0, 14, 8, 15, 0));
+  assert.equal(londonWinter.id, 'LONDON_KZ');
+  assert.equal(londonWinter.inKillzone, true);
+
+  // 12:15 UTC = 20:15 WITA = 07:15 EST -> NY_KZ (07:00-11:00 NY)
+  const nyOpenWinter = classifyUserKillzone(Date.UTC(2026, 0, 14, 12, 15, 0));
+  assert.equal(nyOpenWinter.id, 'NY_KZ');
+  assert.equal(nyOpenWinter.inKillzone, true);
+
+  // 01:15 UTC = 09:15 WITA = 20:15 EST -> ASIA_KZ (20:00-00:00 NY)
+  const asiaWinter = classifyUserKillzone(Date.UTC(2026, 0, 14, 1, 15, 0));
+  assert.equal(asiaWinter.id, 'ASIA_KZ');
+  assert.equal(asiaWinter.inKillzone, true);
+
+  // 04:15 UTC = 12:15 WITA = 23:15 EST -> ASIA_KZ (still 20:00-00:00 NY)
+  const asiaLateWinter = classifyUserKillzone(Date.UTC(2026, 0, 14, 4, 15, 0));
+  assert.equal(asiaLateWinter.id, 'ASIA_KZ');
+  assert.equal(asiaLateWinter.inKillzone, true);
+
+  // getNyClockInfo 17:00 NY trading-day rollover check
+  const preRollover = getNyClockInfo(Date.UTC(2026, 4, 14, 20, 30, 0)); // 16:30 EDT May 14
+  const postRollover = getNyClockInfo(Date.UTC(2026, 4, 14, 21, 30, 0)); // 17:30 EDT May 14
+  assert.equal(preRollover.nyDayKey, '2026-05-14');
+  assert.equal(postRollover.nyDayKey, '2026-05-15');
 });

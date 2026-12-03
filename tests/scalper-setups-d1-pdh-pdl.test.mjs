@@ -205,3 +205,56 @@ test('Item 2.38: Multi-Timeframe High-Watermark Liquidity Ladder produces TP1, T
   assert.match(source, /liquidity_ladder:\s*ladder/);
 });
 
+test('NY 17:00 rollover, sixSession killzones, sixRiskAllowed NY reset, and api/scalper-setups NextGen/silent-server parity', async () => {
+  const { sixSession, sixRiskAllowed, sixStructure, SIX_ENGINE_VERSION } = await import('../lib/scalper-engine/six-drivers.mjs');
+  const { synthesizeD1FromH1 } = await import('../lib/scalper-engine/market-context.mjs');
+
+  // sixSession: London 02-05 NY, NY 07-11 NY, Fri >= 17 NY & rollover 17-18 NY -> OFF_SESSION
+  assert.equal(sixSession(Date.parse('2026-07-15T07:00:00Z') / 1000), 'LONDON'); // 03:00 EDT
+  assert.equal(sixSession(Date.parse('2026-07-15T12:00:00Z') / 1000), 'NEW_YORK'); // 08:00 EDT
+  assert.equal(sixSession(Date.parse('2026-07-15T15:30:00Z') / 1000), 'OFF_SESSION'); // 11:30 EDT
+  assert.equal(sixSession(Date.parse('2026-07-15T21:30:00Z') / 1000), 'OFF_SESSION'); // 17:30 EDT rollover
+  assert.equal(sixSession(Date.parse('2026-07-17T21:00:00Z') / 1000), 'OFF_SESSION'); // Fri 17:00 EDT
+
+  // sixRiskAllowed resets at 17:00 NY
+  const nowSec = Date.parse('2026-07-15T22:30:00Z') / 1000; // 18:30 EDT (new NY trading day started 17:00 EDT = 21:00Z)
+  const shieldDriver = { id: 'CONSERVATIVE_SHIELD', mode: 'SHIELD' };
+  const prevDayLoss = [
+    { driver_id: 'CONSERVATIVE_SHIELD', engine_version: SIX_ENGINE_VERSION, status: 'SL_HIT', result_r: -1, exit_time: Date.parse('2026-07-15T20:00:00Z') / 1000 },
+    { driver_id: 'CONSERVATIVE_SHIELD', engine_version: SIX_ENGINE_VERSION, status: 'SL_HIT', result_r: -1, exit_time: Date.parse('2026-07-15T20:30:00Z') / 1000 }
+  ];
+  assert.equal(sixRiskAllowed(shieldDriver, prevDayLoss, nowSec), null);
+
+  // sixStructure tolerates daily 17:00-18:00 NY rollover gap without resetting bias
+  const preRolloverStart = Date.parse('2026-07-14T10:00:00Z') / 1000;
+  const rolloverStart = Date.parse('2026-07-14T21:00:00Z') / 1000; // 17:00 EDT
+  const m15Rows = [];
+  for (let i = 0; i < 60; i++) {
+    const t = preRolloverStart + i * 900;
+    if (t >= rolloverStart && t < rolloverStart + 3600) continue; // 1h rollover gap 17:00-18:00 NY
+    const wave = Math.sin(i * 0.6) * 2 + i * 0.25;
+    const o = 3300 + wave;
+    const c = o + 0.4;
+    m15Rows.push({ open_time: t, close_time: t + 900, open: o, high: Math.max(o, c) + 0.3, low: Math.min(o, c) - 0.3, close: c, is_closed: true });
+  }
+  const struct = sixStructure(m15Rows);
+  assert.ok(struct.bias !== 0, 'sixStructure must preserve bias across 17:00-18:00 NY rollover');
+
+  // synthesizeD1FromH1 groups by 17:00 NY trading day
+  const h1Start = Date.parse('2026-07-13T21:00:00Z') / 1000; // Mon 17:00 EDT -> Tue trading day start
+  const h1Bars = [];
+  for (let i = 0; i < 24; i++) {
+    const t = h1Start + i * 3600;
+    h1Bars.push({ open_time: t, close_time: t + 3600, open: 3300, high: 3310 + i, low: 3295, close: 3305, is_closed: true });
+  }
+  const synth = synthesizeD1FromH1(h1Bars, h1Start + 25 * 3600);
+  assert.equal(synth.length, 1);
+  assert.equal(synth[0].close_time, h1Start + 24 * 3600);
+
+  // api/scalper-setups.js passes NextGen indicators & enforces silent server policy
+  const apiSrc = fs.readFileSync('api/scalper-setups.js', 'utf8');
+  assert.match(apiSrc, /calculateNextGenIndicators/);
+  assert.match(apiSrc, /ngM15/);
+  assert.match(apiSrc, /driver\.state === 'CONFIRMED'/);
+});
+

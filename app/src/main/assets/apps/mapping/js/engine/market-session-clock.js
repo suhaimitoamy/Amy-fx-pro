@@ -4,9 +4,9 @@ const SESSION_DEFINITIONS = Object.freeze({
   ASIA: Object.freeze({
     id: 'ASIA',
     label: 'Tokyo / Asia',
-    timeZone: 'Asia/Makassar',
-    startMinute: 8 * 60,
-    endMinute: 12 * 60
+    timeZone: 'America/New_York',
+    startMinute: 20 * 60,
+    endMinute: 24 * 60
   }),
   LONDON: Object.freeze({
     id: 'LONDON',
@@ -182,6 +182,27 @@ function sessionDetail(definition, timestamp) {
   };
 }
 
+function isGoldClosedAt(timestamp) {
+  const ny = nyClockParts(timestamp);
+  const mins = ny.totalMinutes;
+  const isWeekend =
+    ny.weekday === 'Sat' ||
+    (ny.weekday === 'Fri' && mins >= 17 * 60) ||
+    (ny.weekday === 'Sun' && mins < 17 * 60);
+  if (isWeekend) {
+    return { isClosed: true, reason: 'WEEKEND', remainingMs: 0, ny };
+  }
+  if (mins >= 17 * 60 && mins < 18 * 60) {
+    return {
+      isClosed: true,
+      reason: 'ROLLOVER',
+      remainingMs: (18 * 60 - mins) * 60000,
+      ny
+    };
+  }
+  return { isClosed: false, reason: null, remainingMs: 0, ny };
+}
+
 export function executionSessionState(value, mode = 'NONE') {
   const timestamp = timestampMs(value);
   if (!Number.isFinite(timestamp)) {
@@ -190,36 +211,52 @@ export function executionSessionState(value, mode = 'NONE') {
       ready: false,
       allowed: mode === 'NONE',
       activeSession: 'UNKNOWN',
+      isClosed: false,
+      isOpen: false,
+      closedReason: null,
       asia: null,
       london: null,
       newYork: null,
       source: 'DST_AWARE_SESSION_CLOCK_V1'
     };
   }
+  const marketClosure = isGoldClosedAt(timestamp);
   const asia = sessionDetail(SESSION_DEFINITIONS.ASIA, timestamp);
   const london = sessionDetail(SESSION_DEFINITIONS.LONDON, timestamp);
   const newYork = sessionDetail(SESSION_DEFINITIONS.NEW_YORK, timestamp);
-  const allowed = mode === 'NONE'
-    ? true
-    : mode === 'NEW_YORK_ONLY'
-      ? newYork.active
-      : mode === 'LONDON_ONLY'
-        ? london.active
-        : mode === 'ASIA_ONLY'
-          ? asia.active
-          : london.active || newYork.active;
-  const activeSession = newYork.active
-    ? 'NEW_YORK'
-    : london.active
-      ? 'LONDON'
-      : asia.active
-        ? 'ASIA'
-        : 'OFF_SESSION';
+  if (marketClosure.isClosed) {
+    asia.active = false;
+    london.active = false;
+    newYork.active = false;
+  }
+  const allowed = marketClosure.isClosed
+    ? false
+    : mode === 'NONE'
+      ? true
+      : mode === 'NEW_YORK_ONLY'
+        ? newYork.active
+        : mode === 'LONDON_ONLY'
+          ? london.active
+          : mode === 'ASIA_ONLY'
+            ? asia.active
+            : london.active || newYork.active;
+  const activeSession = marketClosure.isClosed
+    ? 'CLOSED'
+    : newYork.active
+      ? 'NEW_YORK'
+      : london.active
+        ? 'LONDON'
+        : asia.active
+          ? 'ASIA'
+          : 'OFF_SESSION';
   return {
     mode,
     ready: true,
     allowed,
     activeSession,
+    isClosed: marketClosure.isClosed,
+    isOpen: !marketClosure.isClosed,
+    closedReason: marketClosure.reason,
     asia,
     london,
     newYork,
@@ -289,19 +326,16 @@ export function resolveGoldSessionState(value = Date.now()) {
       status: 'OFFLINE',
       isKillzone: false,
       isClosed: false,
+      isOpen: false,
       remainingMs: 0
     };
   }
 
-  const ny = nyClockParts(timestamp);
-  const mins = ny.totalMinutes;
+  const marketClosure = isGoldClosedAt(timestamp);
+  const mins = marketClosure.ny.totalMinutes;
 
   // Weekend closure: Fri 17:00 NY -> Sun 17:00 NY
-  const isWeekend =
-    ny.weekday === 'Sat' ||
-    (ny.weekday === 'Fri' && mins >= 17 * 60) ||
-    (ny.weekday === 'Sun' && mins < 17 * 60);
-  if (isWeekend) {
+  if (marketClosure.isClosed && marketClosure.reason === 'WEEKEND') {
     return {
       code: 'PASAR TUTUP',
       label: 'Pasar Tutup · Akhir Pekan',
@@ -309,13 +343,14 @@ export function resolveGoldSessionState(value = Date.now()) {
       status: 'CLOSED',
       isKillzone: false,
       isClosed: true,
+      isOpen: false,
       remainingMs: 0
     };
   }
 
   // Daily Gold rollover: 17:00 - 18:00 NY
-  if (mins >= 17 * 60 && mins < 18 * 60) {
-    const remMs = (18 * 60 - mins) * 60000;
+  if (marketClosure.isClosed && marketClosure.reason === 'ROLLOVER') {
+    const remMs = marketClosure.remainingMs;
     return {
       code: 'PASAR TUTUP',
       label: 'Rollover Harian · 17:00–18:00 NY',
@@ -323,6 +358,7 @@ export function resolveGoldSessionState(value = Date.now()) {
       status: 'CLOSED',
       isKillzone: false,
       isClosed: true,
+      isOpen: false,
       remainingMs: remMs
     };
   }
@@ -338,6 +374,7 @@ export function resolveGoldSessionState(value = Date.now()) {
       activeSession: 'LONDON',
       isKillzone: true,
       isClosed: false,
+      isOpen: true,
       remainingMs: remMs
     };
   }
@@ -354,6 +391,7 @@ export function resolveGoldSessionState(value = Date.now()) {
       nextSession: 'NEW_YORK',
       isKillzone: false,
       isClosed: false,
+      isOpen: true,
       remainingMs: remMs
     };
   }
@@ -369,6 +407,7 @@ export function resolveGoldSessionState(value = Date.now()) {
       activeSession: 'NEW_YORK',
       isKillzone: true,
       isClosed: false,
+      isOpen: true,
       remainingMs: remMs
     };
   }
@@ -384,6 +423,7 @@ export function resolveGoldSessionState(value = Date.now()) {
       activeSession: 'NEW_YORK',
       isKillzone: false,
       isClosed: false,
+      isOpen: true,
       remainingMs: remMs
     };
   }
@@ -399,6 +439,7 @@ export function resolveGoldSessionState(value = Date.now()) {
       activeSession: 'ASIA',
       isKillzone: false,
       isClosed: false,
+      isOpen: true,
       remainingMs: remMs
     };
   }
@@ -415,6 +456,7 @@ export function resolveGoldSessionState(value = Date.now()) {
       nextSession: 'LONDON',
       isKillzone: false,
       isClosed: false,
+      isOpen: true,
       remainingMs: remMs
     };
   }
@@ -429,6 +471,7 @@ export function resolveGoldSessionState(value = Date.now()) {
     nextSession: 'ASIA',
     isKillzone: false,
     isClosed: false,
+    isOpen: true,
     remainingMs: remMs
   };
 }

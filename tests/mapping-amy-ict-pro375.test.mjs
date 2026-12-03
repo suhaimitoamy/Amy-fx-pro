@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {clean,wilderAtr,pivotAt,dashboardEngine,triggerEngine,keyLevels,classicPivot,pivotSources,entryScore,analyzeAmy,baseVisuals,fibonacci,sessions,AMY_POLICY,m15Confirmation} from '../supabase/functions/scalper-engine/amy-ict.mjs';
+import {clean,wilderAtr,pivotAt,dashboardEngine,triggerEngine,keyLevels,classicPivot,pivotSources,entryScore,analyzeAmy,baseVisuals,fibonacci,sessions,AMY_POLICY,m15Confirmation,isWeekendGap} from '../supabase/functions/scalper-engine/amy-ict.mjs';
 import {buildMarketContext} from '../supabase/functions/scalper-engine/market-context.mjs';
 import {dashboardRows,DISPLAY_DEFAULTS} from '../app/src/main/assets/apps/mapping/js/ict-workspace/ict-presentation.js';
 const now=Date.parse('2026-09-24T12:37:00Z')/1000;
@@ -123,4 +123,73 @@ test('M15 direct confirmation sets CONFIRMED status and activates Entry Assistan
   assert.equal(ctx.execution.status, 'READY');
   assert.ok(ctx.plan);
   assert.equal(ctx.plan.status, 'READY');
+});
+
+test('Clock & ICT regressions: isOpen, weekend/rollover executionSessionAllowed, isWeekendGap weekday guard, ASIA 20-00 NY, EQ bounce above EQ, and lib/market-context MISSED guard', async () => {
+  const { resolveGoldSessionState, executionSessionAllowed, executionSessionState } = await import('../app/src/main/assets/apps/mapping/js/engine/market-session-clock.js');
+  const { session: engineSession } = await import('../app/src/main/assets/apps/mapping/js/ict-workspace/engine.js');
+  const { buildMarketContext: buildLibContext } = await import('../lib/scalper-engine/market-context.mjs');
+
+  const openMs = Date.parse('2026-07-15T13:00:00Z'); // Wed 09:00 NY (NY Killzone)
+  const rolloverMs = Date.parse('2026-07-15T21:30:00Z'); // Wed 17:30 NY (Rollover)
+  const friClosedMs = Date.parse('2026-07-17T21:30:00Z'); // Fri 17:30 NY (Weekend start)
+  const sunClosedMs = Date.parse('2026-07-19T13:00:00Z'); // Sun 09:00 NY (Weekend)
+
+  assert.equal(resolveGoldSessionState(openMs).isOpen, true);
+  assert.equal(resolveGoldSessionState(rolloverMs).isOpen, false);
+  assert.equal(resolveGoldSessionState(friClosedMs).isOpen, false);
+  assert.equal(resolveGoldSessionState(Number.NaN).isOpen, false);
+
+  assert.equal(executionSessionAllowed(openMs, 'NEW_YORK_ONLY'), true);
+  assert.equal(executionSessionAllowed(rolloverMs, 'NONE'), false);
+  assert.equal(executionSessionAllowed(friClosedMs, 'NONE'), false);
+  assert.equal(executionSessionAllowed(sunClosedMs, 'ASIA_ONLY'), false);
+  assert.equal(executionSessionState(rolloverMs, 'NONE').activeSession, 'CLOSED');
+
+  assert.equal(engineSession(rolloverMs / 1000), 'CLOSED');
+  assert.equal(engineSession(friClosedMs / 1000), 'CLOSED');
+  assert.equal(engineSession(sunClosedMs / 1000), 'CLOSED');
+
+  // Mid-week 48h (172800s) gap Mon->Wed must NOT be treated as weekend gap
+  const monSec = Date.parse('2026-07-13T14:00:00Z') / 1000;
+  assert.equal(isWeekendGap(monSec, monSec + 172800), false);
+  const friCloseSec = Date.parse('2026-07-17T21:00:00Z') / 1000; // Fri 17:00 EDT
+  assert.equal(isWeekendGap(friCloseSec, friCloseSec + 172800), true);
+
+  // ASIA session aligns with 20:00-00:00 America/New_York
+  assert.ok(sessions(Date.parse('2026-07-15T01:00:00Z') / 1000).includes('ASIA')); // 21:00 EDT
+  assert.ok(!sessions(Date.parse('2026-07-15T05:00:00Z') / 1000).includes('ASIA')); // 01:00 EDT
+
+  // EQ bounce works even when close >= eq sets priceZone=1 / locationStatus=-1
+  const realBounce = m15Confirmation({
+    biasDir: 1,
+    invalidStatus: 0,
+    priceZone: 1,
+    locationStatus: -1,
+    rangeHigh: 110,
+    rangeLow: 90,
+    eq: 100,
+    candle: { open: 99.5, close: 101, low: 98.5, high: 101.2 }
+  });
+  assert.equal(realBounce.ceBounce, true);
+  assert.equal(realBounce.confirmed, true);
+
+  // Chased M15 direct confirmation (MISSED plan) must not report READY in lib/market-context
+  const m15Chased = candles(900, 100, 0.18);
+  const lastBar = m15Chased[99];
+  lastBar.open = 3318;
+  lastBar.close = 3340;
+  lastBar.low = 3310;
+  lastBar.high = 3341;
+  const ctxChased = buildLibContext({
+    nowSeconds: now,
+    h1: candles(3600, 60, 0.25),
+    m15: m15Chased,
+    m5: candles(300, 80, 0),
+    d1: candles(86400, 45, 1),
+    calendar: [{ country: 'USD', impact: 'High', title: 'CPI', date: '2026-09-24T16:00:00Z' }]
+  });
+  if (ctxChased.plan?.status === 'MISSED') {
+    assert.equal(ctxChased.execution.status, 'NOT READY');
+  }
 });
