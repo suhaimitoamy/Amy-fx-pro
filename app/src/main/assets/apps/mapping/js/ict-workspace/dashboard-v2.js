@@ -26,8 +26,10 @@ import { calculateNextGenIndicators } from './nextgen-indicators.js';
 import { resolveGoldSessionState } from '../engine/market-session-clock.js';
 import {
   ADAPTIVE_TRAIL_MODES,
+  ADAPTIVE_MANUAL_MODES,
   ADAPTIVE_PLAYBOOK_META,
   normalizeTrailMode,
+  normalizeManualSide,
   analyzeAdaptivePlaybook,
   backfillAdaptivePlaybookTrades,
   evaluateAdaptiveNotificationEvents
@@ -523,6 +525,35 @@ import {
   let latestAdaptiveAudit = null;
   let latestAdaptiveAuditSig = '';
 
+  let activeManualMode = ADAPTIVE_MANUAL_MODES.AUTO;
+
+  function setActiveManualMode(mode, { rerender = true } = {}) {
+    const target = normalizeManualSide(mode);
+    const changed = target !== activeManualMode;
+    activeManualMode = target;
+
+    const btnMap = [
+      { id: 'btn-adp-mode-auto', val: ADAPTIVE_MANUAL_MODES.AUTO },
+      { id: 'btn-adp-mode-buy', val: ADAPTIVE_MANUAL_MODES.BUY },
+      { id: 'btn-adp-mode-sell', val: ADAPTIVE_MANUAL_MODES.SELL }
+    ];
+    for (const item of btnMap) {
+      const el = $(item.id);
+      if (!el) continue;
+      const isAct = activeManualMode === item.val;
+      el.classList.toggle('is-active', isAct);
+      el.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+    }
+
+    if (changed && rerender) {
+      if (window.amyfxLastContext) {
+        renderAdaptivePlaybookDeck(window.amyfxLastContext);
+      } else {
+        renderAdaptivePlaybookDeck({});
+      }
+    }
+  }
+
   function setActiveTrailMode(mode, { persist = true, rerender = true } = {}) {
     const target = normalizeTrailMode(mode);
     const changed = target !== activeTrailMode;
@@ -577,7 +608,7 @@ import {
   }
 
   function getAdaptiveCandleSets(ctx) {
-    const amy = window.amyfxLastAmy || ctx?.amy || {};
+    const amy = ctx?.amy || window.amyfxLastAmy || window.amyfxLastContext?.amy || {};
     const h1Candles = Array.isArray(amy?.chartCandles?.H1) ? amy.chartCandles.H1 : [];
     const m15Candles = Array.isArray(amy?.chartCandles?.M15) && amy.chartCandles.M15.length
       ? amy.chartCandles.M15
@@ -593,15 +624,15 @@ import {
     if (!deck) return;
 
     const { amy, h1Candles, m15Candles, m5Candles } = getAdaptiveCandleSets(ctx);
-    const { ngM15: ng } = getDualLayerNextGen(amy, window.amyfxLastIndicators);
+    const { ngM15, ngM5, ngH1 } = getDualLayerNextGen(amy, window.amyfxLastIndicators);
 
     const livePrice = Number.isFinite(overrideLivePrice) && overrideLivePrice > 0
       ? overrideLivePrice
       : (num(window.amyfxCurrentPrice) || num(ctx?.price) || num(amy?.livePrice));
-    const pdh = num(amy?.levels?.pdh ?? ng?.keyLevels?.pdh);
-    const pdl = num(amy?.levels?.pdl ?? ng?.keyLevels?.pdl);
-    const asiaHigh = num(amy?.levels?.asiaHigh ?? ng?.keyLevels?.asiaHigh);
-    const asiaLow = num(amy?.levels?.asiaLow ?? ng?.keyLevels?.asiaLow);
+    const pdh = num(amy?.levels?.pdh ?? ngM15?.keyLevels?.pdh);
+    const pdl = num(amy?.levels?.pdl ?? ngM15?.keyLevels?.pdl);
+    const asiaHigh = num(amy?.levels?.asiaHigh ?? ngM15?.keyLevels?.asiaHigh);
+    const asiaLow = num(amy?.levels?.asiaLow ?? ngM15?.keyLevels?.asiaLow);
 
     const state = analyzeAdaptivePlaybook({
       h1Candles,
@@ -613,6 +644,10 @@ import {
       pdl,
       asiaHigh,
       asiaLow,
+      ngM15,
+      ngM5,
+      ngH1,
+      manualSide: activeManualMode,
       trailMode: activeTrailMode
     });
     latestAdaptiveState = state;
@@ -626,9 +661,11 @@ import {
     const tfStr = (state.structure.h4.dir === state.structure.h1.dir && state.structure.h1.dir === state.structure.m15.dir && state.structure.h1.dir !== 0)
       ? `H4/H1/M15 ${state.structure.h1.dir === 1 ? 'Bull' : 'Bear'}`
       : `H4 ${state.structure.h4.label} · M15 ${state.structure.m15.label}`;
+    const drZoneLbl = state.regime.drZone === 'DISCOUNT' ? 'Diskon'
+      : (state.regime.drZone === 'PREMIUM' ? 'Premium' : 'EQ');
     const ctxLineEl = $('adp-calm-context-line');
     if (ctxLineEl) {
-      ctxLineEl.textContent = `${regShort} · ${tfStr} · DR ${state.regime.drPct}%`;
+      ctxLineEl.textContent = `${regShort} · ${tfStr} · DR ${state.regime.drPct}% (${drZoneLbl})`;
     }
     const sessLineEl = $('adp-calm-session-line');
     if (sessLineEl) {
@@ -675,50 +712,102 @@ import {
     setTfCell('adp-tf-m15', 'adp-tf-m15-val', state.structure.m15.dir);
     setTfCell('adp-tf-m5', 'adp-tf-m5-val', state.structure.m5.dir);
 
-    // 4. Primary Active Playbook Verdict Hero (Zero pills, zero thick border)
+    // 4. Primary Verdict Hero (Strict NO-TRADE honesty in Auto, full steering in Manual BUY/SELL)
     const pb = state.activePlaybook;
+    const plan = state.executionPlan;
+    const isManual = plan.mode === ADAPTIVE_MANUAL_MODES.BUY || plan.mode === ADAPTIVE_MANUAL_MODES.SELL;
+    const hasSetup = Boolean(plan.hasSetup && plan.side);
+
     const strip = $('adp-decision-strip');
-    const stSlug = String(pb.status || 'STANDBY').toLowerCase();
+    const isManualConflict = isManual && plan.alignmentLevel === 'CONFLICT';
+    const isManualCaution = isManual && plan.alignmentLevel === 'CAUTION';
+    const stSlug = isManual
+      ? (isManualConflict ? 'blocked' : (isManualCaution ? 'armed' : 'manual'))
+      : String(pb.status || 'STANDBY').toLowerCase();
     if (strip) {
-      strip.className = `adp-verdict-hero is-${stSlug}${pb.side === 'BUY' ? ' is-buy' : (pb.side === 'SELL' ? ' is-sell' : '')}`;
+      strip.className = `adp-verdict-hero is-${stSlug}${plan.side === 'BUY' ? ' is-buy' : (plan.side === 'SELL' ? ' is-sell' : '')}`;
     }
     const stTag = $('adp-status-tag');
     if (stTag) {
       const stLabels = {
         TRIGGERED: 'Terkonfirmasi M5',
         ARMED: 'Siaga di Lokasi',
-        STANDBY: 'Memantau',
+        STANDBY: 'Pantau',
         BLOCKED: 'Tahan Entry',
-        INACTIVE: 'Menunggu'
+        INACTIVE: 'Pantau',
+        MANUAL: 'Mode Manual'
       };
-      stTag.textContent = stLabels[pb.status] || pb.status;
+      stTag.textContent = isManual
+        ? (isManualConflict ? 'Manual · Konflik' : (isManualCaution ? 'Manual · Waspada' : 'Manual · Selaras'))
+        : (stLabels[pb.status] || pb.status);
       stTag.className = `adp-status-text is-${stSlug}`;
     }
     const pbNameEl = $('adp-playbook-name');
-    if (pbNameEl) pbNameEl.textContent = pb.name || 'Standby';
+    if (pbNameEl) {
+      if (isManual) {
+        pbNameEl.textContent = isManualConflict
+          ? `Simulasi Manual · ${plan.side} (Berlawanan)`
+          : (isManualCaution ? `Simulasi Manual · ${plan.side} (Waspada)` : `Rencana Eksekusi · ${plan.side}`);
+      } else if (!hasSetup && pb.status !== 'BLOCKED') {
+        pbNameEl.textContent = 'Pantau · Belum Ada Setup Valid';
+      } else {
+        pbNameEl.textContent = pb.name || 'Pantau';
+      }
+    }
     const tierEl = $('adp-tier-tag');
     if (tierEl) tierEl.textContent = `${pb.tier}${pb.wfaTag ? ` · ${pb.wfaTag}` : ''}`;
     const sideEl = $('adp-side-tag');
     if (sideEl) {
-      sideEl.textContent = pb.side || 'Netral';
-      sideEl.className = `adp-side-text ${pb.side === 'BUY' ? 'is-buy' : (pb.side === 'SELL' ? 'is-sell' : 'is-neutral')}`;
+      sideEl.textContent = plan.side || 'No Trade';
+      sideEl.className = `adp-side-text ${plan.side === 'BUY' ? 'is-buy' : (plan.side === 'SELL' ? 'is-sell' : 'is-neutral')}`;
     }
     const tgtModeEl = $('adp-target-mode-tag');
     if (tgtModeEl) {
-      tgtModeEl.textContent = pb.status === 'BLOCKED'
-        ? 'Proteksi Modal'
-        : (pb.isRunner ? 'Target Runner 2R–9R' : 'Target Scalp Swing M5');
+      if (!hasSetup) {
+        tgtModeEl.textContent = pb.status === 'BLOCKED' ? 'Proteksi Modal' : 'Sinkron Chart Gold';
+      } else if (isManualConflict) {
+        tgtModeEl.textContent = 'Risiko Balik Arah Tinggi';
+      } else if (state.activeRun) {
+        tgtModeEl.textContent = 'Liquidity Run · Runner 2R–9R';
+      } else if (plan.entryType === 'POI_PULLBACK' && plan.entryZone) {
+        tgtModeEl.textContent = `Pullback ${plan.entryZone.kind} ${plan.entryZone.tf}`;
+      } else {
+        tgtModeEl.textContent = plan.isRunner ? 'Target Runner 2R–9R' : 'Target Liquidity Fresh';
+      }
     }
     const cueEl = $('adp-headline-cue');
     if (cueEl) cueEl.textContent = state.headlineCue;
 
-    // 5. Zoom-In M5 Details (used in Metric #1 sub + Disclosure A)
+    // 4B. Chart Gold Watch Zones Bar (Shown ONLY when Auto has NO active setup)
+    const watchBox = $('adp-watch-zones');
+    if (watchBox) {
+      const showWatch = !isManual && !hasSetup;
+      watchBox.hidden = !showWatch;
+      if (state.watchZones) {
+        const upEl = $('adp-watch-upper');
+        const loEl = $('adp-watch-lower');
+        if (upEl) upEl.textContent = state.watchZones.upper?.summary || '—';
+        if (loEl) loEl.textContent = state.watchZones.lower?.summary || '—';
+      }
+    }
+
+    // 5. Zoom-In M5 / POI Pullback Details (Disclosure A + Metric #1 sub)
     const m5StateEl = $('adp-m5-state-label');
     if (m5StateEl) {
-      m5StateEl.textContent = state.structure.m5.bullBreak
-        ? 'Close M5 tembus atas ✓'
-        : (state.structure.m5.bearBreak ? 'Close M5 tembus bawah ✓' : `Tunggu close M5 tembus ${pb.side === 'SELL' ? 'bawah' : 'atas'}`);
-      m5StateEl.className = `adp-metric-sub ${state.structure.m5.bullBreak ? 'is-buy' : (state.structure.m5.bearBreak ? 'is-sell' : '')}`;
+      if (!hasSetup) {
+        m5StateEl.textContent = 'Tahan — tunggu setup valid';
+        m5StateEl.className = 'adp-metric-sub';
+      } else if (plan.entryType === 'POI_PULLBACK' && plan.entryZone) {
+        const z = plan.entryZone;
+        m5StateEl.textContent = `Retest ${z.kind} ${z.tf} ($${z.lo.toFixed(2)}–$${z.hi.toFixed(2)}) + M5`;
+        m5StateEl.className = `adp-metric-sub ${isManualConflict ? 'is-gold' : (plan.side === 'BUY' ? 'is-buy' : 'is-sell')}`;
+      } else if (plan.entryType === 'M5_CONFIRMED') {
+        m5StateEl.textContent = `Close M5 tembus ${plan.side === 'SELL' ? 'bawah' : 'atas'} ✓`;
+        m5StateEl.className = `adp-metric-sub ${plan.side === 'SELL' ? 'is-sell' : 'is-buy'}`;
+      } else {
+        m5StateEl.textContent = `Tunggu close M5 tembus ${plan.side === 'SELL' ? 'bawah' : 'atas'}`;
+        m5StateEl.className = 'adp-metric-sub';
+      }
     }
     const m5HiEl = $('adp-m5-high');
     if (m5HiEl) m5HiEl.textContent = Number.isFinite(state.structure.m5.triggerHigh) ? `$${state.structure.m5.triggerHigh.toFixed(2)}` : '—';
@@ -727,11 +816,14 @@ import {
 
     const swEl = $('adp-sweep-state');
     if (swEl) {
-      if (state.activeSweep) {
-        swEl.textContent = `${state.activeSweep.levelName} $${state.activeSweep.levelPrice.toFixed(2)} → ${state.activeSweep.side}`;
+      if (state.activeRun) {
+        swEl.textContent = `RUN ${state.activeRun.levelName} $${state.activeRun.levelPrice.toFixed(2)} → ${state.activeRun.side}`;
+        swEl.className = `adp-num ${state.activeRun.side === 'BUY' ? 'is-buy' : 'is-sell'}`;
+      } else if (state.activeSweep) {
+        swEl.textContent = `Sweep ${state.activeSweep.levelName} $${state.activeSweep.levelPrice.toFixed(2)} → ${state.activeSweep.side}`;
         swEl.className = `adp-num ${state.activeSweep.side === 'BUY' ? 'is-buy' : 'is-sell'}`;
       } else {
-        swEl.textContent = 'Belum ada sweep';
+        swEl.textContent = 'Belum ada sweep / run';
         swEl.className = 'adp-num is-muted';
       }
     }
@@ -747,66 +839,88 @@ import {
       }
     }
 
-    // 6. 3 Main Execution Numbers (Trigger Entry · SL Ketat M5 · Target & BEP)
-    const plan = state.executionPlan;
+    // 6. 3 Main Execution Numbers (strictly muted dashes when NO SETUP in Auto mode!)
+    const threeNumsWrap = $('adp-three-nums');
+    if (threeNumsWrap) threeNumsWrap.classList.toggle('is-no-trade', !hasSetup);
+
     const riskBadge = $('adp-risk-badge');
     if (riskBadge) {
-      if (Number.isFinite(plan.riskUsd)) {
-        const slTag = plan.slStatus === 'WIDE' ? 'Lebar' : 'Ketat';
+      if (hasSetup && Number.isFinite(plan.riskUsd)) {
+        const slTag = plan.slStatus === 'WIDE'
+          ? 'SL Lebar · Kecilkan Lot'
+          : (plan.slStatus === 'MODERATE' ? 'Sedang' : 'Ketat');
         riskBadge.textContent = `Risiko $${plan.riskUsd.toFixed(2)} (${plan.riskPips}p) · ${slTag}`;
         riskBadge.className = `adp-metric-sub ${plan.slStatus === 'WIDE' ? 'is-gold' : ''}`;
+      } else if (hasSetup) {
+        riskBadge.textContent = 'Belum ada swing M5 valid';
+        riskBadge.className = 'adp-metric-sub is-gold';
       } else {
-        riskBadge.textContent = 'Risiko —';
+        riskBadge.textContent = 'Menunggu setup valid';
         riskBadge.className = 'adp-metric-sub';
       }
     }
     const entryEl = $('adp-plan-entry');
     if (entryEl) {
-      entryEl.textContent = Number.isFinite(plan.entry) ? `$${plan.entry.toFixed(2)}` : '—';
-      entryEl.className = `adp-metric-val ${plan.side === 'BUY' ? 'is-buy' : 'is-sell'}`;
+      entryEl.textContent = hasSetup && Number.isFinite(plan.entry) ? `$${plan.entry.toFixed(2)}` : '—';
+      entryEl.className = `adp-metric-val ${!hasSetup ? 'is-muted' : (plan.side === 'BUY' ? 'is-buy' : 'is-sell')}`;
     }
     const slEl = $('adp-plan-sl');
-    if (slEl) slEl.textContent = Number.isFinite(plan.sl) ? `$${plan.sl.toFixed(2)}` : '—';
+    if (slEl) {
+      slEl.textContent = hasSetup && Number.isFinite(plan.sl) ? `$${plan.sl.toFixed(2)}` : '—';
+      slEl.className = `adp-metric-val ${hasSetup && Number.isFinite(plan.sl) ? 'is-sell' : 'is-muted'}`;
+    }
     const swingTpEl = $('adp-plan-swing-tp');
     let rrText = '';
     if (swingTpEl) {
-      if (Number.isFinite(plan.swingTp) && Number.isFinite(plan.entry) && Number.isFinite(plan.riskUsd) && plan.riskUsd > 0) {
+      if (hasSetup && Number.isFinite(plan.swingTp) && Number.isFinite(plan.entry) && Number.isFinite(plan.riskUsd) && plan.riskUsd > 0) {
         const rr = Math.abs(plan.swingTp - plan.entry) / plan.riskUsd;
-        rrText = `${rr.toFixed(1)}R Swing`;
+        rrText = `${rr.toFixed(1)}R ${plan.swingTpLabel || 'Fresh'}`;
         swingTpEl.textContent = `$${plan.swingTp.toFixed(2)}`;
+        swingTpEl.className = 'adp-metric-val is-buy';
+      } else if (hasSetup && plan.swingTpLabel) {
+        rrText = plan.swingTpLabel;
+        swingTpEl.textContent = 'Trailing';
+        swingTpEl.className = 'adp-metric-val is-muted';
       } else {
         swingTpEl.textContent = '—';
+        swingTpEl.className = 'adp-metric-val is-muted';
       }
     }
-    const bepStep = plan.trailing?.valid ? plan.trailing.steps[0] : null;
+    const bepStep = hasSetup && plan.trailing?.valid ? plan.trailing.steps[0] : null;
     const targetBepSub = $('adp-target-bep-sub');
     if (targetBepSub) {
-      const bepPart = bepStep ? `BEP $${bepStep.triggerPrice.toFixed(2)}` : 'BEP —';
-      const runPart = Number.isFinite(plan.maxRunnerPrice) ? `Maks 9R $${plan.maxRunnerPrice.toFixed(0)}` : '';
-      targetBepSub.textContent = [rrText, bepPart, runPart].filter(Boolean).join(' · ') || '—';
+      if (!hasSetup) {
+        targetBepSub.textContent = 'BEP — · Target Fresh —';
+      } else {
+        const bepPart = bepStep ? `BEP $${bepStep.triggerPrice.toFixed(2)}` : 'BEP —';
+        const runPart = plan.runnerDol
+          ? `DOL ${plan.runnerDol.name} $${plan.runnerDol.price.toFixed(0)}`
+          : (Number.isFinite(plan.maxRunnerPrice) ? `Maks 9R $${plan.maxRunnerPrice.toFixed(0)}` : '');
+        targetBepSub.textContent = [rrText, bepPart, runPart].filter(Boolean).join(' · ') || '—';
+      }
     }
     const runnerEl = $('adp-plan-runner-tp');
-    if (runnerEl) runnerEl.textContent = Number.isFinite(plan.maxRunnerPrice) ? `Runner 9R $${plan.maxRunnerPrice.toFixed(2)}` : '—';
+    if (runnerEl) runnerEl.textContent = hasSetup && Number.isFinite(plan.maxRunnerPrice) ? `Runner 9R $${plan.maxRunnerPrice.toFixed(2)}` : '—';
 
     // 7. Step-Trailing Protection Ladder (inside Disclosure A) + Summary preview
     const trailCap = $('adp-trail-mode-caption');
     if (trailCap) {
       trailCap.textContent = state.trailMode === ADAPTIVE_TRAIL_MODES.FIXED_USD
         ? 'Pips (+80p BEP · +150p Lock +50p)'
-        : 'R-Step (+2.5R BEP · +4R Lock +1.5R)';
+        : 'R-Step (+1.2R BEP ≤ TP1 · +2.2R Lock +1R)';
     }
     const discTrailMeta = $('adp-disc-trail-meta');
     if (discTrailMeta) {
-      const modeLbl = state.trailMode === ADAPTIVE_TRAIL_MODES.FIXED_USD ? 'Pips 80/150' : 'R-Step 2.5R';
+      const modeLbl = state.trailMode === ADAPTIVE_TRAIL_MODES.FIXED_USD ? 'Pips 80/150' : 'R-Step 1.2R';
       discTrailMeta.textContent = bepStep
         ? `${modeLbl} · BEP $${bepStep.triggerPrice.toFixed(2)}`
         : modeLbl;
     }
     const trailBody = $('adp-trail-tbody');
     if (trailBody) {
-      const steps = plan.trailing?.valid ? plan.trailing.steps : [];
+      const steps = hasSetup && plan.trailing?.valid ? plan.trailing.steps : [];
       if (!steps.length) {
-        trailBody.innerHTML = '<tr><td colspan="3" class="adp-trail-empty">Menunggu candle M5 untuk tangga SL…</td></tr>';
+        trailBody.innerHTML = '<tr><td colspan="3" class="adp-trail-empty">Belum ada setup aktif — pilih BUY/SELL manual atau tunggu konfirmasi.</td></tr>';
       } else {
         trailBody.innerHTML = steps.map(s => {
           const trigMeta = state.trailMode === ADAPTIVE_TRAIL_MODES.FIXED_USD
@@ -891,7 +1005,7 @@ import {
     if (modeBadge) {
       modeBadge.textContent = activeTrailMode === ADAPTIVE_TRAIL_MODES.FIXED_USD
         ? 'Mode Pips 80/150 · Validasi 2019–2026'
-        : 'R-Step 2.5R · Validasi 2019–2026 (8/8 Thn)';
+        : 'R-Step 1.2R · Validasi 2019–2026 (8/8 Thn)';
     }
 
     const totEl = $('adp-audit-total');
@@ -1472,11 +1586,18 @@ import {
     const btnLotSweep = $('btn-lot-sweep');
     if (btnLotSweep) btnLotSweep.addEventListener('click', () => openLotFor(latestLiveSweepPlan));
 
+    const btnAdpModeAuto = $('btn-adp-mode-auto');
+    if (btnAdpModeAuto) btnAdpModeAuto.addEventListener('click', () => setActiveManualMode(ADAPTIVE_MANUAL_MODES.AUTO));
+    const btnAdpModeBuy = $('btn-adp-mode-buy');
+    if (btnAdpModeBuy) btnAdpModeBuy.addEventListener('click', () => setActiveManualMode(ADAPTIVE_MANUAL_MODES.BUY));
+    const btnAdpModeSell = $('btn-adp-mode-sell');
+    if (btnAdpModeSell) btnAdpModeSell.addEventListener('click', () => setActiveManualMode(ADAPTIVE_MANUAL_MODES.SELL));
+
     const btnAdpLot = $('btn-adp-lot');
     if (btnAdpLot) {
       btnAdpLot.addEventListener('click', () => {
         const p = latestAdaptiveState?.executionPlan;
-        if (!p || !Number.isFinite(p.entry) || !Number.isFinite(p.sl)) {
+        if (!p || !p.hasSetup || !Number.isFinite(p.entry) || !Number.isFinite(p.sl)) {
           openLotFor(null);
           return;
         }
@@ -1486,7 +1607,7 @@ import {
           sl: p.sl,
           tp1: Number.isFinite(p.swingTp) ? p.swingTp : undefined,
           tp2: Number.isFinite(p.maxRunnerPrice) ? p.maxRunnerPrice : undefined,
-          label: `${latestAdaptiveState?.activePlaybook?.shortName || 'Adaptive'} · M5 Swing SL`
+          label: `${p.mode === 'AUTO' ? (latestAdaptiveState?.activePlaybook?.shortName || 'Adaptive') : `Manual ${p.side}`} · ${p.slAnchorLabel || 'Swing M5'}`
         });
       });
     }

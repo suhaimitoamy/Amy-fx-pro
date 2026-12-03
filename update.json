@@ -1,19 +1,19 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.490/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.491/AmyFX-Pro-latest.apk",
   "changelog": [
-    "✦ Perombakan Menyeluruh Academy Bab 01–36 & Sinkronisasi Notifikasi Multi-Playbook v11: Seluruh 36 bab Academy (Level 0–6, Glosarium, Cheatsheet & AMY Knowledge Index) dirombak seragam dengan gaya pembahasan mendalam dan istilah teknis trading murni (Liquidity, Liquidity Pool, Market Context, Probabilitas, Order Flow), serta sinkronisasi penuh notifikasi HP Android terhadap Adaptive Multi-Playbook v11 (Calm Decision Card, Step-Trailing BEP 2.5R / Lock +1.5R)."
+    "✦ Sinkronisasi Google AI Studio (Adaptive Playbook v13, Academy 36 Bab >=1.400 Kata & Replay TV Upgrades): Kokpit Mapping v13 sinkron 100% dengan POI & Dealing Range Chart Gold, mode Auto | BUY | SELL dengan disiplin No Setup = No Entry, Step-Trailing R-Step 1.2R / Lock +1.0R @ 2.2R, pendalaman seluruh 36 bab Academy + Panduan Lapangan + kuis anti-bias seimbang + padanan WITA, serta perbaikan fokus kursor M5/M1 pada Candle Replay."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.490/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.491/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950490,
-  "latest_version_name": "2.0.0-pro.490",
+  "latest_version_code": 950491,
+  "latest_version_name": "2.0.0-pro.491",
   "mandatory": false,
-  "releaseDate": "2026-12-01",
+  "releaseDate": "2026-12-03",
   "release_notes": [
-    "✦ Perombakan Menyeluruh Academy Bab 01–36 & Sinkronisasi Notifikasi Multi-Playbook v11: Seluruh 36 bab Academy (Level 0–6, Glosarium, Cheatsheet & AMY Knowledge Index) dirombak seragam dengan gaya pembahasan mendalam dan istilah teknis trading murni (Liquidity, Liquidity Pool, Market Context, Probabilitas, Order Flow), serta sinkronisasi penuh notifikasi HP Android terhadap Adaptive Multi-Playbook v11 (Calm Decision Card, Step-Trailing BEP 2.5R / Lock +1.5R)."
+    "✦ Sinkronisasi Google AI Studio (Adaptive Playbook v13, Academy 36 Bab >=1.400 Kata & Replay TV Upgrades): Kokpit Mapping v13 sinkron 100% dengan POI & Dealing Range Chart Gold, mode Auto | BUY | SELL dengan disiplin No Setup = No Entry, Step-Trailing R-Step 1.2R / Lock +1.0R @ 2.2R, pendalaman seluruh 36 bab Academy + Panduan Lapangan + kuis anti-bias seimbang + padanan WITA, serta perbaikan fokus kursor M5/M1 pada Candle Replay."
   ],
-  "version": "2.0.0-pro.490",
-  "versionCode": 950490,
+  "version": "2.0.0-pro.491",
+  "versionCode": 950491,
   "sha256": "2808cdec68712d111c53d6bb9d3fa34a25542c8d3568f28f698146a4b2bf9ccc"
 }

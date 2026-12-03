@@ -12,18 +12,31 @@
  *      - JUDAS_SWEEP        (Tier B): PDH/PDL/Asia H-L/BSL-SSL sweep rejected back inside, aligned with H4+H1+M15 -> Runner 2R–9R
  *      - EXPANSION_BREAKOUT (Tier B): Fast EXPANSION in 3 User Killzones (~09:00, ~14:00, ~22/23:00 WITA) -> Runner 2R–9R
  *      - HTF_POI_WATCH      (Radar) : Price tapping H4/H1 FVG/OB -> wait for M15 MSS + M5 before counter-trend
- *   2. Zoom-In M5 Confirmation & Tight M5 Swing SL
+ *   2. Zoom-In M5 Confirmation & Structural POI / M5 Swing SL
  *   3. Dual Step-Trailing Modes:
- *      - R_STEP    (Scale-Invariant Default): +2.5R -> BEP, +4.0R -> +1.5R, every +1.0R -> +1.0R (Cap 9R)
- *      - FIXED_USD (User Manual Pips):       +$8 (80p) -> BEP, +$15 (150p) -> +$5 (50p), every +$5 (50p) -> +$5 (Cap 9R)
+ *      - R_STEP    (Scale-Invariant Default): +1.2R -> BEP (strictly <= TP1), +2.2R -> +1.0R, +3.2R -> +2.0R (Cap 9R)
+ *      - FIXED_USD (User Manual Pips):       +$8 (80p) -> BEP (strictly <= TP1), +$15 (150p) -> +$5 (50p), every +$5 -> +$5 (Cap 9R)
  */
 
-export const ADAPTIVE_ENGINE_VERSION = 11;
+export const ADAPTIVE_ENGINE_VERSION = 13;
 
 export const ADAPTIVE_TRAIL_MODES = {
   R_STEP: 'R_STEP',
   FIXED_USD: 'FIXED_USD'
 };
+
+export const ADAPTIVE_MANUAL_MODES = {
+  AUTO: 'AUTO',
+  BUY: 'BUY',
+  SELL: 'SELL'
+};
+
+export function normalizeManualSide(mode) {
+  const up = String(mode || '').toUpperCase();
+  if (up === 'BUY') return ADAPTIVE_MANUAL_MODES.BUY;
+  if (up === 'SELL') return ADAPTIVE_MANUAL_MODES.SELL;
+  return ADAPTIVE_MANUAL_MODES.AUTO;
+}
 
 export const ADAPTIVE_PLAYBOOK_META = {
   EXPANSION_PULLBACK: {
@@ -33,7 +46,7 @@ export const ADAPTIVE_PLAYBOOK_META = {
     tier: 'TIER A',
     wfaTag: '8/8 Thn · PF 1.36',
     targetStyle: 'RUNNER',
-    desc: 'Tren H4+H1+M15 searah + pullback ke FVG/OB M15 + konfirmasi break M5.'
+    desc: 'Tren H4+H1+M15 searah + pullback ke FVG/OB Chart Gold (Discount/Premium) + konfirmasi break M5.'
   },
   RANGE_EDGE: {
     id: 'RANGE_EDGE',
@@ -42,7 +55,7 @@ export const ADAPTIVE_PLAYBOOK_META = {
     tier: 'TIER A',
     wfaTag: '8/8 Thn · PF 1.23',
     targetStyle: 'SCALP',
-    desc: 'Market sideways di ujung ekstrem range (≤24% / ≥76%) + konfirmasi M5, TP swing terdekat.'
+    desc: 'Market sideways di ujung ekstrem Dealing Range (≤24% / ≥76%) + konfirmasi M5, TP liquidity Fresh.'
   },
   JUDAS_SWEEP: {
     id: 'JUDAS_SWEEP',
@@ -51,16 +64,16 @@ export const ADAPTIVE_PLAYBOOK_META = {
     tier: 'TIER B',
     wfaTag: 'Taktikal · Runner',
     targetStyle: 'RUNNER',
-    desc: 'Sapuan likuiditas PDH/PDL/Asia/BSL-SSL yang kembali searah struktur H4+H1+M15 + M5 MSS.'
+    desc: 'Sapuan wick PDH/PDL/Asia/BSL-SSL yang close balik ke dalam + break swing M5 → Runner 2R–9R.'
   },
   EXPANSION_BREAKOUT: {
     id: 'EXPANSION_BREAKOUT',
-    name: 'Killzone Fast Expansion',
-    shortName: 'Fast Breakout',
+    name: 'Liquidity Run · Expansion',
+    shortName: 'Liquidity Run',
     tier: 'TIER B',
     wfaTag: '3 Killzone · Runner',
     targetStyle: 'RUNNER',
-    desc: 'Ekspansi cepat tanpa pullback dalam di 3 Killzone (~09:00, ~14:00, ~22/23:00 WITA).'
+    desc: 'Body close menembus likuiditas (Liquidity Run) / ekspansi cepat Killzone — jangan lawan arus!'
   },
   HTF_POI_WATCH: {
     id: 'HTF_POI_WATCH',
@@ -135,11 +148,12 @@ export function getNyClockInfo(tsMs) {
 
 /**
  * Classifies the user's 3 core intraday Killzones + Rollover guard (DST-exact for NY):
- * - ASIA_KZ:   08:00–10:59 WITA (~09:00 WITA Tokyo/Asia Open · 2026 Blind PF 2.11!)
- * - LONDON_KZ: 13:00–15:59 WITA (~14:00 WITA Frankfurt/London Open)
- * - NY_KZ:     08:00–12:59 America/New_York (~20:00–00:59 EDT / ~21:00–01:59 EST WITA)
- * - ROLLOVER:  17:00–17:59 America/New_York (Daily spread spike — skip)
- * - ACTIVE:    Other open hours (valid for Expansion Pullback & Range Edge)
+ * - TRANSITION: 08:00–08:59 WITA (Pre-Asia transition — wait for Tokyo 09:00 WITA open)
+ * - ASIA_KZ:    09:00–11:59 WITA (Tokyo/Asia Open 09:00–12:00 WITA)
+ * - LONDON_KZ:  13:00–15:59 WITA (~14:00 WITA Frankfurt/London Open)
+ * - NY_KZ:      08:00–12:59 America/New_York (~20:00–00:59 EDT / ~21:00–01:59 EST WITA)
+ * - ROLLOVER:   17:00–17:59 America/New_York (Daily spread spike — skip)
+ * - ACTIVE:     Other open hours (valid for Expansion Pullback & Range Edge)
  */
 export function classifyUserKillzone(nowMs = Date.now()) {
   const ts = Number(nowMs);
@@ -169,14 +183,28 @@ export function classifyUserKillzone(nowMs = Date.now()) {
       nyHour: ny.nyHour
     };
   }
-  if (witaH >= 8 && witaH <= 10) {
+  if (witaH === 8) {
+    return {
+      id: 'TRANSITION',
+      label: 'Transisi Pra-Asia',
+      shortLabel: 'Pra-Asia (<09 WITA)',
+      inKillzone: false,
+      isRollover: false,
+      isTransition: true,
+      witaWindow: '08:00–08:59 WITA · Tunggu 09:00',
+      witaHour: witaH,
+      nyHour: ny.nyHour
+    };
+  }
+  if (witaH >= 9 && witaH <= 11) {
     return {
       id: 'ASIA_KZ',
       label: 'Asia Killzone',
-      shortLabel: 'Asia ~09 WITA',
+      shortLabel: 'Asia 09–12 WITA',
       inKillzone: true,
       isRollover: false,
-      witaWindow: '08:00–10:59 WITA',
+      isTransition: false,
+      witaWindow: '09:00–11:59 WITA',
       witaHour: witaH,
       nyHour: ny.nyHour
     };
@@ -188,6 +216,7 @@ export function classifyUserKillzone(nowMs = Date.now()) {
       shortLabel: 'London ~14 WITA',
       inKillzone: true,
       isRollover: false,
+      isTransition: false,
       witaWindow: '13:00–15:59 WITA',
       witaHour: witaH,
       nyHour: ny.nyHour
@@ -199,6 +228,7 @@ export function classifyUserKillzone(nowMs = Date.now()) {
     shortLabel: 'Alur Aktif',
     inKillzone: false,
     isRollover: false,
+    isTransition: false,
     witaWindow: 'Standby Pullback / Range',
     witaHour: witaH,
     nyHour: ny.nyHour
@@ -211,7 +241,11 @@ export function normalizeBars(rawBars = []) {
   for (let i = 0; i < rawBars.length; i += 1) {
     const b = rawBars[i];
     if (!b) continue;
-    const rawT = Number(b.open_time ?? b.time ?? b.t);
+    let rawT = Number(b.open_time ?? b.time ?? b.t);
+    if (!Number.isFinite(rawT) && typeof b.datetime === 'string' && b.datetime.trim()) {
+      const parsedMs = Date.parse(b.datetime);
+      if (Number.isFinite(parsedMs)) rawT = parsedMs;
+    }
     const t = rawT > 1e11 ? Math.floor(rawT / 1000) : Math.floor(rawT);
     const o = Number(b.open ?? b.o);
     const h = Number(b.high ?? b.h);
@@ -319,7 +353,19 @@ export function computeAtrPercentile(atrArr = [], idx = atrArr.length - 1, lookb
 export function analyzeTfStructure(bars = [], left = 2, right = 2) {
   const clean = normalizeBars(bars);
   if (clean.length < left + right + 3) {
-    return { dir: 0, label: 'Netral', swingHighs: [], swingLows: [], lastSwingHigh: NaN, lastSwingLow: NaN, lastBreak: null };
+    return {
+      dir: 0,
+      label: 'Netral',
+      swingHighs: [],
+      swingLows: [],
+      freshSwingHighs: [],
+      freshSwingLows: [],
+      lastSwingHigh: NaN,
+      lastSwingLow: NaN,
+      activeUnbrokenHigh: NaN,
+      activeUnbrokenLow: NaN,
+      lastBreak: null
+    };
   }
   let dir = 0;
   let lastSh = NaN;
@@ -332,15 +378,26 @@ export function analyzeTfStructure(bars = [], left = 2, right = 2) {
     const cIdx = i - right;
     if (isSwingHigh(clean, cIdx, left, right)) {
       lastSh = clean[cIdx].h;
-      swingHighs.push({ idx: cIdx, price: clean[cIdx].h, t: clean[cIdx].t });
-      if (swingHighs.length > 12) swingHighs.shift();
+      swingHighs.push({ idx: cIdx, price: clean[cIdx].h, t: clean[cIdx].t, fresh: true });
+      if (swingHighs.length > 24) swingHighs.shift();
     }
     if (isSwingLow(clean, cIdx, left, right)) {
       lastSl = clean[cIdx].l;
-      swingLows.push({ idx: cIdx, price: clean[cIdx].l, t: clean[cIdx].t });
-      if (swingLows.length > 12) swingLows.shift();
+      swingLows.push({ idx: cIdx, price: clean[cIdx].l, t: clean[cIdx].t, fresh: true });
+      if (swingLows.length > 24) swingLows.shift();
     }
     const cur = clean[i];
+    // Mark any prior swing exceeded by subsequent price action as Taken (not Fresh)
+    for (const sh of swingHighs) {
+      if (sh.fresh && i > sh.idx + right && cur.h > sh.price + 0.05) {
+        sh.fresh = false;
+      }
+    }
+    for (const sl of swingLows) {
+      if (sl.fresh && i > sl.idx + right && cur.l < sl.price - 0.05) {
+        sl.fresh = false;
+      }
+    }
     if (Number.isFinite(lastSh) && cur.c > lastSh) {
       const kind = dir === -1 ? 'MSS' : 'BOS';
       dir = 1;
@@ -360,15 +417,26 @@ export function analyzeTfStructure(bars = [], left = 2, right = 2) {
     if (Math.abs(recent) > 1.0) dir = recent > 0 ? 1 : -1;
   }
 
-  const latestSh = swingHighs.length ? swingHighs[swingHighs.length - 1].price : NaN;
-  const latestSl = swingLows.length ? swingLows[swingLows.length - 1].price : NaN;
+  const freshSwingHighs = swingHighs.filter(s => s.fresh);
+  const freshSwingLows = swingLows.filter(s => s.fresh);
+  const latestSh = freshSwingHighs.length
+    ? freshSwingHighs[freshSwingHighs.length - 1].price
+    : (swingHighs.length ? swingHighs[swingHighs.length - 1].price : NaN);
+  const latestSl = freshSwingLows.length
+    ? freshSwingLows[freshSwingLows.length - 1].price
+    : (swingLows.length ? swingLows[swingLows.length - 1].price : NaN);
+
   return {
     dir,
     label: dir === 1 ? 'Bullish' : (dir === -1 ? 'Bearish' : 'Netral'),
     swingHighs,
     swingLows,
+    freshSwingHighs,
+    freshSwingLows,
     lastSwingHigh: latestSh,
     lastSwingLow: latestSl,
+    activeUnbrokenHigh: lastSh,
+    activeUnbrokenLow: lastSl,
     lastBreak
   };
 }
@@ -413,8 +481,8 @@ function extractActiveZones(bars = [], atrSeries = [], tf = 'M15') {
 /**
  * Generates exact Step-Trailing Ladder milestones for a concrete Entry & M5 Swing SL.
  * Supports BOTH:
- *   - R_STEP    (Default · 8/8 Years Green): BEP @ +2.5R, Lock +1.5R @ +4.0R, Step +1.0R every +1.0R up to 9R
- *   - FIXED_USD (User Manual Pips):          BEP @ +$8 (80p), Lock +$5 (50p) @ +$15 (150p), Step +$5 every +$5
+ *   - R_STEP    (Default): BEP @ +1.2R (capped <= TP1), Lock +1.0R @ +2.2R, +2.0R @ +3.2R, +3.0R @ +4.5R, +4.5R @ +6.0R
+ *   - FIXED_USD (User Manual Pips): BEP @ +$8 (80p, capped <= TP1), Lock +$5 (50p) @ +$15 (150p), Step +$5 every +$5
  */
 export function computeStepTrailingLadder({
   side = 'BUY',
@@ -438,15 +506,24 @@ export function computeStepTrailingLadder({
   const maxRunnerUsd = risk * 9.0;
   const maxRunnerPrice = movePrice(maxRunnerUsd);
 
+  const swingTpNum = Number(swingTp);
+  const swingTpDist = Number.isFinite(swingTpNum)
+    ? (isBuy ? (swingTpNum - e) : (e - swingTpNum))
+    : NaN;
+
   const steps = [];
   if (mode === ADAPTIVE_TRAIL_MODES.FIXED_USD) {
+    const rawBepUsd = 8.0;
+    const bepUsd = Number.isFinite(swingTpDist) && swingTpDist > 0.5 && swingTpDist < rawBepUsd
+      ? Number(Math.max(Math.min(swingTpDist, risk * 0.9), swingTpDist * 0.85).toFixed(2))
+      : rawBepUsd;
     steps.push({
       stage: 'BEP',
       label: 'Geser SL → Entry',
-      triggerUsd: 8.0,
-      triggerPips: 80,
-      triggerR: Number((8.0 / risk).toFixed(1)),
-      triggerPrice: movePrice(8.0),
+      triggerUsd: bepUsd,
+      triggerPips: toPips(bepUsd),
+      triggerR: Number((bepUsd / risk).toFixed(1)),
+      triggerPrice: movePrice(bepUsd),
       lockUsd: 0,
       lockPips: 0,
       lockPrice: Number(e.toFixed(2))
@@ -472,15 +549,23 @@ export function computeStepTrailingLadder({
       });
     }
   } else {
+    // BEP @ +1.2R (strictly capped at or before Target Fresh TP1 so BEP NEVER sits past TP1!)
+    const defaultBepR = 1.2;
+    const rawBepUsd = risk * defaultBepR;
+    const cappedBepUsd = Number.isFinite(swingTpDist) && swingTpDist > 0.5 && swingTpDist < rawBepUsd
+      ? Number(Math.min(swingTpDist, Math.max(risk * 0.85, swingTpDist * 0.85)).toFixed(2))
+      : Number(rawBepUsd.toFixed(2));
+    const effBepR = Number((cappedBepUsd / risk).toFixed(1));
+
     const rMilestones = [
-      { stage: 'BEP', label: 'Geser SL → Entry', trigR: 2.5, lockR: 0 },
-      { stage: 'LOCK_1', label: 'Kunci +1.5R', trigR: 4.0, lockR: 1.5 },
-      { stage: 'LOCK_2', label: 'Kunci +2.5R', trigR: 5.0, lockR: 2.5 },
-      { stage: 'LOCK_3', label: 'Kunci +3.5R', trigR: 6.0, lockR: 3.5 },
-      { stage: 'RUNNER', label: 'Kunci +5.5R · Max 9R', trigR: 8.0, lockR: 5.5 }
+      { stage: 'BEP', label: 'Geser SL → Entry', trigR: effBepR, lockR: 0, overrideTrigUsd: cappedBepUsd },
+      { stage: 'LOCK_1', label: 'Kunci +1.0R', trigR: 2.2, lockR: 1.0 },
+      { stage: 'LOCK_2', label: 'Kunci +2.0R', trigR: 3.2, lockR: 2.0 },
+      { stage: 'LOCK_3', label: 'Kunci +3.0R', trigR: 4.5, lockR: 3.0 },
+      { stage: 'RUNNER', label: 'Kunci +4.5R · Max 9R', trigR: 6.0, lockR: 4.5 }
     ];
     for (const m of rMilestones) {
-      const trigUsd = Number((risk * m.trigR).toFixed(2));
+      const trigUsd = Number.isFinite(m.overrideTrigUsd) ? m.overrideTrigUsd : Number((risk * m.trigR).toFixed(2));
       const lockUsd = Number((risk * m.lockR).toFixed(2));
       steps.push({
         stage: m.stage,
@@ -511,8 +596,52 @@ export function computeStepTrailingLadder({
   };
 }
 
+function extractZonesFromNextGen(ng, tf = 'M15') {
+  if (!ng || !ng.poi) return null;
+  const out = [];
+  const pushList = (arr, kind) => {
+    if (!Array.isArray(arr)) return;
+    for (const z of arr) {
+      if (!z || z.mitigated) continue;
+      const hi = Number(z.top ?? z.hi);
+      const lo = Number(z.bot ?? z.lo);
+      if (!Number.isFinite(hi) || !Number.isFinite(lo) || hi <= lo) continue;
+      const side = String(z.side || '').toUpperCase() === 'SELL' ? 'SELL' : 'BUY';
+      out.push({
+        side,
+        kind,
+        tf,
+        lo: Number(lo.toFixed(2)),
+        hi: Number(hi.toFixed(2)),
+        ce: Number(((hi + lo) / 2).toFixed(2)),
+        lifecycle: z.lifecycle || (z.tested ? 'TESTED' : 'FRESH'),
+        tested: Boolean(z.tested),
+        mitigated: false,
+        source: 'CHART_GOLD'
+      });
+    }
+  };
+  pushList(ng.poi.ob, 'OB');
+  pushList(ng.poi.fvg, 'FVG');
+  pushList(ng.poi.bb, 'BB');
+  pushList(ng.poi.ifvg, 'iFVG');
+  return out;
+}
+
+function parseNgTrendDir(ng) {
+  const t = String(ng?.structure?.trend || ng?.keyLevels?.trend || '').toUpperCase();
+  if (t === 'BULL') return 1;
+  if (t === 'BEAR') return -1;
+  return 0;
+}
+
+function dirToLabel(dir) {
+  return dir === 1 ? 'Bullish' : (dir === -1 ? 'Bearish' : 'Netral');
+}
+
 /**
- * Computes the complete live Adaptive Multi-Playbook State for Mapping Cockpit.
+ * Computes the complete live Fact-Map & M5 Trigger Execution Cockpit State (v12).
+ * Synchronizes 100% with Chart Gold's AMY_ICT_NextGen engine when ngM15/ngM5/ngH1 are supplied.
  */
 export function analyzeAdaptivePlaybook({
   h1Candles = [],
@@ -524,9 +653,14 @@ export function analyzeAdaptivePlaybook({
   pdl = NaN,
   asiaHigh = NaN,
   asiaLow = NaN,
+  ngM15 = null,
+  ngM5 = null,
+  ngH1 = null,
+  manualSide = ADAPTIVE_MANUAL_MODES.AUTO,
   trailMode = ADAPTIVE_TRAIL_MODES.R_STEP
 } = {}) {
   const mode = normalizeTrailMode(trailMode);
+  const controlMode = normalizeManualSide(manualSide);
   const h1 = normalizeBars(h1Candles);
   const m15 = normalizeBars(m15Candles);
   const m5 = normalizeBars(m5Candles);
@@ -538,11 +672,15 @@ export function analyzeAdaptivePlaybook({
   const m15Struct = analyzeTfStructure(m15, 2, 2);
   const m5Struct = analyzeTfStructure(m5, 2, 2);
 
-  // If H4 candle count is too short (<12 bars), inherit H1 direction gracefully so live cockpit stays responsive
-  const effH4Dir = h4.length >= 12 && h4Struct.dir !== 0 ? h4Struct.dir : h1Struct.dir;
-  const h1Dir = h1Struct.dir;
-  const m15Dir = m15Struct.dir;
-  const m5Dir = m5Struct.dir;
+  // Sync structure directions with Chart Gold NextGen engine whenever available
+  const ngH1Dir = parseNgTrendDir(ngH1);
+  const ngM15Dir = parseNgTrendDir(ngM15);
+  const ngM5Dir = parseNgTrendDir(ngM5);
+
+  const h1Dir = ngH1Dir !== 0 ? ngH1Dir : h1Struct.dir;
+  const effH4Dir = h4.length >= 12 && h4Struct.dir !== 0 ? h4Struct.dir : h1Dir;
+  const m15Dir = ngM15Dir !== 0 ? ngM15Dir : m15Struct.dir;
+  const m5Dir = ngM5Dir !== 0 ? ngM5Dir : m5Struct.dir;
 
   const m15AtrArr = computeAtrSeries(m15, 14);
   const m5AtrArr = computeAtrSeries(m5, 14);
@@ -563,28 +701,52 @@ export function analyzeAdaptivePlaybook({
     ? Number(livePrice)
     : (m5.length ? m5[m5.length - 1].c : (m15.length ? m15[m15.length - 1].c : NaN));
 
-  // M15 24-bar Dealing Range position
-  let drHigh = -Infinity;
-  let drLow = Infinity;
-  const drSlice = m15.slice(-24);
-  for (const b of drSlice) {
-    if (b.h > drHigh) drHigh = b.h;
-    if (b.l < drLow) drLow = b.l;
+  // Resolve authoritative key levels from Chart Gold NextGen first, then arguments
+  const kl = ngM15?.keyLevels || {};
+  const effPdh = Number.isFinite(Number(kl.pdh)) && Number(kl.pdh) > 0 ? Number(kl.pdh) : (Number.isFinite(Number(pdh)) && Number(pdh) > 0 ? Number(pdh) : NaN);
+  const effPdl = Number.isFinite(Number(kl.pdl)) && Number(kl.pdl) > 0 ? Number(kl.pdl) : (Number.isFinite(Number(pdl)) && Number(pdl) > 0 ? Number(pdl) : NaN);
+  const effPwh = Number.isFinite(Number(kl.pwh)) && Number(kl.pwh) > 0 ? Number(kl.pwh) : NaN;
+  const effPwl = Number.isFinite(Number(kl.pwl)) && Number(kl.pwl) > 0 ? Number(kl.pwl) : NaN;
+  const effAsiaHigh = Number.isFinite(Number(kl.asiaHigh)) && Number(kl.asiaHigh) > 0 ? Number(kl.asiaHigh) : (Number.isFinite(Number(asiaHigh)) && Number(asiaHigh) > 0 ? Number(asiaHigh) : NaN);
+  const effAsiaLow = Number.isFinite(Number(kl.asiaLow)) && Number(kl.asiaLow) > 0 ? Number(kl.asiaLow) : (Number.isFinite(Number(asiaLow)) && Number(asiaLow) > 0 ? Number(asiaLow) : NaN);
+
+  // Dealing Range — 100% synced to Chart Gold structural DR (never 24-bar rolling)
+  let drHigh = NaN;
+  let drLow = NaN;
+  let drSource = 'FALLBACK_M15';
+  if (ngM15?.dealingRange && Number.isFinite(ngM15.dealingRange.rangeHigh) && Number.isFinite(ngM15.dealingRange.rangeLow) && ngM15.dealingRange.rangeHigh > ngM15.dealingRange.rangeLow) {
+    drHigh = Number(ngM15.dealingRange.rangeHigh);
+    drLow = Number(ngM15.dealingRange.rangeLow);
+    drSource = 'CHART_GOLD_DR';
+  } else if (Number.isFinite(effPdh) && Number.isFinite(effPdl) && effPdh > effPdl) {
+    drHigh = effPdh;
+    drLow = effPdl;
+    drSource = 'PDL_PDH';
+  } else if (m15.length) {
+    const drSlice = m15.slice(-80);
+    drHigh = Math.max(...drSlice.map(b => b.h));
+    drLow = Math.min(...drSlice.map(b => b.l));
   }
   const drSpan = Number.isFinite(drHigh) && Number.isFinite(drLow) ? (drHigh - drLow) : 0;
+  const drEq = Number.isFinite(drHigh) && Number.isFinite(drLow) ? Number(((drHigh + drLow) / 2).toFixed(2)) : NaN;
   const drPos = drSpan > 0.5 && Number.isFinite(refPrice)
     ? Math.min(1, Math.max(0, (refPrice - drLow) / drSpan))
     : 0.5;
   const drPct = Math.round(drPos * 100);
+  // Strict ICT 50% Equilibrium alignment matching Chart Gold badge (<48% Discount, >52% Premium)
+  const drZone = drPos > 0.52 ? 'PREMIUM' : (drPos < 0.48 ? 'DISCOUNT' : 'EQUILIBRIUM');
 
-  // Active M15 FVG/OB zones & HTF H4/H1 zones
-  const m15Zones = extractActiveZones(m15, m15AtrArr, 'M15');
+  // Active M15 FVG/OB/BB/iFVG zones — 100% synced to Chart Gold NextGen when supplied
+  const ngM15Zones = extractZonesFromNextGen(ngM15, 'M15');
+  const m15Zones = ngM15Zones !== null ? ngM15Zones : extractActiveZones(m15, m15AtrArr, 'M15');
+  const ngH1Zones = extractZonesFromNextGen(ngH1, 'H1');
   const htfZones = [
     ...extractActiveZones(h4, h4AtrArr, 'H4'),
-    ...extractActiveZones(h1, h1AtrArr, 'H1')
+    ...(ngH1Zones !== null ? ngH1Zones : extractActiveZones(h1, h1AtrArr, 'H1'))
   ];
+  const zoneSource = ngM15Zones !== null ? 'CHART_GOLD' : 'LOCAL_FALLBACK';
 
-  // Check recent M5 tap into M15 zones (last 5 M5 bars)
+  // Recent M5 bars for tap / sweep / run checks
   const recentM5 = m5.slice(-6);
   const findTappedZone = (zones, side) => {
     for (let i = zones.length - 1; i >= 0; i -= 1) {
@@ -600,7 +762,7 @@ export function analyzeAdaptivePlaybook({
     if (!Number.isFinite(refPrice)) return null;
     const isBuy = side === 'BUY';
     const matching = zones
-      .filter(z => z.side === side && (isBuy ? z.lo <= refPrice + atr15 * 0.4 : z.hi >= refPrice - atr15 * 0.4))
+      .filter(z => z.side === side && (isBuy ? z.lo <= refPrice + atr15 * 0.35 : z.hi >= refPrice - atr15 * 0.35))
       .map(z => ({
         ...z,
         dist: isBuy ? Math.max(0, refPrice - z.hi) : Math.max(0, z.lo - refPrice)
@@ -609,138 +771,409 @@ export function analyzeAdaptivePlaybook({
     return matching[0] || null;
   };
 
-  // Detect fresh Liquidity Sweep (rejected & closed back inside) on last 6 M5 bars
-  const detectFreshSweep = () => {
-    if (!recentM5.length) return null;
+  // Build unified Fresh Liquidity Pools (above & below live price) strictly excluding Taken/Consumed levels
+  const collectFreshPools = () => {
+    const above = [];
+    const below = [];
+    const pushPool = (price, name, priority = 2) => {
+      const p = Number(price);
+      if (!Number.isFinite(p) || p <= 0 || !Number.isFinite(refPrice)) return;
+      const targetArr = p > refPrice + 0.25 ? above : (p < refPrice - 0.25 ? below : null);
+      if (!targetArr) return;
+      const dup = targetArr.find(x => Math.abs(x.price - p) < 0.35);
+      if (dup) {
+        if (priority > dup.priority) {
+          dup.name = name;
+          dup.priority = priority;
+        }
+        return;
+      }
+      targetArr.push({ price: Number(p.toFixed(2)), name, priority });
+    };
+
+    if (Number.isFinite(effPdh) && !kl.pdhConsumed) pushPool(effPdh, 'PDH', 5);
+    if (Number.isFinite(effPdl) && !kl.pdlConsumed) pushPool(effPdl, 'PDL', 5);
+    if (Number.isFinite(effPwh) && !kl.pwhConsumed) pushPool(effPwh, 'PWH', 5);
+    if (Number.isFinite(effPwl) && !kl.pwlConsumed) pushPool(effPwl, 'PWL', 5);
+    if (Number.isFinite(effAsiaHigh) && !kl.asiaHighConsumed) pushPool(effAsiaHigh, 'Asia High', 4);
+    if (Number.isFinite(effAsiaLow) && !kl.asiaLowConsumed) pushPool(effAsiaLow, 'Asia Low', 4);
+
+    if (Array.isArray(ngM15?.liquidity?.bsl)) {
+      for (const l of ngM15.liquidity.bsl) {
+        if (!l.consumed) pushPool(l.level, l.label || 'BSL M15', 4);
+      }
+    }
+    if (Array.isArray(ngM15?.liquidity?.ssl)) {
+      for (const l of ngM15.liquidity.ssl) {
+        if (!l.consumed) pushPool(l.level, l.label || 'SSL M15', 4);
+      }
+    }
+    if (Array.isArray(ngM15?.dol?.poolsAbove)) {
+      for (const p of ngM15.dol.poolsAbove) pushPool(p.level, p.name || 'DOL Atas', 4);
+    }
+    if (Array.isArray(ngM15?.dol?.poolsBelow)) {
+      for (const p of ngM15.dol.poolsBelow) pushPool(p.level, p.name || 'DOL Bawah', 4);
+    }
+
+    for (const sh of m15Struct.freshSwingHighs) pushPool(sh.price, 'BSL M15 Fresh', 3);
+    for (const sl of m15Struct.freshSwingLows) pushPool(sl.price, 'SSL M15 Fresh', 3);
+    for (const sh of m5Struct.freshSwingHighs) pushPool(sh.price, 'Swing M5 Fresh', 2);
+    for (const sl of m5Struct.freshSwingLows) pushPool(sl.price, 'Swing M5 Fresh', 2);
+
+    above.sort((a, b) => a.price - b.price);
+    below.sort((a, b) => b.price - a.price);
+    return { above, below };
+  };
+  const freshPools = collectFreshPools();
+
+  // Detect Liquidity Sweep (wick reject + close back inside) vs Liquidity Run (decisive body close through)
+  const detectLiquidityEvent = () => {
     const highPools = [];
-    if (Number.isFinite(Number(pdh)) && Number(pdh) > 0) highPools.push({ name: 'PDH', price: Number(pdh) });
-    if (Number.isFinite(Number(asiaHigh)) && Number(asiaHigh) > 0) highPools.push({ name: 'Asia High', price: Number(asiaHigh) });
-    for (const sh of m15Struct.swingHighs.slice(-3)) highPools.push({ name: 'BSL M15', price: sh.price });
+    if (Number.isFinite(effPdh)) highPools.push({ name: 'PDH', price: effPdh });
+    if (Number.isFinite(effAsiaHigh)) highPools.push({ name: 'Asia High', price: effAsiaHigh });
+    if (Array.isArray(ngM15?.liquidity?.bsl)) {
+      for (const l of ngM15.liquidity.bsl) highPools.push({ name: l.label || 'BSL M15', price: Number(l.level) });
+    } else {
+      for (const sh of m15Struct.swingHighs.slice(-3)) highPools.push({ name: 'BSL M15', price: sh.price });
+    }
 
     const lowPools = [];
-    if (Number.isFinite(Number(pdl)) && Number(pdl) > 0) lowPools.push({ name: 'PDL', price: Number(pdl) });
-    if (Number.isFinite(Number(asiaLow)) && Number(asiaLow) > 0) lowPools.push({ name: 'Asia Low', price: Number(asiaLow) });
-    for (const sl of m15Struct.swingLows.slice(-3)) lowPools.push({ name: 'SSL M15', price: sl.price });
+    if (Number.isFinite(effPdl)) lowPools.push({ name: 'PDL', price: effPdl });
+    if (Number.isFinite(effAsiaLow)) lowPools.push({ name: 'Asia Low', price: effAsiaLow });
+    if (Array.isArray(ngM15?.liquidity?.ssl)) {
+      for (const l of ngM15.liquidity.ssl) lowPools.push({ name: l.label || 'SSL M15', price: Number(l.level) });
+    } else {
+      for (const sl of m15Struct.swingLows.slice(-3)) lowPools.push({ name: 'SSL M15', price: sl.price });
+    }
 
+    // 1. Scan most recent M5 bars from newest to oldest: Run vs Sweep
+    const minRunBody = Math.max(0.60, atr5 * 0.65);
     for (let k = recentM5.length - 1; k >= 0; k -= 1) {
       const b = recentM5[k];
+      const prev = k > 0 ? recentM5[k - 1] : null;
+      const barsAgo = recentM5.length - 1 - k;
+      const bodyUp = b.c - b.o;
+      const bodyDn = b.o - b.c;
+
+      // Check upside Liquidity Run (decisive bullish close ABOVE pool without closing back inside)
+      if (barsAgo <= 2 && bodyUp >= minRunBody) {
+        for (const lv of highPools) {
+          const crossedFromBelow = prev ? prev.c <= lv.price + 0.25 : b.o <= lv.price + 0.25;
+          if (crossedFromBelow && b.c > lv.price + 0.30 && (!Number.isFinite(refPrice) || refPrice >= lv.price)) {
+            return {
+              kind: 'RUN',
+              side: 'BUY',
+              levelName: lv.name,
+              levelPrice: Number(lv.price.toFixed(2)),
+              extreme: b.h,
+              barsAgo,
+              warning: `Liquidity Run menembus ${lv.name} ($${lv.price.toFixed(2)}) — Jangan lawan arus SELL!`
+            };
+          }
+        }
+      }
+      // Check downside Liquidity Run (decisive bearish close BELOW pool without closing back inside)
+      if (barsAgo <= 2 && bodyDn >= minRunBody) {
+        for (const lv of lowPools) {
+          const crossedFromAbove = prev ? prev.c >= lv.price - 0.25 : b.o >= lv.price - 0.25;
+          if (crossedFromAbove && b.c < lv.price - 0.30 && (!Number.isFinite(refPrice) || refPrice <= lv.price)) {
+            return {
+              kind: 'RUN',
+              side: 'SELL',
+              levelName: lv.name,
+              levelPrice: Number(lv.price.toFixed(2)),
+              extreme: b.l,
+              barsAgo,
+              warning: `Liquidity Run menembus ${lv.name} ($${lv.price.toFixed(2)}) — Jangan lawan arus BUY!`
+            };
+          }
+        }
+      }
+
+      // Check upside Sweep (wick above pool + close back below)
       for (const lv of highPools) {
         if (b.h > lv.price + 0.20 && b.c < lv.price) {
-          return { side: 'SELL', levelName: lv.name, levelPrice: Number(lv.price.toFixed(2)), extreme: b.h, barsAgo: recentM5.length - 1 - k };
+          // Ensure later bars haven't invalidated the sweep by closing above the sweep high
+          const invalidated = recentM5.slice(k + 1).some(nb => nb.c > b.h);
+          if (!invalidated) {
+            return {
+              kind: 'SWEEP',
+              side: 'SELL',
+              levelName: lv.name,
+              levelPrice: Number(lv.price.toFixed(2)),
+              extreme: b.h,
+              barsAgo,
+              warning: null
+            };
+          }
         }
       }
+      // Check downside Sweep (wick below pool + close back above)
       for (const lv of lowPools) {
         if (b.l < lv.price - 0.20 && b.c > lv.price) {
-          return { side: 'BUY', levelName: lv.name, levelPrice: Number(lv.price.toFixed(2)), extreme: b.l, barsAgo: recentM5.length - 1 - k };
+          const invalidated = recentM5.slice(k + 1).some(nb => nb.c < b.l);
+          if (!invalidated) {
+            return {
+              kind: 'SWEEP',
+              side: 'BUY',
+              levelName: lv.name,
+              levelPrice: Number(lv.price.toFixed(2)),
+              extreme: b.l,
+              barsAgo,
+              warning: null
+            };
+          }
         }
       }
     }
-    return null;
-  };
-  const activeSweep = detectFreshSweep();
 
-  // M5 Zoom-In Confirmation (break of nearest causal M5 swing)
+    // 2. Fallback to Chart Gold NextGen fresh sweep if M5 window didn't capture it
+    const ngSw = (ngM5?.liquidity?.latestSweep?.fresh && !ngM5.liquidity.latestSweep.broken)
+      ? ngM5.liquidity.latestSweep
+      : ((ngM15?.liquidity?.latestSweep?.fresh && !ngM15.liquidity.latestSweep.broken) ? ngM15.liquidity.latestSweep : null);
+    if (ngSw && Number.isFinite(Number(ngSw.level))) {
+      const swSide = ngSw.reactionSide === 'BUY' || ngSw.side === 'BUY' ? 'BUY' : 'SELL';
+      return {
+        kind: 'SWEEP',
+        side: swSide,
+        levelName: ngSw.pool || ngSw.type || 'Liquidity',
+        levelPrice: Number(Number(ngSw.level).toFixed(2)),
+        extreme: Number.isFinite(Number(ngSw.price)) ? Number(ngSw.price) : Number(ngSw.level),
+        barsAgo: 0,
+        warning: null
+      };
+    }
+
+    return { kind: 'NONE', side: null, levelName: null, levelPrice: NaN, extreme: NaN, barsAgo: -1, warning: null };
+  };
+
+  const liquidityEvent = detectLiquidityEvent();
+  const activeSweep = liquidityEvent.kind === 'SWEEP' ? liquidityEvent : null;
+  const activeRun = liquidityEvent.kind === 'RUN' ? liquidityEvent : null;
+
+  // Unbroken M5 Zoom-In Trigger Levels (NEVER returns a stale already-broken swing!)
   const lastM5 = m5.length ? m5[m5.length - 1] : null;
   const prevM5 = m5.length >= 2 ? m5[m5.length - 2] : null;
-  const m5TriggerHigh = Number.isFinite(m5Struct.lastSwingHigh) ? Number(m5Struct.lastSwingHigh.toFixed(2)) : NaN;
-  const m5TriggerLow = Number.isFinite(m5Struct.lastSwingLow) ? Number(m5Struct.lastSwingLow.toFixed(2)) : NaN;
 
+  const findUnbrokenM5High = () => {
+    if (!Number.isFinite(refPrice)) return NaN;
+    const freshAboveSh = m5Struct.freshSwingHighs
+      .map(s => s.price)
+      .filter(p => p > refPrice + 0.15)
+      .sort((a, b) => a - b);
+    if (freshAboveSh.length) return Number(freshAboveSh[0].toFixed(2));
+    const localAbove = m5.slice(-10)
+      .map(b => b.h)
+      .filter(h => h > refPrice + 0.15);
+    if (localAbove.length) return Number(Math.max(...localAbove).toFixed(2));
+    return NaN;
+  };
+
+  const findUnbrokenM5Low = () => {
+    if (!Number.isFinite(refPrice)) return NaN;
+    const freshBelowSl = m5Struct.freshSwingLows
+      .map(s => s.price)
+      .filter(p => p < refPrice - 0.15)
+      .sort((a, b) => b - a);
+    if (freshBelowSl.length) return Number(freshBelowSl[0].toFixed(2));
+    const localBelow = m5.slice(-10)
+      .map(b => b.l)
+      .filter(l => l < refPrice - 0.15);
+    if (localBelow.length) return Number(Math.min(...localBelow).toFixed(2));
+    return NaN;
+  };
+
+  const m5TriggerHigh = findUnbrokenM5High();
+  const m5TriggerLow = findUnbrokenM5Low();
+
+  // Causal M5 close confirmation on the latest bar — must align with m5Dir & live price (prevents stale/false triggers!)
+  const latestM5Break = m5Struct.lastBreak;
+  const isFreshM5Break = Boolean(latestM5Break && m5.length && latestM5Break.idx >= m5.length - 2);
+  const bullBreakHeld = !Number.isFinite(refPrice) || !latestM5Break || refPrice >= latestM5Break.level - 0.15;
+  const bearBreakHeld = !Number.isFinite(refPrice) || !latestM5Break || refPrice <= latestM5Break.level + 0.15;
   const m5BullBreak = Boolean(
-    lastM5 && prevM5 && Number.isFinite(m5TriggerHigh)
-    && lastM5.c > m5TriggerHigh
-    && prevM5.c <= m5TriggerHigh
-    && (lastM5.c - lastM5.o) >= atr5 * 0.25
+    lastM5 && prevM5 && m5Dir !== -1 && (
+      (isFreshM5Break && latestM5Break.side === 'BUY' && bullBreakHeld && (lastM5.c - lastM5.o) >= atr5 * 0.25)
+      || (Number.isFinite(m5TriggerHigh) && lastM5.c > m5TriggerHigh && prevM5.c <= m5TriggerHigh && (!Number.isFinite(refPrice) || refPrice >= m5TriggerHigh - 0.15) && (lastM5.c - lastM5.o) >= atr5 * 0.25)
+    )
   );
   const m5BearBreak = Boolean(
-    lastM5 && prevM5 && Number.isFinite(m5TriggerLow)
-    && lastM5.c < m5TriggerLow
-    && prevM5.c >= m5TriggerLow
-    && (lastM5.o - lastM5.c) >= atr5 * 0.25
+    lastM5 && prevM5 && m5Dir !== 1 && (
+      (isFreshM5Break && latestM5Break.side === 'SELL' && bearBreakHeld && (lastM5.o - lastM5.c) >= atr5 * 0.25)
+      || (Number.isFinite(m5TriggerLow) && lastM5.c < m5TriggerLow && prevM5.c >= m5TriggerLow && (!Number.isFinite(refPrice) || refPrice <= m5TriggerLow + 0.15) && (lastM5.o - lastM5.c) >= atr5 * 0.25)
+    )
   );
 
-  // Tight M5 Swing SL helper
-  const calcM5SwingSl = (side, entryRef) => {
+  // Real Structural M5 Swing SL (anchors strictly to actual M5 swing / sweep extreme — NEVER synthetic)
+  const calcStructuralM5Sl = (side, entryRef) => {
     const isBuy = side === 'BUY';
-    const look = m5.slice(-6);
-    let extreme = Number.isFinite(entryRef) ? entryRef : refPrice;
-    if (look.length) {
-      extreme = isBuy
-        ? Math.min(...look.map(b => b.l))
-        : Math.max(...look.map(b => b.h));
-    } else if (isBuy && Number.isFinite(m5TriggerLow)) {
-      extreme = m5TriggerLow;
-    } else if (!isBuy && Number.isFinite(m5TriggerHigh)) {
-      extreme = m5TriggerHigh;
+    if (!Number.isFinite(entryRef)) {
+      return { sl: NaN, risk: NaN, slStatus: 'NONE', anchorLabel: null };
     }
-    const buf = Math.max(0.50, Math.min(2.0, atr5 * 0.35));
-    let sl = isBuy ? (extreme - buf) : (extreme + buf);
-    const minRisk = Math.max(1.8, atr5 * 0.90);
-    const maxRisk = Math.max(7.5, atr5 * 3.0);
-    let risk = isBuy ? (entryRef - sl) : (sl - entryRef);
-    if (!Number.isFinite(risk) || risk < minRisk) {
-      sl = isBuy ? (entryRef - minRisk) : (entryRef + minRisk);
-      risk = minRisk;
-    }
-    const slStatus = risk <= maxRisk ? 'IDEAL' : 'WIDE';
-    return { sl: Number(sl.toFixed(2)), risk: Number(risk.toFixed(2)), slStatus, maxRisk: Number(maxRisk.toFixed(2)) };
-  };
 
-  const calcNearestSwingTp = (side, entryRef, risk) => {
-    const isBuy = side === 'BUY';
-    if (!Number.isFinite(entryRef) || !Number.isFinite(risk) || risk <= 0) return NaN;
+    let extreme = NaN;
+    let anchorLabel = 'Swing M5';
     if (isBuy) {
-      const cands = [...m5Struct.swingHighs, ...m15Struct.swingHighs]
-        .map(s => s.price)
-        .filter(p => p >= entryRef + risk * 1.5)
-        .sort((a, b) => a - b);
-      return Number((cands.length ? cands[0] : (entryRef + risk * 2.2)).toFixed(2));
+      const structLows = m5Struct.swingLows
+        .slice(-6)
+        .filter(s => s.price < entryRef - 0.25);
+      if (structLows.length) {
+        extreme = structLows[structLows.length - 1].price;
+        anchorLabel = 'Swing Low M5';
+      } else {
+        const recentLows = m5.slice(-10).map(b => b.l).filter(l => l < entryRef - 0.25);
+        if (recentLows.length) {
+          extreme = Math.min(...recentLows);
+          anchorLabel = 'Low Leg M5';
+        }
+      }
+      if (activeSweep && activeSweep.side === 'BUY' && Number.isFinite(activeSweep.extreme) && activeSweep.extreme < entryRef - 0.20) {
+        if (!Number.isFinite(extreme) || activeSweep.extreme < extreme) {
+          extreme = activeSweep.extreme;
+          anchorLabel = `Wick Sweep ${activeSweep.levelName}`;
+        }
+      }
+    } else {
+      const structHighs = m5Struct.swingHighs
+        .slice(-6)
+        .filter(s => s.price > entryRef + 0.25);
+      if (structHighs.length) {
+        extreme = structHighs[structHighs.length - 1].price;
+        anchorLabel = 'Swing High M5';
+      } else {
+        const recentHighs = m5.slice(-10).map(b => b.h).filter(h => h > entryRef + 0.25);
+        if (recentHighs.length) {
+          extreme = Math.max(...recentHighs);
+          anchorLabel = 'High Leg M5';
+        }
+      }
+      if (activeSweep && activeSweep.side === 'SELL' && Number.isFinite(activeSweep.extreme) && activeSweep.extreme > entryRef + 0.20) {
+        if (!Number.isFinite(extreme) || activeSweep.extreme > extreme) {
+          extreme = activeSweep.extreme;
+          anchorLabel = `Wick Sweep ${activeSweep.levelName}`;
+        }
+      }
     }
-    const cands = [...m5Struct.swingLows, ...m15Struct.swingLows]
-      .map(s => s.price)
-      .filter(p => p <= entryRef - risk * 1.5)
-      .sort((a, b) => b - a);
-    return Number((cands.length ? cands[0] : (entryRef - risk * 2.2)).toFixed(2));
+
+    if (!Number.isFinite(extreme)) {
+      return { sl: NaN, risk: NaN, slStatus: 'NONE', anchorLabel: null };
+    }
+
+    const buf = Math.max(0.40, Math.min(1.50, atr5 * 0.30));
+    const sl = Number((isBuy ? (extreme - buf) : (extreme + buf)).toFixed(2));
+    const risk = Number((isBuy ? (entryRef - sl) : (sl - entryRef)).toFixed(2));
+    if (!Number.isFinite(risk) || risk <= 0.3) {
+      return { sl: NaN, risk: NaN, slStatus: 'NONE', anchorLabel: null };
+    }
+    const riskPips = Math.round(risk * 10);
+    const slStatus = riskPips <= 80 ? 'IDEAL' : (riskPips <= 100 ? 'MODERATE' : 'WIDE');
+    return { sl, risk, slStatus, anchorLabel };
   };
 
-  // Evaluate each of the 4 proven playbooks + HTF POI Radar
+  // Fresh Liquidity TP (NEVER uses Taken pools, NEVER invents a synthetic 2.2R target)
+  const calcFreshLiquidityTp = (side, entryRef, risk) => {
+    const isBuy = side === 'BUY';
+    if (!Number.isFinite(entryRef) || !Number.isFinite(risk) || risk <= 0) {
+      return { price: NaN, label: null, rr: NaN, runnerDol: null };
+    }
+    const minDist = Math.max(risk * 1.0, 2.0);
+    const poolList = isBuy ? freshPools.above : freshPools.below;
+    const qualified = poolList.filter(p => (isBuy ? (p.price >= entryRef + minDist) : (p.price <= entryRef - minDist)));
+    if (!qualified.length) {
+      return { price: NaN, label: 'Discovery · Ikuti Trailing', rr: NaN, runnerDol: null };
+    }
+    const primary = qualified[0];
+    const rr = Number((Math.abs(primary.price - entryRef) / risk).toFixed(1));
+    // Major Fresh DOL for Runner 2R–9R reference
+    const majorDol = qualified.find(p => p.priority >= 4 && Math.abs(p.price - entryRef) >= risk * 2.0)
+      || qualified[qualified.length - 1]
+      || null;
+    return {
+      price: primary.price,
+      label: primary.name,
+      rr,
+      runnerDol: majorDol ? { price: majorDol.price, name: majorDol.name, rr: Number((Math.abs(majorDol.price - entryRef) / risk).toFixed(1)) } : null
+    };
+  };
+
+  // Build Chart Gold Watch Zones (displayed transparently during NO TRADE / PANTAU)
+  const buildWatchZones = () => {
+    const sellPoi = findNearestZone(m15Zones, 'SELL');
+    const buyPoi = findNearestZone(m15Zones, 'BUY');
+    const topLiq = freshPools.above[0] || null;
+    const botLiq = freshPools.below[0] || null;
+
+    const formatSide = (poi, liq, fallbackLabel) => {
+      const parts = [];
+      if (poi) parts.push(`${poi.kind} ${poi.tf} $${poi.lo.toFixed(2)}–$${poi.hi.toFixed(2)}`);
+      if (liq) parts.push(`${liq.name} $${liq.price.toFixed(2)}`);
+      return {
+        poi,
+        liq,
+        summary: parts.length ? parts.join(' · ') : fallbackLabel
+      };
+    };
+
+    return {
+      upper: formatSide(sellPoi, topLiq, 'Belum ada zona atas Fresh'),
+      lower: formatSide(buyPoi, botLiq, 'Belum ada zona bawah Fresh')
+    };
+  };
+  const watchZones = buildWatchZones();
+
+  // Evaluate 4 Adaptive Playbooks + HTF POI Radar (strictly respecting Dealing Range & Sweep vs Run)
   const alignedDir = (effH4Dir !== 0 && effH4Dir === h1Dir && h1Dir === m15Dir) ? m15Dir : 0;
   const alignedSide = alignedDir === 1 ? 'BUY' : (alignedDir === -1 ? 'SELL' : null);
 
-  const tappedM15Zone = alignedSide ? findTappedZone(m15Zones, alignedSide) : null;
+  // Strict ICT 50% Equilibrium discipline: BUY in Discount/EQ (<=52%), SELL in Premium/EQ (>=48%)
+  const drAllowsSide = side => (side === 'BUY' ? drPos <= 0.52 : (side === 'SELL' ? drPos >= 0.48 : false));
+  const tappedM15Zone = alignedSide && drAllowsSide(alignedSide) ? findTappedZone(m15Zones, alignedSide) : null;
   const nearestM15Zone = alignedSide ? findNearestZone(m15Zones, alignedSide) : null;
   const tappedHtfZone = findTappedZone(htfZones, 'BUY') || findTappedZone(htfZones, 'SELL');
 
   const evaluateStatusForSide = (side, condMet, armedCond) => {
     if (isWhipsaw || kz.isRollover) return 'BLOCKED';
-    if (!condMet) return 'INACTIVE';
+    if (!condMet || !side) return 'INACTIVE';
     const triggered = (side === 'BUY' && m5BullBreak) || (side === 'SELL' && m5BearBreak);
     if (armedCond && triggered) return 'TRIGGERED';
     if (armedCond) return 'ARMED';
     return 'STANDBY';
   };
 
-  // 1) EXPANSION_PULLBACK
+  // 1) EXPANSION_PULLBACK — aligned HTF+M15 + tapped Chart Gold M15 POI in valid Discount/Premium
   const pbCond = (regime === 'EXPANSION' || regime === 'BALANCED') && Boolean(alignedSide);
   const pbArmed = pbCond && Boolean(tappedM15Zone);
   const pbStatus = evaluateStatusForSide(alignedSide, pbCond, pbArmed);
 
-  // 2) RANGE_EDGE
+  // 2) RANGE_EDGE — Ranging regime at Dealing Range extreme (<=24% / >=76%)
   const rangeSide = drPos <= 0.24 ? 'BUY' : (drPos >= 0.76 ? 'SELL' : null);
   const rangeCond = regime === 'RANGING';
   const rangeArmed = rangeCond && Boolean(rangeSide);
   const rangeStatus = evaluateStatusForSide(rangeSide, rangeCond, rangeArmed);
 
-  // 3) JUDAS_SWEEP
-  const judasMatch = Boolean(activeSweep && alignedSide && activeSweep.side === alignedSide && regime !== 'RANGING');
-  const judasStatus = evaluateStatusForSide(alignedSide, Boolean(alignedSide && regime !== 'RANGING'), judasMatch);
+  // 3) JUDAS_SWEEP — Fresh Sweep aligned with trend OR at clear Premium/Discount extreme
+  const sweepAtExtreme = Boolean(
+    activeSweep && (
+      (activeSweep.side === 'SELL' && drPos >= 0.65)
+      || (activeSweep.side === 'BUY' && drPos <= 0.35)
+    )
+  );
+  const judasSide = activeSweep && (activeSweep.side === alignedSide || sweepAtExtreme)
+    ? activeSweep.side
+    : alignedSide;
+  const judasArmed = Boolean(activeSweep && (activeSweep.side === alignedSide || sweepAtExtreme) && regime !== 'RANGING');
+  const judasCond = Boolean((judasArmed || alignedSide) && regime !== 'RANGING');
+  const judasStatus = evaluateStatusForSide(judasSide, judasCond, judasArmed);
 
-  // 4) EXPANSION_BREAKOUT
+  // 4) EXPANSION_BREAKOUT / LIQUIDITY RUN — Active Run OR Killzone Fast Expansion
   const brkBodyOk = Boolean(lastM5 && Math.abs(lastM5.c - lastM5.o) >= atr5 * 0.70);
-  const brkCond = regime === 'EXPANSION' && kz.inKillzone && Boolean(alignedSide);
-  const brkArmed = brkCond && brkBodyOk;
-  const brkStatus = evaluateStatusForSide(alignedSide, brkCond, brkArmed);
+  const runSide = activeRun ? activeRun.side : null;
+  const brkSide = runSide || alignedSide;
+  const brkCond = Boolean(runSide) || (regime === 'EXPANSION' && kz.inKillzone && Boolean(alignedSide));
+  const brkArmed = Boolean(runSide) || (regime === 'EXPANSION' && kz.inKillzone && Boolean(alignedSide) && brkBodyOk);
+  const brkStatus = evaluateStatusForSide(brkSide, brkCond, brkArmed);
 
-  // 5) HTF_POI_WATCH (Context radar)
+  // 5) HTF_POI_WATCH
   const htfWatchStatus = tappedHtfZone ? 'RADAR_ACTIVE' : 'INACTIVE';
 
   const playbookStates = [
@@ -752,11 +1185,13 @@ export function analyzeAdaptivePlaybook({
       zone: tappedM15Zone || nearestM15Zone,
       detail: !alignedSide
         ? 'Menunggu H4 + H1 + M15 searah.'
-        : tappedM15Zone
-          ? `Harga di ${tappedM15Zone.kind} M15 ($${tappedM15Zone.lo.toFixed(2)}–$${tappedM15Zone.hi.toFixed(2)})`
-          : nearestM15Zone
-            ? `Pantau pullback ke ${nearestM15Zone.kind} M15 ($${nearestM15Zone.lo.toFixed(2)}–$${nearestM15Zone.hi.toFixed(2)})`
-            : 'Menunggu FVG/OB M15 segar terbentuk.'
+        : !drAllowsSide(alignedSide)
+          ? `Harga masih di zona ${drZone} (${drPct}%) — tunggu pullback ke ${alignedSide === 'BUY' ? 'Discount' : 'Premium'}.`
+          : tappedM15Zone
+            ? `Harga di ${tappedM15Zone.kind} M15 Chart Gold ($${tappedM15Zone.lo.toFixed(2)}–$${tappedM15Zone.hi.toFixed(2)}).`
+            : nearestM15Zone
+              ? `Pantau pullback ke ${nearestM15Zone.kind} M15 ($${nearestM15Zone.lo.toFixed(2)}–$${nearestM15Zone.hi.toFixed(2)}).`
+              : 'Menunggu FVG/OB M15 Chart Gold segar terbentuk.'
     },
     {
       ...ADAPTIVE_PLAYBOOK_META.RANGE_EDGE,
@@ -767,33 +1202,36 @@ export function analyzeAdaptivePlaybook({
       detail: regime !== 'RANGING'
         ? `Regime ${regime} (ER ${er15.toFixed(2)}) — bukan sideways.`
         : rangeSide
-          ? `Harga di tepi ${rangeSide === 'BUY' ? 'bawah' : 'atas'} (${drPct}%) — siap konfirmasi M5.`
-          : `Harga di tengah range (${drPct}%) — hindari tengah, tunggu ≤24% / ≥76%.`
+          ? `Harga di tepi ${rangeSide === 'BUY' ? 'bawah' : 'atas'} DR (${drPct}%) — siap konfirmasi M5.`
+          : `Harga di tengah DR (${drPct}%) — hindari tengah, tunggu ≤24% / ≥76%.`
     },
     {
       ...ADAPTIVE_PLAYBOOK_META.JUDAS_SWEEP,
-      side: judasMatch ? activeSweep.side : alignedSide,
+      side: judasArmed ? activeSweep.side : alignedSide,
       status: judasStatus,
       isRunner: true,
-      sweep: judasMatch ? activeSweep : null,
-      detail: judasMatch
-        ? `Sweep ${activeSweep.levelName} $${activeSweep.levelPrice.toFixed(2)} ditolak searah tren!`
-        : 'Pantau sapuan PDH / PDL / Asia H-L / BSL-SSL searah tren.'
+      sweep: judasArmed ? activeSweep : null,
+      detail: judasArmed
+        ? `Sweep ${activeSweep.levelName} $${activeSweep.levelPrice.toFixed(2)} ditolak masuk kembali!`
+        : 'Pantau sapuan wick PDH / PDL / Asia H-L / BSL-SSL yang close balik ke dalam.'
     },
     {
       ...ADAPTIVE_PLAYBOOK_META.EXPANSION_BREAKOUT,
-      side: alignedSide,
+      side: brkSide,
       status: brkStatus,
       isRunner: true,
-      detail: !kz.inKillzone
-        ? `Aktif di 3 Killzone (~09:00, ~14:00, ~22/23:00 WITA). Sekarang: ${kz.label}.`
-        : regime !== 'EXPANSION'
-          ? `Menunggu percepatan Expansion (ER ≥ 0.34, kini ${er15.toFixed(2)}).`
-          : 'Killzone Expansion aktif — pantau breakout M5 tanpa pullback dalam.'
+      run: activeRun,
+      detail: activeRun
+        ? activeRun.warning
+        : !kz.inKillzone
+          ? `Aktif saat Liquidity Run atau 3 Killzone (~09:00, ~14:00, ~22/23:00 WITA).`
+          : regime !== 'EXPANSION'
+            ? `Menunggu percepatan Expansion (ER ≥ 0.34, kini ${er15.toFixed(2)}).`
+            : 'Killzone Expansion aktif — pantau breakout M5 tanpa pullback dalam.'
     }
   ];
 
-  // Select Primary Active Playbook (strict priority matching WFA V6_A)
+  // Select Primary Active Playbook
   const rankStatus = s => (s === 'TRIGGERED' ? 4 : s === 'ARMED' ? 3 : s === 'STANDBY' ? 2 : 0);
   let activePlaybook = playbookStates.find(p => p.status === 'TRIGGERED')
     || playbookStates.find(p => p.status === 'ARMED')
@@ -816,49 +1254,213 @@ export function analyzeAdaptivePlaybook({
     };
   }
 
-  // Build Concrete Live Execution Plan & Step-Trailing Ladder for the Active Playbook
-  const planSide = activePlaybook.side || (m15Dir === -1 ? 'SELL' : 'BUY');
-  const isTriggered = activePlaybook.status === 'TRIGGERED';
-  const entryAnchor = isTriggered && Number.isFinite(refPrice)
-    ? refPrice
-    : (planSide === 'BUY'
+  // Strict Anti-Force-Signal Rule + User Manual Steering (AUTO | BUY | SELL)
+  const isManualOverride = controlMode === ADAPTIVE_MANUAL_MODES.BUY || controlMode === ADAPTIVE_MANUAL_MODES.SELL;
+  const hasAutoSetup = (activePlaybook.status === 'TRIGGERED' || activePlaybook.status === 'ARMED') && Boolean(activePlaybook.side);
+  const hasSetup = isManualOverride || hasAutoSetup;
+  const planSide = isManualOverride ? controlMode : (hasAutoSetup ? activePlaybook.side : null);
+
+  // Helper: Find best ICT Pullback / Retest POI from Chart Gold (NEVER chase breakout into BSL/SSL when a real POI exists!)
+  const findBestPullbackPoi = (side) => {
+    if (!Number.isFinite(refPrice)) return null;
+    const isBuy = side === 'BUY';
+    const tapped = findTappedZone(m15Zones, side);
+    if (tapped) return { ...tapped, isTapped: true };
+    const candidates = m15Zones
+      .filter(z => z.side === side && (isBuy ? z.ce <= refPrice + atr5 * 0.25 : z.ce >= refPrice - atr5 * 0.25))
+      .map(z => ({
+        ...z,
+        isTapped: refPrice >= z.lo - atr5 * 0.25 && refPrice <= z.hi + atr5 * 0.25,
+        dist: Math.abs(refPrice - z.ce)
+      }))
+      .sort((a, b) => a.dist - b.dist);
+    return candidates[0] || null;
+  };
+
+  // Structural POI SL anchored tightly beyond POI edge (prevents distant 250-pip swing SLs on pullback entries)
+  const calcPoiStructuralSl = (side, entryRef, poi) => {
+    const isBuy = side === 'BUY';
+    if (!Number.isFinite(entryRef) || !poi) return calcStructuralM5Sl(side, entryRef);
+    const buf = Math.max(0.50, Math.min(1.50, atr5 * 0.35));
+    let extreme = isBuy ? poi.lo : poi.hi;
+    let anchorLabel = `Batas ${poi.kind} ${poi.tf}`;
+    if (activeSweep && activeSweep.side === side && Number.isFinite(activeSweep.extreme)) {
+      if (isBuy && activeSweep.extreme < extreme && (entryRef - activeSweep.extreme) <= Math.max(12, atr15 * 2.2)) {
+        extreme = activeSweep.extreme;
+        anchorLabel = `Wick Sweep ${activeSweep.levelName}`;
+      } else if (!isBuy && activeSweep.extreme > extreme && (activeSweep.extreme - entryRef) <= Math.max(12, atr15 * 2.2)) {
+        extreme = activeSweep.extreme;
+        anchorLabel = `Wick Sweep ${activeSweep.levelName}`;
+      }
+    }
+    const sl = Number((isBuy ? (extreme - buf) : (extreme + buf)).toFixed(2));
+    const risk = Number((isBuy ? (entryRef - sl) : (sl - entryRef)).toFixed(2));
+    if (!Number.isFinite(risk) || risk <= 0.4) return calcStructuralM5Sl(side, entryRef);
+    const riskPips = Math.round(risk * 10);
+    const slStatus = riskPips <= 80 ? 'IDEAL' : (riskPips <= 100 ? 'MODERATE' : 'WIDE');
+    return { sl, risk, slStatus, anchorLabel };
+  };
+
+  let entryAnchor = NaN;
+  let entryType = 'NONE'; // 'POI_PULLBACK' | 'M5_CONFIRMED' | 'M5_TRIGGER'
+  let entryZone = null;
+  let slInfo = { sl: NaN, risk: NaN, slStatus: 'NONE', anchorLabel: null };
+  let tpInfo = { price: NaN, label: null, rr: NaN, runnerDol: null };
+  let trailing = { valid: false, mode, riskUsd: NaN, riskPips: NaN, steps: [], maxRunnerPrice: NaN };
+  let alignmentNote = null;
+  let alignmentLevel = 'ALIGNED'; // 'ALIGNED' | 'CAUTION' | 'CONFLICT'
+  let planWarnings = [];
+
+  if (hasSetup && planSide) {
+    const isTriggered = (!isManualOverride && activePlaybook.status === 'TRIGGERED')
+      || (isManualOverride && ((planSide === 'BUY' && m5BullBreak) || (planSide === 'SELL' && m5BearBreak)));
+
+    const isLiquidityRunPlay = Boolean(activeRun && activeRun.side === planSide && !isManualOverride);
+    const bestPoi = !isLiquidityRunPlay ? findBestPullbackPoi(planSide) : null;
+
+    if (bestPoi && (!isManualOverride ? activePlaybook.id !== 'RANGE_EDGE' : true)) {
+      entryZone = bestPoi;
+      if (bestPoi.isTapped && isTriggered && Number.isFinite(refPrice)) {
+        entryAnchor = refPrice;
+        entryType = 'M5_CONFIRMED';
+      } else {
+        entryAnchor = bestPoi.ce;
+        entryType = 'POI_PULLBACK';
+      }
+    } else if (isTriggered && Number.isFinite(refPrice)) {
+      entryAnchor = refPrice;
+      entryType = 'M5_CONFIRMED';
+    } else {
+      entryAnchor = planSide === 'BUY'
         ? (Number.isFinite(m5TriggerHigh) ? m5TriggerHigh : refPrice)
-        : (Number.isFinite(m5TriggerLow) ? m5TriggerLow : refPrice));
+        : (Number.isFinite(m5TriggerLow) ? m5TriggerLow : refPrice);
+      entryType = 'M5_TRIGGER';
+    }
 
-  const slInfo = Number.isFinite(entryAnchor)
-    ? calcM5SwingSl(planSide, entryAnchor)
-    : { sl: NaN, risk: NaN, slStatus: 'UNKNOWN', maxRisk: 7.5 };
-  const swingTp = calcNearestSwingTp(planSide, entryAnchor, slInfo.risk);
-  const trailing = computeStepTrailingLadder({
-    side: planSide,
-    entry: entryAnchor,
-    sl: slInfo.sl,
-    trailMode: mode,
-    isRunner: Boolean(activePlaybook.isRunner),
-    swingTp
-  });
+    if (Number.isFinite(entryAnchor)) {
+      slInfo = entryZone
+        ? calcPoiStructuralSl(planSide, entryAnchor, entryZone)
+        : calcStructuralM5Sl(planSide, entryAnchor);
+      tpInfo = calcFreshLiquidityTp(planSide, entryAnchor, slInfo.risk);
+      trailing = computeStepTrailingLadder({
+        side: planSide,
+        entry: entryAnchor,
+        sl: slInfo.sl,
+        trailMode: mode,
+        isRunner: isManualOverride ? (regime === 'EXPANSION' || kz.inKillzone || Boolean(activeSweep || activeRun)) : Boolean(activePlaybook.isRunner),
+        swingTp: tpInfo.price
+      });
+    }
 
-  // Tactical 1-sentence guidance in crisp Indonesian
+    // Strict, honest multi-TF + Premium/Discount + Session + Liquidity Trap guardrails
+    const warnings = [];
+    let hasHardConflict = false;
+
+    const opposesH4 = effH4Dir !== 0 && ((planSide === 'BUY' && effH4Dir === -1) || (planSide === 'SELL' && effH4Dir === 1));
+    const opposesH1 = h1Dir !== 0 && ((planSide === 'BUY' && h1Dir === -1) || (planSide === 'SELL' && h1Dir === 1));
+    const opposesM15 = m15Dir !== 0 && ((planSide === 'BUY' && m15Dir === -1) || (planSide === 'SELL' && m15Dir === 1));
+
+    if (opposesH4 && opposesH1) {
+      warnings.push(`melawan H4/H1 ${dirToLabel(h1Dir)}`);
+      hasHardConflict = true;
+    } else if (opposesH1) {
+      warnings.push(`melawan H1 ${dirToLabel(h1Dir)}`);
+      hasHardConflict = true;
+    } else if (opposesH4) {
+      warnings.push(`melawan H4 ${dirToLabel(effH4Dir)}`);
+      hasHardConflict = true;
+    }
+    if (opposesM15) {
+      warnings.push(`melawan M15 ${dirToLabel(m15Dir)}`);
+      hasHardConflict = true;
+    }
+
+    // Check Premium / Discount strictly at 50% Equilibrium (matching Chart Gold!)
+    if (planSide === 'SELL' && drPos < 0.48) {
+      warnings.push(`SELL di Zona Diskon (DR ${drPct}% — rawan mantul naik)`);
+      hasHardConflict = true;
+    } else if (planSide === 'BUY' && drPos > 0.52) {
+      warnings.push(`BUY di Zona Premium (DR ${drPct}% — rawan banting turun)`);
+      hasHardConflict = true;
+    }
+
+    if (kz.isRollover) {
+      warnings.push('jam Rollover spread lebar');
+      hasHardConflict = true;
+    } else if (kz.isTransition) {
+      warnings.push('jam Transisi pra-Asia (<09 WITA, likuiditas tipis)');
+    } else if (!kz.inKillzone) {
+      warnings.push('di luar Killzone utama');
+    }
+
+    if (isWhipsaw) {
+      warnings.push('Whipsaw ekstrem — tahan entry');
+      hasHardConflict = true;
+    }
+    if (activeRun && activeRun.side !== planSide) {
+      warnings.push(`melawan Liquidity Run ${activeRun.side}`);
+      hasHardConflict = true;
+    }
+    if (slInfo.slStatus === 'WIDE') {
+      warnings.push(`SL lebar (${Math.round(slInfo.risk * 10)}p) — kecilkan lot / skip`);
+    }
+    if (entryType === 'M5_TRIGGER' && Number.isFinite(entryAnchor)) {
+      const opposingPools = planSide === 'BUY' ? freshPools.above : freshPools.below;
+      const nearPool = opposingPools.find(p => Math.abs(p.price - entryAnchor) <= 1.5 && p.priority >= 4);
+      if (nearPool) {
+        warnings.push(`trigger dekat ${nearPool.name} ($${nearPool.price.toFixed(2)}) — rawan Sweep`);
+      }
+    }
+
+    planWarnings = warnings;
+    if (warnings.length) {
+      alignmentLevel = hasHardConflict ? 'CONFLICT' : 'CAUTION';
+      alignmentNote = `⚠ Peringatan: ${warnings.join(' · ')}.`;
+    } else if (isManualOverride && alignedSide === planSide) {
+      alignmentLevel = 'ALIGNED';
+      alignmentNote = `Selaras konteks (H4/H1/M15 ${dirToLabel(h1Dir)} · DR ${drPct}% · ${kz.shortLabel}).`;
+    } else if (isManualOverride) {
+      alignmentLevel = 'CAUTION';
+      alignmentNote = `⚠ Struktur multi-TF belum seragam penuh (DR ${drPct}%) — tunggu konfirmasi M5.`;
+    }
+  }
+
+  // Honest 1-sentence tactical guidance in crisp Indonesian
   let headlineCue = '';
-  if (activePlaybook.status === 'BLOCKED') {
+  if (isManualOverride) {
+    const trigTxt = Number.isFinite(entryAnchor) ? `$${entryAnchor.toFixed(2)}` : 'zona POI / M5';
+    const slTxt = Number.isFinite(slInfo.sl) ? `$${slInfo.sl.toFixed(2)} (${Math.round(slInfo.risk * 10)}p)` : 'belum ada SL valid';
+    const entryDesc = entryType === 'POI_PULLBACK' && entryZone
+      ? `Pullback ${entryZone.kind} ${entryZone.tf} ${trigTxt} ($${entryZone.lo.toFixed(2)}–$${entryZone.hi.toFixed(2)})`
+      : `Trigger M5 ${trigTxt}`;
+    headlineCue = `Simulasi Manual ${planSide}: ${entryDesc} · SL ${slInfo.anchorLabel || 'Swing M5'} ${slTxt}.${alignmentNote ? ` ${alignmentNote}` : ''}`;
+  } else if (activePlaybook.status === 'BLOCKED') {
     headlineCue = activePlaybook.detail;
-  } else if (activePlaybook.status === 'TRIGGERED') {
-    headlineCue = `${activePlaybook.name} ${planSide} terkonfirmasi M5! SL ketat di swing M5 $${slInfo.sl.toFixed(2)} ($${slInfo.risk.toFixed(2)} / ${Math.round(slInfo.risk * 10)}p), target ${activePlaybook.isRunner ? 'Runner 2R–9R' : `Swing $${swingTp.toFixed(2)}`}.`;
-  } else if (activePlaybook.status === 'ARMED') {
-    const trigLvl = planSide === 'BUY' ? m5TriggerHigh : m5TriggerLow;
-    headlineCue = `${activePlaybook.name} ${planSide} SIAGA di lokasi. Zoom in M5 — tunggu close M5 tembus ${Number.isFinite(trigLvl) ? `$${trigLvl.toFixed(2)}` : 'swing M5 terdekat'}.`;
+  } else if (activePlaybook.status === 'TRIGGERED' && planSide) {
+    const slTxt = Number.isFinite(slInfo.sl) ? `$${slInfo.sl.toFixed(2)} (${Math.round(slInfo.risk * 10)}p)` : 'swing M5';
+    const tpTxt = Number.isFinite(tpInfo.price) ? `${tpInfo.label} $${tpInfo.price.toFixed(2)}` : 'Discovery · ikuti trailing';
+    headlineCue = `${activePlaybook.name} ${planSide} terkonfirmasi M5! SL ${slInfo.anchorLabel || 'Swing M5'} ${slTxt}, target Fresh: ${tpTxt}.`;
+  } else if (activePlaybook.status === 'ARMED' && planSide) {
+    const trigLvl = entryAnchor;
+    headlineCue = activeRun
+      ? `${activeRun.warning} Siap ikut arah ${planSide} bila M5 konfirmasi di ${Number.isFinite(trigLvl) ? `$${trigLvl.toFixed(2)}` : 'breakout M5'}.`
+      : entryType === 'POI_PULLBACK' && entryZone
+        ? `${activePlaybook.name} ${planSide} SIAGA di ${entryZone.kind} ${entryZone.tf} ($${entryZone.lo.toFixed(2)}–$${entryZone.hi.toFixed(2)}). Tunggu retest CE $${entryZone.ce.toFixed(2)} + konfirmasi close M5.`
+        : `${activePlaybook.name} ${planSide} SIAGA di lokasi Chart Gold. Zoom in M5 — tunggu close M5 tembus ${Number.isFinite(trigLvl) ? `$${trigLvl.toFixed(2)}` : 'swing M5 terdekat'}.`;
   } else if (regime === 'RANGING') {
-    headlineCue = `Market Ranging (${drPct}%). Jangan entry di tengah — fokus pantulan tepi ≤24% ($${Number.isFinite(drLow) ? (drLow + drSpan * 0.24).toFixed(2) : '—'}) atau ≥76% ($${Number.isFinite(drLow) ? (drLow + drSpan * 0.76).toFixed(2) : '—'}).`;
+    headlineCue = `Market Ranging (DR ${drPct}%). Jangan entry di tengah — tunggu reaksi di area pantau Chart Gold.`;
   } else if (!alignedSide) {
-    headlineCue = `Struktur H4 (${h4Struct.label}), H1 (${h1Struct.label}), M15 (${m15Struct.label}) belum seragam. Tunggu penyelarasan atau pantau tepi range.`;
+    headlineCue = `Struktur H4 (${dirToLabel(effH4Dir)}), H1 (${dirToLabel(h1Dir)}), M15 (${dirToLabel(m15Dir)}) belum seragam (DR ${drPct}% · ${drZone}). Tahan entry — pantau zona Chart Gold di bawah.`;
   } else {
     const baseDetail = String(activePlaybook.detail || '').trim().replace(/[.]+$/, '');
-    headlineCue = `${baseDetail}. Zoom in M5 untuk konfirmasi break ${planSide === 'BUY' ? 'swing high' : 'swing low'} terdekat.`;
+    headlineCue = `${baseDetail}. Belum ada trigger entry — tunggu harga menyentuh zona Chart Gold atau sweep likuiditas.`;
   }
 
   return {
     version: ADAPTIVE_ENGINE_VERSION,
     trailMode: mode,
+    controlMode,
+    zoneSource,
     killzone: kz,
     regime: {
       code: regime,
@@ -872,15 +1474,18 @@ export function analyzeAdaptivePlaybook({
       atr5,
       drPos: Number(drPos.toFixed(2)),
       drPct,
+      drZone,
+      drSource,
       drLow: Number.isFinite(drLow) ? Number(drLow.toFixed(2)) : NaN,
       drHigh: Number.isFinite(drHigh) ? Number(drHigh.toFixed(2)) : NaN,
+      drEq,
       isWhipsaw
     },
     structure: {
-      h4: { dir: effH4Dir, label: effH4Dir === 1 ? 'Bullish' : (effH4Dir === -1 ? 'Bearish' : 'Netral'), bars: h4.length },
-      h1: { dir: h1Dir, label: h1Struct.label },
-      m15: { dir: m15Dir, label: m15Struct.label },
-      m5: { dir: m5Dir, label: m5Struct.label, triggerHigh: m5TriggerHigh, triggerLow: m5TriggerLow, bullBreak: m5BullBreak, bearBreak: m5BearBreak },
+      h4: { dir: effH4Dir, label: dirToLabel(effH4Dir), bars: h4.length },
+      h1: { dir: h1Dir, label: dirToLabel(h1Dir) },
+      m15: { dir: m15Dir, label: dirToLabel(m15Dir) },
+      m5: { dir: m5Dir, label: dirToLabel(m5Dir), triggerHigh: m5TriggerHigh, triggerLow: m5TriggerLow, bullBreak: m5BullBreak, bearBreak: m5BearBreak },
       alignedDir,
       alignedSide
     },
@@ -891,19 +1496,37 @@ export function analyzeAdaptivePlaybook({
       zone: tappedHtfZone
     },
     activeSweep,
+    activeRun,
+    liquidityEvent,
+    watchZones,
+    freshPools: {
+      above: freshPools.above.slice(0, 5),
+      below: freshPools.below.slice(0, 5)
+    },
     executionPlan: {
+      hasSetup,
+      mode: controlMode,
       side: planSide,
-      status: activePlaybook.status,
+      status: isManualOverride ? 'MANUAL' : activePlaybook.status,
+      entryType,
+      entryZone,
       entry: Number.isFinite(entryAnchor) ? Number(entryAnchor.toFixed(2)) : NaN,
       sl: slInfo.sl,
+      slAnchorLabel: slInfo.anchorLabel,
       riskUsd: slInfo.risk,
       riskPips: Number.isFinite(slInfo.risk) ? Math.round(slInfo.risk * 10) : NaN,
       slStatus: slInfo.slStatus,
-      isRunner: Boolean(activePlaybook.isRunner),
-      swingTp,
+      isRunner: isManualOverride ? (regime === 'EXPANSION' || kz.inKillzone || Boolean(activeSweep || activeRun)) : Boolean(activePlaybook.isRunner),
+      swingTp: tpInfo.price,
+      swingTpLabel: tpInfo.label,
+      swingTpRr: tpInfo.rr,
+      runnerDol: tpInfo.runnerDol,
       maxRunnerPrice: trailing.maxRunnerPrice,
       triggerHigh: m5TriggerHigh,
       triggerLow: m5TriggerLow,
+      alignmentLevel,
+      warnings: planWarnings,
+      alignmentNote,
       trailing
     },
     headlineCue
@@ -1146,9 +1769,9 @@ export function backfillAdaptivePlaybookTrades({
       }
     }
 
-    const bepTrig = mode === ADAPTIVE_TRAIL_MODES.FIXED_USD ? 8.0 : risk * 2.5;
-    const lockStart = mode === ADAPTIVE_TRAIL_MODES.FIXED_USD ? 15.0 : risk * 4.0;
-    const lockInit = mode === ADAPTIVE_TRAIL_MODES.FIXED_USD ? 5.0 : risk * 1.5;
+    const bepTrig = mode === ADAPTIVE_TRAIL_MODES.FIXED_USD ? 8.0 : risk * 1.2;
+    const lockStart = mode === ADAPTIVE_TRAIL_MODES.FIXED_USD ? 15.0 : risk * 2.2;
+    const lockInit = mode === ADAPTIVE_TRAIL_MODES.FIXED_USD ? 5.0 : risk * 1.0;
     const lockStep = mode === ADAPTIVE_TRAIL_MODES.FIXED_USD ? 5.0 : risk * 1.0;
 
     const capTp = isBuy ? (effEntry + risk * 9.0) : (effEntry - risk * 9.0);
@@ -1302,7 +1925,7 @@ export function evaluateAdaptiveNotificationEvents({
       } else if (hitLock1 && !nextActiveSetup.lock1Hit) {
         nextActiveSetup.bepHit = true;
         nextActiveSetup.lock1Hit = true;
-        const lockLabel = nextActiveSetup.trailMode === ADAPTIVE_TRAIL_MODES.FIXED_USD ? '+150p Lock +50p' : '+4.0R Lock +1.5R';
+        const lockLabel = nextActiveSetup.trailMode === ADAPTIVE_TRAIL_MODES.FIXED_USD ? '+150p Lock +50p' : '+2.2R Lock +1.0R';
         alerts.push({
           type: 'ADAPTIVE_LOCK',
           poiId: `adp_${nextActiveSetup.id}`,
@@ -1312,7 +1935,7 @@ export function evaluateAdaptiveNotificationEvents({
         });
       } else if (hitBep && !nextActiveSetup.bepHit) {
         nextActiveSetup.bepHit = true;
-        const bepLabel = nextActiveSetup.trailMode === ADAPTIVE_TRAIL_MODES.FIXED_USD ? '+80p BEP' : '+2.5R BEP';
+        const bepLabel = nextActiveSetup.trailMode === ADAPTIVE_TRAIL_MODES.FIXED_USD ? '+80p BEP' : '+1.2R BEP';
         alerts.push({
           type: 'ADAPTIVE_BEP',
           poiId: `adp_${nextActiveSetup.id}`,
@@ -1345,8 +1968,8 @@ export function evaluateAdaptiveNotificationEvents({
   } else if (pb.status === 'TRIGGERED' && plan.side && Number.isFinite(plan.entry) && Number.isFinite(plan.sl)) {
     const setupId = `${pb.id}_${plan.side}_${plan.entry.toFixed(1)}_${plan.sl.toFixed(1)}`;
     const bepText = bepStep
-      ? `BEP ${isFixed ? '+80p' : '+2.5R'} $${bepStep.triggerPrice.toFixed(2)}`
-      : (isFixed ? 'BEP +80p' : 'BEP +2.5R');
+      ? `BEP ${isFixed ? `+${bepStep.triggerPips}p` : `+${bepStep.triggerR}R`} $${bepStep.triggerPrice.toFixed(2)}`
+      : (isFixed ? 'BEP +80p' : 'BEP +1.2R');
     const targetText = pb.isRunner
       ? (Number.isFinite(plan.maxRunnerPrice) ? `Runner 9R $${plan.maxRunnerPrice.toFixed(2)}` : 'Runner 2R–9R')
       : (Number.isFinite(plan.swingTp) ? `Swing $${plan.swingTp.toFixed(2)}` : 'Scalp Swing');

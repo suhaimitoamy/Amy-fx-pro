@@ -47,9 +47,8 @@
           heading: 'Mekanisme Institusional di Balik Displacement: Mengapa Harga Melompat Cepat?',
           shortTitle: 'Mekanisme Displacement',
           paragraphs: [
-            'Setelah Anda menguasai peta tujuan harga dan jadwal waktunya di Bagian III (`DOL`, `Daily Bias`, `AMD`, `Killzone`, dan `News Lock`), seluruh fokus **Bagian IV** beralih ke mesin pembentuk zona entry ICT (**PD Arrays**). Sebelum Anda menggambar kotak `FVG`, `iFVG`, `Order Block`, atau `Breaker Block` di grafik `XAU/USD`, ada satu saringan paling mendasar yang wajib dipenuhi terlebih dahulu: **Displacement**.',
-            '**Displacement adalah dorongan harga yang sangat cepat, tegas, dan satu arah—dibentuk oleh 1 hingga 3 batang candle berbadan dominan (*strong body*) dengan *Wick* berlawanan yang minimal—yang mematahkan level struktur penting sekaligus meninggalkan celah ketidakseimbangan harga (`Fair Value Gap / FVG`).**',
-            'Mengapa *Displacement* menjadi jejak khas uang institusi? Karena bank besar dan algoritma *IPDA* tidak mendorong harga seperti trader ritel. Ketika algoritma selesai mengumpulkan Liquidity lawan (*Sweep SSL/BSL*), ia melakukan *repricing* agresif dengan menyapu habis antrean limit di buku order sehingga harga melompat cepat sebelum trader ritel sempat bereaksi. Celah kosong di belakang dorongan cepat itulah tanda tangan objektif bahwa uang besar baru saja masuk pasar.',
+            '**Displacement** adalah dorongan harga yang sangat cepat, tegas, dan satu arah—dibentuk oleh 1 hingga 3 batang candle berbadan dominan (*strong body*) dengan *Wick* berlawanan yang minimal—yang mematahkan level struktur penting sekaligus meninggalkan celah ketidakseimbangan harga (**`Fair Value Gap / FVG`**).',
+            'Sebelum menggambar kotak `FVG`, `iFVG`, `Order Block`, atau `Breaker Block` di grafik `XAU/USD`, **Displacement** adalah saringan paling mendasar yang wajib dipenuhi terlebih dahulu. Mengapa *Displacement* menjadi jejak khas uang institusi? Karena bank besar dan algoritma *IPDA* tidak mendorong harga seperti trader ritel. Ketika algoritma selesai mengumpulkan Liquidity lawan (*Sweep SSL/BSL*), ia melakukan *repricing* agresif dengan menyapu habis antrean limit di buku order sehingga harga melompat cepat sebelum trader ritel sempat bereaksi. Celah kosong di belakang dorongan cepat itulah tanda tangan objektif bahwa uang besar baru saja masuk pasar.',
             'Sebaliknya, penembusan level yang berjalan lambat dalam deretan 6–10 candle kecil berhimpitan tanpa celah `FVG` menunjukkan pasar hanya digerakkan oleh arus ritel yang ragu-ragu—dan sangat rentan berbalik arah.'
           ]
         },
@@ -122,15 +121,16 @@
         },
         {
           number: '18.6',
-          heading: 'Jebakan Wick Panjang vs Real Body & Checklist Verifikasi Displacement',
+          heading: 'Jebakan Wick Panjang, Rasio 5-Bar vs Multi-Candle Displacement & Checklist',
           paragraphs: [
-            'Jebakan klasik lain di `XAU/USD` adalah **candle dengan *wick* panjang yang menyumbang >50% tinggi candle** (misalnya candle naik `$6`, tetapi separuhnya berupa *Upper Wick* karena ditolak `Supply`). Secara sekilas terlihat besar, padahal *body*-nya tipis (`< 50%`). Itu bukan *Displacement*, melainkan tanda penolakan! Selalu pastikan penutupan badan candle tebal dan bersih di dekat ujungnya.'
+            'Jebakan klasik lain di `XAU/USD` adalah **candle dengan *wick* panjang yang menyumbang >50% tinggi candle** (misalnya candle naik `$6`, tetapi separuhnya berupa *Upper Wick* karena ditolak `Supply`). Secara sekilas terlihat besar, padahal *body*-nya tipis (`< 50%`). Itu bukan *Displacement*, melainkan tanda penolakan! Selalu pastikan penutupan badan candle tebal dan bersih di dekat ujungnya.',
+            'Sebaliknya, pahami juga **Multi-Candle Displacement & Uji Rasio 5-Bar**: dorongan institusional tidak harus selalu berupa satu candle marubozu tunggal `$8`. Rangkaian **`2–3` candle sewarna berurutan** yang masing-masing berbadan tebal (`≥ 65%` body, tanpa *wick* lawan panjang) dan berukuran `1,5×–2×` rata-rata `5` batang candle konsolidasi sebelumnya **tetap sah sebagai Displacement penuh** selama rangkaian tersebut menembus struktur dan melahirkan celah `FVG` bersih. Justru dorongan 2–3 candle terstruktur semacam ini jauh lebih sehat daripada satu lonjakan jarum ekstrem akibat *News Climax*.'
           ],
           callout: {
             tone: 'warn',
-            kicker: 'Aturan Inti Bagian IV',
+            kicker: 'Aturan Inti',
             title: 'Tidak Ada Displacement = Tidak Ada Zona Entry Berkualitas',
-            body: 'Jadikan **Displacement** sebagai gerbang saringan pertama untuk seluruh Bab 18–24. Sebelum Anda menandai FVG, iFVG, Order Block, Breaker Block, atau MSS, pastikan selalu:\n☐ Apakah didahului **Sweep Liquidity / POI HTF** di jam **Killzone**?\n☐ Apakah **body candle dominan (`≥ 65%`)** dan bukan *wick* penolakan?\n☐ Apakah dorongan mencetak **FVG** sekaligus **mematahkan struktur (`BOS`/`MSS`/`CISD`)**?\n☐ Apakah saya menunggu **retracement**, bukan mengejar ujung candle?'
+            body: 'Jadikan **Displacement** sebagai gerbang saringan pertama sebelum menandai FVG, iFVG, Order Block, Breaker Block, atau MSS. Pastikan selalu:\n☐ Apakah didahului **Sweep Liquidity / POI HTF** di jam **Killzone**?\n☐ Apakah **body candle dominan (`≥ 65%`)** dan bukan *wick* penolakan?\n☐ Apakah dorongan mencetak **FVG** sekaligus **mematahkan struktur (`BOS`/`MSS`/`CISD`)**?\n☐ Apakah saya menunggu **retracement**, bukan mengejar ujung candle?'
           }
         }
       ],
@@ -273,8 +273,8 @@
           heading: 'Mengapa Algoritma Wajib Kembali Mengisi Celah? (Mekanisme BISI & SIBI)',
           shortTitle: 'Struktur BISI & SIBI',
           paragraphs: [
-            '**Fair Value Gap (`FVG`)** adalah celah ketidakseimbangan harga (*Price Imbalance / Inefficiency*) yang tertinggal di belakang dorongan **Displacement** (Bab 18). Ketika harga melaju terlalu cepat ke satu arah dalam satu batang candle, hanya sisi pembeli (atau penjual saja) yang terlayani secara penuh di rentang harga tersebut.',
-            'Dalam teori pengiriman harga efisien (*IPDA*), pasar menyukai keseimbangan dua arah. Oleh karena itu, celah yang belum terisi dua arah bertindak sebagai magnet internal (**`IRL`**, Bab 10 & 13) yang menarik harga mundur sementara (*retracement*) untuk mengisi ulang order institusi yang tertinggal sebelum melaju kembali menuju `ERL`.',
+            '**Fair Value Gap (`FVG`)** adalah celah ketidakseimbangan harga (*Price Imbalance / Inefficiency*) pada pola 3 candle yang tertinggal di belakang dorongan **Displacement** (berbentuk **`BISI`** saat dorongan naik dan **`SIBI`** saat dorongan turun), dengan titik tengah `50%` yang disebut **Consequent Encroachment (`CE`)**. Ketika harga melaju terlalu cepat ke satu arah dalam satu batang candle, hanya sisi pembeli (atau penjual saja) yang terlayani secara penuh di rentang harga tersebut.',
+            'Dalam teori pengiriman harga efisien (*IPDA*), pasar menyukai keseimbangan dua arah. Oleh karena itu, celah yang belum terisi dua arah bertindak sebagai magnet internal (**`IRL`**) yang menarik harga mundur sementara (*retracement*) untuk mengisi ulang order institusi yang tertinggal sebelum melaju kembali menuju `ERL`.',
             'Setiap `FVG` selalu diukur dari **3 batang candlestick berurutan** (`Candle 1`, `Candle 2` = batang Displacement, dan `Candle 3`):',
             '1. **Bullish FVG — `BISI`** (*Buyside Imbalance, Sellside Inefficiency*): Terbentuk saat dorongan naik agresif. Celah diukur dari **High (ujung wick atas) Candle 1** hingga **Low (ujung wick bawah) Candle 3**. Karena pada rentang ini hanya terjadi pembelian tanpa penawaran jual yang cukup, saat harga turun kembali ke kotak `BISI`, institusi mempertahankannya untuk melanjutkan kenaikan.',
             '2. **Bearish FVG — `SIBI`** (*Sellside Imbalance, Buyside Inefficiency*): Terbentuk saat dorongan turun agresif. Celah diukur dari **Low (ujung wick bawah) Candle 1** hingga **High (ujung wick atas) Candle 3**. Saat harga naik kembali ke kotak `SIBI`, institusi mempertahankannya sebagai area jual untuk melanjutkan penurunan.'
@@ -349,10 +349,10 @@
         },
         {
           number: '19.6',
-          heading: 'FVG HTF vs LTF, Jebakan Umum di Gold & Checklist 4 Langkah',
+          heading: 'Nested Multi-TF FVG, Partial vs Full Mitigation & Checklist 4 Langkah',
           paragraphs: [
-            'Selaraskan juga peran FVG berdasarkan timeframe-nya: **FVG `H1`/`H4`** berperan sebagai **peta zona pantau utama (`IRL` HTF)** di mana harga cenderung bereaksi keras, sedangkan **FVG `M15`/`M5`** berperan sebagai **pemicu eksekusi presisi** di dalam zona HTF tersebut.',
-            'Waspadai dua kesalahan klasik di Gold: **(1) memasang Buy Limit tanpa memperhatikan apakah FVG sudah pernah diuji 2–3 kali**, dan **(2) tetap memaksakan entry di FVG yang sudah terhalang `OB/Supply` HTF tepat di depan harga (`HRLR`)**.'
+            'Selaraskan juga peran FVG berdasarkan timeframe-nya: **FVG `H1`/`H4`** berperan sebagai **peta zona pantau utama (`IRL` HTF)** di mana harga cenderung bereaksi keras, sedangkan **FVG `M15`/`M5`** berperan sebagai **pemicu eksekusi presisi** di dalam zona HTF tersebut. Kondisi probabilitas tertinggi disebut **Nested Multi-TF FVG** — yaitu ketika sebuah kotak **FVG `M5` atau `M15` terbentuk tepat bersarang di dalam area FVG `H1`** yang belum termitigasi. Pertemuan dua timeframe pada pita harga yang sama memicu reaksi institusional sangat tajam.',
+            'Pahami pula perbedaan **Partial Mitigation (`20%–50%` isi kotak)** vs **Full Mitigation (`100%` isi kotak)**: di pasar Gold yang sedang bertren kuat, algoritma **tidak wajib** mengisi FVG hingga `100%` ke dasar kotak! Sangat sering harga hanya menyentuh tepi depan (`20%–35%`) atau garis `50% CE` lalu langsung melesat. Karena itu, bila tren sangat agresif, utamakan entry di tepi depan kotak atau konfirmasi `M5` alih-alih menunggu *full fill* di dasar terdalam. Waspadai pula dua kesalahan klasik di Gold: **(1) memasang Buy Limit di FVG yang sudah pernah diuji `2–3` kali**, dan **(2) tetap memaksakan entry di FVG yang sudah terhalang `OB/Supply` HTF tepat di depan harga (`HRLR`)**.'
           ],
           callout: {
             tone: 'tip',
@@ -502,12 +502,12 @@
           heading: 'Mekanisme Institusional di Balik Order Block: Mengapa Harga Harus Mundur Dulu?',
           shortTitle: 'Mekanisme Order Block',
           paragraphs: [
-            '**Order Block (`OB`)** adalah konsep paling populer sekaligus paling sering disalahgunakan di trading Gold. Sebagian besar trader hanya menandai *setiap* candle merah terakhir sebelum candle hijau sebagai *Bullish OB*, lalu heran mengapa kotak mereka ditembus puluhan kali dalam sehari.',
-            'Secara institusional, pelaku besar (*Smart Money*) tidak bisa langsung memasukkan ratusan hingga ribuan lot sekaligus pada satu titik tanpa memicu *slippage* yang merugikan harga rata-rata mereka. Karena itu, sebelum meluncurkan harga naik, algoritma terlebih dahulu menekan harga turun ke bawah untuk memicu *Sell Stop* ritel dan menyapu Liquidity—kemudian menyerapnya untuk mengisi order **Buy** mereka.',
-            'Jejak candle tempat penyerapan order tersebut berlangsung sebelum ekspansi berbalik arah disebut **Order Block**:',
+            '**Order Block (`OB`)** adalah satu candle atau rangkaian candle berlawanan arah terakhir tepat sebelum dorongan **Displacement** yang mematahkan struktur—menjadi jejak area tempat institusi menyerap likuiditas dan menanam order besarnya, dengan garis tengah `50%` bodi candle yang disebut **Mean Threshold (`MT`)**.',
+            'Order Block sekaligus menjadi konsep paling sering disalahgunakan di trading Gold: sebagian besar trader hanya menandai *setiap* candle merah terakhir sebelum candle hijau sebagai *Bullish OB*, lalu heran mengapa kotak mereka ditembus puluhan kali dalam sehari. Secara institusional, pelaku besar (*Smart Money*) tidak bisa langsung memasukkan ratusan hingga ribuan lot sekaligus pada satu titik tanpa memicu *slippage* yang merugikan harga rata-rata mereka. Karena itu, sebelum meluncurkan harga naik, algoritma terlebih dahulu menekan harga turun ke bawah untuk memicu *Sell Stop* ritel dan menyapu Liquidity—kemudian menyerapnya untuk mengisi order **Buy** mereka.',
+            'Secara bentuk visual pada grafik `XAU/USD`, Order Block terbagi dua:',
             '1. **Bullish Order Block (`+OB`):** Satu candle turun (*down-close*) atau **rangkaian `2–3` candle turun berurutan** tepat sebelum dorongan **Displacement naik** yang mematahkan struktur.',
             '2. **Bearish Order Block (`-OB`):** Satu candle naik (*up-close*) atau **rangkaian `2–3` candle naik berurutan** tepat sebelum dorongan **Displacement turun** yang mematahkan struktur.',
-            '*Aturan Rangkaian Candle:* Apabila tepat sebelum *Displacement* naik terdapat 2 atau 3 candle turun berurutan tanpa diselingi candle naik, **seluruh rangkaian itu dihitung sebagai satu blok Order Block**, dengan batas atas diambil dari **`Open` candle turun pertama** (atau puncak wick bila dipakai sebagai zona penuh).'
+            '*Aturan Rangkaian Candle & Wick-Only Rejection Block:* Apabila tepat sebelum *Displacement* naik terdapat 2 atau 3 candle turun berurutan tanpa diselingi candle naik, **seluruh rangkaian itu dihitung sebagai satu blok Order Block**, dengan batas atas diambil dari **`Open` candle turun pertama** (atau puncak wick bila dipakai sebagai zona penuh). Bagaimana jika sebelum Displacement naik yang menyapu `SSL` hanya ada **satu *Long Lower Wick* pada candle hijau** (tanpa candle merah)? Di layar `M5/M1`, ekor bawah panjang tersebut sebenarnya berisi rangkaian candle merah — sehingga di `H1/M15` area badan ke ujung wick bawah itu tetap dapat ditandai sebagai **Rejection / Wick Order Block**, dengan titik validasi `50%` pada pertengahan wick-nya.'
           ]
         },
         {
@@ -533,9 +533,9 @@
           heading: 'Garis 50% Mean Threshold (Body OB) vs 50% CE (FVG) & Propulsion Block',
           shortTitle: '50% Mean Threshold vs CE',
           paragraphs: [
-            'Banyak trader mencampuradukkan dua garis `50%` dalam ICT. Pada Bab 19, **50% Consequent Encroachment (`CE`)** mengukur titik tengah **kotak FVG** (dari *wick* ke *wick*). Sebaliknya, pada **Order Block**, garis tengah `50%` disebut **Mean Threshold (`MT`)**.',
+            'Banyak trader mencampuradukkan dua garis `50%` dalam ICT. **50% Consequent Encroachment (`CE`)** mengukur titik tengah **kotak FVG** (dari *wick* ke *wick*), sedangkan pada **Order Block**, garis tengah `50%` disebut **Mean Threshold (`MT`)**.',
             '**Cara Mengukur `50% Mean Threshold`:** Ukur titik tengah `50%` **hanya dari BODY (`Open` ke `Close`)** candle Order Block—**bukan** dari ujung wick terjauh! **Rumusnya:** `MT = (Open OB + Close OB) ÷ 2`. Contoh: Bullish OB `M15` memiliki `Open = 2.646,00`, `Close = 2.642,00`, dan `Wick Low = 2.640,00`. Maka **`50% Mean Threshold` = `(2.646,00 + 2.642,00) ÷ 2 = 2.644,00`**.',
-            '**Aturan Validitas MT:** Saat harga mundur menguji Bullish OB, **wick boleh menusuk hingga atau sedikit di bawah `2.644,00`**, namun **Body Close candle uji wajib tetap bertahan di atas `50% MT`**. Jika *Body Close* menembus jauh di bawah `50% MT` hingga keluar sisi bawah OB, OB gagal dan berpotensi berubah kutub menjadi **Breaker Block (`BB`)** di Bab 22.',
+            '**Aturan Validitas MT:** Saat harga mundur menguji Bullish OB, **wick boleh menusuk hingga atau sedikit di bawah `2.644,00`**, namun **Body Close candle uji wajib tetap bertahan di atas `50% MT`**. Jika *Body Close* menembus jauh di bawah `50% MT` hingga keluar sisi bawah OB, OB gagal dan berpotensi berubah kutub menjadi **Breaker Block (`BB`)**.',
             '**Bonus — Propulsion Block (`PB`):** Bila harga pernah menguji OB pertama yang valid, memantul, lalu satu candle turun kembali menyentuh tepat ke dalam OB tersebut dan langsung melesat naik lagi, candle turun penguji terakhir itu disebut **Propulsion Block**—yang garis `50% MT`-nya sangat sensitif untuk kelanjutan tren agresif!'
           ]
         },
@@ -729,22 +729,22 @@
           heading: 'Mengapa Menunggu Swing Struktur Jauh Terkadang Terlambat di Gold?',
           shortTitle: 'Fungsi CISD di XAU/USD',
           paragraphs: [
-            'Pada grafik `M5` Gold (`XAU/USD`), sangat sering terjadi skenario klasik: harga turun cepat menyapu `PDL` atau `Asia Low` (`-$8` dalam 2 candle), sehingga **Swing High** struktural terdekat tertinggal `$8–$12` jauh di atas titik terendah sweep.',
-            'Jika Anda secara kaku hanya mau masuk setelah Swing High sejauh `$12` tersebut ditembus (**`MSS`**), sering kali saat `MSS` baru terkonfirmasi harga sudah menempuh separuh perjalanan menuju target `DOL`—membuat jarak `SL` melebar dan rasio `R:R` menyusut.',
-            'Untuk mengatasi jeda inilah metodologi ICT membedakan **dua tingkat konfirmasi pembalikan arah** yang bekerja berurutan:',
+            '**CISD (*Change in State of Delivery*)** adalah sinyal awal perubahan kendali pengiriman harga yang terjadi ketika `Body Close` candle berlawanan menembus garis `Open` rangkaian candle pendorong terakhir sesudah *Sweep*/POI HTF; sedangkan **MSS (*Market Structure Shift*)** adalah konfirmasi perubahan struktur penuh ketika harga menembus *Swing High/Low* struktural disertai **Displacement** dan `FVG`.',
+            'Pada grafik `M5` Gold (`XAU/USD`), sangat sering terjadi skenario klasik: harga turun cepat menyapu `PDL` atau `Asia Low` (`-$8` dalam 2 candle), sehingga **Swing High** struktural terdekat tertinggal `$8–$12` jauh di atas titik terendah sweep. Jika Anda secara kaku hanya mau masuk setelah Swing High sejauh `$12` tersebut ditembus (**`MSS`**), sering kali saat `MSS` baru terkonfirmasi harga sudah menempuh separuh perjalanan menuju target `DOL`—membuat jarak `SL` melebar dan rasio `R:R` menyusut.',
+            'Karena itulah metodologi ICT membedakan **dua tingkat konfirmasi pembalikan arah** yang bekerja berurutan:',
             '1. **`CISD` (*Change in State of Delivery*):** Sinyal perubahan kendali pengiriman harga lebih awal pada level **rangkaian candle**.',
             '2. **`MSS` (*Market Structure Shift*):** Sinyal konfirmasi struktur yang lebih ketat pada level **Swing High/Low** disertai *Displacement* dan `Fair Value Gap`.'
           ]
         },
         {
           number: '23.2',
-          heading: 'Mekanisme Change in State of Delivery (CISD): Membaca Perpindahan Kendali',
+          heading: 'Mekanisme Change in State of Delivery (CISD) & Aturan Eksak Garis Open Rangkaian',
           shortTitle: 'Aturan Mekanis CISD',
           paragraphs: [
             'Istilah *State of Delivery* berarti arah pengiriman harga yang sedang menguasai chart: deretan candle turun (*down-close*) mengirimkan harga ke bawah, sedangkan deretan candle naik (*up-close*) mengirimkan harga ke atas. **`CISD`** terjadi tepat ketika kendali pengiriman tersebut direbut oleh pihak lawan sebelum *Swing* struktural jauh sempat patah.',
             'Validasi `CISD` tidak boleh dikira-kira; jalankan **3 langkah mekanis** ini secara persis:',
             '1. **Wajib Didahului Pemicu (`Sweep` atau `POI HTF`):** Pastikan harga baru saja menyapu `BSL/SSL` penting (`PDH/PDL`, `Asia H/L`, `EQH/EQL`) atau menyentuh `POI H1/H4` di dalam jam **Killzone**.',
-            '2. **Tarik Garis pada `Open` Candle Pertama Rangkaian Terakhir:** Untuk **`Bullish CISD`**, cari rangkaian candle turun berurutan (*down-close*) terakhir yang mendorong harga ke titik terendah sweep, lalu tarik garis horizontal tepat di **Harga Open candle turun pertama** pada rangkaian itu. Untuk **`Bearish CISD`**, tarik garis di **Harga Open candle naik pertama** dari rangkaian *up-close* yang menyapu puncak.',
+            '2. **Aturan Eksak Garis `Open` pada Rangkaian Multi-Candle:** Untuk **`Bullish CISD`**, cari seluruh rangkaian candle turun berurutan (*down-close*) terakhir yang mendorong harga ke titik terendah sweep — misalnya `3` batang candle merah `C1 → C2 → C3` tanpa jeda candle hijau. **Tarik garis horizontal WAJIB tepat pada `Open` Candle Pertama (`C1`)**, bukan `Open` Candle ke-3! Mengapa? Karena `Open C1` adalah titik asal pengiriman harga jual pada kaki sweep tersebut. *(Jika di antara candle merah terselip 1 candle hijau pemotong, maka hitungan rangkaian baru dimulai dari candle merah setelah candle hijau tersebut.)* Untuk **`Bearish CISD`**, terapkan kebalikannya pada **`Open` candle naik pertama** rangkaian *up-close* yang menyapu puncak.',
             '3. **Tunggu `Body Close` Penuh Melewati Garis `Open`:** `CISD` resmi sah **hanya jika** candle berlawanan menutup **`Body Close`** melewati garis Open tersebut. Tusukan *wick* saja tidak pernah mengesahkan `CISD`!'
           ]
         },
@@ -769,13 +769,13 @@
         },
         {
           number: '23.4',
-          heading: 'Kapan Memakai CISD Dini vs Wajib Menunggu MSS + FVG Penuh?',
+          heading: 'Kapan Memakai CISD Dini vs Wajib Menunggu MSS + FVG Penuh (Trade-Off R:R)?',
           shortTitle: 'Panduan Memilih CISD vs MSS',
           paragraphs: [
             'Agar Anda tidak terburu-buru masuk di `CISD` palsu sekaligus tidak tertinggal peluang terbaik saat swing jauh, pegang **3 aturan penggunaan** berikut:',
             '1. **Wajib Tunggu `MSS + FVG` Penuh pada 30–50 Transaksi Pertama atau Setup *Counter-Trend*:** Ketika Anda masih melatih konsistensi atau setup melawan arah sementara `H1`, jangan bersandar pada `CISD` tunggal—tunggu pematahan Swing penuh yang mencetak `FVG` bersih.',
-            '2. **Gunakan `CISD` Dini Hanya Jika Konteks HTF Lengkap & Swing Jauh (`$8–$12`):** Syarat izin memakai `CISD` awal adalah **(a)** berada di `POI H1/H4` atau pasca-sweep `PDH/PDL` yang jelas, **(b)** di dalam jam Killzone, **(c)** searah `Daily Bias`, dan **(d)** candle penembus `CISD` juga mencetak `FVG` mini atau `OB` yang rapi.',
-            '3. **Tolak Keduanya di Tengah Sideways Tanpa Sweep:** Tanpa adanya Sweep Liquidity atau sentuhan `POI HTF`, candle yang menutup di atas Open candle sebelumnya di tengah pasar datar bukanlah `CISD` institusional.'
+            '2. **Gunakan `CISD` Dini Hanya Jika Konteks HTF Lengkap & Swing Jauh (`$8–$12`):** Syarat izin memakai `CISD` awal adalah **(a)** berada di `POI H1/H4` atau pasca-sweep `PDH/PDL` yang jelas, **(b)** di dalam jam Killzone, **(c)** searah `Daily Bias`, dan **(d)** candle penembus `CISD` juga mencetak `FVG` mini atau `OB` yang rapi. Secara matematis, lihat perbandingan *trade-off* R:R-nya: pada sweep `2.637,60` dengan target `PDH 2.665,00`, entry berbasis **`CISD` di `2.642,00`** (`SL 2.637,00` = risiko `$5,00`) menghasilkan **`R:R 1 : 4,60`**, sementara menunggu **`MSS` di `2.645,50`** (`SL 2.637,00` = risiko `$8,50`) menghasilkan **`R:R 1 : 2,29`** — `CISD` unggul pada R:R ketika konteks HTF sangat kuat, sedangkan `MSS` unggul pada kepastian struktur.',
+            '3. **Filter Anti-Fake `CISD` di Sesi Asia:** Di jam sepi **Asia Range (`08:00–13:00 WITA`)**, candle `M5` sering berganti warna merah-hijau-merah setiap 10 menit sehingga garis `Open` terus tertembus bolak-balik tanpa ada niat ekspansi. **Jangan pernah melabeli pergantian warna candle di tengah Asia Range tanpa Sweep Liquidity sebagai `CISD` institusional.**'
           ]
         },
         {
@@ -807,7 +807,7 @@
           number: '23.6',
           heading: 'Jebakan Klasik CISD di Gold & Checklist Verifikasi',
           paragraphs: [
-            'Kesalahan terbesar pada `CISD` di emas adalah **menarik garis `Open` dari candle tunggal acak** yang tidak melakukan sweep apa pun, atau **masuk sebelum candle penembus `M5` benar-benar menutup (`close`)**. Di `XAU/USD`, candle `M5` sering terlihat sudah menembus garis Open pada menit ke-3, tetapi pada menit ke-5 ditarik turun menjadi wick penolakan dan menutup kembali di bawahnya!'
+            'Kesalahan terbesar pada `CISD` di emas adalah **menarik garis `Open` dari candle tunggal acak** yang tidak melakukan sweep apa pun, salah menarik garis di `Open` candle terakhir alih-alih candle pertama rangkaian, atau **masuk sebelum candle penembus `M5` benar-benar menutup (`close`)**. Di `XAU/USD`, candle `M5` sering terlihat sudah menembus garis Open pada menit ke-3, tetapi pada menit ke-5 ditarik turun menjadi wick penolakan dan menutup kembali di bawahnya!'
           ],
           callout: {
             tone: 'tip',
@@ -956,8 +956,8 @@
           heading: 'Logika Harga Murah vs Mahal: Premium, Discount & Zona Terlarang Equilibrium (50%)',
           shortTitle: 'Premium vs Discount',
           paragraphs: [
-            'Pada Bab 10 Anda telah mempelajari cara mengunci **Dealing Range** dari titik ekstrem `0%` ke `100%` pada satu kaki gelombang impulsif yang valid. Namun, mengetahui bentuk `FVG`, `Order Block`, atau `Breaker Block` saja belum cukup bila Anda masih memasang order di lokasi harga yang salah.',
-            'Institusi beroperasi dengan prinsip dagang paling dasar: **beli di harga murah (*Discount*) dan jual di harga mahal (*Premium*)**. Ketika sebuah gelombang impulsif naik sudah terbentuk di `H1` atau `M15`, tarik alat ukur **Fibonacci Retracement** dari pangkal ke ujung gelombang lalu bagi menjadi tiga wilayah:',
+            '**Premium** adalah wilayah harga mahal di bagian atas (`> 50%`) sebuah Dealing Range yang menjadi area ideal untuk mencari **SELL**, **Discount** adalah wilayah harga murah di bagian bawah (`< 50%`) yang menjadi area ideal untuk mencari **BUY**, **Equilibrium (`50%`)** adalah garis tengah keseimbangan, sedangkan **OTE (*Optimal Trade Entry*)** adalah sabuk koreksi terdalam paling presisi pada rentang **`61,8%–78,6%`** (titik emas `70,5%`).',
+            'Mengetahui bentuk `FVG`, `Order Block`, atau `Breaker Block` saja belum cukup bila Anda masih memasang order di lokasi harga yang salah. Institusi beroperasi dengan prinsip dagang paling dasar: **beli di harga murah (*Discount*) dan jual di harga mahal (*Premium*)**. Ketika sebuah gelombang impulsif naik sudah terbentuk di `H1` atau `M15`, tarik alat ukur **Fibonacci Retracement** dari pangkal ke ujung gelombang lalu bagi menjadi tiga wilayah:',
             '1. **Zona Discount (`< 50%`):** Wilayah harga murah. Untuk skenario **BUY**, Anda hanya diizinkan membidik `PD Array` (`FVG`, `OB`, `BB`, `iFVG`) yang terletak di bawah garis `50%`.',
             '2. **Zona Premium (`> 50%`):** Wilayah harga mahal. Untuk skenario **SELL**, Anda hanya diizinkan membidik `PD Array` yang terletak di atas garis `50%`.',
             '3. **Zona Equilibrium (`45%–55%` / `No-Trade Middle`):** Area nilai wajar di tengah rentang. Secara matematis, membuka posisi di `50%` membuat jarak SL ke pangkal (`100%`) sama persis dengan jarak TP ke ujung range (`0%`)—sehingga rasio `R:R` mentok sekitar **`1 : 1`**. Kecuali ada konfluensi POI HTF sangat kuat, abaikan area tengah dan bersabarlah menunggu harga masuk ke wilayah ekstrem!'
@@ -1045,15 +1045,16 @@
         },
         {
           number: '24.6',
-          heading: 'Jebakan Umum Lokasi Harga di Gold & Checklist Penutup Bagian IV',
+          heading: 'Aturan Redraw Expanding Dealing Range, Jebakan Lokasi & Checklist PD Array',
           paragraphs: [
+            'Satu detail praktis yang sering terlewat saat memakai Fibonacci OTE di Gold adalah **Aturan *Expanding Dealing Range* (Redraw Fibo)**: misalkan kamu sudah menarik Fibo dari `2.640` (`1`) ke `2.660` (`0`), tetapi sebelum harga sempat turun ke bawah `50%` (`2.650`), pembeli kembali mendorong mencetak puncak baru di **`2.668,00`**. Pada saat itu, **tarikan Fibo lama otomatis basi!** Kamu WAJIB menggeser ujung `0%` ke `2.668,00` sehingga `50% Equilibrium` bergeser naik menjadi **`2.654,00`** dan sabuk `OTE` ikut menyesuaikan ke `2.646,00–2.650,70`.',
             'Jauhi dua kesalahan lokasi paling fatal di `XAU/USD`: **(1) FOMO Buy di 70% Premium** hanya karena melihat candle M5 hijau (padahal harga sedang bersiap koreksi turun `$10–$14` ke `OTE Discount`), dan **(2) Memasang Limit buta pada garis `70,5%`** di ruang kosong tanpa kehadiran `FVG`, `OB`, atau `Breaker`.'
           ],
           callout: {
             tone: 'tip',
-            kicker: 'Ringkasan & Checklist Penutup Bagian IV (Bab 18–24)',
-            title: 'Seluruh Mesin Zona Entry (PD Arrays) Telah Lengkap',
-            body: '☐ Apakah ada **Displacement + FVG** yang sah (Bab 18)?\n☐ Apakah zona `FVG/iFVG/OB/BB/Unicorn` masih **FRESH** dan berada di sisi **Discount (`< 50%`)** untuk Buy atau **Premium (`> 50%`)** untuk Sell?\n☐ Apakah zona pilihan menempati sabuk **`OTE 61,8%–78,6%`** dan memiliki peringkat tertinggi di **Hierarki PD Array**?\n☐ Apakah konfirmasi **`CISD` / `MSS`** sudah siap menyambungkan peta zona ini ke eksekusi **Bagian V**?'
+            kicker: 'Checklist Validasi PD Array',
+            title: 'Seluruh Saringan Zona Entry (PD Arrays) Wajib Terpenuhi',
+            body: '☐ Apakah ada **Displacement + FVG** yang sah?\n☐ Apakah zona `FVG/iFVG/OB/BB/Unicorn` masih **FRESH** dan berada di sisi **Discount (`< 50%`)** untuk Buy atau **Premium (`> 50%`)** untuk Sell?\n☐ Apakah zona pilihan menempati sabuk **`OTE 61,8%–78,6%`** dan memiliki peringkat tertinggi di **Hierarki PD Array**?\n☐ Apakah konfirmasi **`CISD` / `MSS`** sudah siap menyambungkan peta zona ini ke eksekusi?'
           }
         }
       ],
@@ -1199,8 +1200,8 @@
           heading: 'Mengapa ICT 2022 Bukan Sekadar Pola: Logika Sebab-Akibat Algoritmik',
           shortTitle: 'Logika ICT 2022',
           paragraphs: [
-            'Bagian V menyatukan seluruh fondasi yang telah Anda kuasai pada Bagian II hingga IV — struktur pasar dan Liquidity, konteks Daily Bias, Killzone WITA/WIB, News Lock, serta PD Arrays — ke dalam satu mesin eksekusi harian yang mekanis. Di antara seluruh model ICT, **Model ICT 2022** menjadi model utama (*flagship model*) karena ia tidak bertumpu pada tebakan visual atau pola candlestick tunggal, melainkan pada **rantai sebab-akibat Liquidity**.',
-            'Banyak trader keliru menganggap ICT 2022 sebagai sekadar "ada sweep lalu ada FVG, langsung masuk". Secara institusional, keempat tahapnya mencerminkan empat proses riil yang harus diselesaikan algoritma sebelum menggerakkan harga jauh: **(1) Pengumpulan Bahan Bakar (*Liquidity Sweep*)** untuk mengeksekusi order counterparty; **(2) Komitmen Reposisi (*Displacement + MSS/CISD + FVG*)** yang meninggalkan ketidakseimbangan harga; **(3) Diskon Harga (*Retracement ke Discount/Premium*)** untuk menambah muatan tanpa mengejar harga mahal; dan **(4) Pengiriman Menuju Tujuan (*Draw on Liquidity / DOL*)**.',
+            '**Model Entry ICT 2022** adalah kerangka eksekusi utama (*flagship model*) yang menyusun urutan mekanis **Liquidity Sweep → Displacement + MSS/CISD → Retracement ke FVG/OB di Discount/Premium → Target Draw on Liquidity (`DOL`)** di dalam jam aktif Killzone.',
+            'Model ini tidak bertumpu pada tebakan visual atau pola candlestick tunggal, melainkan pada **rantai sebab-akibat Liquidity**. Secara institusional, keempat tahapnya mencerminkan empat proses riil yang harus diselesaikan algoritma sebelum menggerakkan harga jauh: **(1) Pengumpulan Bahan Bakar (*Liquidity Sweep*)** untuk mengeksekusi order counterparty; **(2) Komitmen Reposisi (*Displacement + MSS/CISD + FVG*)** yang meninggalkan ketidakseimbangan harga; **(3) Diskon Harga (*Retracement ke Discount/Premium*)** untuk menambah muatan tanpa mengejar harga mahal; dan **(4) Pengiriman Menuju Tujuan (*Draw on Liquidity / DOL*)**.',
             'Pada grafik XAU/USD, disiplin menunggu rangkaian **H1/M15 Konteks → M5 Eksekusi** secara otomatis menyaring hingga sekitar 70–80% sinyal palsu di tengah konsolidasi. Anda tidak perlu memprediksi puncak atau lembah harian sebelum waktunya; bila salah satu dari empat syarat wajib tidak muncul dengan tegas, keputusan terbaik secara statistik adalah menahan jari dan membiarkan sesi lewat.'
           ]
         },
@@ -1515,8 +1516,8 @@
           heading: 'Arus Order di Balik iFVG: Mengapa FVG yang Jebol Justru Berubah Menjadi Benteng?',
           shortTitle: 'Mekanisme iFVG',
           paragraphs: [
-            'Pada Bab 19 Anda telah mempelajari bahwa **Bearish FVG (`SIBI`)** normalnya menahan kenaikan dan memantulkan harga turun. Namun perhatikan apa yang terjadi ketika `XAU/USD` baru saja menyapu `Asia Low` atau `PDL` (*SSL*), dan tepat di atas titik sweep tersebut tertinggal sebuah kotak **Bearish FVG (`SIBI`)** dari kaki penurunan terakhirnya.',
-            'Secara teori, jika penjual masih memegang kendali pasar, `Bearish FVG` tersebut harus menolak harga yang memantul naik. Namun apabila gelombang pembeli begitu agresif hingga sebuah candle bullish menutup **`Body Close` menembus penuh melewati batas atas `SIBI`**, itu adalah bukti telak bahwa dinding jual institusi di dalam `SIBI` telah dilindas habis (*disrespected*) dan kendali buku order telah berpindah tangan.',
+            '**Inversion Fair Value Gap (`iFVG`)** adalah bekas kotak **Fair Value Gap (`FVG`)** yang gagal menahan harga dan ditembus penuh oleh **`Body Close`** candle lawan, sehingga fungsinya **berbalik kutub** — bekas Bearish FVG (`SIBI`) berubah menjadi pijakan naik (**`+iFVG`**), dan bekas Bullish FVG (`BISI`) berubah menjadi atap turun (**`-iFVG`**).',
+            'Perhatikan mekanismenya saat `XAU/USD` baru saja menyapu `Asia Low` atau `PDL` (*SSL*), dan tepat di atas titik sweep tersebut tertinggal sebuah kotak **Bearish FVG (`SIBI`)** dari kaki penurunan terakhirnya. Jika penjual masih memegang kendali pasar, `Bearish FVG` tersebut harus menolak harga yang memantul naik. Namun apabila gelombang pembeli begitu agresif hingga sebuah candle bullish menutup **`Body Close` menembus penuh melewati batas atas `SIBI`**, itu adalah bukti telak bahwa dinding jual institusi di dalam `SIBI` telah dilindas habis (*disrespected*) dan kendali buku order telah berpindah tangan.',
             'Pada detik penutupan itulah bekas `Bearish FVG (SIBI)` yang gagal resmi berbalik kutub menjadi **Bullish Inversion Fair Value Gap (`+iFVG`)**—bekas area penolakan turun berubah menjadi pijakan penopang naik! Sebaliknya, bekas `Bullish FVG (BISI)` yang ditembus penuh ke bawah oleh `Body Close` berubah menjadi **Bearish Inversion Fair Value Gap (`-iFVG`)**. *(Pada Chart Gold Mapping Cockpit Amy FX Pro, zona ini tampil sebagai `+iFVG` ungu untuk Buy dan `-iFVG` amber untuk Sell.)*'
           ]
         },
@@ -1539,24 +1540,26 @@
         },
         {
           number: '20.3',
-          heading: 'Perbandingan Strategis: iFVG vs FVG Normal vs Breaker Block',
+          heading: 'Perbandingan Strategis: iFVG vs FVG Normal vs Breaker & Chain Inversion',
           shortTitle: 'iFVG vs FVG vs Breaker',
           paragraphs: [
             'Kapan Anda mengandalkan `iFVG` dibanding menunggu `FVG` baru atau `Breaker Block`? Ketiganya tidak saling bertentangan, melainkan bekerja pada ritme momentum yang berbeda:',
             '• **`iFVG` vs `FVG` Normal:** `FVG` normal membutuhkan dorongan lanjutan yang sudah melahirkan celah baru dan sering menarik koreksi lebih dalam ke `50%` range. **`iFVG` muncul lebih awal** tepat pada momen dinding FVG lawan ditembus—sehingga sangat berguna saat momentum `XAU/USD` melaju kencang tanpa memberi *pullback* dalam.',
-            '• **`iFVG` vs `Breaker Block` (Bab 22):** Kedua konsep ini sama-sama berbasis *kegagalan zona lawan*, hanya objeknya yang berbeda (`iFVG` = bekas celah ketidakseimbangan `FVG` yang gagal; `Breaker Block` = bekas blok candle `Order Block` yang gagal). Jika keduanya bertumpuk pada harga yang sama, kekuatan pantulannya berlipat ganda!'
+            '• **`iFVG` vs `Breaker Block`:** Kedua konsep ini sama-sama berbasis *kegagalan zona lawan*, hanya objeknya yang berbeda (`iFVG` = bekas celah ketidakseimbangan `FVG` yang gagal; `Breaker Block` = bekas blok candle `Order Block` yang gagal). Jika keduanya bertumpuk pada harga yang sama, kekuatan pantulannya berlipat ganda!',
+            '• **Fenomena *Chain Inversion* (Inversi Berantai):** Pada hari tren kuat Gold (`NY AM Expansion`), gelombang beli sering menembus **`2` hingga `3` kotak `SIBI` berturut-turut** dalam 20 menit. Setiap `SIBI` yang tumbang berturut-turut menjadi tangga `+iFVG` berantai yang mengonfirmasi agresivitas *Order Flow* institusional. Jika kamu ketinggalan `+iFVG` pertama, `+iFVG` kedua yang baru ditembus sering menjadi pijakan *re-entry* cepat selama masih ada ruang gerak (*Room-to-Run*) menuju `DOL`.'
           ]
         },
         {
           number: '20.4',
-          heading: 'Empat Langkah Praktis Eksekusi iFVG di Sesi NY AM / Silver Bullet',
+          heading: '4 Langkah Praktis Eksekusi iFVG & Fungsi Ganda sebagai Sinyal Early Exit',
           shortTitle: '4 Langkah Praktis iFVG',
           paragraphs: [
             'Di pasar Gold pada **NY AM Killzone (`19:00–22:00 WITA` EDT / `20:00–23:00 WITA` EST)** atau **NY AM Silver Bullet (`22:00–23:00 WITA` EDT / `23:00–00:00 WITA` EST)**, harga kerap memantul sangat cepat pasca-sweep sehingga tidak mau turun lagi ke pangkal bawah. Ikuti 4 langkah ini untuk menangkapnya lewat `iFVG`:',
             '1. **Tunggu Pemicu Sweep / POI HTF:** Pastikan harga baru saja menyapu `Asia H/L`, `PDH/PDL`, `London H/L`, atau menyentuh `FVG/OB H1–H4` searah `Daily Bias`.',
             '2. **Kunci FVG Lawan Terakhir di Kaki Sweep:** Tandai `SIBI` (atau `BISI`) terakhir yang mengantar harga menyapu level Liquidity tersebut.',
             '3. **Wajib Tunggu `Body Close` Penuh Menembus Kotak:** Jangan masuk saat candle masih berjalan di menit ke-2! Tunggu candle `M5` (atau `M1` bila di dalam POI `M15`) menutup badannya penuh melewati sisi belakang kotak FVG lawan. *(Bila ada 2 FVG lawan yang tertembus serentak, utamakan **iFVG pertama paling dekat titik sweep** selama `R:R` tetap `≥ 1 : 2`.)*',
-            '4. **Masuk di Retest Tepi Luar / `50% CE` Kotak `iFVG`:** Pasang limit atau eksekusi saat *retest* singkat ke tepi luar kotak `iFVG` (atau titik `50% CE`-nya), dengan **SL struktural di balik ujung ekstrem sweep (+ napas spread)**.'
+            '4. **Masuk di Retest Tepi Luar / `50% CE` Kotak `iFVG`:** Pasang limit atau eksekusi saat *retest* singkat ke tepi luar kotak `iFVG` (atau titik `50% CE`-nya), dengan **SL struktural di balik ujung ekstrem sweep (+ napas spread)**.',
+            '**Fungsi Ganda `iFVG` sebagai Sinyal *Early Exit / Active-Trade Invalidation*:** Selain untuk membuka entry baru, trader institusional memakai `iFVG` untuk **melindungi posisi yang sedang berjalan**. Misalkan kamu sedang memegang posisi **BUY** dari sesi London yang sudah profit `+1,5R`, lalu saat harga menyentuh `PDH` muncul candle `M5` merah yang menutup `Body Close` menembus penuh `Bullish FVG` terakhir ke bawah (**`-iFVG`**). Kemunculan `-iFVG` di depan target HTF itu adalah alarm keras bahwa kendali pembeli baru saja patah — sinyal ideal untuk langsung *Take Profit* atau mengamankan sebagian besar posisi sebelum profitnya tergerus habis.'
           ]
         },
         {
@@ -1586,9 +1589,9 @@
         },
         {
           number: '20.6',
-          heading: 'Jebakan Utama iFVG di Gold & Checklist Verifikasi',
+          heading: 'Dua Jebakan Utama iFVG (Fake Inversion & Melawan HTF DOL) + Checklist',
           paragraphs: [
-            'Waspadai jebakan **Fake Inversion (`wick-only break`)**: di `XAU/USD`, candle `M5` sering menusuk keluar batas atas `SIBI` di tengah perjalanan, lalu pada 30 detik terakhir sebelum tutup candle justru ditarik turun dan menutup body *di dalam* atau *di bawah* `SIBI`. Selama body gagal ditutup penuh di luar kotak, `SIBI` lama tetap aktif dan berpotensi meneruskan penurunan!'
+            'Waspadai dua penyebab kegagalan utama `iFVG` di Gold: **(1) Fake Inversion (`wick-only break`)** — di `XAU/USD`, candle `M5` sering menusuk keluar batas atas `SIBI` di tengah perjalanan, lalu pada 30 detik terakhir sebelum tutup candle justru ditarik turun dan menutup body *di dalam* atau *di bawah* `SIBI`. Selama body gagal ditutup penuh di luar kotak, `SIBI` lama tetap aktif! **(2) Failed `iFVG` Melawan `HTF DOL`** — bila `Daily` dan `H4` sedang Bearish sangat kuat mengejar `PDL` yang belum tersentuh, kemunculan `+iFVG` kecil di `M5` di tengah jalan hanyalah jeda koreksi dangkal yang sangat rawan dilindas habis begitu arus jual `H4` kembali menekan menuju `PDL`.'
           ],
           callout: {
             tone: 'warn',
@@ -1740,11 +1743,11 @@
           heading: 'Mengapa Membutuhkan 3 Model Alternatif di Luar ICT 2022',
           shortTitle: 'Mengapa 3 Model Alternatif',
           paragraphs: [
-            'Model Utama ICT 2022 (`Sweep → MSS/CISD → Retracement FVG/OB` di Bab 25) adalah tulang punggung yang paling terstruktur bagi trader XAU/USD. Namun kondisi pasar emas tidak selalu ramah memberi koreksi rapi kembali ke kotak FVG baru. Ada dua situasi klasik di mana trader ICT 2022 sering tertinggal di pinggir lapangan: **(1) Pasar melesat dengan urgensi institusional tinggi** setelah menyerap Liquidity sehingga koreksi hanya sangat dangkal, atau **(2) Harga memantul tajam berbentuk V-Shape** tepat di batas ekstrem mingguan/harian sehingga kaki pembalikannya langsung meluncur tanpa membentuk struktur pullback dalam.',
-            'Untuk menjawab dua kondisi spesifik tersebut tanpa mengorbankan disiplin konteks, ICT menyediakan **3 Model Entry Alternatif** yang tetap berdiri di atas fondasi wajib yang sama (**Killzone + Bias HTF + Sweep/POI HTF**), namun memakai pemicu eksekusi mikro berbeda di M5:',
-            '1. **iFVG Momentum Entry (*Inversion FVG*):** Menangkap saat ketika ketidakseimbangan lawan dihancurkan oleh *Body Close* bervolume besar — tanda bahwa algoritma bergegas menggeser *inventory* dan tidak memberi diskon dalam.',
-            '2. **ICT Unicorn Setup (*Breaker Block + FVG*):** Mengunci zona presisi saat posisi counterparty yang terjebak (*Breaker*) dan ketidakseimbangan repricing (*FVG*) bertumpuk pada satu pita harga sempit `$1,50–$3,00`.',
-            '3. **Turtle Soup / Smart Money Reversal (SMR):** Menyerap Liquidity penembus breakout klasik (*buy-stop/sell-stop* di `PWH/PWL` atau `PDH/PDL`) tepat saat mereka terpicu masuk, lalu menunggangi pembalikan cepat kembali ke dalam range.'
+            '**Model Entry Alternatif ICT** adalah tiga variasi pemicu eksekusi mikro (`iFVG Entry`, `ICT Unicorn`, dan `Turtle Soup / SMR`) yang dirancang untuk menangkap pergerakan cepat saat pasar tidak memberikan koreksi dalam ala Model ICT 2022 (`Sweep → MSS/CISD → Retracement FVG/OB`).',
+            'Ada dua situasi klasik di mana trader ICT 2022 sering tertinggal di pinggir lapangan: **(1) Pasar melesat dengan urgensi institusional tinggi** setelah menyerap Liquidity sehingga koreksi hanya sangat dangkal, atau **(2) Harga memantul tajam berbentuk V-Shape** tepat di batas ekstrem mingguan/harian sehingga kaki pembalikannya langsung meluncur tanpa membentuk struktur pullback dalam. Untuk menjawab dua kondisi tersebut tanpa mengorbankan disiplin konteks (**Killzone + Bias HTF + Sweep/POI HTF**), kenali definisi ketiganya:',
+            '1. **iFVG Momentum Entry (*Inversion FVG*):** Model masuk tepat ketika ketidakseimbangan lawan dihancurkan oleh *Body Close* bervolume besar — tanda bahwa algoritma bergegas menggeser *inventory* dan tidak memberi diskon dalam.',
+            '2. **ICT Unicorn Setup (*Breaker Block + FVG*):** Model masuk berpresisi tinggi saat posisi counterparty yang terjebak (*Breaker Block*) dan celah ketidakseimbangan (*FVG*) bertumpuk pada satu pita harga sempit `$1,50–$3,00`.',
+            '3. **Turtle Soup / Smart Money Reversal (`SMR`):** Model pembalikan agresif yang masuk tepat setelah sapuan *Liquidity* di level kunci (`PWH/PWL` atau `PDH/PDL`) memicu order breakout ritel lalu harga segera ditarik balik masuk ke dalam range.'
           ]
         },
         {
@@ -2004,7 +2007,7 @@
           heading: 'Matematika System Hopping: Mengapa Ganti Model Setelah 2 Loss Menghancurkan Edge',
           shortTitle: 'Matematika System Hopping',
           paragraphs: [
-            'Setelah menguasai keempat model eksekusi (ICT 2022, iFVG, Unicorn, dan Turtle Soup), musuh terbesar yang menggagalkan sebagian besar trader bukan kekurangan teknik, melainkan kebiasaan **System Hopping** — berpindah model atau mengubah aturan setiap kali mengalami 2 atau 3 kali Stop Loss berturut-turut.',
+            '**Filter Setup Gagal (*Auto-Skip*)** adalah aturan penyaringan objektif berisi lima tanda bahaya (*5 Bendera Merah*) yang secara otomatis membatalkan rencana entry sebelum klik tombol order, sedangkan **System Hopping** adalah kebiasaan merusak berupa gonta-ganti model entry setiap kali terkena `2–3` kali Stop Loss beruntun.',
             'Secara matematis, sebuah model ICT berkualitas tinggi dengan **Win Rate `45%` dan rata-rata R:R `1 : 2,5`** memiliki nilai harapan positif sangat kuat (`Expectancy = (0,45 × 2,5) − (0,55 × 1) = +0,575R` per transaksi, atau `+17,25R` per 30 transaksi). Namun dalam probabilitas acak, sistem dengan Win Rate `45%` hampir pasti mengalami **rantai 4 hingga 5 kali loss beruntun** minimal satu kali di dalam seri 30–50 transaksi tersebut.',
             'Trader yang terkena 3 Stop Loss beruntun lalu melompat ke model lain secara tidak sadar hanya mengambil **fase varians rugi** dari Model A, melompat tepat sebelum Model A memasuki fase profitnya, lalu kembali mengambil fase varians rugi Model B. Akibatnya, jurnal transaksi Anda menjadi campur aduk tak terbaca dan Anda tidak pernah tahu apakah kerugian terjadi karena kelemahan model, salah pilih jam WITA/WIB, atau salah eksekusi.'
           ]

@@ -38,11 +38,11 @@
       bookSections: [
         {
           number: '1.1',
-          heading: 'Mekanisme Trading Gold (XAU/USD) dan Transaksi Dua Arah',
+          heading: 'Mekanisme Trading Gold (XAU/USD), Transaksi Dua Arah & Audit Kontrak MT5',
           paragraphs: [
-            '**Trading** adalah aktivitas jual beli instrumen keuangan (seperti komoditas emas, mata uang forex, indeks, atau kripto) dalam jangka pendek hingga menengah untuk mengambil keuntungan dari selisih perubahan harga. Berbeda dengan **investasi** yang menahan kepemilikan aset bertahun-tahun menunggu kenaikan nilai perusahaan atau logam fisik, trading memfokuskan eksekusi aktif pada fluktuasi harga harian menggunakan analisis teknikal dan kalender data ekonomi.',
-            'Di seluruh kurikululum Academy ini, instrumen utama yang digunakan adalah **Emas Dunia terhadap Dolar AS (`XAU/USD`)**. Kode **XAU** merepresentasikan **1 troy ounce emas murni (~31,1 gram)** dan **USD** adalah Dolar Amerika Serikat. Jika layar platform menampilkan harga `2.650,00`, berarti nilai kontrak 1 troy ounce emas dunia pada detik tersebut adalah **$2.650,00**.',
-            'Karena yang diperdagangkan adalah **kontrak selisih harga (*Contract for Difference / CFD*)** dan bukan menyimpan emas batangan fisik, posisi trading bisa dibuka **dua arah**: kamu tetap bisa mencetak profit baik saat harga emas bergerak naik (**BUY**) maupun saat harga emas bergerak turun (**SELL**).'
+            '**Trading** adalah aktivitas jual beli instrumen keuangan (seperti komoditas emas, mata uang forex, indeks, atau kripto) dalam jangka pendek hingga menengah untuk mengambil keuntungan dari selisih perubahan harga. Berbeda dengan **investasi** yang menahan kepemilikan aset bertahun-tahun menunggu kenaikan nilai perusahaan atau logam fisik, trading memfokuskan eksekusi aktif pada fluktuasi harga harian menggunakan analisis teknikal, struktur likuiditas, dan kalender data ekonomi.',
+            'Di seluruh kurikulum Academy ini, instrumen utama yang digunakan adalah **Emas Dunia terhadap Dolar AS (`XAU/USD`)**. Kode **XAU** merepresentasikan **1 troy ounce emas murni (~31,1 gram)** dan **USD** adalah Dolar Amerika Serikat. Jika layar platform menampilkan harga `2.650,00`, berarti nilai kontrak 1 troy ounce emas dunia pada detik tersebut adalah **$2.650,00**.',
+            'Karena yang diperdagangkan adalah **kontrak selisih harga (*Contract for Difference / CFD*)** dan bukan menyimpan emas batangan fisik, posisi trading bisa dibuka **dua arah**: kamu tetap bisa mencetak profit baik saat harga emas bergerak naik (**BUY**) maupun saat harga emas bergerak turun (**SELL**). Sebelum transaksi pertama, biasakan melakukan **Audit Spesifikasi Kontrak** di MT5 (ketuk simbol `XAUUSD` → **Properties / Specification**) untuk memastikan **`Contract Size = 100`**, jumlah desimal (**Digits = 2** atau 3), **`Stops Level`**, serta angka **`Swap Long / Swap Short`** sehingga tidak pernah ada biaya kejutan.'
           ],
           exampleBox: {
             title: 'Simulasi Profit Dua Arah pada XAU/USD',
@@ -60,11 +60,11 @@
         },
         {
           number: '1.2',
-          heading: 'Cara Kerja Broker & Sumber Pendapatan Transaksi',
+          heading: 'Cara Kerja Broker: Model A-Book (STP/ECN) vs B-Book (Market Maker)',
           paragraphs: [
             'Trader ritel individu tidak bisa langsung melempar order ke pasar antarbank (*interbank*) karena syarat modal dan infrastruktur institusional yang sangat besar. **Broker** berfungsi sebagai perantara resmi yang menyediakan akses harga pasar serta mengeksekusi pesananmu melalui empat tugas inti:',
             '1. **Menyediakan Platform Eksekusi:** Broker memberikan aplikasi grafik dan order — umumnya **MetaTrader 5 (MT5)** — untuk melihat perubahan harga *real-time* serta mengirim order **BUY, SELL, Stop Loss (SL), dan Take Profit (TP)**.',
-            '2. **Mengalirkan Order ke Pasar:** Saat kamu menekan tombol order, broker meneruskannya ke **Liquidity Provider** (bank besar atau penyedia harga institusi) melalui model *STP/ECN*, atau mencocokkan order antar-nasabah di sistem internal (*Market Maker*).',
+            '2. **Model Eksekusi A-Book (`STP/ECN`) vs B-Book (`Market Maker`):** Pada model **A-Book (`STP/ECN`)**, broker meneruskan ordermu langsung ke **Liquidity Provider** (bank besar / penyedia harga institusional) sehingga broker untung murni dari *Spread* atau *Komisi* tanpa konflik kepentingan atas profitmu. Pada model **B-Book (*Market Maker*)**, broker mencocokkan order di sistem internal sehingga keuntungan trader secara teknis menjadi beban broker (meski broker besar bereputasi tetap mengelola risiko secara profesional via sistem *Hybrid*). Karena itu, kualitas eksekusi, transparansi spread, dan kecepatan *withdrawal* jauh lebih penting daripada iming-iming "bonus deposit 100%".',
             '3. **Sumber Pendapatan Broker Resmi:** Broker menghasilkan pendapatan operasional dari **Spread** (selisih harga jual dan harga beli saat order dibuka), **Komisi** per volume Lot (khusus akun Raw/ECN), dan **Swap** (biaya menginap bila posisi terbuka melewati pergantian hari pasar).',
             '4. **Menyediakan Leverage:** Fasilitas daya ungkit modal agar dengan saldo kecil (misal `$100`) kamu tetap mampu membuka kontrak emas standar bernilai ribuan dolar dengan hanya menahan sebagian kecil dana sebagai **Margin**.'
           ]
@@ -74,7 +74,7 @@
           heading: 'Standar Legalitas Broker & Keamanan Dana Nasabah',
           paragraphs: [
             'Sebelum menyetor satu rupiah pun, verifikasi keamanan broker adalah prioritas mutlak agar hasil tradingmu benar-benar dapat ditarik (*withdrawal*) tanpa kendala.',
-            'Untuk trader di Indonesia, periksa legalitas broker yang diawasi resmi oleh **Bappebti / OJK** sesuai regulasi terbaru, atau broker berlisensi regulator tier-1 internasional yang menerapkan **Segregated Account** (rekening dana nasabah dipisahkan secara hukum dari rekening operasional perusahaan broker). Seluruh proses deposit dan penarikan dana **wajib menggunakan rekening bank atas nama pemilik akun sendiri**.'
+            'Untuk trader di Indonesia, periksa legalitas broker yang diawasi resmi oleh **Bappebti / OJK** sesuai regulasi terbaru, atau broker berlisensi regulator tier-1 internasional yang menerapkan **Segregated Account** (rekening dana nasabah dipisahkan secara hukum dari rekening operasional perusahaan broker). Seluruh proses deposit dan penarikan dana **wajib menggunakan rekening bank atas nama pemilik akun sendiri**, dan lakukan tes *withdrawal* nominal kecil sejak awal untuk memverifikasi kelancaran sistem.'
           ],
           callout: {
             tone: 'warn',
@@ -84,9 +84,9 @@
         },
         {
           number: '1.4',
-          heading: 'Tahapan Jenis Akun: Demo → Akun Cent (USC) → Akun Standard',
+          heading: 'Tahapan Jenis Akun & Kriteria Lulus: Demo → Cent (USC) → Standard',
           paragraphs: [
-            'Kesalahan pemula yang paling cepat menghabiskan modal adalah menyetor `$20–$50` langsung ke **Akun Standard** `XAU/USD`. Pada Akun Standard, ukuran volume terkecil (`0.01 lot`) bernilai **$1,00 untuk setiap gerak $1,00** pada harga emas — terlalu berat untuk modal kecil. Ikuti urutan tiga jenis akun ini secara bertahap:'
+            'Kesalahan pemula yang paling cepat menghabiskan modal adalah menyetor `$20–$50` langsung ke **Akun Standard** `XAU/USD`. Pada Akun Standard, ukuran volume terkecil (`0.01 lot`) bernilai **$1,00 untuk setiap gerak $1,00** pada harga emas — terlalu berat untuk modal kecil. Ikuti urutan tiga jenis akun ini secara bertahap dengan syarat kelulusan objektif:'
           ],
           table: {
             caption: 'Perbandingan Akun Demo, Akun Cent (USC), dan Akun Standard pada XAU/USD',
@@ -95,19 +95,19 @@
               ['Jenis Dana', 'Saldo simulasi virtual (tidak nyata)', 'Uang asli ditampilkan dalam **Cent** (`$1 = 100 USC`)', 'Uang asli penuh dalam USD (`$1 = $1`)'],
               ['Nilai `0.01 Lot` per Gerak `$1` Gold', '$1,00 virtual', '**$0,01 (`1 USC`)** — 100× lebih ringan', '**$1,00** — langsung menggerus modal kecil'],
               ['Tekanan Psikologi', 'Nol (tidak terasa saat rugi)', 'Ada tekanan nyata uang asli, tetapi risiko sangat aman', 'Penuh — wajib hanya setelah konsisten & teruji'],
-              ['Tujuan Penggunaan', 'Menguasai tombol MT5, SL/TP, dan aturan setup', 'Melatih eksekusi & kontrol emosi uang asli bermodal `$15–$50`', 'Trading jangka panjang dengan **uang dingin**']
+              ['Syarat Lulus ke Tahap Berikutnya', 'Minimal **20 transaksi Demo** tanpa salah klik Lot/SL/TP & patuh SOP', 'Minimal **30–50 transaksi Cent** tercatat di Jurnal dengan **Max Drawdown < 6%**', 'Skalabilitas jangka panjang dengan **uang dingin**']
             ]
           },
           paragraphsAfter: [
-            'Gunakan **Akun Demo** sampai kamu nol kesalahan menekan tombol Buy/Sell/Limit/SL/TP. Lanjutkan ke **Akun Cent** untuk merasakan pengalaman uang asli dengan batas risiko `0,5%–1%` yang presisi. Baru naik ke **Akun Standard** setelah statistik minimal 30 transaksi di Jurnal Trading terbukti stabil.'
+            'Jangan pernah melompati **Akun Cent** jika modal latihanmu di bawah `$300`. Akun Cent adalah "ruang simulasi bertekanan nyata" termurah di dunia trading: dengan modal `$25` (`2.500 USC`), kamu bisa melatih psikologi uang asli selama berbulan-bulan sambil tetap menjaga risiko eksak `0,5%–1%` per transaksi.'
           ]
         },
         {
           number: '1.5',
-          heading: 'Hukum Probabilitas, Win Rate & Risk-to-Reward (R:R)',
+          heading: 'Hukum Probabilitas, Break-Even Win Rate & Rumus Expectancy',
           paragraphs: [
             'Trading bukanlah menebak siapa yang 100% selalu benar. Bahkan institusi besar dan trader konsisten tetap mengalami **Stop Loss** setiap minggu. Kekalahan kecil yang sudah dikunci Stop Loss sejak awal adalah **biaya operasional normal**, bukan tanda sistem gagal.',
-            'Profitabilitas akun ditentukan oleh kombinasi **Win Rate** (persentase transaksi profit) dan **Risk-to-Reward Ratio (`R:R`)** (perbandingan jarak rugi terhadap jarak target). Dengan `R:R 1 : 2` (risiko `$10` untuk target `$20`), **Win Rate 45%–50% saja sudah menghasilkan pertumbuhan akun bersih**.'
+            'Profitabilitas akun ditentukan oleh rumus **Expectancy**: **`Expectancy = (Win Rate × Rata-Rata Profit) − (Loss Rate × Rata-Rata Rugi)`**. Semakin tinggi rasio **Risk-to-Reward (`R:R`)**, semakin rendah **Break-Even Win Rate** (akurasi minimal untuk balik modal): pada `R:R 1:1` kamu butuh **`50%`** akurasi; pada `R:R 1:1,5` cukup **`40%`**; pada **`R:R 1:2`** cukup **`33,3%`**; dan pada **`R:R 1:3`** akurasi **`25%`** saja sudah impas — sehingga Win Rate `40%–50%` di `R:R 1:2` menghasilkan pertumbuhan modal yang sangat sehat.'
           ],
           exampleBox: {
             title: 'Simulasi Expectancy 10 Transaksi (R:R 1:2 · Win Rate 50%)',
@@ -121,8 +121,8 @@
                 detail: '`5 × (+$20,00)` = **+$100,00**'
               },
               {
-                label: 'Hasil Bersih Akun',
-                detail: '`+$100,00 − $50,00` = **+$50,00 Net Profit** (*Expectancy `+0,50R` per transaksi*)'
+                label: 'Hasil Bersih & Expectancy per Trade',
+                detail: '`+$100,00 − $50,00` = **+$50,00 Net Profit** → *Expectancy `= (50% × 2R) − (50% × 1R) = +0,50R` per transaksi*. Artinya setiap kali kamu mengeksekusi setup sesuai SOP, secara statistik kamu "dibayar" `+$5` per klik dalam jangka panjang.'
               }
             ]
           }
@@ -133,9 +133,9 @@
           paragraphs: [
             'Sebelum melangkah ke angka harga dan eksekusi MT5 di bab berikutnya, kunci empat aturan dasar ini sejak hari pertama:',
             '1. **Wajib Pakai Uang Dingin:** Dilarang keras memakai dana kebutuhan pokok, biaya sekolah, uang pinjaman/pinjol, atau uang tagihan bulanan untuk trading. Tekanan uang panas memicu ketakutan berlebih dan membuatmu menggeser Stop Loss.',
-            '2. **Satu Broker Resmi, Satu Akun Demo Terlebih Dahulu:** Buka satu akun Demo XAU/USD di broker terpercaya dengan saldo simulasi yang mendekati modal rencanamu nanti (misalnya `$500` atau `$1.000`, bukan `$100.000`).',
-            '3. **Setiap Posisi Wajib Memakai Stop Loss:** Jangan pernah membuka transaksi BUY atau SELL tanpa batas rugi yang terukur.',
-            '4. **Catat Semua Transaksi di Jurnal:** Biasakan mencatat alasan masuk, jarak SL, jarak TP, dan hasil akhirnya sejak simulasi Demo.'
+            '2. **Satu Broker Resmi, Satu Akun Demo Bersaldo Realistis:** Buka satu akun Demo XAU/USD di broker terpercaya dengan saldo simulasi yang mendekati modal rencanamu nanti (misalnya `$500` atau `$1.000`, bukan `$100.000` yang menipu ukuran Lot).',
+            '3. **Setiap Posisi Wajib Memakai Stop Loss:** Jangan pernah membuka transaksi BUY atau SELL tanpa batas rugi yang terukur sejak detik order dikirim.',
+            '4. **Catat Semua Transaksi di Jurnal:** Biasakan mencatat alasan masuk, jarak SL, jarak TP, *screenshot* sebelum-sesudah, dan hasil akhirnya sejak simulasi Demo.'
           ]
         }
       ],
@@ -276,19 +276,19 @@
       bookSections: [
         {
           number: '2.1',
-          heading: 'Struktur Digit Harga Gold (XAU/USD): Point dan Pips',
+          heading: 'Struktur Digit Harga Gold (XAU/USD): Point, Pips & Catatan Broker 3-Desimal',
           paragraphs: [
-            'Agar jarak Stop Loss dan Take Profit bisa dihitung tepat di semua platform broker, perubahan harga diukur menggunakan dua satuan standar: **Point** dan **Pip** (*Percentage in Point*).',
-            'Harga **Gold (`XAU/USD`)** di sebagian besar broker ditampilkan dalam format **dua angka di belakang koma**, misalnya **`2.650,00`**. Setiap posisi digitnya memiliki nilai baku berikut:'
+            '**Point** adalah satuan perubahan harga terkecil pada kutipan grafik (`$0,01` pada broker 2 desimal), **Pip (*Percentage in Point*)** adalah satuan baku pengukur jarak harga Gold (`1 Pip = $0,10 = 10 Point`), **Bid** adalah harga jual pasar, **Ask** adalah harga beli pasar, dan **Spread** adalah selisih biaya antara harga Ask dan Bid saat order dibuka.',
+            'Harga **Gold (`XAU/USD`)** di sebagian besar broker ditampilkan dalam format **dua angka di belakang koma**, misalnya **`2.650,00`**. Namun beberapa broker modern menampilkan **tiga angka di belakang koma** (`2.650,000`). Jangan bingung: **nilai `1 Pip` Gold SELALU sama di broker mana pun, yakni `$0,10` (`$1,00 = 10 Pips`)**. Pada broker 3-desimal, digit ketiga (`0,001`) hanyalah pecahan sepersepuluh Point (*fractional point*), sehingga saat mengukur di Crosshair MT5 broker 3-desimal, angka `5000` berarti `$5,00` (`50 Pips`), bukan `500 Pips`!'
           ],
           table: {
             caption: 'Struktur Digit Harga Gold XAU/USD (Acuan 2.650,00)',
             headers: ['Posisi Digit Harga', 'Nama Satuan', 'Kesetaraan Nilai di Gold'],
             rows: [
-              ['`0,01` (digit ke-2 di belakang koma)', '**1 Point**', 'Satuan pergerakan terkecil pada kutipan Gold 2 desimal'],
-              ['`0,10` (digit ke-1 di belakang koma)', '**1 Pip**', '`1 Pip = 10 Point`'],
+              ['`0,01` (digit ke-2 di belakang koma)', '**1 Point**', 'Satuan pergerakan terkecil pada kutipan Gold 2 desimal (`0,001` pada broker 3 desimal)'],
+              ['`0,10` (digit ke-1 di belakang koma)', '**1 Pip**', '`1 Pip = 10 Point` (baku di seluruh broker Gold dunia)'],
               ['`$1,00` (digit satuan dolar)', '**10 Pips**', '`$1,00 = 10 Pips = 100 Point`'],
-              ['`$10,00` (digit puluhan dolar)', '**100 Pips**', '`$10,00 = 100 Pips = 1.000 Point` (*target scalping Gold*)']
+              ['`$10,00` (digit puluhan dolar)', '**100 Pips**', '`$10,00 = 100 Pips = 1.000 Point` (*target intraday Gold*)']
             ]
           }
         },
@@ -296,7 +296,7 @@
           number: '2.2',
           heading: 'Rumus Cepat Mengukur Jarak Pips di Gold (`Selisih $ × 10`)',
           paragraphs: [
-            'Untuk mengonversi pergerakan harga emas menjadi satuan Pips secara instan di *Crosshair* MT5, cukup cari selisih harga dalam dolar lalu **kalikan 10**: **`Jarak Pips = Selisih Harga ($) × 10`**.'
+            'Agar kamu kebal dari perbedaan format 2-desimal vs 3-desimal antar-broker, patokan paling aman adalah **selalu baca selisih harga dalam Dolar (`$`)** terlebih dahulu, lalu **kalikan 10**: **`Jarak Pips = Selisih Harga ($) × 10`**. Dengan cara ini, kamu tidak akan pernah tertukar antara `50 Pips` dan `500 Pips`.'
           ],
           exampleBox: {
             title: '3 Latihan Hitung Jarak Pips XAU/USD',
@@ -320,8 +320,8 @@
           number: '2.3',
           heading: 'Mekanisme Dua Harga Pasar: Bid vs Ask',
           paragraphs: [
-            'Di jendela *Quotes* MT5, setiap instrumen selalu memunculkan **dua harga berjalan secara bersamaan**: **Bid** dan **Ask** (misalnya **Bid `2.650,00`** dan **Ask `2.650,30`**).',
-            'Aturan eksekusinya bersifat mutlak: harga **Ask** (lebih tinggi) adalah harga beli — dipakai saat membuka **BUY** dan saat menutup **SELL**. Sebaliknya, harga **Bid** (lebih rendah) adalah harga jual — dipakai saat membuka **SELL** dan saat menutup **BUY**.'
+            'Di jendela *Quotes* MT5, setiap instrumen selalu memunculkan **dua harga berjalan secara bersamaan**: **Bid** dan **Ask** (misalnya **Bid `2.650,00`** dan **Ask `2.650,30`**). Harga **Ask** selalu berada di atas atau sama dengan **Bid**.',
+            'Aturan eksekusinya bersifat mutlak dan tidak pernah berubah di broker mana pun: harga **Ask** (lebih tinggi) adalah harga beli — dipakai saat membuka **BUY** dan saat menutup **SELL**. Sebaliknya, harga **Bid** (lebih rendah) adalah harga jual — dipakai saat membuka **SELL** dan saat menutup **BUY**.'
           ],
           table: {
             caption: 'Aturan Eksekusi Bid vs Ask saat Buka & Tutup Posisi',
@@ -334,50 +334,54 @@
         },
         {
           number: '2.4',
-          heading: 'Fisika Spread pada BUY vs SELL (Kenapa SL & TP SELL Terkena Efek Ask)',
+          heading: 'Fisika Spread Dinamis & Efek Ghost SL / Ghost TP pada Posisi SELL',
           paragraphs: [
-            'Selisih antara **Ask (`2.650,30`)** dan **Bid (`2.650,00`)** sebesar **`$0,30` (3,0 Pips / 30 Point)** adalah **Spread** — biaya masuk transaksi yang langsung dibebankan pada detik pertama order terbuka.',
-            'Karena grafik candlestick MT5 hanya menggambar garis **Bid**, pemahaman terhadap pasangan Bid–Ask menjelaskan dua kejadian teknis paling sering membingungkan pemula:'
+            'Selisih antara **Ask (`2.650,30`)** dan **Bid (`2.650,00`)** sebesar **`$0,30` (3,0 Pips / 30 Point)** adalah **Spread** — biaya masuk transaksi yang langsung dibebankan pada detik pertama order terbuka. Penting dipahami bahwa Spread Gold bersifat **dinamis (*floating spread*)** mengikuti likuiditas sesi: saat London/NY aktif berkisar **`1,5–2,8 pips`**, saat Sesi Asia tenang **`2,5–3,8 pips`**, saat rilis berita besar (CPI/NFP/FOMC) melonjak **`10–25 pips`**, dan saat **Rollover subuh (`17:00 NY`)** dapat melebar hingga **`15–40 pips` (`$1,50–$4,00`)**!',
+            'Karena grafik candlestick MT5 hanya menggambar garis **Bid**, pemahaman pasangan Bid–Ask menjelaskan tiga kejadian paling sering memicu keluhan pemula (*"padahal candle belum menyentuh garis SL/TP!"*):'
           ],
           exampleBox: {
-            title: '2 Efek Langsung Spread Bid/Ask di Chart Gold',
+            title: '3 Efek Langsung Spread Bid/Ask di Chart Gold',
             rows: [
               {
                 label: '1. Order baru buka langsung merah (`Floating Minus`)',
                 detail: 'Saat klik BUY di Ask `2.650,30`, nilai tutup instanmu adalah Bid `2.650,00`. Artinya posisi langsung menanggung spread `-3 Pips (-$0,30)`. Harga harus naik melebihi `$0,30` dulu baru menyentuh `$0` (*Breakeven*).'
               },
               {
-                label: '2. SL & TP Posisi SELL dieksekusi oleh garis Ask (bukan Bid)',
-                detail: 'Misalkan spread Gold `3,4 pips` (`$0,34`). Bila kamu menaruh **SL SELL** pas di `2.652,00`, maka saat puncak wick Bid baru naik menyentuh `2.651,66`, garis **Ask sudah menyentuh `2.652,00`** (`2.651,66 + 0,34`) sehingga SL langsung jebol duluan. Sebaliknya pada **TP SELL** di `2.640,00`, bila Bid menyentuh `2.640,10` lalu memantul, Ask baru `2.640,44` sehingga TP gagal tertutup (*ghost missed TP*).'
+                label: '2. Ghost SL SELL (SL Kena Padahal Wick Belum Menyentuh Garis)',
+                detail: 'Misalkan spread Gold `3,4 pips` (`$0,34`). Bila kamu menaruh **SL SELL** pas di `2.652,00`, maka saat puncak wick Bid baru naik menyentuh `2.651,66`, garis **Ask sudah menyentuh `2.652,00`** (`2.651,66 + 0,34`) sehingga SL langsung jebol duluan.'
+              },
+              {
+                label: '3. Ghost Missed TP SELL & Buy Limit Tidak Terjemput',
+                detail: 'Pada **TP SELL** di `2.640,00`, bila Bid turun menyentuh `2.640,10` lalu memantul naik, garis Ask baru mencapai `2.640,44` sehingga TP gagal tertutup (*ghost missed TP*). Hal serupa terjadi pada **Buy Limit**: order BUY antre di `2.640,00` baru terisi saat **Ask** turun menyentuh `2.640,00` (artinya Bid harus turun dulu hingga `2.639,66`).'
               }
             ]
           }
         },
         {
           number: '2.5',
-          heading: 'Biaya Transaksi Lain: Swap, Komisi Raw/ECN & Slippage',
+          heading: 'Biaya Transaksi Lain: Swap, Komisi Raw / ECN, Slippage & Simulasi 20 Trade',
           paragraphs: [
-            'Selain Spread, ada tiga komponen biaya dan kondisi eksekusi di broker yang memengaruhi hasil bersih tradingmu:',
-            '1. **Swap (Biaya Menginap Harian):** Jika posisi ditahan melewati pergantian hari pasar (**Rollover**, sekitar `05:00 WITA` EDT / `06:00 WITA` EST), broker mengenakan biaya bunga harian bernama **Swap**. Pada malam **Rabu ke Kamis**, berlaku **Triple Swap** (`3×` biaya harian sekaligus untuk menggantikan hari Sabtu–Minggu).',
-            '2. **Komisi pada Akun Raw / ECN:** Akun Standard membebankan biaya penuh di Spread (`±2,5–3,5 pips`), sedangkan **Akun Raw / ECN** memberi Spread sangat tipis (`±0,5–1,5 pips`) ditambah **Komisi tetap** (umumnya `$6–$7` per `1.00 lot` buka-tutup, atau sekitar `$0,06–$0,07` pada `0.01 lot`).',
-            '3. **Slippage:** Saat terjadi rilis data ekonomi besar (CPI, NFP, FOMC) atau pembukaan pasar Senin pagi, harga melompat cepat sehingga order Stop / SL terisi di harga yang sedikit bergeser akibat kekosongan **Liquidity** sesaat.'
+            'Selain Spread, ada tiga komponen biaya dan kondisi eksekusi di broker yang sangat memengaruhi kurva ekuitas bulananmu:',
+            '1. **Swap (Biaya Menginap Harian):** Jika posisi ditahan melewati pergantian hari pasar (**Rollover**, sekitar `05:00 WITA` EDT / `06:00 WITA` EST), broker mengenakan biaya bunga harian bernama **Swap**. Pada malam **Rabu ke Kamis**, berlaku **Triple Swap** (`3×` biaya harian sekaligus untuk menggantikan penyelesaian libur Sabtu–Minggu).',
+            '2. **Komisi pada Akun Raw / ECN vs Standard (Simulasi 20 Trade `0.10 Lot`):** Akun Standard membebankan biaya penuh di Spread (`±3,0 pips` = `$3,00/trade` → **`$60` dalam 20 trade**). Sedangkan **Akun Raw / ECN** memberi Spread sangat tipis (`±1,2 pips` = `$1,20`) ditambah **Komisi tetap** (`$7 / 1.00 lot` = `$0,70` pada `0.10 lot`) sehingga total biaya hanya **`$1,90/trade` (`$38` dalam 20 trade)** — menghemat `$22` sekaligus jauh lebih presisi saat memakai Limit Order & SL ketat.',
+            '3. **Slippage (Negatif vs Positif):** Saat rilis data ekonomi besar (CPI, NFP, FOMC) atau pembukaan pasar Senin pagi, harga melompat melewati angka antrean karena kekosongan **Liquidity** sesaat. **Negative Slippage** sering menimpa *Stop Order / Stop Loss* (terisi sedikit lebih buruk dari harga yang dipasang), sedangkan **Positive Slippage (*Price Improvement*)** kadang menguntungkan *Limit Order / Take Profit* ketika harga melompat searah target.'
           ],
           table: {
-            caption: 'Perbandingan Biaya Efektif: Akun Standard/Cent vs Akun Raw/ECN',
+            caption: 'Perbandingan Biaya Efektif: Akun Standard/Cent vs Akun Raw/ECN (Per 0.10 Lot)',
             headers: ['Komponen Biaya', 'Akun Standard / Cent', 'Akun Raw / ECN', 'Dampak untuk Scalper XAU/USD'],
             rows: [
-              ['Spread Normal', '`±2,5 – 3,5 Pips`', '`±0,5 – 1,5 Pips`', 'Raw lebih presisi untuk eksekusi Limit Order & SL ketat'],
-              ['Komisi per Lot', '`$0` (masuk ke spread)', '`±$6 – $7 / 1.00 lot`', 'Total biaya efektif (Spread + Komisi) hampir setara'],
-              ['Swap Harian', 'Berlaku lewat Rollover', 'Berlaku lewat Rollover', 'Tutup sebelum Rollover agar bebas Swap (atau pakai akun *Swap-Free*)'],
+              ['Spread Normal', '`±2,5 – 3,5 Pips` (`$2,50–$3,50`)', '`±0,5 – 1,5 Pips` (`$0,50–$1,50`)', 'Raw jauh lebih presisi untuk Limit Order & SL ketat'],
+              ['Komisi per `0.10 Lot`', '`$0` (masuk ke spread)', '`±$0,60 – $0,70` (`$6–$7 / 1.00 lot`)', 'Total biaya efektif Raw/ECN umumnya `25%–35%` lebih hemat'],
+              ['Swap Harian', 'Berlaku lewat Rollover (`Triple Swap` Rabu)', 'Berlaku lewat Rollover (`Triple Swap` Rabu)', 'Tutup intraday sebelum Rollover atau pakai fitur *Swap-Free*'],
               ['Slippage', 'Tinggi saat News & Rollover', 'Tinggi saat News & Rollover', 'Hindari entry saat rilis berita & jam rollover subuh']
             ]
           }
         },
         {
           number: '2.6',
-          heading: 'Pengaturan Wajib `Show Ask Line` & Buffer Spread pada Order SELL',
+          heading: 'Pengaturan Wajib `Show Ask Line` & Buffer Spread pada Order SELL / Buy Limit',
           paragraphs: [
-            'Untuk mencegah SL tersentuh Ask dan TP meleset pada XAU/USD, terapkan dua kebiasaan teknis sejak hari pertama: nyalakan garis Ask di MT5 dan sisipkan **buffer spread (`$0,40–$0,60`)** setiap menempatkan level SELL maupun Buy Limit.'
+            'Untuk mencegah *Ghost SL* tersentuh Ask dan *Ghost TP* meleset pada XAU/USD, terapkan dua kebiasaan teknis sejak hari pertama: nyalakan garis Ask di MT5 dan sisipkan **buffer spread (`$0,40–$0,60`)** setiap menempatkan level SELL maupun Buy Limit.'
           ],
           callout: {
             tone: 'tip',
@@ -526,7 +530,7 @@
           number: '3.1',
           heading: 'Satuan Ukuran Kontrak Lot dan Nilai Dolar per Pip di Gold',
           paragraphs: [
-            'Jika **Pips** mengukur jarak harga yang ditempuh grafik, maka **Lot** adalah satuan volume transaksi yang menentukan **berapa nilai dolar dari setiap pergerakan Pip tersebut**.',
+            '**Lot** adalah satuan ukuran volume transaksi yang menentukan nilai dolar per pergerakan Pip, **Leverage** adalah daya ungkit kontrak dari broker, **Margin** adalah dana jaminan sementara yang dikunci saat posisi terbuka, sedangkan **Equity** adalah nilai riil saldo akunmu secara *real-time* (`Balance ± Floating Profit/Loss`).',
             'Pada kontrak **Akun Standard Gold (`XAU/USD`)**, **1.00 Standard Lot = 100 troy ounce emas**. Artinya, setiap perubahan harga emas sebesar `$1,00` (10 Pips) pada `1.00 Lot` bernilai `100 × $1 = $100,00`. Ukuran ini bisa dipecah hingga kelipatan minimum **0.01 Lot (*Micro Lot*)**:'
           ],
           table: {
@@ -551,43 +555,49 @@
         },
         {
           number: '3.3',
-          heading: 'Balance, Floating P/L, Equity, Free Margin & Margin Level',
+          heading: 'Balance, Floating P/L, Equity, Free Margin & Simulasi Margin Level Saat Spike `$20`',
           paragraphs: [
-            'Di tab **Trade** MetaTrader 5 terdapat lima angka real-time yang menunjukkan kekuatan akunmu. Misalkan saldomu `$1.000`, sedang membuka `0.02 lot` Gold dengan Margin terpakai `$10,60`, dan posisi sedang *floating* rugi `-$30,00`:'
+            'Di tab **Trade** MetaTrader 5 terdapat lima angka real-time yang menunjukkan kesehatan akunmu. Misalkan saldomu `$1.000` dengan Leverage `1:500`, membuka `0.02 lot` Gold (Margin `$10,60`), dan sedang *floating* rugi `-$30,00`. Bandingkan dengan trader *over-lot* yang memaksa `0.40 lot` (Margin `$212,00`) tanpa SL saat Gold mendadak melompat berlawanan **`$20,00`** (`-$800,00`!):'
           ],
           exampleBox: {
-            title: 'Pembacaan Real-Time Tab Trade MT5 (Posisi Aktif 0.02 Lot)',
+            title: 'Pembacaan Tab Trade MT5: Disiplin `0.02 Lot` vs Over-Lot `0.40 Lot` (Saldo `$1.000`)',
             rows: [
               {
-                label: 'Balance = $1.000,00',
-                detail: 'Total saldo murni dari semua posisi yang **sudah ditutup**. Tidak berubah saat posisi masih terbuka.'
+                label: 'Balance = `$1.000,00` & Floating P/L',
+                detail: '**Balance** adalah saldo posisi tertutup. **Floating P/L** adalah untung/rugi berjalan. Di `0.02 lot` gerak `$15` hanya `-$30`; di `0.40 lot` gerak `$20` langsung menghantam **`-$800,00`**!'
               },
               {
-                label: 'Floating P/L = -$30,00',
-                detail: 'Profit atau rugi sementara dari order yang masih berjalan sebelum tombol Close / SL / TP tersentuh.'
+                label: 'Equity (`Balance + Floating P/L`)',
+                detail: 'Pada `0.02 lot`: `$1.000 − $30` = **`$970,00`** (sehat). Pada `0.40 lot` saat spike `$20`: `$1.000 − $800` = **`$200,00`** (sekarat).'
               },
               {
-                label: 'Equity = $970,00',
-                detail: 'Nilai bersih akun yang sesungguhnya detik ini (`Balance + Floating P/L` = `$1.000 − $30`).'
-              },
-              {
-                label: 'Free Margin = $959,40 & Margin Level = 9.150%',
-                detail: '`Free Margin = Equity − Margin` (`$970 − $10,60 = $959,40`). **`Margin Level = (Equity ÷ Margin) × 100%`** adalah indikator utama kesehatan akun terhadap ancaman Stop Out.'
+                label: 'Free Margin & Margin Level (`Equity ÷ Margin × 100%`)',
+                detail: 'Pada `0.02 lot`: `Margin Level = $970 ÷ $10,60 × 100% =` **`9.150%`** (sangat aman). Pada `0.40 lot`: `Margin Level = $200 ÷ $212 × 100% =` **`94%`** → langsung terkena **Margin Call**! Tambah turun `$4` saja (`Equity = $40`, `Margin Level = 18,8%`), akun langsung habis terkena **Stop Out**.'
               }
             ]
           }
         },
         {
           number: '3.4',
-          heading: 'Mekanisme Margin Call, Stop Out & Bahaya Over-Lot',
+          heading: 'Matematika Pemulihan Drawdown & Simulasi 5× Losing Streak Beruntun',
           paragraphs: [
-            'Jika trader membuka ukuran Lot kelewat besar tanpa Stop Loss lalu harga berbalik tajam, **Equity** menyusut cepat mendekati **Margin** yang ditahan. Saat **Margin Level** jatuh ke level peringatan broker (lazimnya `80%–100%`), MT5 memberi sinyal merah (**Margin Call** — kamu tidak bisa lagi membuka order baru).',
-            'Bila penurunan berlanjut menyentuh batas bawah (**Stop Out Level**, umumnya `20%–50%`), sistem broker akan **menutup paksa seluruh posisi aktif dalam kondisi rugi** untuk mencegah saldo berhutang minus.'
+            'Banyak trader menganggap rugi `50%` akun cukup dibalas dengan profit `50%` untuk kembali impas. **Secara matematika, itu SALAH FATAL!** Karena modal tersisa tinggal separuh, kamu harus mencetak **`+100%` profit** hanya untuk kembali ke titik awal (`$1.000 → $500`, butuh `+$500` dari `$500` = `+100%`).',
+            'Inilah alasan hukum risiko `0,5%–1%` bersifat wajib: bahkan sistem dengan Win Rate `60%` tetap berpeluang mengalami **`5×` kekalahan beruntun (*losing streak*)** dalam 100 transaksi. Lihat perbedaan nasib modal `$1.000` pasca `5×` SL beruntun dan besarnya tenaga pemulihan (*Drawdown Recovery*) yang dibutuhkan:'
           ],
+          table: {
+            caption: 'Dampak Risiko per Transaksi Saat 5× Losing Streak & Beban Pemulihan Drawdown',
+            headers: ['Risiko / Trade', 'Sisa Modal Pasca 5× SL (dari `$1.000`)', 'Total Drawdown', 'Profit yang Dibutuhkan untuk Impas'],
+            rows: [
+              ['**`1,0%`** *(Standar Pro)*', '**`$950,99`**', '`-4,9%`', '**`+5,2%`** *(mudah pulih dalam 2–3 kali TP 1:2)*'],
+              ['**`2,0%`** *(Batas Maks Agresif)*', '`$903,92`', '`-9,6%`', '`+10,6%` *(masih terkendali)*'],
+              ['**`5,0%`** *(Terlalu Besar)*', '`$773,78`', '`-22,6%`', '`+29,2%` *(mulai memicu stres & revenge)*'],
+              ['**`10,0%`** *(Judi / Over-Lot)*', '**`$590,49`**', '**`-41,0%`**', '**`+69,4%`** *(sangat sulit pulih secara sehat)*']
+            ]
+          },
           callout: {
             tone: 'warn',
-            title: 'Jangan Pernah Trading Tanpa Stop Loss Meski Leverage Tinggi',
-            body: 'Leverage besar seperti `1:1000` atau `1:2000` justru menjadi jebakan bila digunakan untuk menumpuk Lot besar tanpa **Stop Loss**. Sekali Gold melompat `$15` saat rilis berita USD, seluruh modal bisa habis terkena **Stop Out** dalam beberapa menit.'
+            title: 'Waspada Risiko Tersembunyi: Over-Layering',
+            body: 'Membuka `3` posisi BUY Gold bersamaan masing-masing berisiko `1%` **BUKANLAH risiko `1%`, melainkan `3%` risiko serentak pada satu ide arah yang sama!** Jika total risiko seluruh posisi aktif melebihi `1,5%–2%`, kurangi ukuran Lot per layer atau cukup eksekusi satu posisi bersih.'
           }
         },
         {
@@ -624,7 +634,8 @@
           heading: 'Dynamic Lot Scaling: Menyesuaikan Lot Saat Jarak SL Berubah',
           paragraphs: [
             'Jarak Stop Loss struktural Gold tidak selalu `$5,00`. Pada sesi London yang lebih tenang, jarak SL bisa hanya `$3,00`, sedangkan pada sesi New York yang lebih aktif jarak SL bisa `$6,50` atau `$8,00`.',
-            'Aturannya mutlak: **jarak Stop Loss mengikuti struktur chart; ukuran Lot yang menyesuaikan**. Pada modal `$1.000` dengan batas rugi `$10` (`1%`): jika jarak SL `$3,00`, gunakan `0.03 lot` (`-$9`); jika jarak SL `$8,00`, turunkan ke `0.01 lot` (`-$8`). Dengan begitu, kerugian satu Stop Loss tidak pernah membengkak di atas rencana.'
+            'Aturannya mutlak: **jarak Stop Loss mengikuti struktur chart; ukuran Lot yang menyesuaikan**. Pada modal `$1.000` dengan batas rugi `$10` (`1%`): jika jarak SL `$3,00`, gunakan `0.03 lot` (`-$9`); jika jarak SL `$8,00`, turunkan ke `0.01 lot` (`-$8`). Dengan begitu, kerugian satu Stop Loss tidak pernah membengkak di atas rencana — dan secara psikologis setiap trade terasa setara (`1R`).',
+            'Sebagai langkah verifikasi praktis sebelum menggunakan uang riil, selalu lakukan **uji kontrak `0.01 lot` di Akun Demo broker pilihanmu**: buka satu posisi kecil, lihat berapa jaminan Margin yang terpakai di tab *Trade*, lalu geser *Crosshair* sejauh `$1,00` untuk memastikan nominal untung/rugi berubah persis `$1,00` (Standard) atau `1 USC` (Cent). Kebiasaan audit 2 menit ini menghilangkan seluruh risiko salah kalkulasi akibat perbedaan spesifikasi kontrak antar-broker, sekaligus biasakan menghitung **total risiko gabungan** apabila kamu membuka aset berkorelasi erat (seperti `XAU/USD` dan `XAG/USD`) secara bersamaan.'
           ]
         }
       ],
@@ -766,18 +777,18 @@
       bookSections: [
         {
           number: '4.1',
-          heading: 'Empat Menu Utama pada MetaTrader 5 (MT5)',
+          heading: 'Empat Menu Utama pada MetaTrader 5 (MT5) Mobile & Desktop',
           paragraphs: [
             '**MetaTrader 5 (MT5)** adalah terminal eksekusi standar untuk membaca grafik harga dan mengirim pesanan langsung ke server broker. Baik di aplikasi HP maupun desktop, seluruh alur kerjamu bertumpu pada empat tab utama:',
-            '1. **Quotes (Daftar Harga):** Menampilkan pasangan instrumen seperti `XAUUSD` beserta harga **Bid** dan **Ask** serta selisih **Spread** *real-time*.',
+            '1. **Quotes (Daftar Harga):** Menampilkan pasangan instrumen seperti `XAUUSD` beserta harga **Bid** dan **Ask** serta selisih **Spread** *real-time*. Di HP, ketuk simbol lalu pilih **Chart** untuk membuka grafik, **New Order** untuk memasang posisi, atau **Properties** untuk mengecek ukuran kontrak dan Swap.',
             '2. **Chart (Grafik Harga):** Kanvas membaca candlestick, berpindah Timeframe (`M5`, `M15`, `H1`, `H4`, `D1`), dan menggambar level kunci.',
-            '3. **Trade (Posisi Berjalan):** Memantau **Balance, Equity, Free Margin**, posisi terbuka (*Floating P/L*), serta daftar *Pending Order* yang belum tersentuh.',
-            '4. **History (Riwayat Transaksi):** Rekap permanen transaksi yang sudah tutup (*Closed*) untuk audit Jurnal Trading dan evaluasi statistik.'
+            '3. **Trade (Posisi Berjalan):** Memantau **Balance, Equity, Free Margin**, posisi terbuka (*Floating P/L*), serta daftar *Pending Order* yang belum tersentuh. Dari tab inilah kamu melakukan **Modify SL/TP**, **Partial Close**, atau membatalkan Pending Order yang sudah tidak relevan.',
+            '4. **History (Riwayat Transaksi):** Rekap permanen transaksi yang sudah tutup (*Closed*) untuk audit Jurnal Trading dan evaluasi statistik mingguan.'
           ]
         },
         {
           number: '4.2',
-          heading: '5 Jenis Order di MT5: Market Execution vs Pending Order',
+          heading: '5 Jenis Order di MT5: Market Execution vs Pending Order & Kasus Salah Pilih',
           paragraphs: [
             'Di jendela *New Order*, order dibagi menjadi **Market Execution** (masuk detik itu juga di harga berjalan) dan **4 Pending Order** (pesanan antre otomatis di harga tertentu). Posisi harga antrean terhadap harga pasar saat ini menentukan jenis ordernya — misalkan harga `XAU/USD` sekarang di **`2.650,00`**:'
           ],
@@ -793,42 +804,43 @@
             ]
           },
           paragraphsAfter: [
-            'Prinsip eksekusinya sangat tegas: gunakan **Limit Order (`Buy Limit` / `Sell Limit`)** saat ingin masuk di harga lebih murah/mahal melalui *pullback*; gunakan **Stop Order (`Buy Stop` / `Sell Stop`)** hanya bila ingin mengejar kelanjutan breakout. Mayoritas setup presisi ICT memakai **Buy Limit**, **Sell Limit**, atau **Market Execution** saat retest.'
+            'Prinsip eksekusinya sangat tegas: gunakan **Limit Order (`Buy Limit` / `Sell Limit`)** saat ingin masuk di harga lebih murah/mahal melalui *pullback*; gunakan **Stop Order (`Buy Stop` / `Sell Stop`)** hanya bila ingin mengejar kelanjutan breakout. **Kasus Salah Pilih yang Sering Terjadi:** trader ingin membeli di `2.642,00` (di bawah harga `2.650,00`), tetapi salah memilih `Buy Stop` → tombol Place abu-abu; lalu karena panik malah menekan **Market Execution BUY di `2.650,00`**, sehingga jarak ke SL `2.637,00` membengkak dari `$5` menjadi `$13` (`2,6×` risiko rencana!). Mayoritas setup presisi ICT memakai **Buy Limit**, **Sell Limit**, atau **Market Execution** pasca-konfirmasi.'
           ]
         },
         {
           number: '4.3',
-          heading: 'Proteksi Server-Side: Fungsi Stop Loss (SL) dan Take Profit (TP)',
+          heading: 'Proteksi Server-Side, Modify SL ke Breakeven & Cara Partial Close Manual di MT5',
           paragraphs: [
-            'Tepat di sebelah kotak pengisian Lot MT5 tersedia kolom **Stop Loss (SL)** dan **Take Profit (TP)**. Kedua angka ini disimpan langsung di **server broker** — bukan di HP-mu. Artinya, walaupun HP mati, baterai habis, atau sinyal terputus, broker tetap mengeksekusi SL dan TP secara otomatis saat harga menyentuhnya.',
-            'Aturan arah pengisiannya bersifat mutlak: untuk posisi **BUY**, SL wajib di **bawah** entry dan TP di **atas** entry. Sebaliknya untuk posisi **SELL**, SL wajib di **atas** entry dan TP di **bawah** entry.'
+            'Tepat di sebelah kotak pengisian Lot MT5 tersedia kolom **Stop Loss (SL)** dan **Take Profit (TP)**. Kedua angka ini disimpan langsung di **server broker** — bukan di HP-mu. Artinya, walaupun HP mati, baterai habis, atau sinyal terputus, broker tetap mengeksekusi SL dan TP secara otomatis saat harga menyentuhnya. Untuk **BUY**, SL wajib di **bawah** entry dan TP di **atas** entry; untuk **SELL**, SL wajib di **atas** entry dan TP di **bawah** entry.',
+            'Dua aksi lanjutan di tab **Trade** MT5 yang wajib kamu latih sejak Akun Demo adalah **Modify SL ke Breakeven (BEP)** dan **Partial Close Manual** (mengambil separuh profit sambil membiarkan sisanya berjalan sebagai *runner*):'
           ],
           exampleBox: {
-            title: 'Simulasi Pengisian Order Buy Limit Lengkap di MT5 (XAU/USD)',
+            title: 'Simulasi Lengkap: Pasang Buy Limit → Modify BEP → Partial Close Manual di MT5',
             rows: [
               {
-                label: 'Harga Pasar & Target Entry',
-                detail: 'Harga sekarang `2.650,00`. Rencana menunggu *pullback* turun ke `2.642,00` → pilih **Buy Limit** harga **`2.642,00`**.'
+                label: '1. Pengisian Awal (`Buy Limit` di `2.642,00`)',
+                detail: 'Modal `$1.000`, risiko `1%` (`$10`), jarak SL `$5,00` → pilih **Buy Limit `2.642,00`**, Volume **`0.02 Lot`**, **SL = `2.637,00`** (`-$10`), **TP = `2.652,00`** (`+$20`, `R:R 1:2`).'
               },
               {
-                label: 'Volume Lot',
-                detail: 'Modal `$1.000`, risiko `1%` (`$10`), jarak SL `$5,00` → isi volume **`0.02 Lot`**.'
+                label: '2. Modify SL ke Breakeven (Saat Harga Naik ke `2.647,00` / `+1R`)',
+                detail: 'Buka tab **Trade** → tahan (atau geser) posisi aktif → pilih **Modify Position** → ubah kolom SL dari `2.637,00` menjadi **`2.642,30`** (sedikit di atas entry untuk menutup biaya spread/komisi) → tekan **Modify**.'
               },
               {
-                label: 'Stop Loss (`SL`) & Take Profit (`TP`)',
-                detail: 'Isi **SL = `2.637,00`** (`-$5,00` di bawah `2.642,00` → rugi maks `$10`) dan **TP = `2.652,00`** (`+$10,00` di atas `2.642,00` → target `$20`, **`R:R = 1 : 2`**).'
+                label: '3. Partial Close Manual 50% (Mengunci Profit Sebagian)',
+                detail: 'Buka tab **Trade** → tahan posisi `0.02 Lot` → pilih **Close Position** → **JANGAN langsung klik tombol kuning Close!** Ubah dulu angka Volume di bagian atas dari **`0.02`** menjadi **`0.01`** → barulah klik **Close with Profit**. Hasilnya: `0.01 Lot` langsung masuk ke Balance, sementara sisa `0.01 Lot` tetap aktif menuju TP `2.652,00`!'
               }
             ]
           }
         },
         {
           number: '4.4',
-          heading: 'Troubleshooting Error Order MT5: Tombol Place Abu-Abu & Stop Level',
+          heading: 'Troubleshooting Error Order MT5: Tombol Place Abu-Abu, Fill Policy & Freeze Level',
           paragraphs: [
-            'Pemula sering panik ketika tombol **Place** berubah menjadi **abu-abu (tidak bisa diklik)** atau muncul pesan **`Invalid Stops` / `Off Quotes`**. Penyebab teknisnya hampir selalu salah satu dari tiga hal berikut:',
+            'Pemula sering panik ketika tombol **Place** berubah menjadi **abu-abu (tidak bisa diklik)** atau muncul pesan **`Invalid Stops` / `Off Quotes` / `Requote`**. Penyebab teknisnya hampir selalu salah satu dari empat hal berikut:',
             '1. **Salah Pilih Limit vs Stop:** Memilih *Buy Limit* tetapi mengetik harga di atas harga pasar saat ini — MT5 otomatis memblokir tombol Place sampai jenis ordernya dibenarkan.',
             '2. **SL / TP Terbalik:** Mengisi angka TP di bawah entry untuk posisi BUY, atau mengisi SL di bawah entry untuk posisi SELL.',
-            '3. **Menabrak `Stop Level / Freeze Level` Broker:** Beberapa akun Standard mensyaratkan jarak minimal antara harga pasar dan Pending Order/SL/TP (misalnya minimal `5–10 pips` / `$0,50–$1,00`). Jika SL terlalu menempel ke harga berjalan, geser sedikit menjauh hingga tombol Place kembali aktif.'
+            '3. **Menabrak `Stop Level / Freeze Level` Broker:** Beberapa akun mensyaratkan jarak minimal antara harga berjalan dengan Pending Order/SL/TP (misalnya `5–10 pips` / `$0,50–$1,00`). Menjelang rilis berita USD, broker juga dapat mengaktifkan **Freeze Level** sehingga posisi yang terlalu dekat harga berjalan sementara tidak bisa dimodifikasi.',
+            '4. **Pengaturan `Fill Policy` (`FOK` vs `IOC`):** Pada jendela New Order desktop/mobile, *Fill or Kill (FOK)* menuntut seluruh volume terpenuhi pada satu harga atau dibatalkan, sedangkan *Immediate or Cancel (IOC)* mengizinkan pengisian sebagian. Biarkan pada pengaturan default broker dan hindari menekan klik berkali-kali saat koneksi lambat agar tidak terjadi *double entry*.'
           ]
         },
         {
@@ -853,8 +865,8 @@
             'Biasakan pemeriksaan 10 detik sebelum menekan Place/Buy/Sell agar terhindar dari kesalahan fatal salah ketik (*fat-finger error*):',
             '1. **Simbol Benar:** Pastikan jendela order menampilkan `XAUUSD` / `XAUUSDc`, bukan pair lain.',
             '2. **Angka Desimal Lot Tepat:** Cek dua kali agar `0.02` tidak tertulis `0.20` (`10×` lebih besar!).',
-            '3. **Posisi SL & TP Terisi:** Pastikan kolom SL dan TP sudah diisi sebelum order dikirim.',
-            '4. **Jenis Order Sesuai Rencana:** Pastikan apakah ingin eksekusi instan (*Market Execution*) atau menunggu *pullback* (**Limit Order**).'
+            '3. **Posisi SL & TP Terisi:** Pastikan kolom SL dan TP sudah diisi sebelum order dikirim, lengkap dengan buffer spread untuk order SELL.',
+            '4. **Jenis Order Sesuai Rencana:** Pastikan apakah ingin eksekusi instan (*Market Execution*) atau menunggu *pullback* (**Limit Order**), serta hapus *Pending Order* lama yang sudah kedaluwarsa saat sesi berganti.'
           ]
         }
       ],
@@ -996,23 +1008,23 @@
       bookSections: [
         {
           number: '5.1',
-          heading: 'Struktur Candlestick & 4 Data Harga Baku (`OHLC`)',
+          heading: 'Struktur Candlestick (`OHLC`) & Anatomi Intra-Candle Order Flow',
           paragraphs: [
             '**Candlestick** adalah bentuk grafik batang yang merangkum pertempuran order beli dan order jual dalam satu blok waktu tertentu. Setiap batang candle selalu menyimpan tepat **empat data harga (`OHLC`)**:',
             '1. **`Open`:** Harga pertama saat periode candle baru saja dibuka.',
             '2. **`High`:** Titik harga tertinggi yang sempat tercapai sebelum candle berakhir.',
             '3. **`Low`:** Titik harga terendah yang sempat tersentuh sebelum candle berakhir.',
             '4. **`Close`:** Harga penutupan resmi tepat saat detik terakhir periode candle habis.',
-            'Kotak tebal di antara Open dan Close disebut **Body** (jika `Close > Open` menghasilkan candle **Bullish** naik; jika `Close < Open` menghasilkan candle **Bearish** turun), sedangkan garis tipis yang mencuat di atas atau di bawah kotak disebut **Wick** (ekor penolakan harga).'
+            'Kotak tebal di antara Open dan Close disebut **Body** (jika `Close > Open` menghasilkan candle **Bullish** naik; jika `Close < Open` menghasilkan candle **Bearish** turun), sedangkan garis tipis yang mencuat di atas atau di bawah kotak disebut **Wick** (ekor penolakan harga). Di balik satu candle Bullish yang sehat, hampir selalu ada cerita **Intra-Candle Order Flow (`OHLC`):** harga dibuka (`Open`) → **turun lebih dulu membentuk Wick bawah** (*manipulasi / pengambilan likuiditas*) → **ekspansi kuat ke atas membentuk Body tebal** → lalu sedikit rileks menjelang **Close**. Pola mikro inilah cikal bakal konsep *Power of 3 (AMD)* yang akan kamu pelajari di Bab 15.'
           ]
         },
         {
           number: '5.2',
-          heading: 'Body Close vs Wick Rejection: Cara Membaca Kendali Pasar Tanpa Hafalan Pola',
+          heading: 'Body Close vs Wick Rejection & 50% Wick Consequent Encroachment (`CE`)',
           paragraphs: [
-            'Di metodologi trading ICT, kamu **tidak perlu menghafal 30 nama pola candlestick klasik** (*Morning Star*, *Harami*, *Three White Soldiers*). Pembacaan harga jauh lebih objektif karena hanya berfokus pada **perbandingan `Body` terhadap `Wick`**:',
+            'Di metodologi trading ICT, kamu **tidak perlu menghafal 30 nama pola candlestick klasik** (*Morning Star*, *Harami*, *Three White Soldiers*). Pembacaan harga jauh lebih objektif karena hanya berfokus pada **perbandingan `Body` terhadap `Wick`** serta **lokasi terjadinya candle**:',
             '1. **`Body Close` Menunjukkan Penerimaan Harga (*Acceptance*):** Ketika harga menembus garis Resistance atau Support lalu **Body candle benar-benar menutup di luar level tersebut**, berarti pihak yang mengendalikan pasar mampu mempertahankan harga di wilayah baru.',
-            '2. **`Long Wick` Menunjukkan Penolakan (*Rejection / Stop Run*):** Ketika harga sempat melonjak melewati level kunci, namun sebelum candle berakhir ditarik balik dengan keras sehingga hanya menyisakan **Wick panjang** sementara Body ditutup kembali di dalam range, artinya terjadi penolakan kuat.'
+            '2. **`Long Wick` Menunjukkan Penolakan (*Rejection / Stop Run*) & `50% Wick CE`:** Ketika harga sempat melonjak melewati level kunci, namun sebelum candle berakhir ditarik balik keras hingga menyisakan **Wick panjang**, artinya terjadi penolakan kuat. Khusus pada Wick panjang di `H1` atau `D1`, **titik tengah `50%` dari Wick tersebut (*Consequent Encroachment / CE*)** bertindak seperti celah ketidakseimbangan tersembunyi — Gold sangat sering naik/turun menguji ulang tepat ke titik `50%` Wick tersebut sebelum melanjutkan arah penolakan. Jika Body candle berikutnya berhasil menutup melewati `50%` Wick, kekuatan penolakan itu mulai melemah.'
           ],
           callout: {
             tone: 'warn',
@@ -1022,20 +1034,24 @@
         },
         {
           number: '5.3',
-          heading: 'Simulasi Pembacaan 1 Batang Candle M15 XAU/USD Secara Matematis',
+          heading: 'Simulasi Matematis Candle M15 & Bedakan Healthy Expansion vs Climax Exhaustion',
           paragraphs: [
-            'Biasakan langsung menerjemahkan ukuran `Body` dan `Wick` ke dalam satuan dolar Gold agar matamu terbiasa mengukur kekuatan sebuah candle dalam satu lirikan:'
+            'Biasakan langsung menerjemahkan ukuran `Body` dan `Wick` ke dalam satuan dolar Gold agar matamu terbiasa mengukur kualitas sebuah candle dalam satu lirikan. Perhatikan juga konteks lokasi: **candle Bullish `$10` yang muncul di awal pergerakan setelah Sweep Low** adalah **`Healthy Expansion`** (tanda institusi baru mulai mendorong), sedangkan **candle Bullish `$10` yang muncul setelah harga sudah terbang `$40` tepat menabrak `PDH/Resistance H4`** sering kali merupakan **`Climax Exhaustion`** (pembelian FOMO terakhir sebelum harga berbalik jatuh).'
           ],
           exampleBox: {
             title: 'Pembacaan OHLC Candle Bullish M15 XAU/USD (14:00 – 14:15 WITA)',
             rows: [
               {
                 label: 'Open = `2.650,00` · Low = `2.648,50`',
-                detail: 'Pukul `14:00 WITA` dibuka di `2.650,00`, lalu sempat turun **`-$1,50`** ke `2.648,50` sebelum pembeli menyerap tekanan jual → membentuk **Wick bawah `$1,50`**.'
+                detail: 'Pukul `14:00 WITA` dibuka di `2.650,00`, lalu sempat turun **`-$1,50`** ke `2.648,50` sebelum pembeli menyerap tekanan jual → membentuk **Wick bawah `$1,50`** (titik `50% Wick CE` = `2.649,25`).'
               },
               {
                 label: 'High = `2.655,00` · Close = `2.654,20`',
-                detail: 'Pembeli mendorong naik hingga `2.655,00` lalu candle resmi ditutup di `2.654,20` → terbentuk **Body Bullish `$4,20`** dengan **Wick atas hanya `$0,80`** (`70%` rentang total candle adalah Body tebal → dominasi beli kuat).'
+                detail: 'Pembeli mendorong naik hingga `2.655,00` lalu candle resmi ditutup di `2.654,20` → terbentuk **Body Bullish `$4,20`** dengan **Wick atas hanya `$0,80`** (`65%` dari total rentang `$6,50` adalah Body tebal → dominasi beli sehat).'
+              },
+              {
+                label: 'Uji Konteks (`Healthy` vs `Exhaustion`)',
+                detail: 'Jika candle ini muncul tepat setelah menyapu *Asian Low* di zona Discount, itu sinyal **Healthy Expansion**. Jika muncul di ujung reli panjang `$45` tepat di bawah `PWH`, waspadai jebakan **Climax Exhaustion** dan jangan FOMO mengejar BUY.'
               }
             ]
           }
@@ -1061,18 +1077,22 @@
         },
         {
           number: '5.5',
-          heading: 'Cara 4 Candle M15 Menyusun 1 Candle H1 di Grafik Nyata',
+          heading: 'Bedah Anatomi 1 Candle H1 di Dalam 4 Candle M15 (Mengapa Wick H1 = Setup di M15/M5)',
           paragraphs: [
-            'Bayangkan sebuah candle `H1` dibuka di `2.650,00`, sempat turun ke `2.647,00` membentuk wick bawah, lalu naik dan tutup di `2.660,00`. Bila kamu menurunkan *zoom* layar ke **M15**, kejadian 1 jam tersebut tampil sebagai 4 candle berurutan: **M15 ke-1** turun dulu menguji `2.647,00`, **M15 ke-2** berbalik naik melewati `2.650,00`, dan **M15 ke-3 & ke-4** terus menanjak hingga menutup H1 di `2.660,00`.',
-            'Inilah alasan mengapa trader ICT menunggu reaksi di level `H1/M15` baru kemudian memperbesar ke `M5` untuk masuk lebih presisi dengan Stop Loss lebih kecil.'
+            'Bayangkan sebuah candle **`H1`** (`15:00–16:00 WITA`) dibuka di **`2.650,00`**, sempat turun ke **`2.647,00`** membentuk Wick bawah `$3,00`, lalu berbalik melesat dan menutup di **`2.660,00`** (*Body Bullish `$10,00`*). Bila kamu menurunkan *zoom* layar ke **`M15`**, kejadian 1 jam tersebut tersusun secara kronologis oleh 4 batang candle berikut:',
+            '• **M15 ke-1 (`15:00–15:15`):** Merah turun dari `2.650,00` ke **`2.647,00`** (mencetak titik terendah / Wick bawah `H1` sambil menyapu Stop Loss di bawah support).',
+            '• **M15 ke-2 (`15:15–15:30`):** Berbalik hijau kuat dari `2.647,50` menutup di **`2.653,00`** (mematahkan struktur kecil dan memberi sinyal balik arah di `M5`).',
+            '• **M15 ke-3 (`15:30–15:45`) & M15 ke-4 (`15:45–16:00`):** Retest tipis ke `2.651,00` lalu ekspansi penuh menutup jam di **`2.660,00`**.',
+            'Pelajaran pentingnya luar biasa besar: **yang tampak sekadar "ekor tipis" di chart `H1`, di chart `M15/M5` sebenarnya adalah satu siklus lengkap Sweep → MSS → Entry presisi dengan Stop Loss hanya `$3–$4`!**'
           ]
         },
         {
           number: '5.6',
           heading: 'Alur Kerja Top-Down & Bahaya Terjebak di Timeframe M1 Gold',
           paragraphs: [
-            'Pemula hampir selalu terjebak membuka **`M1`** sebagai chart utama karena tergoda banyaknya candle bergerak setiap menit. Pada `XAU/USD`, fluktuasi spread dan pergerakan acak di `M1` memicu sinyal tembus palsu berkali-kali dalam satu jam.',
-            'Disiplinkan aturan **Top-Down**: baca arah dari **`D1 / H4 / H1`** terlebih dahulu, tandai struktur kerja di **`M15`**, dan gunakan **`M5`** sebagai timeframe konfirmasi eksekusi harian.'
+            'Pemula hampir selalu terjebak membuka **`M1`** sebagai chart utama karena tergoda banyaknya candle bergerak setiap menit. Pada `XAU/USD`, fluktuasi spread (`$0,30`) sudah bisa memakan separuh tinggi candle `M1`, memicu puluhan sinyal tembus palsu (*whipsaw*) dan kelelahan mental dalam satu jam.',
+            'Disiplinkan aturan **Top-Down**: baca arah dari **`D1 / H4 / H1`** terlebih dahulu, tandai struktur kerja di **`M15`**, dan gunakan **`M5`** sebagai timeframe konfirmasi eksekusi harian.',
+            'Satu detail teknis tambahan pada **`H4` dan `D1`**: bentuk candle `H4/D1` bisa sedikit berbeda antar-broker apabila zona waktu server brokernya tidak mengikuti standar **New York Close (`UTC+2` EST / `UTC+3` EDT)**. Pastikan chart referensimu memakai *feed* penutupan New York (`17:00 NY`) agar pembacaan candle Daily dan H4 selalu selaras dengan algoritma institusional global.'
           ]
         }
       ],
@@ -1213,31 +1233,32 @@
       bookSections: [
         {
           number: '6.1',
-          heading: 'Profil Volatilitas Gold (XAU/USD) vs Pasangan Mata Uang Mayor',
+          heading: 'Profil Volatilitas Gold (XAU/USD) & Filter ADR (`> 85%`) Anti-Chasing',
           paragraphs: [
+            '**Volatilitas** adalah kecepatan dan lebar ayunan harga dalam satuan waktu, **ADR (*Average Daily Range*)** adalah rata-rata jarak tempuh harga tertinggi hingga terendah Gold dalam satu hari penuh, dan **Sesi Pasar Dunia** adalah pembagian jam aktif perdagangan antarbank global (**Asia**, **London**, dan **New York**).',
             '**Gold (`XAU/USD`)** memiliki karakter pergerakan yang jauh lebih cepat dan lebar dibandingkan pair forex mayor seperti `EUR/USD` atau `GBP/USD`. Jika forex mayor lazim menempuh `50–80 pips` sehari, Gold secara rutin mencetak rentang harian (**ADR**) **`$25 hingga $55` (`250–550 pips`)** — dan sanggup bergerak `$15–$25` hanya dalam 15 menit ketika data ekonomi AS dirilis.',
-            'Kecepatan ini menciptakan potensi rasio **`Risk : Reward` (`1:2` s.d. `1:4`)** yang sangat menarik bagi *intraday scalper*, namun sekaligus menghabiskan saldo dengan cepat bagi trader yang masuk tanpa Stop Loss atau salah memilih waktu pasar.'
+            'Kecepatan ini menciptakan potensi rasio **`Risk : Reward` (`1:2` s.d. `1:4`)** yang sangat menarik bagi *intraday scalper*, namun sekaligus menyimpan jebakan **kelelahan rentang harian (*ADR Exhaustion*)**. Terapkan **Aturan Filter `85% ADR`**: ukur rata-rata rentang 10 hari terakhir (misalnya `ADR = $40`). Jika pada pukul `21:30 WITA` hari itu Gold sudah menempuh kenaikan `$36` (`90%` dari ADR hariannya), **dilarang mengejar BUY baru (*chasing*)!** Bahan bakar harian hampir habis dan probabilitas terjadinya koreksi *mean reversion* atau konsolidasi jauh lebih tinggi daripada kelanjutan tren bersih.'
           ]
         },
         {
           number: '6.2',
-          heading: '4 Penggerak Makro Utama Harga Emas Dunia',
+          heading: '4 Penggerak Makro Harga Emas & Anomali Korelasi Safe-Haven',
           paragraphs: [
-            'Meskipun analisis eksekusi bertumpu pada struktur harga, setiap trader Gold wajib memahami empat mesin fundamental yang menggerakkan *Order Flow* XAU/USD:',
-            '1. **Kekuatan Indeks Dolar AS (`DXY`):** Karena emas dihargai dalam Dolar AS, penguatan `DXY` cenderung menekan XAU/USD turun, sedangkan pelemahan `DXY` cenderung mendorong emas naik.',
-            '2. **Kebijakan Suku Bunga The Fed & Imbal Hasil Obligasi (`US10Y`):** Emas tidak memberi imbal hasil bunga (*non-yielding asset*). Ekspektasi kenaikan suku bunga The Fed membuat Dolar & obligasi lebih menarik sehingga menekan harga emas.',
+            'Meskipun analisis eksekusi bertumpu pada struktur harga, setiap trader Gold wajib memahami empat mesin fundamental yang menggerakkan *Order Flow* XAU/USD beserta anomali pentingnya:',
+            '1. **Kekuatan Indeks Dolar AS (`DXY`):** Karena emas dihargai dalam Dolar AS, secara normal penguatan `DXY` menekan XAU/USD turun dan pelemahan `DXY` mendorong emas naik (*korelasi terbalik*).',
+            '2. **Kebijakan Suku Bunga The Fed & Imbal Hasil Obligasi (`US10Y`):** Emas tidak memberi imbal hasil bunga (*non-yielding asset*). Ekspektasi kenaikan suku bunga The Fed atau lonjakan `US10Y` (*real yield*) membuat Dolar & obligasi lebih menarik sehingga menekan harga emas.',
             '3. **Data Inflasi & Ketenagakerjaan AS (`CPI, PCE, NFP, FOMC`):** Jadwal rilis rutin dari AS yang memicu lonjakan volume institusional dan pelebaran spread sesaat.',
-            '4. **Status *Safe-Haven* & Ketegangan Geopolitik:** Konflik perang atau krisis perbankan sering memicu lonjakan awal harga emas (*flight to safety*), meski pada eskalasi yang memicu lonjakan minyak/inflasi emas bisa berbalik tertekan jika The Fed bersikap *hawkish* (dibahas tuntas di Bab 17).'
+            '4. **Status *Safe-Haven* & Anomali Korelasi Saat Krisis:** Saat terjadi perang mendadak atau kepanikan perbankan global, investor memburu **Emas DAN Dolar AS bersamaan** (*flight to safety*), sehingga `XAU/USD` dan `DXY` dapat **sama-sama naik** untuk sementara. Sebaliknya, jika konflik memicu lonjakan harga minyak & kekhawatiran inflasi yang membuat The Fed bersikap *hawkish*, emas bisa mendadak berbalik tertekan.'
           ]
         },
         {
           number: '6.3',
           heading: 'Konversi Waktu New York → WITA (`UTC+8`) & WIB (`UTC+7`) Saat EDT vs EST',
           paragraphs: [
-            'Pasar emas global mengikuti jam pusat keuangan dunia dengan acuan **waktu New York (`ET`)**. Untuk mengonversinya secara presisi ke **WITA (`UTC+8`)** maupun **WIB (`UTC+7`)**, wajib perhatikan pergantian **Daylight Saving Time (`DST`)** Amerika Serikat yang bergeser 1 jam dua kali setahun:',
-            '1. **Musim Panas AS (`EDT`, UTC−4 · Maret – awal November):** **`WITA = NY + 12 Jam`** (sedangkan `WIB = NY + 11 Jam`). Contoh: `08:00 NY = 20:00 WITA / 19:00 WIB`.',
-            '2. **Musim Dingin AS (`EST`, UTC−5 · awal November – Maret):** **`WITA = NY + 13 Jam`** (sedangkan `WIB = NY + 12 Jam`). Contoh: `08:00 NY = 21:00 WITA / 20:00 WIB`.',
-            'Kesalahan 1 jam saat pergantian musim membuat trader masuk sebelum sesi institusi dibuka atau terlambat menghadapi pembukaan pasar New York.'
+            'Pasar emas global mengikuti jam pusat keuangan dunia dengan acuan **waktu New York (`ET`)**. Untuk mengonversinya secara presisi ke **WITA (`UTC+8`)** maupun **WIB (`UTC+7`)**, wajib perhatikan pergantian **Daylight Saving Time (`DST`)** Amerika Serikat yang bergeser tepat 1 jam dua kali setahun pada tanggal baku:',
+            '1. **Musim Panas AS (`EDT`, UTC−4 · Minggu ke-2 Maret s.d. Minggu ke-1 November):** **`WITA = NY + 12 Jam`** (sedangkan `WIB = NY + 11 Jam`). Contoh: `08:00 NY = 20:00 WITA / 19:00 WIB`.',
+            '2. **Musim Dingin AS (`EST`, UTC−5 · Minggu ke-1 November s.d. Minggu ke-2 Maret):** **`WITA = NY + 13 Jam`** (sedangkan `WIB = NY + 12 Jam`). Contoh: `08:00 NY = 21:00 WITA / 20:00 WIB`.',
+            'Kesalahan 1 jam saat transisi bulan Maret dan November membuat trader masuk satu jam terlalu cepat sebelum likuiditas institusi tiba atau terlambat satu jam tepat setelah pergerakan utama selesai.'
           ]
         },
         {
@@ -1263,33 +1284,34 @@
         },
         {
           number: '6.5',
-          heading: 'Dua Zona Waktu Berbahaya: Jam Rollover Harian & Tutup Akhir Pekan',
+          heading: 'Tiga Zona Waktu Berbahaya: Rollover Harian, Weekend Closure & Senin Pagi',
           paragraphs: [
-            'Selain memilih jam aktif, trader Gold wajib menghafal dua jadwal berbahaya berikut agar modal tidak tergerus biaya tak terduga:',
+            'Selain memilih jam aktif, trader Gold wajib menghafal tiga jadwal berbahaya berikut agar modal tidak tergerus biaya tak terduga:',
             '1. **Jam Rollover Harian (`17:00 – 18:00 NY`):** Setara pukul **`05:00–06:00 WITA` (EDT)** atau **`06:00–07:00 WITA` (EST)** (`04:00–05:00` / `05:00–06:00 WIB`). Pada jam kliring bank harian ini, pasar jeda sementara dan **Liquidity** sangat tipis. Akibatnya **Spread melebar `5–10×` lipat** (`$1,50–$3,00`) dan mudah memicu Stop Loss ketat.',
-            '2. **Tutup Akhir Pekan (*Weekend Closure*):** Pasar Gold dunia tutup penuh mulai **Jumat `17:00 NY`** (`Sabtu 05:00 WITA` EDT / `06:00 WITA` EST) hingga **Minggu `17:00 NY`** (`Senin 05:00 WITA` EDT / `06:00 WITA` EST). Menahan posisi scalping melewati akhir pekan berisiko terkena lompatan pembukaan Senin pagi (**Weekend Gap**) yang melompati harga Stop Loss-mu.'
+            '2. **Tutup Akhir Pekan (*Weekend Closure*):** Pasar Gold dunia tutup penuh mulai **Jumat `17:00 NY`** (`Sabtu 05:00 WITA` EDT / `06:00 WITA` EST) hingga **Minggu `17:00 NY`** (`Senin 05:00 WITA` EDT / `06:00 WITA` EST). Menahan posisi scalping melewati akhir pekan berisiko terkena lompatan pembukaan (**Weekend Gap**) akibat berita geopolitik akhir pekan yang langsung melompati Stop Loss-mu di harga pembukaan Senin.',
+            '3. **Jam Pembukaan Senin Pagi (`05:00–07:30 WITA` EDT / `06:00–08:30 WITA` EST):** Satu hingga dua jam pertama pasar dibuka pada hari Senin lazim memiliki Spread yang belum stabil dan pergerakan *gap-fill* acak. Biarkan Asia Range Senin terbentuk tenang lebih dulu sebelum mulai merancang rencana London.'
           ]
         },
         {
           number: '6.6',
           heading: 'Studi Kasus Intraday Asia → London & Panduan Jadwal Trader Indonesia',
           paragraphs: [
-            'Perhatikan contoh nyata bagaimana menggabungkan kesadaran jam sesi **WITA/WIB** untuk menyaring peluang berkualitas tanpa duduk menatap layar 18 jam sehari:'
+            'Perhatikan contoh nyata bagaimana menggabungkan kesadaran jam sesi **WITA/WIB** serta filter **ADR** untuk menyaring peluang berkualitas tanpa duduk menatap layar 18 jam sehari. Pasang dua alarm rutin di ponsel — **`15 menit` sebelum pembukaan London (`13:45 WITA / 12:45 WIB` EDT)** dan **`15 menit` sebelum pembukaan New York (`18:45 WITA / 17:45 WIB` EDT)** — agar kamu hanya membuka chart saat volume institusional benar-benar hadir:'
           ],
           exampleBox: {
             title: 'Alur Harian Efisien Trader Indonesia (Hari Selasa · Musim EDT +12 WITA)',
             rows: [
               {
                 label: 'Pagi (`08:00 – 12:00 WITA` / `07:00 – 11:00 WIB` · Sesi Asia)',
-                detail: 'Emas bergerak datar sempit `$6` antara `2.648,00 – 2.654,00`. Trader disiplin **tidak entry di tengah range**, cukup menggambar garis **Asia High `2.654,00`** dan **Asia Low `2.648,00`**.'
+                detail: 'Emas bergerak datar sempit `$6` antara `2.648,00 – 2.654,00` (`15%` dari `ADR $40`). Trader disiplin **tidak entry di tengah range**, cukup menggambar garis **Asia High `2.654,00`** dan **Asia Low `2.648,00`**.'
               },
               {
                 label: 'Sore (`14:00 – 17:00 WITA` / `13:00 – 16:00 WIB` · Sesi London)',
-                detail: 'Volume London masuk tepat pukul `14:00 WITA`, menyapu `Asia Low 2.648,00` lalu berbalik naik cepat. Di jendela waktu inilah trader mulai mencari setup tervalidasi.'
+                detail: 'Volume London masuk tepat pukul `14:00 WITA`, menyapu `Asia Low 2.648,00` lalu berbalik naik cepat. Karena jatah ADR harian masih tersisa `> 75%`, ruang gerak ekspansi masih sangat lega untuk mencari setup tervalidasi.'
               },
               {
-                label: 'Subuh Sebelum `05:00 WITA` (Pra-Rollover)',
-                detail: 'Seluruh posisi scalping intraday ditutup atau diamankan jauh dari harga berjalan sebelum pelebaran Spread **Rollover** dimulai.'
+                label: 'Malam (`22:00 WITA` · Cek ADR) & Subuh Sebelum `05:00 WITA`',
+                detail: 'Jika di sesi NY harga sudah menempuh `$37` (`> 85% ADR`), berhenti mengejar posisi baru dan cukup kelola posisi berjalan. Sebelum pukul `05:00 WITA` (Pra-Rollover), seluruh posisi scalping intraday ditutup atau diamankan jauh dari harga berjalan.'
               }
             ]
           }

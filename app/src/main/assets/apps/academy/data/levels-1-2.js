@@ -39,13 +39,14 @@
       bookSections: [
         {
           number: '7.1',
-          heading: 'Aturan Objektif 3-Candle Fractal untuk Swing High & Swing Low',
+          heading: 'Aturan Objektif 3-Candle Fractal, Inside Bar & Outside Bar',
           paragraphs: [
-            '**Market Structure** (Struktur Pasar) adalah susunan titik balik tertinggi (**Swing High**) dan titik balik terendah (**Swing Low**) yang memetakan siapa pengendali arus order di grafik. Harga tidak bergerak lurus dari titik A ke B, melainkan bergelombang naik-turun meninggalkan jejak puncak dan lembah.',
-            'Agar pembacaan puncak dan lembah tidak berdasarkan tebakan mata, trader institusional memakai **Aturan Mekanis 3-Candle Fractal**:'
+            '**Market Structure** (Struktur Pasar) adalah susunan titik balik tertinggi (**Swing High**) dan titik balik terendah (**Swing Low**) yang memetakan siapa pengendali arus order di grafik. Harga tidak bergerak lurus dari titik A ke B, melainkan bergelombang naik-turun meninggalkan jejak puncak dan lembah akibat siklus akumulasi, ekspansi, dan *profit-taking* institusional.',
+            'Agar pembacaan puncak dan lembah tidak bergantung pada perasaan mata — yang sering berubah-ubah setiap kali zoom chart digeser — trader institusional memakai **Aturan Mekanis 3-Candle Fractal**. Aturan ini mengunci definisi Swing High dan Swing Low secara hitam-putih:',
+            'Selain 3 candle standar, pada grafik `XAU/USD` kamu akan sering menjumpai dua kasus khusus yang wajib dipahami agar penandaan Swing tidak meleset: **Inside Bar** (candle yang seluruh rentang *High–Low*-nya berada di dalam rentang candle sebelumnya) dan **Outside Bar / Engulfing** (candle yang sekaligus menembus High dan Low candle sebelumnya). **Inside Bar tidak boleh langsung dianggap sebagai candle konfirmasi ke-3** jika ia gagal memperjelas penolakan arah; tunggu candle berikutnya keluar dari rentang *mother bar*. Sementara pada **Outside Bar**, bila satu candle menyapu puncak lalu langsung menutup rendah, posisi *Close* candle tersebut menentukan sisi mana yang lebih dulu selesai dieksekusi oleh pasar.'
           ],
           exampleBox: {
-            title: 'Definisi Objektif 3-Candle Fractal (Setelah Candle Ke-3 Close)',
+            title: 'Definisi Objektif 3-Candle Fractal & Penanganan Kasus Khusus',
             rows: [
               {
                 label: 'Swing High Valid',
@@ -57,79 +58,91 @@
               },
               {
                 label: 'Syarat Sah Penandaan',
-                detail: 'Wajib menunggu **candle ke-3 benar-benar selesai tutup (*Candle Close*)**. Candle yang masih berjalan belum boleh dilabeli sebagai Swing resmi.'
+                detail: 'Wajib menunggu **candle ke-3 benar-benar selesai tutup (*Candle Close*)**. Candle yang masih berjalan belum boleh dilabeli sebagai Swing resmi, berapa pun panjang Wick sementaranya.'
+              },
+              {
+                label: 'Filter Inside Bar & Outside Bar',
+                detail: 'Abaikan *Inside Bar* murni sebagai pemicu Swing baru sampai rentang induknya tertembus; pada *Outside Bar*, prioritaskan arah **Body Close** dan tunggu candle lanjutan mengunci puncak/lembah utamanya.'
               }
             ]
           }
         },
         {
           number: '7.2',
-          heading: '3 Kondisi Market Structure: Bullish (`HH–HL`), Bearish (`LH–LL`) & Consolidation',
+          heading: '3 Kondisi Market Structure & Jebakan Konsolidasi Lebar Khas Gold',
           paragraphs: [
-            'Dengan menghubungkan urutan **Swing High** dan **Swing Low** yang sudah close dari kiri ke kanan, grafik `XAU/USD` di timeframe mana pun hanya berada di salah satu dari tiga kondisi berikut:'
+            'Dengan menghubungkan urutan **Swing High** dan **Swing Low** yang sudah *close* dari kiri ke kanan, grafik `XAU/USD` di timeframe mana pun hanya berada di salah satu dari tiga kondisi berikut. Kunci utamanya bukan sekadar menghafal singkatan, melainkan menyesuaikan *playbook* aksi dengan rezim struktur yang sedang berlangsung.',
+            'Khusus di **Gold (`XAU/USD`)**, pemula sering tertipu oleh **Konsolidasi Lebar (`$15–$25` / `150–250 pips`)**. Karena di pair Forex mayor rentang `$20` sudah terasa seperti tren besar, banyak trader mengira kenaikan `$18` di tengah kotak sideways `H1` adalah tren Bullish baru. Padahal, selama puncak dan lembah besar kotak `H1` belum tertembus dengan **Body Close**, seluruh kenaikan `$18` itu masih berada di dalam zona **Consolidation** dan rawan langsung dibanting kembali ke sisi berlawanan saat menyentuh batas atas range.'
           ],
           table: {
             caption: 'Klasifikasi 3 Kondisi Market Structure pada XAU/USD',
             headers: ['Kondisi Market', 'Urutan Swing', 'Kendali Order Flow', 'Prioritas Aksi Trader'],
             rows: [
-              ['**Bullish** (Tren Naik)', '`HH → HL → HH → HL`', 'Pembeli menguasai market; penurunan hanya *pullback* sementara', 'Fokus mencari peluang **BUY** saat *pullback* ke zona **Discount**'],
-              ['**Bearish** (Tren Turun)', '`LH → LL → LH → LL`', 'Penjual menguasai market; kenaikan hanya *pullback* sementara', 'Fokus mencari peluang **SELL** saat *pullback* ke zona **Premium**'],
-              ['**Consolidation** (Sideways / Range)', 'High & Low sejajar mendatar', 'Akumulasi order dua sisi; belum ada pemenang arah dominan', '**Hindari entry di tengah range**; tunggu breakout valid atau *Sweep* batas luar']
+              ['**Bullish** (Tren Naik)', '`HH → HL → HH → HL`', 'Pembeli menguasai market; penurunan hanya *pullback* sementara untuk mengisi ulang order beli', 'Fokus mencari peluang **BUY** saat *pullback* ke zona **Discount**; dilarang agresif SELL melawan arus'],
+              ['**Bearish** (Tren Turun)', '`LH → LL → LH → LL`', 'Penjual menguasai market; kenaikan hanya *pullback* sementara untuk distribusi ulang', 'Fokus mencari peluang **SELL** saat *pullback* ke zona **Premium**; dilarang menangkap pisau jatuh'],
+              ['**Consolidation** (Sideways / Range)', 'High & Low sejajar mendatar (di Gold bisa selebar `$15–$25`)', 'Akumulasi order dua sisi (*engineering liquidity*); belum ada pemenang arah dominan', '**Hindari entry di tengah range**; tunggu breakout valid (*Body Close* + *Displacement*) atau *Sweep* batas luar']
             ]
           }
         },
         {
           number: '7.3',
-          heading: 'Strong Point vs Weak Point: Menentukan Batas Invalidasi & Target Kelanjutan',
+          heading: 'Strong Point vs Weak Point & Mekanisme Pergeseran Strong Point',
           paragraphs: [
-            'Di dalam sebuah tren aktif, bobot setiap puncak dan lembah tidaklah sama. Kamu wajib membedakan **Strong Point** (titik pelindung tren) dari **Weak Point** (titik sasaran tembus berikutnya):',
+            'Di dalam sebuah tren aktif, bobot setiap puncak dan lembah tidaklah sama. Kamu wajib membedakan **Strong Point** (titik pelindung tren yang memvalidasi arah) dari **Weak Point** (titik sasaran tembus berikutnya yang rentan ditembus):',
             '1. **Pada Tren Bullish (`HH → HL`):** Titik **Higher Low (`HL`)** yang menjadi tempat peluncuran dorongan beli hingga berhasil menembus High lama disebut **Strong Low** — selama level ini belum ditembus ke bawah oleh *Body Close*, tren Bullish masih utuh (sekaligus menjadi batas invalidasi struktur). Sebaliknya, puncak baru (**HH**) disebut **Weak High** karena probabilitas tingginya akan ditembus lagi pada dorongan berikutnya.',
-            '2. **Pada Tren Bearish (`LH → LL`):** Titik **Lower High (`LH`)** asal dorongan turun yang berhasil menembus Low lama disebut **Strong High** (batas invalidasi tren turun), sedangkan lembah terbaru (**LL**) disebut **Weak Low** (target kelanjutan penurunan).'
+            '2. **Pada Tren Bearish (`LH → LL`):** Titik **Lower High (`LH`)** asal dorongan turun yang berhasil menembus Low lama disebut **Strong High** (batas invalidasi tren turun), sedangkan lembah terbaru (**LL**) disebut **Weak Low** (target kelanjutan penurunan).',
+            '3. **Aturan Pergeseran Strong Point (*Strong Point Shifting*):** Ini detail yang paling sering salah diterapkan! Sebuah lembah `HL` baru **BELUM** otomatis mengambil alih status `Strong Low` hanya karena harga memantul naik dari sana. **`Strong Low` hanya boleh digeser naik ke `HL` baru SETELAH dorongan dari `HL` baru tersebut benar-benar menutup `Body Close` melewati `Weak High` lama (terjadi BOS Valid).** Jika harga memantul dari `HL` baru namun gagal menembus `Weak High` lalu turun menembus `HL` baru, tren Bullish utama sejatinya belum patah selama `Strong Low` sebelumnya masih utuh.'
           ]
         },
         {
           number: '7.4',
-          heading: 'Swing Structure vs Internal Structure: Cara Menghindari Over-Labeling',
+          heading: 'Swing Structure vs Internal Structure (`Swing BOS` vs `iBOS`)',
           paragraphs: [
-            'Kesalahan yang sangat sering membuat pemula pusing saat menandai struktur adalah melabeli **setiap 1–2 candle koreksi kecil** sebagai `HH/HL/LH/LL` baru. Akibatnya, chart dipenuhi label zig-zag mikro yang saling menabrak.',
-            'Bedakan secara tegas antara **Swing Structure (utama)** dan **Internal Structure (koreksi di dalam range)**: yang menjadi patokan tren utama hanyalah **Swing High/Low yang benar-benar meluncurkan dorongan menembus puncak/lembah sebelumnya**. Pergerakan naik-turun kecil sebelum batas Strong Point atau Weak Point tersentuh hanyalah *Internal Structure* di dalam kaki ayunan aktif.'
+            'Kesalahan yang sangat sering membuat pemula pusing saat menandai struktur adalah melabeli **setiap 1–2 candle koreksi kecil** sebagai `HH/HL/LH/LL` baru. Akibatnya, chart dipenuhi label zig-zag mikro yang saling menabrak dan memicu kepanikan seolah tren berubah arah setiap 30 menit.',
+            'Bedakan secara tegas antara **Swing Structure (struktur utama)** dan **Internal Structure (struktur koreksi di dalam kaki ayunan aktif)**:',
+            '• **Swing Structure (`Swing BOS`):** Hanya dihitung dari puncak dan lembah utama yang mendefinisikan batas `Strong Point` dan `Weak Point`. Setiap penembusan `Weak Point` oleh *Body Close* adalah **Swing BOS** yang resmi menggeser batas `Strong Point` dan membuka rentang harga baru.',
+            '• **Internal Structure (`iBOS`):** Seluruh gelombang kecil yang terjadi di antara `Strong Point` dan `Weak Point`. Ketika tren utama `H1/M15` sedang Bullish lalu harga turun koreksi mencetak 2–3 gelombang kecil menurun (`iBOS` Bearish), itu **bukan pembalikan tren utama**, melainkan kendaraan alami pasar untuk mengantar harga turun menyapu *Inducement* dan mengisi *Fair Value Gap / Order Block* di zona **Discount**. Begitu zona Discount terisi, `iBOS` Bullish kecil biasanya menjadi sinyal awal bahwa koreksi internal selesai dan gelombang utama siap menyerang `Weak High`.'
           ]
         },
         {
           number: '7.5',
-          heading: 'Studi Kasus M15 XAU/USD: Menentukan Strong Low & Weak High Secara Eksak',
+          heading: 'Studi Kasus Lengkap M15 XAU/USD: Dari Tren Bullish Sehat Hingga Bearish MSS',
           paragraphs: [
-            'Perhatikan contoh penentuan titik **Strong Low**, **Weak High**, dan cara membaca koreksi secara objektif pada chart M15 Gold:'
+            'Perhatikan contoh perjalanan 4 fase struktur lengkap pada chart `M15` Gold berikut — mulai dari konfirmasi **Strong Low** pertama, pergeseran Strong Low, fase **Failed HH**, hingga momen tren resmi berbalik arah menjadi **Bearish MSS**:'
           ],
           exampleBox: {
-            title: 'Peta Struktur Bullish M15 XAU/USD (`2.640,00 → 2.662,00`)',
+            title: 'Walkthrough Numerik 4 Fase Struktur M15 XAU/USD (`2.640,00 → 2.668,00 → 2.649,00`)',
             rows: [
               {
-                label: 'Gelombang 1 (Struktur Awal)',
-                detail: 'Gold naik dari Swing Low awal **`2.640,00`** ke Swing High pertama **`2.655,00`**, lalu *pullback* membentuk lembah di **`2.646,00`**.'
+                label: 'Fase 1 — Konfirmasi Strong Low Pertama',
+                detail: 'Gold naik dari Swing Low awal **`2.640,00`** ke Swing High **`2.655,00`**, lalu *pullback* membentuk lembah di **`2.646,00`**. Dari `2.646,00`, dorongan beli menutup **Body Close di `2.662,00`** (Swing BOS 1). Kini **`2.646,00` resmi menjadi Strong Low**, dan **`2.662,00` menjadi Weak High**.'
               },
               {
-                label: 'Gelombang 2 (Terkonfirmasinya Strong Low & Weak High)',
-                detail: 'Dari **`2.646,00`**, gelombang beli mendorong harga menembus dan menutup **Body Close di `2.662,00`** (melewati `2.655,00`). Akibatnya: **`2.646,00` resmi berstatus Strong Low**, dan **`2.662,00` menjadi Weak High**.'
+                label: 'Fase 2 — Internal Pullback & Shifting Strong Low',
+                detail: 'Harga turun koreksi membentuk 3 candle merah (`iBOS` kecil) ke **`2.653,00`** (masih aman di atas `2.646,00`). Dari `2.653,00`, pembeli kembali mendorong dan menutup **Body Close di `2.668,00`** (Swing BOS 2). Karena `Weak High 2.662,00` telah tertembus tegas, **`Strong Low` resmi bergeser naik dari `2.646,00` ke `2.653,00`**, dan **`2.668,00` menjadi Weak High baru**.'
               },
               {
-                label: 'Keputusan Saat Harga Pullback dari `2.662,00`',
-                detail: 'Selama `2.646,00` tidak ditembus oleh *Body Close* turun, penurunan apa pun di antara `2.662,00` dan `2.646,00` hanyalah *pullback* sehat dengan target melampaui Weak High `2.662,00`.'
+                label: 'Fase 3 — Tanda Kelelahan (`Failed HH` / Lower High)',
+                detail: 'Dari `2.668,00`, harga turun ke `2.656,00` lalu mencoba naik lagi, tetapi tekanan beli terhenti di **`2.664,50`** (gagal menembus `Weak High 2.668,00`). Di titik ini, `Strong Low` **TETAP di `2.653,00`** (bukan `2.656,00`, karena `2.656,00` gagal mencetak `HH` baru).'
+              },
+              {
+                label: 'Fase 4 — Perubahan Arah Resmi (`Bearish MSS`)',
+                detail: 'Dari puncak gagal **`2.664,50`**, gelombang jual mendorong kuat menembus `2.656,00` lalu menutup **Body Close di `2.649,50`** (di bawah `Strong Low 2.653,00`). Struktur resmi berubah dari Bullish menjadi **Bearish MSS**; puncak **`2.664,50`** kini menjadi **Strong High** baru dan `2.649,50` menjadi target lanjutan (*Weak Low*).'
               }
             ]
           }
         },
         {
           number: '7.6',
-          heading: 'Sinyal Awal Perubahan Tren & 3 Kesalahan Membaca Struktur',
+          heading: 'Checklist Validasi Struktur & 4 Kesalahan Klasik yang Wajib Dihindari',
           paragraphs: [
-            'Kapan tren Bullish mulai melemah atau berbalik arah? Tanda awalnya muncul ketika harga **gagal menembus Weak High** (mencetak puncak lebih rendah), lalu gelombang jual turun **menembus `Strong Low` dengan `Body Close` tegas** — kondisi perubahan struktur inilah yang disebut **Market Structure Shift (`MSS`)**.',
-            'Hindari tiga kesalahan klasik pembacaan struktur: (1) melabeli candle yang belum close sebagai Swing, (2) langsung membuka SELL hanya karena muncul 2 candle merah kecil padahal masih jauh di atas Strong Low, dan (3) mengejar entry di tengah Consolidation Asia Range.'
+            'Sebelum menggambar garis tren atau menentukan bias harian dari Market Structure, jalankan 3 pemeriksaan cepat: **(1)** Apakah candle ke-3 dari 3-Candle Fractal sudah *Close* dan bukan sekadar *Inside Bar*? **(2)** Apakah `Strong Point` yang saya tandai benar-benar melahirkan **Body Close BOS** melewati `Weak Point` lama? **(3)** Apakah pergerakan saat ini menembus batas `Swing Structure` atau masih sekadar `iBOS` internal di dalam kaki ayunan aktif?',
+            'Hindari empat kesalahan klasik pembacaan struktur pada Gold: **(1)** melabeli candle yang belum *close* sebagai Swing, **(2)** langsung membuka SELL hanya karena muncul 2 candle merah kecil (`iBOS`) padahal masih jauh di atas Strong Low, **(3)** terburu-buru menggeser Strong Low ke lembah yang belum melahirkan `HH` baru (seperti titik `2.656,00` di Fase 3 di atas), dan **(4)** mengejar entry di tengah kotak *Consolidation* lebar `$15–$25` tanpa menunggu *Sweep* atau *Breakout* valid.'
           ],
           callout: {
             tone: 'info',
-            title: 'Latihan Pemetaan Struktur Chart Polos',
-            body: 'Buka grafik `XAU/USD` di timeframe `M15` atau `H1` tanpa indikator apa pun. Tandai **5 Swing High dan 5 Swing Low utama** menggunakan aturan 3-Candle Fractal, lalu beri label mana yang merupakan **Strong Point** (asal penembusan) dan mana **Weak Point** (sasaran target).'
+            title: 'Latihan Pemetaan Struktur Chart Polos (10 Menit)',
+            body: 'Buka grafik `XAU/USD` di timeframe `M15` atau `H1` tanpa indikator apa pun. Tandai **5 Swing High dan 5 Swing Low utama** menggunakan aturan 3-Candle Fractal (abaikan Inside Bar), tandai **Strong Point** yang sudah mengonfirmasi BOS, lalu lingkari area mana saja yang sebenarnya hanyalah koreksi *Internal Structure*.'
           }
         }
       ],
@@ -269,19 +282,20 @@
       bookSections: [
         {
           number: '8.1',
-          heading: 'Kelemahan Trading 1 Timeframe: Blind Spot H4/D1 vs Noise M5/M1',
+          heading: 'Kelemahan Trading 1 Timeframe & Hierarki Pasangan Timeframe',
           paragraphs: [
-            'Di Bab 05 kamu sudah memahami bahwa `1 candle H1 = 4 candle M15 = 12 candle M5`. Dalam eksekusi harian, memaksakan trading hanya dengan menatap satu layar selalu menghasilkan dua jebakan:',
-            '1. **Terjebak Hanya di Timeframe Kecil (`M5 / M1`):** Detail candle terlihat sangat cepat, tetapi kamu buta terhadap tembok **Resistance/Supply** atau **Support/Demand** `H1/H4` di depan mata. Akibatnya kamu sering klik BUY tepat di bawah Supply H4 lalu langsung terpantul rugi.',
-            '2. **Terjebak Hanya di Timeframe Besar (`D1 / H4`):** Arah makro terlihat bersih, tetapi jarak Stop Loss struktural mencapai `$15–$30` (`150–300 pips`) sehingga rasio Lot dan `R:R` menjadi tidak efisien untuk *intraday scalper*.',
-            'Solusi bakunya adalah **Top-Down Analysis**: baca bias & target dari **timeframe besar (`H4/H1`)**, turunkan ke **timeframe menengah (`M15`)** untuk zona tunggu (*POI*), dan eksekusi presisi di **timeframe kecil (`M5`)**.'
+            '**Analisis Multi-Timeframe (*Top-Down Analysis*)** adalah metode membaca grafik secara berurutan dari timeframe besar ke timeframe kecil (`H4/H1 → M15 → M5`) agar arah tren utama, area zona tunggu, dan titik pemicu entry saling selaras. Karena `1 candle H1 = 4 candle M15 = 12 candle M5`, memaksakan trading hanya dengan menatap satu layar selalu menghasilkan dua jebakan ekstrem:',
+            '1. **Terjebak Hanya di Timeframe Kecil (`M5 / M1`):** Detail candle terlihat sangat cepat, tetapi kamu buta terhadap tembok **Resistance/Supply** atau **Support/Demand** `H1/H4` di depan mata. Akibatnya kamu sering klik BUY tepat di bawah Supply H4 yang tinggal berjarak `$2` lalu langsung terpantul rugi dalam hitungan menit.',
+            '2. **Terjebak Hanya di Timeframe Besar (`D1 / H4`):** Arah makro terlihat sangat bersih, tetapi jarak Stop Loss struktural mencapai `$15–$30` (`150–300 pips`) sehingga ukuran Lot harus dikecilkan drastis dan potensi `R:R` untuk target harian menjadi kurang efisien bagi *intraday trader*.',
+            'Solusi bakunya adalah **Top-Down Analysis** dengan pasangan timeframe konsisten: untuk **Intraday Utama Gold** pakai triad **`H4/H1` (Bias & DOL) → `M15` (Struktur & POI) → `M5` (Trigger Entry)**; sedangkan untuk **Swing** pakai **`D1 → H1 → M15`**, dan untuk **Precision Killzone** pakai **`H1 → M15 → M5/M1`**. Jangan pernah mencampur triad secara acak (misalnya membaca bias `D1` lalu langsung eksekusi di `M1` tanpa lewat `H1/M15`) karena jembatan struktur di tengahnya hilang.'
           ]
         },
         {
           number: '8.2',
-          heading: 'Sifat Fraktal Market: Koreksi Sehat HTF = Tren Penuh di LTF',
+          heading: 'Sifat Fraktal Market: Pullback Sehat vs Awal Reversal Berantai (`M5 → M15 → H1`)',
           paragraphs: [
-            'Pergerakan market bersifat **fraktal** — susunan `HH–HL` dan `LH–LL` berulang persis di setiap skala waktu. Artinya, **satu fase *pullback* wajar di `H1` selalu dibentuk oleh satu tren kecil lengkap di `M5`**. Trader yang gagal memahami sifat fraktal ini hampir selalu tertipu membuka posisi melawan tren utama.'
+            'Pergerakan market bersifat **fraktal** — susunan `HH–HL` dan `LH–LL` berulang persis di setiap skala waktu. Artinya, **satu fase *pullback* wajar di `H1` selalu dibentuk oleh satu tren kecil lengkap di `M5`**. Trader yang gagal memahami sifat fraktal ini hampir selalu tertipu membuka posisi melawan tren utama tepat di ujung koreksi.',
+            'Namun muncul pertanyaan penting: *jika koreksi `H1` terlihat sebagai tren turun di `M5`, bukankah pembalikan tren `H1` yang asli juga selalu dimulai dari `M5`?* **Benar!** Setiap reversal besar memang berawal dari **Reaksi Berantai (*Chain Reaction*):** `M5` patah arah terlebih dahulu → mendorong `M15` mencetak `MSS` → barulah `H1` mematahkan `Strong Point`-nya. Lalu bagaimana membedakan **pullback biasa** dari **benih reversal HTF**? Jawabannya terletak pada **LOKASI**: jika `M5` berbalik turun di tengah ruang kosong (*mid-range*), anggap itu *pullback* biasa; tetapi jika `M5` berbalik turun **tepat setelah harga menyapu `PDH/PWH` atau menabrak `Bearish OB / Supply H4`**, maka perhatikan potensi reaksi berantai `M5 → M15` dengan serius.'
           ],
           exampleBox: {
             title: 'Satu Pergerakan Sama di H1 vs M5 pada XAU/USD (`2.640 → 2.680 → 2.658`)',
@@ -303,15 +317,16 @@
         },
         {
           number: '8.3',
-          heading: 'Pembagian Peran Tegas 3 Layar Top-Down (`H4/H1 → M15 → M5`)',
+          heading: 'Pembagian Peran 3 Layar Top-Down & Aturan Room-to-Run',
           paragraphs: [
-            'Jangan membuka 7 timeframe dari Monthly sampai M1 bersamaan karena justru memicu *analysis paralysis*. Bagi tugas secara ketat pada tiga lapisan timeframe berikut (sesuai panel **3-TF Matrix** pada Cockpit Mapping):'
+            'Jangan membuka 7 timeframe dari Monthly sampai M1 bersamaan karena justru memicu *analysis paralysis*. Bagi tugas secara ketat pada tiga lapisan timeframe berikut (sesuai panel **3-TF Matrix** pada Cockpit Mapping):',
+            'Tambahkan satu filter wajib sebelum klik order: **Aturan Room-to-Run (Ruang Gerak Bersih)**. Meskipun `H1`, `M15`, dan `M5` sudah selaras Bullish `3/3`, periksa jarak antara titik entry-mu dengan **Opposing POI HTF** terdekat di depan (misalnya `Bearish OB H4`, `PDH`, atau `Supply H1`). Jika jarak SL-mu `$4,00` tetapi tembok Supply `H4` sudah berdiri hanya `$3,50` di atas entry (`R:R < 1:1`), **batalkan entry!** Ruang gerak bersih menuju opposing POI idealnya minimal **`2×` jarak Stop Loss (`R:R ≥ 1:2`)**.'
           ],
           table: {
             caption: 'Pembagian Peran 3 Lapisan Timeframe Top-Down XAU/USD',
             headers: ['Lapisan', 'Timeframe', 'Tugas Teknis Utama', 'Larangan Utama'],
             rows: [
-              ['**1. HTF (Bias & DOL)**', '`H4 / H1`', 'Menetapkan arah **Market Bias** (Bullish/Bearish), **Strong Point**, serta target **Liquidity Pool** (`PDH/PDL`, Swing H1)', 'Dilarang klik entry buta di `H4` karena jarak SL `$15–$30` terlalu lebar'],
+              ['**1. HTF (Bias & DOL)**', '`H4 / H1`', 'Menetapkan arah **Market Bias**, **Strong Point**, target **Liquidity Pool** (`PDH/PDL`), serta **Opposing POI** (*Room-to-Run*)', 'Dilarang klik entry buta di `H4` karena jarak SL `$15–$30` terlalu lebar'],
               ['**2. MTF (Zona Kerja)**', '`M15`', 'Memetakan **Dealing Range**, menandai **POI** (`FVG/OB/Supply-Demand`), dan memantau **Liquidity Sweep** sesi', 'Dilarang entry di tengah range M15 sebelum harga tiba di POI'],
               ['**3. LTF (Trigger Entry)**', '`M5`', 'Menunggu konfirmasi balik arah (**CISD / MSS**) di dalam POI M15/H1 agar SL ketat (`$3–$6`) & R:R tajam', 'Dilarang melawan arus `H1/M15` hanya berbekal 2 candle cepat M5']
             ]
@@ -319,33 +334,38 @@
         },
         {
           number: '8.4',
-          heading: 'Matriks Sinkronisasi 3-TF: Kapan Entry Penuh vs Siaga vs WAIT',
+          heading: 'Matriks Konflik & Sinkronisasi 3-TF (Termasuk Skenario Bertingkat H4/H1/M15)',
           paragraphs: [
-            'Sebelum menentukan keputusan order, cocokkan arah `H1`, `M15`, dan `M5` ke dalam tiga skenario sinkronisasi berikut:'
+            'Dalam praktik nyata di Gold, ketiga timeframe jarang sekali langsung searah sepanjang hari. Sebelum menentukan keputusan order, cocokkan kombinasi layar **`H4 / H1 / M15 / M5`** ke dalam empat skenario operasional berikut:'
           ],
           exampleBox: {
-            title: '3 Skenario Sinkronisasi 3-TF Matrix (H1 · M15 · M5)',
+            title: '4 Skenario Matriks Sinkronisasi & Konflik Multi-Timeframe',
             rows: [
               {
                 label: 'Skenario 1: H1 Bullish + M15 Bullish + M5 Bullish (Selaras 3/3)',
-                detail: '**Setup Kualitas Tertinggi (`A+`).** Arus makro, struktur intraday, dan pemicu LTF mendukung arah yang sama. Layak eksekusi penuh sesuai risiko `0,5%–1%`.'
+                detail: '**Setup Kualitas Tertinggi (`A+`).** Arus makro, struktur intraday, dan pemicu LTF mendukung arah yang sama dengan *Room-to-Run* terbuka. Layak eksekusi penuh sesuai risiko `0,5%–1%`.'
               },
               {
                 label: 'Skenario 2: H1 Bullish + M15 Bullish + M5 Bearish (Fase Pullback)',
-                detail: '**Status: SIAGA / TUNGGU.** Jangan tekan SELL di M5. Biarkan M5 menyelesaikan penurunan hingga menyentuh POI Discount M15, lalu **BUY** begitu M5 berbalik cetak MSS Bullish.'
+                detail: '**Status: SIAGA / TUNGGU.** Jangan tekan SELL di M5. Biarkan M5 menyelesaikan penurunan hingga menyentuh POI Discount M15, lalu **BUY** begitu M5 berbalik mencetak MSS Bullish.'
               },
               {
-                label: 'Skenario 3: H1 Bullish + M15 Bearish (Konflik Arah Utama)',
-                detail: '**Status: WAIT.** H1 sedang mengalami koreksi dalam atau melemah. Tunggu hingga M15 berbalik searah H1, atau H1 resmi mematahkan Strong Low.'
+                label: 'Skenario 3: H4 Bearish · H1 Bullish · M15 Bearish (Konflik Bertingkat)',
+                detail: '**Koreksi H1 di dalam Tren Turun H4.** Jika harga baru saja menyentuh **Supply / Premium H4** lalu `M15` patah Bearish, otoritas `H4` kembali mengambil alih — peluang **SELL** valid selama target pertama dihentikan di `Strong Low / Demand H1` (bukan langsung mengincar target terlalu jauh). Jika harga masih di tengah range H4 tanpa menyentuh POI, **status WAIT**.'
+              },
+              {
+                label: 'Skenario 4: H1 Bullish + M15 Bearish di Tengah Range (Konflik Tanpa POI)',
+                detail: '**Status: WAIT Penuh.** H1 sedang koreksi dalam atau konsolidasi tidak rapi. Tunggu hingga harga menyentuh POI `H1` dan `M15` kembali berbalik Bullish, atau `H1` resmi mematahkan Strong Low.'
               }
             ]
           }
         },
         {
           number: '8.5',
-          heading: 'Risiko Counter-Trend di XAU/USD & Kenapa M5 Harus Tunggu M15',
+          heading: 'Studi Kasus Lengkap Sesi London–New York (`WITA / WIB`) & Bahaya Counter-Trend',
           paragraphs: [
-            'Pada instrumen bervolatilitas tinggi seperti `XAU/USD`, trading melawan arah `H1` (*counter-trend*) hanya karena `M5` tampak bearish memberi tingkat kegagalan tinggi. Ketika *Order Flow* beli `H1` aktif kembali dari zona Demand, satu candle `M5` emas bisa melonjak `$8–$15` dalam 5 menit dan langsung melompati Stop Loss posisi SELL counter-trend.'
+            'Pada instrumen bervolatilitas tinggi seperti `XAU/USD`, trading melawan arah `H1` (*counter-trend*) hanya karena `M5` tampak bearish memberi tingkat kegagalan tinggi. Ketika *Order Flow* beli `H1` aktif kembali dari zona Demand, satu candle `M5` emas bisa melonjak `$8–$15` dalam 5 menit dan langsung melompati Stop Loss posisi SELL counter-trend.',
+            'Bayangkan alur 1 hari transaksi nyata pada Gold: pukul **`14:30 WITA (13:30 WIB)`** menjelang London Open, kamu cek `H1` → struktur Bullish dengan `Strong Low 2.642,00` dan target `PDH 2.678,00`. Turun ke `M15` → terlihat `Bullish FVG + OB` di **`2.651,00–2.654,00`** (*Discount*). Saat London Open **`15:30 WITA (14:30 WIB)`**, layar `M5` turun tajam mencetak 6 candle merah berturut-turut menuju `2.652,50`. Trader pemula panik ikut SELL di `2.653,00`; trader Top-Down justru menyiapkan jari untuk **BUY** karena `M5` baru saja mengantar harga ke POI `M15`. Pukul **`16:05 WITA (15:05 WIB)`**, `M5` menyapu *Asian Low*, lalu mencetak `MSS Bullish` di `2.655,20` dengan jarak SL `$4,20` dan *Room-to-Run* `$22,80` menuju `PDH 2.678,00` (`R:R > 1:5`). Di sesi NY **`20:45 WITA (19:45 WIB)`**, target `PDH` tercapai bersih.'
           ],
           callout: {
             tone: 'warn',
@@ -358,9 +378,9 @@
           heading: 'Prosedur 30 Detik Reset Timeframe Saat Grafik Membingungkan',
           paragraphs: [
             'Jika suatu sore kamu menatap chart `M5` lalu merasa bingung arah (*"ini mau naik atau turun?"*), hentikan analisis LTF seketika dan lakukan **Reset Top-Down**:',
-            '1. **Naik ke `H1` / `D1`:** Hapus sementara kotak-kotak mikro M5. Lihat di mana harga berada terhadap **PDH/PDL** dan **Strong Low/High H1**.',
-            '2. **Turun ke `M15`:** Pastikan di sisi mana *Liquidity* baru disapu atau sedang dituju.',
-            '3. **Kembali ke `M5` Hanya Jika Harga Sudah di Area POI:** Bila harga masih mengambang di tengah ruang kosong tanpa POI M15/H1, tutup chart dan pasang alarm harga di zona tunggu.'
+            '1. **Naik ke `H1` / `H4`:** Hapus sementara kotak-kotak mikro M5. Lihat di mana harga berada terhadap **PDH/PDL**, **Strong Low/High H1**, dan apakah masih ada *Room-to-Run* sebelum Opposing POI.',
+            '2. **Turun ke `M15`:** Pastikan di sisi mana *Liquidity* baru disapu atau sedang dituju, lalu tandai maksimal 1–2 kotak POI terbaik searah bias HTF.',
+            '3. **Kembali ke `M5` Hanya Jika Harga Sudah di Area POI:** Bila harga masih mengambang di tengah ruang kosong tanpa POI M15/H1, tutup chart dan pasang alarm harga di zona tunggu — tidak ada trade yang wajib dipaksakan.'
           ]
         }
       ],
@@ -502,15 +522,16 @@
           number: '9.1',
           heading: 'Perbedaan Inti BOS Valid (`Body Close`) vs Liquidity Sweep (`Wick Only`)',
           paragraphs: [
-            'Menyambung prinsip **`Body Close` vs `Wick`** dari Bab 05, keterampilan paling menentukan agar kamu tidak terus menjadi korban *fake breakout* di pasar `XAU/USD` adalah membedakan **Break of Structure (`BOS`) Valid** dari **Liquidity Sweep**.',
-            '**`BOS Valid`** terjadi saat **Body candle menutup penuh (`Body Close`)** melewati Swing High atau Swing Low sebelumnya dengan dorongan **Displacement** — membuktikan kelanjutan tren sejati. Sebaliknya, **`Liquidity Sweep`** terjadi saat harga hanya menusuk level tersebut dengan **Wick** untuk menyapu **Stop Loss** & pending breakout order ritel, lalu **Body ditutup kembali ke dalam area lama** dan harga berbalik arah.'
+            '**Break of Structure (`BOS`)** adalah peristiwa penembusan resmi titik puncak (*Swing High*) atau lembah (*Swing Low*) sebelumnya yang dikonfirmasi oleh penutupan tubuh candle (**`Body Close`**) penuh sebagai bukti bahwa tren sedang berlanjut secara sah. Sebaliknya, **Liquidity Sweep** adalah penembusan palsu (*fake breakout*) ketika hanya sumbu (**`Wick`**) candle yang menusuk melewati level Swing High/Low untuk menyapu kumpulan Stop Loss dan *pending breakout order* ritel, lalu tubuh candle (**`Body`**) kembali ditutup di dalam area struktur sebelumnya.',
+            'Perbedaan penutupan candle ini adalah kunci agar kamu tidak lagi menjadi korban jebakan *breakout* di `XAU/USD`. Pada **`BOS Valid`**, `Body Close` yang didukung dorongan **Displacement** membuktikan penerimaan harga (*price acceptance*) menuju target tren berikutnya; sedangkan pada **`Liquidity Sweep`**, penolakan cepat (*price rejection*) menandakan institusi baru saja menyerap likuiditas sebelum membalikkan arah harga.',
+            'Perhatikan juga **konteks batas sesi (*Session Boundary*)**: penembusan terhadap `PDH/PDL` atau `Asia High/Low` tepat pada jam pembukaan London (`15:00 WITA / 14:00 WIB`) atau New York (`20:00 WITA / 19:00 WIB`) memiliki kecurigaan **Liquidity Sweep** jauh lebih tinggi dibanding penembusan Swing internal di tengah ekspansi tren. Karena itu, level batas sesi wajib diperiksa dengan disiplin *Body Close* paling ketat.'
           ],
           table: {
             caption: 'Matriks Perbandingan BOS Valid vs Liquidity Sweep di XAU/USD',
             headers: ['Parameter Teknis', 'Break of Structure (`BOS`) Valid', 'Liquidity Sweep (Fake Breakout)'],
             rows: [
-              ['Penutupan Candle', '**`Body Close`** menutup tegas melewati Swing High atau Swing Low', 'Hanya **`Wick`** menembus level; `Body` ditutup kembali di dalam range'],
-              ['Momentum & Imbalance', 'Didorong candle **Displacement** bertenaga dan sering mencetak **FVG**', 'Terjadi **Rejection** tajam & cepat segera setelah menyapu area **Liquidity**'],
+              ['Penutupan Candle', '**`Body Close`** menutup tegas melewati Swing High/Low (di M15 Gold umumnya `> $1,50` dengan body ≥ `65%`)', 'Hanya **`Wick`** menembus level; `Body` ditutup kembali di dalam range'],
+              ['Momentum & Imbalance', 'Didorong candle **Displacement** bertenaga dan sering mencetak **FVG** sebagai jejak volume', 'Terjadi **Rejection** tajam & cepat segera setelah menyapu area **Liquidity**'],
               ['Fungsi Order Flow', 'Mengonfirmasi kelanjutan tren (*Trend Continuation*) menuju target baru', 'Menyerap *counterparty order* (**Stop Hunt**) sebelum membalik arah'],
               ['Langkah Eksekusi Lanjutan', 'Tunggu **Pullback** ke **Order Block** atau **FVG** searah untuk lanjut mengikuti tren', 'Hindari FOMO breakout; pantau pembalikan balik memicu **MSS** berlawanan']
             ]
@@ -518,70 +539,74 @@
         },
         {
           number: '9.2',
-          heading: '4 Syarat Objektif Break of Structure (`BOS`) Valid',
+          heading: '4 Syarat Objektif Break of Structure (`BOS`) Valid vs Weak Break',
           paragraphs: [
-            'Jangan pernah menamai setiap geseran harga melewati garis Swing sebagai BOS. Periksa keempat syarat objektif berikut:',
-            '1. **`Body Close` Wajib:** Minimal satu candle penuh pada timeframe yang dianalisis harus menutup Body di luar puncak/lembah lama (`Close > Swing High` untuk Bullish BOS; `Close < Swing Low` untuk Bearish BOS).',
-            '2. **Didukung `Displacement`:** Candle penembus berbadan tebal dan bertenaga, bukan 3–4 candle kecil merayap dengan Wick panjang saling tumpang tindih.',
-            '3. **Menyisakan `Fair Value Gap (FVG)`:** Dorongan institusional yang kuat lazim meninggalkan celah ketidakseimbangan FVG sebagai jejak volume dan pijakan *retest*.',
-            '4. **Ada *Follow-Through*:** Candle berikutnya tetap mempertahankan harga di area baru atau hanya mengalami *pullback* ringan, bukan langsung dibanting kembali masuk ke dalam range lama.'
+            'Jangan pernah menamai setiap geseran harga melewati garis Swing sebagai BOS. Pada `M15` XAU/USD, bedakan secara objektif antara **Institutional Displacement Break** dengan **Weak Break (`< $0,30`)** melalui keempat syarat berikut:',
+            '1. **`Body Close` Tegas:** Minimal satu candle penuh pada timeframe yang dianalisis harus menutup Body secara meyakinkan di luar puncak/lembah lama (`Close > Swing High` untuk Bullish BOS; `Close < Swing Low` untuk Bearish BOS). Penutupan tipis `+$0,15–$0,25` disertai Wick panjang di atasnya bukan bukti penerimaan harga.',
+            '2. **Didukung `Displacement` Berbadan Tebal:** Candle penembus memiliki rasio badan minimal `≥ 65%` dari total tinggi candle, bukan 3–4 candle kecil merayap dengan Wick panjang saling tumpang tindih.',
+            '3. **Menyisakan `Fair Value Gap (FVG)`:** Dorongan institusional yang kuat lazim meninggalkan celah ketidakseimbangan FVG yang melintasi area penembusan sebagai pijakan *retest*.',
+            '4. **Ada *Follow-Through* Tanpa *Immediate Reclamation*:** Candle berikutnya tetap mempertahankan harga di luar level lama (atau pullback ringan ke FVG tanpa menutup kembali ke dalam range), bukan langsung dibanting *Engulfing* masuk ke dalam range lama.'
           ]
         },
         {
           number: '9.3',
-          heading: '4 Karakteristik Liquidity Sweep (Stop Hunt) di Chart Gold',
+          heading: '4 Karakteristik Liquidity Sweep & Fenomena Double Sweep di Gold',
           paragraphs: [
             'Di atas puncak Swing High berkumpul SL posisi SELL bersama order BUY Stop trader breakout; di bawah Swing Low berkumpul SL posisi BUY bersama order SELL Stop. Institusi membutuhkan kumpulan **Liquidity** tersebut untuk mengisi ukuran kontrak besar mereka tanpa *slippage* parah:',
             '1. **`Long Wick` Tajam:** Harga hanya melampaui level kunci sebentar (`$1,00–$4,00` di emas) untuk memicu order, lalu langsung ditarik kembali sebelum Candle Close.',
             '2. **Sering Muncul di Pool Jelas (`EQH/EQL`, `PDH/PDL`, `Asia H/L`):** Puncak kembar, dasar kembar, atau High/Low harian kemarin adalah magnet paling sering mengalami Sweep.',
             '3. **Terjadi Tepat di dalam `HTF POI`:** Jika sebuah Swing High `M15` baru ditembus saat harga tepat menyentuh **Supply / Bearish OB H1**, besar kemungkinannya itu **Liquidity Sweep**, bukan awal tren naik baru.',
-            '4. **Diikuti `MSS` Berlawanan:** Setelah menyapu **Liquidity**, harga langsung membalik cepat dan mematahkan struktur internal arah sebaliknya (**Market Structure Shift**).'
+            '4. **Waspadai Fenomena `Double Sweep` (Sapuan Ganda) Khas Gold:** Berbeda dari pair Forex yang sering langsung jatuh setelah 1 kali Sweep, Gold sering menyapu Swing High pertama kali dengan Wick `$2,00` lalu memantul turun sebentar — memancing *early sellers* masuk terlalu dini dengan Stop Loss ketat di atas Wick ke-1. Lima belas menit kemudian, Gold kembali melonjak `$1,50` lebih tinggi untuk menyapu *Wick* pertama (**Double Sweep**) sebelum benar-benar mencetak **MSS Bearish** dan jatuh deras. Karena itu, **jangan pernah masuk hanya karena melihat 1 Wick Sweep — wajib tunggu `MSS` berlawanan terkonfirmasi!**'
           ]
         },
         {
           number: '9.4',
-          heading: 'Filter `Weak Break` (`< $0,30`) & Pembacaan Transisi Candle Kedua',
+          heading: 'Filter `Weak Break` (`< $0,30`) & Aturan Candle Kedua (*Follow-Through vs Reclamation*)',
           paragraphs: [
-            'Pada grafik `M15` XAU/USD, ada situasi abu-abu di mana badan candle ditutup hanya sangat tipis di luar level (`< $0,30` / `< 3 Pips`) disertai Wick atas panjang (*Weak Break*), atau candle pertama hanya menyapu lewat Wick namun disusul dorongan baru. Gunakan aturan **Candle Kedua**:',
-            '1. **Sweep → Berubah Menjadi BOS Valid:** Jika candle ke-1 hanya menembus memakai Wick, tetapi **candle ke-2 mendorong kuat dan menutup `Body Close` penuh** di atas puncak Wick candle ke-1 → statusnya berubah resmi menjadi **BOS Valid**.',
-            '2. **Weak Break → Terkonfirmasi Sweep (*Delayed Sweep*):** Jika candle ke-1 hanya tutup tipis `+$0,20` di atas High lama lalu **candle ke-2 langsung berbalik menutup *Engulfing* merah masuk kembali ke dalam range** → abaikan sinyal breakout-nya karena terkonfirmasi sebagai jebakan Sweep.'
+            'Pada grafik `M15` XAU/USD, situasi abu-abu paling sering muncul ketika badan candle ditutup sangat tipis di luar level (`< $0,30` / `< 3 Pips`) atau ketika candle pertama hanya menyapu lewat Wick namun tekanan masih kuat. Gunakan **Aturan Candle Kedua** dan cek bingkai **`H1`**:',
+            '1. **Sweep → Berubah Menjadi BOS Valid (*Confirmed Follow-Through*):** Jika candle ke-1 hanya menembus memakai Wick, tetapi **candle ke-2 mendorong kuat dan menutup `Body Close` penuh** di atas puncak Wick candle ke-1 sambil membentuk FVG → pasar resmi menerima harga di atas level, sehingga status berubah menjadi **BOS Valid**.',
+            '2. **Weak Break → Terkonfirmasi Sweep (*Immediate Reclamation*):** Jika candle ke-1 hanya tutup tipis `+$0,20` di atas High lama lalu **candle ke-2 langsung berbalik menutup *Engulfing* merah masuk kembali ke dalam range** → abaikan sinyal breakout-nya! Bila kamu mengecek layar **`H1`**, gabungan dua candle `M15` penipu tersebut biasanya hanyalah **satu batang Wick panjang `H1`** yang tetap menutup Body di bawah garis.'
           ]
         },
         {
           number: '9.5',
-          heading: 'Studi Kasus M15 XAU/USD pada Level Swing High `2.660,00`',
+          heading: 'Studi Kasus 3 Skenario M15 XAU/USD pada Level Swing High `2.660,00`',
           paragraphs: [
-            'Lihat perbandingan langsung bagaimana cara penutupan candle di satu garis yang sama (`2.660,00`) memisahkan rencana eksekusi BUY kelanjutan dari persiapan SELL pembalikan:'
+            'Lihat perbandingan langsung tiga variasi penutupan nyata pada satu garis yang sama (`2.660,00`) di chart `M15` Gold agar kamu tidak lagi tertipu oleh *Weak Break* maupun *Double Sweep*:'
           ],
           exampleBox: {
-            title: 'Dua Skenario pada Swing High `2.660,00` (M15 XAU/USD)',
+            title: 'Tiga Skenario pada Swing High `2.660,00` (M15 XAU/USD)',
             rows: [
               {
                 label: 'Skenario A — BOS Valid (Kelanjutan Tren Bullish)',
-                detail: 'Candle M15 mendorong naik menembus `2.660,00` dengan body penuh dan **ditutup (`Close`) di `2.663,80`** (`+$3,80` di atas level) sambil mencetak Bullish FVG di `2.658,50 – 2.661,00`. Pembeli memegang kendali penuh → **jangan FOMO BUY di `2.663,80`**, tunggu *pullback* ke FVG/OB untuk mencari posisi BUY.'
+                detail: 'Candle M15 mendorong naik menembus `2.660,00` dengan body tebal (`78%` dari tinggi candle) dan **ditutup (`Close`) di `2.663,80`** (`+$3,80` di atas level) sambil mencetak Bullish FVG di `2.658,50 – 2.661,00`. Pembeli memegang kendali penuh → **jangan FOMO BUY di `2.663,80`**, tunggu *pullback* ke FVG/OB untuk mencari posisi BUY.'
               },
               {
-                label: 'Skenario B — Liquidity Sweep (Breakout Palsu)',
+                label: 'Skenario B — Single Liquidity Sweep (Breakout Palsu)',
                 detail: 'Candle M15 melompat ke High `2.662,90` (menyapu Stop Loss di atas `2.660,00`), lalu dibanting turun sebelum menit ke-15 dan **ditutup (`Close`) di `2.658,40`** meninggalkan Wick atas `$4,50`. → **Dilarang BUY breakout!** Tunggu konfirmasi **MSS Bearish** di `M5` untuk mencari peluang SELL.'
+              },
+              {
+                label: 'Skenario C — Weak Break & Double Sweep (*Delayed Reclamation*)',
+                detail: 'Candle M15 ke-1 tutup tipis di **`2.660,25`** (`+$0,25`, *Weak Break*) dengan Wick `2.662,40`. Early sellers langsung SELL dengan SL `2.662,80`. Candle M15 ke-2 melonjak lebih dulu ke **`2.663,60`** (menyapu SL early sellers = *Double Sweep*), lalu jatuh keras menutup **`Close` di `2.657,90`** (*Immediate Reclamation*). Di layar `H1`, seluruh drama 30 menit ini tercatat sebagai **1 Wick panjang Sweep murni**.'
               }
             ]
           }
         },
         {
           number: '9.6',
-          heading: '5 Langkah Teknis Menghindari Jebakan Fake Breakout di Gold',
+          heading: '5 Langkah Teknis Menghindari Jebakan Fake Breakout & Double Sweep di Gold',
           paragraphs: [
             'Jadikan lima langkah ini kebiasaan mekanis setiap kali harga mendekati Swing High/Low, `PDH/PDL`, atau `Asia High/Low`:',
-            '1. **Haram Masuk Saat Candle Belum Close:** Tahan jari hingga timer penutupan candle `M15/M5` menyentuh `00:00`.',
-            '2. **Cek Latar Belakang `H1/H4`:** Bila penembusan menabrak langsung Supply/Demand HTF, curigai sebagai Liquidity Sweep lebih dulu.',
+            '1. **Haram Masuk Saat Candle Belum Close:** Tahan jari hingga timer penutupan candle `M15/M5` menyentuh `00:00` — di emas, 2 menit terakhir sebelum penutupan sering membalikkan seluruh badan candle menjadi Wick.',
+            '2. **Cek Latar Belakang `H1/H4` & Jam Sesi:** Bila penembusan menabrak langsung Supply/Demand HTF atau terjadi tepat di awal London/NY Open, curigai sebagai Liquidity Sweep lebih dulu.',
             '3. **Tunggu Pullback Pasca-BOS:** Jangan kejar harga di ujung candle BOS Valid; pasang Limit / tunggu reaksi di `FVG` atau `Order Block` yang tertinggal di belakangnya.',
-            '4. **Terapkan Aturan Candle ke-2 Saat *Weak Break*:** Bila penutupan Body `< $0,30` dengan Wick dominan, tunggu 1 candle lagi sebelum memutuskan arah.',
-            '5. **Gabungkan dengan Dealing Range (Bab 10):** Setelah BOS Valid terkonfirmasi, segera bingkai rentang `High–Low` barunya agar area diskon & tujuan target tetap terukur.'
+            '4. **Terapkan Aturan Candle ke-2 Saat *Weak Break* & Tunggu `MSS` Pasca-Sweep:** Bila penutupan Body `< $0,30`, tunggu Candle ke-2; bila terjadi Sweep, tunggu `MSS` berlawanan agar tidak menjadi korban *Double Sweep*.',
+            '5. **Gabungkan dengan Dealing Range:** Setelah BOS Valid terkonfirmasi, segera bingkai rentang `High–Low` barunya agar area diskon & tujuan target tetap terukur.'
           ],
           callout: {
             tone: 'warn',
             title: 'BOS Sah Hanya Dihitung dari Body Close Resmi',
-            body: 'Di `XAU/USD M15`, candle yang tampak naik `$4,00` di atas Swing High pada menit ke-10 sering kali berakhir tutup di bawah garis saat menit ke-15 usai. Menunggu **Candle Close** adalah garis batas pertama antara trader sistematis dan korban FOMO.'
+            body: 'Di `XAU/USD M15`, candle yang tampak naik `$4,00` di atas Swing High pada menit ke-10 sering kali berakhir tutup di bawah garis saat menit ke-15 usai. Menunggu **Candle Close** plus konfirmasi *Follow-Through* atau `MSS` adalah garis batas pertama antara trader sistematis dan korban FOMO.'
           }
         }
       ],
@@ -833,7 +858,7 @@
             'Saat menerapkan Dealing Range, IRL, dan ERL di XAUUSD, waspadai empat jebakan berikut:',
             '1. **Terkecoh Turtle Soup (Fake Breakout pada ERL):** Saat harga mencapai ERL (*Range High/Low*), Gold sangat sering menembus level tersebut sejauh `20 – 50 pips` hanya untuk mengambil Liquidity, lalu berbalik arah drastis. Perhatikan **Body Close**, bukan sekadar *wick*. Penutupan candle di dalam range setelah menyapu ERL adalah sinyal pembalikan kuat, bukan kelanjutan tren.',
             '2. **Mengabaikan Inducement di Dalam Dealing Range:** Jika terdapat dua FVG di zona Discount (satu di dekat `50%` dan satu lagi di dekat `70% – 79%` / *Optimal Trade Entry*), Gold sangat sering menembus FVG pertama untuk memicu Stop Loss trader yang terburu-buru, baru kemudian memantul dari FVG yang lebih dalam.',
-            '3. **Tidak Memperhatikan Waktu (Killzones):** Pergerakan dari IRL menuju ERL paling bersih terjadi pada **London Open (`14:00–17:00 WIB`)** dan **New York Open (`19:00–22:00 WIB`)**. Di luar jam ini (seperti sesi Asia atau NY Lunch), harga cenderung berkonsolidasi di tengah Dealing Range.',
+            '3. **Tidak Memperhatikan Waktu (Killzones):** Pergerakan dari IRL menuju ERL paling bersih terjadi pada **London Open (`15:00–18:00 WITA` / `14:00–17:00 WIB`)** dan **New York Open (`20:00–23:00 WITA` / `19:00–22:00 WIB`)**. Di luar jam ini (seperti sesi Asia atau NY Lunch), harga cenderung berkonsolidasi di tengah Dealing Range.',
             '4. **Rilis Berita High-Impact (NFP, CPI, FOMC):** Pada hari rilis berita besar AS, Gold sering kali menyapu kedua sisi ERL (baik High maupun Low dari Dealing Range sebelumnya) secara bersamaan (**Seek and Destroy**) sebelum menentukan arah sebenarnya. Sebaiknya tunggu Dealing Range baru terbentuk setelah volatilitas berita mereda.'
           ],
           callout: {
@@ -1125,7 +1150,7 @@
           heading: 'Karakteristik Khusus Liquidity di Pasar Gold (XAUUSD)',
           paragraphs: [
             'Gold memiliki "kepribadian" unik dalam memburu *Liquidity* dibandingkan pasangan mata uang mayor seperti `EURUSD`:',
-            '**1. The Asian Range Sweep (Judas Swing):** Pada sesi Asia (`06:00–13:00 WIB`), Gold sering membentuk konsolidasi (*Asian Range*) yang membangun BSL di atas dan SSL di bawah. Saat memasuki pembukaan **London Killzone** (`14:00 WIB`) atau **New York Killzone** (`19:00 WIB`), Gold sangat sering melakukan gerakan palsu (*Judas Swing*) untuk menyapu salah satu sisi *Asian Range* terlebih dahulu sebelum bergerak ke arah tren harian yang sebenarnya.',
+            '**1. The Asian Range Sweep (Judas Swing):** Pada sesi Asia (`07:00–14:00 WITA` / `06:00–13:00 WIB`), Gold sering membentuk konsolidasi (*Asian Range*) yang membangun BSL di atas dan SSL di bawah. Saat memasuki pembukaan **London Killzone** (`15:00 WITA` / `14:00 WIB`) atau **New York Killzone** (`20:00 WITA` / `19:00 WIB`), Gold sangat sering melakukan gerakan palsu (*Judas Swing*) untuk menyapu salah satu sisi *Asian Range* terlebih dahulu sebelum bergerak ke arah tren harian yang sebenarnya.',
             '**2. Psychological Round Numbers:** Level angka bulat pada `XAUUSD` (seperti `2600.00`, `2650.00`, `2700.00`, atau kelipatan `10` dan `20` seperti `2620.00`) selalu menjadi tempat berkumpulnya *Institutional Liquidity* dan *Stop Loss* ritel. Gold sering menembus angka bulat ini sekitar `15–40 pips` (`$1.5–$4.0` poin) untuk mengambil *Liquidity* sebelum berbalik arah.',
             '**3. Aggressive Wick Engineering:** Karena volatilitasnya, Gold sering melakukan *Stop Hunt* yang lebih dalam dibandingkan Forex. Meletakkan *Stop Loss* persis di ujung *wick* (hanya berjarak `2–5 pips`) pada `XAUUSD` sangat berisiko terkena *sweep* tipis sebelum harga bergerak sesuai prediksi.'
           ]
@@ -1190,7 +1215,7 @@
         'Memaksakan entry di fase High Resistance Liquidity Run (HRLR) yang choppy dan melawan tren utama HTF.'
       ],
       xauScenario: {
-        context: 'Sesi Asia (06:00–13:00 WIB) membentuk konsolidasi dengan BSL di atas Asian High dan SSL di bawah Asian Low dekat angka bulat 2650.00. Saat London Killzone (14:00 WIB), Gold menyapu SSL 25 pips di bawah 2650.00 lalu menutup body kembali di dalam range.',
+        context: 'Sesi Asia (07:00–14:00 WITA / 06:00–13:00 WIB) membentuk konsolidasi dengan BSL di atas Asian High dan SSL di bawah Asian Low dekat angka bulat 2650.00. Saat London Killzone (15:00 WITA / 14:00 WIB), Gold menyapu SSL 25 pips di bawah 2650.00 lalu menutup body kembali di dalam range.',
         steps: [
           'Identifikasi sweep SSL (Judas Swing) di bawah Asian Low + Psychological Round Number 2650.00, dengan jalur naik bersih (LRLR) menuju EQH/PDH di atas.',
           'Turun ke M5/M1, konfirmasi Displacement naik + MSS yang meninggalkan Bullish FVG, lalu masuk BUY saat retracement ke FVG dengan target DOL di Asian High / PDH.'
@@ -1366,7 +1391,7 @@
             'Trader profesional tidak sekadar menunggu *candle* selesai terbentuk, melainkan sudah memiliki probabilitas tinggi sejak awal mengenai apakah sebuah level akan di-**Sweep** atau di-**Run**. Berikut **4 kuncinya**:',
             '**1. HTF Market Context & Draw on Liquidity (DOL):** Selalu tanyakan: *"Ke mana arah tujuan besar (Daily/H4) saat ini?"* Jika bias Daily adalah **Bullish** dengan target *Previous Week High* (`PWH`), dan harga `H1` baru saja memantul dari *Discount FVG*, maka seluruh *Minor Swing High* atau *Asian High* di tengah jalan memiliki probabilitas tinggi untuk mengalami **Liquidity Run** (ditembus lurus ke atas). Sebaliknya, jika harga sudah mencapai target besar (misalnya `PWH`), maka penembusan di atas `PWH` memiliki probabilitas jauh lebih tinggi untuk menjadi **Liquidity Sweep** (awal koreksi atau pembalikan).',
             '**2. SMT Divergence (Sangat Akurat di Gold):** *Smart Money Technique* (`SMT`) *Divergence* adalah perbandingan korelasi antara **Gold (`XAUUSD`)** dengan **Silver (`XAGUSD`)** atau korelasi terbalik dengan **DXY (*US Dollar Index*)**. **Sinyal Kuat Liquidity Sweep:** Jika `XAUUSD` naik menembus BSL (*Higher High*), tetapi pada waktu yang sama `XAGUSD` **gagal** menembus BSL-nya (*Lower High*), ini adalah indikasi institusional sangat kuat bahwa kenaikan Gold hanyalah **Liquidity Sweep**, bukan *Liquidity Run*. **Sinyal Kuat Liquidity Run:** Jika `XAUUSD` dan `XAGUSD` sama-sama menembus BSL secara serempak dengan *Displacement* kuat (dan `DXY` serempak menembus SSL ke bawah), maka itu adalah **Liquidity Run** yang valid.',
-            '**3. Time & Price (Killzones):** Di pasar Gold, **waktu** menentukan validitas penembusan. Penembusan *Asian High/Low* tepat pada jam pembukaan **London Open** (`14:00–15:00 WIB`) atau **New York Open** (`19:00–20:30 WIB`) sangat sering berupa **Liquidity Sweep** (*Judas Swing*) untuk menjebak trader sebelum pergerakan tren harian dimulai. Sebaliknya, penembusan yang terjadi setelah *Judas Swing* selesai (misalnya pukul `21:00–22:30 WIB` saat *NY AM Expansion*) umumnya berupa **Liquidity Run** yang sangat cepat.',
+            '**3. Time & Price (Killzones):** Di pasar Gold, **waktu** menentukan validitas penembusan. Penembusan *Asian High/Low* tepat pada jam pembukaan **London Open** (`15:00–16:00 WITA` / `14:00–15:00 WIB`) atau **New York Open** (`20:00–21:30 WITA` / `19:00–20:30 WIB`) sangat sering berupa **Liquidity Sweep** (*Judas Swing*) untuk menjebak trader sebelum pergerakan tren harian dimulai. Sebaliknya, penembusan yang terjadi setelah *Judas Swing* selesai (misalnya pukul `22:00–23:30 WITA` / `21:00–22:30 WIB` saat *NY AM Expansion*) umumnya berupa **Liquidity Run** yang sangat cepat.',
             '**4. Tipe Liquidity Pool yang Ditembus:** **Inducement (IDM) di depan POI** hampir selalu berakhir sebagai **Liquidity Sweep**, karena fungsinya memang sekadar membersihkan *early traders* sebelum harga menyentuh *Extreme Order Block* / FVG. Sementara **Trendline Liquidity / Equal Highs searah tren HTF** cenderung mengalami **Liquidity Run** (`LRLR`) yang eksplosif begitu *order* mulai terpicu.'
           ]
         },
@@ -1429,7 +1454,7 @@
       keyTakeaways: [
         '**Niat institusional bertolak belakang:** *Liquidity Sweep* (*Raid/Purge/Turtle Soup*) menembus BSL/SSL sekadar mencari *counterparty* lalu berbalik agresif; *Liquidity Run* (*Expansion*) menembus level sebagai batu loncatan menuju target DOL HTF yang lebih jauh.',
         '**Pembeda utama:** *Sweep* = *wick* tembus + *Body Close* HTF di dalam range + **IFVG** (*Disrespect* FVG searah) + **MSS** LTF; *Run* = *Body Close* solid di luar level + FVG melintasi area *breakout* + **Respect** FVG/Breaker + **BOS** LTF berlanjut.',
-        '**4 Faktor Prediktif sebelum terjadi:** *HTF Market Context & DOL*, **SMT Divergence** (`XAUUSD` vs. `XAGUSD`/`DXY`), **Time & Price (Killzones)** (`14:00–15:00` & `19:00–20:30 WIB` rawan *Judas Swing*; `21:00–22:30 WIB` sering *Liquidity Run*), dan **Tipe Liquidity Pool** (`IDM` = *Sweep*, `Trendline/EQH` searah HTF = *Run*).',
+        '**4 Faktor Prediktif sebelum terjadi:** *HTF Market Context & DOL*, **SMT Divergence** (`XAUUSD` vs. `XAGUSD`/`DXY`), **Time & Price (Killzones)** (`15:00–16:00` & `20:00–21:30 WITA` / `14:00–15:00` & `19:00–20:30 WIB` rawan *Judas Swing*; `22:00–23:30 WITA` / `21:00–22:30 WIB` sering *Liquidity Run*), dan **Tipe Liquidity Pool** (`IDM` = *Sweep*, `Trendline/EQH` searah HTF = *Run*).',
         '**Waspadai Delayed Sweep di Gold:** Jangan konfirmasi *Run* hanya dari *body close* tipis di `M15` — cek **H1/H4 Body Close** dan aturan **FVG Respect vs. IFVG**, lalu jalankan SOP Skenario A (SL ekstra `5–10 pips`, min R:R `1:2`–`1:3`) atau Skenario B (tunggu *retracement* ke FVG/Breaker, anti-FOMO).'
       ],
       bridgeNext: 'Fondasi **Bagian II (Bab 07–12)** telah tuntas. Selanjutnya di **Bagian III: Panduan Bias & Waktu**, **Bab 13 — Draw on Liquidity (`DOL`)** membedah cara menentukan magnet tujuan utama harga langkah demi langkah sebelum mengeksekusi *Sweep* maupun *Run*.',
@@ -1449,7 +1474,7 @@
       ],
       decisionTree: [
         {
-          condition: 'XAUUSD menembus BSL (Higher High) pada NY Open 19:30 WIB, tetapi XAGUSD gagal menembus BSL (Lower High), lalu M5 menembus Bullish FVG terakhir menjadi Bearish IFVG.',
+          condition: 'XAUUSD menembus BSL (Higher High) pada NY Open 20:30 WITA / 19:30 WIB, tetapi XAGUSD gagal menembus BSL (Lower High), lalu M5 menembus Bullish FVG terakhir menjadi Bearish IFVG.',
           action: 'Konfirmasi kuat **Liquidity Sweep (Reversal)** lewat SMT Divergence + IFVG — eksekusi SOP Skenario A (Sell Limit di IFVG/FVG Premium, SL 5–10 pips di atas ujung wick sweep).'
         },
         {
@@ -1470,10 +1495,10 @@
         'FOMO Entry di ujung candle breakout Liquidity Run tanpa menunggu retracement dan konfirmasi respect pada FVG atau Breaker Block.'
       ],
       xauScenario: {
-        context: 'Bias Daily Bullish ke PWH. Saat NY Open (19:30 WIB), Gold menyapu SSL Asian Low sementara Silver (XAGUSD) gagal membuat Lower Low (SMT Divergence), lalu M5 mencetak Displacement naik + MSS + Bullish FVG.',
+        context: 'Bias Daily Bullish ke PWH. Saat NY Open (20:30 WITA / 19:30 WIB), Gold menyapu SSL Asian Low sementara Silver (XAGUSD) gagal membuat Lower Low (SMT Divergence), lalu M5 mencetak Displacement naik + MSS + Bullish FVG.',
         steps: [
           'Jalankan SOP Skenario A (Liquidity Sweep): Buy Limit pada Bullish FVG Discount dengan SL 5–10 pips di bawah ujung wick sweep.',
-          'Saat pukul 21:15 WIB (NY AM Expansion) Gold & Silver serempak menembus Asian High dengan Body Close solid + FVG (Liquidity Run), hindari Sell dan gunakan retracement FVG (SOP Skenario B) menuju target PWH.'
+          'Saat pukul 22:15 WITA / 21:15 WIB (NY AM Expansion) Gold & Silver serempak menembus Asian High dengan Body Close solid + FVG (Liquidity Run), hindari Sell dan gunakan retracement FVG (SOP Skenario B) menuju target PWH.'
         ]
       },
       goldenRules: [
@@ -1551,8 +1576,8 @@
           number: '13.1',
           heading: 'Esensi Draw on Liquidity (DOL): Mengapa "Tujuan" Lebih Penting dari "Sinyal"?',
           paragraphs: [
+            '**Draw on Liquidity (`DOL`)** adalah level harga spesifik—baik berupa *Liquidity Pool* eksternal (`PDH/PDL`, `EQH/EQL`, `Asia/London High-Low`) maupun ketidakseimbangan harga internal (`FVG`, `Order Block`)—yang sedang menjadi **magnet tujuan utama** ke mana algoritma pasar menarik harga pada sesi atau hari tersebut.',
             'Pada grafik Gold (`XAU/USD`), hampir selalu ada `BSL` (*Buy-Side Liquidity*) di atas harga dan `SSL` (*Sell-Side Liquidity*) di bawah harga. Kebanyakan trader langsung mencari pola candle atau sinyal entry di timeframe kecil (`M5`/`M1`) tanpa pernah menjawab pertanyaan paling mendasar: **sebenarnya, ke sisi mana algoritma pasar sedang menarik harga hari ini?**',
-            'Dalam metodologi **Inner Circle Trader (`ICT`)**, pertanyaan tersebut dijawab oleh konsep **Draw on Liquidity (`DOL`)**. Secara harfiah, *Draw* berarti tarikan atau magnet. **Draw on Liquidity adalah level harga spesifik—baik berupa Liquidity Pool eksternal maupun ketidakseimbangan harga internal—yang sedang menjadi magnet tujuan utama pergerakan pasar pada sesi atau hari tersebut.**',
             'Memahami `DOL` mengubah cara Anda memandang grafik secara total. Alih-alih bertanya *"pola apa yang muncul di M5 sekarang?"*, trader institusional bertanya: ***"Dari mana harga baru saja mengambil Liquidity (`Origin`), dan ke Liquidity Pool mana harga harus dikirimkan berikutnya (`DOL`)?"*** Tanpa `DOL` yang jelas, setiap setup `FVG` atau `Order Block` hanyalah tebakan arah tanpa target objektif.',
             'Secara mekanis, algoritma pengiriman harga hanya pernah bergerak menuju salah satu dari **dua kutub magnet** berikut:'
           ],

@@ -39,6 +39,44 @@
     return distance(point, { x: a.x + ratio * dx, y: a.y + ratio * dy });
   }
 
+  function computeCursorVisibleRange(totalBars, preferredBars, rightOffset) {
+    var count = Number(totalBars || 0);
+    if (!Number.isFinite(count) || count <= 0) return null;
+    var span = Math.max(20, Math.round(Number(preferredBars) || 70));
+    var right = Number.isFinite(Number(rightOffset)) ? Number(rightOffset) : 5;
+    var lastIdx = count - 1;
+    var to = lastIdx + right;
+    if (count <= span) {
+      return { from: -1, to: to };
+    }
+    return { from: to - span, to: to };
+  }
+
+  function guardVisibleLogicalRange(range, prevCount, nextCount, followReplay, preferredBars, rightOffset) {
+    var count = Number(nextCount || 0);
+    if (!Number.isFinite(count) || count <= 0) return null;
+    var fallback = computeCursorVisibleRange(count, preferredBars, rightOffset);
+    if (!range || !Number.isFinite(Number(range.from)) || !Number.isFinite(Number(range.to))) {
+      return fallback;
+    }
+    var from = Number(range.from);
+    var to = Number(range.to);
+    var span = to - from;
+    if (!Number.isFinite(span) || span <= 1) return fallback;
+    var shift = followReplay ? (count - Number(prevCount || 0)) : 0;
+    var nextFrom = from + shift;
+    var nextTo = to + shift;
+    var lastIdx = count - 1;
+    // Never allow an empty off-screen viewport with zero visible candles
+    if (nextFrom > lastIdx - 1 || nextTo < 1) return fallback;
+    // When following replay, keep the active cursor candle comfortably inside view
+    if (followReplay && (nextTo < lastIdx + 0.5 || nextFrom > lastIdx - 2)) return fallback;
+    // Prevent extreme over-zoomed-out states (e.g. thousands of M1 bars squished into 0.5px hairlines)
+    var maxReadableSpan = Math.max(220, Math.round((Number(preferredBars) || 70) * 3.5));
+    if (count > (Number(preferredBars) || 70) && span > maxReadableSpan) return fallback;
+    return { from: nextFrom, to: nextTo };
+  }
+
   function CandleChart(container, options) {
     options = options || {};
     if (!container) throw new Error('Container chart tidak ditemukan.');
@@ -123,8 +161,8 @@
 
     var isLight = typeof document !== 'undefined' && document.documentElement.dataset.amyfxTheme === 'light';
     this.chart = root.LightweightCharts.createChart(this.host, {
-      width: Math.max(280, container.clientWidth || 800),
-      height: Math.max(360, Number(options.height || container.clientHeight || 520)),
+      width: Math.max(240, container.clientWidth || 800),
+      height: Math.max(200, Number(options.height || container.clientHeight || 480)),
       layout: {
         background: { color: isLight ? '#ffffff' : '#0b111a' },
         textColor: isLight ? '#334155' : '#a8b3c4',
@@ -360,9 +398,7 @@
 
   CandleChart.prototype.resetChartScale = function () {
     if (!this.chart) return;
-    this.chart.applyOptions({ rightPriceScale: { autoScale: true } });
-    this.chart.timeScale().fitContent();
-    this.scheduleDrawingSync();
+    this.focusCursorWindow({ follow: true });
     this.notify('Skala harga & waktu di-reset (Auto).');
   };
 
@@ -517,7 +553,7 @@
     this.selectedId = null;
     this.activeTool = null;
     this.measureBox = null;
-    this.setCandles(full, true);
+    this.setCandles(full, 'fit-all');
     this.overlay.classList.remove('is-panning', 'is-drawing', 'is-selecting');
     this.overlay.classList.add('is-cutting');
     this.overlay.setAttribute('aria-hidden', 'false');
@@ -688,9 +724,80 @@
     this.scheduleDrawingSync();
   };
 
+  CandleChart.prototype.preferredVisibleBarCount = function () {
+    var width = this.plotWidth();
+    return clamp(Math.round(width / 6.5), 42, 105);
+  };
+
+  CandleChart.prototype.focusCursorWindow = function (options) {
+    options = options || {};
+    if (!this.chart) return;
+    if (options.follow !== false) {
+      this.followReplay = true;
+      this.chart.applyOptions({
+        rightPriceScale: { autoScale: true },
+        timeScale: { shiftVisibleRangeOnNewBar: true }
+      });
+    } else {
+      this.chart.applyOptions({ rightPriceScale: { autoScale: true } });
+    }
+    var scale = this.chart.timeScale();
+    if (this.candles.length) {
+      var target = computeCursorVisibleRange(
+        this.candles.length,
+        options.bars || this.preferredVisibleBarCount(),
+        options.rightOffset != null ? options.rightOffset : 5
+      );
+      if (target && scale && typeof scale.setVisibleLogicalRange === 'function') {
+        scale.setVisibleLogicalRange(target);
+      } else if (scale && typeof scale.fitContent === 'function') {
+        scale.fitContent();
+      }
+    }
+    this.syncOverlaySize();
+    this.renderDrawings();
+  };
+
+  CandleChart.prototype.ensureCursorVisibleForPlayback = function () {
+    if (!this.chart) return;
+    this.followReplay = true;
+    this.chart.applyOptions({
+      rightPriceScale: { autoScale: true },
+      timeScale: { shiftVisibleRangeOnNewBar: true }
+    });
+    var scale = this.chart.timeScale();
+    if (!this.candles.length) {
+      this.notify('Chart mengikuti candle replay. Geser chart untuk melepas.');
+      return;
+    }
+    var range = scale && typeof scale.getVisibleLogicalRange === 'function' ? scale.getVisibleLogicalRange() : null;
+    var lastIdx = this.candles.length - 1;
+    var pref = this.preferredVisibleBarCount();
+    var maxReadable = Math.max(160, Math.round(pref * 2.4));
+    var span = (range && Number.isFinite(range.from) && Number.isFinite(range.to)) ? (range.to - range.from) : 0;
+    var needsReframe = !range || !Number.isFinite(span) || span <= 2 ||
+      range.to < lastIdx + 0.5 || range.from > lastIdx - 3 ||
+      (this.candles.length > pref && span > maxReadable);
+
+    if (needsReframe) {
+      this.focusCursorWindow({ follow: true });
+    } else if (range.to < lastIdx + 2 && scale && typeof scale.setVisibleLogicalRange === 'function') {
+      var targetTo = lastIdx + 5;
+      scale.setVisibleLogicalRange({ from: targetTo - span, to: targetTo });
+      this.syncOverlaySize();
+      this.renderDrawings();
+    }
+    this.notify('Chart mengikuti candle replay. Geser chart untuk melepas.');
+  };
+
   CandleChart.prototype.resize = function () {
-    var width = Math.max(280, this.container.clientWidth || 800);
-    var height = document.body.classList.contains('replay-fullscreen') ? Math.max(100, this.container.clientHeight) : Math.max(360, Number(this.options.height || this.container.clientHeight || 520));
+    var cw = this.container.clientWidth;
+    var ch = this.container.clientHeight;
+    if (!cw && !ch) return;
+    var width = Math.max(240, cw || 800);
+    var height = document.body.classList.contains('replay-fullscreen')
+      ? Math.max(100, ch || 320)
+      : Math.max(200, Number(this.options.height || ch || 480));
     this.chart.applyOptions({
       width: width,
       height: height,
@@ -730,14 +837,34 @@
     this.candles = safe;
     if (incremental) {
       for (var j = previous.length - 1; j < safe.length; j += 1) this.series.update(this.formatSeriesPoint(safe[j]));
+      if (this.followReplay && safe.length > previous.length && scale.getVisibleLogicalRange && scale.setVisibleLogicalRange) {
+        var afterRange = scale.getVisibleLogicalRange();
+        var lastIdx = safe.length - 1;
+        if (!afterRange || afterRange.to < lastIdx + 0.5 || afterRange.from > lastIdx - 2) {
+          var keepSpan = (afterRange && Number.isFinite(afterRange.to - afterRange.from) && (afterRange.to - afterRange.from) > 10)
+            ? clamp(afterRange.to - afterRange.from, 20, Math.max(160, Math.round(this.preferredVisibleBarCount() * 2.4)))
+            : this.preferredVisibleBarCount();
+          var targetEnd = lastIdx + 5;
+          scale.setVisibleLogicalRange({ from: targetEnd - keepSpan, to: targetEnd });
+        }
+      }
     } else this.series.setData(safe.map(this.formatSeriesPoint.bind(this)));
     this.syncIndicatorSeries();
-    if (fit !== false && safe.length) scale.fitContent();
-    else if (!incremental && range && scale.setVisibleLogicalRange) {
-      // setData on rewind can shift even with shiftVisibleRangeOnNewBar=false.
-      // Restore immediately, never in a delayed callback that can undo a swipe.
-      var shift = this.followReplay ? safe.length - previous.length : 0;
-      scale.setVisibleLogicalRange({ from: range.from + shift, to: range.to + shift });
+    if (fit === 'fit-all' && safe.length) {
+      this.chart.applyOptions({ rightPriceScale: { autoScale: true } });
+      scale.fitContent();
+    } else if (fit !== false && safe.length) {
+      this.focusCursorWindow({ follow: true });
+    } else if (!incremental && safe.length && scale.setVisibleLogicalRange) {
+      var guarded = guardVisibleLogicalRange(
+        range,
+        previous.length,
+        safe.length,
+        this.followReplay,
+        this.preferredVisibleBarCount(),
+        5
+      );
+      if (guarded) scale.setVisibleLogicalRange(guarded);
     }
     this.syncOverlaySize();
     this.renderDrawings();
@@ -768,15 +895,7 @@
   };
 
   CandleChart.prototype.goToCursor = function () {
-    this.followReplay = true;
-    this.chart.applyOptions({ timeScale: { shiftVisibleRangeOnNewBar: true } });
-    var scale = this.chart.timeScale();
-    var range = scale.getVisibleLogicalRange();
-    if (range && this.candles.length) {
-      var end = this.candles.length - 1 + 4;
-      scale.setVisibleLogicalRange({ from: end - (range.to - range.from), to: end });
-    }
-    this.notify('Chart mengikuti candle replay. Geser chart untuk melepas.');
+    this.ensureCursorVisibleForPlayback();
   };
 
   CandleChart.prototype.redo = function () {
@@ -2415,6 +2534,13 @@
     this.chart.remove();
   };
 
-  root.AmyCandleChart = Object.freeze({ CandleChart: CandleChart, COLORS: COLORS, TOOL_LABELS: TOOL_LABELS, FIB_LEVELS: FIB_LEVELS });
+  root.AmyCandleChart = Object.freeze({
+    CandleChart: CandleChart,
+    COLORS: COLORS,
+    TOOL_LABELS: TOOL_LABELS,
+    FIB_LEVELS: FIB_LEVELS,
+    computeCursorVisibleRange: computeCursorVisibleRange,
+    guardVisibleLogicalRange: guardVisibleLogicalRange
+  });
 })(typeof window !== 'undefined' ? window : globalThis);
 

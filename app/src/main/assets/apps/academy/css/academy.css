@@ -759,7 +759,7 @@ html, body {
 }
 
 .acd-lesson-header h1 {
-  margin: 0 0 10px;
+  margin: 0 0 16px;
   font-size: clamp(1.45rem, 2.5vw, 1.95rem);
   line-height: 1.22;
   letter-spacing: -0.02em;

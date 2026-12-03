@@ -155,6 +155,62 @@
   }));
   const LEVELS = STAGES;
 
+  function hashSeedInt(str) {
+    let h = 2166136261 >>> 0;
+    const s = String(str || '');
+    for (let i = 0; i < s.length; i += 1) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  function normalizeQuizOptionText(options, answerIndex) {
+    if (!Array.isArray(options) || options.length !== 4) return options;
+    const hasBold = options.map(opt => /\*\*/.test(String(opt || '')));
+    const correctHasBold = Boolean(hasBold[answerIndex]);
+    const distractorBoldCount = hasBold.filter((b, idx) => idx !== answerIndex && b).length;
+    // Strip bold markers across all 4 options if only the correct answer (or minority) uses bold as a visual giveaway
+    if (correctHasBold && distractorBoldCount < 2) {
+      return options.map(opt => String(opt || '').replace(/\*\*/g, ''));
+    }
+    return options;
+  }
+
+  function balanceQuizOptions(quizList, seedKey) {
+    if (!Array.isArray(quizList) || quizList.length === 0) return [];
+    const baseOffset = hashSeedInt(seedKey) % 4;
+    // Generate balanced target indices across [0, 1, 2, 3] in a deterministic order per chapter
+    const slotOrder = [0, 1, 2, 3].map((_, i) => (baseOffset + i * 3) % 4);
+    return quizList.map((q, qIdx) => {
+      if (!q || !Array.isArray(q.options) || q.options.length !== 4 || !Number.isInteger(q.answerIndex)) {
+        return q;
+      }
+      const cleanedOptions = normalizeQuizOptionText(q.options, q.answerIndex);
+      const targetIdx = slotOrder[qIdx % 4];
+      const correctText = cleanedOptions[q.answerIndex];
+      const distractors = cleanedOptions.filter((_, idx) => idx !== q.answerIndex);
+      // Deterministically rotate distractors as well
+      const rot = hashSeedInt(`${seedKey}::${qIdx}`) % distractors.length;
+      const rotatedDistractors = distractors.slice(rot).concat(distractors.slice(0, rot));
+      const nextOptions = [];
+      let dPtr = 0;
+      for (let i = 0; i < 4; i += 1) {
+        if (i === targetIdx) {
+          nextOptions.push(correctText);
+        } else {
+          nextOptions.push(rotatedDistractors[dPtr]);
+          dPtr += 1;
+        }
+      }
+      return Object.freeze({
+        ...q,
+        options: Object.freeze(nextOptions),
+        answerIndex: targetIdx
+      });
+    });
+  }
+
   const LESSONS = BOOK_CHAPTER_SPEC.map((spec, idx) => {
     const lesson = rawLessonMap.get(spec.id);
     if (!lesson) return null;
@@ -171,12 +227,13 @@
           ...(Array.isArray(ext.extraConceptBlocks) ? ext.extraConceptBlocks : [])
         ];
 
-    const mergedQuiz = isBook
+    const rawMergedQuiz = isBook
       ? (Array.isArray(lesson.quiz) ? lesson.quiz : [])
       : [
           ...(Array.isArray(lesson.quiz) ? lesson.quiz : []),
           ...(Array.isArray(ext.extraQuiz) ? ext.extraQuiz : [])
         ];
+    const mergedQuiz = balanceQuizOptions(rawMergedQuiz, `lesson::${lesson.id}`);
 
     const mappingSteps = Array.isArray(lesson.mappingSteps) && lesson.mappingSteps.length
       ? lesson.mappingSteps
@@ -227,7 +284,7 @@
   }
 
   // Tes Loncat Bagian I (Bab 01–06 → langsung buka Bab 07 Bagian II): WAJIB 4/4 (100% benar)
-  const PLACEMENT_QUIZ = Object.freeze([
+  const PLACEMENT_QUIZ = Object.freeze(balanceQuizOptions([
     {
       question: 'Seorang pemula memiliki modal latihan $25 dan ingin merasakan psikologi uang asli tanpa cepat habis oleh satu gerakan $10 di XAU/USD. Jenis akun mana yang wajib dipilih?',
       options: [
@@ -272,7 +329,7 @@
       answerIndex: 1,
       explanation: 'Buy Limit dipasang di bawah harga saat ini untuk menangkap pantulan naik di harga lebih murah (Discount).'
     }
-  ]);
+  ], 'placement-quiz-v1'));
 
   function getLevelById(levelId) {
     return levelMap.get(Number(levelId)) || null;

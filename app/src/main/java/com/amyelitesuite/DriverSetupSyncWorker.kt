@@ -345,7 +345,7 @@ class DriverSetupSyncWorker(
         val effHigh = listOf(cHigh, winHigh, currentPrice).filter { it > 0.0 }.maxOrNull() ?: currentPrice
         val effLow = listOf(cLow, winLow, currentPrice).filter { it > 0.0 }.minOrNull() ?: currentPrice
 
-        // 1. Cek Step-Trailing Milestones (+2.5R BEP / +4R Lock +1.5R / SL Ketat) dari setup TRIGGERED terakhir
+        // 1. Cek Step-Trailing Milestones (+1.2R BEP / +2.2R Lock +1.0R / SL Ketat) dari setup TRIGGERED terakhir
         val savedJson = prefs.getString("active_adaptive_setup_json", null)
         if (!savedJson.isNullOrBlank() && currentPrice > 0.0) {
             try {
@@ -391,7 +391,7 @@ class DriverSetupSyncWorker(
                         val lockKey = "adaptive_lock_$id"
                         if (!prefs.contains(lockKey)) {
                             showDriverNotification(
-                                "🔒 +4.0R Lock +1.5R · $pbName $side",
+                                "🔒 +2.2R Lock +1.0R · $pbName $side",
                                 String.format(java.util.Locale.US, "Harga sentuh $%.2f. Geser SL kunci profit ke $%.2f!", lock1Price, lock1Sl),
                                 lockKey
                             )
@@ -403,7 +403,7 @@ class DriverSetupSyncWorker(
                         val bepKey = "adaptive_bep_$id"
                         if (!prefs.contains(bepKey)) {
                             showDriverNotification(
-                                "🛡️ +2.5R BEP Tercapai · $pbName $side",
+                                "🛡️ +1.2R BEP Tercapai · $pbName $side",
                                 String.format(java.util.Locale.US, "Harga sentuh $%.2f. Geser SL ke Entry $%.2f (Bebas Risiko).", bepPrice, entry),
                                 bepKey
                             )
@@ -458,7 +458,7 @@ class DriverSetupSyncWorker(
         if (status == "TRIGGERED") {
             val setupId = String.format(java.util.Locale.US, "%s_%s_%.1f_%.1f", pbId, side, entry, sl)
             val trigKey = "adaptive_trig_$setupId"
-            val bepText = if (bepPrice > 0.0) String.format(java.util.Locale.US, "BEP +2.5R $%.2f", bepPrice) else "BEP +2.5R"
+            val bepText = if (bepPrice > 0.0) String.format(java.util.Locale.US, "BEP +1.2R $%.2f", bepPrice) else "BEP +1.2R"
             val targetText = if (isRunner) {
                 if (maxRunner > 0.0) String.format(java.util.Locale.US, "Runner 9R $%.2f", maxRunner) else "Runner 2R–9R"
             } else {

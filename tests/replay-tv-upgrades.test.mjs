@@ -369,3 +369,151 @@ test('HTML & JS contract: all TV upgrade DOM hooks exist, Item #5 excluded, zero
     assert.equal(/\b(window\.)?(alert|confirm|prompt)\s*\(/.test(src), false, `Disallowed native dialog in ${file}`);
   }
 });
+
+test('AmyReplayEngine: M15 play -> pause -> switch M5 & M1 -> play advances lower-TF bars monotonically with non-empty candles', async () => {
+  const ctx = createSandbox([
+    'app/src/main/assets/apps/academy/trading-practice/assets/js/practice-core.js',
+    'app/src/main/assets/apps/academy/trading-practice/assets/js/replay-engine.js'
+  ]);
+  const core = ctx.AmyPracticeCore;
+  const { ReplayController } = ctx.AmyReplayEngine;
+
+  // Build 1,800 M1 candles (30 hours = 120 M15 bars, 360 M5 bars)
+  const startTs = 1735754400;
+  const m1 = [];
+  for (let i = 0; i < 1800; i += 1) {
+    const open = 2640 + Math.sin(i / 15) * 4;
+    const close = open + ((i % 2 === 0) ? 0.35 : -0.2);
+    m1.push({
+      time: startTs + i * 60,
+      open,
+      high: Math.max(open, close) + 0.25,
+      low: Math.min(open, close) - 0.25,
+      close
+    });
+  }
+
+  const provider = {
+    async getTimeline({ timeframe }) {
+      const agg = core.aggregateCandles(m1, timeframe, { sourceTimeframe: 'M1', trustedSeries: true });
+      return agg.map((c) => (c.lastSourceTime == null ? c.time : c.lastSourceTime));
+    },
+    async getCandles({ timeframe, cursor }) {
+      const candles = core.visibleCandles(m1, cursor, timeframe, 'M1', { trustedSeries: true });
+      return { sourceId: 'test:M1', source: 'Test M1', sampleOnly: false, candles };
+    }
+  };
+
+  let lastPayload = null;
+  const rc = new ReplayController({
+    provider,
+    symbol: 'XAUUSD',
+    timeframe: 'M15',
+    speedMs: 120,
+    onChange(payload) { lastPayload = payload; }
+  });
+
+  // 1. Start on M15 and play 2 bars
+  await rc.start();
+  const initialM15Cursor = rc.cursor;
+  assert.equal(lastPayload.timeframe, 'M15');
+  assert.equal(lastPayload.candles.length, 81);
+
+  rc.play();
+  await new Promise((r) => setTimeout(r, 260));
+  rc.pause();
+  assert.ok(rc.cursor > initialM15Cursor, 'M15 playback must advance cursor');
+  const pausedM15Cursor = rc.cursor;
+
+  // 2. Switch to M5 -> keeps cursor continuity, then Play advances M5 bars!
+  await rc.setTimeframe('M5');
+  assert.equal(rc.timeframe, 'M5');
+  assert.equal(rc.cursor, pausedM15Cursor, 'Switching M15 -> M5 preserves active timestamp');
+  assert.ok(lastPayload.candles.length > 240, 'M5 returns non-empty visible history up to cursor');
+  const m5CountBefore = lastPayload.candles.length;
+
+  rc.play();
+  await new Promise((r) => setTimeout(r, 260));
+  rc.pause();
+  assert.ok(rc.cursor > pausedM15Cursor, 'M5 Play after pause must advance cursor');
+  assert.ok(lastPayload.candles.length > m5CountBefore, 'M5 Play must append new M5 candles');
+  const pausedM5Cursor = rc.cursor;
+
+  // 3. Switch to M1 -> keeps cursor continuity, returns non-empty M1 candles, then Play advances M1 bars!
+  await rc.setTimeframe('M1');
+  assert.equal(rc.timeframe, 'M1');
+  assert.equal(rc.cursor, pausedM5Cursor, 'Switching M5 -> M1 preserves active timestamp');
+  assert.ok(lastPayload.candles.length > 1200, 'M1 returns non-empty visible history up to cursor');
+  const m1CountBefore = lastPayload.candles.length;
+
+  rc.play();
+  await new Promise((r) => setTimeout(r, 260));
+  rc.pause();
+  assert.ok(rc.cursor > pausedM5Cursor, 'M1 Play after pause must advance cursor');
+  assert.ok(lastPayload.candles.length > m1CountBefore, 'M1 Play must append new M1 candles');
+
+  rc.destroy();
+});
+
+test('AmyReplayEngine.setTimeframe is transactional when target TF is unavailable on source pack', async () => {
+  const ctx = createSandbox([
+    'app/src/main/assets/apps/academy/trading-practice/assets/js/practice-core.js',
+    'app/src/main/assets/apps/academy/trading-practice/assets/js/replay-engine.js'
+  ]);
+  const { ReplayController } = ctx.AmyReplayEngine;
+
+  const provider = {
+    async getTimeline({ timeframe }) {
+      if (timeframe === 'M1') throw new Error('Pack M15 tidak dapat dipakai untuk M1.');
+      return [1000, 1900, 2800, 3700];
+    },
+    async getCandles({ cursor }) {
+      return {
+        sourceId: 'pack:m15-only',
+        source: 'M15 Pack',
+        sampleOnly: false,
+        candles: [1000, 1900, 2800, 3700].filter((t) => t <= cursor).map((t) => ({
+          time: t, open: 2650, high: 2655, low: 2648, close: 2652
+        }))
+      };
+    }
+  };
+
+  const rc = new ReplayController({ provider, timeframe: 'M15' });
+  await rc.start(1900);
+  assert.equal(rc.timeframe, 'M15');
+
+  await assert.rejects(() => rc.setTimeframe('M1'), /tidak dapat dipakai untuk M1/i);
+  assert.equal(rc.timeframe, 'M15', 'Failed switch must NOT corrupt controller.timeframe');
+  assert.equal(rc.cursor, 1900, 'Failed switch must preserve cursor');
+
+  const moved = await rc.move(1);
+  assert.equal(moved.cursor, 2800, 'Controller continues advancing cleanly on M15 after rejected M1 switch');
+});
+
+test('AmyCandleChart viewport framing helpers anchor M1/M5 cleanly around cursor and prevent blank ranges', () => {
+  const ctx = createSandbox(['app/src/main/assets/apps/academy/trading-practice/assets/js/chart-engine.js']);
+  const { computeCursorVisibleRange, guardVisibleLogicalRange } = ctx.AmyCandleChart;
+
+  // Large M1 dataset (15,000 bars) on mobile (preferred ~50 bars) -> focuses last 50 bars with right margin, never crushes 15,000 bars
+  const m1Range = Object.assign({}, computeCursorVisibleRange(15000, 50, 5));
+  assert.deepEqual(m1Range, { from: 14954, to: 15004 });
+  assert.equal(m1Range.to - m1Range.from, 50);
+
+  // Small initial M15 dataset (40 bars <= preferred 60) -> shows all bars from -1 to 39 + 5
+  const smallRange = Object.assign({}, computeCursorVisibleRange(40, 60, 5));
+  assert.deepEqual(smallRange, { from: -1, to: 44 });
+
+  // Guard recovers when old M1 range (from: 1200, to: 1260) is applied to 80-bar M15 series (would be blank!)
+  const recovered = Object.assign({}, guardVisibleLogicalRange({ from: 1200, to: 1260 }, 1260, 80, false, 60, 5));
+  assert.deepEqual(recovered, { from: 24, to: 84 });
+
+  // Guard recovers crushed over-zoomed-out range (span 1500 on 5000 M1 bars)
+  const uncrushed = Object.assign({}, guardVisibleLogicalRange({ from: 3500, to: 5000 }, 5000, 5000, true, 55, 5));
+  assert.deepEqual(uncrushed, { from: 4949, to: 5004 });
+
+  // Guard preserves normal manual panned range when followReplay is false and candles are still on screen
+  const kept = Object.assign({}, guardVisibleLogicalRange({ from: 100, to: 160 }, 300, 300, false, 60, 5));
+  assert.deepEqual(kept, { from: 100, to: 160 });
+});
+

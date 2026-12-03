@@ -28,6 +28,7 @@
     this.timeline = [];
     this.stepTimeline = [];
     this.playTimer = null;
+    this.firstTickTimer = null;
     this.playSessionId = 0;
     this.requestSequence = 0;
     this.movePending = false;
@@ -37,12 +38,13 @@
     this.onEnd = typeof options.onEnd === 'function' ? options.onEnd : function () {};
   }
 
-  ReplayController.prototype.getEffectiveStepTimeframe = function () {
+  ReplayController.prototype.getEffectiveStepTimeframe = function (chartTf) {
+    var activeTf = String(chartTf || this.timeframe || 'M15').toUpperCase();
     var req = String(this.stepTimeframe || 'AUTO').toUpperCase();
-    if (req === 'AUTO') return this.timeframe;
+    if (req === 'AUTO') return activeTf;
     var reqSec = core.timeframeSeconds(req);
-    var chartSec = core.timeframeSeconds(this.timeframe);
-    if (!reqSec || !chartSec || reqSec >= chartSec) return this.timeframe;
+    var chartSec = core.timeframeSeconds(activeTf);
+    if (!reqSec || !chartSec || reqSec >= chartSec) return activeTf;
     return req;
   };
 
@@ -50,27 +52,35 @@
     return (Array.isArray(this.stepTimeline) && this.stepTimeline.length) ? this.stepTimeline : this.timeline;
   };
 
-  ReplayController.prototype.loadTimeline = async function () {
-    this.timeline = await this.provider.getTimeline({
+  ReplayController.prototype.fetchTimelinesFor = async function (targetTimeframe) {
+    var tf = String(targetTimeframe || this.timeframe || 'M15').toUpperCase();
+    var primary = await this.provider.getTimeline({
       symbol: this.symbol,
-      timeframe: this.timeframe,
+      timeframe: tf,
       sourceId: this.sourceId
     });
-    if (!this.timeline.length) throw new Error('Timeline replay kosong.');
-    var effStep = this.getEffectiveStepTimeframe();
-    if (effStep !== this.timeframe) {
+    if (!Array.isArray(primary) || !primary.length) throw new Error('Timeline replay kosong.');
+    var effStep = this.getEffectiveStepTimeframe(tf);
+    var stepTl = primary;
+    if (effStep !== tf) {
       try {
-        this.stepTimeline = await this.provider.getTimeline({
+        var candidate = await this.provider.getTimeline({
           symbol: this.symbol,
           timeframe: effStep,
           sourceId: this.sourceId
         });
+        if (Array.isArray(candidate) && candidate.length) stepTl = candidate;
       } catch (_) {
-        this.stepTimeline = this.timeline;
+        stepTl = primary;
       }
-    } else {
-      this.stepTimeline = this.timeline;
     }
+    return { timeline: primary, stepTimeline: stepTl };
+  };
+
+  ReplayController.prototype.loadTimeline = async function () {
+    var loaded = await this.fetchTimelinesFor(this.timeframe);
+    this.timeline = loaded.timeline;
+    this.stepTimeline = loaded.stepTimeline;
     return this.timeline.slice();
   };
 
@@ -108,12 +118,23 @@
   ReplayController.prototype.setTimeframe = async function (timeframe) {
     this.pause();
     this.movePending = false;
-    this.requestSequence += 1;
-    this.timeframe = String(timeframe || 'M15').toUpperCase();
-    await this.loadTimeline();
+    var seq = ++this.requestSequence;
+    var nextTf = String(timeframe || 'M15').toUpperCase();
+    // Transactional load: never mutate this.timeframe if target timeframe is unavailable on current pack
+    var loaded = await this.fetchTimelinesFor(nextTf);
+    if (seq !== this.requestSequence) return null;
+    this.pause();
+    this.timeframe = nextTf;
+    this.timeline = loaded.timeline;
+    this.stepTimeline = loaded.stepTimeline;
+    var activeTl = this.activeTimeline();
     if (this.cursor == null || this.isDefaultInitial) {
       this.cursor = this.timeline[Math.min(80, this.timeline.length - 1)];
       this.startTime = this.cursor;
+    } else if (activeTl.length) {
+      // Clamp cursor inside target timeframe bounds so lower TF (M1/M5) never renders 0 candles
+      if (this.cursor < activeTl[0]) this.cursor = activeTl[0];
+      else if (this.cursor > activeTl[activeTl.length - 1]) this.cursor = activeTl[activeTl.length - 1];
     }
     return this.emit('timeframe', this.cursor);
   };
@@ -285,9 +306,15 @@
 
   ReplayController.prototype.play = function () {
     var self = this;
-    if (self.playTimer) return;
+    if (self.playTimer || self.firstTickTimer) return;
+    var tl = self.activeTimeline();
+    if (tl.length && self.cursor != null && self.cursor >= tl[tl.length - 1]) {
+      self.onEnd();
+      return;
+    }
     var token = ++self.playSessionId;
-    self.playTimer = setInterval(function () {
+    self.movePending = false;
+    function runStep() {
       if (self.movePending || token !== self.playSessionId) return;
       self.movePending = true;
       self.move(1, { autoplayToken: token }).catch(function () {
@@ -296,23 +323,34 @@
           self.onEnd();
         }
       }).finally(function () {
-        self.movePending = false;
+        if (token === self.playSessionId) {
+          self.movePending = false;
+        }
       });
-    }, self.speedMs);
+    }
+    var firstDelay = Math.min(80, Math.max(20, Math.floor(self.speedMs * 0.15)));
+    self.firstTickTimer = setTimeout(function () {
+      self.firstTickTimer = null;
+      runStep();
+    }, firstDelay);
+    self.playTimer = setInterval(runStep, self.speedMs);
   };
 
   ReplayController.prototype.pause = function () {
     this.playSessionId += 1;
+    if (this.firstTickTimer) clearTimeout(this.firstTickTimer);
     if (this.playTimer) clearInterval(this.playTimer);
+    this.firstTickTimer = null;
     this.playTimer = null;
+    this.movePending = false;
   };
 
   ReplayController.prototype.isPlaying = function () {
-    return Boolean(this.playTimer);
+    return Boolean(this.playTimer || this.firstTickTimer);
   };
 
   ReplayController.prototype.setSpeed = function (milliseconds) {
-    var wasPlaying = Boolean(this.playTimer);
+    var wasPlaying = this.isPlaying();
     this.pause();
     this.speedMs = Math.max(120, Number(milliseconds || 900));
     if (wasPlaying) this.play();

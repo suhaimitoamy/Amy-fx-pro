@@ -1,3 +1,10 @@
+## 2.0.0-pro.491
+
+- feat(ai-studio): Sinkronisasi penuh pembaruan dari Google AI Studio (`Amy-fx-ai-studio` `7eb7e27`) dengan mempertahankan fitur eksklusif Pro (`OpenCharts v4` plugins, tracking baca Academy Android, & notifikasi Android):
+  1. **Adaptive Playbook Engine v13 (`adaptive-playbook-engine.js`, `dashboard-v2.js`, `apps/mapping/index.html`, `ict-dashboard-v2.css`, `DriverSetupSyncWorker.kt`):** Sinkronisasi penuh POI/Dealing Range Chart Gold, mode kemudi `Auto | BUY | SELL`, aturan ketat `NO SETUP = NO ENTRY` dengan `Pantau Atas/Bawah`, deteksi `Liquidity Sweep` vs `Liquidity Run`, trigger M5 unbroken + SL Swing struktural, serta penyesuaian tangga Step-Trailing `R-Step 1.2R` (`BEP +1.2R` / `Lock +1.0R @ 2.2R`).
+  2. **Amy FX Academy 36 Bab >= 1.400 Kata & Kuis Anti-Bias (`apps/academy/*`, `amy-local-knowledge.js`):** Pendalaman materi di seluruh 36 bab, rendering `Panduan Praktik di Chart & Bedah Situasi Lapangan`, penyeimbangan slot jawaban kuis `A/B/C/D` tanpa petunjuk tebal sepihak, serta padanan `WITA (UTC+8)` di samping `WIB`.
+  3. **Candle Replay Viewport & Multi-TF Upgrades (`candle-replay.js`, `chart-engine.js`, `replay-engine.js`):** Transactional `setTimeframe`, helper `computeCursorVisibleRange` & `guardVisibleLogicalRange` agar pergantian M15/M5/M1 tetap terbingkai presisi pada kursor aktif.
+
 ## 2.0.0-pro.490
 
 - feat(academy,notifications): Perombakan menyeluruh Amy FX Academy Bab 01–36 dan sinkronisasi notifikasi HP dengan Adaptive Multi-Playbook v11:

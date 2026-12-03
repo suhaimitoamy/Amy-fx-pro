@@ -7216,6 +7216,7 @@ body.amyfx-module--ict .poi-secondary-actions .cockpit-journal-btn {
   display: flex;
   flex-direction: column;
   gap: 18px;
+  scroll-margin-top: 84px;
 }
 
 /* Row 1: Quiet Unboxed Context Line */
@@ -7234,12 +7235,117 @@ body.amyfx-module--ict .poi-secondary-actions .cockpit-journal-btn {
   font-variant-numeric: tabular-nums;
 }
 
+.adp-calm-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .adp-calm-sess {
   font-weight: 600;
   color: var(--ck-muted);
 }
 .adp-calm-sess.is-kz {
   color: var(--ck-gold);
+}
+
+/* Segmented Mode Control: Auto | BUY | SELL */
+.adp-mode-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid var(--ck-border);
+  background: rgba(15, 23, 42, 0.35);
+  gap: 2px;
+}
+
+body.amyfx-module--ict .adp-mode-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ck-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 4px 10px;
+  min-height: 26px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+body.amyfx-module--ict .adp-mode-btn:hover {
+  color: var(--ck-text);
+}
+body.amyfx-module--ict .adp-mode-btn.is-active {
+  background: rgba(255, 255, 255, 0.11);
+  color: #f8fafc;
+}
+body.amyfx-module--ict .adp-mode-btn[data-adp-mode="BUY"].is-active {
+  background: rgba(34, 197, 94, 0.18);
+  color: var(--ck-buy);
+}
+body.amyfx-module--ict .adp-mode-btn[data-adp-mode="SELL"].is-active {
+  background: rgba(239, 68, 68, 0.18);
+  color: var(--ck-sell);
+}
+
+:is(html[data-amyfx-theme="light"], html[data-theme="light"]) .adp-mode-seg {
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.12);
+}
+:is(html[data-amyfx-theme="light"], html[data-theme="light"]) body.amyfx-module--ict .adp-mode-btn.is-active {
+  background: #0F172A;
+  color: #FFFFFF;
+}
+:is(html[data-amyfx-theme="light"], html[data-theme="light"]) body.amyfx-module--ict .adp-mode-btn[data-adp-mode="BUY"].is-active {
+  background: #16a34a;
+  color: #FFFFFF;
+}
+:is(html[data-amyfx-theme="light"], html[data-theme="light"]) body.amyfx-module--ict .adp-mode-btn[data-adp-mode="SELL"].is-active {
+  background: #dc2626;
+  color: #FFFFFF;
+}
+
+/* Watch Zones Bar (Visible ONLY in Auto NO-TRADE state) */
+.adp-watch-zones {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid var(--ck-border-subtle);
+}
+.adp-watch-zones[hidden] {
+  display: none;
+}
+
+.adp-watch-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.adp-watch-k {
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: var(--ck-muted);
+}
+.adp-watch-k.is-sell { color: var(--ck-sell); }
+.adp-watch-k.is-buy { color: var(--ck-buy); }
+
+.adp-watch-v {
+  font-family: var(--ck-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ck-text);
+  text-align: right;
+  word-break: break-word;
 }
 
 /* Row 2: Dominant Single Verdict (Zero Nested Box, Zero Thick Left Border) */
@@ -7269,6 +7375,7 @@ body.amyfx-module--ict .poi-secondary-actions .cockpit-journal-btn {
 }
 .adp-status-text.is-triggered { color: var(--ck-buy); }
 .adp-status-text.is-armed { color: var(--ck-gold); }
+.adp-status-text.is-manual { color: var(--ck-gold); }
 .adp-status-text.is-blocked { color: var(--ck-sell); }
 
 .adp-side-text {
@@ -7316,6 +7423,9 @@ body.amyfx-module--ict .adaptive-deck--calm h2.adp-verdict-title,
   padding: 16px 0;
   gap: 0;
 }
+.adp-three-nums.is-no-trade {
+  opacity: 0.72;
+}
 
 .adp-metric-block {
   display: flex;
@@ -7349,6 +7459,10 @@ body.amyfx-module--ict .adp-metric-val {
 }
 body.amyfx-module--ict .adp-metric-val.is-buy { color: var(--ck-buy); }
 body.amyfx-module--ict .adp-metric-val.is-sell { color: var(--ck-sell); }
+body.amyfx-module--ict .adp-metric-val.is-muted { color: var(--ck-muted); }
+:is(html[data-amyfx-theme="light"], html[data-theme="light"]) body.amyfx-module--ict .adp-metric-val.is-buy { color: #059669 !important; }
+:is(html[data-amyfx-theme="light"], html[data-theme="light"]) body.amyfx-module--ict .adp-metric-val.is-sell { color: #DC2626 !important; }
+:is(html[data-amyfx-theme="light"], html[data-theme="light"]) body.amyfx-module--ict .adp-metric-val.is-muted { color: #64748B !important; }
 
 .adp-metric-sub {
   font-size: 12px;
@@ -7959,6 +8073,23 @@ body.amyfx-module--ict .adp-num.is-muted { color: var(--ck-muted); font-weight: 
   .adaptive-deck--calm {
     padding: 16px 16px 12px;
     gap: 14px;
+  }
+  .adp-calm-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .adp-calm-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .adp-watch-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .adp-watch-v {
+    text-align: left;
   }
   .adp-calm-actions {
     flex-direction: column;

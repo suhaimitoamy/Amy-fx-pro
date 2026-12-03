@@ -160,7 +160,7 @@
       </div>
       <div class="cockpit-mode-meta">
         <div class="cockpit-session-switch cockpit-trail-switch" role="group" aria-label="Mode Step-Trailing SL">
-          <button type="button" id="btn-trail-mode-rstep" class="cockpit-session-btn is-active" data-trail-mode="R_STEP" aria-pressed="true" title="Auto R-Step (BEP +2.5R · Lock +1.5R @ 4R · Step +1R · Validasi 8/8 Tahun Hijau)">R-Step 2.5R</button>
+          <button type="button" id="btn-trail-mode-rstep" class="cockpit-session-btn is-active" data-trail-mode="R_STEP" aria-pressed="true" title="Auto R-Step (BEP +1.2R selalu ≤ TP1 · Lock +1.0R @ +2.2R · Step +1R)">R-Step 1.2R</button>
           <button type="button" id="btn-trail-mode-fixed" class="cockpit-session-btn" data-trail-mode="FIXED_USD" aria-pressed="false" title="Gaya Manual Pips (+80p BEP · +150p Lock +50p · Tiap +50p naik +50p)">Pips 80/150</button>
         </div>
         <span class="cockpit-mode-clock" id="hero-clock">— WITA</span>
@@ -186,44 +186,63 @@
     </div>
 
     <!-- ══════════════════════════════════════
-         1B. KARTU KEPUTUSAN TUNGGAL (Adaptive Multi-Playbook)
-         3 Detik Scan: 1 Keputusan · 3 Angka · 1 Aksi Utama
+         1B. KOKPIT PETA FAKTA & TRIGGER M5 (Sinkron 100% Chart Gold)
+         Anti-Sinyal Paksa · Auto | BUY | SELL · Trigger M5 · SL Swing M5
          ══════════════════════════════════════ -->
-    <article id="card-adaptive-cockpit" class="cockpit-card adaptive-deck adaptive-deck--calm" aria-label="Keputusan Eksekusi Adaptif">
-      <!-- Baris 1: Konteks Ringkas Tanpa Pil (Unboxed Typography) -->
+    <article id="card-adaptive-cockpit" class="cockpit-card adaptive-deck adaptive-deck--calm" aria-label="Kokpit Peta Fakta dan Trigger M5">
+      <!-- Baris 1: Konteks Ringkas + Mode Kemudi (Auto | BUY | SELL) -->
       <div class="adp-calm-meta">
         <span id="adp-calm-context-line" class="adp-calm-ctx">Menyelaraskan H4 · H1 · M15 · M5…</span>
-        <span id="adp-calm-session-line" class="adp-calm-sess">—</span>
+        <div class="adp-calm-right">
+          <span id="adp-calm-session-line" class="adp-calm-sess">—</span>
+          <div class="adp-mode-seg" role="group" aria-label="Mode Eksekusi Kokpit">
+            <button type="button" class="adp-mode-btn is-active" id="btn-adp-mode-auto" data-adp-mode="AUTO" aria-pressed="true">Auto</button>
+            <button type="button" class="adp-mode-btn" id="btn-adp-mode-buy" data-adp-mode="BUY" aria-pressed="false">BUY</button>
+            <button type="button" class="adp-mode-btn" id="btn-adp-mode-sell" data-adp-mode="SELL" aria-pressed="false">SELL</button>
+          </div>
+        </div>
       </div>
 
       <!-- Baris 2: Satu Keputusan Utama (Focal Anchor Tunggal) -->
       <div class="adp-verdict-hero is-standby" id="adp-decision-strip">
         <div class="adp-verdict-kicker-row">
-          <span class="adp-status-text" id="adp-status-tag">Memantau</span>
+          <span class="adp-status-text" id="adp-status-tag">Pantau</span>
           <span class="adp-sep" aria-hidden="true">·</span>
-          <span class="adp-side-text" id="adp-side-tag">Netral</span>
+          <span class="adp-side-text" id="adp-side-tag">No Trade</span>
           <span class="adp-sep" aria-hidden="true">·</span>
-          <span class="adp-target-text" id="adp-target-mode-tag">Runner 2R–9R</span>
+          <span class="adp-target-text" id="adp-target-mode-tag">Sinkron Chart Gold</span>
         </div>
-        <h2 class="adp-verdict-title" id="adp-playbook-name">Memindai Playbook Aktif…</h2>
-        <p class="adp-verdict-cue" id="adp-headline-cue">Menyelaraskan struktur H4, H1, M15, posisi Dealing Range, dan konfirmasi zoom-in M5…</p>
+        <h2 class="adp-verdict-title" id="adp-playbook-name">Memindai Peta Chart Gold…</h2>
+        <p class="adp-verdict-cue" id="adp-headline-cue">Menyelaraskan zona POI, Dealing Range, dan konfirmasi zoom-in M5 dari Chart Gold…</p>
       </div>
 
-      <!-- Baris 3: Tiga Angka Utama (Entry · SL Ketat M5 · Target & BEP) -->
-      <div class="adp-three-nums" aria-label="Tiga Angka Eksekusi Utama">
+      <!-- Peta Area Pantau Chart Gold (Hanya tampil saat Auto = Pantau / No Trade) -->
+      <div class="adp-watch-zones" id="adp-watch-zones" aria-label="Area Pantau Chart Gold" hidden>
+        <div class="adp-watch-row">
+          <span class="adp-watch-k is-sell">Pantau Atas</span>
+          <strong class="adp-watch-v" id="adp-watch-upper">—</strong>
+        </div>
+        <div class="adp-watch-row">
+          <span class="adp-watch-k is-buy">Pantau Bawah</span>
+          <strong class="adp-watch-v" id="adp-watch-lower">—</strong>
+        </div>
+      </div>
+
+      <!-- Baris 3: Tiga Angka Utama (Trigger M5 · SL Swing M5 · Target Fresh & BEP) -->
+      <div class="adp-three-nums" id="adp-three-nums" aria-label="Tiga Angka Eksekusi Utama">
         <div class="adp-metric-block">
-          <span class="adp-metric-lbl">Trigger Entry M5</span>
-          <strong class="adp-metric-val" id="adp-plan-entry">—</strong>
-          <span class="adp-metric-sub" id="adp-m5-state-label">Menunggu break M5</span>
+          <span class="adp-metric-lbl">Zona Entry / Trigger M5</span>
+          <strong class="adp-metric-val is-muted" id="adp-plan-entry">—</strong>
+          <span class="adp-metric-sub" id="adp-m5-state-label">Menunggu setup valid</span>
         </div>
         <div class="adp-metric-block">
-          <span class="adp-metric-lbl">SL Ketat (Swing M5)</span>
-          <strong class="adp-metric-val is-sell" id="adp-plan-sl">—</strong>
+          <span class="adp-metric-lbl">SL Struktural (POI / M5)</span>
+          <strong class="adp-metric-val is-muted" id="adp-plan-sl">—</strong>
           <span class="adp-metric-sub" id="adp-risk-badge">Risiko —</span>
         </div>
         <div class="adp-metric-block">
-          <span class="adp-metric-lbl">Target &amp; Proteksi</span>
-          <strong class="adp-metric-val is-buy" id="adp-plan-swing-tp">—</strong>
+          <span class="adp-metric-lbl">Target Fresh &amp; BEP</span>
+          <strong class="adp-metric-val is-muted" id="adp-plan-swing-tp">—</strong>
           <span class="adp-metric-sub" id="adp-target-bep-sub">BEP — · Runner —</span>
         </div>
       </div>
@@ -243,13 +262,13 @@
         <details class="adp-disclosure" id="adp-disc-trailing">
           <summary class="adp-disclosure-sum">
             <span class="adp-disclosure-title">Tangga Step-Trailing &amp; Level M5</span>
-            <span class="adp-disclosure-meta" id="adp-disc-trail-meta">R-Step 2.5R</span>
+            <span class="adp-disclosure-meta" id="adp-disc-trail-meta">R-Step 1.2R</span>
           </summary>
           <div class="adp-disclosure-body adp-disc-two-col">
             <section class="adp-sub-col" aria-label="Tangga Step-Trailing SL">
               <div class="adp-col-head">
                 <span>Step-Trailing SL</span>
-                <span class="adp-col-sub" id="adp-trail-mode-caption">R-Step (+2.5R BEP · +4R Lock +1.5R)</span>
+                <span class="adp-col-sub" id="adp-trail-mode-caption">R-Step (+1.2R BEP ≤ TP1 · +2.2R Lock +1R)</span>
               </div>
               <table class="adp-trail-table" aria-label="Tangga Proteksi Profit Step Trailing">
                 <thead>
@@ -806,7 +825,7 @@
         <div class="cockpit-card-title">
           <h3>Audit Playbook Adaptif</h3>
         </div>
-        <span class="adp-audit-meta-inline" id="adp-audit-mode-badge">R-Step 2.5R · Validasi 2019–2026</span>
+        <span class="adp-audit-meta-inline" id="adp-audit-mode-badge">R-Step 1.2R · Validasi 2019–2026</span>
       </div>
       <div class="adp-audit-kpis" id="adp-audit-kpis">
         <div class="adp-audit-kpi"><span>Total Setup</span><strong id="adp-audit-total">0</strong></div>

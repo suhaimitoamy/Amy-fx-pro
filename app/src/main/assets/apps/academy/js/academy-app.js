@@ -795,7 +795,6 @@
               <span class="acd-stage-count acd-nums">${stageStat ? `${stageStat.completed}/${stageStat.total}` : ''}</span>
             </div>
           </div>
-          <p class="acd-stage-tagline">${esc(stage.tagline)}</p>
           ${advancedNoteHtml}
           <div class="acd-level-bar" aria-hidden="true"><span style="width:${stagePct}%"></span></div>
         </header>
@@ -1110,7 +1109,7 @@
 
       const exampleHtml = sec.exampleBox && Array.isArray(sec.exampleBox.rows)
         ? `<div class="acd-book-example">
-            <h3 class="acd-book-example-title">${esc(sec.exampleBox.title)}</h3>
+            <h3 class="acd-book-example-title">${fmtRich(sec.exampleBox.title)}</h3>
             <dl class="acd-book-example-list">
               ${sec.exampleBox.rows.map(r => `
                 <div class="acd-book-example-row">
@@ -1124,10 +1123,10 @@
 
       const tableHtml = sec.table && Array.isArray(sec.table.headers) && Array.isArray(sec.table.rows)
         ? `<div class="acd-book-table-wrap">
-            ${sec.table.caption ? `<p class="acd-book-table-caption">${esc(sec.table.caption)}</p>` : ''}
+            ${sec.table.caption ? `<p class="acd-book-table-caption">${fmtRich(sec.table.caption)}</p>` : ''}
             <table class="acd-book-table">
               <thead>
-                <tr>${sec.table.headers.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr>
+                <tr>${sec.table.headers.map(h => `<th scope="col">${fmtRich(h)}</th>`).join('')}</tr>
               </thead>
               <tbody>
                 ${sec.table.rows.map(row => `<tr>${row.map((cell, cIdx) => `<td class="${cIdx === 0 ? 'is-lead' : ''}">${fmtBookRich(cell)}</td>`).join('')}</tr>`).join('')}
@@ -1137,18 +1136,19 @@
         : '';
 
       const calloutTone = sec.callout?.tone || 'tip';
-      const calloutBadge = calloutTone === 'warn' ? 'Perhatian' : calloutTone === 'story' ? 'Contoh Nyata' : 'Catatan Praktis';
+      const defaultCalloutBadge = calloutTone === 'warn' ? 'Perhatian' : calloutTone === 'story' ? 'Contoh Nyata' : 'Catatan Praktis';
+      const calloutBadge = (sec.callout && sec.callout.kicker) ? sec.callout.kicker : defaultCalloutBadge;
       const calloutHtml = sec.callout
         ? `<aside class="acd-book-callout is-${esc(calloutTone)}" aria-label="${esc(calloutBadge)}">
             <p class="acd-book-callout-kicker">${esc(calloutBadge)}</p>
-            <h3 class="acd-book-callout-title">${esc(sec.callout.title)}</h3>
+            <h3 class="acd-book-callout-title">${fmtRich(sec.callout.title)}</h3>
             <p class="acd-book-callout-body">${fmtBookRich(sec.callout.body)}</p>
           </aside>`
         : '';
 
       const secNum = sec.number || `${lesson.stepNumber || lesson.number}.${idx + 1}`;
       const inlineDiagram = idx === diagramIdx
-        ? renderDiagramCard(lesson, `Ilustrasi Bab ${fmtStep(lesson)} · Bagian ${secNum}`)
+        ? renderDiagramCard(lesson, 'Ilustrasi Visual')
         : '';
 
       const inlineLab = idx === labIdx && lesson.id === 'lot-leverage-margin-equity'
@@ -1158,7 +1158,7 @@
       return `<section class="acd-book-chapter-sec" id="${secId}" aria-labelledby="${secId}-h">
         <h2 id="${secId}-h" class="acd-book-h2">
           <span class="acd-book-sec-num acd-nums">${esc(secNum)}</span>
-          <span>${esc(sec.heading)}</span>
+          <span>${fmtRich(sec.heading)}</span>
         </h2>
         ${paras}
         ${exampleHtml}
@@ -1170,6 +1170,52 @@
       </section>`;
     }).join('');
 
+    const hasMappingSteps = Array.isArray(lesson.mappingSteps) && lesson.mappingSteps.length > 0;
+    const hasDecisionTree = Array.isArray(lesson.decisionTree) && lesson.decisionTree.length > 0;
+    const hasFailedCase = Boolean(lesson.failedCase && (lesson.failedCase.context || lesson.failedCase.whyFailed));
+
+    const fieldGuideHtml = (hasMappingSteps || hasDecisionTree || hasFailedCase)
+      ? `<section class="acd-book-chapter-sec acd-book-field-guide" id="acd-sec-field-guide" aria-labelledby="acd-field-guide-h">
+          <h2 id="acd-field-guide-h" class="acd-book-h2">
+            <span class="acd-book-sec-num acd-nums">SOP</span>
+            <span>Panduan Praktik di Chart &amp; Bedah Situasi Lapangan</span>
+          </h2>
+          ${hasMappingSteps
+            ? `<div class="acd-book-example">
+                <h3 class="acd-book-example-title">Langkah Praktik Mekanis di Chart XAU/USD</h3>
+                <ol class="acd-step-list">${lesson.mappingSteps.map(s => `<li>${fmtBookRich(s)}</li>`).join('')}</ol>
+              </div>`
+            : ''}
+          ${hasDecisionTree
+            ? `<div class="acd-field-decision-wrap">
+                <h3 class="acd-book-example-title" style="margin:18px 0 10px;">Menyikapi Situasi Abu-Abu (IF → THEN)</h3>
+                <div class="acd-decision-stack">
+                  ${lesson.decisionTree.map((item, i) => `
+                    <div class="acd-decision-card">
+                      <p class="acd-decision-q"><span class="acd-decision-tag acd-nums">Situasi ${i + 1}</span> ${fmtBookRich(item.condition)}</p>
+                      <p class="acd-decision-a"><span class="acd-decision-tag acd-decision-tag--then">Tindakan</span> ${fmtBookRich(item.action)}</p>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>`
+            : ''}
+          ${hasFailedCase
+            ? `<aside class="acd-book-callout is-warn" aria-label="Bedah Kasus Gagal">
+                <p class="acd-book-callout-kicker">Bedah Kasus Gagal di Chart Nyata</p>
+                <h3 class="acd-book-callout-title">${esc(lesson.failedCase.title || 'Mengapa Setup Terlihat Mirip Justru Kena SL')}</h3>
+                <p class="acd-book-callout-body">${fmtBookRich(lesson.failedCase.context)} <strong>Penyebabnya:</strong> ${fmtBookRich(lesson.failedCase.whyFailed)}</p>
+              </aside>`
+            : ''}
+        </section>`
+      : '';
+
+    const takeawaysHtml = Array.isArray(lesson.keyTakeaways) && lesson.keyTakeaways.length > 0
+      ? `<section class="acd-book-takeaways" aria-label="Inti penting bab ini">
+          <p class="acd-section-kicker">Inti Penting</p>
+          <ul>${lesson.keyTakeaways.map(item => `<li>${fmtBookRich(item)}</li>`).join('')}</ul>
+        </section>`
+      : '';
+
     const bridgeHtml = lesson.bridgeNext
       ? `<section class="acd-book-bridge" aria-label="Jembatan ke bab berikutnya">
           <p class="acd-section-kicker">Menuju Bab Berikutnya</p>
@@ -1177,7 +1223,7 @@
         </section>`
       : '';
 
-    return `${sectionsHtml}${bridgeHtml}`;
+    return `${sectionsHtml}${fieldGuideHtml}${takeawaysHtml}${bridgeHtml}`;
   }
 
   function renderClassicSingleFlowBody(lesson) {
@@ -1241,8 +1287,6 @@
     const lesson = C.getLessonById(state.activeLessonId);
     if (!lesson) return renderOverview();
 
-    const stage = C.getStageById(lesson.stageId);
-    const isMastered = C.isLessonMastered(state.progress, lesson.id);
     const adj = C.getAdjacentLessons(lesson.id);
     const nextUnlocked = adj.next ? C.canOpenLesson(state.progress, adj.next.id) : true;
 
@@ -1318,9 +1362,7 @@
       <main class="acd-reader">
         <article class="acd-article acd-book-article" id="acdBookTop">
           <header class="acd-lesson-header acd-book-header">
-            <p class="acd-breadcrumb">${esc(stage ? `${stage.code} · ${stage.title}` : '')} · Bab ${fmtStep(lesson)} dari ${C.LESSONS.length} · ${lesson.readMinutes} menit baca · ${isMastered ? 'Dikuasai ✓' : 'Wajib Uji Paham ≥80%'}</p>
             <h1>${esc(lesson.title)}</h1>
-            <p class="acd-lesson-summary">${esc(lesson.subtitle || lesson.summary)}</p>
             <div class="acd-lesson-actions">
               <button type="button" class="acd-btn-secondary ${state.bookmarks.includes(String(lesson.id)) ? 'is-saved' : ''}" id="acdToggleBookmarkBtn">
                 ${state.bookmarks.includes(String(lesson.id)) ? '★ Tersimpan' : '☆ Simpan Bab'}

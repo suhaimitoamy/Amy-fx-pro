@@ -45,10 +45,9 @@
           number: '15.1',
           heading: 'Mengapa Candle Daily Tidak Pernah Naik atau Turun Lurus? (Mekanisme Liquidity AMD)',
           paragraphs: [
-            'Setelah menyusun *Daily Bias* pada Bab 14, pertanyaan praktis berikutnya adalah: **jika bias hari ini Bullish, mengapa saat Sesi London dibuka harga emas justru sering turun dulu `40–70 pips` menembus Low sesi Asia sebelum akhirnya terbang naik?**',
-            'Bagi trader ritel yang terbiasa memakai indikator *breakout*, penurunan awal sesi tersebut terlihat seperti sinyal jual yang sangat meyakinkan. Namun dalam metodologi ICT, gerakan awal yang berlawanan dengan tren harian itulah justru **bahan bakar wajib** agar candle harian bisa bergerak besar.',
-            'Secara mekanis, satu batang candle harian (`Daily`) terdiri dari empat titik harga: **Open**, **Low**, **High**, dan **Close**. Pada hari **Bullish (`OLHC`)**, algoritma jarang sekali bergerak langsung dari `Open` ke `High` tanpa *Lower Wick*. Sebaliknya, harga terlebih dahulu turun di bawah harga pembukaan untuk memicu *Sell Stop* ritel dan menjemput order *Buy* institusi di harga diskon, baru kemudian melesat ke atas.',
-            'Urutan pembentukan candle harian ini disebut **Power of Three (`AMD`)** karena berjalan dalam tiga fase berurutan: **Accumulation → Manipulation → Distribution**.'
+            '**Power of Three (`AMD`)** adalah pola siklus pembentukan satu candle harian yang selalu berjalan dalam tiga fase berurutan: **Accumulation** (akumulasi order mendatar di Sesi Asia), **Manipulation** (gerakan tipuan melawan bias untuk menyapu likuiditas yang disebut **Judas Swing**), dan **Distribution** (ekspansi arah sebenarnya menuju target `DOL`), dengan garis **NY Midnight Open (`00:00 NY`)** sebagai patokan harga murah vs mahal intraday.',
+            'Memahami siklus ini menjawab pertanyaan klasik di pasar Gold: **jika bias hari ini Bullish, mengapa saat Sesi London dibuka harga emas justru sering turun dulu `40–70 pips` menembus Low sesi Asia sebelum akhirnya terbang naik?** Bagi trader ritel yang terbiasa memakai indikator *breakout*, penurunan awal sesi tersebut terlihat seperti sinyal jual yang sangat meyakinkan. Namun dalam metodologi ICT, gerakan awal yang berlawanan dengan tren harian itulah justru **bahan bakar wajib** agar candle harian bisa bergerak besar.',
+            'Secara mekanis, satu batang candle harian (`Daily`) terdiri dari empat titik harga: **Open**, **Low**, **High**, dan **Close**. Pada hari **Bullish (`OLHC`)**, algoritma jarang sekali bergerak langsung dari `Open` ke `High` tanpa *Lower Wick*. Sebaliknya, harga terlebih dahulu turun di bawah harga pembukaan untuk memicu *Sell Stop* ritel dan menjemput order *Buy* institusi di harga diskon, baru kemudian melesat ke atas.'
           ]
         },
         {
@@ -289,8 +288,8 @@
           number: '16.1',
           heading: 'Prinsip "Time > Price": Mengapa Pola Sempurna di Jam Sepi Sering Gagal?',
           paragraphs: [
-            'Pada Bab 06 Anda sudah mengenal pembagian umum tiga sesi pasar dunia. Namun bagi trader institusional, mengetahui perbedaan pagi, sore, dan malam secara kasar saja tidak cukup. Salah satu hukum paling terkenal dalam metodologi ICT adalah **"Time first, then Price"**—periksa jamnya terlebih dahulu sebelum Anda menilai bentuk *candlestick* atau *Fair Value Gap*.',
-            'Mengapa waktu lebih menentukan daripada bentuk pola di grafik? Karena algoritma pengiriman harga (*IPDA*) tidak menyuntikkan volume Liquidity secara merata sepanjang `24` jam:',
+            '**Killzone** adalah jendela waktu jam sibuk institusional (London & New York) tempat sebagian besar ekspansi harian Gold terjadi, **ICT Macro** adalah jendela algoritmik 20 menit (`xx:50–xx:10 NY`) saat injeksi likuiditas memicu pembalikan atau akselerasi cepat, dan **Silver Bullet** adalah jendela fokus 60 menit berprobabilitas tinggi untuk membidik setup *Sweep + FVG*.',
+            'Salah satu hukum paling terkenal dalam metodologi ICT adalah **"Time first, then Price"**—periksa jamnya terlebih dahulu sebelum Anda menilai bentuk *candlestick* atau *Fair Value Gap*. Mengapa waktu lebih menentukan daripada bentuk pola di grafik? Karena algoritma pengiriman harga (*IPDA*) tidak menyuntikkan volume Liquidity secara merata sepanjang `24` jam:',
             '1. **Di Luar Jendela Aktif (*Dead Zone*, misal `11:30–13:30 WITA` atau `17:30–19:30 WITA`):** Meja perdagangan bank besar sedang sepi atau beristirahat. `FVG` dan `Order Block` yang tampak sangat rapi di `M5` tidak memiliki dorongan volume untuk mencapai `DOL`, sehingga harga bolak-balik menggerogoti Stop Loss.',
             '2. **Di Dalam Killzone, Macro, & Silver Bullet:** Pesanan institusional Eropa atau Amerika Serikat masuk serempak membuka atau menyeimbangkan posisi harian. Pada jendela inilah pergerakan `$10–$25` (`100–250 pips`) di Gold bisa tuntas dengan bersih dalam waktu `15–60` menit.',
             'Dengan membatasi tombol eksekusi hanya di dalam jendela waktu resmi, sebagian besar sinyal palsu harian otomatis tersaring sebelum Anda mengeluarkan uang sepeser pun.'
@@ -538,8 +537,8 @@
           number: '17.1',
           heading: 'Rantai Transmisi Makro: Mengapa Data Ekonomi AS Mengguncang Emas Seketika?',
           paragraphs: [
-            'Karena `XAU/USD` diukur dalam **Dolar Amerika Serikat (`USD`)** dan emas sendiri adalah aset tanpa imbal hasil bunga (*non-yielding asset*), hampir setiap lonjakan ekstrem `XAU/USD` bersumber dari perubahan ekspektasi suku bunga **Federal Reserve (`The Fed`)**.',
-            'Memahami rantai transmisi makro di balik layar membuat Anda tidak mudah terkecoh oleh reaksi sesaat:',
+            '**Berita Ekonomi *Red Folder USD*** adalah rilis data makro berdampak tinggi Amerika Serikat (`CPI`, `NFP`, `FOMC`, `PCE`, `ISM`) yang menggerakkan ekspektasi suku bunga The Fed secara mendadak, sedangkan **Protokol News Lock** adalah aturan penguncian eksekusi (`-15 menit` sebelum hingga `+30 menit` sesudah rilis) agar akun terlindungi dari lonjakan spread dan *slippage* ekstrem.',
+            'Karena `XAU/USD` diukur dalam **Dolar Amerika Serikat (`USD`)** dan emas sendiri adalah aset tanpa imbal hasil bunga (*non-yielding asset*), hampir setiap lonjakan ekstrem `XAU/USD` bersumber dari perubahan ekspektasi suku bunga **Federal Reserve (`The Fed`)**. Memahami rantai transmisi makro di balik layar membuat Anda tidak mudah terkecoh oleh reaksi sesaat:',
             '1. **Data Ekonomi AS Panas (Inflasi `CPI/PCE` tinggi atau `NFP` kuat):** Pasar memperkirakan The Fed harus menahan suku bunga tinggi lebih lama (*hawkish*). Imbal hasil obligasi AS (**`US10Y`**) dan indeks Dolar (**`DXY`**) melonjak → memegang emas menjadi kurang menarik → **`XAU/USD` cenderung tertekan turun**.',
             '2. **Data Ekonomi AS Melemah / Sinyal Dovish:** Ekspektasi pemangkasan suku bunga meningkat → **`US10Y` & `DXY` melemah** → biaya peluang memegang emas turun → **`XAU/USD` cenderung menguat**.',
             '3. **Mengapa Tidak Boleh Menebak dari Angka Rilis Saja?** Sering kali angka `CPI` keluar sesuai atau sedikit lebih panas dari ekspektasi, tetapi emas malah melonjak dulu `$12` menyapu `BSL` sebelum akhirnya jatuh `$30` (*Buy the Rumor, Sell the News* / jebakan Liquidity). Institusi menggunakan detik rilis berita untuk menyapu dua sisi kolam `Stop Loss` lebih dulu!'
@@ -615,9 +614,9 @@
         },
         {
           number: '17.6',
-          heading: 'Ringkasan Bagian III (Panduan Bias & Waktu) + Checklist Keselamatan Berita',
+          heading: 'Checklist Keselamatan Berita & Ringkasan Kerangka Bias–Waktu',
           paragraphs: [
-            'Dengan selesainya Bab 17, seluruh kerangka **Bagian III: Panduan Bias & Waktu** kini lengkap. Anda tidak lagi masuk ke pasar dengan mata tertutup: Anda tahu ke mana harga tertarik (**DOL Bab 13**), apa bias harian dan batas batalnya (**Daily Bias Bab 14**), bagaimana manipulasi harian terbentuk (**AMD & NY Midnight Open Bab 15**), kapan waktu terbaik mengeksekusi (**Killzone, Macro, Silver Bullet Bab 16**), serta kapan harus mengunci tangan dari badai berita (**News Lock Bab 17**).'
+            'Dengan menggabungkan **Draw on Liquidity (`DOL`)**, **Daily Bias & Garis Invalidasi**, siklus **AMD & NY Midnight Open**, jadwal **Killzone/Macro/Silver Bullet**, serta **Protokol News Lock**, Anda tidak lagi masuk ke pasar dengan mata tertutup. Gunakan checklist keselamatan di bawah ini setiap malam sebelum membuka sesi New York.'
           ],
           callout: {
             tone: 'tip',
@@ -766,8 +765,7 @@
           number: '14.1',
           heading: 'Prinsip Daily Bias: Filter Probabilitas Harian vs Jebakan Bias Subjektif',
           paragraphs: [
-            'Setelah memahami ke mana harga tertarik (`Draw on Liquidity`, Bab 13), langkah berikutnya adalah merangkumnya menjadi arah prioritas satu hari penuh yang disebut **Daily Bias**.',
-            '**Daily Bias adalah arah prioritas transaksi untuk sesi hari ini (`Bullish`, `Bearish`, atau `Netral`) yang dibangun dari bukti struktur candle harian dan target `DOL` Fresh terdekat.** Pahami perbedaan krusial ini: **Daily Bias BUKAN ramalan mutlak** bahwa candle Daily hari ini wajib ditutup hijau atau merah.',
+            '**Daily Bias** adalah arah prioritas transaksi untuk sesi hari ini (`Bullish`, `Bearish`, atau `Netral`) yang dibangun dari bukti struktur candle harian (**Next-Day Expansion**) dan target **`Draw on Liquidity (DOL)` Fresh** terdekat. Pahami perbedaan krusial ini: **Daily Bias BUKAN ramalan mutlak** bahwa candle Daily hari ini wajib ditutup hijau atau merah.',
             'Mengapa memperlakukan Daily Bias sebagai *ramalan mutlak* sangat berbahaya? Karena hal itu melahirkan penyakit psikologis bernama **Bias Subjektif**—yaitu ketika seorang trader sudah jatuh cinta pada opininya di pagi hari (misalnya *"hari ini Gold pasti terbang"*), sehingga ketika struktur `H1` berbalik mencetak `Bearish BOS` di Sesi London, ia tetap memaksakan entry Buy berkali-kali hingga akun hancur.',
             'Sebaliknya, Daily Bias yang sehat memberi dua manfaat sekaligus: **(1) menyaring setup berprobabilitas rendah** yang melawan arus utama, dan **(2) menyediakan garis batal objektif** untuk mengakui bahwa kondisi pasar telah berubah.'
           ]
@@ -776,7 +774,7 @@
           number: '14.2',
           heading: 'Struktur Candle Daily & 4 Pola Next-Day Expansion pada Gold (XAU/USD)',
           paragraphs: [
-            'Cara tercepat menyusun Daily Bias setiap pagi dalam 60 detik adalah membuka grafik **Daily (`D1`)** `XAU/USD`, lalu membandingkan penutupan candle kemarin (*Previous Day Candle*) terhadap *High* dan *Low* candle 2 hari lalu (**Model Next-Day Expansion**). Prinsipnya tetap sama dengan Bab 09 & Bab 12: apakah pasar **menerima** harga di luar batas lama (*Body Close*) atau **menolak** setelah mengambil Liquidity (*Wick Sweep*)?'
+            'Cara tercepat menyusun Daily Bias setiap pagi dalam 60 detik adalah membuka grafik **Daily (`D1`)** `XAU/USD`, lalu membandingkan penutupan candle kemarin (*Previous Day Candle*) terhadap *High* dan *Low* candle 2 hari lalu (**Model Next-Day Expansion**). Prinsip utamanya sederhana: apakah pasar **menerima** harga di luar batas lama (*Body Close*) atau **menolak** setelah mengambil Liquidity (*Wick Sweep*)?'
           ],
           table: {
             caption: '4 Pola Penutupan Candle Daily (Next-Day Expansion) + Outside Bar pada XAU/USD',
@@ -1181,7 +1179,8 @@
           heading: 'Hukum Struktur vs Lot: Mengapa Stop Loss Jarak Tetap ($2) Menghancurkan Akun Gold',
           shortTitle: 'SL Struktural vs Jarak Tetap',
           paragraphs: [
-            'Pada Bab 03 Anda telah mempelajari rumus ukuran posisi (`Lot = Risiko $ ÷ [Jarak SL $ × 100]`) agar kerugian satu transaksi selalu terkunci di angka `0,5%–1%` saldo. Namun kesalahan fatal yang sangat sering terjadi di lapangan adalah membalik rumus itu: **menentukan ukuran lot besar terlebih dahulu lalu memaksakan jarak SL tetap `$2,00` (20 pips)** di setiap kondisi pasar.',
+            '**Stop Loss Struktural** adalah batas pemutus rugi yang diletakkan di luar titik invalidasi struktur asli (`Swing/Sweep`) — bukan jarak acak tetap `$2` — dengan **Buffer Spread** sebagai ruang napas selisih Bid/Ask, sedangkan **Target Liquidity Bertingkat (`TP1/TP2`)** adalah penempatan target profit secara terukur di depan kolam likuiditas terdekat hingga `DOL` utama.',
+            'Kesalahan fatal yang sangat sering terjadi di lapangan adalah membalik rumus posisi (`Lot = Risiko $ ÷ [Jarak SL $ × 100]`): **menentukan ukuran lot besar terlebih dahulu lalu memaksakan jarak SL tetap `$2,00` (20 pips)** di setiap kondisi pasar.',
             'Secara karakteristik, volatilitas XAU/USD berubah drastis antarsesi dan antarhari (kisaran **ADR 5 Hari** emas lazimnya `$25–$55` per hari). Ketika kaki Sweep + MSS M5 di sesi New York memiliki jarak invalidasi struktural `$4,50`, memaksakan SL hanya `$2,00` di tengah kotak FVG berarti menaruh order penghenti di dalam area fluktuasi normal — hasilnya Anda berulang kali terkena SL lalu menyaksikan harga terbang searah analisis Anda.',
             'Hukum baku manajemen risiko ICT bersifat searah: **struktur grafik menentukan di mana titik invalidasi (SL) harus berada, sedangkan rumus Lot yang menyesuaikan ukuran posisi** agar nominal kerugian dalam dolar tetap persis `0,5%–1%`.'
           ]
@@ -1205,11 +1204,13 @@
         },
         {
           number: '28.3',
-          heading: 'Skema Target Liquidity Bertingkat: TP1 Internal vs TP2 DOL (Batas ADR)',
-          shortTitle: 'TP1 & TP2 Berbasis DOL',
+          heading: 'Slippage Berita pada SL vs TP, Plafon Lebar SL (ATR/ADR) & Skema Target Bertingkat',
+          shortTitle: 'Slippage, Plafon SL & TP1/TP2',
           paragraphs: [
+            'Selain spread normal harian, pahami perbedaan perilaku eksekusi **Stop Loss** dan **Take Profit** ketika pasar mengalami lonjakan volatilitas (*gap* berita): **Stop Loss** adalah *Market Stop Order* — begitu harga melompati garis SL saat rilis CPI atau NFP, broker mengeksekusi penutupan pada harga likuiditas pertama yang tersedia sehingga dapat menimbulkan ***negative slippage*** sebesar `-$1,00` hingga `-$4,00` (risiko `1%` mendadak membengkak menjadi `1,8%`). Sebaliknya, **Take Profit** adalah *Limit Order* yang hanya terisi di harga target atau lebih baik (*positive slippage*). Inilah alasan praktis mengapa aturan **News Lock** tidak terpisahkan dari rekayasa SL.',
+            'Perhatikan pula **Plafon Lebar SL Berbasis ADR 5 Hari (`≤ 25%–30% ADR`)**: meskipun jarak SL wajib mengikuti struktur, tidak setiap struktur layak dikejar. Jika **ADR 5 Hari** emas hari itu `$40` dan kaki sweep M15 menuntut SL struktural selebar `$13,00` (`32,5%` ADR), maka sekadar mencapai `TP1 (2R)` saja membutuhkan gerak tambahan `$26,00` (`65%` ADR) — probabilitasnya anjlok tajam. Apabila jarak SL struktural melampaui **`25%–30% ADR`** (lazimnya `> $8–$10` pada hari normal), **tolak entry agresif di tepi atas zona**; tunggu retracement lebih dalam ke `50% CE` / `OTE (0,705)` untuk memangkas jarak SL secara sehat tanpa menggeser titik invalidasi, atau lewati setup tersebut.',
             'Sebagaimana Stop Loss berjangkar pada struktur invalidasi, **Take Profit** tidak pernah ditentukan berdasarkan kebutuhan uang pribadi ("ingin profit $50 hari ini"). Algoritma menggerakkan emas dari satu Liquidity Pool menuju Liquidity Pool berikutnya. Terapkan **Skema 2 Tingkat Target**:',
-            '1. **TP1 — Liquidity Pool Internal Terdekat (`1,5R – 2,2R`):** Diletakkan tepat di depan Liquidity Pool realistis pertama searah bias (Swing High/Low M15 terbaru, Asia High/Low, atau tepi HTF FVG pertama). TP1 wajib memberi ruang minimal **`1 : 1,8 – 1 : 2`** sebagai tempat mengamankan sebagian besar posisi (*Partial Close* di Bab 29).',
+            '1. **TP1 — Liquidity Pool Internal Terdekat (`1,5R – 2,2R`):** Diletakkan tepat di depan Liquidity Pool realistis pertama searah bias (Swing High/Low M15 terbaru, Asia High/Low, atau tepi HTF FVG pertama). TP1 wajib memberi ruang minimal **`1 : 1,8 – 1 : 2`** sebagai tempat mengamankan sebagian besar posisi (*Partial Close*).',
             '2. **TP2 — Draw on Liquidity (DOL) Eksternal H1 (`3R – 5R+`):** Diletakkan tepat di depan target utama harian (`PDH/PDL`, `London High/Low`, atau `EQH/EQL` H1), dengan satu syarat mutlak: **cek ADR 5 Hari Gold**. Jika harga hari ini sudah bergerak `$42` dari total ADR `$45`, jangan memasang TP2 sejauh `$20` lagi — realistiskan keluar penuh di TP1 atau target terdekat.'
           ]
         },
@@ -1407,8 +1408,8 @@
           heading: 'Dilema R-Multiple: Mengapa BEP Dini (+0,4R) & Tanpa Pengamanan Sama-Sama Merugikan',
           shortTitle: 'Dilema Posisi Aktif',
           paragraphs: [
-            'Banyak trader mengira pekerjaan mereka selesai begitu tombol Buy atau Sell ditekan. Padahal di pasar emas, cara Anda mengelola posisi selama berstatus terbuka (*running trade*) mampu membalikkan sistem bermuatan positif menjadi rugi atau impas.',
-            'Secara statistik, ada dua kutub kesalahan yang sama-sama menghancurkan kurva ekuitas XAU/USD:',
+            '**Manajemen Posisi Aktif** adalah protokol mekanis untuk mengelola transaksi saat sedang berjalan (*running trade*) melalui tiga alat utama: **Partial Close** (menutup sebagian volume lot di `TP1` untuk mengunci profit riil), **Breakeven (`BEP+`)** (menggeser Stop Loss ke harga entry + spread agar sisa posisi bebas risiko), dan **Batas Berhenti Harian (*Daily Loss Guard*)** untuk menghentikan trading saat batas rugi harian tercapai.',
+            'Banyak trader mengira pekerjaan mereka selesai begitu tombol Buy atau Sell ditekan. Padahal di pasar emas, cara Anda mengelola posisi selama berstatus terbuka mampu membalikkan sistem bermuatan positif menjadi rugi atau impas. Secara statistik, ada dua kutub kesalahan yang sama-sama menghancurkan kurva ekuitas XAU/USD:',
             '1. **Menggeser SL ke BEP Terlalu Dini (`+0,3R s.d. +0,6R`):** Baru melihat floating profit `$3` pada target risiko `$6`, trader panik menggeser SL ke titik entry demi "aman dari rugi". Pada emas, retracement normal M5 sebelum melanjutkan impuls hampir selalu menguji kembali batas dalam FVG/entry. Akibatnya Anda berulang kali keluar di `$0,00` padahal 15 menit kemudian harga meluncur mulus ke `+3R` (*expectancy* terpotong habis karena posisi menang Anda berubah jadi BE sementara posisi kalah tetap `-1R`).',
             '2. **Mengincar `+4R/+5R` Tanpa Partial Sama Sekali:** Di kutub berlawanan, harga sudah menyapu Liquidity Pool TP1 (`+2R`), tetapi Anda tidak menutup sepeser pun karena serakah mengejar DOL terjauh. Begitu sesi berganti atau muncul penolakan HTF, `+2R` yang sudah di depan mata berbalik menjadi `-1R` penuh. Emosi terluka akibat profit berubah jadi loss inilah pemicu terbesar *revenge trading*.'
           ]
@@ -1421,7 +1422,8 @@
             'Untuk memetik hasil terbaik dari kedua kutub tersebut tanpa memotong kaki pemenang, jalankan **Protokol 3 Fase Berbasis Struktur** (bukan berdasarkan perasaan atau Trailing Stop otomatis sempit `10–15 pips` yang mudah disapu wick emas):',
             '1. **Fase 1 — Zona Bebas Sentuh (`0R` s.d. `< +1,5R`):** Jangan menyentuh SL maupun tombol close sedikit pun. Biarkan harga bernapas menguji retracement internal di dalam range. SL hanya boleh berada di titik invalidasi awal.',
             '2. **Fase 2 — Pengamanan Wajib di `TP1` (`≥ +1,5R – +2,0R`) atau Break Struktur Baru:** Begitu harga menyentuh **TP1 Liquidity Pool terdekat**, segera tutup **Partial Close `60%–75%` volume posisi** untuk mengunci uang riil masuk ke saldo akun, lalu geser SL sisa `25%–40%` lot ke **`BEP+` (`entry + spread/komisi ≈ +$0,35 s.d. +$0,50`)**. Sejak detik ini, seluruh risiko modal Anda pada transaksi tersebut nol mutlak (*risk-free*).',
-            '3. **Fase 3 — *Step-Trailing* Struktural Saat Mencapai `+2,5R+` Menuju TP2:** Ketika sisa posisi *runner* bergerak melampaui `+2,5R` dan membentuk Swing Low baru yang jelas (untuk Buy) atau Swing High baru yang jelas (untuk Sell) di M5/M15, pindahkan SL trailing secara manual tepat di belakang ayunan baru tersebut — **bukan** trailing robot jarak tetap setiap 10 pips.'
+            '3. **Fase 3 — *Step-Trailing* Struktural & Sinyal Keluar Dini `Opposing iFVG` (`+2,5R+`):** Ketika sisa posisi *runner* bergerak melampaui `+2,5R` dan membentuk Swing Low baru yang jelas (untuk Buy) atau Swing High baru yang jelas (untuk Sell) di M5/M15, pindahkan SL trailing secara manual tepat di belakang ayunan baru tersebut — **bukan** trailing robot jarak tetap setiap 10 pips. Pengecualian keluar dini yang sah: jika *runner* baru saja menyentuh HTF POI penghalang di depan TP2 lalu candle M5/M15 menutup **Body Close menembus balik FVG terakhir membentuk `opposing iFVG`** (misalnya `-iFVG` muncul saat Anda sedang Buy), tutup sisa *runner* secara disiplin untuk mengamankan `+2,5R` daripada menontonnya kembali menyentuh `BEP+`.',
+            '4. **Aturan Ketat *Re-Entry / Scaling-In* di Hari Tren Ekstrem:** Pada hari ekspansi besar (seperti Rabu Classic Expansion saat harga membentuk jeda *Re-Accumulation* baru menuju DOL jauh), Anda **hanya boleh membuka posisi lanjutan (re-entry)** apabila dua syarat mutlak terpenuhi bersamaan: **(a)** posisi pertama sudah **bebas risiko (`BEP+`)** sehingga total risiko terbuka seluruh akun tetap tidak melampaui **`1%`**, dan **(b)** terbentuk struktur **Sweep internal + FVG/OB baru yang terpisah** di sisi kanan kurva. Dilarang keras melakukan *averaging down* atau *over-layering* saat posisi pertama masih minus atau belum risk-free.'
           ]
         },
         {
@@ -1710,11 +1712,13 @@
       bookSections: [
         {
           number: '30.1',
-          heading: 'Mengapa Teknik yang Profitabel Tetap Bisa Merugi: Kebocoran Eksekusi di Dunia Nyata',
-          shortTitle: 'Kebocoran Eksekusi Nyata',
+          heading: 'Kebocoran Eksekusi Nyata & Sinyal Peringatan Dini Live Tilt (Protokol Hard Reset)',
+          shortTitle: 'Kebocoran & Sinyal Live Tilt',
           paragraphs: [
-            'Saat meninjau tab **Performa → Kebocoran** di **Jurnal Trading Amy FX Pro**, banyak trader mendapati kenyataan mengejutkan: apabila hanya menghitung transaksi yang benar-benar memenuhi seluruh checklist (`Sesuai Plan`), sistem mereka sebenarnya menghasilkan profit yang sehat. Namun saldo total tetap minus karena **5 hingga 6 transaksi emosional** yang memakan habis keuntungan 15 transaksi disiplin.',
-            'Hal ini terjadi karena pasar emas berkecepatan tinggi secara otomatis memicu respons psikologis manusia: rasa takut kehilangan peluang (**FOMO**), ego terluka setelah rugi (**Revenge**), keraguan berlebihan (**Analysis Freeze**), dan rasa tak terkalahkan setelah menang (**Euphoria**). Mengandalkan "niat baik untuk sabar besok" nyaris tidak pernah berhasil — pengendaliannya menuntut **aturan pagar mekanis** yang mengunci tangan Anda sebelum klik terjadi.'
+            '**Psikologi Eksekusi** adalah disiplin mengendalikan reaksi emosional (`FOMO`, `Revenge Trading`, `Analysis Freeze`, dan `Live Tilt`) memakai pagar aturan mekanis, sedangkan **Protokol Jurnal 100 Sample** adalah pengujian statistik bertahap (`50 Backtest + 30 Forward Demo/Cent + 20 Live Terukur`) untuk memverifikasi keunggulan sistem sebelum menaikkan modal.',
+            'Saat meninjau tab **Performa → Kebocoran** di **Jurnal Trading Amy FX Pro**, banyak trader mendapati kenyataan mengejutkan: apabila hanya menghitung transaksi yang benar-benar memenuhi seluruh checklist (`Sesuai Plan`), sistem mereka sebenarnya menghasilkan profit yang sehat. Namun saldo total tetap minus karena **5 hingga 6 transaksi emosional** yang memakan habis keuntungan 15 transaksi disiplin. Mengandalkan "niat baik untuk sabar besok" nyaris tidak pernah berhasil — pengendaliannya menuntut **aturan pagar mekanis** yang mengunci tangan Anda sebelum klik terjadi.',
+            'Kenali **5 Sinyal Peringatan Dini *Live Tilt*** (tanda bahwa otak logis Anda mulai diambil alih emosi sebelum kerugian besar terjadi): **(1)** napas pendek/jantung berdetak cepat setiap candle M5 bergerak berlawanan, **(2)** mulai terus memelototi chart **M1** detik demi detik, **(3)** mengecilkan zoom chart atau berpindah-pindah timeframe untuk "memaksa mencari alasan entry", **(4)** mulai membatin *"sekali ini saja masuk di luar Killzone"*, dan **(5)** tangan mulai gatal menggeser garis SL atau menutup profit di `+0,3R`.',
+            'Begitu minimal **2 dari 5 sinyal Tilt** muncul di tengah sesi, aktifkan **Protokol *Hard Reset***: langsung tutup aplikasi MT5 dan tinggalkan meja kerja minimal **2 jam** (atau hentikan seluruh trading hingga esok hari bila sudah menyentuh Daily Loss Guard). Catat pemicu emosinya secara jujur di Jurnal, dan sebelum kembali menyentuh akun live keesokan harinya, jalankan minimal **3 latihan eksekusi mekanis di Candle Replay Lab** untuk mengembalikan ritme disiplin.'
           ]
         },
         {
@@ -1737,52 +1741,62 @@
         },
         {
           number: '30.3',
-          heading: 'Tahapan Protokol 100 Sample: 50 Backtest → 30 Forward → 20 Live Terukur',
-          shortTitle: 'Protokol 100 Sample',
+          heading: 'Protokol 100 Sample (50–30–20) & Aturan Pemulihan Drawdown (50% Step-Down)',
+          shortTitle: '100 Sample & Step-Down DD',
           paragraphs: [
             'Kepercayaan diri sejati bukan datang dari video motivasi atau menang 3 kali berturut-turut, melainkan dari **bukti data 100 sampel terstruktur** pada 1 Model Fokus Anda:',
-            '1. **Tahap 1 — 50 Sample Backtest Replay (Bebas Hindsight Bias):** Gunakan **Candle Replay Lab** bar-by-bar di sesi London/NY (WITA/WIB) pada data historis tanpa memajukan grafik ke kanan sebelum keputusan dibuat. Wajib catat *seluruh* setup yang memicu SL maupun TP. Mengakali backtest dengan hanya mencatat contoh bagus menghancurkan persiapan mental Anda.',
+            '1. **Tahap 1 — 50 Sample Backtest Replay (Bebas Hindsight Bias):** Gunakan **Candle Replay Lab** bar-by-bar di sesi London/NY (`WITA / WIB`) pada data historis tanpa memajukan grafik ke kanan sebelum keputusan dibuat. Wajib catat *seluruh* setup yang memicu SL maupun TP. Mengakali backtest dengan hanya mencatat contoh bagus menghancurkan persiapan mental Anda.',
             '2. **Tahap 2 — 30 Sample Forward Test (Akun Demo atau Cent `XAUUSDc`):** Eksekusi model yang sama di pasar live dengan kecepatan nyata dan pelebaran spread asli. Setiap trade wajib dicatat beserta tangkapan layar *Before–After* dan **Tag Disiplin** (`Sesuai Plan`, `FOMO`, `Revenge`, `Overtrade`, atau `Geser SL`).',
-            '3. **Tahap 3 — 20 Sample Live Terukur & Scaling Bertahap:** Akun riil dengan risiko penuh `1%` (dan kenaikan bertahap) hanya boleh dibuka setelah seluruh **30 Sample Forward Test Tahap 2** lulus melampaui **4 Metrik Kelulusan Objektif** di Jurnal Trading.'
+            '3. **Tahap 3 — 20 Sample Live Terukur & Scaling Bertahap:** Akun riil dengan risiko penuh `1%` (dan kenaikan bertahap) hanya boleh dibuka setelah seluruh **30 Sample Forward Test Tahap 2** lulus melampaui **4 Metrik Kelulusan Objektif** di Jurnal Trading.',
+            '4. **Protokol Pemulihan Drawdown (`50% Step-Down Rule`):** Bahkan sistem terbaik dengan *Win Rate* `55%` secara matematis pasti akan menemui rentetan 4–5× kerugian beruntun dalam siklus 100 sampel. Saat ekuitas turun menyentuh **`-4%` hingga `-5%` dari puncak saldo (*High-Water Mark*)**, **potong risiko secara otomatis sebesar `50%`** (dari `1,0%` turun menjadi **`0,5%`** per trade) — BUKAN menaikkan lot untuk cepat balik modal! Jika drawdown menyentuh **`-7%`**, hentikan akun live sementara dan jalankan 10 sampel kalibrasi ulang di Demo/Cent. Risiko `1,0%` baru dikembalikan penuh setelah saldo pulih melewati setengah drawdown atau mencetak *High-Water Mark* baru. Teknik *Step-Down* ini membuat kurva penurunan melandai drastis sekaligus menjaga ketenangan psikologis saat varians buruk melanda.'
           ]
         },
         {
           number: '30.4',
-          heading: 'SOP Audit Akhir Pekan (Sabtu/Minggu): Memisahkan Error Teknis vs Kebocoran Disiplin',
-          shortTitle: 'Audit Akhir Pekan',
+          heading: 'SOP Audit Akhir Pekan & Matriks Diagnosis: Varians Wajar vs Sistem Bocor',
+          shortTitle: 'Audit & Diagnosis 100 Sample',
           paragraphs: [
-            'Setiap akhir pekan saat pasar Gold tutup, sisihkan 25 menit sebelum memetakan pekan baru untuk menjalankan **4 Langkah Audit Jurnal** ini:',
-            '1. **Verifikasi Kelengkapan Data (`Zero Missing Trade`):** Pastikan seluruh trade Win, Loss, maupun BE selama sepekan masuk ke Jurnal Trading (manfaatkan **Scan SS MT5** agar cepat dan bebas lupa).',
-            '2. **Belah Rapor: `Sesuai Plan` vs `Pelanggaran SOP`:** Gunakan filter **Performa → Kebocoran** untuk melihat hasil murni jika Anda hanya mengeksekusi transaksi bertag `Sesuai Plan` dibandingkan kerugian yang ditimbulkan tag `FOMO` / `Revenge`.',
-            '3. **Tutup 1 Kebocoran Termahal Lebih Dulu:** Jangan mencoba memperbaiki 5 kebiasaan sekaligus. Jika data menunjukkan kebocoran terbesar pekan ini berasal dari "entry jam 12:00 WITA Dead Zone", jadikan **larangan mutlak sesi Dead Zone** sebagai fokus nomor satu pekan depan.',
-            '4. **Audit Metrik Kelulusan Tiap Blok 30 Sample:** Pantau kelayakan *Profit Factor*, *Expectancy*, *Max Drawdown*, dan *SOP Compliance Rate* pada setiap kelipatan 30 transaksi.'
-          ]
+            'Setiap akhir pekan saat pasar Gold tutup, sisihkan 25 menit sebelum memetakan pekan baru untuk menjalankan **4 Langkah Audit Jurnal**: **(1)** verifikasi `Zero Missing Trade` memakai *Scan SS MT5*, **(2)** belah rapor `Sesuai Plan` melawan `Pelanggaran SOP` di tab *Performa → Kebocoran*, **(3)** tutup **1 kebocoran termahal lebih dulu** (misalnya larangan mutlak sesi *Dead Zone* `12:00 WITA / 11:00 WIB`), dan **(4)** gunakan matriks diagnosis berikut pada setiap blok 30–100 sampel agar Anda tidak salah membuang sistem yang sebenarnya sudah profitabel:'
+          ],
+          table: {
+            caption: 'Matriks Diagnosis 100 Sample: Membedakan Varians Statistik Wajar vs Kebocoran Eksekusi vs Sistem Bermasalah',
+            headers: ['Kondisi Rapor di Jurnal', 'Ciri Statistik Objektif (Blok 30–100 Sample)', 'Akar Penyebab Sebenarnya', 'Keputusan Perbaikan yang Benar'],
+            rows: [
+              ['**1. Varians Wajar** *(Sistem Sehat)*', '`SOP Adherence ≥ 90%`, R:R rata-rata `≥ 1 : 2`, sedang mengalami `3–5× SL` beruntun di minggu konsolidasi', 'Distribusi acak probabilitas (*losing streak* alami) di pasar yang kebetulan choppy', '**JANGAN ganti model!** Aktifkan **Step-Down `0,5%`** bila DD menyentuh `-4%`, pertahankan disiplin penuh'],
+              ['**2. Kebocoran Psikologi** *(Eksekusi Bocor)*', 'Trade `Sesuai Plan` mencatat **`PF ≥ 1,40`**, tetapi saldo total minus karena **`SOP Adherence < 85%`** (tag FOMO/Revenge/Dead Zone)', 'Strategi teknis sudah profitabel; akun bocor murni akibat pelanggaran disiplin jam & emosi', '**Stop cari indikator baru!** Kunci rem mekanis (Jeda 30 Menit + Daily Loss Guard) & tunda naik modal 30 sampel'],
+              ['**3. Ketidakcocokan Variabel** *(Perlu Kalibrasi)*', '`SOP Adherence ≥ 90%` selama penuh `30–50 sampel`, tetapi **`PF < 1,10`** atau **`Expectancy < 0`**', 'Kesalahan objektif pada 1 variabel: misalnya sering melawan Bias H1, SL terlalu sempit tanpa buffer Ask, atau salah jam sesi', 'Bedah **1 variabel** di Replay Lab (contoh: khusus cek keselarasan Bias H4/H1 atau jarak SL terhadap ADR) sebelum ubah aturan']
+            ]
+          }
         },
         {
           number: '30.5',
-          heading: '4 Metrik Kelulusan Analitik Jurnal Pro & Rapor Nyata 30 Sample Forward Test',
-          shortTitle: '4 Metrik Kelulusan',
+          heading: '4 Metrik Kelulusan Jurnal Pro & Simulasi Nyata Melewati 4× Losing Streak',
+          shortTitle: 'Metrik Kelulusan & 4× Loss',
           paragraphs: [
-            'Perhatikan bagaimana keempat indikator statistik pada Analitik Jurnal Pro menentukan secara objektif apakah seseorang sudah siap menuju Tahap Live Terukur:'
+            'Perhatikan bagaimana keempat indikator statistik pada Analitik Jurnal Pro menentukan kelulusan menuju Live Terukur, sekaligus bagaimana protokol *Daily Loss Guard* + *Step-Down 50%* menyelamatkan mental dan akun ketika Anda menghadapi pekan terberat **4× Losing Streak berturut-turut**:'
           ],
           exampleBox: {
-            title: 'Rapor Audit 30 Transaksi Forward Test — Standar Lulus Scaling Modal (1% = 1R)',
+            title: 'Rapor Audit 30 Sample Forward Test & Simulasi Psikologi 4× Losing Streak Beruntun',
             rows: [
               {
-                label: 'Komposisi Hasil 30 Sample (Model ICT 2022 · London & NY AM)',
+                label: '1. Komposisi Hasil 30 Sample (Model ICT 2022 · London & NY AM)',
                 detail: '**15 Win** (rata-rata `+2,10R` = **`+31,50R`**) · **12 Loss** (`-1,00R` = **`-12,00R`**) · **3 BE** (`0R`). Dengan *Win Rate* realistis **`50%`**, pertumbuhan bersih mencapai **`+19,50R`** (setara **`+19,5%`** pada risiko `1%` per posisi).'
               },
               {
-                label: 'Evaluasi Terhadap 4 Metrik Kelulusan Wajib',
+                label: '2. Evaluasi Terhadap 4 Metrik Kelulusan Wajib',
                 detail: '1. **Profit Factor `≥ 1,40`:** `31,50R ÷ 12,00R` = **`2,62`** (LULUS jauh di atas standar).\n2. **Expectancy Positif (`> +0,25R/trade`):** `+19,50R ÷ 30` = **`+0,65R` per transaksi** (LULUS).\n3. **Max Drawdown Terkendali (`< 8%`):** Drawdown terburuk hanya `4%` karena tidak ada pelanggaran lot maupun geser SL.\n4. **Tingkat Pelanggaran SOP `< 10%`:** Hanya 2 transaksi terlabeli kesalahan ringan (`6,7%`) — sisanya `28/30` (`93,3%`) patuh SOP (LULUS).'
+              },
+              {
+                label: '3. Simulasi Psikologi: Melewati 4× SL Beruntun (Senin–Kamis) dengan Step-Down 50%',
+                detail: '• **Senin:** 2× SL disiplin (`-2,0%`) → **Daily Loss Guard aktif**, tutup MT5 tanpa *revenge*.\n• **Selasa:** Pasar *choppy*, tidak ada setup Grade A+ → **0 transaksi (`0%`)**.\n• **Rabu:** 1× SL (`-1,0%`, akumulasi DD `-3,0%`).\n• **Kamis London:** 1× SL ke-4 (`-1,0%`, akumulasi DD menyentuh **`-4,0%`**) → **Step-Down 50% aktif**, risiko otomatis turun ke **`0,5%`**!\n• **Kamis NY AM & Jumat London:** Karena mental tetap tenang dan tidak melakukan *revenge*, dua setup A+ berikutnya tereksekusi mulus: Win `+3,2R` (`+1,6%`) dan Win `+2,4R` (`+1,2%`). Pekan terburuk 4× SL beruntun berakhir hanya **`-1,2%`** — bandingkan dengan trader tanpa rem yang nekat *revenge* lot `3×` di Senin sore dan langsung merugi **`-14%`**!'
               }
             ]
           }
         },
         {
           number: '30.6',
-          heading: '3 Jebakan Protokol 100 Sample & Ringkasan Penutup Bagian V',
-          shortTitle: 'Jebakan & Ringkasan V',
+          heading: '3 Jebakan Protokol 100 Sample & Checklist Disiplin Eksekusi',
+          shortTitle: 'Jebakan & Checklist Disiplin',
           paragraphs: [
             'Hindari tiga kesalahan yang paling sering membuat data 100 sampel menjadi tidak jujur:',
             '1. **Cherry-Picking Saat Backtest (*Hindsight Bias*):** Hanya mencatat setup yang terlihat berhasil setelah melihat pergerakan selanjutnya, sehingga di Backtest Win Rate `80%` tetapi di Live anjlok ke `30%`.',
@@ -1791,9 +1805,9 @@
           ],
           callout: {
             tone: 'tip',
-            kicker: 'Ringkasan Bagian V (Bab 01–30 Lengkap)',
-            title: 'Fondasi Hingga Eksekusi Inti XAU/USD Telah Selesai',
-            body: 'Selamat menuntaskan Bagian V! Anda kini memiliki sistem operasional lengkap dari **Bab 01–30**: mekanisme pasar emas, struktur Market Maker & Liquidity, panduan Daily Bias/Killzone/News Lock, PD Arrays, 4 Model Entry & Filter 5 Bendera Merah, rekayasa SL/Spread/TP/Partial/BEP+, hingga Psikologi & Protokol 100 Sample. **Bagian VI (Bab 31–36)** berikutnya membawa Anda ke instrumen ICT institusional tingkat lanjut dan ditutup oleh **Capstone Mapping Mandiri**.'
+            kicker: 'Checklist Disiplin 100 Sample',
+            title: 'Fondasi Hingga Eksekusi Inti XAU/USD Wajib Terukur',
+            body: 'Pastikan seluruh elemen sistem operasional berjalan konsisten: mekanisme pasar emas, struktur Market Maker & Liquidity, panduan Daily Bias/Killzone/News Lock, PD Arrays, 1 Model Fokus + Filter 5 Bendera Merah, rekayasa SL/Spread/TP/Partial/BEP+, hingga Psikologi & Protokol 100 Sample sebelum masuk ke instrumen ICT institusional lanjutan.'
           }
         }
       ],

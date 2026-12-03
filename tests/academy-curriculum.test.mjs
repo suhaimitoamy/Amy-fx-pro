@@ -408,3 +408,123 @@ test('Owner free-read passcode unlocks all 36 chapters without faking mastery an
   assert.equal(curriculum.canOpenLesson(relocked, bab12.id), false);
   assert.equal(curriculum.canOpenLesson(relocked, bab36.id), false);
 });
+
+test('Quiz integrity: balanced answerIndex distribution across [0..3] and zero bold-only giveaways', () => {
+  const globalCounts = [0, 0, 0, 0];
+
+  for (const lesson of curriculum.LESSONS) {
+    const chapterIndexSet = new Set();
+    lesson.quiz.forEach((q, qIdx) => {
+      globalCounts[q.answerIndex] += 1;
+      chapterIndexSet.add(q.answerIndex);
+
+      const boldFlags = q.options.map((opt) => /\*\*/.test(String(opt || '')));
+      const boldCount = boldFlags.filter(Boolean).length;
+      const isBoldGiveaway = boldFlags[q.answerIndex] && boldCount === 1;
+      assert.equal(
+        isBoldGiveaway,
+        false,
+        `Bab ${lesson.stepCode} Q${qIdx + 1} has a bold-only visual giveaway on the correct answer`
+      );
+    });
+    assert.ok(
+      chapterIndexSet.size >= 3,
+      `Bab ${lesson.stepCode} (${lesson.id}) quiz answers should span at least 3 distinct option slots`
+    );
+  }
+
+  // Global distribution across 0, 1, 2, 3 must be balanced (each slot >= 20% of total)
+  const total = globalCounts.reduce((sum, n) => sum + n, 0);
+  globalCounts.forEach((count, slot) => {
+    assert.ok(
+      count >= Math.floor(total * 0.2),
+      `Quiz answerIndex slot ${slot} is under-represented (${count}/${total})`
+    );
+  });
+
+  // Placement quiz spans all 4 answer indices without bold-only giveaways
+  const placementSet = new Set(curriculum.PLACEMENT_QUIZ.map((q) => q.answerIndex));
+  assert.equal(placementSet.size, 4, 'PLACEMENT_QUIZ must use all 4 option slots');
+});
+
+test('Editorial depth floor (>= 1,400 words), WITA/WIB timezone parity, and field-guide rendering', () => {
+  function countWords(str) {
+    return String(str || '').trim().split(/\s+/).filter(Boolean).length;
+  }
+
+  for (const l of curriculum.LESSONS) {
+    const parts = [l.title, l.subtitle, l.summary, l.bridgeNext];
+    for (const s of l.bookSections || []) {
+      parts.push(s.heading);
+      for (const p of s.paragraphs || []) parts.push(p);
+      for (const p of s.paragraphsAfter || []) parts.push(p);
+      if (s.table) {
+        parts.push(s.table.caption, ...(s.table.headers || []));
+        for (const r of s.table.rows || []) parts.push(...r);
+      }
+      if (s.exampleBox) {
+        parts.push(s.exampleBox.title);
+        for (const r of s.exampleBox.rows || []) parts.push(r.label, r.detail);
+      }
+      if (s.callout) parts.push(s.callout.kicker, s.callout.title, s.callout.body);
+    }
+    for (const k of l.keyTakeaways || []) parts.push(k);
+    for (const m of l.mappingSteps || []) parts.push(m);
+    for (const d of l.decisionTree || []) parts.push(d.condition, d.action);
+    if (l.failedCase) parts.push(l.failedCase.title, l.failedCase.context, l.failedCase.whyFailed);
+
+    const fullText = parts.filter(Boolean).join('\n');
+    const wc = countWords(fullText);
+    assert.ok(
+      wc >= 1400,
+      `Bab ${l.stepCode} (${l.id}) is below the 1,400-word depth floor (${wc} words)`
+    );
+
+    if (/\bWIB\b/.test(fullText)) {
+      assert.ok(
+        /\bWITA\b/.test(fullText),
+        `Bab ${l.stepCode} (${l.id}) mentions WIB without WITA`
+      );
+    }
+
+    if (l.stepNumber < 10 || l.stepNumber > 12) {
+      assert.equal(
+        /\bCHoCH\b/i.test(fullText),
+        false,
+        `Bab ${l.stepCode} (${l.id}) should use pure ICT MSS/CISD terminology instead of CHoCH`
+      );
+    }
+    for (const s of l.bookSections || []) {
+      assert.equal(
+        /\b(Bab\s*\d+|Bagian\s+[IVX]+)\b/i.test(s.heading || ''),
+        false,
+        `Bab ${l.stepCode} (${l.id}) section heading should not contain Bab/Bagian filler: ${s.heading}`
+      );
+    }
+
+    const firstSec = (l.bookSections || [])[0];
+    const openingP0 = String(firstSec?.paragraphs?.[0] || '').trim();
+    const openingP1 = String(firstSec?.paragraphs?.[1] || '').trim();
+    assert.equal(
+      /^(Di|Pada|Setelah|Menyambung|Selamat|Bagian|Dengan|Bab)\b.*\b(Bab\s*\d+|Bagian\s+[IVX]+)\b/i.test(openingP0),
+      false,
+      `Bab ${l.stepCode} (${l.id}) should open directly with the core concept instead of a Bab/Bagian cross-reference`
+    );
+    assert.ok(
+      /(adalah|merupakan|berarti|yaitu|artinya|didefinisikan|secara sederhana|menggambarkan|merujuk pada)/i.test(`${openingP0} ${openingP1}`),
+      `Bab ${l.stepCode} (${l.id}) must open with an explicit plain-language definition`
+    );
+  }
+
+  // Verify academy-app.js renders field guide (mappingSteps, decisionTree, failedCase), keyTakeaways, and sec.callout.kicker
+  const appPathP1 = path.resolve(ROOT, 'app/src/main/assets/apps/academy/js/academy-app.js');
+  const appPath = fs.existsSync(appPathP1) ? appPathP1 : path.resolve(ROOT, 'apps/academy/js/academy-app.js');
+  const appCode = fs.readFileSync(appPath, 'utf8');
+  assert.ok(appCode.includes('acd-sec-field-guide'), 'academy-app.js must render the field-guide section');
+  assert.ok(appCode.includes('sec.callout.kicker'), 'academy-app.js must honor custom callout kickers');
+  assert.ok(appCode.includes('acd-book-takeaways'), 'academy-app.js must render keyTakeaways');
+  assert.equal(appCode.includes('acd-breadcrumb'), false, 'academy-app.js must not render cluttered chapter breadcrumb metadata');
+  assert.equal(appCode.includes('Wajib Uji Paham ≥80%'), false, 'academy-app.js must not render Wajib Uji Paham header metadata');
+  assert.equal(appCode.includes('acd-lesson-summary'), false, 'academy-app.js must not render intro summary blurb under chapter title');
+  assert.equal(appCode.includes('acd-stage-tagline'), false, 'academy-app.js must not render section tagline blurbs under part sub-headings');
+});

@@ -1594,28 +1594,36 @@
       return secondaryChart;
     }
 
+    var secondarySyncSeq = 0;
+    var pendingTfSwitch = null;
+
     async function syncSecondaryChart(reason) {
       if (!splitEnabled || !replay || replay.cursor == null) return;
       var sec = ensureSecondaryChart();
       if (!sec) return;
+      var reqSeq = ++secondarySyncSeq;
+      var targetTf = secondaryTf;
       try {
         var res = await data.getCandles({
           symbol: replay.symbol || 'XAUUSD',
-          timeframe: secondaryTf,
+          timeframe: targetTf,
           sourceId: replay.sourceId,
           cursor: replay.cursor
         });
+        if (reqSeq !== secondarySyncSeq || !splitEnabled) return;
         secondaryVisibleCandles = (res && res.candles) ? res.candles : [];
-        sec.options.timeframeSeconds = core.timeframeSeconds(secondaryTf) || 3600;
-        sec.setWatermark('XAU/USD · ' + secondaryTf);
+        sec.options.timeframeSeconds = core.timeframeSeconds(targetTf) || 3600;
+        sec.setWatermark('XAU/USD · ' + targetTf);
         sec.setDrawingTimeBoundary(replay.cursor);
-        sec.setCandles(secondaryVisibleCandles, reason === 'split-open' || reason === 'tf2' || reason === 'start');
+        var shouldFrame = reason === 'split-open' || reason === 'tf2' || reason === 'start' || reason === 'seek';
+        sec.setCandles(secondaryVisibleCandles, shouldFrame);
         var last2 = secondaryVisibleCandles.length ? secondaryVisibleCandles[secondaryVisibleCandles.length - 1] : null;
-        ui.text('ohlc2Close', last2 ? (secondaryTf + ' · $' + core.price(last2.close)) : '—');
+        ui.text('ohlc2Close', last2 ? (targetTf + ' · $' + core.price(last2.close)) : '—');
         syncIctLevels();
         syncChartTradeLevels();
       } catch (err) {
-        ui.text('ohlc2Close', secondaryTf + ' · N/A');
+        if (reqSeq !== secondarySyncSeq) return;
+        ui.text('ohlc2Close', targetTf + ' · N/A');
       }
     }
 
@@ -1861,7 +1869,7 @@
         chart.options.timeframeSeconds = core.timeframeSeconds(payload.timeframe) || 900;
         chart.setWatermark('XAU/USD · ' + payload.timeframe + (payload.isIntraBar ? (' (' + payload.effectiveStepTimeframe + ')') : ''));
         chart.setDrawingTimeBoundary(payload.cursor);
-        chart.setCandles(visibleCandles, payload.reason === 'start' || payload.reason === 'timeframe');
+        chart.setCandles(visibleCandles, payload.reason === 'start' || payload.reason === 'timeframe' || payload.reason === 'seek');
 
         var bar = currentBar();
         if (bar) {
@@ -1932,12 +1940,24 @@
         var btn = evt.target.closest('button[data-tf]');
         if (!btn) return;
         var nextTf = btn.dataset.tf;
+        var prevTf = replay ? replay.timeframe : 'M15';
         syncTimeframeButtons(nextTf);
         setPlayButtonLabel(false);
+        var switchPromise = (async function () {
+          try {
+            await replay.setTimeframe(nextTf);
+            syncTimeframeButtons(replay.timeframe);
+            if (chart && chart.notify) chart.notify('Chart mengikuti candle replay (' + replay.timeframe + ').');
+          } catch (err) {
+            syncTimeframeButtons(replay ? replay.timeframe : prevTf);
+            ui.status('replayStatus', err && err.message || 'Timeframe tidak tersedia pada pack ini.', true);
+          }
+        })();
+        pendingTfSwitch = switchPromise;
         try {
-          await replay.setTimeframe(nextTf);
-        } catch (err) {
-          ui.status('replayStatus', err && err.message || 'Timeframe tidak tersedia pada pack ini.', true);
+          await switchPromise;
+        } finally {
+          if (pendingTfSwitch === switchPromise) pendingTfSwitch = null;
         }
       });
     }
@@ -1945,21 +1965,36 @@
     // Playback transport buttons
     document.querySelectorAll('[data-step]').forEach(function (btn) {
       btn.addEventListener('click', async function () {
+        if (pendingTfSwitch) await pendingTfSwitch;
         replay.pause();
         setPlayButtonLabel(false);
-        await replay.move(Number(btn.dataset.step));
+        var step = Number(btn.dataset.step);
+        if (step > 0 && chart && chart.ensureCursorVisibleForPlayback) {
+          chart.ensureCursorVisibleForPlayback();
+          if (splitEnabled && secondaryChart && secondaryChart.ensureCursorVisibleForPlayback) {
+            secondaryChart.ensureCursorVisibleForPlayback();
+          }
+        }
+        await replay.move(step);
       });
     });
 
     var playBtn = ui.byId('playToggle');
     if (playBtn) {
-      playBtn.addEventListener('click', function () {
-        if (replay.playTimer) {
+      playBtn.addEventListener('click', async function () {
+        if (pendingTfSwitch) await pendingTfSwitch;
+        if (replay.isPlaying()) {
           replay.pause();
           setPlayButtonLabel(false);
         } else {
+          if (chart && chart.ensureCursorVisibleForPlayback) {
+            chart.ensureCursorVisibleForPlayback();
+          }
+          if (splitEnabled && secondaryChart && secondaryChart.ensureCursorVisibleForPlayback) {
+            secondaryChart.ensureCursorVisibleForPlayback();
+          }
           replay.play();
-          setPlayButtonLabel(true);
+          setPlayButtonLabel(replay.isPlaying());
         }
       });
     }
