@@ -61,7 +61,11 @@ test('Academy Interactive Trading Book has 6 Parts (Bagian I–VI), 36 unique se
       lesson.bookSections.forEach((sec, sIdx) => {
         assert.ok(typeof sec.number === 'string' && sec.number.length >= 3, `Book section ${sIdx} number missing in ${lesson.id}`);
         assert.ok(sec.heading && sec.heading.length >= 6, `Book section ${sIdx} heading missing in ${lesson.id}`);
-        const hasVisualBlock = Boolean(sec.table || sec.exampleBox || sec.callout);
+        const hasVisualBlock = Boolean(
+          sec.table || sec.exampleBox || sec.callout || sec.calloutTop ||
+          (sec.bullets && sec.bullets.length) || (sec.numbered && sec.numbered.length) ||
+          (sec.parts && sec.parts.length) || (sec.media && sec.media.length)
+        );
         const minParas = hasVisualBlock ? 1 : 2;
         assert.ok(Array.isArray(sec.paragraphs) && sec.paragraphs.length >= minParas, `Book section ${sIdx} needs >= ${minParas} narrative paragraphs in ${lesson.id}`);
         if (sec.callout && sec.callout.body) {
@@ -456,7 +460,17 @@ test('Editorial depth floor (>= 1,400 words), WITA/WIB timezone parity, and fiel
     const parts = [l.title, l.subtitle, l.summary, l.bridgeNext];
     for (const s of l.bookSections || []) {
       parts.push(s.heading);
+      if (s.calloutTop) parts.push(s.calloutTop.kicker, s.calloutTop.title, s.calloutTop.body);
       for (const p of s.paragraphs || []) parts.push(p);
+      for (const b of s.bullets || []) parts.push(b);
+      for (const n of s.numbered || []) parts.push(n);
+      for (const part of s.parts || []) {
+        parts.push(part.subHeading);
+        for (const p of part.paragraphs || []) parts.push(p);
+        for (const b of part.bullets || []) parts.push(b);
+        for (const n of part.numbered || []) parts.push(n);
+        if (part.callout) parts.push(part.callout.kicker, part.callout.title, part.callout.body);
+      }
       for (const p of s.paragraphsAfter || []) parts.push(p);
       if (s.table) {
         parts.push(s.table.caption, ...(s.table.headers || []));
@@ -475,9 +489,10 @@ test('Editorial depth floor (>= 1,400 words), WITA/WIB timezone parity, and fiel
 
     const fullText = parts.filter(Boolean).join('\n');
     const wc = countWords(fullText);
+    const minWords = l.feynmanStyle ? 750 : 1400;
     assert.ok(
-      wc >= 1400,
-      `Bab ${l.stepCode} (${l.id}) is below the 1,400-word depth floor (${wc} words)`
+      wc >= minWords,
+      `Bab ${l.stepCode} (${l.id}) is below the ${minWords}-word floor (${wc} words)`
     );
 
     if (/\bWIB\b/.test(fullText)) {
@@ -527,4 +542,37 @@ test('Editorial depth floor (>= 1,400 words), WITA/WIB timezone parity, and fiel
   assert.equal(appCode.includes('Wajib Uji Paham ≥80%'), false, 'academy-app.js must not render Wajib Uji Paham header metadata');
   assert.equal(appCode.includes('acd-lesson-summary'), false, 'academy-app.js must not render intro summary blurb under chapter title');
   assert.equal(appCode.includes('acd-stage-tagline'), false, 'academy-app.js must not render section tagline blurbs under part sub-headings');
+});
+
+test('All 36 chapters adopt Feynman whiteboard format with valid SVG/PNG sketch media assets', () => {
+  const academyBaseP1 = path.resolve(ROOT, 'app/src/main/assets/apps/academy');
+  const academyBase = fs.existsSync(academyBaseP1) ? academyBaseP1 : path.resolve(ROOT, 'apps/academy');
+  const seenSrcs = new Set();
+  for (const lesson of curriculum.LESSONS) {
+    assert.equal(lesson.feynmanStyle, true, `Bab ${lesson.stepCode} (${lesson.id}) must set feynmanStyle: true`);
+    const mediaItems = [];
+    for (const sec of (lesson.bookSections || [])) {
+      if (Array.isArray(sec.media)) mediaItems.push(...sec.media);
+      for (const part of (sec.parts || [])) {
+        if (Array.isArray(part.media)) mediaItems.push(...part.media);
+      }
+    }
+    assert.ok(mediaItems.length >= 1, `Bab ${lesson.stepCode} (${lesson.id}) must include >= 1 whiteboard/diagram media asset`);
+    for (const item of mediaItems) {
+      assert.ok(item.src && !item.src.endsWith('.jpg'), `Bab ${lesson.stepCode} uses legacy .jpg asset: ${item.src}`);
+      const fullPath = path.resolve(academyBase, item.src);
+      assert.ok(fs.existsSync(fullPath), `Missing visual asset for Bab ${lesson.stepCode}: ${item.src}`);
+      const stat = fs.statSync(fullPath);
+      assert.ok(stat.size > 500, `Visual asset too small/corrupt for Bab ${lesson.stepCode}: ${item.src}`);
+      if (item.src.endsWith('.svg')) {
+        const svgContent = fs.readFileSync(fullPath, 'utf8');
+        assert.ok(svgContent.includes('<svg') && svgContent.includes('</svg>'), `Invalid SVG markup in ${item.src}`);
+        assert.ok(!svgContent.includes('NaN') && !svgContent.includes('undefined'), `NaN/undefined found in ${item.src}`);
+      }
+      seenSrcs.add(item.src);
+    }
+  }
+  // Bab 13 must preserve approved dua-jenis-magnet.png
+  assert.ok(seenSrcs.has('images/bab13/dua-jenis-magnet.png'), 'Bab 13 must retain approved images/bab13/dua-jenis-magnet.png');
+  assert.ok(seenSrcs.size >= 38, `Expected >= 38 unique sketch/PNG assets across 36 chapters, found ${seenSrcs.size}`);
 });

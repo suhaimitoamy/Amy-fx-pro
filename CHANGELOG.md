@@ -1,3 +1,9 @@
+## 2.0.0-pro.493
+
+- feat(ai-studio): Sinkronisasi pembaruan Academy dari Google AI Studio (`Amy-fx-ai-studio` `0ec3dd6`) — *Feynman & Visual Whiteboard Edition*:
+  1. **Kurikulum Feynman & Visual Whiteboard 36 Bab (`apps/academy/data/*.js`, `images/sketches/bab-01..36.svg`, `images/bab13/dua-jenis-magnet.png`):** Pembaruan menyeluruh seluruh 36 bab Academy dengan gaya penjelasan Feynman yang jernih dan 38 sketsa SVG papan tulis interaktif + ilustrasi PNG Bab 13.
+  2. **Renderer & Komponen CSS Whiteboard (`academy.css`, `academy-app.js`, `index.html`):** Penambahan komponen visual `.acd-book-callout.is-info`, daftar bullet/bernomor (`.acd-book-inline-list`), sub-bagian (`.acd-book-subpart`), grid kartu media (`.acd-book-media-wrap/.is-grid`), serta `renderMediaCards`, `renderBulletOrNumberedList`, dan `renderCalloutBlock` dengan tetap mempertahankan bridge `syncLastStudiedLesson` & `amy-learning-reminder.js` milik Pro.
+
 ## 2.0.0-pro.492
 
 - fix(ict-audit): Audit dan perbaikan menyeluruh logika koding ICT di seluruh modul Amy FX Pro:

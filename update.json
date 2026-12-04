@@ -1,19 +1,19 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.492/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.493/AmyFX-Pro-latest.apk",
   "changelog": [
-    "✦ Audit & Perbaikan Menyeluruh Logika ICT Amy FX Pro: Penegakan disiplin closed-candle di NextGen & Adaptive Playbook v13, perbaikan batas hari/minggu 17:00 America/New_York (PWH/PWL, D1, NDOG/NWOG, Asia Range 20:00–00:00 NY & DST Killzones), perbaikan .isOpen pada Cockpit Mapping agar notifikasi Adaptive & live history aktif, eliminasi lookahead bias backtest kausal, simulasi spread Bid/Ask menyeluruh (Cockpit, Replay, Lifecycle), serta pengetatan gerbang sinyal & notifikasi Android Worker."
+    "✦ Sinkronisasi Google AI Studio (Academy 36 Bab — Feynman & Visual Whiteboard Edition): Pembaruan seluruh 36 bab Academy dengan sketsa SVG whiteboard interaktif (bab-01 s.d. bab-36 + Bab 13 PNG), komponen callout & media grid baru, dan tetap menjaga integrasi progress belajar Android Pro."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.492/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.493/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950492,
-  "latest_version_name": "2.0.0-pro.492",
+  "latest_version_code": 950493,
+  "latest_version_name": "2.0.0-pro.493",
   "mandatory": false,
-  "releaseDate": "2026-12-03",
+  "releaseDate": "2026-12-05",
   "release_notes": [
-    "✦ Audit & Perbaikan Menyeluruh Logika ICT Amy FX Pro: Penegakan disiplin closed-candle di NextGen & Adaptive Playbook v13, perbaikan batas hari/minggu 17:00 America/New_York (PWH/PWL, D1, NDOG/NWOG, Asia Range 20:00–00:00 NY & DST Killzones), perbaikan .isOpen pada Cockpit Mapping agar notifikasi Adaptive & live history aktif, eliminasi lookahead bias backtest kausal, simulasi spread Bid/Ask menyeluruh (Cockpit, Replay, Lifecycle), serta pengetatan gerbang sinyal & notifikasi Android Worker."
+    "✦ Sinkronisasi Google AI Studio (Academy 36 Bab — Feynman & Visual Whiteboard Edition): Pembaruan seluruh 36 bab Academy dengan sketsa SVG whiteboard interaktif (bab-01 s.d. bab-36 + Bab 13 PNG), komponen callout & media grid baru, dan tetap menjaga integrasi progress belajar Android Pro."
   ],
-  "version": "2.0.0-pro.492",
-  "versionCode": 950492,
+  "version": "2.0.0-pro.493",
+  "versionCode": 950493,
   "sha256": "ad76dc56bac35cf5b1b7567394edfd9d838b2b2614df2fe11df2f1d92785ca40"
 }

@@ -1093,6 +1093,39 @@
     </section>`;
   }
 
+  function renderMediaCards(media) {
+    const items = Array.isArray(media) ? media : (media ? [media] : []);
+    if (!items.length) return '';
+    const multiClass = items.length > 1 ? ' is-grid' : '';
+    return `<div class="acd-book-media-wrap${multiClass}">
+      ${items.map(m => `
+        <figure class="acd-book-media-card">
+          <img class="acd-book-media-img" src="${esc(m.src)}" alt="${esc(m.alt || m.caption || 'Ilustrasi materi')}" loading="lazy">
+          ${m.caption ? `<figcaption class="acd-book-media-caption">${fmtBookRich(m.caption)}</figcaption>` : ''}
+        </figure>
+      `).join('')}
+    </div>`;
+  }
+
+  function renderBulletOrNumberedList(items, ordered) {
+    if (!Array.isArray(items) || !items.length) return '';
+    const tag = ordered ? 'ol' : 'ul';
+    const cls = ordered ? 'acd-book-inline-list is-ordered' : 'acd-book-inline-list is-bullets';
+    return `<${tag} class="${cls}">${items.map(item => `<li>${fmtBookRich(item)}</li>`).join('')}</${tag}>`;
+  }
+
+  function renderCalloutBlock(callout) {
+    if (!callout) return '';
+    const tone = callout.tone || 'tip';
+    const defaultBadge = tone === 'warn' ? 'Perhatian' : tone === 'story' ? 'Contoh Nyata' : tone === 'info' ? 'Ikhtisar' : 'Catatan Praktis';
+    const badge = callout.kicker ? callout.kicker : defaultBadge;
+    return `<aside class="acd-book-callout is-${esc(tone)}" aria-label="${esc(badge)}">
+      <p class="acd-book-callout-kicker">${esc(badge)}</p>
+      ${callout.title ? `<h3 class="acd-book-callout-title">${fmtRich(callout.title)}</h3>` : ''}
+      <p class="acd-book-callout-body">${fmtBookRich(callout.body)}</p>
+    </aside>`;
+  }
+
   function renderBookBody(lesson) {
     const sections = lesson.bookSections || [];
     const diagramIdx = Number.isInteger(lesson.diagramAfterSection)
@@ -1104,7 +1137,23 @@
 
     const sectionsHtml = sections.map((sec, idx) => {
       const secId = `acd-sec-${idx}`;
+      const calloutTopHtml = renderCalloutBlock(sec.calloutTop);
       const paras = renderReadableParagraphs(sec.paragraphs);
+      const bulletsHtml = renderBulletOrNumberedList(sec.bullets, false);
+      const numberedHtml = renderBulletOrNumberedList(sec.numbered, true);
+      const mediaHtml = renderMediaCards(sec.media);
+      const partsHtml = Array.isArray(sec.parts) && sec.parts.length
+        ? sec.parts.map(part => `
+            <div class="acd-book-subpart">
+              ${part.subHeading ? `<h3 class="acd-book-h3">${fmtRich(part.subHeading)}</h3>` : ''}
+              ${renderReadableParagraphs(part.paragraphs)}
+              ${renderBulletOrNumberedList(part.bullets, false)}
+              ${renderBulletOrNumberedList(part.numbered, true)}
+              ${renderMediaCards(part.media)}
+              ${renderCalloutBlock(part.callout)}
+            </div>
+          `).join('')
+        : '';
       const parasAfter = renderReadableParagraphs(sec.paragraphsAfter);
 
       const exampleHtml = sec.exampleBox && Array.isArray(sec.exampleBox.rows)
@@ -1135,16 +1184,9 @@
           </div>`
         : '';
 
-      const calloutTone = sec.callout?.tone || 'tip';
-      const defaultCalloutBadge = calloutTone === 'warn' ? 'Perhatian' : calloutTone === 'story' ? 'Contoh Nyata' : 'Catatan Praktis';
-      const calloutBadge = (sec.callout && sec.callout.kicker) ? sec.callout.kicker : defaultCalloutBadge;
-      const calloutHtml = sec.callout
-        ? `<aside class="acd-book-callout is-${esc(calloutTone)}" aria-label="${esc(calloutBadge)}">
-            <p class="acd-book-callout-kicker">${esc(calloutBadge)}</p>
-            <h3 class="acd-book-callout-title">${fmtRich(sec.callout.title)}</h3>
-            <p class="acd-book-callout-body">${fmtBookRich(sec.callout.body)}</p>
-          </aside>`
-        : '';
+      const calloutHtml = renderCalloutBlock(
+        sec.callout && sec.callout.kicker ? { ...sec.callout, kicker: sec.callout.kicker } : sec.callout
+      );
 
       const secNum = sec.number || `${lesson.stepNumber || lesson.number}.${idx + 1}`;
       const inlineDiagram = idx === diagramIdx
@@ -1160,7 +1202,12 @@
           <span class="acd-book-sec-num acd-nums">${esc(secNum)}</span>
           <span>${fmtRich(sec.heading)}</span>
         </h2>
+        ${calloutTopHtml}
         ${paras}
+        ${bulletsHtml}
+        ${numberedHtml}
+        ${mediaHtml}
+        ${partsHtml}
         ${exampleHtml}
         ${tableHtml}
         ${calloutHtml}

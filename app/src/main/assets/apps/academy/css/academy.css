@@ -3156,6 +3156,15 @@ body.amyfx-module--academy .acd-risk-status.is-danger { color: #ff5c6c; }
  * READABILITY LISTS & INSTANT CLICKABLE ICT GLOSSARY (DARK + LIGHT)
  * ═══════════════════════════════════════════════════════════════════════════ */
 
+.acd-book-callout.is-info {
+  background: color-mix(in srgb, var(--acd-cyan) 10%, var(--acd-surface));
+  border-color: color-mix(in srgb, var(--acd-cyan) 36%, var(--acd-border));
+}
+
+.acd-book-callout.is-info .acd-book-callout-kicker {
+  color: var(--acd-cyan);
+}
+
 .acd-book-inline-list {
   margin: 0 0 18px;
   padding-left: 22px;
@@ -3167,12 +3176,87 @@ body.amyfx-module--academy .acd-risk-status.is-danger { color: #ff5c6c; }
   color: var(--acd-ink-soft);
 }
 
+.acd-book-inline-list.is-bullets {
+  list-style: disc;
+}
+
+.acd-book-inline-list.is-ordered {
+  list-style: decimal;
+}
+
 .acd-book-inline-list li strong {
   color: var(--acd-ink);
 }
 
 .acd-book-inline-list:last-child {
   margin-bottom: 0;
+}
+
+.acd-book-subpart {
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px dashed var(--acd-border);
+}
+
+.acd-book-subpart:first-of-type {
+  margin-top: 10px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.acd-book-h3 {
+  margin: 0 0 10px;
+  font-size: 16.5px;
+  font-weight: 800;
+  line-height: 1.38;
+  color: var(--acd-ink);
+  letter-spacing: -0.01em;
+}
+
+.acd-book-media-wrap {
+  margin: 16px 0 18px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.acd-book-media-wrap.is-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.acd-book-media-card {
+  margin: 0;
+  border-radius: var(--acd-radius-md);
+  border: 1px solid var(--acd-border);
+  background: var(--acd-surface-2);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.acd-book-media-img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 540px;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+.acd-book-media-caption {
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--acd-ink-soft);
+  border-top: 1px solid var(--acd-border);
+  background: var(--acd-surface-2);
+}
+
+@media (max-width: 720px) {
+  .acd-book-media-wrap.is-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .acd-glossary-top-btn {
@@ -4156,10 +4240,3 @@ body.amyfx-module--academy .acd-risk-status.is-danger { color: #ff5c6c; }
     padding: 11px 14px;
   }
 }
-
-
-
-
-
-
-

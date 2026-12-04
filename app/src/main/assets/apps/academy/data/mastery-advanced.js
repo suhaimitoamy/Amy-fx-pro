@@ -1,12 +1,5 @@
-/* Amy FX Academy — Mastery ICT Lanjutan & Mapping Mandiri (Modul 37–43)
- * 100% Materi ICT Baru (0% Duplikasi dari Modul 01–36):
- * 37. Breaker Block, Mitigation Block & ICT Unicorn Model
- * 38. Balanced Price Range (BPR), Volume Imbalance (VI) & NWOG/NDOG
- * 39. SMT Divergence (XAU/USD vs XAG/USD Silver & DXY)
- * 40. Market Maker Buy & Sell Model (MMXM)
- * 41. ICT Macros (xx:50–xx:10), Weekly Profile (TGIF) & IPDA Lookback (20/40/60 Hari)
- * 42. Standard Deviation Projections (-1/-2/-2.5/-4) & Candle Range Theory (CRT / OHLC)
- * 43. Capstone: Protokol Mapping Mandiri dari Chart Kosong (Zero-Indicator)
+/* Amy FX Academy — Bab 22 & Bagian VI Penuh (Bab 31–36)
+ * Feynman & Visual Whiteboard Edition
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
@@ -19,1759 +12,1401 @@
 
   const LEVELS = [
     {
-      id: 7,
-      code: 'Fase 07',
-      title: 'ICT Institusional Lanjutan & Mapping Mandiri',
-      tagline: 'Materi ICT lanjutan yang melengkapi fondasi eksekusi, ditutup dengan protokol pemetaan mandiri dari chart kosong.'
+      "id": 7,
+      "code": "Fase 07",
+      "title": "ICT Institusional Lanjutan & Mapping Mandiri",
+      "tagline": "Materi ICT lanjutan yang melengkapi fondasi eksekusi, ditutup dengan protokol pemetaan mandiri dari chart kosong."
     }
   ];
 
   const LESSONS = [
     {
-      id: 'breaker-mitigation-unicorn',
-      levelId: 3,
+      id: "breaker-mitigation-unicorn",
       number: 22,
-      title: 'Breaker Block (BB), Mitigation Block & ICT Unicorn Model',
-      subtitle: 'Panduan mendalam mekanisme terjebaknya arus order di balik Breaker Block (+BB / -BB), perbedaan struktural mutlak Breaker (ada Sweep) vs Mitigation Block (tanpa Sweep), sinergi ganda ICT Unicorn Model (irisan Breaker + FVG), 4 langkah pemetaan presisi, dan studi kasus XAU/USD NY Open.',
-      readMinutes: 13,
-      diagramId: 'breaker-mitigation-unicorn',
+      levelId: 3,
       bookFormat: true,
+      feynmanStyle: true,
+      title: "Breaker Block (BB), Mitigation Block & ICT Unicorn Model",
+      subtitle: "Memahami mutasi benteng yang gagal: bedanya Breaker Block (ada Sweep) vs Mitigation Block (tanpa Sweep), plus kombinasi tertinggi ICT Unicorn.",
+      readMinutes: 6,
+      diagramId: "breaker-mitigation-unicorn",
       diagramAfterSection: 1,
-      summary: 'Kuasai Breaker Block (+BB/-BB), Mitigation Block (+MB/-MB), dan ICT Unicorn Model pada XAU/USD: mekanisme Order Block gagal berbalik kutub, 1 pembeda struktural mutlak (Sweep vs Tanpa Sweep), cara menyempitkan entry via irisan Unicorn (BB + FVG), 4 langkah pemetaan, dan studi kasus NY Open.',
+      summary: "Breaker Block adalah bekas Order Block gagal yang didahului Sweep sebelum ditembus balik kencang; Mitigation Block adalah mutasi tanpa Sweep; dan irisan Breaker + FVG melahirkan model ICT Unicorn.",
       bookSections: [
         {
-          number: '22.1',
-          heading: 'Mekanisme Order Flow di Balik Breaker Block (+BB & -BB)',
-          shortTitle: 'Mekanisme Breaker Block',
-          paragraphs: [
-            '**Breaker Block (`BB`)** adalah bekas **Order Block** yang gagal menahan harga sesudah terjadi *Liquidity Sweep* dan ditembus balik oleh **Displacement** (`MSS`), sehingga berbalik kutub menjadi zona pantul kuat; **Mitigation Block (`MB`)** adalah pola serupa tetapi **tanpa *Sweep***; sedangkan **ICT Unicorn Model** adalah konfluensi super-presisi saat **Breaker Block (`BB`)** beririsan tepat dengan **Fair Value Gap (`FVG`)**.',
-            'Pahami logika *order flow* di balik **Bearish Breaker Block (`-BB`)**: pertama, harga didorong naik menyapu Liquidity atas (`BSL` di atas *Old High*). Pada fase ini, banyak trader ritel *breakout* membeli di atas High dan sebagian pelaku besar sempat meninggalkan order Buy pada rangkaian candle naik terakhirnya. Sesaat kemudian, harga dibanting turun keras oleh *Displacement* hingga **menutup `Body Close` mematahkan Swing Low sebelumnya (`MSS`)**. Rangkaian candle naik terakhir tepat sebelum puncak sweep itu kini terperangkap dalam kerugian—dan resmi berubah fungsi menjadi **Bearish Breaker Block (`-BB`)**.',
-            'Ketika harga terkoreksi naik menyentuh kembali kotak `-BB`, pelaku besar yang sempat terjebak di posisi Buy menutup posisi mereka pada titik impas (*breakeven*, yaitu menjual), bersamaan dengan masuknya posisi Sell baru searah pembalikan! Gabungan tekanan jual itulah yang membuat harga sering terpental sangat cepat dari Breaker Block. Kualitas mitigasi ini paling tajam apabila rangkaian candle lawan sebelum sweep memiliki **body sehat dengan volume sesi aktif** (bukan candle doji tipis) dan pada **sentuhan pertama (*first mitigation*)** di tepi proksimal kotak `-BB`. *(Hal sebaliknya berlaku untuk **Bullish Breaker Block (`+BB`)** pasca-sweep `SSL`! Pada Chart Gold Mapping Cockpit, zona ini tampil otomatis sebagai `+BB` cyan dan `-BB` oranye.)*'
-          ]
-        },
-        {
-          number: '22.2',
-          heading: 'Perbedaan Struktural Mutlak: Breaker Block (BB) vs Mitigation Block (MB)',
-          shortTitle: 'Breaker vs Mitigation',
-          paragraphs: [
-            'Sekilas di chart, bentuk huruf "M" pada *Bearish Breaker* dan *Bearish Mitigation* tampak sangat mirip. Namun keduanya dipisahkan oleh **satu syarat struktural mutlak** yang menentukan seberapa kuat daya pantulnya pada `XAU/USD`:'
+          "number": "22.1",
+          "heading": "Mengapa Benteng yang Jebol Justru Jadi Area Paling Kuat?",
+          "calloutTop": {
+            "tone": "info",
+            "kicker": "Pegang Konsep Ini",
+            "body": "**Order Block yang jebol keras ke sisi berlawanan** bukanlah gambar jelek yang harus dihapus — ia baru saja berubah menjadi **Breaker Block (`BB`)** yang menjebak trader lawan!"
+          },
+          "paragraphs": [
+            "**Breaker Block (`BB`) adalah** bekas *Order Block* yang gagal menahan harga, didahului oleh aksi penyapuan puncak atau lembah sebelumnya (**Sweep**), lalu ditembus balik dengan dorongan cepat ber-`FVG` sehingga berubah peran menjadi pijakan pembalikan arah.",
+            "Kenapa area bekas jebol ini punya tenaga sangat besar saat diuji ulang? Bayangkan ratusan trader yang tadi membeli di *Order Block* dan terjebak minus besar saat harga tiba-tiba menembus ke bawah — begitu harga memantul naik kembali menyentuh area masuk mereka (**Breaker**), mereka panik menutup posisi agar impas sambil beradu dengan order *Sell* baru institusi!"
           ],
-          table: {
-            caption: 'Perbandingan Struktural: Breaker Block (BB) vs Mitigation Block (MB)',
-            headers: ['Parameter Struktural', 'Breaker Block (`BB` · Prioritas Tinggi)', 'Mitigation Block (`MB` · Prioritas Standar)', 'Dampak Eksekusi di Gold'],
-            rows: [
-              ['**1. Syarat Sweep Liquidity**', '**WAJIB ada `Sweep`:** untuk `-BB` wajib mencetak High lebih tinggi (**`HH`** menyapu `BSL`); untuk `+BB` wajib mencetak Low lebih rendah (**`LL`** menyapu `SSL`).', '**TIDAK ada `Sweep`:** harga gagal melampaui puncak/lembah lama (mencetak **`Lower High`** untuk `-MB`, atau **`Higher Low`** untuk `+MB`).', '`Breaker` punya bahan bakar penuh dari kolam Stop Loss; `Mitigation` tidak.'],
-              ['**2. Pematahan Swing Tengah**', 'Wajib ditembus balik oleh **`Displacement` (`Body Close`)** melewati Swing tengah.', 'Wajib ditembus balik oleh **`Displacement` (`Body Close`)** melewati Swing tengah.', 'Keduanya tetap menolak tusukan *wick-only* tanpa *Body Close*.'],
-              ['**3. Peringkat di Hierarki PD Array**', '**Peringkat #2 (`A+`)** — sangat kuat bila berkonfluensi dengan FVG.', '**Peringkat #6 (`B+`)** — daya tolak lebih lunak dan rawan tembus jika melawan HTF.', 'Breaker bisa diandalkan di POI utama; Mitigation wajib punya FVG & searah penuh dengan `H1`/`H4`.'],
-              ['**4. Rumus Urutan Bearish**', '`Swing Low` → **`Sweep High Baru (HH)`** → `Tembus Swing Low`.', '`Swing Low` → **`Gagal High Baru (LH)`** → `Tembus Swing Low`.', 'Selalu cek apakah puncak ayunan menyapu High sebelumnya atau tidak!']
-            ]
-          }
-        },
-        {
-          number: '22.3',
-          heading: 'ICT Unicorn Model, Konfluensi OTE & Transisi Failed Breaker',
-          shortTitle: 'Unicorn, OTE & Failed BB',
-          paragraphs: [
-            '**ICT Unicorn Model** (Peringkat `#1 S+` dalam Hierarki PD Array) adalah setup berprobabilitas tertinggi ketika **kotak Breaker Block (`BB`) beririsan tumpang tindih (*overlap*) dengan kotak Fair Value Gap (`FVG`)** yang lahir dari dorongan *Displacement* pematah struktur yang sama.',
-            'Mengapa irisan **`Unicorn` (`BB + FVG`)** menjadi favorit trader institusional di `XAU/USD`?',
-            '1. **Dua Mekanisme Bekerja di Satu Harga:** Pembeli/penjual yang terjebak menutup posisi pada garis *Breaker Block* tepat di koordinat yang sama ketika algoritma menyeimbangkan celah *Imbalance (`FVG`)*—menghasilkan efek pegas penolakan yang tajam.',
-            '2. **Sinergi `Unicorn + OTE (61,8%–78,6%)` untuk Presisi `R:R`:** Bila kotak Breaker agak tebal (misalnya `$5–$7`), tarik Fibonacci retracement pada kaki *Displacement* pematah struktur. Saat irisan kotak `Unicorn (BB + FVG)` jatuh tepat di dalam kantong **OTE `61,8%–78,6%`** (khususnya `70,5%`), Anda mendapatkan konfluensi 3 lapis (*Triple Confluence*) yang memangkas jarak SL dan mengangkat **`R:R`** ke **`1 : 3` hingga `1 : 4`**.',
-            '3. **Membaca *Failed Breaker* (Kapan Breaker Batal & Berubah Jadi Continuation):** Apabila sebuah Bearish Breaker (`-BB`) di `M5/M15` terbentuk *melawan* tren ekspansi `H4/Daily` yang sangat kuat lalu candle menutup **`Body Close` penuh di atas tepi belakang `-BB`**, itu adalah ***Failed Breaker*** — tanda bahwa institusi menyerap seluruh tekanan jual dan siap melanjutkan reli ke atas. Jangan pernah melawan *Failed Breaker* dengan menambah posisi Sell.'
+          "media": [
+            {
+              "src": "images/sketches/bab-22.svg",
+              "alt": "Sketsa perbandingan Bullish Breaker Block + Unicorn Setup vs Bearish Mitigation Block",
+              "caption": "Kunci membedakan keduanya: Breaker Block wajib punya langkah sapuan High/Low dulu; Mitigation Block gagal membentuk puncak/dasar baru sebelum patah."
+            }
           ]
         },
         {
-          number: '22.4',
-          heading: 'Empat Langkah Praktis Memetakan Breaker Block & Zona Unicorn',
-          shortTitle: '4 Langkah Praktis Breaker',
-          paragraphs: [
-            'Terapkan 4 langkah sistematis berikut untuk mengidentifikasi `Breaker Block` dan irisan `Unicorn` di `M15` atau `M5` Gold:',
-            '1. **Cek Sweep di Ujung Ayunan:** Identifikasi swing ekstrem yang baru menyapu `BSL` (atau `SSL`) beserta Swing lawan tepat di sebelahnya. Jika ujung ayunan ternyata *Lower High* (atau *Higher Low*) tanpa sweep, catat sebagai **Mitigation Block** (perketat saringannya!).',
-            '2. **Tunggu `Displacement` Mematahkan Swing Lawan (`MSS`):** Pastikan harga berbalik tegas dan menutup **`Body Close`** melewati Swing lawan tersebut sambil mencetak celah `FVG`.',
-            '3. **Gambar Kotak Breaker & Cari Irisan `FVG` (`Unicorn`):** Tarik kotak pada rangkaian candle searah terakhir tepat sebelum puncak/dasar sweep sebagai `Breaker Block`, lalu cek apakah ada kotak `FVG` yang beririsan di dalamnya.',
-            '4. **Atur Entry & Batas Invalidasi Mutlak:** Pasang limit di tepi `Breaker` atau di dalam **irisan `Unicorn`**, letakkan `SL` struktural di balik puncak/dasar sweep (+ napas spread), dan batalkan total bila **`Body Close`** menembus keluar sisi belakang kotak Breaker.'
-          ]
-        },
-        {
-          number: '22.5',
-          heading: 'Studi Kasus Lengkap XAU/USD: Bearish Unicorn di Sesi NY Open',
-          shortTitle: 'Studi Kasus Unicorn Gold',
-          paragraphs: [
-            'Perhatikan langkah demi langkah penyusunan setup **Bearish Unicorn** lengkap dengan hitungan risiko dan target bertingkat di `XAU/USD`:'
+          "number": "22.2",
+          "heading": "Breaker Block vs Mitigation Block: Satu Detail Kritis Pembeda",
+          "paragraphs": [
+            "Keduanya sama-sama membalikkan arah struktur yang gagal, tapi ada satu pembeda yang wajib kamu kenali di grafik:"
           ],
-          exampleBox: {
-            title: 'Eksekusi Bearish Unicorn M5 XAU/USD (NY Open · 20:35 WITA / 19:35 WIB EDT)',
-            rows: [
+          "bullets": [
+            "**`Breaker Block` (Lebih Kuat — Wajib Ada Sweep):** Pada *Bullish Breaker*, harga mencetak `High`, turun menyapu `Low` lama (`SSL`), lalu meledak naik menembus `High` tadi. Area puncak gagal di antara keduanya berubah jadi lantai **`Bullish Breaker Block`**.",
+            "**`Mitigation Block` (Tanpa Sweep Baru):** Harga gagal mencetak `High` yang lebih tinggi (cuma *Lower High*), lalu langsung patah turun menembus lembah. Karena tidak ada *Sweep* bensin dulu, kekuatan `Mitigation Block` berada satu tingkat di bawah `Breaker Block`."
+          ]
+        },
+        {
+          "number": "22.3",
+          "heading": "ICT Unicorn Model: Saat Breaker Block Bertemu FVG",
+          "paragraphs": [
+            "Di antara semua pola zona harga ICT, kombinasi **Breaker Block yang beririsan tepat di titik harga yang sama dengan Fair Value Gap (`FVG`)** dijuluki **`ICT Unicorn`** karena sangat jarang muncul tetapi punya daya pantul luar biasa tinggi.",
+            "Cara mencarinya mudah: ketika harga meledak menembus *Order Block* lama (`Breaker`) dan tepat di seberang garis body Breaker itu terbuka celah `FVG` (`BISI/SIBI`), tandai **kotak irisan kedua zona tersebut**. Pasang *Limit Order* hanya di kotak irisan ini saat retest!"
+          ],
+          "exampleBox": {
+            "title": "Contoh Membaca Bullish Breaker & Unicorn di Gold (`XAU/USD` M15)",
+            "rows": [
               {
-                label: 'Tahap 1 — Sweep `BSL` & Pematahan Struktur (`MSS`)',
-                detail: 'Bias `H1` **Bearish** menuju `DOL PDL 2.632,00`. Harga naik cepat menyapu **`London High 2.654,50`** (mencetak High baru → syarat Sweep terpenuhi!), lalu dibanting turun dengan *Displacement* menutup **`Body Close` di bawah Swing Low `2.648,00`**.'
+                "label": "1. Sapuan Bensin",
+                "detail": "Gold sempat naik ke `2.652`, lalu turun menyapu `SSL` di `2.642` (menghancurkan *Bullish OB* lama di `2.646–2.648`)."
               },
               {
-                label: 'Tahap 2 — Menandai `-BB`, `SIBI`, & Irisan Unicorn',
-                detail: '• **Bearish Breaker Block (`-BB`):** Rangkaian candle bullish terakhir sebelum puncak sweep pada **`2.650,00 – 2.652,40`**.\n• **Bearish FVG (`SIBI`):** Celah hasil dorongan turun pada **`2.649,20 – 2.651,80`**.\n• **Zona ICT Unicorn (Irisan):** Rentang tumpang tindih keduanya di **`2.650,00 – 2.651,80`**.'
-              },
-              {
-                label: 'Tahap 3 — Eksekusi, SL & Target Bertingkat',
-                detail: 'Harga terkoreksi naik menyentuh **`2.650,80`** (masuk ke irisan Unicorn) dan langsung ditolak. Entry **Sell di `2.650,50`**, SL struktural di atas puncak sweep **`2.655,00`** (risiko **`$4,50`** termasuk buffer spread). **`TP1`** di `2.641,50` (`+$9,00`, **`R:R 1 : 2`**) dan **`TP2`** di `PDL 2.632,50` (`+$18,00`, **`R:R 1 : 4`**).'
+                "label": "2. Ledakan & Irisan Unicorn",
+                "detail": "Dari `2.642`, harga melesat naik menutup Body penuh jauh di atas `2.652` sambil meninggalkan `Bullish FVG` di `2.647–2.650`. Kotak `2.647–2.648` tempat bertemunya bekas OB `2.646–2.648` (**Breaker**) dengan **FVG** itulah titik **Unicorn BUY** paling presisi!"
               }
             ]
           }
         },
         {
-          number: '22.6',
-          heading: 'Jebakan Breaker/Mitigation di Gold & Checklist Batas Batal',
-          paragraphs: [
-            'Jebakan terbesar saat memakai Breaker di emas adalah **menyebut sembarang *support/resistance* yang tertembus sebagai Breaker Block**, padahal tidak ada *Sweep Liquidity* di puncaknya dan tidak ada *Displacement + FVG* saat berbalik arah. Selain itu, jangan pernah tetap menahan posisi apabila candle `M5`/`M15` menutup `Body Close` keluar sisi belakang kotak Breaker.'
-          ],
-          callout: {
-            tone: 'warn',
-            kicker: 'Batas Invalidasi Mutlak',
-            title: 'Body Close Menembus Keluar Kotak Breaker = Setup Batal Total',
-            body: 'Verifikasi 4 hal sebelum masuk di Breaker atau Unicorn:\n☐ Apakah ujung ayunan benar-benar melakukan **Sweep Liquidity (`HH`/`LL` baru)** (bukan *Mitigation Block* tanpa sweep)?\n☐ Apakah pembalikan arah menutup **`Body Close` + `Displacement` (`FVG`)** melewati Swing tengah?\n☐ Apakah terdapat **irisan Unicorn (`BB + FVG`)** di area *Discount/Premium* untuk mempersempit entry?\n☐ Jika `Body Close` menembus keluar sisi belakang kotak Breaker, siap langsung **batal tanpa kompromi**?'
-          }
+          "number": "22.4",
+          "heading": "Aturan Keamanan Sebelum Memilih Breaker & Unicorn",
+          "paragraphs": [
+            "Meskipun kuat, tidak setiap irisan Breaker dan FVG wajib diambil di sembarang tempat. Pastikan seluruh setup tetap selaras dengan **Daily Bias** dan muncul di jam **London (`15:00–18:00 WITA / 14:00–17:00 WIB`)** atau **NY AM (`20:00–23:00 WITA / 19:00–22:00 WIB`)**.",
+            "Jika sebuah *Bullish Breaker* muncul tepat menabrak batas `PDH` atau jauh di zona mahal *Premium*, tahan tanganmu — prinsip beli murah dan jual mahal tetap menang di atas nama pola apa pun.",
+            "Terakhir, selalu ingat penempatan **Stop Loss** yang aman: jangan letakkan SL tepat di tengah kotak Breaker karena ekor retracement *Gold* sering menguji batas bawah kotak terlebih dahulu; beri ruang di balik puncak/dasar **Sweep** pembentuknya."
+          ]
         }
       ],
       keyTakeaways: [
-        '**Breaker Block (`BB`)** adalah bekas Order Block yang ditembus balik secara tegas oleh *Displacement* **sesudah melakukan Sweep Liquidity (`HH` untuk `-BB`, `LL` untuk `+BB`)**.',
-        '**Mitigation Block (`MB`)** gagal menyapu ekstrem sebelumnya (`LH` untuk `-MB`, `HL` untuk `+MB`), sehingga daya pantulnya lebih lemah dan wajib berkonfluensi dengan `FVG` serta searah `H1`.',
-        '**ICT Unicorn Model** (`Peringkat #1 S+`) adalah irisan tumpang tindih (*overlap*) antara **Breaker Block** dan **Fair Value Gap (`FVG`)** dari dorongan *Displacement* yang sama.',
-        'Pasang `SL` struktural di luar puncak/dasar sweep (+ napas spread), dan batalkan setup seketika apabila **`Body Close`** menembus keluar sisi belakang kotak Breaker.'
+        "**`Breaker Block`** lahir dari *Order Block* gagal yang didahului oleh **Sweep** likuiditas lalu ditembus balik ber-`FVG`.",
+        "**`Mitigation Block`** berbalik arah dari kegagalan mencetak puncak/lembah baru (*tanpa Sweep* terlebih dahulu).",
+        "Irisan **Breaker Block + FVG** di garis harga yang sama disebut **`ICT Unicorn Model`** — prioritas nomor satu dalam hierarki PD Array.",
+        "Tetap saring memakai Bias HTF, Killzone, dan lokasi Discount/Premium sebelum menekan entry."
       ],
-      bridgeNext: 'Setelah menguasai empat zona entry utama ICT (`FVG`, `iFVG`, `Order Block`, dan `Breaker/Mitigation/Unicorn`), langkah berikutnya adalah memahami dua tingkat pemicu objektif yang mengonfirmasi perubahan arah harga pasca-sweep, yaitu di **Bab 23: CISD vs Market Structure Shift (MSS): Dua Tingkat Konfirmasi Pembalikan Arah**.',
-      practiceCta: {
-        label: 'Pantau Zona +BB / -BB Live di Chart Gold',
-        description: 'Buka Chart Gold di Mapping Cockpit untuk melihat deteksi otomatis Breaker Block (+BB cyan / -BB oranye) beserta prioritasnya.',
-        href: '../mapping/index.html'
-      },
+      bridgeNext: "Setelah menguasai semua jenis blok entry hingga Unicorn, sekarang kita cek dua pemicu pergantian arah yang paling sering bikin bingung saat di layar cepat: **CISD vs MSS** di **Bab 23**!",
       conceptBlocks: [
         {
-          heading: 'Breaker Block (+BB/-BB), Mitigation Block & ICT Unicorn Model',
-          paragraphs: [
-            'Breaker Block wajib didahului Liquidity Sweep (HH/LL baru) sebelum ditembus balik oleh Displacement melewati Swing tengah; Mitigation Block tidak memiliki sweep di ujung ayunan; dan ICT Unicorn adalah irisan tumpang tindih Breaker Block + Fair Value Gap.',
-            'Unicorn menggabungkan penutupan posisi pelaku yang terjebak dengan penyeimbangan Imbalance FVG sehingga mempersempit entry dan meningkatkan R:R.'
+          "heading": "Breaker Block, Mitigation Block & ICT Unicorn",
+          "paragraphs": [
+            "Breaker Block terbentuk saat OB gagal didahului Sweep lalu ditembus Displacement; Mitigation Block patah tanpa Sweep; kombinasi Breaker Block + FVG disebut ICT Unicorn Model."
           ]
         }
       ],
       mappingSteps: [
-        'Tandai swing terakhir yang baru saja melakukan Liquidity Sweep (BSL/SSL) beserta Swing lawan tepat di sebelahnya.',
-        'Tunggu dorongan Displacement tegas yang menutup Body Close menembus Swing lawan tersebut (MSS) dan mencetak FVG.',
-        'Tarik kotak pada rangkaian candle lawan terakhir sebelum puncak/dasar sweep sebagai Breaker Block, lalu cari irisan FVG membentuk Zona Unicorn.',
-        'Eksekusi saat retracement ke tepi Breaker atau irisan Unicorn dengan SL struktural di luar puncak/dasar sweep (+ napas spread).'
+        "Amati setiap penyapuan High/Low yang diikuti ledakan balik menjebol struktur lawan ber-FVG.",
+        "Tandai bekas candle OB yang tertembus sebagai zona Breaker Block.",
+        "Cek apakah ada kotak FVG tepat bertindih di atas Breaker Block tersebut untuk menandai zona Unicorn."
       ],
       decisionTree: [
         {
-          condition: 'Harga menembus Swing dengan Displacement, tetapi puncak sebelumnya tidak menyapu High lama (melainkan Lower High).',
-          action: 'Itu Mitigation Block, bukan Breaker Block. Wajib ada FVG yang bertumpuk dan searah Bias H1 — jika tidak, lewati (*skip*).'
+          "condition": "Setelah menyapu SSL, harga melonjak menembus high dan membuka FVG tepat menimpa bekas Bearish OB sebelumnya.",
+          "action": "Terbentuk **ICT Unicorn Bullish** — pasang Buy Limit pada area irisan Breaker + FVG di zona Discount."
         },
         {
-          condition: 'Kotak Breaker cukup lebar ($6–$8) dan terdapat FVG yang beririsan di dalamnya.',
-          action: 'Fokuskan entry pada area irisan Unicorn (overlap Breaker + FVG) agar jarak SL ringkas dan R:R minimal 1 : 2.'
-        },
-        {
-          condition: 'Candle M5 menutup Body Close penuh menembus keluar sisi belakang kotak Breaker.',
-          action: 'Setup batal — jangan menahan posisi atau menambah lot melawan struktur baru.'
+          "condition": "Struktur berbalik naik tanpa didahului sapuan Low lama (hanya Higher Low).",
+          "action": "Itu adalah **Mitigation Block**, bukan Breaker Block — pastikan konfirmasi MSS dan HTF lebih ketat."
         }
       ],
+      failedCase: {
+        "title": "Mengira Semua Support Tembus Adalah Breaker Block",
+        "context": "Trader menandai sembarang candle di tengah konsolidasi sebagai Breaker tanpa ada Sweep High/Low atau ledakan FVG.",
+        "whyFailed": "Tanpa adanya likuiditas yang disapu sebelumnya serta Displacement, harga terus menembus kotak tersebut bolak-balik."
+      },
       validRules: [
-        'Bearish Breaker wajib mengikuti urutan: Swing Low → Sweep High baru (BSL) → Displacement menembus Swing Low dengan Body Close.',
-        'Bullish Breaker wajib mengikuti urutan: Swing High → Sweep Low baru (SSL) → Displacement menembus Swing High dengan Body Close.',
-        'ICT Unicorn wajib memiliki overlap nyata antara kotak Breaker Block dan kotak FVG hasil dorongan Displacement.'
+        "Wajib ada Sweep + penembusan OB dengan Displacement ber-FVG untuk Breaker valid.",
+        "Prioritaskan setup ketika Breaker Block beririsan dengan FVG (Unicorn)."
       ],
       invalidRules: [
-        'Menyebut sembarang support/resistance tertembus sebagai Breaker tanpa Sweep dan tanpa Displacement.',
-        'Menggunakan Mitigation Block tanpa FVG untuk melawan Bias H1.',
-        'Menahan posisi ketika Body Close sudah menembus keluar sisi belakang kotak Breaker.'
+        "Menyebut area yang belum menyapu likuiditas sama sekali sebagai Breaker Block.",
+        "Entry di zona Unicorn yang berada persis menabrak HTF resistance atau di luar Killzone."
       ],
       xauScenario: {
-        context: 'NY Open (20:35 WITA / 19:35 WIB EDT), Bias H1 Bearish menuju PDL 2.632: XAU/USD menyapu London High 2.654,50 lalu menembus Swing Low 2.648,00.',
-        steps: [
-          'Bearish Breaker Block di 2.650,00–2.652,40 beririsan dengan Bearish FVG 2.649,20–2.651,80 → Zona Unicorn 2.650,00–2.651,80.',
-          'Sell di 2.650,50, SL di 2.655,00 ($4,50), TP1 2.641,50 (1 : 2) dan TP2 PDL 2.632,50 (1 : 4).'
+        "context": "Gold menyapu SSL `2.642`, membalikkan Bearish OB `2.646–2.648`, dan membuka Bullish FVG `2.647–2.650`.",
+        "steps": [
+          "Tandai zona irisan `2.647–2.648` sebagai titik Unicorn BUY.",
+          "Pasang limit di `2.647,50` dengan SL di bawah `2.641` dan target `PDH 2.665`."
         ]
       },
-      failedCase: {
-        title: 'Kasus Gagal: Breaker Palsu di Tengah Konsolidasi Asia',
-        context: 'Sesi Asia pukul 10:15 WITA (09:15 WIB), harga menembus micro-low M5 tanpa menyapu High sesi mana pun dan tanpa Displacement/FVG.',
-        whyFailed: 'Tanpa sweep Liquidity, tanpa FVG (bukan Unicorn), dan berada di luar Killzone, pembukaan sesi London langsung menyapu rentang Asia dan menyentuh SL.'
-      },
       goldenRules: [
-        'Breaker Block = Sweep Liquidity + Pematahan Struktur Tegas. Tanpa sweep di ujung ayunan, zona tersebut adalah Mitigation Block.',
-        'ICT Unicorn (irisan Breaker + FVG) menghadirkan konfluensi dua PD Array sekaligus efisiensi jarak Stop Loss.'
+        "Ketika perangkap Stop Hunt dan kekosongan FVG jatuh di kotak harga yang persis sama, di sanalah institusi paling suka menancapkan pijakan pembalikan."
       ],
+      practiceCta: {
+        "label": "Pantau Zona +BB / -BB Live di Chart Gold",
+        "description": "Buka Chart Gold di Mapping Cockpit untuk melihat deteksi otomatis Breaker Block (+BB cyan / -BB oranye) beserta prioritasnya.",
+        "href": "../mapping/index.html"
+      },
       quiz: [
         {
-          question: 'Apa syarat struktur mutlak yang membedakan **Bearish Breaker Block (`-BB`)** dari **Bearish Mitigation Block (`-MB`)**?',
-          options: [
-            '**Breaker Block** wajib didahului **Sweep membentuk High baru (`HH` mengambil `BSL`)** sebelum menembus Swing Low, sedangkan **Mitigation Block** gagal membentuk High baru (*Lower High*)',
-            'Breaker Block hanya muncul di timeframe Daily, sedangkan Mitigation Block hanya di M1',
-            'Mitigation Block tidak memerlukan Displacement, sedangkan Breaker tidak perlu mematahkan struktur',
-            'Keduanya sama persis, hanya berbeda warna kotak'
+          "question": "Apa syarat struktur mutlak yang membedakan **Bearish Breaker Block (`-BB`)** dari **Bearish Mitigation Block (`-MB`)**?",
+          "options": [
+            "**Breaker Block** wajib didahului **Sweep membentuk High baru (`HH` mengambil `BSL`)** sebelum menembus Swing Low, sedangkan **Mitigation Block** gagal membentuk High baru (*Lower High*)",
+            "Breaker Block hanya muncul di timeframe Daily, sedangkan Mitigation Block hanya di M1",
+            "Mitigation Block tidak memerlukan Displacement, sedangkan Breaker tidak perlu mematahkan struktur",
+            "Keduanya sama persis, hanya berbeda warna kotak"
           ],
-          answerIndex: 0,
-          explanation: 'Perbedaan inti ICT: Breaker selalu diawali Liquidity Sweep (HH atau LL baru) sebelum ditembus balik, sedangkan Mitigation gagal mencapai swing ekstrem sebelumnya.'
+          "answerIndex": 0,
+          "explanation": "Perbedaan inti ICT: Breaker selalu diawali Liquidity Sweep (HH atau LL baru) sebelum ditembus balik, sedangkan Mitigation gagal mencapai swing ekstrem sebelumnya."
         },
         {
-          question: 'Dalam **ICT Unicorn Model**, dua elemen apa yang wajib tumpang tindih (*overlap*) pada rentang harga yang sama?',
-          options: [
-            'Indikator osilator dan Moving Average 200',
-            '**Breaker Block** dan **Fair Value Gap (`FVG`)** hasil dorongan Displacement yang sama',
-            'Asia High dan Weekly Open saja',
-            'Dua candlestick Doji yang bersebelahan'
+          "question": "Dalam **ICT Unicorn Model**, dua elemen apa yang wajib tumpang tindih (*overlap*) pada rentang harga yang sama?",
+          "options": [
+            "Indikator osilator dan Moving Average 200",
+            "**Breaker Block** dan **Fair Value Gap (`FVG`)** hasil dorongan Displacement yang sama",
+            "Asia High dan Weekly Open saja",
+            "Dua candlestick Doji yang bersebelahan"
           ],
-          answerIndex: 1,
-          explanation: 'ICT Unicorn adalah irisan tumpang tindih antara kotak Breaker Block dengan kotak FVG dari dorongan Displacement yang mematahkan struktur.'
+          "answerIndex": 1,
+          "explanation": "ICT Unicorn adalah irisan tumpang tindih antara kotak Breaker Block dengan kotak FVG dari dorongan Displacement yang mematahkan struktur."
         },
         {
-          question: 'Harga membentuk Bullish Breaker di `2.640–2.642` (setelah sweep SSL `2.637` dan menembus Swing High `2.645`). Saat retracement, candle `M5` menutup **`Body Close` penuh di `2.638,50`**. Apa keputusan mekanis yang benar?',
-          options: [
-            'Langsung Buy dua kali lipat karena harga makin murah',
-            'Menunggu 5 candle lagi sambil menghapus Stop Loss',
-            '**Setup Bullish Breaker batal sepenuhnya** karena `Body Close` sudah menembus keluar batas bawah Breaker — jangan entry Buy',
-            'Pindah ke M1 untuk mencari alasan tetap Buy'
+          "question": "Harga membentuk Bullish Breaker di `2.640–2.642` (setelah sweep SSL `2.637` dan menembus Swing High `2.645`). Saat retracement, candle `M5` menutup **`Body Close` penuh di `2.638,50`**. Apa keputusan mekanis yang benar?",
+          "options": [
+            "Langsung Buy dua kali lipat karena harga makin murah",
+            "Menunggu 5 candle lagi sambil menghapus Stop Loss",
+            "**Setup Bullish Breaker batal sepenuhnya** karena `Body Close` sudah menembus keluar batas bawah Breaker — jangan entry Buy",
+            "Pindah ke M1 untuk mencari alasan tetap Buy"
           ],
-          answerIndex: 2,
-          explanation: 'Body Close yang menembus keluar seluruh rentang Breaker Block menandakan institusi tidak lagi mempertahankan zona tersebut.'
+          "answerIndex": 2,
+          "explanation": "Body Close yang menembus keluar seluruh rentang Breaker Block menandakan institusi tidak lagi mempertahankan zona tersebut."
         },
         {
-          question: 'Anda menemukan Bearish **Mitigation Block** (tanpa sweep di puncak) pada `M5`, namun tidak ada `FVG` yang bertumpuk dan Bias `H1` sedang **Bullish** kuat. Tindakan terbaik?',
-          options: [
-            'Tetap Sell karena Mitigation Block selalu akurat 90%',
-            '**Lewati (*skip*) setup** — Mitigation Block tanpa sweep, tanpa FVG, dan melawan Bias H1 memiliki probabilitas rendah',
-            'Entry Sell dengan lot 2× lebih besar',
-            'Menggeser garis supaya terlihat seperti Breaker Block'
+          "question": "Anda menemukan Bearish **Mitigation Block** (tanpa sweep di puncak) pada `M5`, namun tidak ada `FVG` yang bertumpuk dan Bias `H1` sedang **Bullish** kuat. Tindakan terbaik?",
+          "options": [
+            "Tetap Sell karena Mitigation Block selalu akurat 90%",
+            "**Lewati (*skip*) setup** — Mitigation Block tanpa sweep, tanpa FVG, dan melawan Bias H1 memiliki probabilitas rendah",
+            "Entry Sell dengan lot 2× lebih besar",
+            "Menggeser garis supaya terlihat seperti Breaker Block"
           ],
-          answerIndex: 1,
-          explanation: 'Mitigation Block memiliki daya tolak lebih rendah daripada Breaker dan wajib didukung FVG serta searah Bias HTF.'
+          "answerIndex": 1,
+          "explanation": "Mitigation Block memiliki daya tolak lebih rendah daripada Breaker dan wajib didukung FVG serta searah Bias HTF."
         },
         {
-          question: 'Di mana penempatan **Stop Loss** paling logis saat mengeksekusi **Bearish Unicorn** (Breaker `2.650–2.652,40` + FVG `2.649,20–2.651,80`, puncak sweep di `2.654,50`)?',
-          options: [
-            'Tepat di `2.651,90` supaya jarak SL sangat tipis `$0,50`',
-            '**Di atas puncak sweep** (misalnya `2.655,00` termasuk buffer spread) atau minimal di atas batas atas Breaker jika puncak terlalu jauh',
-            'Tanpa SL karena Unicorn tidak mungkin gagal',
-            'Di bawah harga entry saat ini'
+          "question": "Di mana penempatan **Stop Loss** paling logis saat mengeksekusi **Bearish Unicorn** (Breaker `2.650–2.652,40` + FVG `2.649,20–2.651,80`, puncak sweep di `2.654,50`)?",
+          "options": [
+            "Tepat di `2.651,90` supaya jarak SL sangat tipis `$0,50`",
+            "**Di atas puncak sweep** (misalnya `2.655,00` termasuk buffer spread) atau minimal di atas batas atas Breaker jika puncak terlalu jauh",
+            "Tanpa SL karena Unicorn tidak mungkin gagal",
+            "Di bawah harga entry saat ini"
           ],
-          answerIndex: 1,
-          explanation: 'Puncak sweep adalah titik invalidasi struktural. Menempatkan SL di atas puncak sweep + buffer spread melindungi posisi dari retest wick XAU/USD.'
+          "answerIndex": 1,
+          "explanation": "Puncak sweep adalah titik invalidasi struktural. Menempatkan SL di atas puncak sweep + buffer spread melindungi posisi dari retest wick XAU/USD."
         }
       ]
     },
-    // =========================================================================
-    // BAGIAN VI — BAB 31: BALANCED PRICE RANGE (BPR), VOLUME IMBALANCE & NWOG/NDOG
-    // =========================================================================
+
     {
-      id: 'bpr-nwog-ndog-imbalance',
-      levelId: 5,
+      id: "bpr-nwog-ndog-imbalance",
       number: 31,
+      levelId: 5,
       bookFormat: true,
-      title: 'Balanced Price Range (BPR), Volume Imbalance & Gap Pembukaan (NWOG / NDOG)',
-      subtitle: 'Ketidakseimbangan institusional tingkat lanjut: bagaimana irisan FVG ganda (BPR), celah body (VI), serta magnet pembukaan mingguan/harian (NWOG/NDOG) memandu reaksi presisi XAU/USD.',
-      readMinutes: 14,
-      diagramId: 'bpr-nwog-ndog',
+      feynmanStyle: true,
+      title: "Balanced Price Range (BPR), Volume Imbalance & Gap Pembukaan (NWOG / NDOG)",
+      subtitle: "Memahami tiga konsep ketidakseimbangan lanjutan: Balanced Price Range (BPR), Volume Imbalance (VI), serta magnet Gap Pembukaan Minggu & Hari (NWOG / NDOG).",
+      readMinutes: 6,
+      diagramId: "bpr-nwog-ndog",
       diagramAfterSection: 1,
-      summary: 'Mekanisme efisiensi harga ganda di balik Balanced Price Range (BPR), perbedaan presisi Volume Imbalance (VI) vs FVG dan gap data feed broker, kalibrasi jam rollover 17:00 NY → 18:00 NY (WITA/WIB EDT & EST) untuk NWOG/NDOG, aturan batas lebar minimum $1,50, larangan mengejar gap Senin pagi saat spread melebar 5–10×, serta studi kasus XAU/USD London → NWOG.',
+      summary: "BPR adalah irisan dua FVG berlawanan dari pembalikan V-shape cepat; Volume Imbalance adalah celah antar Body candle; sedangkan NWOG dan NDOG bertindak sebagai garis magnet harga sepanjang minggu.",
       bookSections: [
         {
-          number: '31.1',
-          heading: 'Struktur Balanced Price Range (BPR): Mengapa Irisan Dua FVG Mengalahkan Order Block di Belakangnya',
-          shortTitle: 'Mekanisme BPR',
-          paragraphs: [
-            '**Balanced Price Range (`BPR`)** adalah zona irisan tumpang-tindih antara dua **Fair Value Gap (`SIBI` dan `BISI`)** berlawanan arah yang lahir dari pembalikan cepat berbentuk `"V"` atau `"Λ"`, **Volume Imbalance (`VI`)** adalah celah kosong di antara *body* dua candle berurutan yang tidak saling bertemu, sedangkan **NWOG (*New Week Opening Gap*)** dan **NDOG (*New Day Opening Gap*)** adalah celah harga antara penutupan sesi lama dan pembukaan minggu/hari perdagangan baru.',
-            'Secara mekanis, **BPR adalah irisan tumpang-tindih (*intersection*) antara `SIBI` dan `BISI`** pada rentang tersebut. Misalkan penurunan meninggalkan `SIBI` di `2.650,00 – 2.654,00`, lalu pembalikan naik impulsif meninggalkan `BISI` di `2.651,00 – 2.655,00` — maka pita **Bullish BPR** terletak di **`2.651,00 – 2.654,00`**. Karena pita itu telah melewati **dua kali repricing algoritmik** dengan pihak terakhir (pembeli) mengambil kendali penuh, algoritma tidak perlu lagi menarik harga hingga ke dasar Order Block lama di bawah `2.650,00`. Tepi atas BPR inilah yang sering memantulkan harga lebih awal saat sesi London atau New York.',
-            'Hati-hati membedakan **True BPR** dari **Choppy Mid-Range Overlapping Imbalances**: sebuah *True BPR* hanya terdiri dari **1 kaki impuls turun + 1 kaki impuls naik** ber-Displacement tegas tepat setelah *Sweep Liquidity* atau sentuhan HTF POI. Bila di tengah konsolidasi *Seek & Destroy* harga sudah bolak-balik 4–5 kali memotong pita harga yang sama, celah tumpang tindih tersebut hanyalah *chop noise* dan tidak memiliki daya pantul institusional.'
-          ]
-        },
-        {
-          number: '31.2',
-          heading: 'Perbandingan Mekanis: BPR, Volume Imbalance (VI), NWOG & NDOG pada XAU/USD',
-          shortTitle: 'BPR, VI, NWOG & NDOG',
-          paragraphs: [
-            'Selain BPR, ada tiga ketidakseimbangan lanjutan yang muncul rutin dari struktur body candlestick maupun jeda perdagangan institusional harian/mingguan emas. Tabel berikut merangkum cara membedakan keempatnya tanpa tertukar dengan noise broker:'
+          "number": "31.1",
+          "heading": "Balanced Price Range (`BPR`): Saat Dua Celah FVG Bertabrakan",
+          "calloutTop": {
+            "tone": "info",
+            "kicker": "Masuk Wilayah Lanjutan",
+            "body": "Jika satu `FVG` sudah kuat, bayangkan kekuatan **dua `FVG` berlawanan arah yang tumpang-tindih di angka harga yang persis sama** — itulah **`BPR`**!"
+          },
+          "paragraphs": [
+            "**Balanced Price Range (`BPR`) adalah** zona irisan tempat bertemunya dua kotak `FVG` berlawanan arah (`SIBI` turun dan `BISI` naik) akibat pembalikan harga berbentuk huruf **V** yang sangat tajam.",
+            "Mekanismenya sederhana: harga awalnya jatuh kencang meninggalkan **SIBI** (celah merah), lalu menyapu likuiditas bawah dan langsung melesat balik ke atas seketika meninggalkan **BISI** (celah hijau) melewati kotak SIBI tadi! Irisan tempat SIBI dan BISI tumpang-tindih itu secara otomatis menyeimbangkan harga ke dua sisi sekaligus — dan saat harga retest kembali ke sana, pantulannya sering kali super akurat."
           ],
-          table: {
-            caption: 'Matriks 4 Ketidakseimbangan Lanjutan XAU/USD (Acuan NY ke WITA / WIB)',
-            headers: ['Instrumen Lanjutan', 'Struktur Objektif di Grafik', 'Aturan Validasi & Jam Acuan', 'Fungsi Eksekusi Utama'],
-            rows: [
-              [
-                '**BPR** (*Balanced Price Range*)',
-                'Irisan tumpang tindih antara **BISI** dan **SIBI** dari dua kaki impulsif berlawanan',
-                'Terbentuk pada pembalikan tajam `"V"`/`"Λ"` pasca-Sweep atau sentuhan POI HTF searah Bias',
-                'Area retracement presisi (`tier-1`) yang kerap memantul sebelum harga menyentuh OB belakangnya'
-              ],
-              [
-                '**VI** (*Volume Imbalance*)',
-                'Celah kosong antara **Close body candle 1** dan **Open body candle 2**, sementara Wick kedua candle masih bersentuhan',
-                'Hanya sah di dalam kaki **Displacement sesi aktif** (bukan loncatan feed server broker saat jam sepi)',
-                'Titik *re-entry* mikro saat tren kuat atau tepi penghenti koreksi dangkal pada garis `50% VI`'
-              ],
-              [
-                '**NWOG** (*New Week Opening Gap*)',
-                'Celah antara **Close Jumat `17:00 NY`** (`Sabtu 05:00 WITA / 04:00 WIB` EDT · `06:00 WITA / 05:00 WIB` EST) dan **Open Minggu `18:00 NY`** (`Senin 06:00 WITA / 05:00 WIB` EDT · `07:00 WITA / 06:00 WIB` EST)',
-                'Tandai batas kotak + **`50% CE`** setiap Senin pagi; pertahankan garis hingga **3–4 minggu** ke depan',
-                'Magnet **DOL mingguan** sekaligus pijakan S/R institusional saat London & NY aktif'
-              ],
-              [
-                '**NDOG** (*New Day Opening Gap*)',
-                'Celah antara **Close harian `17:00 NY`** dan **Open harian `18:00 NY`** (jeda rollover harian Gold 1 jam)',
-                'Tandai tiap pagi Selasa–Jumat (`06:00/07:00 WITA`); jika `< $1,00`, perlakukan sebagai garis tunggal',
-                'Target pullback intraday sebelum ekspansi Killzone London / NY AM berikutnya'
-              ]
-            ]
-          }
-        },
-        {
-          number: '31.3',
-          heading: 'Hukum Operasional NWOG/NDOG: Batas Lebar $1,50 & Jebakan Spread Senin Pagi',
-          shortTitle: 'Hukum NWOG & NDOG',
-          paragraphs: [
-            'Mengapa mayoritas trader ritel gagal saat memperdagangkan NWOG? Karena mereka terjebak mitos lama *"gap pasti tutup detik itu juga"* lalu nekat menekan tombol melawan arah gap pada **Senin pukul `06:05 WITA / 05:05 WIB`**! Pada 60 menit pembukaan pasar Senin, Liquidity interbank sangat dangkal: **spread XAU/USD melebar `5–10×` dari normal** (`$1,50–$3,50`), dan sentimen akhir pekan mudah mendorong emas lari `$20–$30` searah pembukaan sebelum akhirnya kembali menguji NWOG pada hari Selasa atau Rabu.',
-            'Gunakan tiga aturan operasional profesional berikut untuk memanfaatkan **NWOG** dan **NDOG** dengan aman:',
-            '1. **NWOG sebagai Magnet DOL & Pijakan, BUKAN Sinyal Entry Pagi Buta:** Lewati jam pembukaan yang sepi dan lebar spread. Tunggu hingga **London atau NY AM Killzone** membentuk Sweep + MSS/CISD M5 yang jelas mengarah ke kotak NWOG, barulah jadikan NWOG sebagai target **Draw on Liquidity**.',
-            '2. **Filter Ketebalan `$1,50`:** Di XAU/USD, jika jarak Close Jumat ke Open Senin kurang dari **`$1,50`** (misalnya hanya `$0,40`), cukup gambar **1 garis horizontal tunggal (*Weekly Anchor*)**. Gunakan sebagai kotak zona dengan **`50% CE`** hanya apabila lebar NWOG **`≥ $1,50 – $2,00`**.',
-            '3. **Klaster Magnetik 5-Week NWOG (Jangan Hapus Terlalu Cepat):** Praktik baku trader institusional ICT adalah menyimpan hingga **5 kotak NWOG terakhir** (sekitar satu bulan perdagangan) pada grafik `H1/H4` lengkap dengan label tanggalnya. Meskipun sudah tersentuh satu kali di hari Senin, algoritma sering memperlakukan tumpukan 2 hingga 3 NWOG yang berdekatan (misalnya bertumpuk di pita `$6–$10`) sebagai **Klaster Keseimbangan Institusional (*NWOG Cluster*)** — menjadi magnet kuat saat koreksi pertengahan bulan maupun dinding pembalikan tren mingguan.'
+          "media": [
+            {
+              "src": "images/sketches/bab-31.svg",
+              "alt": "Sketsa BPR (irisan SIBI dan BISI), Volume Imbalance (celah antar Body), serta NWOG dan NDOG",
+              "caption": "Empat alat institusional lanjutan: BPR untuk pantulan cepat V-shape, Volume Imbalance untuk celah mikro, dan NWOG/NDOG sebagai kompas magnet gap."
+            }
           ]
         },
         {
-          number: '31.4',
-          heading: '4 Langkah Rutinitas Pemetaan BPR, VI, NWOG & NDOG di Chart Harian',
-          shortTitle: '4 Langkah Pemetaan',
-          paragraphs: [
-            'Gabungkan keempat instrumen ketidakseimbangan ini dalam rutinitas persiapan grafik kurang dari 3 menit setiap pagi dan sebelum Killzone:',
-            '1. **Senin Pagi (`06:00–07:00 WITA / 05:00–06:00 WIB`):** Tandai **NWOG** (`Close Jumat 17:00 NY → Open Minggu 18:00 NY`) lengkap dengan garis **`50% CE`** dan biarkan aktif minimal 2–4 pekan.',
-            '2. **Setiap Pagi Selasa–Jumat:** Cek jeda rollover `17:00 NY → 18:00 NY` untuk menandai **NDOG** hari itu sebagai titik referensi keseimbangan intraday.',
-            '3. **Pindai Pembalikan `"V"`/`"Λ"` Saat Killzone:** Begitu harga membalik cepat setelah Sweep level kunci, periksa apakah `BISI` dan `SIBI` baru beririsan membentuk **BPR**. Tandai BPR sebagai zona reaksi utama sebelum Order Block.',
-            '4. **Konfirmasi Eksekusi di M5 & Kalibrasi Ask/Bid:** Saat membidik NWOG sebagai TP untuk posisi SELL, ingat untuk selalu menaikkan garis TP **`+$0,40–$0,60`** di atas `50% CE` atau batas NWOG agar harga Ask menutup order penuh.'
+          "number": "31.2",
+          "heading": "Volume Imbalance (`VI`): Celah Tersembunyi Antar-Body Candle",
+          "paragraphs": [
+            "Di `XAU/USD`, kadang dua candle yang bersebelahan tampak seperti **tidak ada `FVG`** karena ekor (*wick*) keduanya masih saling bersentuhan, **tetapi antara harga `Close` candle ke-1 dan harga `Open` candle ke-2 terdapat lompatan celah kosong**. Itulah **`Volume Imbalance (VI)`**.",
+            "Di grafik `H1` atau `H4` Gold, celah tipis antar-body tersebut sering berfungsi sebagai titik sentuh presisi atau **batas akhir SL/entry** ketika pasar tidak meninggalkan FVG 3-candle yang lebar."
           ]
         },
         {
-          number: '31.5',
-          heading: 'Studi Kasus Lengkap XAU/USD: Bearish BPR di London Killzone Menuju Target NWOG',
-          shortTitle: 'Studi Kasus BPR → NWOG',
-          paragraphs: [
-            'Perhatikan sinergi antara **Bearish BPR** sebagai pemicu entry M5 yang sangat cepat dengan **NWOG Senin Pagi** sebagai target **DOL** pada skenario XAU/USD berikut:'
+          "number": "31.3",
+          "heading": "NWOG & NDOG: Kompas Magnet Pembukaan Minggu & Hari",
+          "paragraphs": [
+            "Setiap awal minggu dan awal hari menurut jam bank New York (`17:00 NY`), pasar emas berhenti sejenak lalu membuka lagi dengan sedikit lompatan harga (*Gap*):"
           ],
-          exampleBox: {
-            title: 'Eksekusi Bearish BPR → Target NWOG (Senin · 15:20 WITA / 14:20 WIB EDT)',
-            rows: [
+          "bullets": [
+            "**`NWOG` (`New Week Opening Gap`):** Jarak antara harga **Close Jumat `17:00 NY`** (`Sabtu ~05:00 WITA / 04:00 WIB` EDT) dan **Open Minggu `17:00 NY`** (`Senin ~06:00 WITA / 05:00 WIB`). Tarik kotak + garis tengah **`50% CE`** pada gap ini dan biarkan aktif di chart selama **2–4 minggu**!",
+            "**`NDOG` (`New Day Opening Gap`):** Jarak antara harga **Close harian `17:00 NY`** dan pembukaan sesi hari baru. Gap harian ini sangat sering didatangi kembali (*filled*) atau bertindak sebagai *Support/Resistance* algoritmis di jam London/NY.",
+            "**Cara Pakai Praktis:** Kalau Gold dibuka naik besar di Senin subuh meninggalkan `NWOG $12` di bawah, garis `NWOG` itu menjadi magnet **Draw on Liquidity (`DOL`)** ketika sesi London/NY mencari koreksi."
+          ],
+          "exampleBox": {
+            "title": "Menggunakan `NWOG` sebagai Magnet & Filter di Gold Senin–Rabu",
+            "rows": [
               {
-                label: '1. Pemetaan NWOG Senin Pagi (`06:00 WITA`)',
-                detail: 'Close Jumat `17:00 NY` di **`2.656,00`** dan Open Senin `06:00 WITA` di **`2.660,00`** (gap naik **`$4,00 ≥ $1,50`**). Kotak **NWOG `2.656,00–2.660,00`** digambar dengan titik tengah **`50% CE = 2.658,00`**. Trader sabar tidak melakukan Sell di pukul `06:05 WITA`.'
+                "label": "Penandaan Senin Pagi",
+                "detail": "Close Jumat `2.642,00`, Open Senin pagi `2.650,00` → gambar kotak **`NWOG 2.642–2.650`** dengan garis tengah **`50% CE = 2.646,00`**."
               },
               {
-                label: '2. Pembentukan Bearish BPR di London Killzone (`15:20 WITA`)',
-                detail: 'Menjelang London, harga sempat mendaki menyapu puncak pagi hingga `2.671,00` (meninggalkan `BISI 2.666,00–2.669,00`), lalu dihantam gelombang jual agresif berbentuk `"Λ"` yang mencetak `Bearish MSS` dan `SIBI 2.665,00–2.668,00`. Irisan keduanya (**`2.666,00 – 2.668,00`**) mengunci **Bearish BPR**.'
-              },
-              {
-                label: '3. Entry Sell di BPR, SL Struktural & Target Bertingkat ke NWOG',
-                detail: 'Pullback naik menyentuh tepi bawah Bearish BPR dan ditolak wick atas → **Sell di `2.666,50`**, **SL di `2.670,00`** (di atas BPR + buffer spread Ask → risiko **`$3,50`**). **TP1** diarahkan ke `50% NWOG` (+`$0,50` buffer Ask) di **`2.658,50`** (**`+$8,00` = `2,29R`**); **TP2** di batas bawah NWOG di **`2.656,50`** (**`+$10,00` = `2,86R`**).'
+                "label": "Fungsi Di Chart",
+                "detail": "Saat Selasa London harga turun menyentuh `2.646,00` (`50% NWOG`) yang juga bertepatan dengan `Bullish FVG H1`, area ini menjadi titik pantul BUY institusional dengan `Target = PWH`."
               }
             ]
           }
         },
         {
-          number: '31.6',
-          heading: '3 Jebakan BPR & Opening Gaps + Checklist Verifikasi Cepat',
-          shortTitle: 'Jebakan & Checklist',
-          paragraphs: [
-            'Pastikan tiga kesalahan klasik berikut tidak muncul dalam catatan mingguan Anda:',
-            '1. **Mengejar Tutup Gap Senin Pukul `06:00–07:00 WITA`:** Spread lebar dan ketidakseimbangan pembukaan mudah menyeret akun yang nekat counter-trend di luar Killzone.',
-            '2. **Salah Mengira Celah Rollover Lokal Sebagai Volume Imbalance Institusional:** Broker yang memutus server selama 5 menit kadang mencetak gap Open–Close mikro di luar sesi aktif; Volume Imbalance valid hanya saat sesi London/NY bergerak impulsif.',
-            '3. **Menghapus Semua Garis NWOG Pekan Lalu:** Banyak pembalikan penting hari Rabu–Kamis di Gold memantul persis pada NWOG 1–2 minggu sebelumnya yang sudah diabaikan trader lain.'
-          ],
-          callout: {
-            tone: 'warn',
-            kicker: 'Peringatan Pembukaan Pekan & Rollover',
-            title: 'Tunggu London/NY Killzone Sebelum Mengeksekusi Skenario NWOG',
-            body: 'Spread saat pembukaan Senin (`05:00–07:00 WITA / 04:00–06:00 WIB`) sering melonjak 5–10× lipat dan Liquidity belum stabil. Tandai kotak **NWOG + `50% CE`** sebagai acuan **Draw on Liquidity**, lalu hanya eksekusi entry menggunakan **BPR/FVG/OB** setelah struktur M5 terkonfirmasi di Killzone aktif.'
-          }
+          "number": "31.4",
+          "heading": "Jangan Menjadikan NWOG/NDOG Sebagai Sinyal Entry Buta",
+          "paragraphs": [
+            "Sama seperti `NY Midnight Open`, garis `NWOG` dan `NDOG` adalah **peta kompas dan zona tunggu (*POI*)**, bukan tombol *Limit Order* otomatis tanpa konfirmasi.",
+            "Jika gap Senin pagi sangat lebar (misal `$25` akibat berita akhir pekan), harga tidak wajib langsung menutup seluruhnya di hari Senin — ia bisa melaju dulu beberapa hari sebelum kembali ke `NWOG`. Selalu tunggu reaksi `M5/M15` (`Sweep` + `MSS/iFVG`) saat harga menyentuh kotak gap tersebut."
+          ]
         }
       ],
       keyTakeaways: [
-        '**Balanced Price Range (BPR)** adalah irisan tumpang-tindih antara **BISI** dan **SIBI** dari pembalikan cepat dua arah (`"V"`/`"Λ"`), sering menahan pullback lebih awal daripada Order Block di belakangnya.',
-        '**Volume Imbalance (VI)** adalah celah antar-body *Close candle 1* ke *Open candle 2* (meski wick bersentuhan) di dalam kaki Displacement sesi aktif — bukan akibat putus feed broker.',
-        '**NWOG** (`Close Jumat 17:00 NY → Open Minggu 18:00 NY`) dan **NDOG** (`17:00 → 18:00 NY` harian) dengan **`50% CE`** dipakai sebagai target **DOL** & jangkar institusional (zona penuh bila `≥ $1,50`), bukan sinyal entry langsung di jam rollover Senin pagi.',
-        'Pertahankan NWOG sepanjang pekan — bahkan hingga **3–4 minggu** ke depan — karena algoritma sering memantulkan atau menarik harga kembali ke level keseimbangan tersebut.'
+        "**`BPR`** adalah irisan dua FVG berlawanan (`SIBI + BISI`) akibat pembalikan V-shape cepat — bertindak sebagai tembok pantulan ganda.",
+        "**`Volume Imbalance`** adalah celah kosong di antara *Close* dan *Open* dua *Body* candle berurutan meski ekornya masih bersentuhan.",
+        "**`NWOG`** (`Close Jumat 17:00 NY ↔ Open Minggu 17:00 NY`) dan **`NDOG`** tetap aktif sebagai magnet serta zona pantulan (`50% CE`) sepanjang minggu.",
+        "Selalu gabungkan kotak `BPR` atau `NWOG/NDOG` dengan konfirmasi `MSS/CISD` di jam aktif sebelum masuk posisi."
       ],
-      bridgeNext: 'Setelah menguasai perangkat ketidakseimbangan lanjutan (`BPR`, `VI`, `NWOG/NDOG`) di dalam satu chart XAU/USD, saatnya membuka mata ke instrumen korelasi pendamping untuk membongkar manipulasi secara objektif pada **Bab 32: SMT Divergence: Membaca Jejak Manipulasi Gold vs Silver (XAG) & DXY**.',
-      practiceCta: {
-        label: 'Amati BPR & Level Pembukaan di Chart Gold Mapping',
-        description: 'Buka Chart Gold di Cockpit Mapping untuk menandai kotak NWOG/NDOG pembukaan dan memantau reaksi BPR saat Killzone aktif.',
-        href: '../mapping/index.html'
-      },
+      bridgeNext: "Setelah menguasai peta ketidakseimbangan tingkat lanjut, sekarang kita pelajari alat deteksi kebohongan pasar yang paling disukai trader institusional: membandingkan grafik **Gold (`XAU/USD`) vs Silver (`XAG/USD`) & `DXY`**. Lanjut ke **Bab 32: SMT Divergence Gold**.",
       conceptBlocks: [
         {
-          heading: 'BPR, Volume Imbalance & Opening Gaps (NWOG / NDOG)',
-          paragraphs: [
-            'BPR terbentuk ketika pembalikan tajam berbentuk V atau Λ mencetak FVG baru tepat menimpa FVG berlawanan sebelumnya; area irisan ganda ini menjadi batas pertahanan institusi prioritas tinggi.',
-            'Volume Imbalance membaca celah body Close–Open saat ekspansi sesi aktif, sedangkan NWOG dan NDOG (17:00 NY → 18:00 NY) memetakan target DOL mingguan dan harian setelah struktur Killzone terkonfirmasi.'
+          "heading": "BPR, Volume Imbalance & NWOG/NDOG",
+          "paragraphs": [
+            "BPR memadukan SIBI dan BISI yang bertindih akibat pembalikan V-shape; Volume Imbalance adalah gap antar Body; NWOG/NDOG adalah opening gap mingguan/harian berdasarkan patokan 17:00 NY."
           ]
         }
       ],
       mappingSteps: [
-        'Setiap Senin pagi (06:00/07:00 WITA), tandai NWOG (Close Jumat 17:00 NY → Open Minggu 18:00 NY) beserta 50% CE (atau garis tunggal jika < $1,50) dan simpan sepanjang minggu.',
-        'Setiap pagi Selasa–Jumat, tandai NDOG (17:00 NY → 18:00 NY) sebagai titik referensi keseimbangan intraday.',
-        'Identifikasi Bearish/Bullish BPR setiap terjadi pembalikan tajam "V"/"Λ" yang mempertemukan BISI dan SIBI pada satu pita harga.',
-        'Gunakan BPR atau VI sebagai area entry hanya saat Killzone aktif, dan arahkan target DOL ke kotak NWOG/NDOG dengan buffer spread Ask/Bid.'
+        "Setiap Senin pagi WITA/WIB, tandai kotak NWOG (Close Jumat 17:00 NY ke Open Minggu 17:00 NY) beserta 50% CE-nya.",
+        "Pada pembalikan V-shape tajam pasca-sweep, periksa apakah SIBI dan BISI bertindih membentuk zona BPR.",
+        "Gunakan BPR, Volume Imbalance, dan NWOG sebagai filter POI atau target DOL, tetap menunggu konfirmasi struktur LTF."
       ],
       decisionTree: [
         {
-          condition: 'Senin pagi pukul 06:10 WITA (05:10 WIB), Gold membuka gap naik $12 membentuk NWOG lebar.',
-          action: '**Jangan Sell langsung saat pembukaan** — spread masih melebar 5–10×. Tandai NWOG + 50% CE dan tunggu Sweep + Bearish MSS M5 di London/NY Killzone.'
+          "condition": "Harga turun memasuki area 50% NWOG yang sejajar dengan FVG H1 dan memicu MSS naik di M5 saat London Killzone.",
+          "action": "**Konfluensi Tinggi** — siapkan skenario Buy menuju target DOL atas."
         },
         {
-          condition: 'Di zona Discount/Premium muncul irisan BPR dan sedikit di belakangnya ada Order Block lama.',
-          action: '**Pantau reaksi pada tepi BPR terlebih dahulu** — kekuatan repricing ganda BPR kerap langsung memantulkan harga tanpa menjemput OB di belakangnya.'
-        },
-        {
-          condition: 'Jarak Close Jumat ke Open Senin hanya $0,35 (sangat sempit).',
-          action: '**Gambar sebagai garis anchor tunggal** saja, tidak perlu dipecah menjadi zona kotak tebal dengan 50% CE.'
+          "condition": "Senin subuh Gold gap naik $22 lalu langsung FOMO Sell hanya karena berpikir \"semua gap pasti langsung ditutup detik itu juga\".",
+          "action": "**Berbahaya!** Gap lebar bisa menunggu berhari-hari sebelum diisi; jangan melawan Displacement tanpa konfirmasi."
         }
       ],
+      failedCase: {
+        "title": "Asal Klik Counter-Trend di Senin Pagi Hanya Demi Menutup NWOG",
+        "context": "Gold membuka gap naik besar karena konflik geopolitik akhir pekan dan terus menanjak di sesi Asia/London, sementara trader nekat melawan arah menjual buta.",
+        "whyFailed": "Menganggap NWOG sebagai kewajiban mekanis penutupan instan tanpa menunggu penolakan struktur maupun konfirmasi MSS."
+      },
       validRules: [
-        'BPR wajib terbentuk dari dua kaki impulsif berlawanan arah (BISI & SIBI) yang rentangnya benar-benar saling beririsan.',
-        'NWOG diukur tepat dari Close Jumat 17:00 NY ke Open Minggu 18:00 NY (WITA/WIB menyesuaikan DST) dan tetap dipertahankan minimal 1–4 minggu.'
+        "Simpan garis NWOG beserta 50% CE selama 2–4 minggu sebagai referensi POI & DOL.",
+        "Gabungkan BPR dan Volume Imbalance dengan bias HTF dan jam Killzone."
       ],
       invalidRules: [
-        'Melakukan trade counter-trend menutup NWOG pada 15 menit pertama pembukaan Senin ketika spread broker sedang melebar.',
-        'Menganggap celah candle acak di sesi Asia mati sebagai Volume Imbalance institusional atau menghapus NWOG begitu tersentuh sekali.'
+        "Melawan tren kuat hanya karena ingin mengejar penutupan NWOG.",
+        "Menggambar terlalu banyak NDOG lama hingga menutup seluruh layar grafik."
       ],
       xauScenario: {
-        context: 'Senin London KZ (15:20 WITA / 14:20 WIB EDT): NWOG 2.656,00–2.660,00 (50% CE = 2.658,00), muncul pembalikan Λ membentuk Bearish BPR 2.666,00–2.668,00.',
-        steps: [
-          'Retest Bearish BPR → Sell 2.666,50, SL 2.670,00 ($3,50 risiko).',
-          'TP1 di 50% NWOG terkalibrasi Ask 2.658,50 (+2,29R) dan TP2 batas bawah NWOG 2.656,50 (+2,86R).'
+        "context": "Jumat close `2.642`, Senin open `2.650` (`50% NWOG = 2.646`), sekaligus selaras dengan Bullish FVG H1.",
+        "steps": [
+          "Tandai `2.642–2.650` sebagai magnet/POI mingguan.",
+          "Saat harga turun menguji `2.646` di sesi NY dengan MSS naik M5, ambil Buy menuju PWH."
         ]
       },
-      failedCase: {
-        title: 'Kasus Gagal: FOMO Fade Gap Senin Pukul 06:05 WITA',
-        context: 'Muncul NWOG naik $15 pada Senin pagi; trader langsung menekan Sell di pukul 06:05 WITA sebelum sesi London.',
-        whyFailed: 'Spread pembukaan yang melebar memotong modal langsung, lalu arus pembukaan berlanjut naik $25 lagi menuju puncak sesi Asia sebelum akhirnya kembali ke NWOG dua hari kemudian.'
-      },
       goldenRules: [
-        'BPR menggabungkan kekuatan dua ketidakseimbangan berlawanan ke dalam kendali impuls terakhir — selalu periksa lapis BPR sebelum OB.',
-        'Gap pembukaan (NWOG/NDOG) adalah magnet Liquidity untuk dieksekusi saat Killzone, bukan alasan memburu gap di jam pembukaan yang sepi.'
+        "BPR menunjukkan pertarungan cepat yang sudah selesai dimenangkan satu pihak, sedangkan NWOG/NDOG menjadi catatan memori institusi sepanjang pekan."
       ],
+      practiceCta: {
+        "label": "Amati BPR & Level Pembukaan di Chart Gold Mapping",
+        "description": "Buka Chart Gold di Cockpit Mapping untuk menandai kotak NWOG/NDOG pembukaan dan memantau reaksi BPR saat Killzone aktif.",
+        "href": "../mapping/index.html"
+      },
       quiz: [
         {
-          question: 'Mengapa **Balanced Price Range (BPR)** sering memantulkan harga lebih awal sebelum retracement sempat menjangkau Order Block di belakangnya?',
-          options: [
-            'Karena BPR selalu berada tepat di garis pembukaan bulan',
-            'Karena pita harga BPR telah mengalami **repricing dua arah (irisan BISI dan SIBI)** sehingga pihak terakhir memegang kendali penuh dan mempertahankan tepi zona itu secara agresif',
-            'Karena Order Block tidak berfungsi di XAU/USD',
-            'Karena spread pada BPR selalu nol'
+          "question": "Mengapa **Balanced Price Range (BPR)** sering memantulkan harga lebih awal sebelum retracement sempat menjangkau Order Block di belakangnya?",
+          "options": [
+            "Karena BPR selalu berada tepat di garis pembukaan bulan",
+            "Karena pita harga BPR telah mengalami **repricing dua arah (irisan BISI dan SIBI)** sehingga pihak terakhir memegang kendali penuh dan mempertahankan tepi zona itu secara agresif",
+            "Karena Order Block tidak berfungsi di XAU/USD",
+            "Karena spread pada BPR selalu nol"
           ],
-          answerIndex: 1,
-          explanation: 'Irisan ganda antara BISI dan SIBI menandakan area keseimbangan baru dengan tekanan order flow dominan mengikuti impuls pembalikan terakhir.'
+          "answerIndex": 1,
+          "explanation": "Irisan ganda antara BISI dan SIBI menandakan area keseimbangan baru dengan tekanan order flow dominan mengikuti impuls pembalikan terakhir."
         },
         {
-          question: 'Harga turun cepat meninggalkan `SIBI` (`2.650,00–2.654,00`), lalu membalik tajam naik meninggalkan `BISI` (`2.651,00–2.655,00`). Di rentang harga berapa zona **Bullish BPR** terbentuk?',
-          options: [
-            'Seluruh `2.650,00 – 2.655,00`',
-            '**`2.651,00 – 2.654,00`** (pita irisan tumpang-tindih antara batas bawah tertinggi hingga batas atas terendah)',
-            'Hanya di bawah `2.650,00`',
-            'Hanya di atas `2.655,00`'
+          "question": "Harga turun cepat meninggalkan `SIBI` (`2.650,00–2.654,00`), lalu membalik tajam naik meninggalkan `BISI` (`2.651,00–2.655,00`). Di rentang harga berapa zona **Bullish BPR** terbentuk?",
+          "options": [
+            "Seluruh `2.650,00 – 2.655,00`",
+            "**`2.651,00 – 2.654,00`** (pita irisan tumpang-tindih antara batas bawah tertinggi hingga batas atas terendah)",
+            "Hanya di bawah `2.650,00`",
+            "Hanya di atas `2.655,00`"
           ],
-          answerIndex: 1,
-          explanation: 'Intersection dua rentang adalah [max(low1, low2), min(high1, high2)] yaitu 2.651,00 hingga 2.654,00.'
+          "answerIndex": 1,
+          "explanation": "Intersection dua rentang adalah [max(low1, low2), min(high1, high2)] yaitu 2.651,00 hingga 2.654,00."
         },
         {
-          question: 'Bagaimana ciri objektif yang membedakan **Volume Imbalance (VI)** yang valid dengan **FVG standar** serta gap noise broker?',
-          options: [
-            'VI adalah celah murni antar-body **Close candle 1 dan Open candle 2** (walau wick masih bersentuhan) yang terjadi di dalam kaki Displacement sesi aktif, berbeda dari FVG yang harus menyisakan jarak bebas antar-wick candle 1 dan 3',
-            'VI harus memiliki jarak kosong minimal `$20` tanpa wick',
-            'VI hanya boleh diukur di antara Jumat dan Senin',
-            'VI dan FVG persis identik tanpa perbedaan'
+          "question": "Bagaimana ciri objektif yang membedakan **Volume Imbalance (VI)** yang valid dengan **FVG standar** serta gap noise broker?",
+          "options": [
+            "VI adalah celah murni antar-body **Close candle 1 dan Open candle 2** (walau wick masih bersentuhan) yang terjadi di dalam kaki Displacement sesi aktif, berbeda dari FVG yang harus menyisakan jarak bebas antar-wick candle 1 dan 3",
+            "VI harus memiliki jarak kosong minimal `$20` tanpa wick",
+            "VI hanya boleh diukur di antara Jumat dan Senin",
+            "VI dan FVG persis identik tanpa perbedaan"
           ],
-          answerIndex: 0,
-          explanation: 'Volume Imbalance membaca diskontinuitas harga antara penutupan body candle pertama dan pembukaan body candle kedua selama ekspansi bervolume tinggi.'
+          "answerIndex": 0,
+          "explanation": "Volume Imbalance membaca diskontinuitas harga antara penutupan body candle pertama dan pembukaan body candle kedua selama ekspansi bervolume tinggi."
         },
         {
-          question: 'Senin pagi pukul `06:10 WITA / 05:10 WIB`, Gold dibuka dengan gap naik `$12` di atas Close Jumat (`NWOG`). Apa sikap paling tepat?',
-          options: [
-            'Langsung menekan Sell Market di `06:10 WITA` karena seluruh gap selalu tutup sebelum jam `08:00`',
-            'Menandai kotak **NWOG + garis `50% CE`** sebagai target DOL potensial, menghindari trading saat spread pembukaan melebar `5–10×`, lalu menunggu Sweep + Bearish MSS M5 di **London atau NY AM Killzone**',
-            'Menghapus seluruh garis historis NWOG dari pekan lalu',
-            'Menganggap gap pembukaan sebagai tanda pasar tutup'
+          "question": "Senin pagi pukul `06:10 WITA / 05:10 WIB`, Gold dibuka dengan gap naik `$12` di atas Close Jumat (`NWOG`). Apa sikap paling tepat?",
+          "options": [
+            "Langsung menekan Sell Market di `06:10 WITA` karena seluruh gap selalu tutup sebelum jam `08:00`",
+            "Menandai kotak **NWOG + garis `50% CE`** sebagai target DOL potensial, menghindari trading saat spread pembukaan melebar `5–10×`, lalu menunggu Sweep + Bearish MSS M5 di **London atau NY AM Killzone**",
+            "Menghapus seluruh garis historis NWOG dari pekan lalu",
+            "Menganggap gap pembukaan sebagai tanda pasar tutup"
           ],
-          answerIndex: 1,
-          explanation: 'NWOG berfungsi sebagai referensi mingguan dan target DOL dalam Killzone, bukan pemicu entry spekulatif pada jam pembukaan dengan Liquidity tipis.'
+          "answerIndex": 1,
+          "explanation": "NWOG berfungsi sebagai referensi mingguan dan target DOL dalam Killzone, bukan pemicu entry spekulatif pada jam pembukaan dengan Liquidity tipis."
         },
         {
-          question: 'Setelah menyentuh satu kali di hari Senin siang, apakah garis batas dan **`50% CE` NWOG** langsung dihapus dari chart?',
-          options: [
-            'Ya, langsung hapus agar chart bersih',
-            '**Tidak** — pertahankan NWOG sepanjang pekan (bahkan 2–4 pekan ke depan) karena algoritma sering menggunakannya berulang kali sebagai titik reaksi atau target DOL',
-            'Hanya dipakai di timeframe M1 saja',
-            'Hapus setiap jam `12:00 WITA`'
+          "question": "Setelah menyentuh satu kali di hari Senin siang, apakah garis batas dan **`50% CE` NWOG** langsung dihapus dari chart?",
+          "options": [
+            "Ya, langsung hapus agar chart bersih",
+            "**Tidak** — pertahankan NWOG sepanjang pekan (bahkan 2–4 pekan ke depan) karena algoritma sering menggunakannya berulang kali sebagai titik reaksi atau target DOL",
+            "Hanya dipakai di timeframe M1 saja",
+            "Hapus setiap jam `12:00 WITA`"
           ],
-          answerIndex: 1,
-          explanation: 'NWOG bertahan sebagai referensi keseimbangan institusional multi-minggu yang kerap memengaruhi pergerakan XAU/USD hingga akhir minggu bahkan bulan.'
+          "answerIndex": 1,
+          "explanation": "NWOG bertahan sebagai referensi keseimbangan institusional multi-minggu yang kerap memengaruhi pergerakan XAU/USD hingga akhir minggu bahkan bulan."
         }
       ]
     },
 
-    // =========================================================================
-    // BAGIAN VI — BAB 32: SMT DIVERGENCE (XAU/USD VS SILVER XAG & DXY)
-    // =========================================================================
     {
-      id: 'smt-divergence-gold',
-      levelId: 5,
+      id: "smt-divergence-gold",
       number: 32,
+      levelId: 5,
       bookFormat: true,
-      title: 'SMT Divergence: Membaca Jejak Manipulasi Gold vs Silver (XAG) & DXY',
-      subtitle: 'Konfirmasi antar-aset (Smart Money Technique) untuk membongkar rekayasa stop-run pada satu instrumen melalui keretakan korelasi XAU/USD, XAG/USD, dan DXY pada jam Killzone.',
-      readMinutes: 14,
-      diagramId: 'smt-divergence-gold',
+      feynmanStyle: true,
+      title: "SMT Divergence: Membaca Jejak Manipulasi Gold vs Silver (XAG) & DXY",
+      subtitle: "Mengungkap kebohongan pasar lewat alat pembanding saudara kembar Gold (`XAU/USD`) vs Silver (`XAG/USD`) dan Indeks Dolar (`DXY`) pada jam yang persis sama.",
+      readMinutes: 6,
+      diagramId: "smt-divergence-gold",
       diagramAfterSection: 1,
-      summary: 'Logika ketidaksinkronan Order Flow di balik SMT Divergence (Smart Money Technique), matriks polaritas XAU vs XAG (searah) dan XAU vs DXY (terbalik) beserta konsep kekuatan relatif, konfirmasi 3 aset, 3 syarat ketat anti-noise, 4 langkah praktis di chart, serta studi kasus konfluensi ganda NY AM + 3 jebakan fatal.',
+      summary: "SMT Divergence adalah \"detektor kebohongan\" antar-aset berkorelasi. Saat Gold mencetak puncak/lembah baru untuk menyapu SL sementara Silver gagal mencetaknya pada jam yang sama, itu jejak kuat manipulasi pembalikan.",
       bookSections: [
         {
-          number: '32.1',
-          heading: 'Mengapa SMT Divergence Terjadi: Ketidaksinkronan Order Flow Lintas Pasar',
-          shortTitle: 'Mekanisme SMT Divergence',
-          paragraphs: [
-            '**SMT Divergence (*Smart Money Technique*)** adalah ketidaksinkronan struktur puncak atau lembah pada **waktu (*timestamp*) yang sama** antara dua instrumen berkorelasi erat (`XAU/USD` vs `XAG/USD` searah, atau `XAU/USD` vs `DXY` berlawanan) — yang membocorkan jejak manipulasi institusional (*stop-run*) di level kunci.',
-            'Dalam kondisi pasar normal yang digerakkan oleh arus makro murni, instrumen dengan korelasi erat akan menembus batas puncak maupun lembah secara bersamaan. Namun ketika institusi besar ingin membangun posisi berlawanan di level kunci (`PDH/PDL`, `Asia/London High-Low`, atau `POI H1/H4`), mereka sering hanya mendorong **satu instrumen** melewati garis Liquidity untuk menyapu stop order, sementara instrumen pasangannya tertahan tepat sebelum menembus batas yang sama.',
-            'Yang membuat SMT sangat berharga bagi trader Gold adalah **pembacaan kekuatan relatif**: ketika `XAU/USD` menembus ke *Lower Low* di bawah PDL sedangkan `XAG/USD` menolak ikut turun (*Higher Low*), Silver menunjukkan **penyerapan beli institusional (*relative strength*)** — menandakan penurunan Gold itu hanyalah umpan penyedot Liquidity jual (*SSL Sweep*) sebelum reli naik bersama.'
+          "number": "32.1",
+          "heading": "Apa Itu SMT Divergence? Detektor Kebohongan Pasar",
+          "calloutTop": {
+            "tone": "info",
+            "kicker": "Alat Rahasia Smart Money",
+            "body": "Kalau satu saudara kembar lari melewati garis batas tetapi kembarannya **menolak ikut menembus pada jam yang persis sama**, hampir pasti salah satunya sedang **menipu**!"
+          },
+          "paragraphs": [
+            "**SMT Divergence (`Smart Money Technique`) adalah** keretakan korelasi antara dua aset yang seharusnya bergerak sejalan (`XAU/USD` Gold vs `XAG/USD` Silver) atau berlawanan arah (`XAU/USD` vs Indeks Dolar `DXY`) tepat pada puncak atau lembah penting.",
+            "Karena Gold dan Silver sama-sama logam mulia yang dipengaruhi Dolar AS, secara normal kalau Gold mencetak *Higher High* menembus puncak jam 15:00, Silver juga harus mencetak *Higher High*. Ketika pada waktu yang sama (`15:00` vs `15:00`) Gold menembus puncak **`PDH/BSL`** tetapi Silver malah berhenti mencetak **`Lower High`**, topengnya terbuka: **kenaikan Gold barusan cuma aksi Stop Hunt (`Liquidity Sweep`)!**"
+          ],
+          "media": [
+            {
+              "src": "images/sketches/bab-32.svg",
+              "alt": "Sketsa SMT Divergence Bearish: XAU/USD mencetak Higher High menyapu BSL sementara XAG/USD gagal mencetak Lower High pada jam yang sama",
+              "caption": "Bandingkan puncak/lembah di jam yang SAMA: jika XAU tembus tetapi XAG menolak tembus, peluang pembalikan (Sweep) melompat tajam!"
+            }
           ]
         },
         {
-          number: '32.2',
-          heading: 'Matriks Polaritas XAU/USD: Gold vs Silver (Searah) dan Gold vs DXY (Terbalik)',
-          shortTitle: 'Polaritas XAG & DXY',
-          paragraphs: [
-            'Anda hanya memerlukan dua instrumen pembanding untuk memvalidasi arah Gold: **Silver (`XAG/USD`)** yang berkorelasi **positif (searah)** sesama logam mulia, dan **Indeks Dolar AS (`DXY`)** yang berkorelasi **negatif (terbalik)** karena harga emas dibanderol dalam USD:'
+          "number": "32.2",
+          "heading": "Cara Membaca Bearish SMT & Bullish SMT dengan `XAG/USD` dan `DXY`",
+          "paragraphs": [
+            "Siapkan grafik **2 panel sejajar** (atau overlay cepat) berisi **`XAUUSD` vs `XAGUSD`** dan sesekali cek **`DXY`**:"
           ],
-          table: {
-            caption: 'Matriks Polaritas & Pembacaan Kekuatan Relatif SMT untuk XAU/USD',
-            headers: ['Sinyal SMT untuk Gold', 'Pembanding', 'Pergerakan XAU/USD', 'Pergerakan Pembanding (Timestamp Sama)', 'Makna Order Flow Institusional'],
-            rows: [
+          "table": {
+            "caption": "Panduan Cepat Membaca SMT Divergence pada `XAU/USD`",
+            "headers": [
+              "Jenis Sinyal",
+              "Kondisi di Gold (`XAU/USD`)",
+              "Kondisi Pembanding (`XAG/USD` & `DXY`)"
+            ],
+            "rows": [
               [
-                '**Bullish SMT** (Potensi Naik)',
-                '**XAG/USD** (*Searah*)',
-                'Mencetak **Lower Low** (*sweep* SSL/PDL)',
-                'XAG **gagal turun** → cetak **Higher Low**',
-                'Silver lebih kuat & menolak dijual lebih murah; sweep bawah Gold merupakan pengisian Buy'
+                "**Bearish SMT (Siap SELL)**",
+                "Cetak **Higher High** menyapu `BSL/PDH`",
+                "**`XAGUSD` gagal tembus** (cetak *Lower High*) atau **`DXY` cetak *Higher Low*** (gagal bikin *Lower Low*)"
               ],
               [
-                '**Bearish SMT** (Potensi Turun)',
-                '**XAG/USD** (*Searah*)',
-                'Mencetak **Higher High** (*sweep* BSL/PDH)',
-                'XAG **gagal naik** → cetak **Lower High**',
-                'Silver lebih lemah & tertahan distribusi; sweep atas Gold merupakan pelepasan posisi Sell'
+                "**Bullish SMT (Siap BUY)**",
+                "Cetak **Lower Low** menyapu `SSL/PDL`",
+                "**`XAGUSD` gagal jebol** (cetak *Higher Low*) atau **`DXY` cetak *Lower High*** (gagal bikin *Higher High*)"
               ],
               [
-                '**Bullish SMT** (Potensi Naik)',
-                '**DXY** (*Terbalik*)',
-                'Mencetak **Lower Low** (*sweep* SSL/PDL)',
-                'DXY **gagal cetak HH** → cetak **Lower High**',
-                'Penguatan Dolar gagal menembus puncak; melemahnya tekanan USD menjadi bahan bakar pantulan Gold'
-              ],
-              [
-                '**Bearish SMT** (Potensi Turun)',
-                '**DXY** (*Terbalik*)',
-                'Mencetak **Higher High** (*sweep* BSL/PDH)',
-                'DXY **gagal cetak LL** → cetak **Higher Low**',
-                'Penurunan Dolar tertahan; potensi pantulan naik USD segera menekan Gold turun'
+                "**Bukan SMT (Konfirmasi Run!)**",
+                "Cetak *Higher High* kuat menembus `BSL`",
+                "**`XAGUSD` ikut menembus *Higher High*** serempak (dan `DXY` jebol *Lower Low*) → **waspada Liquidity Run!**"
               ]
             ]
-          }
-        },
-        {
-          number: '32.3',
-          heading: 'Filter Anti-Noise, Toleransi Time-Lag, Continuation SMT & Konflik XAG vs DXY',
-          shortTitle: 'Filter, Continuation & Konflik',
-          paragraphs: [
-            'Salah satu penyebab terbesar frustrasi pemula saat memakai SMT adalah menganggap setiap perbedaan tinggi candle 20 sen di `M1` pukul `11:30 WITA / 10:30 WIB` sebagai sinyal balik arah. Tanpa konteks **Time & Price**, keretakan kecil antargrafik di tengah range (*Mid-Range Noise*) tidak memiliki bobot karena tidak ada kolam Stop Order di sana. Kuasai empat aturan operasional tingkat lanjut berikut:',
-            '1. **Timestamp Sinkron & Toleransi *Time-Lag* `1–2 Candle` pada `M15/M5`:** Pada `H1`, kedua titik ekstrem idealnya terbentuk pada jam penutupan candle yang persis sama. Namun pada timeframe lebih rendah (`M15` atau `M5`), perbedaan *tick liquidity* antara spot Gold (`XAU/USD`), Silver (`XAG/USD`), dan indeks futures (`DXY`) kerap menyebabkan puncak/dasar sweep bergeser **`1` hingga maksimal `2 candle` (`5–15 menit`)** — kondisi ini tetap sah sebagai SMT selama terjadi di dalam **jendela sweep & Killzone yang sama** (berbeda total dengan kesalahan fatal membandingkan puncak sesi London dengan puncak sesi NY yang terpisah 5 jam!).',
-            '2. **Wajib di Key Level + Killzone (`Reversal SMT`) vs `Continuation / Hidden SMT`:** *Reversal SMT* klasik hanya sah di ujung **Key Level** (`PWH/PWL`, `PDH/PDL`, `Asia/London High-Low`, atau `POI H1/H4`) di dalam Killzone London atau NY AM. Selain itu, kenali pula **Continuation SMT (SMT Lanjutan)** di tengah tren kuat: misalnya saat `H1` sedang Bullish dan harga terkoreksi ke Discount FVG, `XAU/USD` mencetak *Higher Low* sementara `XAG/USD` turun tipis mencetak *Lower Low* lokal (atau sebaliknya) — divergensi ini menandakan akumulasi lanjutan sebelum impuls searah tren kembali meledak.',
-            '3. **Hierarki Prioritas Saat `XAG` vs `DXY` Berkonflik (Anomali Safe-Haven):** Apa yang harus dilakukan bila `XAU/USD` dan `XAG/USD` bergerak serempak (tidak divergen), tetapi `DXY` mencetak divergensi, atau justru sebaliknya? Gunakan aturan rezim makro:\n• **Hari Katalis Suku Bunga / Inflasi AS (`CPI, PPI, NFP, FOMC`):** **`DXY` memegang prioritas #1** karena pergerakan emas dikemudikan langsung oleh nilai Dolar & *yield* US10Y. Bila XAU & XAG sama-sama HH namun DXY gagal LL (*Higher Low*), **Bearish SMT tetap sah**.\n• **Rezim Krisis Geopolitik / *Safe-Haven*:** Saat ketegangan global mendadak membuat Dolar AS dan Emas sama-sama diburu naik secara bersamaan (korelasi negatif DXY putus sementara), **prioritaskan divergensi `XAU/USD vs XAG/USD`** (sesama logam mulia) serta struktur murni *Price Action* Gold.',
-            '4. **Penguat Konteks, Bukan Tombol Klik Instan:** Sekali SMT terkonfirmasi — baik tunggal maupun ganda — jangan langsung menekan Market Order; selalu turun ke **`M5` XAU/USD** untuk menunggu **`CISD/MSS` + `PD Array`** sebagai pemicu presisi.'
+          },
+          "paragraphsAfter": [
+            "Poin terakhir pada tabel di atas sering menyelamatkan akun pemula dari jebakan *counter-trend*: kalau Gold, Silver, dan DXY kompak mendorong ke arah yang selaras saat rilis berita atau jam ekspansi, artinya tidak ada kebohongan antar-aset — biarkan harga melaju searah **Liquidity Run** sampai mencapai kolam likuiditas HTF berikutnya."
           ]
         },
         {
-          number: '32.4',
-          heading: '4 Langkah Praktis Pengecekan SMT Dalam 30 Detik Sebelum Eksekusi',
-          shortTitle: '4 Langkah Praktis SMT',
-          paragraphs: [
-            'Agar pemantauan tiga aset tidak membuat Anda kebingungan saat pasar bergerak cepat di sesi New York, gunakan alur ringkas ini:',
-            '1. **Siapkan Layout Dual/Triple Sinkron (`H1` / `M15`):** Aktifkan sinkronisasi *Crosshair* waktu antara chart `XAU/USD`, `XAG/USD`, dan `DXY` pada timeframe yang persis sama.',
-            '2. **Hanya Cek Saat Gold Menyentuh POI/Liquidity Kunci:** Abaikan seluruh grafik pembanding ketika Gold sedang melayang di tengah range; buka chart pembanding hanya begitu alert Key Level di Killzone berbunyi.',
-            '3. **Verifikasi Titik Timestamp Kembar:** Taruh garis vertikal tepat di candle sweep `XAU/USD`, lalu periksa apakah `XAG/USD` atau `DXY` di garis vertikal yang sama gagal mencetak titik ekstrem sepadan.',
-            '4. **Kembali Eksekusi Murni di `M5 XAU/USD`:** Setelah konfirmasi SMT tercatat sebagai penambah keyakinan konfluensi, tutup chart Silver/DXY agar fokus 100% tertuju pada CISD/MSS M5, FVG Discount/Premium, dan perhitungan SL struktural.'
-          ]
-        },
-        {
-          number: '32.5',
-          heading: 'Studi Kasus Lengkap XAU/USD: Konfluensi Ganda Bullish SMT (XAG + DXY) di NY AM',
-          shortTitle: 'Studi Kasus SMT Gold',
-          paragraphs: [
-            'Berikut gambaran lengkap bagaimana konfirmasi ganda `XAG/USD` dan `DXY` memvalidasi pembalikan Bullish besar di pembukaan NY AM Killzone:'
+          "number": "32.3",
+          "heading": "3 Syarat Mutlak agar Tidak Tertipu SMT Palsu",
+          "paragraphs": [
+            "Jangan menganggap setiap selisih tipis di candle `M1` sebagai SMT Divergence! Patuhi tiga aturan penyaring ini:"
           ],
-          exampleBox: {
-            title: 'Eksekusi Bullish SMT Ganda — NY AM Killzone (20:45 WITA / 19:45 WIB EDT)',
-            rows: [
+          "numbered": [
+            "**Wajib pada Jam yang Sama & Timeframe Bermakna (`H4`, `H1`, atau `M15`):** Selalu cocokkan puncak pukul `20:30` Gold dengan puncak pukul `20:30` Silver — jangan membandingkan puncak pagi dengan puncak malam!",
+            "**Harus Terjadi di Level Kunci (`PDH/PDL`, `Asia H/L`, `HTF FVG/OB`):** SMT di tengah range kosong tanpa menyentuh kolam likuiditas tidak punya tenaga.",
+            "**SMT Bukan Tombol Entry Sendirian:** Begitu melihat `SMT`, jangan langsung klik tanpa lihat struktur — tetap tunggu konfirmasi **`MSS`, `CISD`, atau `iFVG`** di `M5` agar kamu tahu pasti bahwa pembalikan sudah dimulai!"
+          ],
+          "exampleBox": {
+            "title": "Studi Kasus SMT pada NY Open (`20:30 WITA / 19:30 WIB` EDT)",
+            "rows": [
               {
-                label: '1. Sweep di Level Kunci Gold (`XAU/USD`)',
-                detail: 'Pukul **`20:45 WITA` (`19:45 WIB`)**, `XAU/USD` menjebol ke bawah **London Low `2.638,00`** hingga menyentuh **`2.636,50`** (*Lower Low*) tepat masuk ke dalam H1 Bullish Order Block.'
+                "label": "Detik Sapuan (`20:35`)",
+                "detail": "Gold melesat ke `2.662,00` melewati `Asia High 2.658`. Kamu cek `XAGUSD` pada candle `M15` `20:30` yang sama: Silver tertahan di `$31,25`, masih di bawah puncaknya `$31,40` (**`Bearish SMT`**!)."
               },
               {
-                label: '2. Pengecekan XAG/USD & DXY pada Timestamp `20:45 WITA` Identik',
-                detail: '• Pada **`XAG/USD`**: Di jam yang persis sama, Silver tertahan di atas London Low-nya membentuk **Higher Low** (`Bullish SMT #1` — Silver menolak dijual murah).\n• Pada **`DXY`**: Indeks Dolar gagal melampaui puncak London High-nya sehingga hanya mencetak **Lower High** (`Bullish SMT #2` — tenaga beli Dolar mengering).'
-              },
-              {
-                label: '3. Konfirmasi M5 XAU/USD, SL Struktural & Target Bertingkat',
-                detail: 'Kembali ke `M5` Gold, muncul **Bullish CISD + BISI** bersih di **`2.638,20 – 2.640,00`**. Masuk **Buy `2.639,00`**, SL di **`2.635,50`** (buffer `$1,00` di bawah ujung wick `2.636,50` → risiko **`$3,50`**). **TP1** internal high **`2.646,00`** (**`+$7,00` / `2,00R`**) dan **TP2** London High **`2.653,00`** (**`+$14,00` / `4,00R`**).'
+                "label": "Eksekusi Aman",
+                "detail": "Karena tahu `2.662` ini berbau jebakan, kamu tidak FOMO Buy. Begitu `M5` mencetak *Bearish iFVG* / `MSS` ke bawah, eksekusi SELL membawa Gold jatuh ke `2.644` (`+180 pips`)."
               }
             ]
           }
         },
         {
-          number: '32.6',
-          heading: '3 Jebakan Terbesar Pengguna SMT Divergence & Checklist Cepat',
-          shortTitle: 'Jebakan & Checklist SMT',
-          paragraphs: [
-            'Waspadai tiga kesalahan yang membuat trader menyalahkan SMT padahal pemakaiannya yang keliru:',
-            '1. **Masuk Market Order Seketika Saat Melihat SMT Tanpa Menunggu CISD/MSS:** SMT menunjukkan adanya divergensi di momen sweep, tetapi jika Gold masih punya momentum ke bawah menuju level Liquidity lebih dalam, tidak menunggu CISD M5 hanya menyambung SL.',
-            '2. **Memakai SMT Saat Rilis Berita CPI/NFP Detik Pertama:** Pada menit awal rilis berita besar, korelasi normal bisa terlepas beberapa detik karena spread berbeda antar-broker (`CFD Gold vs Futures DXY`). Tunggu stabilisasi pasca-News Lock.',
-            '3. **Menganggap Tidak Ada SMT Berarti Setup Batal:** SMT adalah **penguat konfluensi (*booster*)**, bukan syarat mutlak seperti Liquidity Sweep dan MSS. Jika Model ICT 2022 Anda sudah grade A+ meski XAU dan XAG bergerak simetris, setup tetap sah dieksekusi.'
-          ],
-          callout: {
-            tone: 'tip',
-            kicker: 'Aturan Utama Konfirmasi 3 Aset SMT',
-            title: 'Satu Pembanding Sah (XAG atau DXY) Cukup; Selalu Kunci Timing dengan M5 CISD',
-            body: 'Bila `XAU/USD` dan `XAG/USD` bergerak serempak namun **`XAU/USD` vs `DXY`** memperlihatkan divergensi pada timestamp identik tepat di `PDH/PDL` saat Killzone, sinyal SMT tetap sah. Gunakan ia sebagai filter keyakinan, lalu selalu tunggu **`CISD/MSS` + `FVG/OB` di `M5`** sebelum menekan tombol order.'
-          }
+          "number": "32.4",
+          "heading": "Mana Lebih Kuat: SMT Terhadap Silver (`XAG`) atau `DXY`?",
+          "paragraphs": [
+            "Banyak trader bertanya apa yang harus dilakukan bila Gold dan Silver sama-sama menembus puncak (`Non-SMT`), sementara **Indeks Dolar (`DXY`)** pada jam yang persis sama menolak mencetak *Lower Low* baru. Jawabannya tegas: **sinyal SMT terhadap `DXY` tetap sah dan sangat berbobot** karena harga emas di dunia berdenominasi Dolar AS secara langsung.",
+            "Biasakan mengecek dua layar pendamping itu hanya ketika Gold menyentuh level penting (`PDH/PDL`, `PWH/PWL`, atau batas `Asia High/Low`) di dalam **Killzone**. Dengan cara itu chart tetap bersih, pikiran tidak pusing oleh kebisingan `M1`, dan kamu langsung tahu kapan sapuan harga hanyalah pancingan."
+          ]
         }
       ],
       keyTakeaways: [
-        '**SMT Divergence** (*Smart Money Technique*) mendeteksi manipulasi *stop-run* ketika satu instrumen menyapu Liquidity Pool namun pasangan korelasinya gagal menembus level sepadan pada **timestamp yang persis sama**.',
-        'Polaritas tetap Gold: **`XAU/USD` vs `XAG/USD` searah** (Silver gagal ikut LL = Bullish SMT) dan **`XAU/USD` vs `DXY` terbalik** (DXY gagal cetak HH saat Gold LL = Bullish SMT).',
-        'SMT wajib memenuhi **3 filter anti-noise**: timestamp & timeframe identik (`H1/M15`), tepat di **Key Level / HTF POI**, dan terjadi di dalam **Killzone**.',
-        'SMT adalah penguat konteks (*booster*), bukan tombol Market Order instan — eksekusi tetap wajib menunggu **`CISD/MSS` + `PD Array` di `M5`**.'
+        "**SMT Divergence** membongkar manipulasi saat `XAU/USD` dan `XAG/USD` (atau `DXY` terbalik) gagal bergerak sinkron di level ekstrem pada jam yang sama.",
+        "**Bearish SMT:** Gold bikin *Higher High* (`sweep BSL`), Silver bikin *Lower High*; **Bullish SMT:** Gold bikin *Lower Low* (`sweep SSL`), Silver bikin *Higher Low*.",
+        "Jika Gold dan Silver **serempak menembus** level bersamaan (dan `DXY` ikut kompak berlawanan), jangan counter-trend karena berpotensi besar **Liquidity Run**!",
+        "`SMT` bekerja sebagai **penguat konfirmasi (`confluence`)**, selalu eksekusi setelah `MSS` atau `iFVG` terbentuk."
       ],
-      bridgeNext: 'Setelah mampu mengonfirmasi titik balik manipulasi lintas aset melalui SMT Divergence, Anda siap membaca siklus lengkap harga dari Accumulation hingga Distribution dalam **Bab 33: Market Maker Buy & Sell Model (MMXM): Siklus Lengkap Harga**.',
-      practiceCta: {
-        label: 'Pantau Arah DXY & Kompas Fundamental Gold',
-        description: 'Cek kekuatan Indeks Dolar AS (DXY) dan sentimen makro Gold di modul Market Intelligence sebagai pendamping konfirmasi SMT.',
-        href: '../market-intel/index.html'
-      },
+      bridgeNext: "Dengan menguasai `SMT Divergence`, matamu kini bisa mendeteksi titik putar balik paling tajam. Bagaimana jika kita menyatukan titik balik itu ke dalam **satu peta utuh perjalanan besar dari awal konsolidasi sampai akhir perjalanan**? Lanjut ke **Bab 33: Market Maker Buy & Sell Model (`MMXM`)**.",
       conceptBlocks: [
         {
-          heading: 'SMT Divergence: Divergensi Order Flow XAU vs XAG & DXY',
-          paragraphs: [
-            'SMT terjadi ketika pada timestamp identik di Key Level dan jam Killzone, XAU/USD menyapu Liquidity Pool sementara pasangan korelasinya gagal menembus batas sepadan — menandakan stop-run manipulasi, bukan tren fundamental serentak.',
-            'XAU vs XAG berkorelasi searah dan XAU vs DXY berkorelasi terbalik; salah satu pembanding saja sudah sah sebagai konfirmasi konteks sebelum turun mencari CISD/MSS di M5.'
+          "heading": "SMT Divergence: XAU/USD vs XAG/USD & DXY",
+          "paragraphs": [
+            "SMT Divergence mendeteksi manipulasi saat aset berkorelasi gagal mengonfirmasi titik ekstrem pada jam yang sama di level kunci HTF/Killzone, membantu membedakan Liquidity Sweep dari Liquidity Run."
           ]
         }
       ],
       mappingSteps: [
-        'Buka XAU/USD bersama XAG/USD (searah) dan DXY (terbalik) pada timeframe identik (H1 atau M15) dengan crosshair waktu tersinkron.',
-        'Cek pembanding hanya saat XAU/USD menyapu Key Level (PWH/PWL, PDH/PDL, Asia/London H-L) atau POI HTF di dalam Killzone.',
-        'Pastikan ketidaksinkronan puncak/dasar benar-benar berada pada candle timestamp yang sama persis.',
-        'Kembali fokus ke M5 XAU/USD untuk menunggu konfirmasi CISD/MSS + FVG/OB sebelum mengeksekusi entry.'
+        "Buka grafik pembanding XAGUSD (Silver) dan DXY di sebelah chart XAUUSD.",
+        "Saat Gold menyapu PDH/PDL atau Asia H-L pada H1/M15, cek apakah Silver dan DXY bergerak kompak atau membentuk divergensi di jam yang sama.",
+        "Gunakan SMT sebagai penguat konfirmasi, lalu eksekusi setelah MSS/CISD atau iFVG muncul di M5."
       ],
       decisionTree: [
         {
-          condition: 'Terlihat perbedaan tinggi candle M5 di tengah range pukul 11:30 WITA tanpa menyentuh PDH/PDL atau POI HTF.',
-          action: '**Abaikan (Noise)** — SMT tanpa Key Level dan di luar Killzone tidak memiliki bobot institusional.'
+          "condition": "Gold menembus PDH saat NY Open sementara Silver gagal menembus High sebanding di jam yang sama, lalu M5 mencetak Bearish MSS.",
+          "action": "**Sinyal Sweep tervalidasi kuat (`SMT` + `MSS`)** — eksekusi skenario Sell menuju IRL/SSL."
         },
         {
-          condition: 'XAU dan XAG sama-sama mencetak HH di atas PDH saat NY AM, namun DXY gagal LL (mencetak Higher Low) pada jam yang sama.',
-          action: '**Bearish SMT tetap valid** melalui konfirmasi langsung XAU vs DXY — turun ke M5 mencari Bearish CISD/MSS.'
-        },
-        {
-          condition: 'Muncul Bullish SMT valid di PDL, tetapi candle M5 Gold belum mencetak CISD atau FVG ke atas.',
-          action: '**Tahan diri dan tunggu CISD M5** — dilarang entry buta hanya berdasarkan SMT karena sweep bisa bergeser sedikit lebih dalam.'
+          "condition": "Gold menembus PDH sementara Silver ikut menembus High-nya kencang dan DXY menembus Low-nya di saat bersamaan.",
+          "action": "Pasar bergerak kompak (**Non-SMT**) — hindari melawan arah karena berisiko tinggi terjadi **Liquidity Run**."
         }
       ],
+      failedCase: {
+        "title": "Langsung Klik Order Hanya Karena Melihat SMT Di M1 Tanpa Struktur",
+        "context": "Trader melihat perbedaan puncak 1 menit antara XAU dan XAG di luar level kunci lalu langsung Sell tanpa menunggu CISD/MSS.",
+        "whyFailed": "Gold masih dalam tren kuat H4 dan baru sekadar bernapas sebelum kedua aset kembali kompak melanjutkan ekspansi."
+      },
       validRules: [
-        'Titik swing pembanding antar-aset berada pada timestamp dan timeframe yang identik.',
-        'SMT muncul di Key Level / HTF POI selama Killzone London atau NY AM, lalu dikonfirmasi oleh CISD/MSS di M5.'
+        "Selalu bandingkan candle pada waktu (timestamp) yang persis sama di H4/H1/M15.",
+        "Gunakan SMT di level likuiditas kunci lalu tunggu pemicu MSS/iFVG di M5."
       ],
       invalidRules: [
-        'Membandingkan puncak hari Selasa di Gold dengan puncak hari Kamis di Silver lalu menamainya SMT.',
-        'Menekan Buy/Sell instan begitu melihat SMT tanpa menunggu penutupan candle konfirmasi struktur M5.'
+        "Memakai SMT sendirian sebagai tombol entry tanpa konfirmasi struktur.",
+        "Mengukur SMT di tengah konsolidasi sepi atau di chart M1 yang berisik."
       ],
       xauScenario: {
-        context: 'NY AM Killzone 20:45 WITA (19:45 WIB EDT): XAU sweep London Low 2.638,00 ke 2.636,50 (LL), sementara pada jam yang sama XAG cetak HL dan DXY cetak LH.',
-        steps: [
-          'Bullish SMT ganda terkonfirmasi → turun ke M5 menunggu Bullish CISD + BISI (2.638,20–2.640,00).',
-          'Buy 2.639,00, SL 2.635,50 ($3,50), TP1 2.646,00 (2,00R), TP2 London High 2.653,00 (4,00R).'
+        "context": "Pukul `20:35 WITA / 19:35 WIB` (`EDT`), XAU/USD mencetak Higher High `2.662` menyapu Asia High, sementara XAG/USD terhenti di Lower High `$31,25`.",
+        "steps": [
+          "Tandai Bearish SMT Divergence di M15.",
+          "Tunggu M5 menutup di bawah Swing Low internal ber-FVG (`MSS`), lalu masuk Sell menuju `2.644`."
         ]
       },
-      failedCase: {
-        title: 'Kasus Gagal: SMT M1 Saat Sesi Asia Sepi & Entry Tanpa CISD',
-        context: 'Pukul 11:30 WITA di tengah range M5, trader melihat Gold sedikit lebih tinggi daripada Silver lalu langsung Sell tanpa CISD.',
-        whyFailed: 'Terjadi di luar Killzone dan jauh dari Key Level; Liquidity Asia tipis dan pembukaan London langsung mendorong harga menembus SL.'
-      },
       goldenRules: [
-        'Polaritas baku: XAU vs XAG searah (sekuat/selemah bersama); XAU vs DXY terbalik.',
-        'SMT bekerja sebagai konfirmasi penguat di Key Level + Killzone — timing entry tetap dipegang oleh CISD/MSS M5.'
+        "Saat saudara kembarnya menolak ikut menyeberang ke puncak baru pada jam yang sama, gerakan Gold itu hampir pasti hanyalah umpan Stop Hunt."
       ],
+      practiceCta: {
+        "label": "Pantau Arah DXY & Kompas Fundamental Gold",
+        "description": "Cek kekuatan Indeks Dolar AS (DXY) dan sentimen makro Gold di modul Market Intelligence sebagai pendamping konfirmasi SMT.",
+        "href": "../market-intel/index.html"
+      },
       quiz: [
         {
-          question: 'Secara logika kekuatan relatif institusional, apa makna ketika `XAU/USD` mencetak **Lower Low** menyapu `PDL`, sementara pada **jam candle yang persis sama** `XAG/USD` menolak turun (*Higher Low*)?',
-          options: [
-            'Pasar Silver sedang error server',
-            'Silver menunjukkan **kekuatan relatif (*Bullish SMT*)** yang membocorkan bahwa dorongan turun Gold di bawah PDL adalah rekayasa **penyerapan Buy (*SSL Sweep*)**, bukan tren bearish serentak',
-            'Gold wajib dijual lebih agresif karena paling lemah selamanya',
-            'Korelasi logam mulia sudah berakhir permanen'
+          "question": "Secara logika kekuatan relatif institusional, apa makna ketika `XAU/USD` mencetak **Lower Low** menyapu `PDL`, sementara pada **jam candle yang persis sama** `XAG/USD` menolak turun (*Higher Low*)?",
+          "options": [
+            "Pasar Silver sedang error server",
+            "Silver menunjukkan **kekuatan relatif (*Bullish SMT*)** yang membocorkan bahwa dorongan turun Gold di bawah PDL adalah rekayasa **penyerapan Buy (*SSL Sweep*)**, bukan tren bearish serentak",
+            "Gold wajib dijual lebih agresif karena paling lemah selamanya",
+            "Korelasi logam mulia sudah berakhir permanen"
           ],
-          answerIndex: 1,
-          explanation: 'Ketidakmampuan Silver untuk ikut mencetak Lower Low menandakan penolakan jual institusional, sehingga sweep pada Gold berpeluang besar berbalik naik.'
+          "answerIndex": 1,
+          "explanation": "Ketidakmampuan Silver untuk ikut mencetak Lower Low menandakan penolakan jual institusional, sehingga sweep pada Gold berpeluang besar berbalik naik."
         },
         {
-          question: 'Manakah kondisi yang mengonfirmasi **Bearish SMT Divergence** antara `XAU/USD` dan **`DXY`**?',
-          options: [
-            '`XAU/USD` mencetak **Higher High** menyapu `PDH`, sementara pada timestamp sama `DXY` **gagal mencetak Lower Low (membentuk Higher Low)**',
-            '`XAU/USD` turun dan `DXY` juga turun bersamaan',
-            '`XAU/USD` sideways di sesi Asia sementara `DXY` membentuk Doji',
-            '`XAU/USD` mencetak Lower Low dan `DXY` mencetak Higher High'
+          "question": "Manakah kondisi yang mengonfirmasi **Bearish SMT Divergence** antara `XAU/USD` dan **`DXY`**?",
+          "options": [
+            "`XAU/USD` mencetak **Higher High** menyapu `PDH`, sementara pada timestamp sama `DXY` **gagal mencetak Lower Low (membentuk Higher Low)**",
+            "`XAU/USD` turun dan `DXY` juga turun bersamaan",
+            "`XAU/USD` sideways di sesi Asia sementara `DXY` membentuk Doji",
+            "`XAU/USD` mencetak Lower Low dan `DXY` mencetak Higher High"
           ],
-          answerIndex: 0,
-          explanation: 'Karena korelasi XAU dan DXY terbalik, kegagalan DXY mencetak LL saat Gold mencetak HH menandakan pelemahan USD tertahan dan Gold berisiko turun.'
+          "answerIndex": 0,
+          "explanation": "Karena korelasi XAU dan DXY terbalik, kegagalan DXY mencetak LL saat Gold mencetak HH menandakan pelemahan USD tertahan dan Gold berisiko turun."
         },
         {
-          question: 'Saat pembukaan NY AM, `XAU/USD` dan `XAG/USD` sama-sama menembus `PDH`, namun **`DXY`** justru mencetak *Higher Low* pada timestamp yang sama. Bagaimana status SMT-nya?',
-          options: [
-            'Batal total karena XAU dan XAG wajib tidak serempak',
-            '**Tetap VALID sebagai Bearish SMT** karena konfirmasi terhadap **DXY** langsung merefleksikan kekuatan USD yang menjadi denominasi XAU/USD',
-            'Berubah menjadi sinyal Buy paksa',
-            'Harus menunggu konfirmasi GBP/JPY dulu'
+          "question": "Saat pembukaan NY AM, `XAU/USD` dan `XAG/USD` sama-sama menembus `PDH`, namun **`DXY`** justru mencetak *Higher Low* pada timestamp yang sama. Bagaimana status SMT-nya?",
+          "options": [
+            "Batal total karena XAU dan XAG wajib tidak serempak",
+            "**Tetap VALID sebagai Bearish SMT** karena konfirmasi terhadap **DXY** langsung merefleksikan kekuatan USD yang menjadi denominasi XAU/USD",
+            "Berubah menjadi sinyal Buy paksa",
+            "Harus menunggu konfirmasi GBP/JPY dulu"
           ],
-          answerIndex: 1,
-          explanation: 'Salah satu instrumen korelasi valid (XAG atau DXY) sudah cukup mengonfirmasi SMT pada Key Level saat Killzone, terlebih DXY adalah jangkar makro utama Gold.'
+          "answerIndex": 1,
+          "explanation": "Salah satu instrumen korelasi valid (XAG atau DXY) sudah cukup mengonfirmasi SMT pada Key Level saat Killzone, terlebih DXY adalah jangkar makro utama Gold."
         },
         {
-          question: 'Anda melihat **Bullish SMT** valid antara Gold dan Silver tepat di `PDL` pukul `20:45 WITA / 19:45 WIB`. Langkah eksekusi paling disiplin adalah...',
-          options: [
-            'Langsung menekan Market Buy detik itu juga tanpa melihat penutupan M5',
-            'Turun ke **`M5` XAU/USD** dan menunggu konfirmasi **`CISD`/`MSS` + `PD Array`** (`FVG/OB`) sebelum memasang order dan SL struktural',
-            'Langsung Sell karena Gold baru mencetak Lower Low',
-            'Membuka posisi Buy di `XAG` dan Sell di `XAU` bersamaan tanpa SL'
+          "question": "Anda melihat **Bullish SMT** valid antara Gold dan Silver tepat di `PDL` pukul `20:45 WITA / 19:45 WIB`. Langkah eksekusi paling disiplin adalah...",
+          "options": [
+            "Langsung menekan Market Buy detik itu juga tanpa melihat penutupan M5",
+            "Turun ke **`M5` XAU/USD** dan menunggu konfirmasi **`CISD`/`MSS` + `PD Array`** (`FVG/OB`) sebelum memasang order dan SL struktural",
+            "Langsung Sell karena Gold baru mencetak Lower Low",
+            "Membuka posisi Buy di `XAG` dan Sell di `XAU` bersamaan tanpa SL"
           ],
-          answerIndex: 1,
-          explanation: 'SMT adalah konfirmasi konteks (filter), bukan pemicu entry instan; Anda tetap perlu CISD/MSS M5 untuk memastikan kendali sudah berpindah.'
+          "answerIndex": 1,
+          "explanation": "SMT adalah konfirmasi konteks (filter), bukan pemicu entry instan; Anda tetap perlu CISD/MSS M5 untuk memastikan kendali sudah berpindah."
         },
         {
-          question: 'Mengapa membandingkan Swing High Gold pukul `15:00 WITA` dengan Swing High Silver pukul `18:00 WITA` dinyatakan tidak valid sebagai SMT Divergence?',
-          options: [
-            'Karena pukul `18:00 WITA` bursa London belum buka',
-            'Karena SMT mengukur keretakan aliran order pada **timestamp (jam candle) yang sama persis**; membandingkan dua waktu berbeda merusak validitas korelasinya',
-            'Karena Silver tidak punya sesi perdagangan siang',
-            'Karena timeframe H1 tidak boleh dipakai untuk SMT'
+          "question": "Mengapa membandingkan Swing High Gold pukul `15:00 WITA` dengan Swing High Silver pukul `18:00 WITA` dinyatakan tidak valid sebagai SMT Divergence?",
+          "options": [
+            "Karena pukul `18:00 WITA` bursa London belum buka",
+            "Karena SMT mengukur keretakan aliran order pada **timestamp (jam candle) yang sama persis**; membandingkan dua waktu berbeda merusak validitas korelasinya",
+            "Karena Silver tidak punya sesi perdagangan siang",
+            "Karena timeframe H1 tidak boleh dipakai untuk SMT"
           ],
-          answerIndex: 1,
-          explanation: 'SMT hanya sah jika kedua titik ekstrem dibanding pada waktu dan timeframe yang identik tepat di Key Level dan jam Killzone.'
+          "answerIndex": 1,
+          "explanation": "SMT hanya sah jika kedua titik ekstrem dibanding pada waktu dan timeframe yang identik tepat di Key Level dan jam Killzone."
         }
       ]
     },
 
-    // =========================================================================
-    // BAGIAN VI — BAB 33: MARKET MAKER BUY & SELL MODEL (MMXM)
-    // =========================================================================
     {
-      id: 'mmxm-market-maker-model',
-      levelId: 5,
+      id: "mmxm-market-maker-model",
       number: 33,
+      levelId: 5,
       bookFormat: true,
-      title: 'Market Maker Buy & Sell Model (MMXM): Peta Besar Perjalanan Harga',
-      subtitle: 'Siklus lengkap institusional dari pembentukan Original Consolidation, Smart Money Reversal di POI HTF, hingga Low Resistance Liquidity Run menuju Terminus.',
-      readMinutes: 14,
-      diagramId: 'mmxm-market-maker-model',
+      feynmanStyle: true,
+      title: "Market Maker Buy & Sell Model (MMXM): Peta Besar Perjalanan Harga",
+      subtitle: "Menyatukan seluruh potongan ICT menjadi peta utuh perjalanan besar harga (**MMBM** & **MMSM**): mulai dari Original Consolidation, kurva manipulasi, SMR, sampai Terminus.",
+      readMinutes: 6,
+      diagramId: "mmxm-market-maker-model",
       diagramAfterSection: 1,
-      summary: 'Logika inventory Market Maker di balik siklus MMBM dan MMSM, 4 tahap kronologis beserta perbedaan Tahap 1 SMR vs Tahap 2 Re-Accumulation/Redistribution, prinsip Side of the Curve (LRLR vs HRLR), skala fraktal MMXM (M15 harian vs H4 mingguan), 4 langkah pemetaan, serta studi kasus utuh MMBM Asia OC → Terminus.',
+      summary: "Market Maker Model (`MMXM`) adalah peta makro perjalanan harga berbentuk kurva utuh: dimulai dari Original Consolidation, turun/naik memancing ritel, berbalik di Smart Money Reversal (`SMR`), lalu pulang menyapu Original Consolidation (`Terminus`).",
       bookSections: [
         {
-          number: '33.1',
-          heading: 'Mengapa FVG Bagus Tetap Jebol? Memahami Siklus Inventory MMBM & MMSM',
-          shortTitle: 'Siklus MMBM & MMSM',
-          paragraphs: [
-            '**Market Maker Buy & Sell Model (`MMXM`)** adalah peta besar kurva siklus dua sisi tempat institusi mengumpulkan dan melepaskan likuiditas: **Market Maker Buy Model (`MMBM`, kurva `"V"`)** untuk siklus akumulasi beli, dan **Market Maker Sell Model (`MMSM`, kurva `"Λ"`)** untuk siklus distribusi jual — mulai dari *Original Consolidation (`OC`)* menuju titik balik *Smart Money Reversal (`SMR`)* hingga target akhir *Terminus*.',
-            'Banyak trader bingung ketika mereka menemukan sebuah Bearish SIBI yang tampak sangat rapi di M15, tetapi harga justru menembusnya ke atas seolah tidak ada halangan sama sekali. Penyebabnya sederhana: mereka menilai sebuah PD Array secara terpisah tanpa membaca **posisi harga di dalam siklus besar Market Maker**.',
-            'Karena institusi besar tidak bisa melepaskan seluruh Liquidity kontrak XAU/USD di satu titik rata tanpa memicu slippage ekstrem, kurva MMXM selalu berawal dari konsolidasi awal (**Original Consolidation / `OC`**), bergerak ke satu sisi (*Left Side of the Curve*) untuk merekayasa jajaran stop order menuju **HTF PD Array**, berbalik di titik ekstrem (**Smart Money Reversal / `SMR`**), lalu melesat kembali ke sisi kanan (*Right Side of the Curve*) untuk menyapu batas seberang OC sebagai tujuan akhir (**Terminus**).'
-          ]
-        },
-        {
-          number: '33.2',
-          heading: '4 Tahap Kronologis MMBM & MMSM Beserta Zona Entry Tahap 1 vs Tahap 2',
-          shortTitle: '4 Tahap Resmi MMXM',
-          paragraphs: [
-            'Kenali keempat tahap kronologis berikut agar Anda selalu tahu apakah pasar sedang membangun bahan bakar di sisi kiri atau sedang dalam perjalanan ekspansi cepat menuju Terminus di sisi kanan:'
+          "number": "33.1",
+          "heading": "Apa Itu Market Maker Model (`MMXM`)? Mengubah Potongan Jadi Peta Utuh",
+          "calloutTop": {
+            "tone": "info",
+            "kicker": "Peta Besar ICT",
+            "body": "Kalau `ICT 2022` adalah teknik menangkap satu ayunan tajam, maka **`MMXM` adalah peta keseluruhan cerita** — tahu persis di babak mana kamu sedang berada!"
+          },
+          "paragraphs": [
+            "**Market Maker Model (`MMXM`) adalah** kerangka perjalanan utuh algoritma pasar yang terdiri dari **`MMBM` (Market Maker Buy Model)** dan **`MMSM` (Market Maker Sell Model)** — menjelaskan bagaimana harga berjalan dari konsolidasi awal, memancing satu arah penuh jebakan, berbalik tajam di area HTF, hingga menyapu seluruh kolam SL ke titik akhir.",
+            "Bayangkan sebuah bus pariwisata: ia berangkat dari terminal awal (**Original Consolidation**), berjalan turun pelan menaikkan penumpang yang salah jurusan (**Sell-Side of the Curve**), memutar balik tajam di perempatan utama (**Smart Money Reversal / SMR**), lalu ngebut lurus pulang menjemput target terakhir di atas terminal awal (**Buy-Side of the Curve → Terminus**)."
           ],
-          table: {
-            caption: '4 Tahap Kronologis Market Maker Model (MMBM & MMSM XAU/USD)',
-            headers: ['Tahap Siklus', 'Pada MMBM (Kurva Beli "V")', 'Pada MMSM (Kurva Jual "Λ")', 'Peran Eksekusi Trader'],
-            rows: [
-              [
-                '**1. Original Consolidation (OC)**',
-                'Rentang konsolidasi awal (sering Asia Range `M15` atau rentang Senin `H1`) sebelum harga turun keluar',
-                'Rentang konsolidasi awal sebelum harga naik keluar',
-                'Tandai batas seberang OC sebagai **Target Akhir (Terminus)**'
-              ],
-              [
-                '**2. Sisi Kiri Kurva** (*Engineering*)',
-                'Turun bertahap menuju `HTF POI` sambil membangun deretan **Lower High / Swing High (BSL)** rapi',
-                'Naik bertahap menuju `HTF POI` sambil membangun deretan **Higher Low / Swing Low (SSL)** rapi',
-                'Tandai tiap swing sisi kiri sebagai target bertingkat (TP1/TP2) pada perjalanan pulang'
-              ],
-              [
-                '**3. Smart Money Reversal (SMR)**',
-                'Menyentuh **HTF PD Array** (`PDL` / `H1`–`H4` OB/FVG) → Sweep + (opsional SMT) + `MSS` Bullish',
-                'Menyentuh **HTF PD Array** (`PDH` / `H1`–`H4` OB/FVG) → Sweep + (opsional SMT) + `MSS` Bearish',
-                '**Zona Entry Tahap 1:** titik awal sisi kanan dengan potensi R:R tertinggi (`1 : 3+`)'
-              ],
-              [
-                '**4. Sisi Kanan Kurva** (*Re-Acc/Redist → Terminus*)',
-                'Naik cepat melalui `1–2×` jeda **Re-Accumulation** menembus deretan BSL sisi kiri hingga menyapu atas OC',
-                'Turun cepat melalui `1–2×` jeda **Redistribution** menembus deretan SSL sisi kiri hingga menyapu bawah OC',
-                '**Zona Entry Tahap 2:** pullback ke jeda Re-Acc/Redist; **berhenti total** setelah OC tersapu'
-              ]
-            ]
-          }
-        },
-        {
-          number: '33.3',
-          heading: 'Hukum Side of the Curve, LRLR vs HRLR & Skala Fraktal (M15 vs H4)',
-          shortTitle: 'Side of the Curve & LRLR',
-          paragraphs: [
-            'Begitu tahap **SMR** terkonfirmasi melalui penutupan `CISD`/`MSS` pada M5/M15, perilaku pasar terhadap PD Array langsung berubah drastis berdasarkan hukum **Side of the Curve**:',
-            '1. **Buy-Side of the Curve (Sisi Kanan MMBM):** Seluruh **Bullish PD Array baru** (`BISI`, Bullish OB, Bullish Breaker) dihormati sebagai pijakan dorong, sedangkan **Bearish PD Array bekas sisi kiri kurva ditembus tanpa perlawanan berarti**. Pergerakan cepat melewati deretan Liquidity sisi kiri yang sudah direkayasa disebut **Low Resistance Liquidity Run (`LRLR`)** — kontras dengan **High Resistance Liquidity Run (`HRLR`)** di sisi kiri yang geraknya tersendat dan penuh retracement.',
-            '2. **Sell-Side of the Curve (Sisi Kanan MMSM):** Berlaku simetris — Bearish PD Array sisi kanan menjadi pijakan jatuh menuju Terminus bawah, sedangkan Bullish PD Array bekas sisi kiri jebol cepat.',
-            '3. **Sifat Fraktal & *Nested MMXM* (`M5` di dalam `H1`):** MMXM bekerja identik secara bersarang (*nested*) pada dua skala sekaligus: skala intraday **`M15/M5`** (Asia OC → London SMR → NY Terminus) sering bersarang persis di dalam satu jeda **Re-Accumulation** milik `MMBM` besar skala **`H1/H4`** (konsolidasi Senin → Rabu SMR → Kamis/Jumat Terminus). Memahami sifat bersarang ini memungkinkan trader intraday memanen `1 : 3R` hanya dari satu jeda koreksi mingguan tanpa harus menangkap ujung terbawah mingguan.',
-            '4. **Mengenali *Failed MMXM Curve* (Kapan SMR Gagal & Tren HTF Berlanjut):** Tidak setiap sentuhan POI HTF melahirkan SMR yang sukses. Kandidat SMR dinyatakan **gagal (*Failed MMXM*)** apabila **(a)** pasca-sweep harga gagal menutup `Body Close` mematahkan Swing internal pertama (`tidak ada CISD/MSS`), atau **(b)** segera muncul *opposing Displacement* yang menembus ujung ekstrem SMR searah tren HTF dominan. Begitu ujung SMR ditembus balik, batalkan proyeksi pulang ke OC lama karena institusi memilih melanjutkan fase ekspansi HTF (*Expansion Continuation*).'
+          "media": [
+            {
+              "src": "images/sketches/bab-33.svg",
+              "alt": "Sketsa kurva lengkap Market Maker Buy Model (MMBM): Original Consolidation -> Sell-Side -> SMR -> Buy-Side menuju Terminus",
+              "caption": "Amati bagaimana sisi kanan (Buy-Side) sering memantul rapi pada level-level FVG yang sejajar dengan sisi kiri (Sell-Side) yang barusan turun!"
+            }
           ]
         },
         {
-          number: '33.4',
-          heading: '4 Langkah Praktis Memetakan dan Mengeksekusi MMXM Tanpa Mengotori Chart',
-          shortTitle: '4 Langkah Praktis MMXM',
-          paragraphs: [
-            'Jalankan 4 langkah terstruktur berikut agar kurva MMXM langsung terbaca jernih di chart XAU/USD Anda:',
-            '1. **Tandai Original Consolidation (OC) Terakhir:** Gambar batas atas dan batas bawah konsolidasi rapi di `M15` (misalnya Asia Range) atau `H1`. Ujung seberang OC merupakan kandidat **Terminus**.',
-            '2. **Biarkan Sisi Kiri Menuju HTF POI & Catat Tangga Liquidity:** Pantau harga bergerak menuju `PDH/PDL` atau `H1/H4 OB-FVG` sambil memberi tanda pada deretan Swing High/Low bersih yang ditinggalkan di sisi kiri.',
-            '3. **Eksekusi Hanya Setelah SMR Terkonfirmasi di HTF POI:** Jangan menebak SMR di ruang kosong. Tunggu sentuhan HTF PD Array + Sweep + `Displacement` + `CISD/MSS` (+ SMT XAG/DXY bila muncul).',
-            '4. **Pilih Entry Tahap 1 (SMR) atau Tahap 2 (*Re-Accumulation/Redistribution*) & Berhenti di Terminus:** Jika tertinggal di SMR, tunggu jeda retracement pertama di sisi kanan; arahkan target akhir ke **Terminus OC**, lalu tutup agenda entry searah begitu Terminus tersapu.'
-          ]
-        },
-        {
-          number: '33.5',
-          heading: 'Studi Kasus Lengkap XAU/USD: Siklus MMBM Utuh (Asia OC → PDL SMR → Terminus LRLR)',
-          shortTitle: 'Studi Kasus MMBM Gold',
-          paragraphs: [
-            'Simak bagaimana seluruh empat tahap **Market Maker Buy Model** terbentang presisi pada grafik `M15/M5` XAU/USD dari sesi Asia hingga New York:'
+          "number": "33.2",
+          "heading": "Empat Fase Wajib dalam `MMBM` (dan Kebalikannya pada `MMSM`)",
+          "paragraphs": [
+            "Agar tidak pernah bingung membaca grafik `H1/M15` harian maupun mingguan, kenali keempat fase berurutan pada **MMBM (Model Beli)** berikut (untuk **MMSM**, cukup balik atas-bawah):"
           ],
-          exampleBox: {
-            title: 'Peta Kurva MMBM M15 XAU/USD — Selasa Sesi London ke NY AM (WITA / WIB)',
-            rows: [
+          "numbered": [
+            "**Fase 1 — `Original Consolidation`:** Kotak seimbang awal di atas sebelum harga mulai turun. Catat puncak kotak ini karena ia akan menjadi **tujuan akhir (`Terminus`)**!",
+            "**Fase 2 — `Sell-Side of the Curve` (Fase Turun Memancing SL):** Harga bergerak turun bertahap menciptakan tangga *Lower High* rapi yang mengundang jutaan trader ritel untuk SELL dan menaruh SL tepat di atas tangga itu (**`LRLR` umpan empuk saat balik nanti**).",
+            "**Fase 3 — `Smart Money Reversal` (`SMR`):** Tepat saat harga turun menyentuh **FVG/OB HTF (`H4/Daily`) + menyapu `SSL` besar**, muncul **SMT Divergence**, dorongan balik **`Displacement` + `MSS`** — di sinilah kurva resmi berputar arah!",
+            "**Fase 4 — `Buy-Side of the Curve` & `Terminus`:** Di sisi kanan ini, kamu mencari entry lanjutan (*Re-Accumulation FVG/OB*) untuk ikut menumpang hingga harga menyapu seluruh tangga *Lower High* di sisi kiri sampai menembus **Original Consolidation**."
+          ]
+        },
+        {
+          "number": "33.3",
+          "heading": "Mengapa Sideways Kiri & Kanan Kurva Saling Sejajar (\"Time Symmetry\")?",
+          "paragraphs": [
+            "Satu rahasia keren dalam `MMXM` yang sering bikin trader kaget: **kotak-kotak konsolidasi / `FVG` di sisi kiri (*Sell-Side*) hampir selalu sejajar tingginya dengan area pijakan ulang (*Re-Accumulation FVG*) di sisi kanan (*Buy-Side*)**!",
+            "Di grafik `XAU/USD`, kalau di sisi kiri terjadi penurunan bertangga di `2.655` lalu `2.648`, maka saat kurva memantul naik dari `SMR 2.635`, ia sering berhenti sebentar membangun `FVG` di angka `2.648` (**Stage 1 Re-Accumulation**), lalu meluncur lagi menyapu puncak `2.655` menuju `Original Consolidation 2.668`!"
+          ],
+          "exampleBox": {
+            "title": "Contoh Lengkap Skenario `MMBM` Gold (`H1` → `M15`)",
+            "rows": [
               {
-                label: 'Tahap 1 & 2 — Original Consolidation Asia & Engineering Sisi Kiri',
-                detail: 'Konsolidasi Asia (**OC**) bergerak rapi di **`2.658,00 – 2.662,00`** (batas atas `2.662,00` ditandai sebagai **Terminus**). Pukul **`14:15 WITA` (`13:15 WIB`)**, emas meluncur turun di sisi kiri sambil mencetak dua *Swing High (BSL)* bersih di **`2.657,00`** dan **`2.651,00`** menuju pertemuan **PDL + H1 Bullish OB di `2.642,00`**.'
+                "label": "Sisi Kiri & SMR (`2.665 → 2.635`)",
+                "detail": "Original Consolidation di `2.662–2.666`. Gold turun berhari-hari membikin 3 anak tangga `LH` hingga menyentuh `FVG Daily 2.635` + menyapu `PWL` disertai **Bullish SMT** dan `MSS` naik (`SMR`)."
               },
               {
-                label: 'Tahap 3 — Smart Money Reversal (SMR) & Transisi Sisi Kurva',
-                detail: 'Pada **`2.641,50`**, harga menyapu PDL sejauh `$0,50` tepat masuk ke H1 Bullish OB (terkonfirmasi *Bullish SMT* terhadap XAG/USD), lalu berbalik naik tegas mencetak **Bullish MSS M5/M15** serta **BISI segar di `2.645,00 – 2.647,00`**. Pasar resmi masuk ke **Buy-Side of the Curve** (`LRLR`).'
-              },
-              {
-                label: 'Tahap 4 — Entry Tahap 1 & Tahap 2 Hingga Menyapu Terminus OC',
-                detail: '**Entry Tahap 1:** Buy **`2.646,00`** di BISI pasca-SMR (atau **Entry Tahap 2** di kotak *Re-Accumulation* `2.650,00`), **SL `2.640,50`** (buffer `$1,00` di bawah `2.641,50` → risiko **`$5,50`**). Sesuai hukum Side of the Curve, Bearish FVG bekas sisi kiri langsung ditembus mulus oleh **LRLR** — menghantam **TP1 Swing High sisi kiri `2.657,00`** (**`+$11,00` / `2,00R`**) dan **TP2 Terminus puncak OC `2.662,50`** (**`+$16,50` / `3,00R`**), lalu reli berakhir tepat setelah Terminus tersapu.'
+                "label": "Sisi Kanan (`Re-Accumulation` → `Terminus`)",
+                "detail": "Masuk **BUY** di `FVG M15 2.642` (Stage 1), tahan melewati rantai SL sisi kiri menuju **`Terminus = 2.666+`** (`Original Consolidation`) untuk `R:R 1:5`!"
               }
             ]
           }
         },
         {
-          number: '33.6',
-          heading: '3 Jebakan Terbesar MMXM & Checklist Konfirmasi Sisi Kurva',
-          shortTitle: 'Jebakan & Checklist MMXM',
-          paragraphs: [
-            'Kenali tiga kesalahan paling mahal saat menerapkan kerangka MMXM di pasar langsung:',
-            '1. **Menjual di Bearish FVG Bekas Sisi Kiri Setelah SMR Valid (*Melawan LRLR*):** Begitu sisi kanan MMBM dimulai, FVG turun sisi kiri berfungsi sebagai sasaran tembus bukan penghalang — menjual di sana hanya menyuplai Liquidity bagi pembeli institusi.',
-            '2. **Mengejar Entry Searah Di Luar Terminus (*Tahap 3 Trap*):** Membeli di atas puncak Original Consolidation setelah siklus MMBM usai berarti membeli tepat di saat Market Maker menutup seluruh muatan long-nya.',
-            '3. **Menyebut Setiap Pantulan Kecil Sebagai SMR:** Tanpa menyentuh **HTF PD Array / Key Liquidity** diujung sisi kiri, pantulan LTF hanya koreksi tengah kurva (*HRLR*), bukan Smart Money Reversal.'
-          ],
-          callout: {
-            tone: 'warn',
-            kicker: 'Pagar Disiplin Side of the Curve',
-            title: 'Jangan Pernah Melawan LRLR dan Berhenti Seketika Saat Terminus Tersapu',
-            body: 'Begitu **SMR di HTF POI** terkonfirmasi `CISD/MSS`, abaikan seluruh PD Array berlawanan bekas sisi kiri kurva karena mereka menjadi sasaran tembus **LRLR**. Ambil peluang hanya di **Tahap 1 (`SMR`)** atau **Tahap 2 (*Re-Accumulation/Redistribution*)**, lalu kunci seluruh profit begitu batas **Original Consolidation (`Terminus`)** tersapu.'
-          }
+          "number": "33.4",
+          "heading": "Aturan Aman Agar Tidak Salah Menebak Titik `SMR`",
+          "paragraphs": [
+            "Jebakan paling sering saat mempelajari `MMXM` adalah **mengira setiap pantulan kecil di tengah perjalanan turun sudah merupakan `SMR`**. Padahal selama harga belum menyentuh pijakan **HTF (`FVG/OB H4/D1` atau `PWL/PDL`)**, seluruh pantulan kecil itu hanyalah jeda napas sebelum kaki *Sell-Side* melanjutkan penurunannya.",
+            "Sebaliknya, begitu harga menyentuh `HTF POI`, menyapu likuiditas ekstrem, lalu mematahkan struktur ber-`FVG`, semua zona merah bekas sisi kiri tidak lagi berfungsi sebagai penghalang kuat — karena pasar sudah beralih menuju fase **Low Resistance Liquidity Run (`LRLR`)** mengejar **`Terminus`**!"
+          ]
         }
       ],
       keyTakeaways: [
-        '**MMXM (`MMBM`/`MMSM`)** memetakan siklus lengkap institusional dalam 4 tahap: **Original Consolidation (OC)** → **Engineering Sisi Kiri** → **Smart Money Reversal (SMR di HTF POI)** → **Re-Accumulation/Redistribution & LRLR menyapu Terminus**.',
-        'Hukum **Side of the Curve**: pada sisi kanan **MMBM**, seluruh Bullish PD Array baru dihormati sedangkan Bearish PD Array bekas sisi kiri ditembus cepat (**Low Resistance Liquidity Run / LRLR**).',
-        'Dua titik masuk sah hanyalah **Tahap 1 (`SMR`)** dan **Tahap 2 (*Re-Accumulation/Redistribution*)**; dilarang keras mengejar posisi searah setelah **Terminus (`OC`)** tersapu.',
-        'Tanpa pijakan **HTF PD Array / Key Level**, pembalikan mikro LTF bukanlah Smart Money Reversal yang valid.'
+        "**`MMXM` (`MMBM / MMSM`)** adalah peta kurva lengkap pergerakan pasar: **Original Consolidation → Satu Sisi Umpan → `SMR` di HTF POI → Sisi Ekspansi Balik → `Terminus`**.",
+        "Titik **SMR (Smart Money Reversal)** WAJIB lahir di area `HTF POI` (`FVG/OB H4/D1` atau `PWL/PDL`) dan tervalidasi oleh `MSS` + idealnya `SMT Divergence`.",
+        "Kolam *Lower High* yang terbentuk di fase turun (*Sell-Side*) berubah menjadi jalur bersih (`LRLR`) bahan bakar saat harga meluncur naik di *Buy-Side*.",
+        "Jadikan puncak/dasar **Original Consolidation** sebagai target akhir (**Terminus**) yang logis — dan berhenti mengejar begitu target tercapai!"
       ],
-      bridgeNext: 'Setelah menguasai siklus MMXM pada skala intraday dan multi-hari, langkah selanjutnya adalah memetakan irama 5 hari perdagangan Senin hingga Jumat serta jendela batas Liquidity historis jangka menengah di **Bab 34: Weekly Profile (Classic Expansion, Midweek Reversal, TGIF) & IPDA 20/40/60**.',
-      practiceCta: {
-        label: 'Lacak Kurva MMBM/MMSM Bar-by-Bar di Candle Replay',
-        description: 'Gunakan Candle Replay M15/H1 XAU/USD untuk melatih mata mengenali Original Consolidation, SMR, Re-Accumulation, dan Terminus secara langsung.',
-        href: 'trading-practice/candle-replay.html'
-      },
+      bridgeNext: "Setelah melihat peta kurva utuh dalam satu perjalanan harga (`MMXM`), sekarang kita perluas kalendernya ke **siklus 1 minggu penuh (Senin sampai Jumat)** plus memori data **IPDA 20/40/60 Hari**. Lanjut ke **Bab 34: Weekly Profiles & IPDA 20/40/60**.",
       conceptBlocks: [
         {
-          heading: 'Market Maker Buy & Sell Model (MMXM): Inventory, Side of Curve & Terminus',
-          paragraphs: [
-            'MMXM menghubungkan Original Consolidation (target Terminus) → Engineering Liquidity Pool bertingkat sisi kiri → Smart Money Reversal di HTF POI → LRLR melintasi sisi kanan melalui 1–2 jeda Re-Accumulation/Redistribution.',
-            'Hukum Side of the Curve menjelaskan mengapa PD Array lawan bekas sisi kiri ditembus cepat pada sisi kanan dan mengapa entry baru wajib dihentikan begitu Terminus tersapu.'
+          "heading": "Market Maker Buy & Sell Model (MMXM)",
+          "paragraphs": [
+            "MMXM memetakan siklus kurva harga lengkap: Original Consolidation → manipulasi satu sisi membangun LRLR → Smart Money Reversal di HTF POI → ekspansi sisi balik (Re-Accumulation) menuju Terminus."
           ]
         }
       ],
       mappingSteps: [
-        'Tandai Original Consolidation (OC) terakhir pada M15/H1 — ujung seberangnya menjadi kandidat Terminus.',
-        'Amati sisi kiri kurva yang membentuk jajaran Swing High/Low menuju HTF PD Array (PDH/PDL, H1/H4 OB-FVG).',
-        'Tunggu Smart Money Reversal (Sweep + Displacement + CISD/MSS + opsional SMT) tepat di HTF PD Array.',
-        'Eksekusi hanya di Tahap 1 (SMR) atau Tahap 2 (Re-Accumulation/Redistribution), abaikan PD Array lawan bekas sisi kiri (LRLR), dan hentikan entry searah saat Terminus tersapu.'
+        "Identifikasi kotak Original Consolidation pada H1/H4 serta arah kaki penurunan/kenaikan yang membentuk tangga likuiditas.",
+        "Tandai area HTF POI (`FVG/OB H4/Daily`) tempat Smart Money Reversal berpotensi terjadi lewat Sweep + SMT + MSS.",
+        "Masuk pada Re-Accumulation FVG/OB di sisi ekspansi kurva dan pegang target bertahap sampai Original Consolidation (Terminus)."
       ],
       decisionTree: [
         {
-          condition: 'Tertinggal entry di titik dasar Smart Money Reversal (Tahap 1) pada MMBM.',
-          action: '**Tunggu jeda Re-Accumulation (Tahap 2)** — pullback pertama ke Bullish FVG/OB baru di sisi kanan kurva sebelum Terminus.'
+          "condition": "Harga sudah menyentuh Original Consolidation dan menyapu High awalnya setelah menyelesaikan seluruh kurva MMBM.",
+          "action": "**Terminus Tercapai — Take Profit Penuh!** Jangan serakah menahan Buy di ujung atas model."
         },
         {
-          condition: 'Di tengah Buy-Side of the Curve muncul Bearish FVG bekas sisi kiri yang tersentuh harga.',
-          action: '**Jangan digunakan untuk Sell** — sesuai hukum Side of the Curve, Bearish FVG sisi kiri cenderung ditembus cepat oleh LRLR.'
-        },
-        {
-          condition: 'Harga baru saja menyapu penuh batas atas Original Consolidation (Terminus).',
-          action: '**Siklus MMBM selesai** — tutup mayoritas profit dan dilarang mengejar Buy lanjutan di atas Terminus.'
+          "condition": "Harga sedang meluncur di Sell-Side of the Curve sebelum menyentuh HTF FVG/OB bawah dan belum ada MSS naik.",
+          "action": "Sabar jangan menangkap pisau jatuh — tunggu sampai menyentuh POI HTF dan muncul SMR sah."
         }
       ],
+      failedCase: {
+        "title": "Mencari Buy Terlalu Dini di Tengah Sell-Side Sebelum SMR Terjadi",
+        "context": "Trader mencoba melawan arus dengan Buy setiap 50 pips di sisi turun tanpa menunggu sentuhan POI H4/Daily maupun MSS.",
+        "whyFailed": "Kurva Sell-Side memang didesain menjebak pembeli dini sebelum benar-benar menyapu likuiditas tujuan akhir SMR."
+      },
       validRules: [
-        'SMR wajib terbentuk di atas HTF PD Array atau Key Liquidity Pool nyata (PDH/PDL, H1/H4 OB/FVG), bukan di tengah range kosong.',
-        'Entry hanya pada Tahap 1 (SMR) atau Tahap 2 (Re-Accumulation/Redistribution) menuju target akhir batas seberang Original Consolidation (Terminus).'
+        "Wajib pastikan SMR terjadi pada level kunci HTF disertai Sweep + MSS.",
+        "Gunakan konsolidasi kiri sebagai target simetri dan Original Consolidation sebagai Terminus."
       ],
       invalidRules: [
-        'Melawan arus LRLR dengan menjual pada Bearish FVG bekas sisi kiri setelah MMBM mengonfirmasi SMR Bullish.',
-        'Membuka posisi Buy baru setelah batas atas Original Consolidation (Terminus) sudah tersapu tuntas.'
+        "Membayangkan MMXM setiap kali melihat ayunan acak di M1 tanpa struktur HTF.",
+        "Terus mengejar searah kurva setelah Terminus resmi tersapu."
       ],
       xauScenario: {
-        context: 'MMBM M15 XAU/USD (Selasa 14:15 WITA / 13:15 WIB): Asia OC 2.658–2.662 (Terminus 2.662), turun ke PDL + H1 OB 2.642, SMR di 2.641,50.',
-        steps: [
-          'Buy Tahap 1 di BISI pasca-SMR 2.646,00 (atau Tahap 2 Re-Accumulation 2.650,00), SL 2.640,50 ($5,50).',
-          'LRLR menembus Bearish FVG sisi kiri menuju TP1 Swing High 2.657,00 (2,00R) dan TP2 Terminus OC 2.662,50 (3,00R).'
+        "context": "Original Consolidation Gold H1 di `2.662–2.666`, turun bertangga hingga menyapu `PWL 2.635` dan masuk `FVG Daily` dengan MSS naik.",
+        "steps": [
+          "Konfirmasi SMR di `2.635` (+ SMT XAGUSD).",
+          "Eksekusi Buy di FVG Stage 1 (`2.642`) menuju target Terminus `2.666`."
         ]
       },
-      failedCase: {
-        title: 'Kasus Gagal: Melawan LRLR Sisi Kiri & Mengejar Di Atas Terminus',
-        context: 'Trader menjual pada Bearish FVG sisi kiri saat MMBM baru bangkit, lalu setelah harga menembus puncak OC 2.662,50 baru sadar dan malah ikut Buy di pucuk.',
-        whyFailed: 'Tidak membaca Side of the Curve membuat kedua posisi menjadi korban Liquidity institusi baik saat fase LRLR maupun saat siklus selesai di Terminus.'
-      },
       goldenRules: [
-        'Tentukan Sisi Kurva (Buy-Side vs Sell-Side) terlebih dahulu sebelum memilih PD Array mana yang dihormati dan mana yang akan ditembus LRLR.',
-        'Hanya ada dua jendela entry sah dalam satu MMXM: Tahap 1 (SMR) dan Tahap 2 (Re-Accumulation/Redistribution) — di luar Terminus, siklus berakhir.'
+        "Saat kamu melihat gambaran besar MMXM, kamu tidak lagi bingung melihat candle naik-turun harian — karena tahu persis babak mana yang sedang dimainkan pasar."
       ],
+      practiceCta: {
+        "label": "Lacak Kurva MMBM/MMSM Bar-by-Bar di Candle Replay",
+        "description": "Gunakan Candle Replay M15/H1 XAU/USD untuk melatih mata mengenali Original Consolidation, SMR, Re-Accumulation, dan Terminus secara langsung.",
+        "href": "trading-practice/candle-replay.html"
+      },
       quiz: [
         {
-          question: 'Dalam siklus **Market Maker Buy Model (MMBM)**, apa peran ganda **Original Consolidation (OC)** di awal dan akhir siklus?',
-          options: [
-            'Sebagai area pemasangan Stop Loss wajib untuk semua transaksi',
-            'Sebagai **titik asal pelepasan sisi kiri sekaligus Target Akhir (Terminus)** tempat kurva Buy-Side menyelesaikan pengirimannya',
-            'Sebagai zona mati yang tidak boleh disentuh sampai akhir tahun',
-            'Sebagai penanda waktu pembukaan sesi Asia saja'
+          "question": "Dalam siklus **Market Maker Buy Model (MMBM)**, apa peran ganda **Original Consolidation (OC)** di awal dan akhir siklus?",
+          "options": [
+            "Sebagai area pemasangan Stop Loss wajib untuk semua transaksi",
+            "Sebagai **titik asal pelepasan sisi kiri sekaligus Target Akhir (Terminus)** tempat kurva Buy-Side menyelesaikan pengirimannya",
+            "Sebagai zona mati yang tidak boleh disentuh sampai akhir tahun",
+            "Sebagai penanda waktu pembukaan sesi Asia saja"
           ],
-          answerIndex: 1,
-          explanation: 'OC menampung Liquidity Pool awal yang menjadi tujuan akhir (Terminus) begitu Market Maker menyelesaikan SMR dan mengangkat harga di sisi kanan.'
+          "answerIndex": 1,
+          "explanation": "OC menampung Liquidity Pool awal yang menjadi tujuan akhir (Terminus) begitu Market Maker menyelesaikan SMR dan mengangkat harga di sisi kanan."
         },
         {
-          question: 'Mengapa pada fase **Buy-Side of the Curve** (setelah Bullish SMR valid), Bearish FVG bekas sisi kiri kurva hampir selalu tertembus cepat tanpa memantulkan harga jauh ke bawah?',
-          options: [
-            'Karena Bearish FVG tidak berlaku pada emas',
-            'Karena memasuki fase **Low Resistance Liquidity Run (LRLR)** searah kendali Market Maker menuju Terminus — PD Array lawan sisi kiri justru berfungsi sebagai Liquidity Pool bertingkat yang disapu',
-            'Karena spread mengecil menjadi nol',
-            'Karena semua trader langsung menutup MT5'
+          "question": "Mengapa pada fase **Buy-Side of the Curve** (setelah Bullish SMR valid), Bearish FVG bekas sisi kiri kurva hampir selalu tertembus cepat tanpa memantulkan harga jauh ke bawah?",
+          "options": [
+            "Karena Bearish FVG tidak berlaku pada emas",
+            "Karena memasuki fase **Low Resistance Liquidity Run (LRLR)** searah kendali Market Maker menuju Terminus — PD Array lawan sisi kiri justru berfungsi sebagai Liquidity Pool bertingkat yang disapu",
+            "Karena spread mengecil menjadi nol",
+            "Karena semua trader langsung menutup MT5"
           ],
-          answerIndex: 1,
-          explanation: 'Hukum Side of the Curve menetapkan bahwa setelah SMR, arus institusional bergerak cepat (LRLR) melewati deretan swing dan FVG lama di sisi kiri.'
+          "answerIndex": 1,
+          "explanation": "Hukum Side of the Curve menetapkan bahwa setelah SMR, arus institusional bergerak cepat (LRLR) melewati deretan swing dan FVG lama di sisi kiri."
         },
         {
-          question: 'Anda melewatkan entry dasar **Smart Money Reversal (SMR)** pada sebuah MMBM. Di mana letak peluang entry sah **Tahap 2** sebelum harga mencapai Terminus?',
-          options: [
-            'Mengejar Buy tepat setelah puncak Original Consolidation ditembus jauh',
-            'Menunggu fase **Re-Accumulation** (jeda retracement pertama di sisi kanan kurva ke Bullish FVG/OB baru dengan risiko terukur)',
-            'Langsung Sell melawan SMR tanpa konfirmasi',
-            'Masuk acak saat spread rollover subuh'
+          "question": "Anda melewatkan entry dasar **Smart Money Reversal (SMR)** pada sebuah MMBM. Di mana letak peluang entry sah **Tahap 2** sebelum harga mencapai Terminus?",
+          "options": [
+            "Mengejar Buy tepat setelah puncak Original Consolidation ditembus jauh",
+            "Menunggu fase **Re-Accumulation** (jeda retracement pertama di sisi kanan kurva ke Bullish FVG/OB baru dengan risiko terukur)",
+            "Langsung Sell melawan SMR tanpa konfirmasi",
+            "Masuk acak saat spread rollover subuh"
           ],
-          answerIndex: 1,
-          explanation: 'Tahap 2 (Re-Accumulation pada MMBM atau Redistribution pada MMSM) memberi titik masuk lanjutan yang aman sebelum Terminus tercapai.'
+          "answerIndex": 1,
+          "explanation": "Tahap 2 (Re-Accumulation pada MMBM atau Redistribution pada MMSM) memberi titik masuk lanjutan yang aman sebelum Terminus tercapai."
         },
         {
-          question: 'Mengapa sebuah pembalikan M5 di tengah ruang kosong (tidak menyentuh `HTF PD Array` maupun `PDH/PDL`) tidak boleh langsung dilabeli **Smart Money Reversal (SMR)**?',
-          options: [
-            'Karena SMR wajib berpijak pada **HTF PD Array atau Liquidity Pool kunci** (`H1/H4 OB/FVG` atau `PDH/PDL`) sebagai titik pengisian institusional',
-            'Karena SMR hanya ada pada hari Jumat',
-            'Karena M5 bukan bagian dari MMXM',
-            'Karena SMR butuh minimal 50 candle M15'
+          "question": "Mengapa sebuah pembalikan M5 di tengah ruang kosong (tidak menyentuh `HTF PD Array` maupun `PDH/PDL`) tidak boleh langsung dilabeli **Smart Money Reversal (SMR)**?",
+          "options": [
+            "Karena SMR wajib berpijak pada **HTF PD Array atau Liquidity Pool kunci** (`H1/H4 OB/FVG` atau `PDH/PDL`) sebagai titik pengisian institusional",
+            "Karena SMR hanya ada pada hari Jumat",
+            "Karena M5 bukan bagian dari MMXM",
+            "Karena SMR butuh minimal 50 candle M15"
           ],
-          answerIndex: 0,
-          explanation: 'Tanpa pijakan HTF PD Array atau level Liquidity besar, pantulan kecil di LTF hanyalah retracement internal sementara (HRLR).'
+          "answerIndex": 0,
+          "explanation": "Tanpa pijakan HTF PD Array atau level Liquidity besar, pantulan kecil di LTF hanyalah retracement internal sementara (HRLR)."
         },
         {
-          question: 'Kapan siklus **Market Maker Sell Model (MMSM)** resmi dianggap selesai (*cycle complete*) sehingga Anda harus menghentikan seluruh niat membuka posisi Sell baru?',
-          options: [
-            'Begitu candle merah pertama muncul di SMR',
-            'Setelah harga **jatuh menembus dan menyapu batas bawah Original Consolidation (Terminus)**',
-            'Setelah jeda Redistribution pertama baru saja dimulai',
-            'Ketika indikator RSI menyentuh angka 70'
+          "question": "Kapan siklus **Market Maker Sell Model (MMSM)** resmi dianggap selesai (*cycle complete*) sehingga Anda harus menghentikan seluruh niat membuka posisi Sell baru?",
+          "options": [
+            "Begitu candle merah pertama muncul di SMR",
+            "Setelah harga **jatuh menembus dan menyapu batas bawah Original Consolidation (Terminus)**",
+            "Setelah jeda Redistribution pertama baru saja dimulai",
+            "Ketika indikator RSI menyentuh angka 70"
           ],
-          answerIndex: 1,
-          explanation: 'Begitu batas seberang Original Consolidation (Terminus) tersapu, target Liquidity kurva MMSM sudah tuntas dan pasar siap memulai siklus baru.'
+          "answerIndex": 1,
+          "explanation": "Begitu batas seberang Original Consolidation (Terminus) tersapu, target Liquidity kurva MMSM sudah tuntas dan pasar siap memulai siklus baru."
         }
       ]
     },
 
-    // =========================================================================
-    // BAGIAN VI — BAB 34: WEEKLY PROFILE (CLASSIC, MIDWEEK, TGIF) & IPDA 20/40/60
-    // =========================================================================
     {
-      id: 'ict-macros-weekly-ipda',
-      levelId: 5,
+      id: "ict-macros-weekly-ipda",
       number: 34,
+      levelId: 5,
       bookFormat: true,
-      title: 'Weekly Profile (Classic Expansion, Midweek Reversal, TGIF) & IPDA 20/40/60',
-      subtitle: 'Bagaimana satu candle mingguan Gold (Senin–Jumat) menjalankan siklus AMD makro serta cara memetakan batas batas Liquidity historis 20, 40, dan 60 hari perdagangan.',
-      readMinutes: 13,
-      diagramId: 'ict-macros-weekly-ipda',
-      diagramAfterSection: 0,
-      summary: 'Siklus AMD pada skala mingguan Senin–Jumat, 4 skenario Weekly Profile (Classic Expansion, Midweek Reversal, Consolidation Seek & Destroy, Friday TGIF retracement 20%–30%), cara kerja memori IPDA Data Range Lookback 20/40/60 hari perdagangan (bukan hari kalender!), integrasi NY Macro 20 menit, serta studi kasus Rabu vs Jumat WITA/WIB.',
+      feynmanStyle: true,
+      title: "Weekly Profile (Classic Expansion, Midweek Reversal, TGIF) & IPDA 20/40/60",
+      subtitle: "Membaca profil mingguan (Classic Expansion, Midweek Reversal, TGIF) agar tahu kepribadian hari Senin s.d. Jumat, plus jendela data 20/40/60 hari IPDA.",
+      readMinutes: 6,
+      diagramId: "ict-macros-weekly-ipda",
+      diagramAfterSection: 1,
+      summary: "Setiap hari dalam seminggu punya peran berbeda di pasar Gold. Menggabungkan Weekly Profile dengan IPDA Lookback (20/40/60 hari terakhir) memberi peta arah mingguan tanpa menebak.",
       bookSections: [
         {
-          number: '34.1',
-          heading: 'Satu Minggu = Satu Siklus AMD Makro: Mengapa Jadwal Harian Memerlukan Bias Mingguan',
-          shortTitle: 'Bias Mingguan AMD',
-          paragraphs: [
-            '**Weekly Profile** adalah templat pola pembentukan satu candle mingguan (`Senin–Jumat`) yang memetakan hari manipulasi (*High/Low of the Week*), hari ekspansi utama, dan hari realisasi profit (`TGIF`), sedangkan **IPDA Lookback `20/40/60`** adalah jendela tinjau historis `20`, `40`, dan `60` hari perdagangan untuk menandai kolam likuiditas makro (*Open Float*) yang diburu algoritma.',
-            'Trader profesional tidak pernah membaca sinyal intraday hari Rabu atau Jumat dalam ruang hampa. Sebuah sinyal Macro `21:50 WITA` bisa meluncur `+120 pips` jika muncul pada fase ekspansi Rabu, atau langsung berbalik menabrak SL jika Anda mengejarnya pada hari Jumat setelah tren mingguan berjalan `+$100`. Sebagaimana satu candle Daily menjalankan siklus **AMD** (*Akumulasi Asia → Manipulasi London → Distribusi NY*), **satu candle Weekly (Senin–Jumat)** juga menjalankan siklus AMD pada skala 5 hari: **Senin** lazim membentuk *Accumulation/Opening Range*, **Selasa atau Rabu pagi** sering mencetak *Manipulation / Low-High of the Week*, dan **Rabu–Kamis** menjadi jantung fase *Expansion*, sebelum **Jumat** ditutup oleh aksi realisasi profit.',
-            'Kunci pembacaan harga murah/mahal sepanjang pekan adalah garis **True Week Open (`Minggu 18:00 NY` → `Senin 06:00 WITA / 05:00 WIB` EDT · `07:00 WITA / 06:00 WIB` EST)**: persis seperti *Midnight Open* membelah satu hari perdagangan, **True Week Open** menjadi sumbu *Premium/Discount* mingguan. Pada pekan berbias **Bullish**, peluang *Buy* berprobabilitas tertinggi lahir saat manipulasi **Selasa London (`14:00–17:00 WITA / 13:00–16:00 WIB`)** atau **Selasa/Rabu NY AM (`19:30–22:00 WITA / 18:30–21:00 WIB`)** mendorong harga turun **di bawah True Week Open** (*Judas Swing* mingguan) menyapu Senin Low masuk ke POI H4/Daily untuk membentuk *Low of the Week*. Sebaliknya, pada pekan **Bearish**, peluang *Sell* terbaik lahir saat harga didorong naik **di atas True Week Open** untuk mencetak *High of the Week* sebelum jatuh hingga Kamis.',
-            'Membaca **Weekly Profile** bersama garis **True Week Open** menyaring dua pemborosan energi terbesar trader XAU/USD: memaksakan target besar di hari Senin yang sempit, dan mengejar breakout mahal jauh dari True Week Open pada Jumat malam.'
+          "number": "34.1",
+          "heading": "Mengapa Hari Senin, Selasa, Rabu, dan Jumat Punya Sifat Berbeda?",
+          "calloutTop": {
+            "tone": "info",
+            "kicker": "Pegang Konsep Ini",
+            "body": "Mayoritas titik terendah atau tertinggi minggu ini (**`High/Low of the Week`**) sering terbentuk di hari **Selasa** atau **Rabu** — bukan Senin pagi!"
+          },
+          "paragraphs": [
+            "**Weekly Profile adalah** pola ritme pembentukan harga dari Senin hingga Jumat yang membantu kita menyesuaikan strategi apakah pasar sedang memasuki hari ekspansi tren, hari pembalikan tengah minggu, atau hari pengambilan profit Jumat.",
+            "Kesalahan umum trader harian adalah memperlakukan hari Senin pagi sama persis dengan hari Rabu atau Jumat malam. Padahal algoritma **IPDA (`Interbank Price Delivery Algorithm`)** menggerakkan satu candle mingguan (**Weekly Candle**) menggunakan prinsip yang sama dengan Power of Three (`AMD`): buka di Senin, manipulasi di Selasa/Rabu, ekspansi di Rabu–Kamis, dan penutupan di Jumat!"
+          ],
+          "media": [
+            {
+              "src": "images/sketches/bab-34.svg",
+              "alt": "Sketsa tiga tipe Weekly Profile (Classic Expansion, Midweek Reversal, TGIF) dan jendela data IPDA 20/40/60 hari",
+              "caption": "Kenali tiga profil mingguan utama serta cara IPDA melihat ke kiri sejauh 20, 40, dan 60 hari perdagangan ke belakang."
+            }
           ]
         },
         {
-          number: '34.2',
-          heading: 'Template Weekly Profile Utama XAU/USD: Membedakan Minggu Ekspansi vs Minggu Jebakan',
-          shortTitle: 'Template Weekly Profile',
-          paragraphs: [
-            'Hampir seluruh pekan perdagangan XAU/USD selama setahun terpetakan ke dalam pola-pola profil mingguan berikut. Mengenali jenis pekannya sejak Minggu malam membantu Anda menyesuaikan ukuran target maupun frekuensi transaksi:'
+          "number": "34.2",
+          "heading": "Tiga Tipe Weekly Profile Paling Sering Terjadi di Gold (`XAU/USD`)",
+          "paragraphs": [
+            "Setiap akhir pekan, siapkan skenario minggu depan berdasarkan tiga profil utama berikut:"
           ],
-          table: {
-            caption: 'Template Weekly Profile XAU/USD (Senin–Jumat · Integrasi Kalender Ekonomi AS)',
-            headers: ['Weekly Profile', 'Perilaku Senin – Selasa', 'Perilaku Rabu – Kamis', 'Perilaku Jumat & Taktik Terbaik'],
-            rows: [
-              [
-                '**1. Classic Expansion** (*Paling Ideal*)',
-                '**Senin** konsolidasi Opening Range; **Selasa** (atau Rabu London) menyapu ekstrem melewati **True Week Open** membentuk **Low/High of the Week**',
-                'Fase **ekspansi terbersih** searah bias mingguan menuju PDH/PDL dan IPDA Lookback',
-                'Mencapai target atau mendatar; pusatkan 80% agresivitas pada **Selasa–Kamis**'
-              ],
-              [
-                '**2. Midweek Reversal** (*Pekan CPI / FOMC*)',
-                'Senin–Selasa bergerak searah menyapu Liquidity hingga menyentuh **HTF PD Array** besar',
-                '**Rabu** (bertepatan rilis **CPI / FOMC / PPI**) memicu **pembalikan arah utama mingguan**',
-                'Kamis–Jumat meneruskan tren baru pasca-pembalikan; jangan melawan tren baru sejak Rabu'
-              ],
-              [
-                '**3. Friday TGIF** (*Thank God It’s Friday*)',
-                'Senin–Kamis tren sudah berlari sangat jauh (`+$80 s.d. +$120` di Gold) ke zona target',
-                'Puncak rentang mingguan tercapai pada Kamis sore atau Jumat pagi',
-                'Jumat NY sering melakukan **retracement `20%–30%`** akibat *profit-taking*; **stop kejar breakout** dan amankan TP lebih awal'
-              ],
-              [
-                '**4. Pra-NFP Consolidation** (*Seek & Destroy*)',
-                'Menjelang minggu rilis **NFP Jumat** atau **FOMC**, Senin–Kamis kerap bergerak bolak-balik mengocok atas-bawah',
-                'Breakout cepat berbalik arah sebelum mencapai DOL jauh',
-                'Gunakan target konservatif (`TP1 1,5R–2R`) atau pilih wait-and-see hingga berita NFP merilis arah'
+          "parts": [
+            {
+              "subHeading": "1. Classic Expansion (`Monday Consol → Tuesday Judas → Wed–Thu Run`)",
+              "paragraphs": [
+                "Senin bergerak sempit (*Consolidation*) membentuk batas awal **Monday Range**. Selasa (saat London atau NY Open) harga menipu turun menyapu low Senin (**`Tuesday Low of the Week`**) masuk ke `FVG/OB HTF`, lalu melesat naik kencang sepanjang Rabu dan Kamis! (Atau kebalikannya untuk minggu Bearish)."
               ]
-            ]
-          }
-        },
-        {
-          number: '34.3',
-          heading: 'Jendela Data Algoritma: IPDA Lookback (20 / 40 / 60 Hari) & Konsep Open Float',
-          shortTitle: 'IPDA 20/40/60 & Open Float',
-          paragraphs: [
-            'Kesalahan pemula saat membuka grafik Daily adalah menarik puluhan garis *swing* tua dari 2 atau 3 tahun lalu sehingga grafik terlihat penuh sesak. Algoritma pengiriman harga antarbank (**IPDA — *Interbank Price Delivery Algorithm***) memprioritaskan jendela batas Liquidity historis yang sangat terstruktur berdasarkan **jumlah hari perdagangan** (*trading days*, **Sabtu–Minggu tidak dihitung**):',
-            '1. **Jendela 20 Hari Perdagangan (`≈ 1 Bulan` · Prioritas #1):** Tandai High tertinggi dan Low terendah di dalam 20 candle Daily terakhir. Inilah Liquidity Pool makro paling aktif yang menjadi medan tarik-menarik utama bulan berjalan.',
-            '2. **Jendela 40 Hari Perdagangan (`≈ 2 Bulan` · Prioritas #2):** Baru diaktifkan sebagai target berikutnya apabila harga telah menembus dan menutup body melampaui High atau Low 20 hari.',
-            '3. **Jendela 60 Hari Perdagangan (`≈ 1 Kuartal / 3 Bulan` · Prioritas #3):** Mengunci struktur Liquidity triwulanan saat emas bergerak dalam tren makro kuat. Jika di sisi kiri bahkan hingga `IPDA 60 Hari` tidak ada lagi High di atas harga (*All-Time High*), kita beralih ke **Standard Deviation** di Bab 35.',
-            '4. **Membaca *IPDA Open Float* (Tumpukan Stop Order di Atas/Bawah Rentang):** Dalam terminologi institusional, seluruh tumpukan order `BSL` yang menggantung di atas puncak tertinggi `20/40/60` hari dan `SSL` di bawah dasar terendah `20/40/60` hari disebut ***Open Float***. Algoritma selalu membandingkan ketebalan *Open Float* di kedua sisi: apabila *Open Float* bawah (`SSL 20-Hari`) baru saja tersapu bersih lalu langsung memunculkan penolakan tegas di Daily/H4, sasaran aliran order berikutnya sangat sering berbalik menyedot *Open Float* di sisi atas (`BSL 20-Hari`).'
+            },
+            {
+              "subHeading": "2. Midweek Reversal (`Senin–Selasa Pancingan → Rabu Berbalik`)",
+              "paragraphs": [
+                "Jika hari Senin dan Selasa tidak turun memancing, melainkan malah **naik lurus menyentuh batas `Resistance/OB Weekly/Daily` besar** tanpa berita pendorong baru, bersiaplah di **hari Rabu**: sering terjadi pembalikan tajam (**Midweek Reversal**) yang menguasai sisa arah Kamis dan Jumat!"
+              ]
+            },
+            {
+              "subHeading": "3. `TGIF` (`Thank God It's Friday`) — Hati-Hati Jumat Malam!",
+              "paragraphs": [
+                "Jika sejak Selasa sampai Kamis Gold sudah melaju kencang (`$60–$90`) dan **sudah menyapu target utama mingguan (`PWH/PWL`)**, jangan mengejar tren lagi pada **Jumat malam (`21:00–02:00 WITA / 20:00–01:00 WIB` EDT)**! Institusi sering menutup posisi profit mereka sehingga harga mundur `20%–30%` kembali ke dalam rentang minggu tersebut (**Setup TGIF**)."
+              ]
+            }
           ]
         },
         {
-          number: '34.4',
-          heading: '4 Langkah Rutinitas Minggu Malam: Menggabungkan Kalender, IPDA & Macro 20 Menit',
-          shortTitle: 'Rutinitas Minggu Malam',
-          paragraphs: [
-            'Jalankan rutinitas 5 menit setiap Minggu malam sebelum pembukaan pasar Senin pagi (`06:00 WITA` EDT / `07:00 WITA` EST):',
-            '1. **Petakan IPDA 20/40/60 pada Daily (`D1`):** Hitung mundur 20 candle Daily terakhir untuk menandai High & Low aktif (`IPDA #1`). Tambahkan batas 40 dan 60 hari hanya bila harga berada di dekat ujung 20 hari.',
-            '2. **Diagnosa Kalender Ekonomi Tengah Pekan:** Lihat apakah hari Rabu atau Kamis ada rilis **CPI, PPI, FOMC, atau NFP**. Pekan dengan rilis besar di Rabu berpeluang tinggi membentuk **Midweek Reversal**; pekan normal cenderung membentuk **Classic Expansion**.',
-            '3. **Atur Tempo Eksekusi Senin–Jumat:** Jadikan **Senin** sebagai observasi Opening Range + NWOG (target pendek saja), alokasikan tenaga penuh pada **Selasa–Kamis** di jendela **Killzone & ICT Macro 20 menit (`xx:50–xx:10 NY`)**, dan turunkan ekspektasi di hari Jumat.',
-            '4. **Pasang Alarm Rem Friday TGIF:** Cek total rentang High–Low mingguan pada Jumat siang. Bila sudah melewati **`+$80 – $120`** searah, aktifkan larangan mengejar posisi searah di sesi New York malam.'
+          "number": "34.3",
+          "heading": "Rahasia `IPDA Data Ranges`: Jendela Pandang 20 / 40 / 60 Hari",
+          "paragraphs": [
+            "Berapa jauh ke belakang kita harus menggeser grafik untuk mencari `PDH/Old High` atau `FVG` yang masih penting? Jangan menggeser acak sampai tahun 2019 — ikuti jendela pandang **`IPDA Data Ranges`**:"
+          ],
+          "bullets": [
+            "**`20 Hari Perdagangan` (~1 Bulan Terakhir):** Target dan batas paling panas dan paling dekat yang sedang aktif dikejar harga minggu ini.",
+            "**`40 Hari Perdagangan` (~2 Bulan Terakhir):** Batas menengah ketika rentang 20 hari sudah tembus semua.",
+            "**`60 Hari Perdagangan` (~3 Bulan / 1 Kuartal Terakhir):** Referensi makro institusional (*Quarterly High/Low & FVG*). Titik ekstrem tertinggi dan terendah di 20/40/60 hari terakhir hampir selalu menjadi magnet utama algoritma!"
+          ],
+          "paragraphsAfter": [
+            "Mengapa algoritma tidak melihat level tiga tahun silam? Karena buku pesanan institusional (*order book*), posisi lindung nilai, dan likuiditas aktif berputar dalam siklus kuartalan `20–60 hari` perdagangan; level di luar jendela 60 hari baru relevan kembali jika batas kuartalan sudah bersih tersapu."
           ]
         },
         {
-          number: '34.5',
-          heading: 'Studi Kasus Komparatif XAU/USD: NY Macro Rabu Expansion vs Jumat TGIF',
-          shortTitle: 'Studi Kasus Rabu vs Jumat',
-          paragraphs: [
-            'Lihat bagaimana jendela timing yang persis sama — **NY Macro (`21:50–22:10 WITA` / `20:50–21:10 WIB` EDT, atau `22:50–23:10 WITA` / `21:50–22:10 WIB` EST)** — menghasilkan probabilitas bertolak belakang karena konteks Weekly Profile yang berbeda:'
-          ],
-          exampleBox: {
-            title: 'NY Macro 21:50 WITA (EDT) — Mengapa Rabu Meledak & Jumat Justru Berbalik',
-            rows: [
-              {
-                label: 'Kasus A — Rabu `21:50 WITA` (Classic Bullish Expansion)',
-                detail: 'Selasa London sudah membentuk *Low of the Week* menyapu `PDL` dan `IPDA 20-day Low`. Rabu pukul **`21:50 WITA` (`20:50 WIB`)**, harga masuk ke M15 Bullish FVG `2.655,00`, menyapu *micro-low* `2.654,20`, dan mencetak M5 CISD → **Buy `2.656,00`**, **SL `2.653,00`** (`$3,00`). Harga melesat menyapu **TP1 `2.662,00`** (**`+$6,00` / `2,00R`**) dan **TP2 High harian `2.668,00`** (**`+$12,00` / `4,00R`**) hanya dalam 25 menit.'
-              },
-              {
-                label: 'Kasus B — Jumat `21:50 WITA` Setelah Reli `+$90` (Jebakan TGIF)',
-                detail: 'Sejak Senin hingga Kamis, Gold sudah melambung **`+$90`** menyentuh IPDA 40-day High. Trader hanya melihat jam NY Macro lalu menekan Buy breakout di puncak. Akibat aksi *profit-taking* akhir pekan (**TGIF**), harga menarik mundur **`-25%` rentang mingguan (`-$22,50`)** tepat saat sesi NY berjalan dan langsung menghantam Stop Loss.'
-              }
-            ]
-          }
-        },
-        {
-          number: '34.6',
-          heading: '3 Jebakan Mingguan & Checklist Pengendalian Tempo Trading',
-          shortTitle: 'Jebakan & Checklist',
-          paragraphs: [
-            'Hindari tiga kesalahan ritme mingguan berikut agar profit Selasa–Kamis tidak terbuang sia-sia di hari Senin atau Jumat:',
-            '1. **Memaksa Target +4R pada Senin Siang Saat Opening Range:** Senin pagi–siang kerap sempit untuk membangun rentang minggu; memaksa target besar sering berujung posisi balik modal atau kena SL.',
-            '2. **Melanjutkan Bias Awal Setelah Midweek Reversal Rabu CPI/FOMC Terkonfirmasi:** Begitu rilis Rabu membalik struktur Daily/H4 di POI besar, bertahan pada bias Senin–Selasa membuat Anda melawan arus paruh kedua pekan.',
-            '3. **Menghitung Hari Kalender Biasa (7 Hari/Minggu) untuk IPDA Lookback:** IPDA menghitung `20 / 40 / 60` **candle Daily (hari bursa Senin–Jumat)**, bukan 20 hari kalender yang mencakup Sabtu–Minggu.'
-          ],
-          callout: {
-            tone: 'tip',
-            kicker: 'Aturan Emas Tempo Mingguan',
-            title: 'Senin Observasi · Selasa–Kamis Ekspansi · Jumat Realisasi & Waspada TGIF',
-            body: 'Selalu sinkronkan sinyal Killzone & Macro harian Anda dengan posisi hari di **Weekly Profile**: perlakukan Senin dengan sabar, kerahkan fokus terbaik di **Selasa–Kamis**, hormati **Midweek Reversal** saat CPI/FOMC Rabu, dan hindari mengejar breakout pada Jumat malam setelah rentang mingguan sudah jenuh (**TGIF `20%–30%`**).'
-          }
+          "number": "34.4",
+          "heading": "Mengatur Ritme Kerja Mingguanmu Berdasarkan Hari",
+          "paragraphs": [
+            "Dengan mengetahui profil mingguan, kamu tidak perlu memaksakan jumlah transaksi yang sama setiap hari. Pada hari **Senin**, fokuslah mengamati pembentukan batas awal (*Monday Range*) dan tahan lot jika struktur masih sempit.",
+            "Pada hari **Selasa hingga Kamis**, berikan porsi perhatian penuh pada jam **London & NY AM** ketika manipulasi awal pekan selesai dan kaki ekspansi utama sedang berlari kencang — lalu dinginkan mesin pada **Jumat malam** bila target mingguan sudah tuntas agar profit minggu ini tidak menguap terkena koreksi **`TGIF`**."
+          ]
         }
       ],
       keyTakeaways: [
-        'Satu minggu perdagangan menjalankan siklus AMD: **Weekly Profile** utama terbagi menjadi **Classic Expansion** (Selasa/Rabu bentuk ekstrem → Rabu–Kamis ekspansi), **Midweek Reversal** (Rabu CPI/FOMC membalik arah), dan **Friday TGIF** (retracement `20%–30%` pada Jumat setelah tren `+$80–$120`).',
-        '**IPDA Data Range Lookback (`20 / 40 / 60` hari perdagangan Daily)** menyaring batas Liquidity makro 1 bulan, 2 bulan, dan 1 kuartal terakhir tanpa mengotori chart dengan level tua.',
-        'Jendela **ICT Macro 20 menit (`xx:50–xx:10 NY`)** bekerja optimal di hari ekspansi **Selasa–Kamis**, dan rawan menjadi jebakan bila dipakai mengejar puncak saat **Friday TGIF**.'
+        "Amati **Monday Range** di hari Senin — jangan buru-buru mengejar arah sebelum Judas Swing hari **Selasa** atau **Rabu** menyapu salah satu sisi.",
+        "Kenali **3 Weekly Profiles**: **Classic Expansion** (Selasa ekstrem → Rabu/Kamis lari), **Midweek Reversal** (balik tajam hari Rabu), dan **TGIF** (profit-taking Jumat setelah target mingguan kena).",
+        "Saat target mingguan sudah penuh di Kamis/Jumat siang, hindari mengejar arah yang sama di **Jumat malam**.",
+        "Gunakan **IPDA Lookback `20 / 40 / 60` hari perdagangan** ke belakang di chart Daily untuk memetakan level Old High/Low dan FVG terpenting."
       ],
-      bridgeNext: 'Bagaimana bila kekuatan tren mingguan mendorong `XAU/USD` menembus melewati batas **IPDA 20, 40, hingga 60 hari** ke wilayah harga baru (**All-Time High**) di mana tidak ada lagi referensi Swing High historis di sebelah kiri? Jawabannya ada pada **Bab 35: Standard Deviation Projections (-1 / -2 / -2,5 / -4) & Candle Range Theory (CRT)**.',
-      practiceCta: {
-        label: 'Cek Jadwal Berita Mingguan untuk Deteksi Midweek Reversal',
-        description: 'Buka Kalender Ekonomi di Market Intelligence setiap Minggu malam untuk menandai hari rilis CPI/FOMC pemicu Midweek Reversal.',
-        href: '../market-intel/index.html'
-      },
+      bridgeNext: "Kamu kini punya peta mingguan (`Weekly Profile`) dan jendela 20/40/60 hari. Satu keterampilan lanjutan terakhir sebelum Ujian Praktik Akhir: bagaimana **mengukur batas terjauh ekspansi harga saat grafik sudah menembus `All-Time High`** dan membaca candle lewat **CRT**? Lanjut ke **Bab 35: Standard Deviation Projections & Candle Range Theory (`CRT`)**.",
       conceptBlocks: [
         {
-          heading: 'Weekly Profile & IPDA 20/40/60 Hari Perdagangan',
-          paragraphs: [
-            'Satu candle mingguan Gold (Senin–Jumat) mengikuti siklus AMD: Senin membentuk Opening Range, Selasa/Rabu awal membentuk ekstrem minggu (Classic Expansion) atau Rabu membalik tren akibat CPI/FOMC (Midweek Reversal), lalu Jumat rentan profit-taking TGIF 20%–30%.',
-            'IPDA Data Range Lookback memfokuskan level makro Daily pada 20, 40, dan 60 candle hari perdagangan terakhir sehingga chart tetap relevan terhadap aliran order aktif.'
+          "heading": "Weekly Profiles & IPDA 20/40/60 Data Ranges",
+          "paragraphs": [
+            "Weekly Profiles memetakan dinamika Senin–Jumat lewat pola Classic Expansion, Midweek Reversal, dan TGIF, dipadukan dengan jendela lookback IPDA 20/40/60 hari di Daily untuk memantau DOL kuartalan."
           ]
         }
       ],
       mappingSteps: [
-        'Setiap Minggu malam di Daily, hitung mundur 20 candle Daily (IPDA #1) untuk menandai High & Low aktif; tambahkan 40 & 60 hari perdagangan bila harga mendekati batas 20 hari.',
-        'Periksa kalender ekonomi Rabu/Kamis (CPI, FOMC, PPI, NFP) guna mengantisipasi Classic Expansion vs Midweek Reversal vs Pra-NFP Consolidation.',
-        'Alokasikan agresivitas utama pada Selasa–Kamis di Killzone/Macro 20 menit; kurangi target pada Senin Opening Range dan hentikan kejar breakout pada Jumat TGIF.'
+        "Setiap akhir pekan, hitung mundur 20, 40, dan 60 hari bursa di Daily dan tandai High/Low serta FVG yang belum terisi.",
+        "Pantau hari Senin sebagai batas konsolidasi awal (Monday Range), lalu nantikan manipulasi di hari Selasa/Rabu.",
+        "Evaluasi pada Jumat siang: jika target mingguan sudah penuh dan ADR mingguan besar, waspadai retracement TGIF alih-alih mengejar breakout."
       ],
       decisionTree: [
         {
-          condition: 'Hari Senin pagi–sore chart XAU/USD bergerak sempit bolak-balik tanpa Displacement jauh.',
-          action: '**Kondisi Opening Range normal** — jangan paksa mencari +4R; tunggu Selasa/Rabu London membentuk ekstrem mingguan.'
+          "condition": "Senin dan Selasa Gold naik pelan menyentuh OB Daily 40-hari lalu Rabu London menyapu Selasa High dan berbalik MSS turun.",
+          "action": "Pola **Midweek Reversal** aktif — fokus mencari peluang Sell mengikuti pergeseran mingguan."
         },
         {
-          condition: 'Rabu malam CPI/FOMC membalik arah di atas HTF PD Array setelah Senin–Selasa bergerak satu arah.',
-          action: '**Aktifkan skenario Midweek Reversal** — tinggalkan bias awal pekan dan ikuti struktur arah baru menuju Kamis–Jumat.'
-        },
-        {
-          condition: 'Jumat malam setelah Gold naik +$95 sejak Senin, muncul sinyal Buy breakout di puncak.',
-          action: '**Auto-Skip (Filter TGIF)** — hindari mengejar breakout karena rentan terkena retracement profit-taking 20%–30% rentang mingguan.'
+          "condition": "Jumat pukul 22:00 WITA / 21:00 WIB (EDT), Gold baru saja menyapu target utama 20-day High setelah naik $80 sejak Selasa.",
+          "action": "Waspadai **TGIF** — jangan FOMO Buy di puncak; amankan profit posisi mingguan dan tunggu penutupan pekan."
         }
       ],
+      failedCase: {
+        "title": "FOMO Mengejar Tren Mingguan Di Jumat Malam Setelah Target 20 Hari Tercapai",
+        "context": "Trader masuk Buy besar di Jumat 22:30 WITA / 21:30 WIB setelah Gold naik +$75 sepanjang minggu dan sudah menyapu High 20-hari.",
+        "whyFailed": "Institusi menutup posisi beli untuk profit-taking akhir pekan (TGIF), membuat harga koreksi cepat -$22 menyapu SL pembeli terlambat."
+      },
       validRules: [
-        'Mengukur IPDA Lookback berdasarkan jumlah candle Daily (20, 40, dan 60 hari perdagangan Senin–Jumat), bukan hari kalender.',
-        'Menyelaraskan agresivitas sinyal Macro & Killzone harian dengan posisi hari dalam Weekly Profile.'
+        "Selalu ukur High/Low & FVG terjauh di rentang IPDA 20, 40, dan 60 hari.",
+        "Sesuaikan agresivitas entry dengan fase hari Senin (hati-hati) vs Selasa–Kamis (ekspansi) vs Jumat malam (TGIF)."
       ],
       invalidRules: [
-        'Mengejar breakout pada Jumat malam setelah rentang mingguan emas sudah meregang +$80 s.d. +$120.',
-        'Memaksa mempertahankan bias hari Senin meskipun Midweek Reversal hari Rabu sudah mematahkan struktur H4/Daily.'
+        "Mengejar breakout di Jumat malam setelah target DOL mingguan tercapai.",
+        "Menganalisis level lama bertahun-tahun yang tidak lagi relevan dengan siklus IPDA 20–60 hari."
       ],
       xauScenario: {
-        context: 'Komparasi NY Macro 21:50 WITA (EDT): Rabu Classic Bullish Expansion vs Jumat TGIF pasca reli +$90.',
-        steps: [
-          'Rabu (Selasa sudah cetak Low of the Week di IPDA 20D Low): M15 FVG 2.655,00 + micro-sweep → CISD M5 → Buy 2.656,00, SL 2.653,00 ($3,00) → TP1 2.662,00 (2R), TP2 2.668,00 (4R).',
-          'Jumat (+$90 reli mingguan): mengejar breakout puncak berujung retracement TGIF -25% (-$22,50) menembus SL.'
+        "context": "Senin membentuk range sempit `2.640–2.652`. Selasa London turun menyapu `2.636` masuk ke Bullish FVG 20-hari lalu MSS naik di H1.",
+        "steps": [
+          "Tandai `2.636` sebagai potensi **Tuesday Low of the Week** (*Classic Expansion*).",
+          "Fokus hanya mencari skenario Buy sepanjang Rabu–Kamis menuju High 20-hari di atas `2.685`."
         ]
       },
-      failedCase: {
-        title: 'Kasus Gagal: Mengejar Breakout di Puncak Jumat TGIF',
-        context: 'Jumat pukul 21:50 WITA setelah Gold naik +$90 sepanjang Senin–Kamis, trader memaksa Buy breakout hanya karena memasuki jam NY Macro.',
-        whyFailed: 'Mengabaikan konteks Weekly Profile: institusi sedang melakukan profit-taking akhir pekan menarik harga retrace 25% dari rentang mingguan.'
-      },
       goldenRules: [
-        'Senin untuk membaca batas, Selasa–Kamis untuk memanen ekspansi utama, dan Jumat untuk mengamankan profit dari risiko TGIF.',
-        'IPDA Lookback 20/40/60 hari perdagangan menjaga peta makro Anda tajam tanpa kebisingan puluhan garis historis usang.'
+        "Jangan menilai setiap hari dengan kacamata yang sama — tahu kapan pasar sedang memancing di awal pekan dan kapan ia sedang berlari di tengah pekan membuatmu selalu selangkah di depan."
       ],
+      practiceCta: {
+        "label": "Cek Jadwal Berita Mingguan untuk Deteksi Midweek Reversal",
+        "description": "Buka Kalender Ekonomi di Market Intelligence setiap Minggu malam untuk menandai hari rilis CPI/FOMC pemicu Midweek Reversal.",
+        "href": "../market-intel/index.html"
+      },
       quiz: [
         {
-          question: 'Pada pola **Classic Bullish Expansion Weekly Profile**, di hari apakah **Low of the Week** (titik manipulasi bawah sebelum reli utama mingguan) paling sering terbentuk?',
-          options: [
-            'Jumat malam tepat sebelum pasar tutup akhir pekan',
-            '**Selasa** (atau paling lambat **Rabu sesi London**), setelah Senin membangun konsolidasi *Opening Range*',
-            'Sabtu siang',
-            'Selalu pada menit pertama hari Senin pukul 06:00 WITA'
+          "question": "Pada pola **Classic Bullish Expansion Weekly Profile**, di hari apakah **Low of the Week** (titik manipulasi bawah sebelum reli utama mingguan) paling sering terbentuk?",
+          "options": [
+            "Jumat malam tepat sebelum pasar tutup akhir pekan",
+            "**Selasa** (atau paling lambat **Rabu sesi London**), setelah Senin membangun konsolidasi *Opening Range*",
+            "Sabtu siang",
+            "Selalu pada menit pertama hari Senin pukul 06:00 WITA"
           ],
-          answerIndex: 1,
-          explanation: 'Dalam pola klasik mingguan, Senin berkonsolidasi, Selasa atau Rabu pagi menyapu Liquidity bawah untuk Low of the Week, lalu Rabu–Kamis berekspansi.'
+          "answerIndex": 1,
+          "explanation": "Dalam pola klasik mingguan, Senin berkonsolidasi, Selasa atau Rabu pagi menyapu Liquidity bawah untuk Low of the Week, lalu Rabu–Kamis berekspansi."
         },
         {
-          question: 'Apa mekanisme di balik fenomena **Friday TGIF (*Thank God It’s Friday*)** pada XAU/USD?',
-          options: [
-            'Emas selalu naik tambahan `$100` lagi setiap Jumat malam',
-            '**Retracement balik `20%–30%` dari rentang mingguan** pada hari Jumat akibat institusi merealisasikan keuntungan (*profit-taking*) setelah tren Senin–Kamis berjalan ekstrem (`+$80 s.d. +$120`)',
-            'Larangan memasang Stop Loss di hari Jumat',
-            'Pergeseran waktu sesi London menjadi jam 08:00 WITA'
+          "question": "Apa mekanisme di balik fenomena **Friday TGIF (*Thank God It’s Friday*)** pada XAU/USD?",
+          "options": [
+            "Emas selalu naik tambahan `$100` lagi setiap Jumat malam",
+            "**Retracement balik `20%–30%` dari rentang mingguan** pada hari Jumat akibat institusi merealisasikan keuntungan (*profit-taking*) setelah tren Senin–Kamis berjalan ekstrem (`+$80 s.d. +$120`)",
+            "Larangan memasang Stop Loss di hari Jumat",
+            "Pergeseran waktu sesi London menjadi jam 08:00 WITA"
           ],
-          answerIndex: 1,
-          explanation: 'Setelah target mingguan tersentuh menjelang akhir pekan, pengurangan posisi oleh pemain besar memicu retracement TGIF sebesar 20%–30%.'
+          "answerIndex": 1,
+          "explanation": "Setelah target mingguan tersentuh menjelang akhir pekan, pengurangan posisi oleh pemain besar memicu retracement TGIF sebesar 20%–30%."
         },
         {
-          question: 'Saat menghitung jendela **IPDA Data Range Lookback (`20 / 40 / 60`)** di grafik Daily, apa yang dihitung mundur dari candle hari ini?',
-          options: [
-            'Hari kalender penuh termasuk Sabtu dan Minggu',
-            '**20, 40, dan 60 hari perdagangan aktif (`candle Daily` Senin–Jumat)** — merepresentasikan ≈ 1 bulan, 2 bulan, dan 1 kuartal transaksi riil',
-            'Hanya jam sesi Asia',
-            'Jumlah minggu dalam setahun'
+          "question": "Saat menghitung jendela **IPDA Data Range Lookback (`20 / 40 / 60`)** di grafik Daily, apa yang dihitung mundur dari candle hari ini?",
+          "options": [
+            "Hari kalender penuh termasuk Sabtu dan Minggu",
+            "**20, 40, dan 60 hari perdagangan aktif (`candle Daily` Senin–Jumat)** — merepresentasikan ≈ 1 bulan, 2 bulan, dan 1 kuartal transaksi riil",
+            "Hanya jam sesi Asia",
+            "Jumlah minggu dalam setahun"
           ],
-          answerIndex: 1,
-          explanation: 'IPDA mengukur batas Liquidity historis berdasarkan jumlah candle hari perdagangan bursa pada chart Daily.'
+          "answerIndex": 1,
+          "explanation": "IPDA mengukur batas Liquidity historis berdasarkan jumlah candle hari perdagangan bursa pada chart Daily."
         },
         {
-          question: 'Pada pekan yang berisi jadwal **CPI atau FOMC hari Rabu**, Senin–Selasa terus bergerak naik menyapu Liquidity ke dalam H4 Bearish Supply. Profil mingguan apa yang wajib Anda antisipasi?',
-          options: [
-            'Harga mustahil berbalik arah sampai bulan depan',
-            '**Midweek Reversal** — data Rabu berpotensi memicu pembalikan arah besar untuk menguasai perdagangan Kamis–Jumat',
-            'Friday TGIF terjadi pada hari Selasa pagi',
-            'Pasar langsung tutup sampai Jumat'
+          "question": "Pada pekan yang berisi jadwal **CPI atau FOMC hari Rabu**, Senin–Selasa terus bergerak naik menyapu Liquidity ke dalam H4 Bearish Supply. Profil mingguan apa yang wajib Anda antisipasi?",
+          "options": [
+            "Harga mustahil berbalik arah sampai bulan depan",
+            "**Midweek Reversal** — data Rabu berpotensi memicu pembalikan arah besar untuk menguasai perdagangan Kamis–Jumat",
+            "Friday TGIF terjadi pada hari Selasa pagi",
+            "Pasar langsung tutup sampai Jumat"
           ],
-          answerIndex: 1,
-          explanation: 'Katalis makro pertengahan pekan sering menjadi pemicu Midweek Reversal setelah Liquidity awal minggu selesai diserap.'
+          "answerIndex": 1,
+          "explanation": "Katalis makro pertengahan pekan sering menjadi pemicu Midweek Reversal setelah Liquidity awal minggu selesai diserap."
         },
         {
-          question: 'Jumat pukul `21:50 WITA / 20:50 WIB` (bertepatan jendela **NY Macro**), Gold sudah mencatat reli naik **`+$90`** sejak Senin. Trader mempertimbangkan Buy breakout baru di puncak karena jam Macro baru dimulai. Keputusan paling bijak?',
-          options: [
-            'Wajib Buy karena setiap NY Macro pasti mencetak tren baru',
-            '**Lewati (*Skip* Buy breakout)** — konteks **Weekly Profile TGIF** lebih tinggi hierarkinya daripada sinyal timing mikro; area puncak Jumat sangat rawan profit-taking `20%–30%` (`-$18 s.d. -$27`)',
-            'Masuk dengan lot `3×` lebih besar',
-            'Hapus Stop Loss lalu biarkan terbuka melewati akhir pekan'
+          "question": "Jumat pukul `21:50 WITA / 20:50 WIB` (bertepatan jendela **NY Macro**), Gold sudah mencatat reli naik **`+$90`** sejak Senin. Trader mempertimbangkan Buy breakout baru di puncak karena jam Macro baru dimulai. Keputusan paling bijak?",
+          "options": [
+            "Wajib Buy karena setiap NY Macro pasti mencetak tren baru",
+            "**Lewati (*Skip* Buy breakout)** — konteks **Weekly Profile TGIF** lebih tinggi hierarkinya daripada sinyal timing mikro; area puncak Jumat sangat rawan profit-taking `20%–30%` (`-$18 s.d. -$27`)",
+            "Masuk dengan lot `3×` lebih besar",
+            "Hapus Stop Loss lalu biarkan terbuka melewati akhir pekan"
           ],
-          answerIndex: 1,
-          explanation: 'Timing Macro hanya kuat bila selaras dengan konteks hari dan Weekly Profile; mengejar ujung tren di Jumat TGIF berisiko tinggi.'
+          "answerIndex": 1,
+          "explanation": "Timing Macro hanya kuat bila selaras dengan konteks hari dan Weekly Profile; mengejar ujung tren di Jumat TGIF berisiko tinggi."
         }
       ]
     },
 
-    // =========================================================================
-    // BAGIAN VI — BAB 35: STANDARD DEVIATION PROJECTIONS & CANDLE RANGE THEORY (CRT)
-    // =========================================================================
     {
-      id: 'stdev-crt-profiling',
-      levelId: 5,
+      id: "stdev-crt-profiling",
       number: 35,
+      levelId: 5,
       bookFormat: true,
-      title: 'Standard Deviation Projections (-1 / -2 / -2,5 / -4) & Candle Range Theory (CRT)',
-      subtitle: 'Kalkulasi target Take Profit objektif ketika XAU/USD mencetak rekor All-Time High tanpa Swing High di kiri, berpadu struktur candle H4/Daily (OLHC/OHLC & pola 3-candle CRT).',
-      readMinutes: 14,
-      diagramId: 'stdev-crt-profiling',
+      feynmanStyle: true,
+      title: "Standard Deviation Projections (-1 / -2 / -2,5 / -4) & Candle Range Theory (CRT)",
+      subtitle: "Alat ukur canggih saat harga menembus wilayah baru (tanpa resistensi lama di kiri): Fibonacci Standard Deviation (`-1 / -2 / -2,5 / -4`) & Candle Range Theory (`CRT`).",
+      readMinutes: 6,
+      diagramId: "stdev-crt-profiling",
       diagramAfterSection: 1,
-      summary: 'Mekanika Algorithmic Range Mirroring saat All-Time High di atas batas IPDA 60 hari, pengaturan presisi Fibonacci Standard Deviation (-1, -1,5, -2, -2,5, -4) dari Manipulation Leg beserta angka bulat .00/.50 Gold, formasi OLHC/OHLC candle H4 & Daily, hukum ketat Body Close CRT 3-candle, 4 langkah praktis, serta studi kasus XAU/USD di atas 2.710,00.',
+      summary: "Standard Deviation (`StDev`) memproyeksikan target berhenti otomatis (`-2` sampai `-2,5`) dan batas kejenuhan ekstrem (`-4`) memakai ayunan manipulasi, sedangkan Candle Range Theory (`CRT`) membaca kotak 1 candle H4/D1 sebagai jebakan sweep.",
       bookSections: [
         {
-          number: '35.1',
-          heading: 'Masalah All-Time High: Bagaimana Memetakan Target Saat Sebelah Kiri Kosong',
-          shortTitle: 'Target di All-Time High',
-          paragraphs: [
-            '**Standard Deviation Projections (`-1 / -2 / -2,5 / -4`)** adalah metode proyeksi target Take Profit berbasis kelipatan **kaki manipulasi terakhir (*Manipulation Leg*)** saat harga melaju di wilayah *All-Time High* tanpa acuan kiri, sedangkan **Candle Range Theory (`CRT`)** adalah kerangka membaca tiga batang candle HTF (`C1` Range → `C2` Sweep/Manipulasi → `C3` Ekspansi) untuk mengeksekusi pembalikan presisi di timeframe kecil.',
-            'Salah satu momen tersulit bagi trader `XAU/USD` adalah ketika emas menembus rekor harga tertinggi sepanjang masa (**All-Time High / ATH**). Di titik ini, seluruh acuan Liquidity masa lalu — `PDH`, `PWH`, hingga **IPDA 20/40/60 Hari** — berada jauh di bawah harga sehingga di sebelah kiri grafik tidak ada satu pun Swing High historis untuk dijadikan target Take Profit.',
-            'Tanpa alat ukur matematis, trader mudah menutup posisi terlalu cepat di `+$5` sebelum reli besar atau menahan tanpa target jelas hingga profit terhapus. Dengan **Fibonacci Standard Deviation** pada *Manipulation Leg* tepat sebelum `MSS`/`CISD`, target ekspansi tetap terukur secara objektif.'
-          ]
-        },
-        {
-          number: '35.2',
-          heading: 'Kalibrasi Fibonacci Standard Deviation (-1 / -2 / -2,5 / -4) & Pertemuan Angka Bulat Gold',
-          shortTitle: 'Level Std Dev & Angka Bulat',
-          paragraphs: [
-            'Atur parameter tool *Fibonacci Retracement* Anda pada angka: **`0`**, **`1`**, **`-1`**, **`-1,5`**, **`-2`**, **`-2,5`**, dan **`-4`**. Tarik tepat pada **Manipulation Leg** sehingga level negatif memanjang ke arah target:',
-            '1. **Proyeksi Bullish (Target Atas ATH):** Letakkan **`1,0` di Low ekstrem Sweep** dan **`0,0` di Origin Swing High** terakhir sebelum kaki sweep turun → angka `-1`, `-2`, `-2,5`, `-4` memanjang ke atas.',
-            '2. **Proyeksi Bearish (Target Bawah):** Letakkan **`1,0` di High ekstrem Sweep** dan **`0,0` di Origin Swing Low** terakhir sebelum kaki sweep naik → angka negatif memanjang ke bawah.',
-            '3. **Aturan Eksak Jangkar *Manipulation Leg* vs *Dealing Range* Utama:** Jangan pernah menarik Fibonacci Standard Deviation pada *seluruh rentang harian* (misalnya `$35`) karena proyeksi `-2,0` akan melambung `$70` jauh melampaui ADR emas! Ukur **HANYA kaki *Manipulation Leg*** terakhir yang secara langsung menyapu Liquidity tepat sebelum `CISD/MSS`. Bila kaki M5 terlalu mungil (`< $2,50`), naikkan ke kaki manipulasi `M15` (`$5–$12`) agar target `-2,0/-2,5` proporsional dengan ADR. Ingat pemisahan fungsinya: **Dealing Range (`0%–100%`)** dipakai mencari area **Entry** (*Discount/Premium/OTE*), sedangkan **Manipulation Leg Std Dev (`-1 / -2 / -2,5 / -4`)** dipakai khusus memproyeksikan **Target Keluar (TP)**.'
+          "number": "35.1",
+          "heading": "Standard Deviation (`StDev`): Mengukur Target Ketika Chart Kiri Kosong",
+          "calloutTop": {
+            "tone": "info",
+            "kicker": "Pegang Alat Ukur Ini",
+            "body": "Saat Gold memecahkan **All-Time High** (*harga tertinggi sepanjang masa*) dan tidak ada `PDH` lagi di sebelah kiri, pakai **`Fibonacci StDev`** pada kaki manipulasi!"
+          },
+          "paragraphs": [
+            "**Standard Deviation Projection (`StDev`) adalah** metode mengukur seberapa jauh harga akan meluncur pada fase ekspansi (`Distribution`) menggunakan proyeksi kelipatan dari panjang ayunan manipulasi (**Judas Swing**) sebelumnya.",
+            "Untuk memakainya, modifikasi pengaturan alat *Fibonacci Retracement* di TradingView dengan menambahkan level proyeksi negatif: **`-1.0`, `-2.0`, `-2.5`, dan `-4.0`**. Tarik garis dari **titik awal kaki manipulasi (`level 1`)** menuju **ujung akhir kaki manipulasi tepat di titik Sweep (`level 0`)**!"
           ],
-          table: {
-            caption: 'Makna Statistik Level Standard Deviation pada XAU/USD & Rencana Keluar',
-            headers: ['Level Std Dev', 'Rumus Matematis dari Origin', 'Perilaku Umum Harga Gold', 'Keputusan Manajemen Posisi'],
-            rows: [
-              ['**`-1,0` Std Dev**', '`Origin ± (1,0 × Leg)`', 'Pijakan awal sesudah MSS; sering menciptakan jeda **Re-Accumulation / Redistribution**', 'Evaluasi **Partial awal / BEP+** apabila rasio R:R sudah `≥ 1,5R`'],
-              ['**`-2,0` s.d. `-2,5`**', '`Origin ± (2,0–2,5 × Leg)`', '**Zona Terminus Utama (`70%+` hari ekspansi Gold berhenti/berbalik di rentang ini)**, apalagi bila sejajar angka bulat **`.00` / `.50`**', '**Tutup mayoritas posisi (`70%–100%`)** — zona realisasi profit paling optimal'],
-              ['**`-4,0` Std Dev**', '`Origin ± (4,0 × Leg)`', 'Batas ekspansi ekstrem — umumnya hanya tersentuh saat dorongan makro NFP/CPI/Perang kuat', 'Biarkan khusus sisa *runner* kecil (`10%–20%`) dengan SL trailing']
-            ]
-          }
-        },
-        {
-          number: '35.3',
-          heading: 'Struktur Candle H4/Daily (OLHC/OHLC) & Anatomi Lengkap 3-Candle CRT + Entry LTF',
-          shortTitle: 'OLHC/OHLC & 3-Candle CRT',
-          paragraphs: [
-            'Selain proyeksi target, membaca struktur internal candle timeframe tinggi (`H4` dan `Daily`) membantu Anda memahami **kapan** harga sedang melakukan manipulasi pembukaan sebelum ekspansi:',
-            '1. **Struktur Candle Bullish (`O – L – H – C`):** Setiap candle Bullish sehat dibuka di *Open* (`O`), bergerak **turun di bawah Open** membentuk *Lower Wick* manipulasi (*Low* / `L`), barulah melesat mencetak puncak (*High* / `H`) dan tutup (*Close* / `C`) dekat atas. Implikasinya jelas: saat bias harian Bullish, **area Buy bernilai R:R terbaik berada di bawah atau dekat garis harga Open `H4`/`Daily`** (jangan mengejar beli ketika candle H4 sudah terbang jauh di atas Open).',
-            '2. **Struktur Candle Bearish (`O – H – L – C`):** Sebaliknya, pada hari Bearish, candle naik terlebih dahulu **di atas Open** membentuk *Upper Wick* manipulasi (*High*), baru jatuh jauh ke *Low* — sehingga entry Sell ideal dilakukan di atas atau dekat garis Open.',
-            '3. **Anatomi Lengkap 3-Candle CRT (*Candle Range Theory*) pada `H4` / `Daily`:**\n• **Candle 1 (`C1` — *Accumulation / Reference Range*):** Membentuk kotak batas *CRT High* dan *CRT Low* acuan (sering kali candle H4 sesi Asia `06:00–10:00 WITA / 05:00–09:00 WIB` EDT atau candle Daily kemarin).\n• **Candle 2 (`C2` — *Manipulation / Turtle Soup*):** Melakukan *sweep* menembus salah satu ujung `C1` dengan *Wick* pada jam Killzone, lalu **WAJIB MENUTUP BODY KEMBALI DI DALAM RENTANG `C1`**. Apabila *body* `C2` ditutup solid **di luar** batas `C1`, itu tanda ekspansi lanjutan — **bukan CRT** dan haram dilawan!\n• **Candle 3 (`C3` — *Distribution / Expansion*):** Dibuka di dalam range, melakukan retracement dangkal (`OLHC`/`OHLC`), lalu meluncur menyapu **`50% Range C1` (`TP1`)** hingga ujung seberang **CRT High/Low `C1` (`TP2`)**.',
-            '4. **Dua Mode Eksekusi LTF (`M15/M5`) untuk CRT:** **(a) Mode Konservatif (Disarankan):** Tunggu `C2` H4 selesai tutup dengan body di dalam range `C1`, lalu turun ke `M15/M5` pada awal `C3` untuk entry di FVG/OB searah ekspansi menuju seberang `C1`. **(b) Mode Agresif (Di Dalam Wick `C2`):** Hanya ketika ujung sweep `C2` menyentuh **HTF POI (`PDL/PDH` atau `H4 OB`)** tepat di Killzone London/NY, Anda boleh turun ke `M5` menunggu **Sweep + CISD/MSS** yang tegas untuk masuk lebih awal sebelum `C2` selesai tutup — dengan risiko tetap terkunci di bawah ujung wick `C2`.'
+          "media": [
+            {
+              "src": "images/sketches/bab-35.svg",
+              "alt": "Sketsa cara menarik proyeksi Fibonacci Standard Deviation (-2 / -2.5 / -4) dan pola Candle Range Theory (CRT)",
+              "caption": "Kiri: gunakan level -2.0 s.d. -2.5 sebagai target TP utama dan -4.0 sebagai batas kejenuhan ekstrem. Kanan: kotak High-Low 1 candle HTF (CRT)."
+            }
           ]
         },
         {
-          number: '35.4',
-          heading: '4 Langkah Praktis Memadukan Std Dev & CRT di Chart XAU/USD',
-          shortTitle: '4 Langkah Praktis',
-          paragraphs: [
-            'Satukan kedua alat ini secara cepat sebelum memasuki Killzone London atau NY AM:',
-            '1. **Tandai Harga Open Daily & Open H4 Terkini:** Bila bias Bullish, tunggu wick manipulasi turun di bawah garis Open (`O-L-H-C`) terlebih dahulu sebelum melirik konfirmasi M5; bila Bearish, tunggu wick naik di atas garis Open (`O-H-L-C`).',
-            '2. **Verifikasi Penutupan Body Candle 2 CRT:** Jika candle H4 ke-2 menyapu High/Low H4 sebelumnya, jangan menebak sebelum candle H4 itu benar-benar **close** kembali masuk di dalam range H4 ke-1.',
-            '3. **Tarik Fibonacci Std Dev pada Manipulation Leg:** Begitu M5/M15 mencetak Sweep + MSS/CISD, ukur jarak dari `Origin (0,0)` ke `ujung sweep (1,0)` ke arah target.',
-            '4. **Kunci Zona `-2,0` hingga `-2,5` + Angka Bulat Gold:** Apabila `-2,2` berada tepat di `2.725,00` atau `2.730,00`, prioritaskan level psikologis institusional `.00`/`.50` tersebut sebagai garis TP utama.'
-          ]
-        },
-        {
-          number: '35.5',
-          heading: 'Studi Kasus XAU/USD All-Time High: Proyeksi Std Dev di Atas 2.710,00',
-          shortTitle: 'Studi Kasus Std Dev ATH',
-          paragraphs: [
-            'Perhatikan perhitungan eksak proyeksi **Standard Deviation** saat XAU/USD mencetak rekor ATH baru di sesi NY AM tanpa satu pun Swing High di sebelah kiri:'
+          "number": "35.2",
+          "heading": "Arti Angka `-1`, `-2 / -2,5`, dan `-4` pada Proyeksi Gold (`XAU/USD`)",
+          "paragraphs": [
+            "Setelah garis Fibonacci `StDev` terpasang pada kaki manipulasi, perhatikan reaksi harga di tiap angka proyeksi ini:"
           ],
-          exampleBox: {
-            title: 'Proyeksi Target All-Time High XAU/USD — NY AM (20:30 WITA / 19:30 WIB EDT · Leg $8,00)',
-            rows: [
+          "bullets": [
+            "**Level `-1.0`:** Target realistis awal; di area ini harga sering berhenti sebentar untuk menguji ulang (`pullback` ringan).",
+            "**Level `-2.0` sampai `-2.5` (Target Utama Institusi!):** Zona paling sering menjadi tempat berhentinya dorongan ekspansi utama atau bertepatan persis dengan kolam **`DOL / PDH / PWH`**. Sangat ideal sebagai **Take Profit utama (`TP2`)**!",
+            "**Level `-4.0` (Batas Kejenuhan Ekstrem):** Kalau harga sudah melesat menyentuh `-4.0` tanpa koreksi dalam, mesin pasar sudah terlalu panas (*Overextended*). **Jangan lagi membuka posisi searah**, dan bersiaplah menghadapi pembalikan tajam!"
+          ]
+        },
+        {
+          "number": "35.3",
+          "heading": "Candle Range Theory (`CRT`): Membaca Seluruh Siklus dalam 1 Kotak Candle",
+          "paragraphs": [
+            "**Candle Range Theory (`CRT`) adalah** cara sederhana memandang satu batang lilin `H4` atau `D1` (**Candle 1**) sebagai sebuah *Dealing Range* utuh (puncak ekor atas = `CRT High`, dasar ekor bawah = `CRT Low`).",
+            "Aturan mainnya sangat bersih: begitu **Candle ke-2 (`H4` atau `D1` berikutnya)** turun menembus keluar batas `CRT Low`, tetapi kemudian berbalik **menutup `Body` di dalam rentang `CRT`** (menyapu sisi bawah saja), maka skenario berikutnya adalah harga sangat berpeluang berbalik meluncur ke sisi seberang yaitu **`CRT High`**! Untuk eksekusi lebih presisi, turunkan ke `M15/M5` setelah sapuan ujung `CRT` itu menutup balik dan cari `MSS + FVG` menuju sisi seberangnya."
+          ],
+          "exampleBox": {
+            "title": "Contoh StDev + CRT Saat Gold Breakout Wilayah Baru",
+            "rows": [
               {
-                label: '1. Mengukur Manipulation Leg (`0,0` ke `1,0`)',
-                detail: 'Pukul **`20:30 WITA` (`19:30 WIB`)**, sebelum Bullish MSS M5 terjadi, Gold turun dari **Origin `2.708,00` (`0,0`)** menyapu SSL di bawah Open NY hingga **Low Manipulasi `2.700,00` (`1,0`)** → panjang Manipulation Leg = **`$8,00`**.'
+                "label": "Ukur Manipulation Leg",
+                "detail": "Judas Swing London turun dari `2.655` (`1`) ke ujung sweep `2.645` (`0`) — jarak kaki manipulasi **`$10`**. Proyeksi naik **`-2.0` jatuh di `2.675`** dan **`-2.5` di `2.680`**."
               },
               {
-                label: '2. Proyeksi Matematis Standard Deviation ke Wilayah Kosong ATH',
-                detail: '• **`-1,0` Std Dev:** `2.708,00 + (1,0 × $8,00)` = **`2.716,00`**\n• **`-2,0` Std Dev:** `2.708,00 + (2,0 × $8,00)` = **`2.724,00`**\n• **`-2,5` Std Dev:** `2.708,00 + (2,5 × $8,00)` = **`2.728,00`** (**Zona Terminus Utama** di sekitar angka psikologis `2.725–2.730`)\n• **`-4,0` Std Dev:** `2.708,00 + (4,0 × $8,00)` = **`2.740,00`**'
-              },
-              {
-                label: '3. Eksekusi, Partial -1,0 & Tutup Penuh Zona -2,0/-2,5',
-                detail: 'Entry **Buy** di Bullish FVG **`2.706,50`**, **SL `2.699,00`** (buffer `$1,00` di bawah `2.700,00` → risiko **`$7,50`**). Partial di `-1,0` (`2.716,00` = `+$9,50` / `1,27R`) + geser BEP+. Mayoritas posisi ditutup di zona **`-2,0` (`2.724,00` = `+$17,50` / `2,33R`)** s.d. **`-2,5` (`2.728,00` = `+$21,50` / `2,87R`)**. Harga mencetak puncak `2.727,60` lalu berbalik koreksi tajam `$14`.'
+                "label": "Eksekusi & Exit Disiplin",
+                "detail": "Pasang target **TP2 di `2.675–2.680`** (`StDev -2 / -2,5`). Saat Gold mencapai `2.680`, meski terlihat masih hijau kuat, tutup profit dan hindari mengejar hingga `-4.0` (`2.695`)."
               }
             ]
           }
         },
         {
-          number: '35.6',
-          heading: '3 Jebakan Terbesar Std Dev & CRT + Checklist Validasi',
-          shortTitle: 'Jebakan & Checklist',
-          paragraphs: [
-            'Hindari tiga kesalahan paling sering ketika trader baru menggunakan Standard Deviation dan CRT:',
-            '1. **Menahan 100% Posisi Menunggu `-4,0` Std Dev:** Pada emas, `-4,0` hanya tercapai pada hari volatilitas berita ekstrem. Memaksa menahan seluruh lot melewati zona `-2,0/-2,5` sangat sering membuat profit +2,8R menguap kembali.',
-            '2. **Entry CRT Sebelum Candle 2 H4 Menutup Body:** Ketika Candle 2 sedang menyapu Low Candle 1 namun belum tutup (*still running*), candle tersebut berisiko menutup body jauh di bawah Low Candle 1 dan melanjutkan tren turun.',
-            '3. **Salah Membalik Titik `0,0` dan `1,0`:** Ingat selalu — angka negatif (`-1`, `-2`, `-2,5`) harus memanjang ke **arah target** sehingga titik **`0,0`** selalu berada di sisi **Origin menuju target**.'
-          ],
-          callout: {
-            tone: 'warn',
-            kicker: 'Aturan Disiplin Target ATH',
-            title: 'Realisasikan 70%–100% Profit di Zona -2,0 hingga -2,5 Std Dev',
-            body: 'Saat XAU/USD berada di wilayah **All-Time High**, rentang **`-2,0` hingga `-2,5` Standard Deviation** dari Manipulation Leg adalah koordinat keluar paling presisi dan realistis. Untuk **CRT H4/Daily**, jangan pernah mengasumsikan pembalikan valid sebelum **Body Close Candle 2** kembali masuk ke dalam rentang Candle 1.'
-          }
+          "number": "35.4",
+          "heading": "Membaca Ritme Tubuh Candle `O-L-H-C` Agar Tidak Terlambat Entry",
+          "paragraphs": [
+            "Gabungkan pemahaman **`CRT`** dengan urutan pembentukan satu batang candle `H4` atau `Daily`: candle *Bullish* hampir selalu bergerak **Open → Low → High → Close (`O-L-H-C`)**, sedangkan candle *Bearish* membentuk **Open → High → Low → Close (`O-H-L-C`)**.",
+            "Artinya, saat Daily Bias kamu *Bullish*, tugas utamamu di jam awal bukanlah mengejar harga yang sudah terbang jauh di atas harga pembukaan (*High*), melainkan bersabar menunggu **fase pembentuk ekor bawah (`Low` / Judas Swing)** menyapu likuiditas di dekat atau di bawah harga `Open` — di situlah rasio risiko-keuntungannya paling sehat!"
+          ]
         }
       ],
       keyTakeaways: [
-        'Saat `XAU/USD` menembus **All-Time High (ATH)** tanpa referensi *swing* historis di sebelah kiri, proyeksikan target TP memakai **Fibonacci Standard Deviation** dari **Manipulation Leg** (`1,0` di ujung *sweep*, `0,0` di Origin mengarah ke target).',
-        'Zona **`-2,0` s.d. `-2,5` Std Dev** adalah **Zona Target Utama** (`70%+` ekspansi intraday selesai di sini, makin kuat bila sejajar angka bulat `.00`/`.50`); `-1,0` untuk evaluasi Partial/BEP; `-4,0` hanya sisa *runner* pada hari ekstrem.',
-        'Profil candle `H4`/`Daily`: Bullish = **`O–L–H–C`** (cari Buy di bawah atau dekat Open), Bearish = **`O–H–L–C`** (cari Sell di atas atau dekat Open).',
-        '**Hukum CRT 3-Candle:** Candle 2 wajib menyapu ujung Candle 1 dengan wick lalu **menutup body kembali di dalam rentang Candle 1** — jika Body Close di luar range, skenario CRT gugur.'
+        "Tarik proyeksi **StDev** dari pangkal (`1`) ke ujung sapuan kaki **Manipulation / Judas Swing (`0`)**.",
+        "Area **`-2.0` sampai `-2.5`** adalah zona **Take Profit** paling andal terutama saat `All-Time High` (di mana chart kiri kosong).",
+        "Level **`-4.0`** menandai batas kejenuhan ekstrem (*Exhaustion*) — dilarang mengejar searah atau menaruh order telat di angka ini.",
+        "**`CRT`** membaca High-Low 1 candle `H4/D1` sebagai kotak range; sapuan satu ujung yang tutup balik ke dalam membuka jalan ke ujung `CRT` seberang."
       ],
-      bridgeNext: 'Seluruh 35 bab teori mekanis, konteks makro/waktu, PD Array, model eksekusi, psikologi 100 sampel, hingga perangkat institusional lanjutan kini berada di genggaman Anda. Bab penutup menyatukan seluruhnya menjadi **1 Protokol Kerja Top-Down 10 Menit tanpa indikator** pada **Bab 36: Ujian Praktik Akhir (Capstone): Protokol Mapping Mandiri dari Chart Kosong**.',
-      practiceCta: {
-        label: 'Uji Proyeksi Std Dev & CRT di Candle Replay',
-        description: 'Latih penarikan Standard Deviation (-1/-2/-2,5) pada hari ekspansi Gold dan amati formasi OLHC/OHLC candle H4 di Replay Lab.',
-        href: 'trading-practice/candle-replay.html'
-      },
+      bridgeNext: "Selamat! Kamu telah mempelajari seluruh konsep fondasi, struktur, bias, waktu, zona entry, manajemen risiko, hingga teknik lanjutan institusional. Kini tiba ujian akhir untuk menyatukan semuanya dari **layar grafik yang masih kosong sama sekali**. Lanjut ke **Bab 36: Ujian Praktik Akhir (`Capstone`) — Protokol Mapping Mandiri**!",
       conceptBlocks: [
         {
-          heading: 'Standard Deviation Projections & CRT / OLHC',
-          paragraphs: [
-            'Pada All-Time High tanpa Swing High historis di kiri, tarik Fib Standard Deviation pada Manipulation Leg (1,0 di ekstrem sweep, 0,0 di Origin) untuk mendapatkan koordinat target objektif: -1,0 (Partial/BEP+), -2,0 s.d. -2,5 (Zona Realisasi Utama), dan -4,0 (ekstrem).',
-            'Formasi H4/Daily OLHC mengarahkan Buy di bawah/dekat Open pada hari Bullish, dan pola 3-candle CRT mensyaratkan Body Close Candle 2 kembali ke dalam rentang Candle 1.'
+          "heading": "Standard Deviation Projections & CRT",
+          "paragraphs": [
+            "Proyeksi StDev dari kaki manipulasi menunjuk target institusional (-2 hingga -2,5) dan batas kejenuhan (-4), sementara CRT menggunakan High-Low 1 candle HTF untuk mendeteksi sweep satu sisi dan target ke sisi seberang."
           ]
         }
       ],
       mappingSteps: [
-        'Tandai garis Open H4 dan Open Daily; tunggu wick manipulasi di bawah Open (Bullish OLHC) atau di atas Open (Bearish OHLC).',
-        'Jika melihat pola H4/Daily CRT, tunggu hingga Candle 2 selesai tutup (Body Close wajib kembali di dalam rentang Candle 1).',
-        'Setelah Sweep + MSS/CISD M5 terkonfirmasi, tarik Fib (0, 1, -1, -2, -2,5, -4) pada Manipulation Leg mengarah ke target.',
-        'Evaluasi Partial di -1,0 Std Dev lalu amankan 70%–100% profit di zona -2,0 s.d. -2,5 Std Dev (perhatikan pertemuan angka bulat .00/.50).'
+        "Saat pasar memecahkan All-Time High atau setelah Judas Swing jelas selesai, ukur Manipulation Leg memakai Fibo StDev (`-1`, `-2`, `-2.5`, `-4`).",
+        "Gabungkan angka proyeksi `-2` / `-2,5` dengan level DOL atau FVG HTF sebagai konfluensi Take Profit.",
+        "Pada H4/D1, tandai High & Low 1 candle range (CRT) dan pantau reaksi sapuan + penutupan kembali di dalam kotak pada candle berikutnya."
       ],
       decisionTree: [
         {
-          condition: 'Harga bereaksi tajam menolak turun di -2,2 Std Dev dekat angka bulat 2.725,00, padahal Anda memasang TP di -4,0.',
-          action: '**Amankan mayoritas/seluruh profit (70%–100%) di zona `-2,0 s.d. -2,5` Std Dev** — jangan serakah menunggu -4,0 pada hari normal.'
+          "condition": "Harga sudah meluncur sangat kencang mencapai level StDev `-4.0` dari kaki manipulasi sesi tersebut.",
+          "action": "**Stop Mengejar Tren!** Level `-4.0` adalah batas kejenuhan — amankan profit dan waspadai pembalikan tajam."
         },
         {
-          condition: 'Candle 2 H4 menyapu Low Candle 1 lalu menutup body merah penuh jauh di bawah Low Candle 1.',
-          action: '**Bukan CRT Bullish** — Body Close di luar range menunjukkan ekspansi bearish lanjutan; batalkan niat Buy reversal.'
-        },
-        {
-          condition: 'Saat menyalakan chart sesi London, harga H4 sudah terbang jauh di atas harga Open tanpa membentuk wick manipulasi bawah.',
-          action: '**Jangan mengejar Buy mahal jauh di atas Open** — tunggu koreksi menuju Open / FVG Discount atau lewati ke peluang sesi berikutnya.'
+          "condition": "Candle H4 ke-2 menyapu ke bawah CRT Low candle H4 ke-1, lalu tutup kembali di dalam kotak CRT dan M15 mencetak MSS naik.",
+          "action": "Peluang tinggi menuju **CRT High** seberang sebagai target utama."
         }
       ],
+      failedCase: {
+        "title": "Mengambil Entry Lanjutan Searah Saat Harga Sudah Di Level -4.0 StDev",
+        "context": "Gold sudah terbang $40 mencapai proyeksi -4.0 dari Judas Swing pagi, namun trader tetap membuka Buy breakout di pucuk.",
+        "whyFailed": "Energi ekspansi institusional sudah tercapai di batas ekstrem -4.0 sehingga harga langsung terjun koreksi dalam."
+      },
       validRules: [
-        'Standard Deviation selalu diukur dari Manipulation Leg (kaki sweep terakhir tepat sebelum MSS/CISD balik arah).',
-        'Pola CRT valid hanya bila Candle 2 menyapu ujung Candle 1 dengan wick dan menutup body kembali di dalam rentang Candle 1.'
+        "Selalu tarik StDev tepat pada ayunan manipulasi atau sweep sebelum ekspansi dimulai.",
+        "Wajib konfirmasi reaksi LTF (MSS/iFVG) setelah sapuan CRT sebelum masuk ke sisi seberang."
       ],
       invalidRules: [
-        'Menahan 100% lot melewati zona -2,0/-2,5 demi target -4,0 Std Dev tanpa pengamanan.',
-        'Mengeksekusi CRT ketika Candle 2 belum tutup atau menutup body di luar rentang Candle 1.'
+        "Menarik StDev pada sembarang koreksi kecil yang bukan kaki manipulasi.",
+        "Mengejar Buy/Sell setelah proyeksi menyentuh -4.0."
       ],
       xauScenario: {
-        context: 'XAU/USD All-Time High di atas 2.710 (NY AM 20:30 WITA / 19:30 WIB): Manipulation Leg $8,00 (Origin 2.708,00 → Sweep Low 2.700,00).',
-        steps: [
-          'Proyeksi Fib: -1,0 = 2.716,00, -2,0 = 2.724,00, -2,5 = 2.728,00, -4,0 = 2.740,00.',
-          'Buy FVG 2.706,50, SL 2.699,00 ($7,50); Partial di 2.716,00 (+1,27R) dan tutup mayoritas di zona 2.724,00–2.728,00 (2,33R–2,87R) sebelum harga koreksi dari 2.727,60.'
+        "context": "Kaki manipulasi turun $10 (`2.655 → 2.645`), diikuti ekspansi kuat menembus `2.655` di area All-Time High.",
+        "steps": [
+          "Pasang Fibo StDev: `1` di `2.655`, `0` di `2.645`.",
+          "Tempatkan TP1 di `-1.0` (`2.665`) dan TP2 utama di `-2.0` s.d. `-2.5` (`2.675–2.680`)."
         ]
       },
-      failedCase: {
-        title: 'Kasus Gagal: Tidak Memakai Proyeksi Std Dev di ATH & Entry CRT Sebelum Close',
-        context: 'Trader terus menahan posisi profit +$20 di 2.728 (-2,5 Std Dev) tanpa batas hingga berbalik rugi, atau Buy H4 CRT sebelum Candle 2 menutup body.',
-        whyFailed: 'Di wilayah ATH hanya proyeksi matematis Manipulation Leg yang memberi batas keluar rasional, sementara CRT tanpa Body Close hanyalah tebakan melawan candle ekspansi.'
-      },
       goldenRules: [
-        'Di All-Time High tanpa swing referensi di sebelah kiri, zona -2,0 hingga -2,5 Std Dev dari Manipulation Leg adalah target keluar utama.',
-        'Bullish = O-L-H-C (beli dekat/di bawah Open); Bearish = O-H-L-C (jual dekat/di atas Open); CRT menuntut Body Close Candle 2 kembali masuk ke range Candle 1.'
+        "Saat tidak ada lagi sejarah harga di sebelah kiri layar, matematika Standard Deviation menjadi kompas yang mencegahmu serakah terlalu jauh."
       ],
+      practiceCta: {
+        "label": "Uji Proyeksi Std Dev & CRT di Candle Replay",
+        "description": "Latih penarikan Standard Deviation (-1/-2/-2,5) pada hari ekspansi Gold dan amati formasi OLHC/OHLC candle H4 di Replay Lab.",
+        "href": "trading-practice/candle-replay.html"
+      },
       quiz: [
         {
-          question: 'Dari kaki pergerakan mana proyeksi **Fibonacci Standard Deviation** ICT wajib diukur untuk memetakan target Take Profit saat Gold di All-Time High?',
-          options: [
-            'Dari puncak tertinggi tahun lalu ke dasar terendah bulan ini',
-            'Dari **Manipulation Leg** (kaki Liquidity Sweep terakhir tepat sebelum terjadi **MSS/CISD** balik arah)',
-            'Dari lebar Asia Range dikalikan lima',
-            'Dari dua candle hijau acak di tengah sesi'
+          "question": "Dari kaki pergerakan mana proyeksi **Fibonacci Standard Deviation** ICT wajib diukur untuk memetakan target Take Profit saat Gold di All-Time High?",
+          "options": [
+            "Dari puncak tertinggi tahun lalu ke dasar terendah bulan ini",
+            "Dari **Manipulation Leg** (kaki Liquidity Sweep terakhir tepat sebelum terjadi **MSS/CISD** balik arah)",
+            "Dari lebar Asia Range dikalikan lima",
+            "Dari dua candle hijau acak di tengah sesi"
           ],
-          answerIndex: 1,
-          explanation: 'Panjang Manipulation Leg mencerminkan skala rekayasa institusional yang menjadi pengali algoritma menuju level -1, -2, -2,5, hingga -4.'
+          "answerIndex": 1,
+          "explanation": "Panjang Manipulation Leg mencerminkan skala rekayasa institusional yang menjadi pengali algoritma menuju level -1, -2, -2,5, hingga -4."
         },
         {
-          question: 'Rentang **Standard Deviation** manakah yang menjadi **Zona Terminus Utama** (tempat ~`70%+` ekspansi harian XAU/USD berakhir atau berbalik koreksi)?',
-          options: [
-            '`-0,25` hingga `-0,5`',
-            '**`-2,0` hingga `-2,5` Standard Deviation** (terutama bila bersinggungan dengan angka bulat `.00`/`.50`)',
-            '`-10,0` hingga `-12,0`',
-            '`+0,5` saja'
+          "question": "Rentang **Standard Deviation** manakah yang menjadi **Zona Terminus Utama** (tempat ~`70%+` ekspansi harian XAU/USD berakhir atau berbalik koreksi)?",
+          "options": [
+            "`-0,25` hingga `-0,5`",
+            "**`-2,0` hingga `-2,5` Standard Deviation** (terutama bila bersinggungan dengan angka bulat `.00`/`.50`)",
+            "`-10,0` hingga `-12,0`",
+            "`+0,5` saja"
           ],
-          answerIndex: 1,
-          explanation: 'Zona -2,0 hingga -2,5 Std Dev merupakan titik realisasi mayoritas (70%–100% posisi) paling konsisten di XAU/USD.'
+          "answerIndex": 1,
+          "explanation": "Zona -2,0 hingga -2,5 Std Dev merupakan titik realisasi mayoritas (70%–100% posisi) paling konsisten di XAU/USD."
         },
         {
-          question: 'Pada struktur candle **`O – L – H – C`** (`H4/Daily Bullish`), mengapa trader sabar lebih memilih mencari Buy **di bawah atau dekat garis harga Open** dibanding mengejar saat candle H4 sudah terbang jauh di atas Open?',
-          options: [
-            'Karena broker hanya mengeksekusi Buy di bawah garis Open',
-            'Karena gerak turun di bawah Open adalah **fase manipulasi pembentukan wick bawah (*Low*)** sebelum ekspansi naik — memberi entry di sisi diskon dengan R:R jauh lebih tajam',
-            'Karena candle Bullish tidak pernah punya *Upper Wick*',
-            'Karena Open Daily selalu berubah setiap 5 menit'
+          "question": "Pada struktur candle **`O – L – H – C`** (`H4/Daily Bullish`), mengapa trader sabar lebih memilih mencari Buy **di bawah atau dekat garis harga Open** dibanding mengejar saat candle H4 sudah terbang jauh di atas Open?",
+          "options": [
+            "Karena broker hanya mengeksekusi Buy di bawah garis Open",
+            "Karena gerak turun di bawah Open adalah **fase manipulasi pembentukan wick bawah (*Low*)** sebelum ekspansi naik — memberi entry di sisi diskon dengan R:R jauh lebih tajam",
+            "Karena candle Bullish tidak pernah punya *Upper Wick*",
+            "Karena Open Daily selalu berubah setiap 5 menit"
           ],
-          answerIndex: 1,
-          explanation: 'Membeli di fase wick manipulasi bawah (dekat/di bawah Open) menghindari keharusan mengejar harga mahal di puncak ekspansi.'
+          "answerIndex": 1,
+          "explanation": "Membeli di fase wick manipulasi bawah (dekat/di bawah Open) menghindari keharusan mengejar harga mahal di puncak ekspansi."
         },
         {
-          question: 'Pada **Candle Range Theory (CRT)** 3-candle di timeframe H4, apa syarat penutupan mutlak pada **Candle 2** agar skenario pembalikan Bullish CRT dinyatakan sah?',
-          options: [
-            'Candle 2 menutup **body merah tebal jauh di bawah Low Candle 1**',
-            'Candle 2 menyapu Low Candle 1 dengan *Wick*, lalu **wajib menutup body kembali di dalam rentang harga Candle 1**',
-            'Candle 2 tidak boleh menyentuh High maupun Low Candle 1',
-            'Candle 2 harus lebih pendek dari 5 candle M1'
+          "question": "Pada **Candle Range Theory (CRT)** 3-candle di timeframe H4, apa syarat penutupan mutlak pada **Candle 2** agar skenario pembalikan Bullish CRT dinyatakan sah?",
+          "options": [
+            "Candle 2 menutup **body merah tebal jauh di bawah Low Candle 1**",
+            "Candle 2 menyapu Low Candle 1 dengan *Wick*, lalu **wajib menutup body kembali di dalam rentang harga Candle 1**",
+            "Candle 2 tidak boleh menyentuh High maupun Low Candle 1",
+            "Candle 2 harus lebih pendek dari 5 candle M1"
           ],
-          answerIndex: 1,
-          explanation: 'Penutupan body kembali di dalam range Candle 1 mengonfirmasi penolakan Liquidity (sweep), sedangkan Body Close di luar range berarti kelanjutan tren.'
+          "answerIndex": 1,
+          "explanation": "Penutupan body kembali di dalam range Candle 1 mengonfirmasi penolakan Liquidity (sweep), sedangkan Body Close di luar range berarti kelanjutan tren."
         },
         {
-          question: 'XAU/USD menembus All-Time High. **Manipulation Leg** turun berukuran **`$6,00`** (`Origin 2.720,00 [0,0]` ke `Low 2.714,00 [1,0]`) lalu membalik MSS Bullish. Berapa harga proyeksi **`-2,0` Std Dev** dan **`-2,5` Std Dev**?',
-          options: [
-            '`2.726,00` dan `2.729,00`',
-            '**`2.732,00` (`-2,0`)** dan **`2.735,00` (`-2,5`)** — dihitung `2.720,00 + (2 × $6,00)` dan `2.720,00 + (2,5 × $6,00)`',
-            '`2.714,00` dan `2.708,00`',
-            '`2.744,00` dan `2.760,00`'
+          "question": "XAU/USD menembus All-Time High. **Manipulation Leg** turun berukuran **`$6,00`** (`Origin 2.720,00 [0,0]` ke `Low 2.714,00 [1,0]`) lalu membalik MSS Bullish. Berapa harga proyeksi **`-2,0` Std Dev** dan **`-2,5` Std Dev**?",
+          "options": [
+            "`2.726,00` dan `2.729,00`",
+            "**`2.732,00` (`-2,0`)** dan **`2.735,00` (`-2,5`)** — dihitung `2.720,00 + (2 × $6,00)` dan `2.720,00 + (2,5 × $6,00)`",
+            "`2.714,00` dan `2.708,00`",
+            "`2.744,00` dan `2.760,00`"
           ],
-          answerIndex: 1,
-          explanation: 'Dengan leg $6,00 dihitung dari Origin 2.720,00: -1,0 = 2.726,00; -2,0 = 2.732,00; -2,5 = 2.735,00; dan -4,0 = 2.744,00.'
+          "answerIndex": 1,
+          "explanation": "Dengan leg $6,00 dihitung dari Origin 2.720,00: -1,0 = 2.726,00; -2,0 = 2.732,00; -2,5 = 2.735,00; dan -4,0 = 2.744,00."
         }
       ]
     },
 
-    // =========================================================================
-    // BAGIAN VI — BAB 36 (CAPSTONE): PROTOKOL MAPPING MANDIRI DARI CHART KOSONG
-    // =========================================================================
     {
-      id: 'capstone-mapping-mandiri',
-      levelId: 5,
+      id: "capstone-mapping-mandiri",
       number: 36,
+      levelId: 5,
       bookFormat: true,
-      title: 'Ujian Praktik Akhir (Capstone): Protokol Mapping Mandiri dari Chart Kosong',
-      subtitle: 'Menyatukan seluruh ilmu Bab 01 hingga Bab 35 ke dalam 1 alur Top-Down 10 menit di atas chart polos tanpa indikator — menghasilkan 1 Skenario Bias, 1 DOL, 1 POI, 1 Invalidasi, dan 1 Rencana Eksekusi terukur.',
-      readMinutes: 15,
-      diagramId: 'capstone-blank-chart-mapping',
+      feynmanStyle: true,
+      title: "Ujian Praktik Akhir (Capstone): Protokol Mapping Mandiri dari Chart Kosong",
+      subtitle: "Merangkum 35 bab sebelumnya ke dalam satu SOP rutin 10 menit dari chart kosong: dari cek D1/H4, Berita & Killzone, hingga eksekusi & evaluasi Jurnal.",
+      readMinutes: 7,
+      diagramId: "capstone-blank-chart-mapping",
       diagramAfterSection: 1,
-      summary: 'SOP kerja mandiri bebas indikator (Bottom-Up vs Top-Down), protokol baku 6 langkah 10 menit (Kalender/Weekly → Daily/IPDA → H1/MMXM → M15/Liquidity → M5 Killzone → Risiko ≤ 1%), aturan Chart Bersih maksimal 5 elemen + 4 kriteria seleksi POI tunggal, protokol Bias Netral & prioritas News Lock, 5 daftar periksa kelulusan, serta simulasi komplit Rabu London WITA/WIB.',
+      summary: "Capstone ini adalah buku pegangan harianmu sebelum menyentuh MT5: ikuti 5 langkah Mapping Top-Down dari chart kosong, cek 5 Bendera Merah, hitung Lot 1%, dan dokumentasikan hasilnya.",
       bookSections: [
         {
-          number: '36.1',
-          heading: 'Dari Ketergantungan Indikator Menuju Kemandirian Chart Kosong (Top-Down vs Bottom-Up)',
-          shortTitle: 'Kemandirian Chart Kosong',
-          paragraphs: [
-            '**Protokol Mapping Mandiri Top-Down** adalah prosedur kerja baku `6 langkah` (`10 menit`) membaca grafik **`XAU/USD` polos tanpa indikator** dari timeframe besar ke kecil (`Weekly → Daily → H1 → M15 → M5`) hingga menghasilkan **5 output tertulis wajib**: **1 Kalimat Bias, 1 Target DOL, 1–2 POI Terbaik, 1 Garis Invalidasi mutlak, dan 1 Model Eksekusi**.',
-            'Ujian sejati pemahaman seorang trader bukanlah saat menatap grafik yang sudah penuh label otomatis, melainkan ketika ia membuka layar **`XAU/USD` polos** dan mampu mengambil keputusan jernih dalam hitungan menit. Mengapa mayoritas trader panik ketika indikator dimatikan? Karena mereka membalik alur analisis (*Bottom-Up*): langsung membuka grafik `M5` atau `M1`, menggambar 6 kotak `FVG` ke atas dan 6 kotak ke bawah sekaligus, lalu kebingungan sendiri menentukan apakah harga ingin naik atau turun. Ketika terlalu banyak informasi mikro bertabrakan tanpa jangkar timeframe besar, yang muncul adalah *analysis paralysis* atau klik impulsif.'
-          ]
-        },
-        {
-          number: '36.2',
-          heading: 'Protokol Baku 6 Langkah Mapping Mandiri (10 Menit · Weekly → Daily → H1 → M15 → M5)',
-          shortTitle: 'Protokol 6 Langkah 10 Menit',
-          paragraphs: [
-            'Jalankan keenam langkah berikut **secara berurutan tanpa dibalik** sekitar 20 menit sebelum pembukaan **London Killzone (`±13:30 WITA / 12:30 WIB` EDT)** atau **NY AM (`±19:00 WITA / 18:00 WIB` EDT)**:'
+          "number": "36.1",
+          "heading": "Dari Chart Kosong Sampai Eksekusi Tanpa Bingung Lagi",
+          "calloutTop": {
+            "tone": "info",
+            "kicker": "Pegang SOP 10 Menit Ini",
+            "body": "Trader hebat tidak mengarang rencana baru setiap kali menatap lilin. Mereka menjalankan **daftar periksa rutin yang sama persis setiap hari**!"
+          },
+          "paragraphs": [
+            "**Protokol Mapping Mandiri adalah** urutan langkah kerja baku dari atas ke bawah untuk memetakan grafik `XAU/USD` kosong menjadi rencana perdagangan lengkap — lengkap dengan batas salah, target, dan ukuran Lot — dalam waktu kurang dari 10 menit sebelum sesi dibuka.",
+            "Jika selama ini kamu membuka chart lalu langsung menatap `M5` sambil bertanya *\"Hari ini kira-kira naik atau turun ya?\"*, mulai hari ini buang kebiasaan itu selamanya. Ikuti urutan 5 langkah di bawah ini secara berurutan."
           ],
-          table: {
-            caption: 'Prosedur 10 Menit Mapping Mandiri Zero-Indicator XAU/USD',
-            headers: ['Langkah & Alokasi Waktu', 'Timeframe / Sumber', 'Tugas Mekanis Wajib', 'Output Tertulis Baku'],
-            rows: [
-              [
-                '**1. Makro & Weekly** (`1 menit`)',
-                'Kalender Ekonomi + Weekly',
-                'Catat jam **News Lock (`-15m / +30m`)** untuk CPI/NFP/FOMC dan tentukan posisi hari di **Weekly Profile** (Senin OR / Selasa–Kamis Ekspansi / Jumat TGIF)',
-                'Daftar jam terlarang + ekspektasi rentang hari ini'
-              ],
-              [
-                '**2. Peta Daily & IPDA** (`2 menit`)',
-                'Daily (`D1`)',
-                'Tandai **PDH/PDL**, **PWH/PWL**, **NWOG/NDOG** (Bab 31), & **IPDA 20 Hari** (Bab 34). Baca Origin kemarin → target **DOL** hari ini (Bab 14)',
-                '**1 Kalimat Bias** + **1 Target DOL** + **1 Garis Invalidasi H1**'
-              ],
-              [
-                '**3. Peta H1 & MMXM** (`2 menit`)',
-                '`H1`',
-                'Tarik **Dealing Range H1** (`0%–50%–100%`), verifikasi sisi kurva **MMXM** (Bab 33), lalu pilih **1–2 POI terkuat** hanya di Discount/Premium',
-                'Zona kerja resmi (`< 50%` Buy / `> 50%` Sell)'
-              ],
-              [
-                '**4. Peta M15 & Liquidity** (`2 menit`)',
-                '`M15`',
-                'Tandai **Asia High/Low**, `EQH/EQL`, dan **Short-Term High/Low (`STH/STL`)** tepat di depan `POI` pilihan Anda sebagai kolam bahan bakar',
-                'Peta kolam **Liquidity** spesifik yang ditunggu untuk di-Sweep'
-              ],
-              [
-                '**5. Trigger M5 di Killzone** (`2 menit`)',
-                '`M5` (Killzone / Macro)',
-                'Hanya aktif di **London KZ / NY AM / Silver Bullet**. Tunggu **Sweep + (opsional SMT XAG/DXY) + CISD/MSS + 1 Model Fokus** + verifikasi **Checklist 5× Ya**',
-                'Keputusan eksekusi valid atau catat **"No Setup"**'
-              ],
-              [
-                '**6. Risiko & Target** (`1 menit`)',
-                'Rumus Lot + Jurnal',
-                'Kunci risiko **≤ `0,5%–1%`**, SL struktural + *buffer spread Bid/Ask* (Bab 28), TP1 (`≥ 2R` Partial 70% + BEP+), TP2 DOL (atau `-2,0/-2,5` Std Dev di ATH)',
-                'Order terpasang + langsung dicatat lengkap di **Jurnal Trading**'
-              ]
-            ]
-          }
-        },
-        {
-          number: '36.3',
-          heading: 'Standar Chart Bersih (Maks 5 Elemen), 4 Saringan POI & Prioritas Bias Netral / News Lock',
-          shortTitle: 'Chart Bersih & 4 Saringan',
-          paragraphs: [
-            'Layar yang penuh 30 kotak dan garis akan menghancurkan ketajaman mata Anda saat harga bergerak cepat. Pastikan setelah 10 menit pemetaan, chart polos Anda **hanya menampilkan maksimal 5 elemen**: (1) `PDH/PDL` & `DOL`, (2) `Asia Range & STH/STL`, (3) `1–2 POI Utama`, (4) `1 Garis Invalidasi Bias`, dan (5) area pemicu `M5`. Gunakan tiga aturan penyaringan ini:',
-            '1. **4 Saringan Memilih 1 POI dari Banyak FVG/OB:** Jika terlihat 3 atau 4 kotak FVG sekaligus, pilih hanya **satu kotak terkuat** yang memenuhi keempatnya: (a) searah Bias & berada di sisi Discount/Premium, (b) masih *Fresh* belum teruji, (c) memiliki **kolam Liquidity (`Asia L/H`, `EQL/EQH`, atau `STL/STH`) tepat di depannya** untuk disapu sebelum menyentuh POI, dan (d) punya konfluensi ganda (`OTE 61,8%–78,6%`, `Unicorn`, atau `BPR`). Hapus kotak sisanya!',
-            '2. **Kewenangan Menetapkan Bias Netral (*Inside Bar Discipline*):** Ketika candle Daily dan H1 terkurung *inside bar* di tengah range tanpa arah dominan, trader mandiri tidak memaksa menebak arah. Tuliskan **`Bias Netral`** — tunggu sesi London menyapu `Asia High` atau `Asia Low` lebih dulu sebagai pembuka arah.',
-            '3. **Prioritas Mutlak Protokol News Lock:** Meski seluruh langkah 1 sampai 5 sempurna, apabila waktu tersisa **kurang dari 15 menit menuju rilis CPI/NFP/FOMC**, **News Lock (`-15m s.d. +30m`) mengalahkan seluruh sinyal teknikal tanpa pengecualian**.'
+          "media": [
+            {
+              "src": "images/sketches/bab-36.svg",
+              "alt": "Sketsa SOP lengkap Capstone 5 langkah mapping mandiri dari chart kosong sampai jurnal",
+              "caption": "Checklist lengkap dari cek HTF & IPDA → Berita & Killzone → Tunggu Sweep + SMT → Pelatuk M5 → Hitung Lot 1% + Jurnal."
+            }
           ]
         },
         {
-          number: '36.4',
-          heading: '5 Daftar Periksa Kelulusan Mandiri (Capstone Gate) Sebelum Menekan Order',
-          shortTitle: '5 Gate Kelulusan Mandiri',
-          paragraphs: [
-            'Sebelum menekan tombol order pada chart kosong, pastikan seluruh lima gerbang kemandirian ini terjawab tuntas:',
-            '1. **Visual Chart Bersih (`≤ 5 Elemen`):** Tidak ada indikator oscillator pengganggu dan tidak ada puluhan garis tua di luar IPDA 20/40/60.',
-            '2. **1 Skenario Bias Objektif Tertulis:** Anda sudah menulis satu kalimat tegas berisi **Bias, DOL, dan Garis Invalidasi `H1`** sebelum sesi dimulai (bukan mengubah-ubah asumsi di tengah trade).',
-            '3. **Time & Macro Lock Bersih:** Berada di dalam Killzone/Macro aktif dan bebas 100% dari jendela News Lock `-15m / +30m`.',
-            '4. **Konfirmasi Model Fokus Tunggal:** Harga benar-benar menyapu Liquidity di depan POI lalu membentuk `CISD/MSS + PD Array` M5 sesuai **1 Model Utama** pilihan Anda — lolos semua 5 Bendera Merah.',
-            '5. **Eksekusi Terkalibrasi Spread & Dicatat ke Jurnal:** Lot `≤ 1%`, SL + napas spread Ask/Bid (termasuk kenaikan TP SELL `+$0,40–$0,60`), Partial + BEP+ di TP1, dan siap masuk ke **Protokol 100 Sample** di Jurnal Trading.'
-          ]
-        },
-        {
-          number: '36.5',
-          heading: 'Simulasi Komplit 10 Menit dari Chart Kosong XAU/USD (Rabu London WITA/WIB)',
-          shortTitle: 'Simulasi Capstone 10 Menit',
-          paragraphs: [
-            'Berikut praktik nyata menjalankan keenam langkah dari detik pertama membuka chart kosong hingga rencana order aktif terpasang:'
+          "number": "36.2",
+          "heading": "SOP Lengkap 5 Langkah Mapping Harian Gold (`XAU/USD`)",
+          "paragraphs": [
+            "Jalankan 5 tahap ini secara berurutan sebelum menaruh satu order pun di aplikasi MT5:"
           ],
-          exampleBox: {
-            title: 'Simulasi Mapping Mandiri 10 Menit — Rabu 13:40 WITA / 12:40 WIB (EDT · Pra-London)',
-            rows: [
+          "numbered": [
+            "**Langkah 1 — Kompas Besar (`D1 / H4` + `IPDA` + `NWOG`):** Cek arah `Weekly Profile`, `NWOG` Senin, reaksi candle kemarin terhadap **`PDH/PDL`**, dan tentukan **Daily Bias** serta tujuan **`DOL 1 & DOL 2`**. Tentukan batas harga kapan Bias dianggap batal.",
+            "**Langkah 2 — Waktu & Peta Sesi (`Time & News Lock`):** Cek kalender ekonomi untuk berita merah **USD (`CPI`, `NFP`, `FOMC`)**. Tandai kotak **`Asia Range`** (`07:00–14:00 WITA / 06:00–13:00 WIB`), garis **`NYMO`**, dan pastikan kamu hanya memantau di dalam **London/NY Killzone** atau **Silver Bullet**.",
+            "**Langkah 3 — Tunggu Bahan Bakar (`M15` + `SMT`):** Duduk manis menunggu salah satu sisi likuiditas (`Asia H/L`, `PDH/PDL`, `HTF FVG/OB`) **disapu** (`Sweep`), sambil melirik **`XAG/USD` & `DXY`** untuk mengecek apakah ada **`SMT Divergence`**.",
+            "**Langkah 4 — Pelatuk & Filter (`M5` + `5 Bendera Merah`):** Setelah Sweep terjadi, tunggu **`Displacement + MSS`** (atau **`iFVG`**) di `M5`, lalu cek letak `FVG/OB` terhadap garis **`50% Equilibrium`** (*Buy di Discount, Sell di Premium*). Pastikan **0 dari 5 Bendera Merah** menyala!",
+            "**Langkah 5 — Eksekusi Terukur & Jurnal:** Taruh **SL Struktural + Napas Spread (`5–10 pips`)**, hitung **Lot eksak `0,5%–1%`**, set **`TP1` (`1:1,5+`) & `TP2` (`DOL`)**, biarkan berjalan tanpa *BE Trap*, lalu simpan **Screenshot Before–After** di Jurnal!"
+          ]
+        },
+        {
+          "number": "36.3",
+          "heading": "Contoh Sesi Mapping Pagi hingga Eksekusi Malam (`XAU/USD`)",
+          "paragraphs": [
+            "Beginilah bunyi catatan 1 halaman milik trader yang disiplin sebelum sesi berjalan:"
+          ],
+          "exampleBox": {
+            "title": "Rencana Kerja Harian Satu Halaman (`Selasa — NY Killzone`)",
+            "rows": [
               {
-                label: 'Langkah 1 & 2 (3 Menit) — Kalender, Weekly Profile & Daily IPDA',
-                detail: 'Kalender hari Rabu bebas rilis High Impact AS (nol News Lock); hari berada pada **Rabu Classic Bullish Expansion**. Daily kemarin tutup bullish kuat setelah menyapu PDL (`Origin = Sweep PDL`), membidik target segar **`PDH 2.674,00`**. **Skenario Bias Tertulis:** *"Bias Bullish membidik DOL PDH `2.674,00`. Invalidasi mutlak bila candle `H1` Body Close di bawah `2.650,00`."*'
+                "label": "Peta HTF & Bias",
+                "detail": "`H4` Bullish, kemarin sapu `PWL 2.630` dan tutup di atasnya. **`Daily Bias = Bullish`**, **`DOL 1 = 2.658 (PDH)`**, **`DOL 2 = 2.674 (FVG H4)`**. Batal jika `H1` tutup di bawah `2.630`."
               },
               {
-                label: 'Langkah 3 & 4 (4 Menit) — H1 Dealing Range & M15 Liquidity Mapping',
-                detail: '`Dealing Range H1` membentang di `2.648,00 – 2.668,00` (`Equilibrium 50% = 2.658,00`). Dari 3 FVG kecil yang ada, hanya **1 POI** lolos 4 saringan: **H1/M15 Bullish FVG + 70,5% OTE di `2.654,00 – 2.656,50`** (zona Discount), dengan **Asia Low (SSL)** berdiri persis di atasnya di **`2.657,00`** sebagai bahan bakar sweep.'
+                "label": "Jadwal & Pemicu",
+                "detail": "Kalender bersih dari News Merah pukul `20:30`. `NYMO` di `2.646`. Pukul `15:20 WITA / 14:20 WIB`, London menyapu `Asia Low 2.641` hingga `2.638` (`XAG` tidak cetak LL = **SMT!**), lalu `M5` mencetak `MSS` + `Bullish FVG 2.642–2.644` (di bawah `NYMO`)."
               },
               {
-                label: 'Langkah 5 & 6 (3 Menit) — Trigger London Macro 14:35 WITA & Kalkulasi Eksak',
-                detail: 'Pukul **`14:35 WITA` (`13:35 WIB`)** (London Macro), emas turun menyapu Asia Low `2.657,00`, menyentuh POI di `2.655,20` (didukung **Bullish SMT** terhadap `XAG/USD`), lalu M5 menutup **Bullish CISD + BISI `2.656,00–2.657,50`**. **Eksekusi:** Buy Limit **`2.656,50`**, **SL `2.653,00`** (di luar ujung wick sweep + buffer spread → risiko **`$3,50`** untuk `0,75%` risiko akun). **TP1** internal high **`2.663,50`** (**`+$7,00` = `2,00R`** → Partial 70% & geser BEP+), **TP2 DOL `PDH 2.674,00`** (**`+$17,50` = `5,00R`**).'
+                "label": "Eksekusi & Exit",
+                "detail": "Buy Limit `2.643,00` · `SL = 2.637,00` (`$6` = 60 pips) · Modal `$1.000` (risiko `1%`) → `0.01 lot` (`$6` risiko). `TP1 = 2.655 (+2R, Partial 50% + BEP)` · `TP2 = 2.658+`."
               }
             ]
           }
         },
         {
-          number: '36.6',
-          heading: '3 Jebakan Terbesar Setelah Lulus Teori & Langkah Praktik Menuju Konsistensi',
-          shortTitle: 'Jebakan Lulusan & Penutup',
-          paragraphs: [
-            'Sebagai penutup kurikulum, ingatlah bahwa mengerti 36 bab barulah separuh perjalanan; setengah sisanya berada pada pelaksanaan rutin tanpa penyimpangan. Hindari tiga jebakan lulusan yang paling sering menjatuhkan trader berpengetahuan luas:',
-            '1. **Kembali ke Mapping Bottom-Up Saat Sibuk:** Membuka grafik M5 di tengah sore tanpa mengecek Daily/H1 lalu menjual tepat ke dalam Asia Low / H1 Discount POI yang sebenarnya siap melambung naik.',
-            '2. **Bias Subjektif (*Memelintir Invalidasi*):** Sudah menulis *"Batal bila H1 close di bawah `2.650,00`"*, tetapi saat H1 benar-benar jebol ke `2.648,00`, tetap mencari-cari alasan baru untuk Buy karena merasa sayang dengan analisis awal.',
-            '3. **Over-Analysis Tanpa Eksekusi:** Menumpuk ke-36 konsep menjadi 25 syarat baru sehingga setiap minggu tidak pernah menekan tombol bahkan pada setup Grade A+ yang lolos Checklist 5× Ya.'
-          ],
-          callout: {
-            tone: 'tip',
-            kicker: 'Kelulusan Kurikulum · 36 dari 36 Bab Tuntas',
-            title: 'Dari Chart Kosong Menuju 100 Sampel Disiplin',
-            body: 'Seluruh 36 Bab **Amy FX Academy** kini tuntas utuh — dari fondasi XAU/USD & risiko (**Bab 01–06**), mekanisme Market Maker & Liquidity (**Bab 07–12**), Daily Bias, AMD, Killzone & News Lock (**Bab 13–17**), PD Arrays (**Bab 18–24**), Model Entry, SL/Spread/TP, Partial & Protokol 100 Sample (**Bab 25–30**), hingga BPR/NWOG, SMT, MMXM, Weekly Profile/IPDA, Std Dev/CRT & Capstone Mapping (**Bab 31–36**). Uji peta mandiri Anda sekarang melawan **Cockpit Mapping**, tuntaskan **50 Backtest Replay**, dan jaga akuntabilitasnya di **Jurnal Trading**!'
-          }
+          "number": "36.4",
+          "heading": "Langkah Pertama Setelah Lulus: Mulai 100 Sample Pertamamu",
+          "paragraphs": [
+            "Membaca buku sampai habis tanpa praktik hanya memberi kepuasan teori. Tugas pertama kamu setelah menyelesaikan Uji Paham terakhir ini bukanlah langsung menyetor uang besar — melainkan **membuka Akun Demo atau Cent, mencetak Checklist 5 Langkah di atas, dan melatih 100 Sample pertamamu di Cockpit Mapping & Latihan 100 Kasus**.",
+            "Setiap malam setelah sesi NY tutup, buka kembali catatan Jurnalmu lalu bandingkan peta pagi dengan apa yang benar-benar dicetak candle `XAU/USD`. Dalam 100 transaksi pertama yang terdokumentasi rapi, matamu akan mulai melihat pola pengulangan waktu, sweep, dan FVG secara otomatis tanpa ragu.",
+            "Jika satu hal saja yang kamu bawa dari seluruh 36 bab Academy ini, biarlah itu menjadi kalimat ini: **Pasar selalu menghargai kesabaran menunggu bensin (`Liquidity`), kejelasan struktur (`MSS`), dan keberanian melindungi modal (`1% Risk & No-Trade Filter`).** Selamat mengeksekusi dengan tenang dan disiplin!"
+          ]
         }
       ],
       keyTakeaways: [
-        'Urutan baku **Top-Down Mapping 10 Menit** dari chart kosong: **Kalender/Weekly → Daily (`PDH/PDL`, `Origin → DOL`, `1 Garis Invalidasi`) → `H1` (`Dealing Range` & `1–2 POI` hasil 4 saringan) → `M15` (`Asia Range & STH/STL`) → `M5` (`Sweep + CISD/MSS` di Killzone) → Risiko `≤ 1%` terkalibrasi spread**.',
-        'Standar **Chart Bersih maksimal 5 elemen** — hasil akhirnya harus ringkas menjadi **1 Skenario Bias, 1 DOL, 1–2 POI terkuat, 1 Garis Invalidasi tertulis, dan 1 Model Fokus**.',
-        'Memilih **Bias Netral** saat *inside bar* dan memprioritaskan **Protokol News Lock (`-15m / +30m`)** di atas sinyal teknikal apa pun adalah tanda kedewasaan trader mandiri.',
-        'Begitu **Garis Invalidasi `H1`** ditembus oleh Body Close, batalkan skenario bias lama secara objektif tanpa tawar-menawar.'
+        "Jalankan **SOP 5 Langkah Mapping** secara berurutan setiap hari mulai dari chart kosong (`HTF & DOL → Time & News → Sweep → Pelatuk M5 + Discount/Premium → Lot 1% + Jurnal`).",
+        "Jangan pernah langsung membuka `M5` sebelum tahu ke mana kompas `Daily/H4` mengarah dan apakah ada **News Merah USD**.",
+        "Setiap transaksi wajib lolos **5 Bendera Merah Auto-Skip**, memakai **SL Struktural + Napas Spread**, dan risiko `<= 1%` modal.",
+        "Ukur progres sejatimu bukan lewat 1–2 trade hari ini, melainkan lewat kepatuhan penuh pada SOP selama **100 Sample di Jurnal**."
       ],
-      bridgeNext: 'Selamat! Anda telah menuntaskan seluruh **36 Bab Kurikulum Amy FX Academy**. Langkah selanjutnya adalah menerapkan **Protokol 100 Sample** secara nyata: bandingkan pemetaan chart kosong Anda melawan analisis otomatis di **Cockpit Mapping**, kumpulkan **50 Sample Backtest di Candle Replay**, dan evaluasi **Profit Factor** serta kebocoran disiplin di **Jurnal Trading**.',
-      practiceCta: {
-        label: 'Bandingkan Mapping Mandiri Anda di Cockpit Mapping',
-        description: 'Uji hasil peta mandiri dari chart kosong Anda melawan pembacaan struktur, POI, dan verifikasi live di Cockpit Mapping Amy FX Pro.',
-        href: '../mapping/index.html'
-      },
+      bridgeNext: "Selamat! Kamu telah menyelesaikan seluruh **36 Bab Amy FX Academy** dari nol hingga tingkat institusional. Langkah selanjutnya: praktikkan langsung protokol mapping ini di **Cockpit Mapping Live** serta uji ketajaman matamu di **Latihan 100 Kasus**!",
       conceptBlocks: [
         {
-          heading: 'Protokol 6 Langkah Mapping Mandiri (Zero-Indicator · 10 Menit)',
-          paragraphs: [
-            'Bab 36 merangkai seluruh Bab 01–35 menjadi satu pipeline Top-Down 10 menit dari chart kosong: (1) Kalender/News Lock & Weekly Profile, (2) Daily PDH/PDL, NWOG, IPDA 20D, Origin → DOL & Garis Invalidasi, (3) H1 Dealing Range, MMXM & 1–2 POI terkuat, (4) M15 Asia Range & STH/STL, (5) M5 Sweep + CISD/MSS di Killzone, dan (6) Lot ≤ 1% + SL spread + TP1/TP2.',
-            'Chart dijaga tetap bersih maksimal 5 elemen dengan kewenangan menetapkan Bias Netral dan tunduk mutlak pada Protokol News Lock (-15m/+30m).'
+          "heading": "Capstone Protokol Mapping Mandiri dari Chart Kosong",
+          "paragraphs": [
+            "Menggabungkan seluruh 36 bab ke dalam SOP 5 langkah berurutan: HTF Bias & DOL, Time & News Lock, Liquidity Sweep + SMT, konfirmasi M5 MSS/FVG pada zona tepat bebas Bendera Merah, serta Risk Management 1% + Jurnal."
           ]
         }
       ],
       mappingSteps: [
-        'Bersihkan chart XAU/USD dari semua indikator lalu cek News Lock (Kalender Ekonomi) serta posisi hari di Weekly Profile.',
-        'Di Daily, tandai PDH/PDL, PWH/PWL, NWOG, IPDA 20D dan tulis 1 Skenario Bias + 1 Target DOL + 1 Garis Invalidasi H1 (atau Bias Netral bila inside bar).',
-        'Di H1, tarik Dealing Range & pastikan sisi kurva MMXM, lalu pangkas POI dengan 4 saringan menjadi maksimal 1–2 zona terbaik di Discount/Premium.',
-        'Di M15, tandai Asia Range & Short-Term Liquidity (STH/STL) di depan POI pilihan untuk target pengamatan Sweep.',
-        'Di M5 saat Killzone/Macro, tunggu Sweep + CISD/MSS sesuai 1 Model Fokus (lolos 5× Ya), lalu pasang Lot ≤ 1% terkalibrasi Bid/Ask.'
+        "Mulai dari D1/H4 kosong: tandai IPDA 20/40/60, NWOG, PDH/PDL, Daily Bias, dan DOL 1 / DOL 2.",
+        "Cek jadwal berita merah USD, garis Asia Range & NYMO, serta fokus hanya pada jam Killzone.",
+        "Tunggu Sweep + SMT, konfirmasi M5 MSS + FVG di Discount/Premium bebas 5 Bendera Merah, hitung Lot 1%, lalu catat di Jurnal."
       ],
       decisionTree: [
         {
-          condition: 'Daily & H1 terkurung inside bar di tengah range tanpa dominasi arah.',
-          action: '**Tetapkan Bias Netral** — hindari menebak; tunggu sesi London menyapu Asia High atau Asia Low sebagai penentu arah.'
+          "condition": "Semua 5 langkah terpenuhi lengkap (HTF Bias searah, dalam Killzone, Sweep + MSS FVG di Diskon, 0 Bendera Merah, R:R >= 1:2).",
+          "action": "**Eksekusi tanpa ragu** dengan Lot hasil rumus 1% dan SL Struktural + napas spread."
         },
         {
-          condition: 'Seluruh 5 langkah teknikal sudah sempurna, tetapi 8 menit lagi rilis US CPI/NFP.',
-          action: '**Patuhi News Lock (`-15m / +30m`)** — batalkan eksekusi dan tunggu 30 menit pasca-rilis hingga spread & struktur stabil.'
-        },
-        {
-          condition: 'Candle H1 menutup Body Close menembus garis Invalidasi yang Anda tulis pagi tadi.',
-          action: '**Batalkan skenario awal seketika** — lawan Bias Subjektif dengan berhenti memaksakan arah yang sudah invalid.'
+          "condition": "Salah satu dari 5 syarat gagal (misal luar Killzone, atau R:R < 1:1,5, atau <30 menit menuju CPI/NFP).",
+          "action": "**Auto-Skip (`No Trade`)** — menjaga disiplin jauh lebih berharga daripada memaksakan order."
         }
       ],
+      failedCase: {
+        "title": "Langsung Membuka M5 Saat Baru Duduk Tanpa Mapping Top-Down",
+        "context": "Trader langsung mencari FVG di M5 pada jam 13:00 WITA / 12:00 WIB tanpa mengecek Daily Bias, PDH/PDL, maupun jadwal FOMC/CPI malam itu.",
+        "whyFailed": "Masuk tanpa konteks makro di jam sepi dan tergilas pergeseran likuiditas sesi London/NY."
+      },
       validRules: [
-        'Chart mapping harian dijaga bersih maksimal 5 elemen (PDH/PDL & DOL, Asia Range & STH/STL, 1–2 POI, 1 Garis Invalidasi, dan area Trigger M5).',
-        'Selalu bergerak Top-Down (Weekly/Daily → H1 → M15 → M5) serta tunduk penuh pada Garis Invalidasi H1 dan News Lock.'
+        "Selalu mulai mapping harian dari D1/H4 sebelum menyentuh M15/M5.",
+        "Catat setiap trade dengan screenshot Before–After dalam protokol 100 sample."
       ],
       invalidRules: [
-        'Bottom-Up mapping: langsung membuka M5 di jam sepi tanpa mengecek Daily/H1 lalu menjual ke arah Asia Low / H1 Discount.',
-        'Mengubah-ubah Garis Invalidasi atau mencari alasan mempertahankan bias lama setelah H1 close menembusnya.'
+        "Membuka posisi di M5 tanpa kompas Daily Bias dan DOL yang jelas.",
+        "Melanggar batas rugi harian setelah mengalami 2× Valid Loss."
       ],
       xauScenario: {
-        context: 'Rabu 13:40 WITA / 12:40 WIB (Chart Polos): Daily Origin Sweep PDL → DOL PDH 2.674,00 (Batal bila H1 close < 2.650,00); H1 Discount POI 2.654–2.656,50 + Asia Low 2.657,00.',
-        steps: [
-          'London Macro 14:35 WITA: sweep Asia Low 2.657,00 → sentuh POI 2.655,20 (+ Bullish SMT XAG) → M5 CISD + BISI.',
-          'Buy 2.656,50, SL 2.653,00 ($3,50 / 0,75% risiko) → TP1 2.663,50 (+$7,00 / 2,00R Partial & BEP+), TP2 PDH 2.674,00 (+$17,50 / 5,00R).'
+        "context": "Checklist Selasa NY Killzone: H4 Bullish ke PDH `2.658`, kalender bebas berita merah, London menyapu Asia Low `2.641` ke `2.638` (+ SMT XAG), M5 MSS + FVG `2.642–2.644`.",
+        "steps": [
+          "Buy Limit di `2.643`, SL `2.637` (60 pips, 0.01 lot di $1.000).",
+          "Partial 50% + BEP di `TP1 2.655` (`+2R`), lanjutkan ke `TP2 2.658+`."
         ]
       },
-      failedCase: {
-        title: 'Kasus Gagal: Bottom-Up Mapping & Memelintir Garis Invalidasi',
-        context: 'Trader langsung membuka M5 pukul 13:50 WITA menjual micro-break menuju Asia Low 2.657, lalu setelah kena SL terus melawan bias Bullish harian.',
-        whyFailed: 'Menjual tepat ke dalam area SSL Asia Low + H1 Discount POI yang merupakan tempat pembalikan pembeli institusional menuju PDH 2.674.'
-      },
       goldenRules: [
-        'Chart bersih mendukung pikiran jernih: 1 Bias tertulis, 1 DOL, 1–2 POI, 1 Garis Invalidasi, dan 1 Model Fokus.',
-        'Kemandirian seorang trader terukur saat ia mampu membuat peta yang konsisten di atas chart kosong lalu mengujinya disiplin lewat 100 sampel jurnal.'
+        "Konsistensi bukan datang dari strategi rahasia yang berubah tiap minggu — melainkan dari mengulang SOP 5 langkah yang sama dengan kepala dingin setiap hari."
       ],
+      practiceCta: {
+        "label": "Bandingkan Mapping Mandiri Anda di Cockpit Mapping",
+        "description": "Uji hasil peta mandiri dari chart kosong Anda melawan pembacaan struktur, POI, dan verifikasi live di Cockpit Mapping Amy FX Pro.",
+        "href": "../mapping/index.html"
+      },
       quiz: [
         {
-          question: 'Urutan baku **Top-Down Mapping Mandiri 10 Menit** dari chart XAU/USD kosong tanpa indikator adalah...',
-          options: [
-            '`M1 → M5 → M15` → baru mengecek Daily setelah terkena SL',
-            '**Data/Weekly Profile → Daily (`PDH/PDL`, `Origin → DOL`, `Invalidasi`) → H1 (`Dealing Range/MMXM` & `1–2 POI`) → M15 (`Asia Range & STH/STL`) → M5 (`Sweep + CISD/MSS` di Killzone) → Risiko `≤ 1%`**',
-            'Memasang 6 indikator oscillator terlebih dahulu sebelum menggambar kotak FVG',
-            'Menggambar 15 kotak FVG di M5 lalu memilih yang paling dekat harga berjalan'
+          "question": "Urutan baku **Top-Down Mapping Mandiri 10 Menit** dari chart XAU/USD kosong tanpa indikator adalah...",
+          "options": [
+            "`M1 → M5 → M15` → baru mengecek Daily setelah terkena SL",
+            "**Data/Weekly Profile → Daily (`PDH/PDL`, `Origin → DOL`, `Invalidasi`) → H1 (`Dealing Range/MMXM` & `1–2 POI`) → M15 (`Asia Range & STH/STL`) → M5 (`Sweep + CISD/MSS` di Killzone) → Risiko `≤ 1%`**",
+            "Memasang 6 indikator oscillator terlebih dahulu sebelum menggambar kotak FVG",
+            "Menggambar 15 kotak FVG di M5 lalu memilih yang paling dekat harga berjalan"
           ],
-          answerIndex: 1,
-          explanation: 'Alur Top-Down selalu mengunci konteks makro, waktu, Liquidity besar, dan batas invalidasi sebelum turun ke M15 dan pemicu M5.'
+          "answerIndex": 1,
+          "explanation": "Alur Top-Down selalu mengunci konteks makro, waktu, Liquidity besar, dan batas invalidasi sebelum turun ke M15 dan pemicu M5."
         },
         {
-          question: 'Pukul `08:30 WITA` saat melakukan mapping Daily & H1, pasar terkunci *inside bar* di tengah range tanpa dominasi bias yang jelas. Sikap paling profesional adalah...',
-          options: [
-            'Menebak salah satu arah secara acak supaya tetap memiliki transaksi pagi itu',
-            'Menetapkan **Bias Netral** secara tertulis dan menunggu pembukaan sesi London menyapu `Asia High` atau `Asia Low` terlebih dahulu untuk membuka arah',
-            'Menaikkan ukuran lot supaya profit cepat meski struktur datar',
-            'Membuka Buy dan Sell sekaligus pada harga yang sama'
+          "question": "Pukul `08:30 WITA` saat melakukan mapping Daily & H1, pasar terkunci *inside bar* di tengah range tanpa dominasi bias yang jelas. Sikap paling profesional adalah...",
+          "options": [
+            "Menebak salah satu arah secara acak supaya tetap memiliki transaksi pagi itu",
+            "Menetapkan **Bias Netral** secara tertulis dan menunggu pembukaan sesi London menyapu `Asia High` atau `Asia Low` terlebih dahulu untuk membuka arah",
+            "Menaikkan ukuran lot supaya profit cepat meski struktur datar",
+            "Membuka Buy dan Sell sekaligus pada harga yang sama"
           ],
-          answerIndex: 1,
-          explanation: 'Mengakui kondisi netral mencegah pemaksaan setup berprobabilitas rendah saat konteks HTF belum berpihak.'
+          "answerIndex": 1,
+          "explanation": "Mengakui kondisi netral mencegah pemaksaan setup berprobabilitas rendah saat konteks HTF belum berpihak."
         },
         {
-          question: 'Anda melihat 4 Bullish FVG berbeda di H1/M15 dalam satu kaki naik. Kriteria saringan mana yang paling tepat untuk memilih **1 POI Utama** sebelum menghapus sisanya?',
-          options: [
-            'Pilih FVG tertinggi yang berada di area `90%` Premium',
-            'Pilih FVG yang **masih Fresh, di zona Discount (`< 50%`), punya Asia Low / SSL tepat di depannya sebagai bahan bakar sweep, serta didukung konfluensi** (`OTE` / `Unicorn` / `BPR`)',
-            'Pasang Buy Limit serentak di keempat FVG tanpa filter',
-            'Pilih FVG yang sudah tertembus body dua kali sebelumnya'
+          "question": "Anda melihat 4 Bullish FVG berbeda di H1/M15 dalam satu kaki naik. Kriteria saringan mana yang paling tepat untuk memilih **1 POI Utama** sebelum menghapus sisanya?",
+          "options": [
+            "Pilih FVG tertinggi yang berada di area `90%` Premium",
+            "Pilih FVG yang **masih Fresh, di zona Discount (`< 50%`), punya Asia Low / SSL tepat di depannya sebagai bahan bakar sweep, serta didukung konfluensi** (`OTE` / `Unicorn` / `BPR`)",
+            "Pasang Buy Limit serentak di keempat FVG tanpa filter",
+            "Pilih FVG yang sudah tertembus body dua kali sebelumnya"
           ],
-          answerIndex: 1,
-          explanation: 'Keempat saringan menyaring POI berprobabilitas tinggi: lokasi diskon benar, kesegaran zona, ada Liquidity di depannya untuk disapu, dan konfluensi ganda.'
+          "answerIndex": 1,
+          "explanation": "Keempat saringan menyaring POI berprobabilitas tinggi: lokasi diskon benar, kesegaran zona, ada Liquidity di depannya untuk disapu, dan konfluensi ganda."
         },
         {
-          question: 'Apa fungsi krusial menuliskan **1 Garis Invalidasi `H1`** secara eksplisit pada awal mapping pagi?',
-          options: [
-            'Agar grafik tampak rumit seperti milik analis profesional',
-            'Sebagai pagar objektif anti-bias subjektif — begitu `H1` menutup body menembus garis tersebut, skenario bias lama otomatis batal sehingga Anda tidak bertahan melawan pasar',
-            'Sebagai titik untuk menggandakan ukuran lot (*martingale*) saat ditembus',
-            'Hanya hiasan opsional untuk hari Jumat'
+          "question": "Apa fungsi krusial menuliskan **1 Garis Invalidasi `H1`** secara eksplisit pada awal mapping pagi?",
+          "options": [
+            "Agar grafik tampak rumit seperti milik analis profesional",
+            "Sebagai pagar objektif anti-bias subjektif — begitu `H1` menutup body menembus garis tersebut, skenario bias lama otomatis batal sehingga Anda tidak bertahan melawan pasar",
+            "Sebagai titik untuk menggandakan ukuran lot (*martingale*) saat ditembus",
+            "Hanya hiasan opsional untuk hari Jumat"
           ],
-          answerIndex: 1,
-          explanation: 'Garis Invalidasi mencegah ego mempertahankan asumsi yang sudah dipatahkan oleh struktur harga aktual.'
+          "answerIndex": 1,
+          "explanation": "Garis Invalidasi mencegah ego mempertahankan asumsi yang sudah dipatahkan oleh struktur harga aktual."
         },
         {
-          question: 'Seluruh 5 langkah mapping (Bias, DOL, POI Discount, Sweep Asia Low, Killzone) sudah selaras sempurna, namun kalender menunjukkan **8 menit lagi rilis data US CPI (High Impact)**. Keputusan final yang tepat adalah...',
-          options: [
-            'Segera menekan entry sekarang sebelum berita keluar agar mendapat posisi awal',
-            '**Menahan entry sesuai aturan mutlak Protokol News Lock (`-15 menit` s.d. `+30 menit`)** lalu meninjau ulang setelah volatilitas dan spread kembali stabil',
-            'Menghapus Stop Loss sementara lalu memasangnya kembali setelah CPI rilis',
-            'Pindah ke grafik M1 untuk menebak arah detik rilis data'
+          "question": "Seluruh 5 langkah mapping (Bias, DOL, POI Discount, Sweep Asia Low, Killzone) sudah selaras sempurna, namun kalender menunjukkan **8 menit lagi rilis data US CPI (High Impact)**. Keputusan final yang tepat adalah...",
+          "options": [
+            "Segera menekan entry sekarang sebelum berita keluar agar mendapat posisi awal",
+            "**Menahan entry sesuai aturan mutlak Protokol News Lock (`-15 menit` s.d. `+30 menit`)** lalu meninjau ulang setelah volatilitas dan spread kembali stabil",
+            "Menghapus Stop Loss sementara lalu memasangnya kembali setelah CPI rilis",
+            "Pindah ke grafik M1 untuk menebak arah detik rilis data"
           ],
-          answerIndex: 1,
-          explanation: 'Pelebaran spread ekstrem dan slippage saat rilis CPI/NFP/FOMC melampaui struktur teknikal mana pun; News Lock selalu memegang prioritas tertinggi.'
+          "answerIndex": 1,
+          "explanation": "Pelebaran spread ekstrem dan slippage saat rilis CPI/NFP/FOMC melampaui struktur teknikal mana pun; News Lock selalu memegang prioritas tertinggi."
         }
       ]
     }
   ];
 
-  return Object.freeze({ LEVELS, LESSONS });
+  return { LEVELS, LESSONS };
 });
