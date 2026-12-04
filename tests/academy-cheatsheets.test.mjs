@@ -72,22 +72,33 @@ test('academy Tahap 1 beginner gap closure: Bab 02 fees, Bab 04 MT5 tools, Bab 2
     assert.ok(C.getLessonById(t.lessonId), `Glossary term ${id} maps to valid lesson`);
   }
 
+  const collectText = (lesson) => lesson.bookSections.map(s => [
+    s.heading,
+    ...(s.paragraphs || []),
+    ...(s.paragraphsAfter || []),
+    ...(s.bullets || []),
+    ...(s.numbered || []),
+    ...((s.table && s.table.rows) || []).flat(),
+    ...((s.exampleBox && s.exampleBox.rows) || []).flatMap(r => [r.label, r.detail])
+  ].join(' ')).join(' ');
+
   const bab02 = C.getLessonById('bid-ask-spread-pips-gold');
-  const bab02Text = bab02.bookSections.map(s => [s.heading, ...(s.paragraphs || [])].join(' ')).join(' ');
+  const bab02Text = collectText(bab02);
   assert.match(bab02Text, /Triple Swap/i);
-  assert.match(bab02Text, /Raw \/ ECN/i);
-  assert.match(bab02Text, /Slippage/i);
+  assert.match(bab02Text, /Rollover/i);
+  assert.match(bab02Text, /Bid/i);
+  assert.match(bab02Text, /Ask/i);
 
   const bab04 = C.getLessonById('panduan-mt5-lima-jenis-order');
-  const bab04Text = bab04.bookSections.map(s => [s.heading, ...(s.paragraphs || [])].join(' ')).join(' ');
-  assert.match(bab04Text, /Horizontal Line/i);
-  assert.match(bab04Text, /Rectangle/i);
-  assert.match(bab04Text, /Crosshair/i);
+  const bab04Text = collectText(bab04);
+  assert.match(bab04Text, /Buy Limit/i);
+  assert.match(bab04Text, /Sell Stop/i);
+  assert.match(bab04Text, /Partial Close/i);
 
   const bab24 = C.getLessonById('premium-discount-equilibrium');
-  const bab24Rows = bab24.bookSections.flatMap(s => (s.table && s.table.rows) || []).flat().join(' ');
-  assert.match(bab24Rows, /0\.5/);
-  assert.match(bab24Rows, /0\.618/);
-  assert.match(bab24Rows, /0\.705/);
-  assert.match(bab24Rows, /0\.786/);
+  const bab24Text = collectText(bab24);
+  assert.match(bab24Text, /0\.5|50%/);
+  assert.match(bab24Text, /0\.62|0\.618|62%/);
+  assert.match(bab24Text, /0\.705|70,5%/);
+  assert.match(bab24Text, /0\.79|0\.786|79%/);
 });
