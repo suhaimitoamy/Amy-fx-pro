@@ -9,11 +9,11 @@
   "latest_version_code": 950494,
   "latest_version_name": "2.0.0-pro.494",
   "mandatory": false,
-  "releaseDate": "2026-12-04",
+  "releaseDate": "2026-12-05",
   "release_notes": [
     "✦ Sinkronisasi Google AI Studio (Academy 36 Bab — Feynman & Visual Whiteboard Edition): Pembaruan seluruh 36 bab Academy dengan sketsa SVG whiteboard interaktif (bab-01 s.d. bab-36 + Bab 13 PNG), komponen callout & media grid baru, dan tetap menjaga integrasi progress belajar Android Pro."
   ],
   "version": "2.0.0-pro.494",
   "versionCode": 950494,
-  "sha256": "1f252a8f5f9cdf707d50cb7aa5b2860d227636a3556ba4bac532c8fd817c43fd"
+  "sha256": "9a34554e7b0de249742eba6f1024ff52eceeb2cbaead7a71b3c9999f6d3dd44d"
 }
