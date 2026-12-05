@@ -96,6 +96,7 @@ const NY_PARTS_FMT = (() => {
   try {
     return new Intl.DateTimeFormat('en-US', {
       timeZone: 'America/New_York',
+      weekday: 'short',
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
@@ -117,7 +118,7 @@ export function getWitaHourFromMs(tsMs) {
 export function getNyClockInfo(tsMs) {
   const n = Number(tsMs);
   if (!Number.isFinite(n) || n <= 0) {
-    return { nyHour: 9, nyMinute: 0, nyDayKey: '1970-01-01' };
+    return { nyHour: 9, nyMinute: 0, nyWeekday: 'Mon', isWeekendClosed: false, nyDayKey: '1970-01-01' };
   }
   if (NY_PARTS_FMT) {
     try {
@@ -126,9 +127,13 @@ export function getNyClockInfo(tsMs) {
       for (const p of parts) if (p.type !== 'literal') m[p.type] = p.value;
       const nyHour = Number(m.hour) === 24 ? 0 : Number(m.hour);
       const nyMinute = Number(m.minute) || 0;
+      const nyWeekday = String(m.weekday || '').slice(0, 3);
+      const isWeekendClosed = (nyWeekday === 'Fri' && nyHour >= 17)
+        || nyWeekday === 'Sat'
+        || (nyWeekday === 'Sun' && nyHour < 17);
       const dayDate = new Date(Date.UTC(Number(m.year), Number(m.month) - 1, Number(m.day)));
       if (nyHour >= 17) dayDate.setUTCDate(dayDate.getUTCDate() + 1);
-      return { nyHour, nyMinute, nyDayKey: dayDate.toISOString().slice(0, 10) };
+      return { nyHour, nyMinute, nyWeekday, isWeekendClosed, nyDayKey: dayDate.toISOString().slice(0, 10) };
     } catch {
       // fallback below
     }
@@ -143,37 +148,61 @@ export function getNyClockInfo(tsMs) {
   const dstEndMs = Date.UTC(year, 10, dstEndDay, 6, 0, 0); // 02:00 EDT = 06:00 UTC
   const offsetHours = n >= dstStartMs && n < dstEndMs ? -4 : -5;
   const nyDate = new Date(n + offsetHours * 3600 * 1000);
+  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const nyWeekday = days[nyDate.getUTCDay()];
   const nyHour = nyDate.getUTCHours();
   const nyMinute = nyDate.getUTCMinutes();
+  const isWeekendClosed = (nyWeekday === 'Fri' && nyHour >= 17)
+    || nyWeekday === 'Sat'
+    || (nyWeekday === 'Sun' && nyHour < 17);
   const dayDate = new Date(Date.UTC(nyDate.getUTCFullYear(), nyDate.getUTCMonth(), nyDate.getUTCDate()));
   if (nyHour >= 17) dayDate.setUTCDate(dayDate.getUTCDate() + 1);
   return {
     nyHour,
     nyMinute,
+    nyWeekday,
+    isWeekendClosed,
     nyDayKey: dayDate.toISOString().slice(0, 10)
   };
 }
 
 /**
- * Classifies the user's 3 core intraday Killzones + Rollover guard (DST-exact for America/New_York):
- * - ROLLOVER:   17:00–17:59 America/New_York (Daily spread spike — skip)
- * - NY_KZ:      07:00–11:00 America/New_York (DST-aware NY Killzone)
- * - TRANSITION: 08:00–08:59 WITA (Pre-Asia transition — wait for Tokyo 09:00 WITA open)
- * - ASIA_KZ:    20:00–00:00 America/New_York (DST-aware ICT Asia Killzone, post-09:00 WITA)
- * - LONDON_KZ:  02:00–05:00 America/New_York (DST-aware London Killzone)
- * - ACTIVE:     Other open hours (valid for Expansion Pullback & Range Edge)
+ * Classifies the user's 3 core intraday Killzones + Rollover guard + Gold Weekend Closure (DST-exact for America/New_York):
+ * - WEEKEND_CLOSED: Fri >= 17:00 NY through Sun < 17:00 NY (Gold closed)
+ * - ROLLOVER:       Mon–Thu (and Sun 17:00 open) 17:00–17:59 America/New_York (Daily spread spike — skip)
+ * - NY_KZ:          07:00–11:00 America/New_York (DST-aware NY Killzone)
+ * - TRANSITION:     08:00–08:59 WITA (Pre-Asia transition — wait for Tokyo 09:00 WITA open)
+ * - ASIA_KZ:        20:00–00:00 America/New_York (DST-aware ICT Asia Killzone, post-09:00 WITA)
+ * - LONDON_KZ:      02:00–05:00 America/New_York (DST-aware London Killzone)
+ * - ACTIVE_FLOW:    Other open hours (valid for Expansion Pullback & Range Edge)
  */
 export function classifyUserKillzone(nowMs = Date.now()) {
   const ts = Number(nowMs);
   const witaH = getWitaHourFromMs(ts);
   const ny = getNyClockInfo(ts);
+  if (ny.isWeekendClosed) {
+    return {
+      id: 'WEEKEND_CLOSED',
+      label: 'Pasar Tutup · Akhir Pekan',
+      shortLabel: 'Pasar Tutup',
+      inKillzone: false,
+      isRollover: false,
+      isWeekendClosed: true,
+      isTransition: false,
+      witaWindow: 'Buka kembali Senin pagi WITA',
+      witaHour: witaH,
+      nyHour: ny.nyHour
+    };
+  }
   if (ny.nyHour === 17) {
     return {
       id: 'ROLLOVER',
-      label: 'Rollover Spread',
+      label: 'Jeda Pergantian Hari (Spread Lebar)',
       shortLabel: 'Rollover',
       inKillzone: false,
       isRollover: true,
+      isWeekendClosed: false,
+      isTransition: false,
       witaWindow: '05:00–06:59 WITA (DST/EST)',
       witaHour: witaH,
       nyHour: ny.nyHour
@@ -186,6 +215,7 @@ export function classifyUserKillzone(nowMs = Date.now()) {
       shortLabel: 'NY 07–11 NY',
       inKillzone: true,
       isRollover: false,
+      isWeekendClosed: false,
       witaWindow: '19:00–23:59 WITA (DST/EST)',
       witaHour: witaH,
       nyHour: ny.nyHour
@@ -198,6 +228,7 @@ export function classifyUserKillzone(nowMs = Date.now()) {
       shortLabel: 'Pra-Asia (<09 WITA)',
       inKillzone: false,
       isRollover: false,
+      isWeekendClosed: false,
       isTransition: true,
       witaWindow: '08:00–08:59 WITA · Tunggu 09:00',
       witaHour: witaH,
@@ -211,6 +242,7 @@ export function classifyUserKillzone(nowMs = Date.now()) {
       shortLabel: 'Asia 20–00 NY',
       inKillzone: true,
       isRollover: false,
+      isWeekendClosed: false,
       isTransition: false,
       witaWindow: '08:00–12:59 WITA (20–00 NY DST)',
       witaHour: witaH,
@@ -224,6 +256,7 @@ export function classifyUserKillzone(nowMs = Date.now()) {
       shortLabel: 'London 02–05 NY',
       inKillzone: true,
       isRollover: false,
+      isWeekendClosed: false,
       isTransition: false,
       witaWindow: '14:00–17:59 WITA (02–05 NY DST)',
       witaHour: witaH,
@@ -236,6 +269,7 @@ export function classifyUserKillzone(nowMs = Date.now()) {
     shortLabel: 'Alur Aktif',
     inKillzone: false,
     isRollover: false,
+    isWeekendClosed: false,
     isTransition: false,
     witaWindow: 'Standby Pullback / Range',
     witaHour: witaH,
@@ -779,6 +813,7 @@ export function analyzeAdaptivePlaybook({
   ngM15 = null,
   ngM5 = null,
   ngH1 = null,
+  unifiedDr = null,
   manualSide = ADAPTIVE_MANUAL_MODES.AUTO,
   trailMode = ADAPTIVE_TRAIL_MODES.R_STEP,
   closedOnly = false
@@ -834,11 +869,17 @@ export function analyzeAdaptivePlaybook({
   const effAsiaHigh = Number.isFinite(Number(kl.asiaHigh)) && Number(kl.asiaHigh) > 0 ? Number(kl.asiaHigh) : (Number.isFinite(Number(asiaHigh)) && Number(asiaHigh) > 0 ? Number(asiaHigh) : NaN);
   const effAsiaLow = Number.isFinite(Number(kl.asiaLow)) && Number(kl.asiaLow) > 0 ? Number(kl.asiaLow) : (Number.isFinite(Number(asiaLow)) && Number(asiaLow) > 0 ? Number(asiaLow) : NaN);
 
-  // Dealing Range — 100% synced to Chart Gold structural DR (never 24-bar rolling)
+  // Dealing Range — 100% synced to Chart Gold & Unified DR (never 24-bar rolling)
   let drHigh = NaN;
   let drLow = NaN;
   let drSource = 'FALLBACK_M15';
-  if (ngM15?.dealingRange && Number.isFinite(ngM15.dealingRange.rangeHigh) && Number.isFinite(ngM15.dealingRange.rangeLow) && ngM15.dealingRange.rangeHigh > ngM15.dealingRange.rangeLow) {
+  const uHi = Number(unifiedDr?.rHigh ?? unifiedDr?.rangeHigh ?? unifiedDr?.high);
+  const uLo = Number(unifiedDr?.rLow ?? unifiedDr?.rangeLow ?? unifiedDr?.low);
+  if (Number.isFinite(uHi) && Number.isFinite(uLo) && uHi > uLo) {
+    drHigh = uHi;
+    drLow = uLo;
+    drSource = 'UNIFIED_DR';
+  } else if (ngM15?.dealingRange && Number.isFinite(ngM15.dealingRange.rangeHigh) && Number.isFinite(ngM15.dealingRange.rangeLow) && ngM15.dealingRange.rangeHigh > ngM15.dealingRange.rangeLow) {
     drHigh = Number(ngM15.dealingRange.rangeHigh);
     drLow = Number(ngM15.dealingRange.rangeLow);
     drSource = 'CHART_GOLD_DR';
@@ -853,12 +894,13 @@ export function analyzeAdaptivePlaybook({
   }
   const drSpan = Number.isFinite(drHigh) && Number.isFinite(drLow) ? (drHigh - drLow) : 0;
   const drEq = Number.isFinite(drHigh) && Number.isFinite(drLow) ? Number(((drHigh + drLow) / 2).toFixed(2)) : NaN;
-  const drPos = drSpan > 0.5 && Number.isFinite(refPrice)
-    ? Math.min(1, Math.max(0, (refPrice - drLow) / drSpan))
-    : 0.5;
-  const drPct = Math.round(drPos * 100);
-  // Strict ICT 50% Equilibrium alignment matching Chart Gold badge (<48% Discount, >52% Premium)
-  const drZone = drPos > 0.52 ? 'PREMIUM' : (drPos < 0.48 ? 'DISCOUNT' : 'EQUILIBRIUM');
+  const rawDrPct = drSpan > 0.5 && Number.isFinite(refPrice)
+    ? ((refPrice - drLow) / drSpan) * 100
+    : 50;
+  const drPos = Math.min(1, Math.max(0, rawDrPct / 100));
+  const drPct = Math.min(100, Math.max(0, Math.round(rawDrPct)));
+  // Strict ICT 50% Equilibrium alignment matching Chart Gold badge (<47.5% Discount, >52.5% Premium)
+  const drZone = rawDrPct > 52.5 ? 'PREMIUM' : (rawDrPct < 47.5 ? 'DISCOUNT' : 'EQUILIBRIUM');
 
   // Active M15 FVG/OB/BB/iFVG zones — 100% synced to Chart Gold NextGen when supplied
   const ngM15Zones = extractZonesFromNextGen(ngM15, 'M15');
@@ -1304,14 +1346,14 @@ export function analyzeAdaptivePlaybook({
   const alignedDir = (effH4Dir !== 0 && effH4Dir === h1Dir && h1Dir === m15Dir) ? m15Dir : 0;
   const alignedSide = alignedDir === 1 ? 'BUY' : (alignedDir === -1 ? 'SELL' : null);
 
-  // Strict ICT 50% Equilibrium discipline: BUY in Discount/EQ (<=52%), SELL in Premium/EQ (>=48%)
-  const drAllowsSide = side => (side === 'BUY' ? drPos <= 0.52 : (side === 'SELL' ? drPos >= 0.48 : false));
+  // Strict ICT 50% Equilibrium discipline: BUY in Discount/EQ (<=52.5%), SELL in Premium/EQ (>=47.5%)
+  const drAllowsSide = side => (side === 'BUY' ? rawDrPct <= 52.5 : (side === 'SELL' ? rawDrPct >= 47.5 : false));
   const tappedM15Zone = alignedSide && drAllowsSide(alignedSide) ? findTappedZone(m15Zones, alignedSide) : null;
   const nearestM15Zone = alignedSide ? findNearestZone(m15Zones, alignedSide) : null;
   const tappedHtfZone = findTappedZone(htfZones, 'BUY') || findTappedZone(htfZones, 'SELL');
 
   const evaluateStatusForSide = (side, condMet, armedCond) => {
-    if (isWhipsaw || kz.isRollover) return 'BLOCKED';
+    if (isWhipsaw || kz.isRollover || kz.isWeekendClosed) return 'BLOCKED';
     if (!condMet || !side) return 'INACTIVE';
     const triggered = (side === 'BUY' && m5BullBreak) || (side === 'SELL' && m5BearBreak);
     if (armedCond && triggered) return 'TRIGGERED';
@@ -1416,20 +1458,24 @@ export function analyzeAdaptivePlaybook({
     || playbookStates.find(p => p.status === 'ARMED')
     || playbookStates.slice().sort((a, b) => rankStatus(b.status) - rankStatus(a.status))[0];
 
-  if (isWhipsaw || kz.isRollover) {
+  if (kz.isWeekendClosed || isWhipsaw || kz.isRollover) {
     activePlaybook = {
-      id: isWhipsaw ? 'WHIPSAW_SHIELD' : 'ROLLOVER_SHIELD',
-      name: isWhipsaw ? 'Perisai Whipsaw Aktif' : 'Jeda Rollover Harian',
-      shortName: isWhipsaw ? 'Whipsaw Shield' : 'Rollover',
+      id: kz.isWeekendClosed ? 'WEEKEND_SHIELD' : (isWhipsaw ? 'WHIPSAW_SHIELD' : 'ROLLOVER_SHIELD'),
+      name: kz.isWeekendClosed
+        ? 'Pasar Sedang Tutup (Akhir Pekan)'
+        : (isWhipsaw ? 'Kondisi Pasar Terlalu Liar' : 'Jeda Pergantian Hari (Spread Lebar)'),
+      shortName: kz.isWeekendClosed ? 'Pasar Tutup' : (isWhipsaw ? 'Pasar Liar' : 'Rollover'),
       tier: 'SHIELD',
       wfaTag: 'Proteksi Modal',
       targetStyle: 'NONE',
       side: null,
       status: 'BLOCKED',
       isRunner: false,
-      detail: isWhipsaw
-        ? `Volatilitas ekstrem acak (ATR Pct ${atrPct15}%, ER ${er15.toFixed(2)}). Tahan entry sampai arah jelas.`
-        : 'Jam rollover harian (17:00 NY) spread melebar. Tunggu sesi Asia buka.'
+      detail: kz.isWeekendClosed
+        ? 'Pasar emas tutup Jumat 17:00 NY s.d. Senin pagi WITA. Gunakan area pantau di bawah untuk persiapan pembukaan Senin.'
+        : (isWhipsaw
+          ? 'Gerakan harga sangat acak dan berisiko tersapu bolak-balik. Lebih aman menunggu arah jelas dulu.'
+          : 'Jam pergantian hari pasar (17:00 NY) spread melebar. Tunggu sesi Asia buka sekitar jam 09:00 WITA.')
     };
   }
 
@@ -1488,6 +1534,9 @@ export function analyzeAdaptivePlaybook({
   let trailing = { valid: false, mode, riskUsd: NaN, riskPips: NaN, steps: [], maxRunnerPrice: NaN };
   let alignmentNote = null;
   let alignmentLevel = 'ALIGNED'; // 'ALIGNED' | 'CAUTION' | 'CONFLICT'
+  let alignmentCategory = 'ALIGNED'; // 'ALIGNED' | 'WAIT_LOCATION' | 'COUNTER_TREND' | 'MARKET_CLOSED' | 'CAUTION'
+  let hasTrendConflict = false;
+  let hasLocationMismatch = false;
   let planWarnings = [];
 
   if (hasSetup && planSide) {
@@ -1538,6 +1587,7 @@ export function analyzeAdaptivePlaybook({
     const opposesH4 = effH4Dir !== 0 && ((planSide === 'BUY' && effH4Dir === -1) || (planSide === 'SELL' && effH4Dir === 1));
     const opposesH1 = h1Dir !== 0 && ((planSide === 'BUY' && h1Dir === -1) || (planSide === 'SELL' && h1Dir === 1));
     const opposesM15 = m15Dir !== 0 && ((planSide === 'BUY' && m15Dir === -1) || (planSide === 'SELL' && m15Dir === 1));
+    hasTrendConflict = opposesH4 || opposesH1 || opposesM15;
 
     if (opposesH4 && opposesH1) {
       warnings.push(`melawan H4/H1 ${dirToLabel(h1Dir)}`);
@@ -1555,43 +1605,60 @@ export function analyzeAdaptivePlaybook({
     }
 
     // Check Premium / Discount strictly at 50% Equilibrium (matching Chart Gold!)
-    if (planSide === 'SELL' && drPos < 0.48) {
+    if (planSide === 'SELL' && rawDrPct < 47.5) {
       warnings.push(`SELL di Zona Diskon (DR ${drPct}% — rawan mantul naik)`);
       hasHardConflict = true;
-    } else if (planSide === 'BUY' && drPos > 0.52) {
+      hasLocationMismatch = true;
+    } else if (planSide === 'BUY' && rawDrPct > 52.5) {
       warnings.push(`BUY di Zona Premium (DR ${drPct}% — rawan banting turun)`);
       hasHardConflict = true;
+      hasLocationMismatch = true;
     }
 
-    if (kz.isRollover) {
-      warnings.push('jam Rollover spread lebar');
+    if (kz.isWeekendClosed) {
+      warnings.push('pasar sedang tutup akhir pekan');
+      hasHardConflict = true;
+    } else if (kz.isRollover) {
+      warnings.push('jam pergantian hari (spread lebar)');
       hasHardConflict = true;
     } else if (kz.isTransition) {
-      warnings.push('jam Transisi pra-Asia (<09 WITA, likuiditas tipis)');
+      warnings.push('jam transisi sebelum sesi Asia buka (09:00 WITA)');
     } else if (!kz.inKillzone) {
-      warnings.push('di luar Killzone utama');
+      warnings.push('di luar jam ramai pasar');
     }
 
     if (isWhipsaw) {
-      warnings.push('Whipsaw ekstrem — tahan entry');
+      warnings.push('pasar terlalu acak — tahan entry');
       hasHardConflict = true;
     }
     if (activeRun && activeRun.side !== planSide) {
-      warnings.push(`melawan Liquidity Run ${activeRun.side}`);
+      warnings.push(`melawan dorongan kuat ${activeRun.side}`);
       hasHardConflict = true;
     }
     if (slInfo.slStatus === 'WIDE') {
-      warnings.push(`SL lebar (${Math.round(slInfo.risk * 10)}p) — kecilkan lot / skip`);
+      warnings.push(`SL agak lebar (${Math.round(slInfo.risk * 10)}p) — kecilkan lot`);
     }
     if (entryType === 'M5_TRIGGER' && Number.isFinite(entryAnchor)) {
       const opposingPools = planSide === 'BUY' ? freshPools.above : freshPools.below;
       const nearPool = opposingPools.find(p => Math.abs(p.price - entryAnchor) <= 1.5 && p.priority >= 4);
       if (nearPool) {
-        warnings.push(`trigger dekat ${nearPool.name} ($${nearPool.price.toFixed(2)}) — rawan Sweep`);
+        warnings.push(`trigger dekat ${nearPool.name} ($${nearPool.price.toFixed(2)}) — rawan sapuan`);
       }
     }
 
     planWarnings = warnings;
+    if (hasTrendConflict) {
+      alignmentCategory = 'COUNTER_TREND';
+    } else if (hasLocationMismatch) {
+      alignmentCategory = 'WAIT_LOCATION';
+    } else if (kz.isWeekendClosed) {
+      alignmentCategory = 'MARKET_CLOSED';
+    } else if (warnings.length) {
+      alignmentCategory = 'CAUTION';
+    } else {
+      alignmentCategory = 'ALIGNED';
+    }
+
     if (warnings.length) {
       alignmentLevel = hasHardConflict ? 'CONFLICT' : 'CAUTION';
       alignmentNote = `⚠ Peringatan: ${warnings.join(' · ')}.`;
@@ -1604,35 +1671,103 @@ export function analyzeAdaptivePlaybook({
     }
   }
 
-  // Honest 1-sentence tactical guidance in crisp Indonesian
+  // Plain-Indonesian Verdict & Human Guidance (zero confusing contradictions!)
+  let verdictStatusLabel = 'Pantau';
+  let verdictTitle = 'Memantau Kondisi Pasar';
+  let verdictKicker = 'Sinkron dengan Chart Gold';
   let headlineCue = '';
-  if (isManualOverride) {
-    const trigTxt = Number.isFinite(entryAnchor) ? `$${entryAnchor.toFixed(2)}` : 'zona POI / M5';
-    const slTxt = Number.isFinite(slInfo.sl) ? `$${slInfo.sl.toFixed(2)} (${Math.round(slInfo.risk * 10)}p)` : 'belum ada SL valid';
-    const entryDesc = entryType === 'POI_PULLBACK' && entryZone
-      ? `Pullback ${entryZone.kind} ${entryZone.tf} ${trigTxt} ($${entryZone.lo.toFixed(2)}–$${entryZone.hi.toFixed(2)})`
-      : `Trigger M5 ${trigTxt}`;
-    headlineCue = `Simulasi Manual ${planSide}: ${entryDesc} · SL ${slInfo.anchorLabel || 'Swing M5'} ${slTxt}.${alignmentNote ? ` ${alignmentNote}` : ''}`;
+
+  const entryZoneRangeTxt = entryZone
+    ? `${entryZone.kind} ${entryZone.tf} ($${entryZone.lo.toFixed(2)}–$${entryZone.hi.toFixed(2)})`
+    : 'area pantau';
+  const trigPriceTxt = Number.isFinite(entryAnchor) ? `$${entryAnchor.toFixed(2)}` : 'area entry';
+  const slSimpleTxt = Number.isFinite(slInfo.sl) ? `$${slInfo.sl.toFixed(2)} (${Math.round(slInfo.risk * 10)} pips)` : 'belum tersedia';
+  const tpSimpleTxt = Number.isFinite(tpInfo.price) ? `$${tpInfo.price.toFixed(2)} (${tpInfo.label})` : 'mengikuti trailing profit';
+  const closedPrefix = kz.isWeekendClosed ? 'Catatan: pasar sedang tutup akhir pekan. ' : '';
+
+  if (isManualOverride && planSide) {
+    if (alignmentCategory === 'COUNTER_TREND') {
+      verdictStatusLabel = kz.isWeekendClosed ? 'Simulasi (Tutup)' : 'Hati-hati · Lawan Tren';
+      verdictTitle = `Simulasi ${planSide} — Melawan Arah Tren Utama`;
+      verdictKicker = kz.isWeekendClosed ? 'Bekal pantau pembukaan Senin · Risiko tinggi' : 'Peta cadangan · Tren utama berlawanan';
+      const oppositeTrendTxt = planSide === 'SELL' ? 'masih naik' : 'masih turun';
+      const reasonPrefix = hasLocationMismatch
+        ? (planSide === 'SELL'
+          ? `Harga saat ini masih murah (${drPct}%), dan tren utama ${oppositeTrendTxt}.`
+          : `Harga saat ini masih mahal (${drPct}%), dan tren utama ${oppositeTrendTxt}.`)
+        : `Posisi harga sedang di area ${drPct}%, namun arah tren H4/H1/M15 masih berlawanan dengan ${planSide}.`;
+      headlineCue = `${closedPrefix}${reasonPrefix} Skenario ${planSide} hanya opsi cadangan jika harga memberi konfirmasi pembalikan di M5 sekitar ${trigPriceTxt} (SL ${slSimpleTxt}).`;
+    } else if (alignmentCategory === 'WAIT_LOCATION') {
+      verdictStatusLabel = kz.isWeekendClosed ? 'Simulasi (Tutup)' : 'Searah · Tunggu Harga Ideal';
+      verdictTitle = planSide === 'BUY'
+        ? `Simulasi BUY — Tren Naik, Tunggu Harga Turun Dulu`
+        : `Simulasi SELL — Tren Turun, Tunggu Harga Naik Dulu`;
+      verdictKicker = `Arah sudah searah · Posisi harga saat ini ${drPct}% (${planSide === 'BUY' ? 'terlalu tinggi' : 'terlalu rendah'})`;
+      const pullAction = planSide === 'BUY'
+        ? `Harga sekarang sudah tinggi (${drPct}%), jangan dikejar beli di atas. Tunggu harga turun dulu ke ${entryZone ? `area beli ${entryZoneRangeTxt}` : trigPriceTxt} lalu lihat pantulan M5`
+        : `Harga sekarang sudah rendah (${drPct}%), jangan dikejar jual di bawah. Tunggu harga naik dulu ke ${entryZone ? `area jual ${entryZoneRangeTxt}` : trigPriceTxt} lalu lihat penolakan M5`;
+      headlineCue = `${closedPrefix}Tren H4, H1, dan M15 memang mendukung ${planSide}. ${pullAction} (Entry ${trigPriceTxt}, SL ${slSimpleTxt}).`;
+    } else if (alignmentCategory === 'MARKET_CLOSED') {
+      verdictStatusLabel = 'Simulasi (Tutup)';
+      verdictTitle = `Rencana ${planSide} — Bekal Pembukaan Senin`;
+      verdictKicker = `Pasar tutup akhir pekan · Area ${drPct}%`;
+      headlineCue = `Pasar sedang tutup akhir pekan. Jika pembukaan Senin tetap menjaga arah ini, pantau area ${entryZone ? entryZoneRangeTxt : trigPriceTxt} dengan batas SL ${slSimpleTxt} dan target ${tpSimpleTxt}.`;
+    } else if (alignmentCategory === 'CAUTION') {
+      verdictStatusLabel = 'Simulasi · Waspada';
+      verdictTitle = `Rencana ${planSide} — Tunggu Konfirmasi Jelas`;
+      verdictKicker = 'Perlu konfirmasi candle M5 sebelum masuk';
+      headlineCue = `Pantau titik entry ${trigPriceTxt} (SL ${slSimpleTxt}, target ${tpSimpleTxt}). Pastikan candle M5 menutup meyakinkan terlebih dahulu.`;
+    } else {
+      verdictStatusLabel = 'Simulasi · Searah';
+      verdictTitle = `Rencana ${planSide} — Arah & Lokasi Selaras`;
+      verdictKicker = `Tren & area harga (${drPct}%) saling mendukung`;
+      headlineCue = `Arah tren, area harga (${drPct}%), dan sesi pasar mendukung ${planSide}. Tunggu sentuhan ${entryZone ? entryZoneRangeTxt : trigPriceTxt} + konfirmasi M5 (SL ${slSimpleTxt}, target ${tpSimpleTxt}).`;
+    }
   } else if (activePlaybook.status === 'BLOCKED') {
+    verdictStatusLabel = kz.isWeekendClosed ? 'Pasar Tutup' : 'Tahan Entry';
+    verdictTitle = activePlaybook.name;
+    verdictKicker = kz.isWeekendClosed ? 'Buka kembali Senin pagi WITA' : 'Lindungi modal dari kondisi kurang ideal';
     headlineCue = activePlaybook.detail;
   } else if (activePlaybook.status === 'TRIGGERED' && planSide) {
-    const slTxt = Number.isFinite(slInfo.sl) ? `$${slInfo.sl.toFixed(2)} (${Math.round(slInfo.risk * 10)}p)` : 'swing M5';
-    const tpTxt = Number.isFinite(tpInfo.price) ? `${tpInfo.label} $${tpInfo.price.toFixed(2)}` : 'Discovery · ikuti trailing';
-    headlineCue = `${activePlaybook.name} ${planSide} terkonfirmasi M5! SL ${slInfo.anchorLabel || 'Swing M5'} ${slTxt}, target Fresh: ${tpTxt}.`;
+    verdictStatusLabel = 'Siap Eksekusi';
+    verdictTitle = `Peluang ${planSide} Terkonfirmasi M5`;
+    verdictKicker = activePlaybook.shortName;
+    headlineCue = `Skenario ${activePlaybook.shortName} ${planSide} sudah terkonfirmasi candle M5! Titik entry ${trigPriceTxt}, batas rugi (SL) ${slSimpleTxt}, dan target ${tpSimpleTxt}.`;
   } else if (activePlaybook.status === 'ARMED' && planSide) {
-    const trigLvl = entryAnchor;
+    verdictStatusLabel = 'Siaga di Area';
+    verdictTitle = `Harga Masuk Area ${planSide} — Tunggu Konfirmasi M5`;
+    verdictKicker = activePlaybook.shortName;
     headlineCue = activeRun
-      ? `${activeRun.warning} Siap ikut arah ${planSide} bila M5 konfirmasi di ${Number.isFinite(trigLvl) ? `$${trigLvl.toFixed(2)}` : 'breakout M5'}.`
+      ? `Harga sedang bergerak cepat searah ${planSide}. Tunggu konfirmasi M5 di ${trigPriceTxt} sebelum masuk (SL ${slSimpleTxt}).`
       : entryType === 'POI_PULLBACK' && entryZone
-        ? `${activePlaybook.name} ${planSide} SIAGA di ${entryZone.kind} ${entryZone.tf} ($${entryZone.lo.toFixed(2)}–$${entryZone.hi.toFixed(2)}). Tunggu retest CE $${entryZone.ce.toFixed(2)} + konfirmasi close M5.`
-        : `${activePlaybook.name} ${planSide} SIAGA di lokasi Chart Gold. Zoom in M5 — tunggu close M5 tembus ${Number.isFinite(trigLvl) ? `$${trigLvl.toFixed(2)}` : 'swing M5 terdekat'}.`;
+        ? `Harga masuk ke area ${entryZoneRangeTxt}. Sabar tunggu candle M5 menutup searah ${planSide} di sekitar ${trigPriceTxt} sebelum entry (SL ${slSimpleTxt}).`
+        : `Harga sudah berada di lokasi ideal untuk ${planSide}. Tunggu candle M5 menutup menembus ${trigPriceTxt} agar lebih aman.`;
   } else if (regime === 'RANGING') {
-    headlineCue = `Market Ranging (DR ${drPct}%). Jangan entry di tengah — tunggu reaksi di area pantau Chart Gold.`;
+    verdictStatusLabel = 'Tahan Dulu';
+    verdictTitle = 'Pasar Bergerak Mendatar (Sideways)';
+    verdictKicker = `Posisi harga di tengah (${drPct}%) — rawan bolak-balik`;
+    headlineCue = `Pasar sedang bolak-balik di tengah area (${drPct}%). Jangan masuk di tengah — tunggu harga sampai ke area jual atas atau area beli bawah dulu.`;
   } else if (!alignedSide) {
-    headlineCue = `Struktur H4 (${dirToLabel(effH4Dir)}), H1 (${dirToLabel(h1Dir)}), M15 (${dirToLabel(m15Dir)}) belum seragam (DR ${drPct}% · ${drZone}). Tahan entry — pantau zona Chart Gold di bawah.`;
+    verdictStatusLabel = 'Tahan Dulu';
+    verdictTitle = 'Arah Timeframe Besar & Kecil Belum Kompak';
+    verdictKicker = `H4 ${dirToLabel(effH4Dir)} · H1 ${dirToLabel(h1Dir)} · M15 ${dirToLabel(m15Dir)}`;
+    headlineCue = `Timeframe besar (${dirToLabel(effH4Dir)}/${dirToLabel(h1Dir)}) dan M15 (${dirToLabel(m15Dir)}) masih berlawanan arah. Lebih aman tahan posisi sambil memantau batas atas atau bawah di bawah ini.`;
+  } else if (alignedSide && !drAllowsSide(alignedSide)) {
+    verdictStatusLabel = 'Tahan Dulu';
+    verdictTitle = alignedSide === 'BUY'
+      ? `Tren Naik, Tapi Harga Masih Kemahalan (${drPct}%)`
+      : `Tren Turun, Tapi Harga Masih Kemurahan (${drPct}%)`;
+    verdictKicker = alignedSide === 'BUY'
+      ? 'Jangan kejar beli di pucuk — tunggu harga turun dulu'
+      : 'Jangan kejar jual di bawah — tunggu harga memantul naik';
+    headlineCue = alignedSide === 'BUY'
+      ? `Semua timeframe utama (H4, H1, M15) sepakat naik, tetapi posisi harga sekarang masih tinggi (${drPct}%). Sabar tunggu harga turun ke area beli di bawah ini.`
+      : `Semua timeframe utama (H4, H1, M15) sepakat turun, tetapi posisi harga sekarang masih rendah (${drPct}%). Sabar tunggu harga naik ke area jual di bawah ini.`;
   } else {
-    const baseDetail = String(activePlaybook.detail || '').trim().replace(/[.]+$/, '');
-    headlineCue = `${baseDetail}. Belum ada trigger entry — tunggu harga menyentuh zona Chart Gold atau sweep likuiditas.`;
+    verdictStatusLabel = 'Pantau';
+    verdictTitle = `Tren ${alignedSide === 'BUY' ? 'Naik' : 'Turun'} — Belum Masuk Area Entry`;
+    verdictKicker = 'Menunggu harga mendekati area pantau';
+    headlineCue = `Arah pasar cenderung ${alignedSide === 'BUY' ? 'naik' : 'turun'}, namun harga belum menyentuh area pantau maupun memberi konfirmasi M5. Tunggu di area bawah/atas yang tertera.`;
   }
 
   return {
@@ -1643,10 +1778,10 @@ export function analyzeAdaptivePlaybook({
     killzone: kz,
     regime: {
       code: regime,
-      label: regime === 'EXPANSION' ? 'Expansion (Tren Kuat)'
-        : regime === 'BALANCED' ? 'Balanced (Tren Sehat)'
-        : regime === 'RANGING' ? 'Ranging (Sideways)'
-        : 'Whipsaw Shield',
+      label: regime === 'EXPANSION' ? 'Tren Kuat'
+        : regime === 'BALANCED' ? 'Tren Sehat'
+        : regime === 'RANGING' ? 'Sideways (Mendatar)'
+        : 'Kondisi Liar',
       er15,
       atrPct15,
       atr15,
@@ -1704,10 +1839,16 @@ export function analyzeAdaptivePlaybook({
       triggerHigh: m5TriggerHigh,
       triggerLow: m5TriggerLow,
       alignmentLevel,
+      alignmentCategory,
+      hasTrendConflict,
+      hasLocationMismatch,
       warnings: planWarnings,
       alignmentNote,
       trailing
     },
+    verdictStatusLabel,
+    verdictTitle,
+    verdictKicker,
     headlineCue
   };
 }
@@ -1858,7 +1999,7 @@ export function backfillAdaptivePlaybookTrades({
     if (isSwingHigh(m5, m5Center, 2, 2)) { m5SwingH.push({ price: m5[m5Center].h }); if (m5SwingH.length > 12) m5SwingH.shift(); }
     if (isSwingLow(m5, m5Center, 2, 2)) { m5SwingL.push({ price: m5[m5Center].l }); if (m5SwingL.length > 12) m5SwingL.shift(); }
 
-    if (kz.isRollover || m15Ptr < 22 || m5SwingH.length < 2 || m5SwingL.length < 2) continue;
+    if (kz.isRollover || kz.isWeekendClosed || m15Ptr < 22 || m5SwingH.length < 2 || m5SwingL.length < 2) continue;
 
     const er15 = computeEfficiencyRatio(m15, m15Ptr, 20);
     const atrPct15 = computeAtrPercentile(m15Atr, m15Ptr, 80);

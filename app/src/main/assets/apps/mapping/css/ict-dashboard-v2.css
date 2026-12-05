@@ -1292,7 +1292,7 @@ html[data-theme="light"] .poi-regime-pill.is-sideways {
 
 /* Floating FAB Clearance */
 #amy-local-fab {
-  bottom: 22px !important;
+  bottom: 20px !important;
   right: 16px !important;
   z-index: 9999 !important;
   opacity: 0.92 !important;
@@ -1326,7 +1326,14 @@ html[data-theme="light"] .poi-regime-pill.is-sideways {
     padding: 3px 9px;
   }
   body.amyfx-module--ict main#app {
-    padding: 2px 12px 92px;
+    padding: 2px 12px 116px;
+  }
+  body.amyfx-module--ict #amy-local-fab {
+    bottom: 10px !important;
+    right: 12px !important;
+    padding: 5px 10px !important;
+    min-height: 30px !important;
+    font-size: 10.5px !important;
   }
   body.amyfx-module--ict main article.cockpit-card {
     padding: 14px !important;
@@ -7166,16 +7173,34 @@ body.amyfx-module--ict .poi-secondary-actions .cockpit-journal-btn {
 /* Mobile Responsive Polish V5 (390px) */
 @media (max-width: 640px) {
   .cockpit-mode-bar {
-    gap: 8px;
+    gap: 6px;
+    flex-wrap: nowrap;
+    max-width: 100%;
   }
   .cockpit-mode-tabs {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: auto;
+    min-width: 0;
+    display: inline-flex;
+    padding: 3px;
+    gap: 2px;
+  }
+  body.amyfx-module--mapping button.cockpit-mode-tab {
+    min-height: 30px;
+    padding: 5px 9px;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+  .cockpit-mode-count {
+    font-size: 11px;
   }
   .cockpit-mode-meta {
-    width: 100%;
-    justify-content: space-between;
+    width: auto;
+    min-width: 0;
+    flex-shrink: 1;
+    justify-content: flex-end;
+  }
+  .cockpit-mode-clock {
+    font-size: 10.5px;
   }
   .hero-condition-row {
     gap: 8px;
@@ -7240,6 +7265,19 @@ body.amyfx-module--ict .poi-secondary-actions .cockpit-journal-btn {
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+.adp-mode-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.adp-mode-lbl {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ck-muted);
 }
 
 .adp-calm-sess {
@@ -8069,9 +8107,9 @@ body.amyfx-module--ict .adp-num.is-muted { color: var(--ck-muted); font-weight: 
   }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 600px) {
   .adaptive-deck--calm {
-    padding: 16px 16px 12px;
+    padding: 16px 16px 14px;
     gap: 14px;
   }
   .adp-calm-meta {
@@ -8081,7 +8119,27 @@ body.amyfx-module--ict .adp-num.is-muted { color: var(--ck-muted); font-weight: 
   }
   .adp-calm-right {
     width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .adp-mode-group {
+    width: 100%;
     justify-content: space-between;
+  }
+  .adp-mode-seg {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  body.amyfx-module--ict .adp-mode-btn {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  .adp-col-head {
+    flex-wrap: wrap;
+    gap: 8px;
   }
   .adp-watch-row {
     flex-direction: column;

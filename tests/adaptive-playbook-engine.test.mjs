@@ -948,3 +948,121 @@ test('Regression 7: DST-aware America/New_York killzones for London (02-05 NY), 
   assert.equal(preRollover.nyDayKey, '2026-05-14');
   assert.equal(postRollover.nyDayKey, '2026-05-15');
 });
+
+test('Weekend closure guard distinguishes Fri >= 17:00 NY..Sun < 17:00 NY from weekday Daily Rollover', () => {
+  // Friday 17:05 NY (May 15 2026 EDT = 21:05 UTC) -> WEEKEND_CLOSED (NOT ROLLOVER!)
+  const friCloseMs = Date.UTC(2026, 4, 15, 21, 5, 0);
+  const friKz = classifyUserKillzone(friCloseMs);
+  assert.equal(friKz.id, 'WEEKEND_CLOSED');
+  assert.equal(friKz.isWeekendClosed, true);
+  assert.equal(friKz.isRollover, false);
+
+  // Saturday 12:00 NY (May 16 2026 EDT = 16:00 UTC) -> WEEKEND_CLOSED
+  const satMs = Date.UTC(2026, 4, 16, 16, 0, 0);
+  const satKz = classifyUserKillzone(satMs);
+  assert.equal(satKz.id, 'WEEKEND_CLOSED');
+  assert.equal(satKz.isWeekendClosed, true);
+  assert.equal(satKz.isRollover, false);
+
+  // Sunday 16:55 NY (May 17 2026 EDT = 20:55 UTC) -> WEEKEND_CLOSED
+  const sunBeforeOpenMs = Date.UTC(2026, 4, 17, 20, 55, 0);
+  const sunBeforeKz = classifyUserKillzone(sunBeforeOpenMs);
+  assert.equal(sunBeforeKz.id, 'WEEKEND_CLOSED');
+  assert.equal(sunBeforeKz.isWeekendClosed, true);
+
+  // Sunday 17:05 NY (May 17 2026 EDT = 21:05 UTC) -> Market reopens (ROLLOVER hour, not weekend closed)
+  const sunOpenMs = Date.UTC(2026, 4, 17, 21, 5, 0);
+  const sunOpenKz = classifyUserKillzone(sunOpenMs);
+  assert.equal(sunOpenKz.isWeekendClosed, false);
+  assert.equal(sunOpenKz.id, 'ROLLOVER');
+
+  const baseSec = Math.floor(satMs / 1000);
+  const h1 = makeTrendingBars(60, baseSec - 60 * 3600, 3600, 4400, 1.4, 1.5);
+  const m15 = makeTrendingBars(60, baseSec - 60 * 900, 900, 4440, 0.7, 1.2);
+  const m5 = makeRangingBars(40, baseSec - 40 * 300, 300, 4494, 1.5);
+  const weekendRes = analyzeAdaptivePlaybook({
+    h1Candles: h1,
+    m15Candles: m15,
+    m5Candles: m5,
+    livePrice: 4494,
+    nowMs: satMs,
+    manualSide: ADAPTIVE_MANUAL_MODES.AUTO
+  });
+  assert.equal(weekendRes.activePlaybook.id, 'WEEKEND_SHIELD');
+  assert.match(weekendRes.verdictTitle, /Pasar Sedang Tutup/i);
+  assert.doesNotMatch(weekendRes.verdictTitle, /Rollover/i);
+  assert.equal(weekendRes.executionPlan.hasSetup, false);
+});
+
+test('unifiedDr single source of truth & alignmentCategory clearly separate WAIT_LOCATION from COUNTER_TREND', () => {
+  const nowSec = Math.floor(Date.UTC(2026, 4, 14, 10, 0, 0) / 1000);
+  const h1Bull = makeTrendingBars(70, nowSec - 70 * 3600, 3600, 4350, 1.6, 1.8);
+  const m15Bull = makeTrendingBars(70, nowSec - 70 * 900, 900, 4430, 0.8, 1.3);
+  const m5Wave = makeRangingBars(50, nowSec - 50 * 300, 300, 4494, 1.5);
+  // DR 4400..4500, live 4494 => exact 94% Premium (even if ngM15 has slightly wider DR)
+  const unifiedDr = { rLow: 4400, rHigh: 4500 };
+  const mockNgM15 = {
+    structure: { trend: 'BULL' },
+    dealingRange: { rangeLow: 4380, rangeHigh: 4505, eq: 4442.5 },
+    keyLevels: { pdh: 4502, pdhConsumed: false, pdl: 4398, pdlConsumed: false },
+    liquidity: { bsl: [], ssl: [], sweeps: [], latestSweep: null },
+    dol: { poolsAbove: [{ level: 4502, name: 'PDH' }], poolsBelow: [{ level: 4460, name: 'SSL M15' }] },
+    poi: {
+      ob: [{ side: 'BUY', top: 4445, bot: 4438, ce: 4441.5, mitigated: false, lifecycle: 'FRESH' }],
+      fvg: [],
+      bb: [],
+      ifvg: []
+    }
+  };
+  const mockNgH1 = { structure: { trend: 'BULL' }, poi: { ob: [], fvg: [], bb: [], ifvg: [] } };
+
+  // Manual BUY when H4/H1/M15 all BULL and price at 94% Premium -> WAIT_LOCATION (NOT Melawan!)
+  const buyWaitLoc = analyzeAdaptivePlaybook({
+    h1Candles: h1Bull,
+    m15Candles: m15Bull,
+    m5Candles: m5Wave,
+    livePrice: 4494,
+    nowMs: nowSec * 1000,
+    ngM15: mockNgM15,
+    ngH1: mockNgH1,
+    unifiedDr,
+    manualSide: ADAPTIVE_MANUAL_MODES.BUY
+  });
+  assert.equal(buyWaitLoc.regime.drSource, 'UNIFIED_DR');
+  assert.equal(buyWaitLoc.regime.drPct, 94);
+  assert.equal(buyWaitLoc.regime.drZone, 'PREMIUM');
+  assert.equal(buyWaitLoc.executionPlan.alignmentCategory, 'WAIT_LOCATION');
+  assert.equal(buyWaitLoc.executionPlan.hasTrendConflict, false);
+  assert.equal(buyWaitLoc.executionPlan.hasLocationMismatch, true);
+  assert.match(buyWaitLoc.verdictTitle, /Tunggu Harga Turun/i);
+  assert.doesNotMatch(buyWaitLoc.verdictTitle, /Melawan|Berlawanan/i);
+
+  // Manual SELL against H4/H1/M15 BULL -> COUNTER_TREND (Melawan Arah Tren Utama)
+  const sellCounter = analyzeAdaptivePlaybook({
+    h1Candles: h1Bull,
+    m15Candles: m15Bull,
+    m5Candles: m5Wave,
+    livePrice: 4494,
+    nowMs: nowSec * 1000,
+    ngM15: mockNgM15,
+    ngH1: mockNgH1,
+    unifiedDr,
+    manualSide: ADAPTIVE_MANUAL_MODES.SELL
+  });
+  assert.equal(sellCounter.executionPlan.alignmentCategory, 'COUNTER_TREND');
+  assert.equal(sellCounter.executionPlan.hasTrendConflict, true);
+  assert.match(sellCounter.verdictTitle, /Melawan Arah Tren Utama/i);
+});
+
+test('Mapping cockpit HTML preserves Chart Gold parity, hides duplicate POI setup card, and keeps R-Step inside disclosure', () => {
+  const html = fs.readFileSync('app/src/main/assets/apps/mapping/index.html', 'utf8');
+  assert.match(html, /class="price-map gold-price-panel"/);
+  assert.match(html, /id="card-poi-cockpit"[^>]*hidden/);
+  const adpDiscTrailing = html.slice(html.indexOf('id="adp-disc-trailing"'));
+  const closeDiscIdx = adpDiscTrailing.indexOf('</details>');
+  assert.ok(closeDiscIdx > 0);
+  const trailingSection = adpDiscTrailing.slice(0, closeDiscIdx);
+  assert.match(trailingSection, /id="btn-trail-mode-rstep"/);
+  assert.match(trailingSection, /id="btn-trail-mode-fixed"/);
+});
+

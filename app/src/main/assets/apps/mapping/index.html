@@ -151,7 +151,7 @@
     <nav class="cockpit-mode-bar" aria-label="Mode tampilan Mapping">
       <div class="cockpit-mode-tabs" role="tablist" aria-label="Pilih mode Mapping">
         <button type="button" role="tab" id="tab-workspace-exec" class="cockpit-mode-tab is-active" data-workspace-tab="EXECUTION" aria-selected="true" aria-controls="cockpit-view-execution">
-          <span>Eksekusi</span>
+          <span>Rencana Eksekusi</span>
         </button>
         <button type="button" role="tab" id="tab-workspace-audit" class="cockpit-mode-tab" data-workspace-tab="AUDIT" aria-selected="false" aria-controls="cockpit-view-audit">
           <span>Riwayat &amp; Audit</span>
@@ -159,10 +159,6 @@
         </button>
       </div>
       <div class="cockpit-mode-meta">
-        <div class="cockpit-session-switch cockpit-trail-switch" role="group" aria-label="Mode Step-Trailing SL">
-          <button type="button" id="btn-trail-mode-rstep" class="cockpit-session-btn is-active" data-trail-mode="R_STEP" aria-pressed="true" title="Auto R-Step (BEP +1.2R selalu ≤ TP1 · Lock +1.0R @ +2.2R · Step +1R)">R-Step 1.2R</button>
-          <button type="button" id="btn-trail-mode-fixed" class="cockpit-session-btn" data-trail-mode="FIXED_USD" aria-pressed="false" title="Gaya Manual Pips (+80p BEP · +150p Lock +50p · Tiap +50p naik +50p)">Pips 80/150</button>
-        </div>
         <span class="cockpit-mode-clock" id="hero-clock">— WITA</span>
       </div>
     </nav>
@@ -186,91 +182,97 @@
     </div>
 
     <!-- ══════════════════════════════════════
-         1B. KOKPIT PETA FAKTA & TRIGGER M5 (Sinkron 100% Chart Gold)
-         Anti-Sinyal Paksa · Auto | BUY | SELL · Trigger M5 · SL Swing M5
+         1B. KOKPIT KEPUTUSAN HARIAN (Sinkron 100% Chart Gold)
          ══════════════════════════════════════ -->
-    <article id="card-adaptive-cockpit" class="cockpit-card adaptive-deck adaptive-deck--calm" aria-label="Kokpit Peta Fakta dan Trigger M5">
-      <!-- Baris 1: Konteks Ringkas + Mode Kemudi (Auto | BUY | SELL) -->
+    <article id="card-adaptive-cockpit" class="cockpit-card adaptive-deck adaptive-deck--calm" aria-label="Rencana Eksekusi XAU/USD">
+      <!-- Baris 1: Ringkasan Kondisi + Skenario (Auto | BUY | SELL) -->
       <div class="adp-calm-meta">
-        <span id="adp-calm-context-line" class="adp-calm-ctx">Menyelaraskan H4 · H1 · M15 · M5…</span>
+        <span id="adp-calm-context-line" class="adp-calm-ctx">Membaca arah pasar H4 · H1 · M15…</span>
         <div class="adp-calm-right">
           <span id="adp-calm-session-line" class="adp-calm-sess">—</span>
-          <div class="adp-mode-seg" role="group" aria-label="Mode Eksekusi Kokpit">
-            <button type="button" class="adp-mode-btn is-active" id="btn-adp-mode-auto" data-adp-mode="AUTO" aria-pressed="true">Auto</button>
-            <button type="button" class="adp-mode-btn" id="btn-adp-mode-buy" data-adp-mode="BUY" aria-pressed="false">BUY</button>
-            <button type="button" class="adp-mode-btn" id="btn-adp-mode-sell" data-adp-mode="SELL" aria-pressed="false">SELL</button>
+          <div class="adp-mode-group">
+            <span class="adp-mode-lbl">Skenario:</span>
+            <div class="adp-mode-seg" role="group" aria-label="Pilih skenario rencana">
+              <button type="button" class="adp-mode-btn is-active" id="btn-adp-mode-auto" data-adp-mode="AUTO" aria-pressed="true">Auto</button>
+              <button type="button" class="adp-mode-btn" id="btn-adp-mode-buy" data-adp-mode="BUY" aria-pressed="false">BUY</button>
+              <button type="button" class="adp-mode-btn" id="btn-adp-mode-sell" data-adp-mode="SELL" aria-pressed="false">SELL</button>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Baris 2: Satu Keputusan Utama (Focal Anchor Tunggal) -->
+      <!-- Baris 2: Satu Keputusan Utama -->
       <div class="adp-verdict-hero is-standby" id="adp-decision-strip">
         <div class="adp-verdict-kicker-row">
           <span class="adp-status-text" id="adp-status-tag">Pantau</span>
           <span class="adp-sep" aria-hidden="true">·</span>
-          <span class="adp-side-text" id="adp-side-tag">No Trade</span>
+          <span class="adp-side-text" id="adp-side-tag">Tunggu</span>
           <span class="adp-sep" aria-hidden="true">·</span>
-          <span class="adp-target-text" id="adp-target-mode-tag">Sinkron Chart Gold</span>
+          <span class="adp-target-text" id="adp-target-mode-tag">Sinkron dengan Chart Gold</span>
         </div>
-        <h2 class="adp-verdict-title" id="adp-playbook-name">Memindai Peta Chart Gold…</h2>
-        <p class="adp-verdict-cue" id="adp-headline-cue">Menyelaraskan zona POI, Dealing Range, dan konfirmasi zoom-in M5 dari Chart Gold…</p>
+        <h2 class="adp-verdict-title" id="adp-playbook-name">Memindai Kondisi Pasar…</h2>
+        <p class="adp-verdict-cue" id="adp-headline-cue">Sedang menyelaraskan arah tren dan area harga dari Chart Gold…</p>
       </div>
 
-      <!-- Peta Area Pantau Chart Gold (Hanya tampil saat Auto = Pantau / No Trade) -->
+      <!-- Area Pantau Chart Gold (Tampil saat Auto menahan posisi) -->
       <div class="adp-watch-zones" id="adp-watch-zones" aria-label="Area Pantau Chart Gold" hidden>
         <div class="adp-watch-row">
-          <span class="adp-watch-k is-sell">Pantau Atas</span>
+          <span class="adp-watch-k is-sell">Area Jual (Atas)</span>
           <strong class="adp-watch-v" id="adp-watch-upper">—</strong>
         </div>
         <div class="adp-watch-row">
-          <span class="adp-watch-k is-buy">Pantau Bawah</span>
+          <span class="adp-watch-k is-buy">Area Beli (Bawah)</span>
           <strong class="adp-watch-v" id="adp-watch-lower">—</strong>
         </div>
       </div>
 
-      <!-- Baris 3: Tiga Angka Utama (Trigger M5 · SL Swing M5 · Target Fresh & BEP) -->
-      <div class="adp-three-nums" id="adp-three-nums" aria-label="Tiga Angka Eksekusi Utama">
+      <!-- Baris 3: Tiga Angka Utama -->
+      <div class="adp-three-nums" id="adp-three-nums" aria-label="Tiga Angka Rencana Trading">
         <div class="adp-metric-block">
-          <span class="adp-metric-lbl">Zona Entry / Trigger M5</span>
+          <span class="adp-metric-lbl">Titik Entry</span>
           <strong class="adp-metric-val is-muted" id="adp-plan-entry">—</strong>
-          <span class="adp-metric-sub" id="adp-m5-state-label">Menunggu setup valid</span>
+          <span class="adp-metric-sub" id="adp-m5-state-label">Menunggu peluang valid</span>
         </div>
         <div class="adp-metric-block">
-          <span class="adp-metric-lbl">SL Struktural (POI / M5)</span>
+          <span class="adp-metric-lbl">Batas Rugi (SL)</span>
           <strong class="adp-metric-val is-muted" id="adp-plan-sl">—</strong>
           <span class="adp-metric-sub" id="adp-risk-badge">Risiko —</span>
         </div>
         <div class="adp-metric-block">
-          <span class="adp-metric-lbl">Target Fresh &amp; BEP</span>
+          <span class="adp-metric-lbl">Target Profit (TP)</span>
           <strong class="adp-metric-val is-muted" id="adp-plan-swing-tp">—</strong>
-          <span class="adp-metric-sub" id="adp-target-bep-sub">BEP — · Runner —</span>
+          <span class="adp-metric-sub" id="adp-target-bep-sub">BEP — · Target lanjut —</span>
         </div>
       </div>
 
-      <!-- Baris 4: Satu Aksi Utama + Dua Aksi Sekunder Tenang -->
+      <!-- Baris 4: Aksi Cepat -->
       <div class="adp-calm-actions">
-        <button type="button" class="adp-cta-primary" id="btn-adp-lot">Hitung Lot M5</button>
+        <button type="button" class="adp-cta-primary" id="btn-adp-lot">Hitung Lot &amp; Risiko</button>
         <div class="adp-calm-sec-group">
-          <button type="button" class="adp-cta-sec" id="btn-adp-alarm">Alarm M5</button>
-          <button type="button" class="adp-cta-sec" id="btn-adp-journal">Catat</button>
+          <button type="button" class="adp-cta-sec" id="btn-adp-alarm">Pasang Alarm</button>
+          <button type="button" class="adp-cta-sec" id="btn-adp-journal">Catat Jurnal</button>
         </div>
       </div>
 
-      <!-- Baris 5: Progressive Disclosure (Tertutup Default agar Zero Paralize) -->
+      <!-- Baris 5: Detail Lanjutan (Tertutup Default) -->
       <div class="adp-disclosures">
-        <!-- Disclosure A: Tangga Step-Trailing & Konfirmasi Zoom-In M5 -->
+        <!-- Disclosure A: Aturan Geser SL & Level Konfirmasi M5 -->
         <details class="adp-disclosure" id="adp-disc-trailing">
           <summary class="adp-disclosure-sum">
-            <span class="adp-disclosure-title">Tangga Step-Trailing &amp; Level M5</span>
+            <span class="adp-disclosure-title">Aturan Geser SL (BEP &amp; Kunci Profit) + Level M5</span>
             <span class="adp-disclosure-meta" id="adp-disc-trail-meta">R-Step 1.2R</span>
           </summary>
           <div class="adp-disclosure-body adp-disc-two-col">
-            <section class="adp-sub-col" aria-label="Tangga Step-Trailing SL">
+            <section class="adp-sub-col" aria-label="Tangga Geser SL">
               <div class="adp-col-head">
-                <span>Step-Trailing SL</span>
-                <span class="adp-col-sub" id="adp-trail-mode-caption">R-Step (+1.2R BEP ≤ TP1 · +2.2R Lock +1R)</span>
+                <span>Aturan Geser SL</span>
+                <div class="cockpit-session-switch cockpit-trail-switch" role="group" aria-label="Pilih cara hitung geser SL">
+                  <button type="button" id="btn-trail-mode-rstep" class="cockpit-session-btn is-active" data-trail-mode="R_STEP" aria-pressed="true" title="Otomatis berdasarkan rasio risiko (BEP +1.2R, kunci +1R di +2.2R)">R-Step 1.2R</button>
+                  <button type="button" id="btn-trail-mode-fixed" class="cockpit-session-btn" data-trail-mode="FIXED_USD" aria-pressed="false" title="Berdasarkan jarak pips (+80p BEP, +150p kunci +50p)">Pips 80/150</button>
+                </div>
               </div>
-              <table class="adp-trail-table" aria-label="Tangga Proteksi Profit Step Trailing">
+              <span class="adp-col-sub" id="adp-trail-mode-caption">R-Step (+1.2R BEP ≤ TP1 · +2.2R Kunci +1R)</span>
+              <table class="adp-trail-table" aria-label="Tangga Proteksi Profit">
                 <thead>
                   <tr>
                     <th>Tahap</th>
@@ -279,48 +281,48 @@
                   </tr>
                 </thead>
                 <tbody id="adp-trail-tbody">
-                  <tr><td colspan="3" class="adp-trail-empty">Menghitung tangga trailing…</td></tr>
+                  <tr><td colspan="3" class="adp-trail-empty">Menghitung tangga geser SL…</td></tr>
                 </tbody>
               </table>
             </section>
 
-            <section class="adp-sub-col" aria-label="Level Konfirmasi Zoom-In M5">
+            <section class="adp-sub-col" aria-label="Level Konfirmasi M5 dan Zona Besar">
               <div class="adp-col-head">
-                <span>Zoom-In M5 &amp; Radar HTF</span>
+                <span>Konfirmasi M5 &amp; Area Besar</span>
                 <span class="adp-col-sub" id="adp-plan-runner-tp">—</span>
               </div>
               <div class="adp-kv-list">
                 <div class="adp-kv-row">
-                  <span>Break BUY (M5 High)</span>
+                  <span>Konfirmasi Beli (Tembus Atas M5)</span>
                   <strong class="adp-num is-buy" id="adp-m5-high">—</strong>
                 </div>
                 <div class="adp-kv-row">
-                  <span>Break SELL (M5 Low)</span>
+                  <span>Konfirmasi Jual (Tembus Bawah M5)</span>
                   <strong class="adp-num is-sell" id="adp-m5-low">—</strong>
                 </div>
                 <div class="adp-kv-row">
-                  <span>Sweep Terakhir</span>
+                  <span>Sapuan Likuiditas Terakhir</span>
                   <strong class="adp-num" id="adp-sweep-state">Belum ada</strong>
                 </div>
                 <div class="adp-kv-row">
-                  <span>Radar POI H4/H1</span>
-                  <strong class="adp-num" id="adp-htf-radar">Bebas hambatan POI H4/H1</strong>
+                  <span>Hambatan Zona Besar (H4/H1)</span>
+                  <strong class="adp-num" id="adp-htf-radar">Bebas hambatan zona H4/H1</strong>
                 </div>
               </div>
             </section>
           </div>
         </details>
 
-        <!-- Disclosure B: 4 Playbook Adaptif & Telemetri Rezim -->
+        <!-- Disclosure B: 4 Skenario Pasar & Arah 4 Timeframe -->
         <details class="adp-disclosure" id="adp-disc-playbooks">
           <summary class="adp-disclosure-sum">
-            <span class="adp-disclosure-title">Status 4 Playbook &amp; Rezim Pasar</span>
-            <span class="adp-disclosure-meta" id="adp-disc-pb-meta">4 Playbook · 4-TF</span>
+            <span class="adp-disclosure-title">Detail Kondisi Pasar (4 Timeframe &amp; 4 Skenario)</span>
+            <span class="adp-disclosure-meta" id="adp-disc-pb-meta">4 Skenario · 4-TF</span>
           </summary>
           <div class="adp-disclosure-body">
             <div class="adp-telemetry-bar">
               <span class="adp-tel-group">
-                <strong id="adp-regime-badge" class="adp-regime-inline is-balanced">Balanced</strong>
+                <strong id="adp-regime-badge" class="adp-regime-inline is-balanced">Tren Sehat</strong>
                 <span class="adp-sep" aria-hidden="true">·</span>
                 <span id="adp-regime-metrics" class="adp-mono-meta">ER — · ATR% — · M5 ATR —</span>
               </span>
@@ -331,8 +333,8 @@
                 <span class="adp-tf-item" id="adp-tf-m5">M5 <b id="adp-tf-m5-val">—</b></span>
               </div>
             </div>
-            <div class="adp-kz-inline" role="group" aria-label="3 Killzone Intraday WITA">
-              <span class="adp-kz-lbl">Killzone:</span>
+            <div class="adp-kz-inline" role="group" aria-label="3 Jam Aktif Utama WITA">
+              <span class="adp-kz-lbl">Jam Ramai:</span>
               <span class="adp-kz-text" id="adp-kz-asia" data-kz="ASIA_KZ">Asia ~09 WITA</span>
               <span class="adp-sep" aria-hidden="true">·</span>
               <span class="adp-kz-text" id="adp-kz-london" data-kz="LONDON_KZ">London ~14 WITA</span>
@@ -340,21 +342,20 @@
               <span class="adp-kz-text" id="adp-kz-ny" data-kz="NY_KZ">NY ~22/23 WITA</span>
               <span class="adp-tier-inline" id="adp-tier-tag" hidden></span>
             </div>
-            <div class="adp-playbook-list" id="adp-playbook-matrix" aria-label="Status 4 Playbook Adaptif"></div>
+            <div class="adp-playbook-list" id="adp-playbook-matrix" aria-label="Status 4 Skenario Pasar"></div>
           </div>
         </details>
       </div>
     </article>
 
     <!-- ══════════════════════════════════════
-         2. ANALISIS MENDALAM (Tertutup Default — Buka Saat Perlu Cek Detail)
-         Dealing Range · Konteks 3-TF · Peta POI Lengkap
+         2. PETA LENGKAP: ARAH 3 TIMEFRAME & POSISI RANGE (Tertutup Default)
          ══════════════════════════════════════ -->
     <details class="cockpit-deep-drawer" id="mapping-deep-analysis-drawer">
       <summary class="cockpit-deep-summary">
         <div class="cockpit-deep-summary-left">
-          <span class="cockpit-deep-title">Analisis Mendalam</span>
-          <span class="cockpit-deep-sub" id="mapping-deep-preview">Dealing Range · Struktur 3-TF · Peta Zona POI</span>
+          <span class="cockpit-deep-title">Peta Lengkap: Arah 3 Timeframe &amp; Posisi Range</span>
+          <span class="cockpit-deep-sub" id="mapping-deep-preview">Posisi Harga · Arah H1/M15/M5 · Grafik Dealing Range</span>
         </div>
         <svg class="cockpit-deep-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
       </summary>
@@ -539,10 +540,12 @@
       </article>
     </div>
 
-    <!-- ══════════════════════════════════════
-         3. PANEL EKSEKUSI POI · 1 KEPUTUSAN, 3 ANGKA, 1 TOMBOL
-         ══════════════════════════════════════ -->
-    <article id="card-poi-cockpit" class="cockpit-card poi-cockpit-card" aria-label="Rencana Eksekusi POI BUY dan SELL">
+      </div><!-- /.cockpit-deep-body -->
+    </details><!-- /#mapping-deep-analysis-drawer -->
+
+    <!-- Hidden compat POI card (DOM IDs retained for legacy scripts; never rendered in UI) -->
+    <div style="display:none;" aria-hidden="true">
+    <article id="card-poi-cockpit" class="cockpit-card poi-cockpit-card" aria-label="Rencana Eksekusi POI BUY dan SELL" hidden>
       <div class="poi-cockpit-top">
         <div class="cockpit-card-title">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle><line x1="12" y1="3" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="21"></line></svg>
@@ -807,9 +810,7 @@
         </details>
       </section>
     </article>
-      </div><!-- /.cockpit-deep-body -->
-    </details><!-- /#mapping-deep-analysis-drawer -->
-
+    </div>
     </div><!-- /#cockpit-view-execution -->
 
     <!-- ══════════════════════════════════════
