@@ -1209,24 +1209,38 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function resolveMediaSource(item, trackSet) {
     if (!item) return '';
+    // 1. In-memory Blob selalu prioritas tertinggi (100% offline)
     if (item.blob) {
       const url = URL.createObjectURL(item.blob);
       trackSet?.add(url);
       return url;
     }
-    const direct = toWebViewSrc(item.mediaUrl || '');
-    if (direct && !direct.startsWith('blob:')) return direct;
+    // 2. URI perangkat lokal (content:// / file:// dari scan storage HP)
     const nativeUri = item.nativeUri || item.externalUri || (String(item.mediaUrl || '').startsWith('content://') ? item.mediaUrl : '');
     if (nativeUri) return toWebViewSrc(nativeUri);
-    if (!item.fileId) return '';
-    const rec = await getMediaFileRecord(item.fileId);
-    if (!rec?.blob) return '';
-    let blob = rec.blob;
-    const mime = rec.type || item.mediaType || 'video/mp4';
-    if (!blob.type || blob.type === 'application/octet-stream') blob = new Blob([blob], { type: mime });
-    const url = URL.createObjectURL(blob);
-    trackSet?.add(url);
-    return url;
+    // 3. IndexedDB blob lokal (video yang diunggah ke aplikasi) — diprioritaskan sebelum URL Cloud
+    if (item.fileId) {
+      try {
+        const rec = await getMediaFileRecord(item.fileId);
+        if (rec?.blob) {
+          let blob = rec.blob;
+          const mime = rec.type || item.mediaType || 'video/mp4';
+          if (!blob.type || blob.type === 'application/octet-stream') blob = new Blob([blob], { type: mime });
+          const url = URL.createObjectURL(blob);
+          trackSet?.add(url);
+          return url;
+        }
+      } catch (_) {}
+    }
+    // 4. Direct URL lokal (non-http/https, misalnya file:// atau asset lokal)
+    const direct = toWebViewSrc(item.mediaUrl || '');
+    const isRemoteHttp = /^https?:\/\//i.test(direct);
+    if (direct && !direct.startsWith('blob:') && !isRemoteHttp) return direct;
+    // 5. Fallback terakhir ke URL Cloud hanya jika file lokal tidak tersedia
+    if (isRemoteHttp) return direct;
+    const cloudFallback = toWebViewSrc(item.cloudUrl || '');
+    if (cloudFallback && /^https?:\/\//i.test(cloudFallback)) return cloudFallback;
+    return '';
   }
 
   function applyVideoThumbToEl(el, thumb) {
@@ -1721,8 +1735,21 @@ document.addEventListener('DOMContentLoaded', () => {
         video.load();
         const onReady = () => {
           panel.classList.remove('is-buffering');
+          panel.querySelector('.amy-reel-error')?.remove();
           if (panel.dataset.isActive === '1' && panel.dataset.userPaused !== '1') tryPlay(panel, video);
         };
+        const onError = () => {
+          panel.classList.remove('is-buffering');
+          if (!panel.querySelector('.amy-reel-error')) {
+            const err = document.createElement('div');
+            err.className = 'amy-reel-error';
+            err.textContent = (!navigator.onLine && /^https?:\/\//i.test(src))
+              ? 'Video Cloud membutuhkan koneksi internet.'
+              : 'Video belum bisa dimuat.';
+            panel.append(err);
+          }
+        };
+        video.addEventListener('error', onError, { once: true });
         if (video.readyState >= 2) onReady();
         else {
           video.addEventListener('canplay', onReady, { once: true });
@@ -1926,7 +1953,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const fileRec = item.fileId ? await getMediaFileRecord(item.fileId) : null;
     const createdBlobUrl = fileRec?.blob ? URL.createObjectURL(fileRec.blob) : '';
     if (createdBlobUrl) dialog._activeBlobUrl = createdBlobUrl;
-    const blobUrl = createdBlobUrl || (item.mediaUrl || '');
+    const nativeUri = item.nativeUri || item.externalUri || '';
+    const blobUrl = createdBlobUrl || (nativeUri ? toWebViewSrc(nativeUri) : '') || toWebViewSrc(item.mediaUrl || '') || toWebViewSrc(item.cloudUrl || '');
 
     const isVid = item.mediaKind === 'video' || item.type === 'Video Pembelajaran' || (item.mediaType && item.mediaType.startsWith('video/')) || (fileRec?.blob?.type || '').startsWith('video/');
     const isAudio = item.mediaKind === 'audio' || (item.mediaType && item.mediaType.startsWith('audio/')) || (fileRec?.blob?.type || '').startsWith('audio/');

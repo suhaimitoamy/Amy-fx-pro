@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 
 await import('../apps/shared/github-cloud-sync.js');
 await import('../apps/shared/cloud-video-sync.js');
@@ -482,4 +484,23 @@ test('backupAllLocalVideosToCloud uploads in parts with single manifest commit p
   assert.equal(p3.remainingCount, 0);
   assert.equal(p3.totalCloudCount, 5);
   assert.equal(manifestPutCalls, 3);
+});
+
+test('resolveMediaSource in app.js prioritizes local offline sources (nativeUri & fileId) before Cloud https URL', () => {
+  const appPath = path.resolve(process.cwd(), 'app/src/main/assets/app.js');
+  const src = fs.readFileSync(appPath, 'utf8');
+  const start = src.indexOf('async function resolveMediaSource(item, trackSet)');
+  const end = src.indexOf('function applyVideoThumbToEl', start);
+  assert.ok(start !== -1 && end !== -1 && end > start, 'resolveMediaSource block must exist in app.js');
+  const fnBlock = src.slice(start, end);
+
+  const blobIdx = fnBlock.indexOf('if (item.blob)');
+  const nativeIdx = fnBlock.indexOf('if (nativeUri)');
+  const fileIdIdx = fnBlock.indexOf('if (item.fileId)');
+  const remoteIdx = fnBlock.indexOf('if (isRemoteHttp)');
+
+  assert.ok(blobIdx !== -1 && nativeIdx !== -1 && fileIdIdx !== -1 && remoteIdx !== -1, 'all resolution branches must exist');
+  assert.ok(blobIdx < nativeIdx, 'in-memory blob must be checked before nativeUri');
+  assert.ok(nativeIdx < fileIdIdx, 'nativeUri must be checked before IndexedDB fileId');
+  assert.ok(fileIdIdx < remoteIdx, 'IndexedDB fileId must be checked before remote Cloud https URL');
 });
