@@ -1,19 +1,19 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.494/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.495/AmyFX-Pro-latest.apk",
   "changelog": [
     "✦ Sinkronisasi Google AI Studio (Academy 36 Bab — Feynman & Visual Whiteboard Edition): Pembaruan seluruh 36 bab Academy dengan sketsa SVG whiteboard interaktif (bab-01 s.d. bab-36 + Bab 13 PNG), komponen callout & media grid baru, dan tetap menjaga integrasi progress belajar Android Pro."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.494/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.495/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950494,
-  "latest_version_name": "2.0.0-pro.494",
+  "latest_version_code": 950495,
+  "latest_version_name": "2.0.0-pro.495",
   "mandatory": false,
-  "releaseDate": "2026-12-05",
+  "releaseDate": "2026-12-07",
   "release_notes": [
     "✦ Sinkronisasi Google AI Studio (Academy 36 Bab — Feynman & Visual Whiteboard Edition): Pembaruan seluruh 36 bab Academy dengan sketsa SVG whiteboard interaktif (bab-01 s.d. bab-36 + Bab 13 PNG), komponen callout & media grid baru, dan tetap menjaga integrasi progress belajar Android Pro."
   ],
-  "version": "2.0.0-pro.494",
-  "versionCode": 950494,
-  "sha256": "9a34554e7b0de249742eba6f1024ff52eceeb2cbaead7a71b3c9999f6d3dd44d"
+  "version": "2.0.0-pro.495",
+  "versionCode": 950495,
+  "sha256": "0afbeefda70b6654acf00636000c37168acd5f291a2231ff4f233bbb933165f3"
 }
