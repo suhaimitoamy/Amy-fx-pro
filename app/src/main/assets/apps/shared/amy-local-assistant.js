@@ -131,6 +131,16 @@
     if(!total&&!tested)return null;
     return {dayWita:todayWita,total,tested,respected,broken,respectRate};
   }
+  function getPatternIntelSummary(){
+    const snap=root.AmyPatternIntelligence||read('amyfx.pattern.intel.v1');
+    if(!snap||typeof snap!=='object'||!snap.summary)return null;
+    const s=snap.summary;
+    if(!Number.isFinite(Number(s.total))||s.total<=0)return null;
+    const ageMs=Date.now()-Number(snap.updatedAt||0);
+    if(ageMs>12*3600*1000)return null;
+    const hTxt=snap.horizon==='60m'?'60 menit':(snap.horizon==='30m'?'30 menit':'15 menit');
+    return `• Pola Historis ${snap.tf||'M15'} (${hTxt}): Ditemukan ${s.total} pola mirip (${s.avgSimilarity}% rata-rata) → ${s.downCount} turun (${s.downPct}%), ${s.upCount} naik (${s.upPct}%)${s.flatCount?`, ${s.flatCount} datar`:''}. ${snap.brief?.conclusion||''}`.trim();
+  }
   function buildMappingSnapshot(ctx,domPrice=null){
     if(!ctx||typeof ctx!=='object')return null;
     const livePrice=Number(domPrice)>0?Number(domPrice):(getLivePrice()||Number(ctx.price||ctx.livePrice||ctx.close||0)||null);
@@ -307,7 +317,7 @@
     const found=[];
     if(/\b(layak entry|siap entry|boleh entry|briefing|kondisi gold|kondisi hari ini|status akun|saldo aktif|performa poi)\b/.test(q))found.push('briefing');
     if(/\b(kompas|makro|dxy|us10y|yield|vix|smt)\b/.test(q))found.push('macro');
-    if(/\b(harga|price|mapping|market|xau|gold|emas|sinyal|signal|bias|arah|entry|setup|stop loss|target|sl|tp|respect|riwayat poi|riwayat reaksi|weekend|akhir pekan|pasar tutup)\b/.test(q))found.push('mapping');
+    if(/\b(harga|price|mapping|market|xau|gold|emas|sinyal|signal|bias|arah|entry|setup|stop loss|target|sl|tp|respect|riwayat poi|riwayat reaksi|weekend|akhir pekan|pasar tutup|pola historis|pattern|kemiripan pola|bukti historis|gold twin)\b/.test(q))found.push('mapping');
     if(/\b(news|berita|kabar|headline|ekonomi)\b/.test(q))found.push('news');
     if(/\b(kalender|jadwal rilis|rilis news|agenda ekonomi)\b/.test(q))found.push('calendar');
     if(/\b(jurnal|journal|transaksi|profit|rugi|winrate|win rate|performa|evaluasi|kesalahan|emosi|disiplin|psikologi|fomo|overtrade|revenge|daily loss|loss guard|mingguan|akun real|akun sim)\b/.test(q))found.push('journal');
@@ -365,6 +375,8 @@
       if(reaction){
         lines.push(`• Riwayat Reaksi POI Hari Ini (${reaction.dayWita}): ${reaction.respected} Respected, ${reaction.broken} Broken${reaction.respectRate!=null?` (Respect Rate ${reaction.respectRate}%)`:''} dari ${reaction.total} POI tercatat.`);
       }
+      const patLine=getPatternIntelSummary();
+      if(patLine)lines.push(patLine);
       return lines.join('\n');
     }
     if(cockpit&&cockpit.livePrice){
@@ -378,6 +390,8 @@
       if(sellLine)lines.push(sellLine);
       if(buyLine)lines.push(buyLine);
       if(reaction)lines.push(`• Riwayat Reaksi POI Hari Ini: ${reaction.respected} Respected, ${reaction.broken} Broken${reaction.respectRate!=null?` (Respect Rate ${reaction.respectRate}%)`:''}.`);
+      const patLine=getPatternIntelSummary();
+      if(patLine)lines.push(patLine);
       return lines.join('\n');
     }
     // Old cached entry plans from Pro356 are retired after the context migration.

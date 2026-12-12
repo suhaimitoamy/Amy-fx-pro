@@ -100,7 +100,7 @@
       (/\b(entry|sl)\b/i.test(q) && /\b(modal|saldo|risiko|risk|lot)\b/i.test(q));
 
     const wantsMapping =
-      /\b(harga|price|mapping|xau|gold|emas|chart|grafik|candle|sinyal|signal|bias|arah|entry|setup|poi|ob|order block|fvg|bsl|ssl|pdh|pdl|pwh|pwl|asia high|asia low|dealing range|diskon|discount|premium|equilibrium|eq|bos|mss|sweep|likuiditas|liquidity|adr|no-trade|breakdown|breakout|scalp|buy|sell|sl|tp|timeframe|m15|m5|h1|respect|riwayat poi|riwayat reaksi|akhir pekan|weekend|pasar tutup)\b/i.test(q);
+      /\b(harga|price|mapping|xau|gold|emas|chart|grafik|candle|sinyal|signal|bias|arah|entry|setup|poi|ob|order block|fvg|bsl|ssl|pdh|pdl|pwh|pwl|asia high|asia low|dealing range|diskon|discount|premium|equilibrium|eq|bos|mss|sweep|likuiditas|liquidity|adr|no-trade|breakdown|breakout|scalp|buy|sell|sl|tp|timeframe|m15|m5|h1|respect|riwayat poi|riwayat reaksi|akhir pekan|weekend|pasar tutup|pola historis|pattern|kemiripan pola|bukti historis|gold twin)\b/i.test(q);
 
     const wantsMarketIntel =
       /\b(news|berita|kabar|headline|kalender|calendar|ekonomi|kompas|fundamental|makro|fomc|nfp|cpi|ppi|pce|gdp|fed|powell|yield|dxy|dollar|dolar|inflasi|pengangguran|unemployment|philly|ism|geopolitik|iran|israel|hormuz|perang|news lock|high impact)\b/i.test(q);
@@ -696,6 +696,21 @@
         lines.push(`• Status Kalender Mapping: ${ctx.news.note}`);
       }
     }
+
+    try {
+      const pat = root.AmyPatternIntelligence || JSON.parse(root.localStorage.getItem('amyfx.pattern.intel.v1') || 'null');
+      if (pat && pat.summary && pat.summary.total > 0 && (Date.now() - Number(pat.updatedAt || 0) < 12 * 3600 * 1000)) {
+        const s = pat.summary;
+        const hLabel = pat.horizon === '60m' ? '60 menit' : (pat.horizon === '30m' ? '30 menit' : '15 menit');
+        lines.push(
+          `• BUKTI POLA HISTORIS (2022–2026 · ${pat.tf || 'M15'} · Horizon ${hLabel} · Filter ${pat.filterMode || 'CONTEXT'}): ` +
+          `Ditemukan **${s.total}** pola cocok (kemiripan rata-rata ${s.avgSimilarity}%) → **${s.downCount}** turun (${s.downPct}%), **${s.upCount}** naik (${s.upPct}%)${s.flatCount ? `, ${s.flatCount} datar` : ''}. ` +
+          `Median gerak: ${s.medianRetUsd >= 0 ? '+' : ''}$${Number(s.medianRetUsd || 0).toFixed(2)}. ` +
+          (Array.isArray(s.invalidationDrivers) && s.invalidationDrivers.length ? `Pemicu berbalik: ${s.invalidationDrivers[0]} ` : '') +
+          (pat.brief?.conclusion || '')
+        );
+      }
+    } catch (_) {}
 
     return lines.join('\n');
   }

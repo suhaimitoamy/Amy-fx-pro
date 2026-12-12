@@ -1069,15 +1069,17 @@ const requestHandler = async (req, res) => {
       }
     }
 
-    // --- AMY FX PRO GEMINI AI BRIDGE (/api/gemini-config, /api/gemini-chat, /api/mt5-scan — single source of truth) ---
-    if (pathname === '/api/gemini-config' || pathname === '/api/gemini-chat' || pathname === '/api/mt5-scan') {
+    // --- AMY FX PRO GEMINI AI BRIDGE (/api/gemini-config, /api/gemini-chat, /api/mt5-scan, /api/pattern-intelligence) ---
+    if (pathname === '/api/gemini-config' || pathname === '/api/gemini-chat' || pathname === '/api/mt5-scan' || pathname === '/api/pattern-intelligence') {
       const dispatchGemini = async (rawBody = '') => {
         try {
           const handlerModule = pathname === '/api/gemini-config'
             ? '../lib/api-gemini-config.mjs'
             : pathname === '/api/mt5-scan'
               ? '../api/mt5-scan.js'
-              : '../api/gemini-chat.js';
+              : pathname === '/api/pattern-intelligence'
+                ? '../api/pattern-intelligence.js'
+                : '../api/gemini-chat.js';
           const handler = (await import(handlerModule)).default;
           let statusCode = 200;
           const outHeaders = {

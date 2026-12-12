@@ -35,6 +35,11 @@ import {
   evaluateAdaptiveNotificationEvents
 } from './adaptive-playbook-engine.js';
 import {
+  initPatternCockpitView,
+  setPatternTabActive,
+  notifyPatternMarketUpdated
+} from './pattern-cockpit-view.js';
+import {
   BACKFILL_ENGINE_VERSION,
   GOLD_SL_MIN_USD,
   GOLD_TIGHT_SL_MIN_USD,
@@ -513,28 +518,40 @@ import {
     }
   }
 
-  /* ── Workspace Mode Switcher: Eksekusi Live | Riwayat & Audit ── */
+  /* ── Workspace Mode Switcher: Eksekusi Live | Riwayat & Audit | Pola Historis ── */
   let activeWorkspaceTab = 'EXECUTION';
   function setActiveWorkspaceTab(mode) {
-    const target = String(mode).toUpperCase() === 'AUDIT' ? 'AUDIT' : 'EXECUTION';
+    const rawMode = String(mode || '').toUpperCase();
+    const target = rawMode === 'AUDIT' ? 'AUDIT' : (rawMode === 'PATTERNS' ? 'PATTERNS' : 'EXECUTION');
     activeWorkspaceTab = target;
     const isExec = target === 'EXECUTION';
+    const isAudit = target === 'AUDIT';
+    const isPatterns = target === 'PATTERNS';
 
     const execBtn = $('tab-workspace-exec');
     const auditBtn = $('tab-workspace-audit');
+    const patBtn = $('tab-workspace-pattern');
     const execPanel = $('cockpit-view-execution');
     const auditPanel = $('cockpit-view-audit');
+    const patPanel = $('cockpit-view-patterns');
 
     if (execBtn) {
       execBtn.classList.toggle('is-active', isExec);
       execBtn.setAttribute('aria-selected', isExec ? 'true' : 'false');
     }
     if (auditBtn) {
-      auditBtn.classList.toggle('is-active', !isExec);
-      auditBtn.setAttribute('aria-selected', !isExec ? 'true' : 'false');
+      auditBtn.classList.toggle('is-active', isAudit);
+      auditBtn.setAttribute('aria-selected', isAudit ? 'true' : 'false');
+    }
+    if (patBtn) {
+      patBtn.classList.toggle('is-active', isPatterns);
+      patBtn.setAttribute('aria-selected', isPatterns ? 'true' : 'false');
     }
     if (execPanel) execPanel.hidden = !isExec;
-    if (auditPanel) auditPanel.hidden = isExec;
+    if (auditPanel) auditPanel.hidden = !isAudit;
+    if (patPanel) patPanel.hidden = !isPatterns;
+
+    setPatternTabActive(isPatterns);
 
     if (isExec && typeof requestAnimationFrame === 'function') {
       requestAnimationFrame(() => {
@@ -5415,6 +5432,7 @@ import {
     updateHeroCard(ctx);
     updateDealingRange(ctx);
     renderPOICards(ctx);
+    notifyPatternMarketUpdated();
     const lastEl = $('dashboard-last-update');
     if (lastEl) {
       lastEl.textContent = 'Terakhir diperbarui · ' + getWITA();
@@ -5495,6 +5513,9 @@ import {
   /* ── Init ── */
   function init() {
     bindCockpitInteractions();
+    initPatternCockpitView({
+      onOpenPatternsTab: () => setActiveWorkspaceTab('PATTERNS')
+    });
     setActiveTrailMode(activeTrailMode, { persist: false, rerender: false });
     setActiveSessionMode(activeSessionMode, { persist: false, rerender: false });
     renderBiasCompassView();

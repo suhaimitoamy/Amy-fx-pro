@@ -157,6 +157,9 @@
           <span>Riwayat &amp; Audit</span>
           <span class="cockpit-mode-count" id="workspace-audit-count" hidden></span>
         </button>
+        <button type="button" role="tab" id="tab-workspace-pattern" class="cockpit-mode-tab" data-workspace-tab="PATTERNS" aria-selected="false" aria-controls="cockpit-view-patterns">
+          <span>Pola Historis</span>
+        </button>
       </div>
       <div class="cockpit-mode-meta">
         <span class="cockpit-mode-clock" id="hero-clock">— WITA</span>
@@ -346,6 +349,11 @@
           </div>
         </details>
       </div>
+
+      <button type="button" class="adp-pattern-quick-link" id="btn-open-patterns-tab">
+        <span class="adp-pattern-quick-title">Bandingkan Pola Historis XAU/USD (2022–2026)</span>
+        <span class="adp-pattern-quick-meta" id="adp-pattern-quick-meta">Buka Pola Historis →</span>
+      </button>
     </article>
 
     <!-- ══════════════════════════════════════
@@ -952,6 +960,140 @@
     </details><!-- /#mapping-poi-archive-drawer -->
 
     </div><!-- /#cockpit-view-audit -->
+
+    <!-- ══════════════════════════════════════
+         TAB 3: POLA HISTORIS XAU/USD (Evidence-Based Pattern Matching)
+         ══════════════════════════════════════ -->
+    <div id="cockpit-view-patterns" class="cockpit-workspace-panel" role="tabpanel" aria-labelledby="tab-workspace-pattern" hidden>
+      <!-- Strip Kontrol Pola Historis -->
+      <article class="cockpit-card pat-controls-card" aria-label="Pengaturan Pencarian Pola Historis">
+        <div class="pat-controls-top">
+          <div class="pat-controls-title-wrap">
+            <h3>Pustaka &amp; Pencarian Pola Historis</h3>
+            <span class="pat-lib-meta" id="pat-lib-count">3.200 jendela (2022–2026)</span>
+          </div>
+          <button type="button" class="adp-cta-sec pat-refresh-btn" id="btn-pat-refresh-ai">Analisis Ulang</button>
+        </div>
+
+        <div class="pat-controls-grid">
+          <div class="pat-ctrl-group">
+            <span class="pat-ctrl-lbl">Timeframe</span>
+            <div class="pat-seg" role="group" aria-label="Timeframe pola">
+              <button type="button" class="pat-seg-btn is-active" data-pat-tf="M15" aria-pressed="true">M15</button>
+              <button type="button" class="pat-seg-btn" data-pat-tf="M5" aria-pressed="false">M5</button>
+            </div>
+          </div>
+          <div class="pat-ctrl-group">
+            <span class="pat-ctrl-lbl">Horizon</span>
+            <div class="pat-seg" role="group" aria-label="Horizon hasil pola">
+              <button type="button" class="pat-seg-btn is-active" data-pat-horizon="15m" aria-pressed="true">15m</button>
+              <button type="button" class="pat-seg-btn" data-pat-horizon="30m" aria-pressed="false">30m</button>
+              <button type="button" class="pat-seg-btn" data-pat-horizon="60m" aria-pressed="false">60m</button>
+            </div>
+          </div>
+          <div class="pat-ctrl-group">
+            <span class="pat-ctrl-lbl">Filter Struktur</span>
+            <div class="pat-seg" role="group" aria-label="Filter konteks historis">
+              <button type="button" class="pat-seg-btn is-active" data-pat-filter="CONTEXT" aria-pressed="true">Konteks Sama</button>
+              <button type="button" class="pat-seg-btn" data-pat-filter="ALL" aria-pressed="false">Semua Sesi</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pat-loading-note" id="pat-loading-note" role="status" aria-live="polite" hidden></div>
+      </article>
+
+      <!-- Card 1: Evidence Summary Hero + Probability Split -->
+      <article class="cockpit-card pat-hero-card" id="card-pattern-evidence" aria-label="Ringkasan Bukti Historis">
+        <div class="pat-hero-top">
+          <span class="pat-status-label is-warn" id="pat-status-badge">Memindai Pola…</span>
+          <span class="pat-hero-sub" id="pat-hero-sub">Menghubungkan candle saat ini dengan arsip 2022–2026…</span>
+        </div>
+        <h2 class="pat-hero-title" id="pat-hero-title">Memuat Analisis Pola Historis XAU/USD…</h2>
+
+        <div class="pat-prob-wrap" aria-label="Distribusi Probabilitas Naik vs Turun">
+          <div class="pat-prob-bar">
+            <div class="pat-prob-down" id="pat-prob-down" style="width:50%"></div>
+            <div class="pat-prob-up" id="pat-prob-up" style="width:50%"></div>
+          </div>
+          <div class="pat-prob-meta" id="pat-prob-meta">Menghitung distribusi naik &amp; turun…</div>
+        </div>
+
+        <div class="pat-kpis">
+          <div class="pat-kpi"><span>Pola Cocok</span><strong id="pat-kpi-total">—</strong></div>
+          <div class="pat-kpi"><span>Turun</span><strong class="is-sell" id="pat-kpi-down">—</strong></div>
+          <div class="pat-kpi"><span>Naik</span><strong class="is-buy" id="pat-kpi-up">—</strong></div>
+          <div class="pat-kpi"><span>Median Gerak</span><strong id="pat-kpi-move">—</strong></div>
+        </div>
+      </article>
+
+      <!-- Card 2: Perbandingan Visual Kembar (Chart Saat Ini vs Pola Historis Terpilih) -->
+      <article class="cockpit-card pat-cmp-card" id="card-pattern-comparison" aria-label="Perbandingan Chart Saat Ini dan Pola Historis">
+        <div class="pat-cmp-grid">
+          <section class="pat-cmp-pane">
+            <div class="pat-cmp-head">
+              <div>
+                <h4>1. Chart Gold Saat Ini</h4>
+                <span class="pat-cmp-sub" id="pat-cmp-current-meta">Menunggu candle…</span>
+              </div>
+              <span class="pat-cmp-tag">Kondisi Live</span>
+            </div>
+            <svg id="pat-svg-current" class="pat-chart-svg" viewBox="0 0 440 250" role="img" aria-label="20 candle XAU/USD terakhir"></svg>
+          </section>
+
+          <section class="pat-cmp-pane">
+            <div class="pat-cmp-head">
+              <div>
+                <h4>2. Kembaran Pola Historis</h4>
+                <span class="pat-cmp-sub" id="pat-cmp-twin-meta">Pilih pola di tabel bawah</span>
+              </div>
+              <span class="pat-cmp-badge" id="pat-cmp-twin-outcome">—</span>
+            </div>
+            <svg id="pat-svg-twin" class="pat-chart-svg" viewBox="0 0 440 250" role="img" aria-label="Pola historis kembar dan hasil sesudahnya"></svg>
+          </section>
+        </div>
+      </article>
+
+      <!-- Card 3: Amy Pattern Intelligence -->
+      <article class="cockpit-card pat-intel-card" id="card-pattern-intel" aria-label="Amy Pattern Intelligence">
+        <div class="pat-intel-head">
+          <div>
+            <h3>Amy Pattern Intelligence</h3>
+            <h4 class="pat-intel-headline" id="pat-intel-headline">Menganalisis kesesuaian bukti historis…</h4>
+          </div>
+          <span class="pat-intel-source" id="pat-intel-source">Statistik Terukur</span>
+        </div>
+        <div class="pat-intel-body" id="pat-intel-body"></div>
+        <div class="pat-intel-actions">
+          <button type="button" class="adp-cta-sec" id="btn-pat-ask-amy">Tanya AMY Tentang Pola Ini</button>
+        </div>
+      </article>
+
+      <!-- Card 4: Daftar Pola Historis Paling Mirip -->
+      <article class="cockpit-card pat-table-card" aria-label="Daftar Pola Historis Terdekat">
+        <div class="pat-table-head">
+          <h3>Sampel Pola Historis Terdekat</h3>
+          <span class="pat-table-hint">Ketuk baris untuk bandingkan chart</span>
+        </div>
+        <div class="pat-table-wrap">
+          <table class="pat-table" aria-label="Tabel Kemiripan Pola Historis XAU/USD">
+            <thead>
+              <tr>
+                <th>Waktu (WITA)</th>
+                <th>Kemiripan</th>
+                <th>Sesi · H1</th>
+                <th>DR%</th>
+                <th>Gerak Horizon</th>
+                <th>Hasil</th>
+              </tr>
+            </thead>
+            <tbody id="pat-matches-tbody">
+              <tr><td colspan="6" class="pat-empty-cell">Buka tab ini untuk memuat pustaka pola historis…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </div><!-- /#cockpit-view-patterns -->
 
     <!-- ── Hidden Sync Timestamp Compat ── -->
     <div class="dashboard-footer-meta" hidden>
