@@ -15,6 +15,7 @@ function loadAcademyEnv() {
     'apps/academy/data/levels-3-4.js',
     'apps/academy/data/levels-5-6.js',
     'apps/academy/data/mastery-advanced.js',
+    'apps/academy/data/fundamental-macro.js',
     'apps/academy/data/mastery-deep-enrichment.js',
     'apps/academy/data/curriculum.js',
     'apps/academy/data/ict-glossary.js',

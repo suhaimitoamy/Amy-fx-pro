@@ -324,18 +324,22 @@
       }
     });
 
-    // If no open trade lines, preview current form values cleanly
+    // Only preview planned order lines after the user explicitly sets SL/TP or pending Entry (clean blind-backtest chart by default)
     if (!levels.length) {
       var form = ui.byId('tradeForm');
       if (form) {
         var bias = form.elements.bias ? form.elements.bias.value : 'BUY';
+        var oType = form.elements.orderType ? form.elements.orderType.value : 'MARKET';
         if (bias !== 'WAIT') {
           var eVal = core.finite(form.elements.entry && form.elements.entry.value);
           var slVal = core.finite(form.elements.stopLoss && form.elements.stopLoss.value);
           var tpVal = core.finite(form.elements.takeProfit && form.elements.takeProfit.value);
-          if (eVal != null) levels.push({ type: 'entry', price: eVal, color: '#facc15', title: 'RENCANA ENTRY' });
-          if (slVal != null) levels.push({ type: 'stop', price: slVal, color: '#fb7185', title: 'RENCANA SL' });
-          if (tpVal != null) levels.push({ type: 'target', price: tpVal, color: '#2dd4bf', title: 'RENCANA TP' });
+          var hasUserPlan = slVal != null || tpVal != null || (oType !== 'MARKET' && eVal != null);
+          if (hasUserPlan) {
+            if (eVal != null) levels.push({ type: 'entry', price: eVal, color: '#facc15', title: 'RENCANA ENTRY' });
+            if (slVal != null) levels.push({ type: 'stop', price: slVal, color: '#fb7185', title: 'RENCANA SL' });
+            if (tpVal != null) levels.push({ type: 'target', price: tpVal, color: '#2dd4bf', title: 'RENCANA TP' });
+          }
         }
       }
     }
@@ -597,17 +601,11 @@
     var orderType = form.elements.orderType ? form.elements.orderType.value : 'MARKET';
     if (orderType !== 'MARKET' || bias === 'WAIT') return;
 
-    var prevEntry = core.finite(form.elements.entry && form.elements.entry.value);
-    var prevSl = core.finite(form.elements.stopLoss && form.elements.stopLoss.value);
-    var prevTp = core.finite(form.elements.takeProfit && form.elements.takeProfit.value);
-    var slDist = (prevEntry != null && prevSl != null && Math.abs(prevEntry - prevSl) >= 0.5) ? Math.abs(prevEntry - prevSl) : 5;
-    var tpDist = (prevEntry != null && prevTp != null && Math.abs(prevTp - prevEntry) >= 0.5) ? Math.abs(prevTp - prevEntry) : 10;
-
     form.elements.entry.value = Number(px).toFixed(2);
     if (!slTpPinnedByUser) {
-      form.elements.stopLoss.value = (bias === 'BUY' ? (px - slDist) : (px + slDist)).toFixed(2);
-      form.elements.takeProfit.value = (bias === 'BUY' ? (px + tpDist) : (px - tpDist)).toFixed(2);
-      autoCalculateLot();
+      // Keep SL/TP empty until the user chooses them manually (no default recommendation lines on chart)
+      form.elements.stopLoss.value = '';
+      form.elements.takeProfit.value = '';
     }
   }
 
@@ -1009,9 +1007,8 @@
             (val === 'SELL' && tp < entry && entry < sl)
           );
           if (!validGeom) {
-            form.elements.stopLoss.value = (val === 'BUY' ? entry - 5 : entry + 5).toFixed(2);
-            form.elements.takeProfit.value = (val === 'BUY' ? entry + 10 : entry - 10).toFixed(2);
-            autoCalculateLot();
+            form.elements.stopLoss.value = '';
+            form.elements.takeProfit.value = '';
           }
         }
         updateOrderPreview();
@@ -2393,14 +2390,14 @@
     try {
       var startTs = (savedState && savedState.sourceId === initialSourceId) ? savedState.cursor : null;
       await replay.start(startTs);
-      // Pre-fill initial BUY SL/TP cleanly so user can immediately execute
+      // Keep SL/TP empty on startup so blind-backtest chart stays completely clean
       var bar = currentBar();
       var form = ui.byId('tradeForm');
       if (bar && form) {
         form.elements.entry.value = Number(bar.close).toFixed(2);
-        form.elements.stopLoss.value = (Number(bar.close) - 5).toFixed(2);
-        form.elements.takeProfit.value = (Number(bar.close) + 10).toFixed(2);
-        autoCalculateLot();
+        form.elements.stopLoss.value = '';
+        form.elements.takeProfit.value = '';
+        updateOrderPreview();
       }
     } catch (err) {
       ui.status('replayStatus', err && err.message || 'Gagal memulai replay.', true);

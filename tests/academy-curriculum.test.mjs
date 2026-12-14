@@ -16,6 +16,7 @@ function loadAcademyRuntime() {
     'apps/academy/data/levels-3-4.js',
     'apps/academy/data/levels-5-6.js',
     'apps/academy/data/mastery-advanced.js',
+    'apps/academy/data/fundamental-macro.js',
     'apps/academy/data/mastery-deep-enrichment.js',
     'apps/academy/data/curriculum.js',
     'apps/academy/js/diagram-engine.js'
@@ -35,10 +36,10 @@ function loadAcademyRuntime() {
 
 const { curriculum, diagrams } = loadAcademyRuntime();
 
-test('Academy Interactive Trading Book has 6 Parts (Bagian I–VI), 36 unique sequential chapters, and valid quizzes', () => {
-  assert.equal(curriculum.STAGES.length, 6);
-  assert.equal(curriculum.LEVELS.length, 6);
-  assert.equal(curriculum.LESSONS.length, 36);
+test('Academy Interactive Trading Book has 7 Parts (Bagian I–VII), 43 unique sequential chapters, and valid quizzes', () => {
+  assert.equal(curriculum.STAGES.length, 7);
+  assert.equal(curriculum.LEVELS.length, 7);
+  assert.equal(curriculum.LESSONS.length, 43);
 
   const ids = new Set();
   let totalQuestions = 0;
@@ -123,7 +124,7 @@ test('Academy Interactive Trading Book has 6 Parts (Bagian I–VI), 36 unique se
   });
 
   const part3 = curriculum.getLessonsByStage(2);
-  assert.equal(part3.length, 5);
+  assert.equal(part3.length, 7);
   part3.forEach((lesson, idx) => {
     assert.equal(lesson.stepNumber, 13 + idx);
     assert.equal(lesson.bookFormat, true, `Bagian III Bab ${13 + idx} (${lesson.id}) must have bookFormat: true`);
@@ -131,9 +132,9 @@ test('Academy Interactive Trading Book has 6 Parts (Bagian I–VI), 36 unique se
   });
 
   const part4 = curriculum.getLessonsByStage(3);
-  assert.equal(part4.length, 7);
+  assert.equal(part4.length, 5);
   part4.forEach((lesson, idx) => {
-    assert.equal(lesson.stepNumber, 18 + idx);
+    assert.equal(lesson.stepNumber, 20 + idx);
     assert.equal(lesson.bookFormat, true, `Bagian IV Bab ${18 + idx} (${lesson.id}) must have bookFormat: true`);
     assert.ok(lesson.quiz.length >= 4, `Bagian IV Bab ${18 + idx} (${lesson.id}) must have >= 4 quiz questions`);
   });
@@ -157,8 +158,8 @@ test('Academy Interactive Trading Book has 6 Parts (Bagian I–VI), 36 unique se
   // Entire 36-chapter book (Bagian I–VI) must be 100% Single-Flow Interactive Book Format
   assert.equal(
     curriculum.LESSONS.filter((l) => l.bookFormat === true).length,
-    36,
-    'All 36 chapters across Bagian I–VI must have bookFormat: true'
+    43,
+    'All 43 chapters across Bagian I–VII must have bookFormat: true'
   );
 
   // Capstone chapter is Bab 36
@@ -274,7 +275,7 @@ test('Strict Duolingo-style Mastery Locking enforces >=80% Uji Paham before unlo
   assert.equal(advProg.quizScores['breaker-mitigation-unicorn'].passed, true);
 
   const stats = curriculum.computeProgressStats(prog);
-  assert.equal(stats.totalLessons, 36);
+  assert.equal(stats.totalLessons, 43);
   assert.equal(stats.completedCount, 1);
   assert.equal(stats.frontierLesson.id, bab2.id);
   assert.equal(stats.nextRecommendedLesson.id, bab2.id);
@@ -340,10 +341,10 @@ test('Search across bookSections, filtering, and adjacent navigation work across
 
   const capstoneAdj = curriculum.getAdjacentLessons('capstone-mapping-mandiri');
   assert.equal(capstoneAdj.prev.id, 'stdev-crt-profiling');
-  assert.equal(capstoneAdj.next, null);
+  assert.equal(capstoneAdj.next.id, 'fund-ekonomi-makro-emas');
 });
 
-test('Amy Live local knowledge file is synced with all 36 Academy Book Chapters and valid deep-links', () => {
+test('Amy Live local knowledge file is synced with all 36 core ICT Academy Book Chapters and valid deep-links', () => {
   const knowledgePath = fs.existsSync(path.resolve(ROOT, 'app/src/main/assets/apps/shared/amy-local-knowledge.js')) ? path.resolve(ROOT, 'app/src/main/assets/apps/shared/amy-local-knowledge.js') : path.resolve(ROOT, 'apps/shared/amy-local-knowledge.js');
   const code = fs.readFileSync(knowledgePath, 'utf8');
   const sandbox = { window: {} };
@@ -352,9 +353,10 @@ test('Amy Live local knowledge file is synced with all 36 Academy Book Chapters 
   assert.ok(Array.isArray(sandbox.window.AmyLocalKnowledge));
   assert.equal(sandbox.window.AmyLocalKnowledge.length, 36);
 
-  sandbox.window.AmyLocalKnowledge.forEach((entry, idx) => {
-    const lesson = curriculum.LESSONS[idx];
-    assert.equal(entry.path, `apps/academy/index.html?lesson=${lesson.id}`);
+  sandbox.window.AmyLocalKnowledge.forEach(entry => {
+    const m = String(entry.path || '').match(/\?lesson=([^&]+)/);
+    const lesson = m ? curriculum.getLessonById(m[1]) : null;
+    assert.ok(lesson, `Lesson exists for ${entry.path}`);
     assert.ok(entry.title.includes(lesson.title));
     assert.ok(entry.text.length >= 160);
   });

@@ -9,8 +9,9 @@
     const p2 = require('./levels-3-4.js');
     const p3 = require('./levels-5-6.js');
     const p4 = require('./mastery-advanced.js');
+    const p5 = require('./fundamental-macro.js');
     const enrich = require('./mastery-deep-enrichment.js');
-    module.exports = factory(p0, p1, p2, p3, p4, enrich);
+    module.exports = factory(p0, p1, p2, p3, p4, p5, enrich);
   } else {
     root.AmyAcademyCurriculum = factory(
       root.AmyAcademyPart0,
@@ -18,10 +19,11 @@
       root.AmyAcademyPart2,
       root.AmyAcademyPart3,
       root.AmyAcademyPart4,
+      root.AmyAcademyPart5,
       root.AmyAcademyEnrichment
     );
   }
-})(typeof globalThis !== 'undefined' ? globalThis : window, function (part0, part1, part2, part3, part4, enrichmentMap) {
+})(typeof globalThis !== 'undefined' ? globalThis : window, function (part0, part1, part2, part3, part4, part5, enrichmentMap) {
   'use strict';
 
   const STORAGE_KEY = 'amy_academy_progress_v2';
@@ -47,14 +49,14 @@
     {
       id: 2,
       code: 'Bagian III',
-      title: 'Panduan Bias: Draw on Liquidity, Daily Bias & Waktu',
-      tagline: 'Pahami dulu ke mana harga menuju (DOL & Daily Bias) dan kapan algoritma bergerak (AMD, Killzone, Silver Bullet, Macro 20 menit, News Lock) sebelum mencari entry.'
+      title: 'Mesin Zona Entry ICT (PD Arrays)',
+      tagline: 'Pahami dulu senjata zona entry sebelum menyusun bias harian: Displacement, FVG + 50% CE, iFVG, Order Block, Breaker/Mitigation, CISD vs MSS, hingga Premium/Discount OTE.'
     },
     {
       id: 3,
       code: 'Bagian IV',
-      title: 'Mesin Zona Entry ICT (PD Arrays)',
-      tagline: 'Bedah tuntas satu per satu tanpa tumpang tindih: Displacement, FVG + 50% CE, iFVG, Order Block, Breaker/Mitigation/Unicorn, CISD vs MSS, hingga Premium/Discount OTE.'
+      title: 'Panduan Bias: Draw on Liquidity, Daily Bias & Waktu',
+      tagline: 'Setelah paham struktur, liquidity, dan PD Arrays, baru susun arah magnet harga (DOL & Daily Bias) serta jam kerja algoritma (AMD, Killzone, Silver Bullet, News Lock).'
     },
     {
       id: 4,
@@ -67,6 +69,12 @@
       code: 'Bagian VI',
       title: 'ICT Institusional Lanjutan & Mapping Mandiri',
       tagline: 'Murni materi lanjutan tanpa mengulang dasar: BPR & NWOG/NDOG, SMT Gold vs Silver/DXY, MMXM, Weekly Profile & IPDA 20/40/60, Std Dev & CRT, hingga Capstone chart kosong.'
+    },
+    {
+      id: 6,
+      code: 'Bagian VII',
+      title: 'Fundamental Makro & Intermarket XAU/USD',
+      tagline: 'Menyatukan 7 Level Fundamental XAU/USD: Ekonomi Makro, The Fed & FOMC, Indikator AS (CPI/PCE/NFP), DXY & Real Yield, Geopolitik War News Dump, Ekspektasi FedWatch, hingga integrasi ke peta ICT.'
     }
   ];
 
@@ -80,29 +88,29 @@
     { id: 'membaca-chart-candlestick-nol', stageId: 0 },
     { id: 'karakter-xauusd-spread-wita', stageId: 0 },
 
-    // Bagian II (Bab 07–12)
+    // Bagian II (Bab 07–12: Struktur Pasar → BOS vs Sweep → Dealing Range → Liquidity → MTF)
     { id: 'struktur-pasar-dasar', stageId: 1, titleOverride: 'Struktur Pasar Murni: Swing High/Low, Tren Naik, Tren Turun & Konsolidasi' },
-    { id: 'multi-timeframe-h1-m15-m5', stageId: 1, titleOverride: 'Multi-Timeframe (Top-Down): Menyatukan H4/H1, M15, dan M5 Tanpa Bingung' },
     { id: 'bos-valid-vs-sweep-palsu', stageId: 1, titleOverride: 'Break of Structure (BOS) Valid vs Liquidity Sweep (Breakout Palsu)' },
     { id: 'internal-external-dealing-range', stageId: 1, titleOverride: 'Dealing Range, IRL, dan ERL dalam Trading Gold (XAUUSD)' },
     { id: 'bsl-dan-ssl-liquidity', stageId: 1, titleOverride: 'Liquidity dalam Trading Gold (XAUUSD)' },
     { id: 'inducement-idm-umpan-ritel', stageId: 1, titleOverride: 'Liquidity Sweep vs. Liquidity Run dalam Trading Gold (XAUUSD)' },
+    { id: 'multi-timeframe-h1-m15-m5', stageId: 1, titleOverride: 'Multi-Timeframe (Top-Down): Menyatukan H4/H1, M15, dan M5 Tanpa Bingung' },
 
-    // Bagian III (Bab 13–17)
-    { id: 'level-likuiditas-kunci-xauusd', stageId: 2, titleOverride: 'Draw on Liquidity (DOL) Tuntas: Cara Menemukan Magnet Harga Langkah demi Langkah' },
-    { id: 'daily-bias-draw-on-liquidity', stageId: 2, titleOverride: 'Menentukan Daily Bias & Membaca Arah Candle Harian (Next-Day Expansion)' },
-    { id: 'siklus-amd-judas-swing', stageId: 2, titleOverride: 'Siklus Harian ICT: Power of Three (AMD), NY Midnight Open & Judas Swing' },
-    { id: 'jadwal-killzone-wita-silver-bullet', stageId: 2, titleOverride: 'Waktu Institusional: Killzone, Silver Bullet & Macro 20 Menit (Panduan WITA)' },
-    { id: 'protokol-news-lock-usd', stageId: 2, titleOverride: 'Berita Ekonomi USD (CPI, NFP, FOMC) & Protokol News Lock' },
+    // Bagian III (Bab 13–19: PD Arrays & Displacement — dipelajari sebelum Daily Bias & DOL)
+    { id: 'displacement-jejak-institusi', stageId: 2, titleOverride: 'Displacement: Mengenali Jejak Dorongan Institusi yang Sah' },
+    { id: 'fvg-bisi-sibi-ce-50', stageId: 2, titleOverride: 'Fair Value Gap (BISI/SIBI), 50% Consequent Encroachment & Memilih Multi-FVG' },
+    { id: 'model-ifvg-inversion', stageId: 2, titleOverride: 'Inversion Fair Value Gap (iFVG): Saat FVG Gagal Berubah Jadi Peluang' },
+    { id: 'order-block-valid-mean-threshold', stageId: 2, titleOverride: 'Order Block (OB) Bermutu Tinggi vs Trap OB & 50% Mean Threshold' },
+    { id: 'breaker-mitigation-unicorn', stageId: 2, titleOverride: 'Breaker Block (BB), Mitigation Block & ICT Unicorn Model' },
+    { id: 'cisd-vs-mss-sinyal-awal', stageId: 2, titleOverride: 'CISD vs Market Structure Shift (MSS): Sinyal Balik Arah Paling Presisi' },
+    { id: 'premium-discount-equilibrium', stageId: 2, titleOverride: 'Premium, Discount, Equilibrium (50%), OTE (62%–79%) & Hierarki PD Array' },
 
-    // Bagian IV (Bab 18–24)
-    { id: 'displacement-jejak-institusi', stageId: 3, titleOverride: 'Displacement: Mengenali Jejak Dorongan Institusi yang Sah' },
-    { id: 'fvg-bisi-sibi-ce-50', stageId: 3, titleOverride: 'Fair Value Gap (BISI/SIBI), 50% Consequent Encroachment & Memilih Multi-FVG' },
-    { id: 'model-ifvg-inversion', stageId: 3, titleOverride: 'Inversion Fair Value Gap (iFVG): Saat FVG Gagal Berubah Jadi Peluang' },
-    { id: 'order-block-valid-mean-threshold', stageId: 3, titleOverride: 'Order Block (OB) Bermutu Tinggi vs Trap OB & 50% Mean Threshold' },
-    { id: 'breaker-mitigation-unicorn', stageId: 3, titleOverride: 'Breaker Block (BB), Mitigation Block & ICT Unicorn Model' },
-    { id: 'cisd-vs-mss-sinyal-awal', stageId: 3, titleOverride: 'CISD vs Market Structure Shift (MSS): Sinyal Balik Arah Paling Presisi' },
-    { id: 'premium-discount-equilibrium', stageId: 3, titleOverride: 'Premium, Discount, Equilibrium (50%), OTE (62%–79%) & Hierarki PD Array' },
+    // Bagian IV (Bab 20–24: Bias, DOL & Waktu Sesi)
+    { id: 'level-likuiditas-kunci-xauusd', stageId: 3, titleOverride: 'Draw on Liquidity (DOL) Tuntas: Cara Menemukan Magnet Harga Langkah demi Langkah' },
+    { id: 'daily-bias-draw-on-liquidity', stageId: 3, titleOverride: 'Menentukan Daily Bias & Membaca Arah Candle Harian (Next-Day Expansion)' },
+    { id: 'siklus-amd-judas-swing', stageId: 3, titleOverride: 'Siklus Harian ICT: Power of Three (AMD), NY Midnight Open & Judas Swing' },
+    { id: 'jadwal-killzone-wita-silver-bullet', stageId: 3, titleOverride: 'Waktu Institusional: Killzone, Silver Bullet & Macro 20 Menit (Panduan WITA)' },
+    { id: 'protokol-news-lock-usd', stageId: 3, titleOverride: 'Berita Ekonomi USD (CPI, NFP, FOMC) & Protokol News Lock' },
 
     // Bagian V (Bab 25–30)
     { id: 'model-sweep-mss-fvg', stageId: 4, titleOverride: 'Model Entry Utama (ICT 2022): Merakit Sweep → MSS/CISD → FVG/OB dari Nol' },
@@ -118,7 +126,16 @@
     { id: 'mmxm-market-maker-model', stageId: 5, titleOverride: 'Market Maker Buy & Sell Model (MMXM): Peta Besar Perjalanan Harga' },
     { id: 'ict-macros-weekly-ipda', stageId: 5, titleOverride: 'Weekly Profile (Classic Expansion, Midweek Reversal, TGIF) & IPDA 20/40/60' },
     { id: 'stdev-crt-profiling', stageId: 5, titleOverride: 'Standard Deviation Projections (-1 / -2 / -2,5 / -4) & Candle Range Theory (CRT)' },
-    { id: 'capstone-mapping-mandiri', stageId: 5, titleOverride: 'Ujian Praktik Akhir (Capstone): Protokol Mapping Mandiri dari Chart Kosong' }
+    { id: 'capstone-mapping-mandiri', stageId: 5, titleOverride: 'Ujian Praktik Akhir (Capstone): Protokol Mapping Mandiri dari Chart Kosong' },
+
+    // Bagian VII (Bab 37–43: Fundamental Makro & Intermarket XAU/USD)
+    { id: 'fund-ekonomi-makro-emas', stageId: 6 },
+    { id: 'fund-kebijakan-moneter-the-fed', stageId: 6 },
+    { id: 'fund-indikator-ekonomi-as', stageId: 6 },
+    { id: 'fund-intermarket-dxy-yield', stageId: 6 },
+    { id: 'fund-geopolitik-war-news-dump', stageId: 6 },
+    { id: 'fund-ekspektasi-pasar-fedwatch', stageId: 6 },
+    { id: 'fund-integrasi-ict-xauusd', stageId: 6 }
   ];
 
   // Alias ID lama agar seluruh tautan dari Latihan 100 Kasus, bookmark, & URL lama tetap 100% hidup
@@ -133,7 +150,7 @@
     'draw-on-liquidity-tuntas': 'level-likuiditas-kunci-xauusd'
   });
 
-  const parts = [part0, part1, part2, part3, part4].filter(Boolean);
+  const parts = [part0, part1, part2, part3, part4, part5].filter(Boolean);
   const enrich = enrichmentMap && typeof enrichmentMap === 'object' ? enrichmentMap : {};
 
   // Indeks semua modul mentah; part0 diutamakan bila ID sama (mis. karakter-xauusd-spread-wita yang dipindah ke Bagian I)

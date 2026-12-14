@@ -2861,41 +2861,57 @@ body.bt-guided-fullscreen {
   }
 
   .tv-top-bar {
-    gap: 6px;
+    gap: 5px;
   }
 
   .bt-source-group {
     width: 100%;
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
     gap: 5px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .bt-source-group::-webkit-scrollbar {
+    display: none;
   }
 
   .bt-source-select {
-    grid-column: span 4;
+    flex: 1 1 130px;
+    min-width: 115px;
     max-width: 100%;
-    width: 100%;
-    height: 32px;
-    font-size: 12px;
+    height: 30px;
+    font-size: 11.5px;
   }
 
   .bt-source-group > #openCloudBtn,
   .bt-source-group > #openDataManager {
-    grid-column: span 2;
-    width: 100%;
-    height: 32px;
-    padding: 0 8px;
+    flex: 0 0 auto;
+    width: auto;
+    height: 30px;
+    padding: 0 10px;
+    font-size: 11.5px;
   }
 
   .tv-style-select {
-    grid-column: span 3;
-    width: 100%;
-    height: 32px;
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 74px;
+    height: 30px;
+    font-size: 11.5px;
   }
 
   .tv-pop-menu {
-    grid-column: span 3;
-    width: 100%;
+    flex: 0 0 auto;
+    width: auto;
+  }
+
+  .tv-pop-menu > summary.tv-view-btn {
+    height: 30px;
+    padding: 0 9px;
+    font-size: 11.5px;
   }
 
   .tv-pop-panel {
@@ -2906,9 +2922,17 @@ body.bt-guided-fullscreen {
 
   .tv-view-actions {
     width: 100%;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
     gap: 5px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tv-view-actions::-webkit-scrollbar {
+    display: none;
   }
 
   #replayShortcutBtn {
@@ -2916,14 +2940,16 @@ body.bt-guided-fullscreen {
   }
 
   .tv-view-btn {
-    width: 100%;
-    height: 32px;
-    padding: 0 6px;
-    font-size: 11.5px;
+    flex: 0 0 auto;
+    width: auto;
+    height: 28px;
+    padding: 0 9px;
+    font-size: 11px;
+    white-space: nowrap;
   }
 
   .tv-view-btn.tv-icon-only {
-    width: 100%;
+    width: auto;
   }
 
   .tv-snap-label {
@@ -2931,16 +2957,16 @@ body.bt-guided-fullscreen {
   }
 
   .tv-tf-row {
-    gap: 6px;
+    gap: 4px;
   }
 
   .bt-ohlc-bar {
-    font-size: 10.5px;
-    padding: 5px 8px;
+    font-size: 10px;
+    padding: 3px 8px;
   }
 
   .bt-ohlc-vals {
-    gap: 5px 7px;
+    gap: 4px 6px;
   }
 
   .bt-tf-seg {
@@ -2952,7 +2978,7 @@ body.bt-guided-fullscreen {
   }
 
   .bt-tf-seg button {
-    padding: 5px 2px;
+    padding: 4px 2px;
     font-size: 11px;
     text-align: center;
   }
@@ -2961,7 +2987,7 @@ body.bt-guided-fullscreen {
     display: none;
   }
 
-  /* Mobile Portrait: Unified Symmetrical 6x2 TradingView Dock fused above Chart (Zero Clipping!) */
+  /* Mobile Portrait: Clean Single-Row Scrollable TradingView Dock + Taller Chart */
   .tv-chart-body {
     flex-direction: column;
   }
@@ -2969,24 +2995,38 @@ body.bt-guided-fullscreen {
   .tv-tool-dock {
     width: 100%;
     flex: 0 0 auto;
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 3px;
-    padding: 4px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
     border-right: 0;
     border-bottom: 1px solid var(--bt-border);
     border-radius: calc(var(--bt-radius-sm) - 1px) calc(var(--bt-radius-sm) - 1px) 0 0;
   }
 
-  .tv-dock-divider {
+  .tv-tool-dock::-webkit-scrollbar {
     display: none;
+  }
+
+  .tv-dock-divider {
+    display: block;
+    width: 1px;
+    height: 18px;
+    flex: 0 0 1px;
+    margin: 0 2px;
   }
 
   .tv-tool-dock .tv-tool-btn,
   .tv-tool-dock .drawing-menu,
   .tv-tool-dock .drawing-menu > summary {
-    width: 100%;
-    height: 32px;
+    flex: 0 0 auto;
+    width: 34px;
+    height: 30px;
     margin-top: 0;
   }
 
@@ -2999,8 +3039,8 @@ body.bt-guided-fullscreen {
   }
 
   .tv-chart-body .practice-chart-shell {
-    min-height: 330px;
-    height: 360px;
+    min-height: 380px;
+    height: min(460px, 56vh);
     border-radius: 0 0 calc(var(--bt-radius-sm) - 1px) calc(var(--bt-radius-sm) - 1px);
   }
 
@@ -3055,7 +3095,12 @@ body.bt-guided-fullscreen {
 
   .tv-scrubber-row {
     gap: 6px;
-    padding: 4px 6px;
+    padding: 3px 6px;
+  }
+
+  .tv-scale-btn[data-scale-mode="percent"],
+  .tv-scale-btn[data-scale-mode="log"] {
+    display: none;
   }
 
   .tv-scrub-counter {
@@ -3073,13 +3118,15 @@ body.bt-guided-fullscreen {
   }
 
   #replayWorkspace.is-fullscreen .tv-view-actions {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
     gap: 4px;
   }
 
   #replayWorkspace.is-fullscreen .tv-view-btn {
-    height: 30px;
-    padding: 0 3px;
+    height: 28px;
+    padding: 0 8px;
     font-size: 10.5px;
     gap: 3px;
   }
@@ -3093,8 +3140,8 @@ body.bt-guided-fullscreen {
   }
 
   #replayWorkspace.is-fullscreen .bt-ohlc-bar {
-    padding: 4px 8px;
-    font-size: 11px;
+    padding: 3px 8px;
+    font-size: 10.5px;
   }
 
   #replayWorkspace.is-fullscreen .tv-chart-body .practice-chart-shell {
@@ -3103,48 +3150,58 @@ body.bt-guided-fullscreen {
   }
 
   .bt-playback-bar {
-    gap: 6px;
+    gap: 5px;
   }
 
   .bt-playback-controls {
     width: 100%;
-    display: grid;
-    grid-template-columns: 30px repeat(2, minmax(0, 1fr)) minmax(54px, 1.3fr) repeat(3, minmax(0, 1fr)) minmax(48px, 1fr);
-    gap: 3px;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
   }
 
-  .bt-playback-controls .tv-step-select {
-    grid-column: span 4;
-    min-width: 0;
-  }
-
-  .bt-playback-controls .tv-autopause-btn {
-    grid-column: span 4;
+  .bt-playback-controls::-webkit-scrollbar,
+  .bt-killzone-group::-webkit-scrollbar {
+    display: none;
   }
 
   .bt-playback-controls .bt-btn-sm,
-  .bt-playback-controls .bt-speed-select {
-    width: 100%;
-    padding: 0 3px;
+  .bt-playback-controls .bt-speed-select,
+  .bt-playback-controls .tv-step-select,
+  .bt-playback-controls .tv-autopause-btn {
+    flex: 0 0 auto;
+    width: auto;
+    height: 28px;
+    padding: 0 9px;
     font-size: 11px;
-    min-width: 0;
+    white-space: nowrap;
   }
 
-  /* Compact Single-Row Random + Killzone + Jump + Bookmark Bar (Zero Orphan Bar!) */
+  /* Compact Single-Row Scrollable Random + Killzone + Jump + Bookmark Bar */
   .bt-killzone-group {
     width: 100%;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) repeat(3, minmax(0, 1fr)) minmax(0, 0.85fr) 30px minmax(0, 1.1fr);
-    gap: 3px;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
   }
 
   .bt-killzone-group > button,
   .bt-killzone-group > .bt-jump-pop,
   .bt-killzone-group > .bt-jump-pop summary {
-    width: 100%;
-    padding: 0 3px;
-    font-size: 10.5px;
-    min-width: 0;
+    flex: 0 0 auto;
+    width: auto;
+    height: 28px;
+    padding: 0 9px;
+    font-size: 11px;
+    white-space: nowrap;
   }
 
   .bt-metric-label {
@@ -3415,6 +3472,131 @@ body.bt-guided-fullscreen {
   gap: 8px;
   flex-shrink: 0;
 }
+
+/* Streamlined Scalper Drawing Menu & Smooth Live Layer */
+.tv-menu-section-title {
+  grid-column: 1 / -1;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bt-muted, #94a3b8);
+  padding: 2px 4px 4px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.tv-advanced-tools {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.22);
+  padding-top: 6px;
+}
+
+.tv-advanced-summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--bt-muted, #94a3b8);
+  padding: 4px 6px;
+  border-radius: 6px;
+  user-select: none;
+}
+
+.tv-advanced-summary:hover {
+  color: var(--bt-text, #f1f5f9);
+  background: rgba(148, 163, 184, 0.1);
+}
+
+.tv-advanced-summary::-webkit-details-marker {
+  display: none;
+}
+
+.tv-advanced-summary::before {
+  content: '▸ ';
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+
+.tv-advanced-tools[open] > .tv-advanced-summary::before {
+  content: '▾ ';
+}
+
+.tv-advanced-grid {
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  position: static;
+  width: 100%;
+}
+
+.practice-chart-overlay [data-layer="live"] {
+  will-change: transform, contents;
+}
+
+.practice-chart-overlay .practice-drawing.is-draft line,
+.practice-chart-overlay .practice-drawing.is-draft rect,
+.practice-chart-overlay .practice-drawing.is-draft ellipse,
+.practice-chart-overlay .practice-drawing.is-draft polyline {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Unified Single-Row TradingView Menu Popover */
+.tv-unified-panel {
+  left: auto;
+  right: 0;
+  width: min(280px, calc(100vw - 24px));
+  padding: 10px;
+}
+
+.tv-unified-style-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--bt-text);
+  padding: 4px 0 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.tv-unified-style-row .tv-style-select {
+  width: auto;
+  min-width: 112px;
+  height: 30px;
+  font-size: 12px;
+}
+
+.tv-unified-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tv-unified-grid .tv-view-btn {
+  width: 100%;
+  justify-content: flex-start;
+  height: 34px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+@media (max-width: 768px) {
+  #replayWorkspace.is-fullscreen .bt-source-group {
+    display: flex;
+  }
+
+  #replayWorkspace.is-fullscreen .bt-source-select,
+  #replayWorkspace.is-fullscreen #openDataManager {
+    display: none;
+  }
+}
+
 
 
 

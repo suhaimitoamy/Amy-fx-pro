@@ -316,8 +316,8 @@
           </div>
         </details>
 
-        <!-- Disclosure B: 4 Skenario Pasar & Arah 4 Timeframe -->
-        <details class="adp-disclosure" id="adp-disc-playbooks">
+        <!-- Disclosure B: 4 Skenario Pasar & Arah 4 Timeframe (Disembunyikan agar tidak duplikat dengan Konteks Pasar) -->
+        <details class="adp-disclosure" id="adp-disc-playbooks" hidden>
           <summary class="adp-disclosure-sum">
             <span class="adp-disclosure-title">Detail Kondisi Pasar (4 Timeframe &amp; 4 Skenario)</span>
             <span class="adp-disclosure-meta" id="adp-disc-pb-meta">4 Skenario · 4-TF</span>
@@ -350,8 +350,8 @@
         </details>
       </div>
 
-      <button type="button" class="adp-pattern-quick-link" id="btn-open-patterns-tab">
-        <span class="adp-pattern-quick-title">Bandingkan Pola Historis XAU/USD (2022–2026)</span>
+      <button type="button" class="adp-pattern-quick-link" id="btn-open-patterns-tab" hidden>
+        <span class="adp-pattern-quick-title">Bandingkan Pola Historis XAU/USD (2019–2026)</span>
         <span class="adp-pattern-quick-meta" id="adp-pattern-quick-meta">Buka Pola Historis →</span>
       </button>
     </article>
@@ -359,7 +359,7 @@
     <!-- ══════════════════════════════════════
          2. PETA LENGKAP: ARAH 3 TIMEFRAME & POSISI RANGE (Tertutup Default)
          ══════════════════════════════════════ -->
-    <details class="cockpit-deep-drawer" id="mapping-deep-analysis-drawer">
+    <details class="cockpit-deep-drawer" id="mapping-deep-analysis-drawer" open>
       <summary class="cockpit-deep-summary">
         <div class="cockpit-deep-summary-left">
           <span class="cockpit-deep-title">Peta Lengkap: Arah 3 Timeframe &amp; Posisi Range</span>
@@ -379,9 +379,10 @@
           <span class="hero-align-meta" id="hero-compass-caption">Menyelaraskan H1 · M15 · M5…</span>
         </div>
 
-        <!-- 1 Kalimat Arah Utama + Arahan Aksi Tenang -->
+        <!-- 1 Kalimat Arah Utama + Struktur HH/HL vs LH/LL + Arahan Aksi Tenang -->
         <div class="hero-direction-block">
           <div class="hero-direction-headline bias-neutral" id="hero-bias-banner">Memuat arah struktur…</div>
+          <div class="hero-action-cue" id="hero-structure-sequence" style="font-weight:600;color:var(--text-primary,#f8fafc);margin-top:4px;">Struktur M15: Memindai HH/HL vs LH/LL…</div>
           <p class="hero-action-cue" id="hero-action-cue">Menunggu konfirmasi struktur H1, M15, dan posisi Dealing Range.</p>
         </div>
 
@@ -529,6 +530,9 @@
         <div class="dr-status-badge zone-eq" id="dr-status-badge" aria-live="polite">
           Menghitung posisi zona…
         </div>
+        <div class="dr-status-badge zone-eq" id="dr-dol-cycle-badge" aria-live="polite" style="margin-top:6px;">
+          DOL Siklus: Memindai ERL ↔ IRL…
+        </div>
 
         <!-- Clean 3-Column Tabular Metrics Strip: Lebar Range · Ke BSL/PDH · Ke SSL/PDL -->
         <div class="dr-metrics-strip" aria-label="Metrik Jarak Likuiditas Dealing Range">
@@ -607,7 +611,7 @@
               <span class="poi-confluence-bars" id="buy-verdict-bars" aria-hidden="true"></span>
             </div>
             <div class="poi-decision-meta">
-              <span class="poi-badge poi-badge--buy poi-badge--quiet" id="poi-buy-badge">Demand Diskon</span>
+              <span class="poi-badge poi-badge--buy poi-badge--quiet" id="poi-buy-badge">Discount POI (OB/FVG/SSL)</span>
               <span class="poi-decision-sep" aria-hidden="true">·</span>
               <span class="poi-session-guard" id="buy-session-guard">Memeriksa Sesi…</span>
             </div>
@@ -698,7 +702,7 @@
               <div class="poi-drawer-subhead">SOP Entry BUY · Napas Spread XAUUSDc</div>
               <div class="cockpit-sop-body poi-drawer-sop">
                 <ul id="buy-sop-list">
-                  <li>Menunggu data Demand/SSL dari engine…</li>
+                  <li>Menunggu data Discount POI (OB/FVG/SSL) dari engine…</li>
                 </ul>
               </div>
             </div>
@@ -719,7 +723,7 @@
               <span class="poi-confluence-bars" id="sell-verdict-bars" aria-hidden="true"></span>
             </div>
             <div class="poi-decision-meta">
-              <span class="poi-badge poi-badge--sell poi-badge--quiet" id="poi-sell-badge">Supply Premium</span>
+              <span class="poi-badge poi-badge--sell poi-badge--quiet" id="poi-sell-badge">Premium POI (OB/FVG/BSL)</span>
               <span class="poi-decision-sep" aria-hidden="true">·</span>
               <span class="poi-session-guard" id="sell-session-guard">Memeriksa Sesi…</span>
             </div>
@@ -810,7 +814,7 @@
               <div class="poi-drawer-subhead">SOP Entry SELL · Napas Spread XAUUSDc</div>
               <div class="cockpit-sop-body poi-drawer-sop">
                 <ul id="sell-sop-list">
-                  <li>Menunggu data Supply/BSL dari engine…</li>
+                  <li>Menunggu data Premium POI (OB/FVG/BSL) dari engine…</li>
                 </ul>
               </div>
             </div>
@@ -970,7 +974,7 @@
         <div class="pat-controls-top">
           <div class="pat-controls-title-wrap">
             <h3>Pustaka &amp; Pencarian Pola Historis</h3>
-            <span class="pat-lib-meta" id="pat-lib-count">3.200 jendela (2022–2026)</span>
+            <span class="pat-lib-meta" id="pat-lib-count">10.109 jendela (2019–2026)</span>
           </div>
           <button type="button" class="adp-cta-sec pat-refresh-btn" id="btn-pat-refresh-ai">Analisis Ulang</button>
         </div>
@@ -1007,7 +1011,7 @@
       <article class="cockpit-card pat-hero-card" id="card-pattern-evidence" aria-label="Ringkasan Bukti Historis">
         <div class="pat-hero-top">
           <span class="pat-status-label is-warn" id="pat-status-badge">Memindai Pola…</span>
-          <span class="pat-hero-sub" id="pat-hero-sub">Menghubungkan candle saat ini dengan arsip 2022–2026…</span>
+          <span class="pat-hero-sub" id="pat-hero-sub">Menghubungkan candle saat ini dengan arsip 2019–2026…</span>
         </div>
         <h2 class="pat-hero-title" id="pat-hero-title">Memuat Analisis Pola Historis XAU/USD…</h2>
 

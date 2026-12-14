@@ -525,10 +525,10 @@ test('computePoiExecutionRailModel: unfilled setup (triggered=false) past TP1/TP
 
 test('resolveMarketActionCue: produces calm 1-sentence guidance aligned with trend and dealing range', () => {
   const bearDisc = resolveMarketActionCue({ h1Dir: -1, m15Dir: -1, m5Dir: -1, isDiscountZone: true });
-  assert.match(bearDisc, /pullback ke Supply Premium/i);
+  assert.match(bearDisc, /retracement ke Premium POI/i);
 
   const bullDisc = resolveMarketActionCue({ h1Dir: 1, m15Dir: 1, m5Dir: 1, isDiscountZone: true });
-  assert.match(bullDisc, /Fokus BUY di area Diskon/i);
+  assert.match(bullDisc, /Fokus BUY di area Discount/i);
 
   const neutral = resolveMarketActionCue({ h1Dir: 0, m15Dir: 0, m5Dir: 0 });
   assert.match(neutral, /tahan entry/i);

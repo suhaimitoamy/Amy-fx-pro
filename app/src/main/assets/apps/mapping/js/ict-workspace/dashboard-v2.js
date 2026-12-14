@@ -667,6 +667,130 @@ import {
     return { amy, h1Candles, m15Candles, m5Candles };
   }
 
+  function analyzeSwingStructureSequence(candles) {
+    const list = Array.isArray(candles) ? candles.slice(-80) : [];
+    const highs = [];
+    const lows = [];
+    for (let i = 2; i < list.length - 2; i += 1) {
+      const c = list[i];
+      const h = Number(c?.high ?? c?.h);
+      const l = Number(c?.low ?? c?.l);
+      if (!Number.isFinite(h) || !Number.isFinite(l)) continue;
+      const isSwH = h >= Number(list[i - 1]?.high ?? list[i - 1]?.h)
+        && h >= Number(list[i - 2]?.high ?? list[i - 2]?.h)
+        && h >= Number(list[i + 1]?.high ?? list[i + 1]?.h)
+        && h >= Number(list[i + 2]?.high ?? list[i + 2]?.h);
+      const isSwL = l <= Number(list[i - 1]?.low ?? list[i - 1]?.l)
+        && l <= Number(list[i - 2]?.low ?? list[i - 2]?.l)
+        && l <= Number(list[i + 1]?.low ?? list[i + 1]?.l)
+        && l <= Number(list[i + 2]?.low ?? list[i + 2]?.l);
+      if (isSwH) highs.push(h);
+      if (isSwL) lows.push(l);
+    }
+    if (highs.length < 2 || lows.length < 2) {
+      return {
+        dir: 0,
+        pattern: 'Memindai Swing',
+        trendLabel: 'NETRAL',
+        mssPrice: NaN,
+        mssLabel: 'Tunggu BOS/MSS',
+        lastHigh: highs[highs.length - 1] ?? NaN,
+        lastLow: lows[lows.length - 1] ?? NaN
+      };
+    }
+    const prevH = highs[highs.length - 2];
+    const lastH = highs[highs.length - 1];
+    const prevL = lows[lows.length - 2];
+    const lastL = lows[lows.length - 1];
+    if (lastH > prevH && lastL > prevL) {
+      return {
+        dir: 1,
+        pattern: 'HH · HL',
+        trendLabel: 'BULLISH',
+        mssPrice: lastL,
+        mssLabel: 'Batas MSS Bear (HL)',
+        lastHigh: lastH,
+        lastLow: lastL
+      };
+    }
+    if (lastH < prevH && lastL < prevL) {
+      return {
+        dir: -1,
+        pattern: 'LH · LL',
+        trendLabel: 'BEARISH',
+        mssPrice: lastH,
+        mssLabel: 'Batas MSS Bull (LH)',
+        lastHigh: lastH,
+        lastLow: lastL
+      };
+    }
+    return {
+      dir: 0,
+      pattern: 'Transisi / Range',
+      trendLabel: 'KONSOLIDASI',
+      mssPrice: NaN,
+      mssLabel: 'Tunggu BOS/MSS',
+      lastHigh: lastH,
+      lastLow: lastL
+    };
+  }
+
+  function resolveDealingRangeDolCycle({ drState, m15Seq }) {
+    const rHigh = drState?.rHigh;
+    const rLow = drState?.rLow;
+    const rawPct = Number(drState?.rawPct);
+    const highTxt = Number.isFinite(rHigh) ? `$${fmt(rHigh)}` : 'BSL';
+    const lowTxt = Number.isFinite(rLow) ? `$${fmt(rLow)}` : 'SSL';
+
+    if (drState?.isBullBreakout) {
+      return {
+        cycle: 'ERL → ERL Baru',
+        cls: 'zone-breakout',
+        text: `Siklus DOL: Breakout ERL Atas (${highTxt}) → Mengincar ERL/PDH berikutnya`
+      };
+    }
+    if (drState?.isBearBreakdown) {
+      return {
+        cycle: 'ERL → ERL Baru',
+        cls: 'zone-breakdown',
+        text: `Siklus DOL: Breakdown ERL Bawah (${lowTxt}) → Mengincar ERL/PDL berikutnya`
+      };
+    }
+    if (drState?.isBslSwept || (Number.isFinite(rawPct) && rawPct >= 62)) {
+      return {
+        cycle: 'ERL → IRL',
+        cls: 'zone-premium',
+        text: `Siklus DOL: ERL Atas (${highTxt}) → Mengincar IRL (FVG/OB Discount)`
+      };
+    }
+    if (drState?.isSslSwept || (Number.isFinite(rawPct) && rawPct <= 38)) {
+      return {
+        cycle: 'ERL → IRL',
+        cls: 'zone-discount',
+        text: `Siklus DOL: ERL Bawah (${lowTxt}) → Mengincar IRL (FVG/OB Premium)`
+      };
+    }
+    if (m15Seq?.dir === 1) {
+      return {
+        cycle: 'IRL → ERL',
+        cls: 'zone-discount',
+        text: `Siklus DOL: IRL → Mengincar ERL Atas (BSL ${highTxt})`
+      };
+    }
+    if (m15Seq?.dir === -1) {
+      return {
+        cycle: 'IRL → ERL',
+        cls: 'zone-premium',
+        text: `Siklus DOL: IRL → Mengincar ERL Bawah (SSL ${lowTxt})`
+      };
+    }
+    return {
+      cycle: 'ERL ↔ IRL',
+      cls: 'zone-eq',
+      text: `Siklus DOL: Equilibrium (No-Trade) · Tunggu sweep ERL (${lowTxt} / ${highTxt})`
+    };
+  }
+
   function renderAdaptivePlaybookDeck(ctx, overrideLivePrice = NaN) {
     const deck = $('card-adaptive-cockpit');
     if (!deck) return;
@@ -708,14 +832,17 @@ import {
       : state.regime.code === 'RANGING' ? 'Sideways'
       : state.regime.code === 'WHIPSAW' ? 'Pasar Liar'
       : 'Tren Sehat';
-    const tfStr = (state.structure.h4.dir === state.structure.h1.dir && state.structure.h1.dir === state.structure.m15.dir && state.structure.h1.dir !== 0)
-      ? (state.structure.h1.dir === 1 ? 'Tren Naik (H4/H1/M15 Bull)' : 'Tren Turun (H4/H1/M15 Bear)')
-      : `Arah Campuran (H4 ${state.structure.h4.label} · M15 ${state.structure.m15.label})`;
-    const drZoneLbl = state.regime.drZone === 'DISCOUNT' ? 'Area Murah'
-      : (state.regime.drZone === 'PREMIUM' ? 'Area Mahal' : 'Area Tengah');
+    const m15Seq = analyzeSwingStructureSequence(m15Candles);
+    const m15TrendText = m15Seq.dir !== 0
+      ? `M15: ${m15Seq.trendLabel} (${m15Seq.pattern})${Number.isFinite(m15Seq.mssPrice) ? ` · Batas MSS $${fmt(m15Seq.mssPrice)}` : ''}`
+      : (state.structure.h4.dir === state.structure.h1.dir && state.structure.h1.dir === state.structure.m15.dir && state.structure.h1.dir !== 0
+        ? (state.structure.h1.dir === 1 ? 'Struktur Bullish (HH · HL)' : 'Struktur Bearish (LH · LL)')
+        : `M15: ${m15Seq.pattern} (H1 ${state.structure.h1.label} · M15 ${state.structure.m15.label})`);
+    const drZoneLbl = state.regime.drZone === 'DISCOUNT' ? 'Discount'
+      : (state.regime.drZone === 'PREMIUM' ? 'Premium' : 'Equilibrium (No-Trade)');
     const ctxLineEl = $('adp-calm-context-line');
     if (ctxLineEl) {
-      ctxLineEl.textContent = `${tfStr} · Posisi ${state.regime.drPct}% (${drZoneLbl})`;
+      ctxLineEl.textContent = `${m15TrendText} · DR ${state.regime.drPct}% (${drZoneLbl})`;
     }
     const sessLineEl = $('adp-calm-session-line');
     if (sessLineEl) {
@@ -2818,11 +2945,13 @@ import {
 
   function syncMappingHistoryFromContext(ctx, ngM15, ngM5, ngH1, livePrice) {
     const amy = ctx?.amy || ctx;
-    latestHistoryM15Dir = resolveM15Direction(ctx);
-    latestHistoryH1Dir = resolveH1Direction(ctx, ngH1);
     const m15Candles = amy?.chartCandles?.M15 || [];
     const m5Candles = amy?.chartCandles?.M5 || [];
     const h1Candles = amy?.chartCandles?.H1 || [];
+    const brainSeq = window.AmyExecutionBrain?.m15Seq || analyzeSwingStructureSequence(m15Candles);
+    const baseM15Dir = resolveM15Direction(ctx);
+    latestHistoryM15Dir = baseM15Dir !== 0 ? baseM15Dir : (brainSeq?.dir || 0);
+    latestHistoryH1Dir = resolveH1Direction(ctx, ngH1);
     const lastM15 = m15Candles[m15Candles.length - 1];
     const lastM5 = m5Candles[m5Candles.length - 1];
     const lastH1 = h1Candles[h1Candles.length - 1];
@@ -3289,16 +3418,19 @@ import {
     }
 
     // M15
-    let m15Dir = 0, m15Desc = 'Konsolidasi — tunggu break';
+    const { m15Candles: heroM15Candles, h1Candles: heroH1Candles } = getAdaptiveCandleSets(ctx);
+    const m15Seq = analyzeSwingStructureSequence(heroM15Candles);
+    const h1Seq = analyzeSwingStructureSequence(heroH1Candles);
+    let m15Dir = 0, m15Desc = `Konsolidasi (${m15Seq.pattern}) — tunggu BOS/MSS`;
     const m15Struct = String(ctx.m15?.structure || '').toUpperCase();
     const m15Control = String(ctx.m15?.control || '').toUpperCase();
     const dashBiasDir = dashboard?.biasDir;
-    if (m15Struct.includes('BEAR') || m15Control.includes('SELLER') || dashBiasDir === -1) {
+    if (m15Struct.includes('BEAR') || m15Control.includes('SELLER') || dashBiasDir === -1 || m15Seq.dir === -1) {
       m15Dir = -1;
-      m15Desc = 'Struktur turun · Seller kontrol';
-    } else if (m15Struct.includes('BULL') || m15Control.includes('BUYER') || dashBiasDir === 1) {
+      m15Desc = `Bearish (${m15Seq.dir === -1 ? m15Seq.pattern : 'LH · LL'}) · Seller kontrol`;
+    } else if (m15Struct.includes('BULL') || m15Control.includes('BUYER') || dashBiasDir === 1 || m15Seq.dir === 1) {
       m15Dir = 1;
-      m15Desc = 'Struktur naik · Buyer aktif';
+      m15Desc = `Bullish (${m15Seq.dir === 1 ? m15Seq.pattern : 'HH · HL'}) · Buyer kontrol`;
     }
 
     // M5 — Evaluasi independen dari sinyal/trigger M5 (jangan dipaksa mengikuti M15)
@@ -3343,8 +3475,9 @@ import {
     const pipsToDemand = (livePrice > 0 && Number.isFinite(demandRef)) ? Math.max(0, ((livePrice - demandRef) * 10)).toFixed(1) : null;
     const pipsToSupply = (livePrice > 0 && Number.isFinite(supplyRef)) ? Math.max(0, ((supplyRef - livePrice) * 10)).toFixed(1) : null;
 
-    // Banner Utama Bias + 1-Line Action Cue
+    // Banner Utama Bias + Struktur HH/HL vs LH/LL + 1-Line Action Cue
     const bannerEl = $('hero-bias-banner');
+    const seqEl = $('hero-structure-sequence');
     const actionCueEl = $('hero-action-cue');
     const isPremiumZone = drState.isPremium;
     const isDiscountZone = drState.isDiscount;
@@ -3358,6 +3491,11 @@ import {
       });
       bannerEl.className = `hero-direction-headline ${resolvedHero.cls}`;
       bannerEl.textContent = resolvedHero.text;
+    }
+    if (seqEl) {
+      const m15MssTxt = Number.isFinite(m15Seq.mssPrice) ? ` · ${m15Seq.mssLabel} $${fmt(m15Seq.mssPrice)}` : '';
+      const h1Txt = h1Seq.dir !== 0 ? `${h1Seq.trendLabel} (${h1Seq.pattern})` : h1Seq.pattern;
+      seqEl.textContent = `Struktur M15: ${m15Seq.trendLabel} (${m15Seq.pattern})${m15MssTxt} · H1: ${h1Txt}`;
     }
     if (actionCueEl) {
       actionCueEl.textContent = resolveMarketActionCue({
@@ -3397,9 +3535,34 @@ import {
       sweepEl.textContent = telemetry.sweepText;
       sweepEl.className = `hero-ict-val ${telemetry.sweepTone}`.trim();
     }
+    const dolCycle = resolveDealingRangeDolCycle({ drState, m15Seq });
+    try {
+      window.AmyExecutionBrain = {
+        updatedAt: Date.now(),
+        m15Seq,
+        h1Seq,
+        drPct: drState?.pct,
+        drZone: drState?.isDiscount ? 'DISCOUNT' : (drState?.isPremium ? 'PREMIUM' : 'EQUILIBRIUM'),
+        dolCycle
+      };
+    } catch (_) {}
     const dolEl = $('hero-dol-val');
     if (dolEl) {
-      dolEl.textContent = telemetry.dolText;
+      let dolDisplay = `${dolCycle.cycle} · ${telemetry.dolText}`;
+      const eqNum = Number(eqVal);
+      if (dolCycle.cycle === 'ERL → IRL' && Number.isFinite(eqNum) && livePrice > 0) {
+        const diff = Math.abs(eqNum - livePrice).toFixed(2);
+        const arrow = eqNum >= livePrice ? '↑' : '↓';
+        const sign = eqNum >= livePrice ? '+' : '-';
+        dolDisplay = `ERL → IRL · ${arrow} IRL/EQ $${fmt(eqNum)} (${sign}$${diff})`;
+      } else if (dolCycle.cycle === 'IRL → ERL' && livePrice > 0) {
+        if (m15Seq.dir === -1 && Number.isFinite(rLow) && rLow < livePrice) {
+          dolDisplay = `IRL → ERL · ↓ SSL $${fmt(rLow)} (-$${(livePrice - rLow).toFixed(2)})`;
+        } else if (m15Seq.dir === 1 && Number.isFinite(rHigh) && rHigh > livePrice) {
+          dolDisplay = `IRL → ERL · ↑ BSL $${fmt(rHigh)} (+$${(rHigh - livePrice).toFixed(2)})`;
+        }
+      }
+      dolEl.textContent = dolDisplay;
       dolEl.className = `hero-ict-val ${telemetry.dolTone}`.trim();
     }
 
@@ -3511,22 +3674,31 @@ import {
       text = `Extreme Premium (${pct}%) · Fokus konfirmasi Sell`;
     } else if (rawPct > 52.5) {
       cls = 'zone-premium';
-      text = `Zona Premium (${pct}%) · Fokus Supply / Sell`;
+      text = `Zona Premium (${pct}%) · Fokus Premium POI (OB/FVG) / Sell`;
     } else if (rawPct < 25) {
       cls = m15Dir === -1 ? 'zone-breakdown' : 'zone-discount';
       text = m15Dir === -1
-        ? `Extreme Discount (${pct}%) · Tren Bearish, tunggu pullback Supply`
-        : `Extreme Discount (${pct}%) · Siaga pantulan Buy`;
+        ? `Extreme Discount (${pct}%) · Bearish, tunggu retracement Premium POI`
+        : `Extreme Discount (${pct}%) · Siaga reaksi Discount POI (OB/FVG)`;
     } else if (rawPct < 47.5) {
       cls = 'zone-discount';
       text = m15Dir === -1
-        ? `Zona Diskon (${pct}%) · Tren Bearish, tunggu pullback Supply`
-        : `Zona Diskon (${pct}%) · Fokus Demand / Buy`;
+        ? `Zona Discount (${pct}%) · Bearish, tunggu retracement Premium POI`
+        : `Zona Discount (${pct}%) · Fokus Discount POI (OB/FVG) / Buy`;
     } else {
       cls = 'zone-eq';
-      text = `Equilibrium (${pct}%) · Area tengah (No-Trade)`;
+      text = `Equilibrium (${pct}%) · Area tengah (No-Trade Zone)`;
     }
     latestDrDefaultStatus = { cls, text };
+
+    const { m15Candles: drM15Candles } = getAdaptiveCandleSets(ctx);
+    const drM15Seq = analyzeSwingStructureSequence(drM15Candles);
+    const dolCycleInfo = resolveDealingRangeDolCycle({ drState, m15Seq: drM15Seq });
+    const dolCycleEl = $('dr-dol-cycle-badge');
+    if (dolCycleEl) {
+      dolCycleEl.className = `dr-status-badge ${dolCycleInfo.cls}`;
+      dolCycleEl.textContent = dolCycleInfo.text;
+    }
 
     // Update Mini Institutional Chart-Canvas Dealing Range
     latestLadderInputs = {
@@ -3583,20 +3755,20 @@ import {
       sellBadgeEl.className = 'poi-badge poi-badge--sell';
       buyBadgeEl.className = 'poi-badge poi-badge--buy';
       if (h1Dir === -1 && m15Dir === 1) {
-        sellBadgeEl.textContent = 'High Probability HTF · Reversal Supply / PDH';
-        buyBadgeEl.textContent  = 'Pullback Retest · Jemput di Demand M15';
+        sellBadgeEl.textContent = 'High Probability HTF · Reversal Premium POI / PDH';
+        buyBadgeEl.textContent  = 'Retracement · Jemput di Discount POI M15';
       } else if (h1Dir === 1 && m15Dir === -1) {
-        sellBadgeEl.textContent = 'Pullback Koreksi · Supply Premium';
-        buyBadgeEl.textContent  = 'High Probability HTF · Reversal Demand / SSL';
+        sellBadgeEl.textContent = 'Retracement · Premium POI (OB / FVG)';
+        buyBadgeEl.textContent  = 'High Probability HTF · Reversal Discount POI / SSL';
       } else if (m15Dir === 1) {
-        sellBadgeEl.textContent = 'Target Pembalikan · Supply Premium / PDH';
-        buyBadgeEl.textContent  = 'Sejalan Bias M15 · Jemput di Demand';
+        sellBadgeEl.textContent = 'Target ERL Atas · Premium POI / PDH';
+        buyBadgeEl.textContent  = 'Sejalan Bias M15 · Discount POI (OB / FVG)';
       } else if (m15Dir === -1) {
-        sellBadgeEl.textContent = 'Sejalan Bias M15 · Supply Premium';
-        buyBadgeEl.textContent  = 'Counter-Trend · Demand Diskon Saja';
+        sellBadgeEl.textContent = 'Sejalan Bias M15 · Premium POI (OB / FVG)';
+        buyBadgeEl.textContent  = 'Counter-Trend · Discount POI Ekstrem Saja';
       } else {
-        sellBadgeEl.textContent = 'Target Pembalikan · Supply Premium';
-        buyBadgeEl.textContent  = 'Pijakan Retest · Jemput di Demand';
+        sellBadgeEl.textContent = 'Target ERL Atas · Premium POI';
+        buyBadgeEl.textContent  = 'Target ERL Bawah · Discount POI';
       }
     }
 

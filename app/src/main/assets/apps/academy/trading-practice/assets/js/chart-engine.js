@@ -140,6 +140,30 @@
     this.overlay = document.createElementNS(SVG_NS, 'svg');
     this.overlay.classList.add('practice-chart-overlay', 'is-selecting');
     this.overlay.setAttribute('aria-hidden', 'true');
+    this._lastOverlayW = 0;
+    this._lastOverlayH = 0;
+    this.liveSyncFrame = null;
+    this.staticLayer = document.createElementNS(SVG_NS, 'g');
+    this.staticLayer.setAttribute('data-layer', 'static');
+    this.liveLayer = document.createElementNS(SVG_NS, 'g');
+    this.liveLayer.setAttribute('data-layer', 'live');
+    var initDefs = document.createElementNS(SVG_NS, 'defs');
+    var initMarker = document.createElementNS(SVG_NS, 'marker');
+    initMarker.setAttribute('id', 'amy-practice-arrow');
+    initMarker.setAttribute('markerWidth', '8');
+    initMarker.setAttribute('markerHeight', '8');
+    initMarker.setAttribute('refX', '7');
+    initMarker.setAttribute('refY', '3');
+    initMarker.setAttribute('orient', 'auto');
+    initMarker.setAttribute('markerUnits', 'strokeWidth');
+    var initMarkerPath = document.createElementNS(SVG_NS, 'path');
+    initMarkerPath.setAttribute('d', 'M0,0 L0,6 L8,3 z');
+    initMarkerPath.setAttribute('fill', '#60a5fa');
+    initMarker.appendChild(initMarkerPath);
+    initDefs.appendChild(initMarker);
+    this.overlay.appendChild(initDefs);
+    this.overlay.appendChild(this.staticLayer);
+    this.overlay.appendChild(this.liveLayer);
     container.appendChild(this.host);
     container.appendChild(this.overlay);
     this.deleteButton = document.createElement('button');
@@ -208,6 +232,7 @@
     this.handlePointerCancel = this.handlePointerCancel.bind(this);
     this.handleKeyDown = this.handleKeyDown.bind(this);
     this.scheduleDrawingSync = this.scheduleDrawingSync.bind(this);
+    this.scheduleLiveSync = this.scheduleLiveSync.bind(this);
     this.handleChartTransform = this.handleChartTransform.bind(this);
     this.chart.subscribeCrosshairMove(this.handleCrosshair);
     this.chart.subscribeClick(this.handleClick);
@@ -702,6 +727,9 @@
   CandleChart.prototype.syncOverlaySize = function () {
     var width = Math.max(1, this.plotWidth());
     var height = Math.max(1, this.plotHeight());
+    if (this._lastOverlayW === width && this._lastOverlayH === height) return;
+    this._lastOverlayW = width;
+    this._lastOverlayH = height;
     this.overlay.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
     this.overlay.setAttribute('width', width);
     this.overlay.setAttribute('height', height);
@@ -709,8 +737,23 @@
     this.overlay.style.height = height + 'px';
   };
 
+  CandleChart.prototype.scheduleLiveSync = function () {
+    if (this.liveSyncFrame != null || this.drawingSyncFrame != null) return;
+    var self = this;
+    var requestFrame = root.requestAnimationFrame || function (callback) { return setTimeout(callback, 0); };
+    this.liveSyncFrame = requestFrame(function () {
+      self.liveSyncFrame = null;
+      self.renderLiveLayer();
+    });
+  };
+
   CandleChart.prototype.scheduleDrawingSync = function () {
     if (this.drawingSyncFrame != null) return;
+    if (this.liveSyncFrame != null) {
+      var cancelFrame = root.cancelAnimationFrame || clearTimeout;
+      cancelFrame(this.liveSyncFrame);
+      this.liveSyncFrame = null;
+    }
     var self = this;
     var requestFrame = root.requestAnimationFrame || function (callback) { return setTimeout(callback, 0); };
     this.drawingSyncFrame = requestFrame(function () {
@@ -1201,9 +1244,16 @@
     labels.forEach(function(label){this.appendLabel(group,entry.x+5,label.labelY,label.text,{stroke:label.color,color:label.color});},this);
   };
 
-  CandleChart.prototype.renderDrawing = function (drawing, draft) {
+  CandleChart.prototype.renderDrawing = function (drawing, draft, rawScreenPoints) {
     var width = this.plotWidth();
-    var points = drawing.points.map(this.screenPoint.bind(this));
+    var selfRender = this;
+    var points = drawing.points.map(function (pt, idx) {
+      var raw = draft && Array.isArray(rawScreenPoints) ? rawScreenPoints[idx] : null;
+      if (raw && Number.isFinite(Number(raw.x)) && Number.isFinite(Number(raw.y))) {
+        return { x: Number(raw.x), y: Number(raw.y) };
+      }
+      return selfRender.screenPoint(pt);
+    });
     var domain = drawing.points;
     var group = this.svgElement('g', {
       class: 'practice-drawing' + (drawing.id === this.selectedId ? ' is-selected' : '') + (draft ? ' is-draft' : ''),
@@ -1371,15 +1421,16 @@
         {point:{time:b.time,price:(a.price+b.price)/2},timeIndex:1,priceIndex:-1}
       ];
     }
+    var liveTarget = this.liveLayer || this.overlay;
     handles.forEach(function (handle) {
       var point = self.screenPoint(handle.point);
       if (!point) return;
       var attrs = { cx:point.x, cy:point.y, 'data-drawing-id':drawing.id,
         'data-point-index':handle.timeIndex, 'data-time-index':handle.timeIndex, 'data-price-index':handle.priceIndex };
-      self.overlay.appendChild(self.svgElement('circle', Object.assign({}, attrs, {
+      liveTarget.appendChild(self.svgElement('circle', Object.assign({}, attrs, {
         r:18, fill:'transparent', 'pointer-events':'all', class:'practice-drawing-handle-hit'
       })));
-      self.overlay.appendChild(self.svgElement('circle', Object.assign({}, attrs, {
+      liveTarget.appendChild(self.svgElement('circle', Object.assign({}, attrs, {
         r:6, fill:'#f8fafc', stroke:'#0ea5e9', 'stroke-width':2, class:'practice-drawing-handle'
       })));
     });
@@ -1401,7 +1452,7 @@
       'pointer-events': 'none'
     });
     txt.textContent = this.watermarkText;
-    this.overlay.appendChild(txt);
+    (this.staticLayer || this.overlay).appendChild(txt);
   };
 
   CandleChart.prototype.renderSessionBands = function () {
@@ -1439,7 +1490,7 @@
         group.appendChild(lbl);
       }
     });
-    this.overlay.appendChild(group);
+    (this.staticLayer || this.overlay).appendChild(group);
   };
 
   CandleChart.prototype.renderMeasureBox = function () {
@@ -1476,7 +1527,7 @@
         stroke: col, color: '#f8fafc', background: bullish ? 'rgba(12, 74, 110, 0.94)' : 'rgba(136, 19, 55, 0.94)'
       });
     }
-    this.overlay.appendChild(group);
+    (this.liveLayer || this.overlay).appendChild(group);
   };
 
   CandleChart.prototype.renderCutOverlay = function () {
@@ -1506,18 +1557,55 @@
         stroke: '#38bdf8', color: '#e0f2fe', background: 'rgba(12, 74, 110, 0.95)'
       });
     }
-    this.overlay.appendChild(group);
+    (this.liveLayer || this.overlay).appendChild(group);
+  };
+
+  CandleChart.prototype.renderLiveLayer = function () {
+    if (!this.overlay || !this.series) return;
+    var live = this.liveLayer || this.overlay;
+    if (this.liveLayer) {
+      while (live.firstChild) live.removeChild(live.firstChild);
+    }
+    var self = this;
+    if (this.draftPath && this.draftPath.length > 1) {
+      var pathDraft = this.model.create('path', this.draftPath, { style: this.drawingStyle });
+      var pathGroup = pathDraft && this.renderDrawing(pathDraft, true, this.draftPath);
+      if (pathGroup) live.appendChild(pathGroup);
+    } else if (this.gestureStart && this.hoverPoint && this.activeTool && this.activeTool !== 'select' && this.activeTool !== 'measure') {
+      var previewRaw = this.draftPoints.length ? this.draftPoints.concat([this.hoverPoint]) : [this.gestureStart, this.hoverPoint];
+      var required = this.model.requiredPoints(this.activeTool);
+      if (previewRaw.length >= required) {
+        var slicedRaw = previewRaw.slice(0, required);
+        var preview = this.model.create(this.activeTool, slicedRaw, { style: this.drawingStyle });
+        var previewGroup = preview && this.renderDrawing(preview, true, slicedRaw);
+        if (previewGroup) live.appendChild(previewGroup);
+      }
+    } else if (this.draftPoints.length === 2 && this.hoverPoint && this.activeTool && this.activeTool !== 'measure') {
+      var thirdRaw = this.draftPoints.concat([this.hoverPoint]);
+      var thirdPreview = this.model.create(this.activeTool, thirdRaw, { style: this.drawingStyle });
+      var thirdGroup = thirdPreview && this.renderDrawing(thirdPreview, true, thirdRaw);
+      if (thirdGroup) live.appendChild(thirdGroup);
+    }
+    if (this.hoverPoint && this.hoverPoint.snapped && this.activeTool && this.activeTool !== 'select') {
+      live.appendChild(this.svgElement('circle', {
+        cx: this.hoverPoint.x, cy: this.hoverPoint.y, r: 5.5,
+        fill: 'rgba(250, 204, 21, 0.25)', stroke: '#facc15', 'stroke-width': 1.8, 'pointer-events': 'none'
+      }));
+    }
+    this.renderMeasureBox();
+    this.renderCutOverlay();
+    var selected = this.drawings.find(function (drawing) { return drawing.id === self.selectedId; });
+    var selectable = !this.drawingsHidden && this.activeTool === 'select' && selected && selected.visible !== false && this.isDrawingVisible(selected);
+    var hasExternalFloatingBar = typeof document !== 'undefined' && Boolean(document.getElementById('tvFloatingObjBar'));
+    this.deleteButton.hidden = hasExternalFloatingBar || !selectable || Boolean(this.dragState || this.gestureStart);
+    if (selectable && !this.drawingsLocked && !selected.locked) this.renderHandles(selected);
   };
 
   CandleChart.prototype.renderDrawings = function () {
     if (!this.overlay || !this.series) return;
     this.syncOverlaySize();
-    while (this.overlay.firstChild) this.overlay.removeChild(this.overlay.firstChild);
-    var defs = this.svgElement('defs');
-    var marker = this.svgElement('marker', { id: 'amy-practice-arrow', markerWidth: 8, markerHeight: 8, refX: 7, refY: 3, orient: 'auto', markerUnits: 'strokeWidth' });
-    marker.appendChild(this.svgElement('path', { d: 'M0,0 L0,6 L8,3 z', fill: '#60a5fa' }));
-    defs.appendChild(marker);
-    this.overlay.appendChild(defs);
+    var target = this.staticLayer || this.overlay;
+    while (target.firstChild) target.removeChild(target.firstChild);
     var self = this;
     this.renderSessionBands();
     this.renderWatermark();
@@ -1527,41 +1615,12 @@
     if (!this.drawingsHidden) {
       this.drawings.filter(function (drawing) { return drawing.visible !== false && self.isDrawingVisible(drawing); }).forEach(function (drawing) {
         var group = self.renderDrawing(drawing, false);
-        if (group) self.overlay.appendChild(group);
+        if (group) target.appendChild(group);
       });
-    }
-    if (this.draftPath && this.draftPath.length > 1) {
-      var pathDraft = this.model.create('path', this.draftPath, { style: this.drawingStyle });
-      var pathGroup = pathDraft && this.renderDrawing(pathDraft, true);
-      if (pathGroup) this.overlay.appendChild(pathGroup);
-    } else if (this.gestureStart && this.hoverPoint && this.activeTool && this.activeTool !== 'select' && this.activeTool !== 'measure') {
-      var previewPoints = this.draftPoints.length ? this.draftPoints.concat([this.hoverPoint]) : [this.gestureStart, this.hoverPoint];
-      var required = this.model.requiredPoints(this.activeTool);
-      if (previewPoints.length >= required) {
-        var preview = this.model.create(this.activeTool, previewPoints.slice(0, required), { style: this.drawingStyle });
-        var previewGroup = preview && this.renderDrawing(preview, true);
-        if (previewGroup) this.overlay.appendChild(previewGroup);
-      }
-    } else if (this.draftPoints.length === 2 && this.hoverPoint && this.activeTool && this.activeTool !== 'measure') {
-      var thirdPreview = this.model.create(this.activeTool, this.draftPoints.concat([this.hoverPoint]));
-      var thirdGroup = thirdPreview && this.renderDrawing(thirdPreview, true);
-      if (thirdGroup) this.overlay.appendChild(thirdGroup);
-    }
-    if (this.hoverPoint && this.hoverPoint.snapped && this.activeTool && this.activeTool !== 'select') {
-      this.overlay.appendChild(this.svgElement('circle', {
-        cx: this.hoverPoint.x, cy: this.hoverPoint.y, r: 5.5,
-        fill: 'rgba(250, 204, 21, 0.25)', stroke: '#facc15', 'stroke-width': 1.8, 'pointer-events': 'none'
-      }));
     }
     this.renderTradeMarkers();
     this.renderTradeLevelControls();
-    this.renderMeasureBox();
-    this.renderCutOverlay();
-    var selected = this.drawings.find(function (drawing) { return drawing.id === self.selectedId; });
-    var selectable = !this.drawingsHidden && this.activeTool === 'select' && selected && selected.visible !== false && this.isDrawingVisible(selected);
-    var hasExternalFloatingBar = typeof document !== 'undefined' && Boolean(document.getElementById('tvFloatingObjBar'));
-    this.deleteButton.hidden = hasExternalFloatingBar || !selectable || Boolean(this.dragState || this.gestureStart);
-    if (selectable && !this.drawingsLocked && !selected.locked) this.renderHandles(selected);
+    this.renderLiveLayer();
   };
 
   CandleChart.prototype.setTradeMarkers = function (markers) {
@@ -1670,7 +1729,7 @@
       group.appendChild(badgeTxt);
     }
 
-    this.overlay.appendChild(group);
+    (this.staticLayer || this.overlay).appendChild(group);
   };
 
   CandleChart.prototype.renderTradeLevelControls = function () {
@@ -1786,7 +1845,7 @@
       }
     }
 
-    this.overlay.appendChild(group);
+    (this.staticLayer || this.overlay).appendChild(group);
   };
 
   CandleChart.prototype.findDrawingAt = function (x, y) {
@@ -2007,7 +2066,7 @@
         var found = root.AmyReplayIndicators.findNearestCandle(this.cutMode.fullCandles, cutPt.time);
         this.cutMode.hoverBar = found ? found.candle : null;
         this.cutMode.hoverX = this.cutMode.hoverBar ? this.timeToX(this.cutMode.hoverBar.time) : cutPt.x;
-        this.scheduleDrawingSync();
+        this.scheduleLiveSync();
       }
       return;
     }
@@ -2018,7 +2077,7 @@
     if (this.activeTool === 'measure' && this.measureBox && !this.measureBox.finalized) {
       this.measureBox.b = point;
       this.hoverPoint = point;
-      this.scheduleDrawingSync();
+      this.scheduleLiveSync();
       return;
     }
     if (this.activeTool === 'select' && this.dragState) {
@@ -2054,14 +2113,14 @@
     }
     if (this.activeTool === 'path' && this.draftPath) {
       var last = this.draftPath[this.draftPath.length - 1];
-      if (!last || distance(point, last) >= 4) this.draftPath.push(point);
+      if (!last || distance(point, last) >= 3) this.draftPath.push(point);
       this.hoverPoint = point;
-      this.scheduleDrawingSync();
+      this.scheduleLiveSync();
       return;
     }
     if (this.gestureStart || this.draftPoints.length === 2 || (this.magnetMode !== 'off' && this.activeTool !== 'select')) {
       this.hoverPoint = point;
-      this.scheduleDrawingSync();
+      this.scheduleLiveSync();
     }
   };
 
@@ -2497,10 +2556,15 @@
       }
     }
 
-    this.overlay.appendChild(group);
+    (this.staticLayer || this.overlay).appendChild(group);
   };
 
   CandleChart.prototype.destroy = function () {
+    if (this.liveSyncFrame != null) {
+      var cancelFrame = root.cancelAnimationFrame || clearTimeout;
+      cancelFrame(this.liveSyncFrame);
+      this.liveSyncFrame = null;
+    }
     if (this.resizeObserver) this.resizeObserver.disconnect();
     root.removeEventListener('resize', this.renderDrawings);
     if (this.handleThemeChange) root.removeEventListener('amyfx:theme-change', this.handleThemeChange);

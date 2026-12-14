@@ -469,7 +469,7 @@ export function buildDeterministicPatternBrief({
   }
 
   const leadSentence =
-    `Ditemukan ${s.total} pola historis ${tf} (2022–2026) yang memenuhi kriteria kemiripan (rata-rata ${s.avgSimilarity}%, filter ${filterNote}). ` +
+    `Ditemukan ${s.total} pola historis ${tf} (2019–2026) yang memenuhi kriteria kemiripan (rata-rata ${s.avgSimilarity}%, filter ${filterNote}). ` +
     (s.dominantSide === 'DOWN'
       ? `Sebanyak ${s.downCount} pola (${s.downPct}%) mengalami penurunan dalam horizon ${hLabel}. Namun, ${s.upCount} pola lainnya (${s.upPct}%) mengalami kenaikan${s.flatCount ? ` dan ${s.flatCount} pola bergerak datar` : ''}.`
       : `Sebanyak ${s.upCount} pola (${s.upPct}%) mengalami kenaikan dalam horizon ${hLabel}. Namun, ${s.downCount} pola lainnya (${s.downPct}%) mengalami penurunan${s.flatCount ? ` dan ${s.flatCount} pola bergerak datar` : ''}.`);

@@ -209,6 +209,29 @@
           ]
         }
       ]
+    },
+    {
+      stageId: 6,
+      code: 'Bagian VII',
+      title: 'Contekan Fundamental Makro & Intermarket XAU/USD',
+      goldenLine: 'Fundamental adalah kompas arah angin (USD & Real Yield), sedangkan ICT tetap menjadi pintu masuk presisi di area Discount/Premium.',
+      blocks: [
+        {
+          title: 'Kompas The Fed & Data AS',
+          items: [
+            '**Hawkish / Inflasi Panas (CPI/PCE > Forecast):** Suku bunga ditahan tinggi → USD/Yield naik → waspadai tekanan turun Gold.',
+            '**Dovish / Tenaga Kerja Melemah (NFP/Unemployment lemah):** Peluang Rate Cut naik → USD lemah → dukungan naik untuk Gold.',
+            '**Priced In & CME FedWatch:** Pasar bergerak mendahului rumor; kejutan (Actual vs Forecast) lebih penting dari angka mentah.'
+          ]
+        },
+        {
+          title: 'Intermarket & Geopolitik',
+          items: [
+            '**DXY & US10Y Real Yield:** Berkorelasi terbalik dengan XAU/USD.',
+            '**War News Dump:** Jangan FOMO Buy saat breaking news perang; pantau lonjakan awal menyapu BSL sebelum konfirmasi MSS Bearish M5.'
+          ]
+        }
+      ]
     }
   ]);
 
@@ -253,6 +276,10 @@
       trackLabel: 'Jalur Lanjutan · Opsional Setelah Lancar ICT 2022',
       isAdvanced: true,
       bannerNote: 'Saran anti-overload: pastikan kamu sudah nyaman praktik Model ICT 2022 (Bab 25–30) di Demo/Candle Replay sebelum menambah senjata lanjutan di Bagian VI agar tidak kebanyakan indikator di kepala.'
+    },
+    6: {
+      trackLabel: 'Jalur Fundamental · Kompas Makro XAU/USD',
+      isAdvanced: false
     }
   });
 

@@ -103,12 +103,59 @@ function resolveLiveCandles(tf) {
   return raw.length > PATTERN_WINDOW_BARS + 1 ? raw.slice(0, -1) : raw.slice();
 }
 
+function evaluatePatternTradeSetup({ tf, summary, queryFeat, liveCtx }) {
+  if (!summary || !queryFeat || summary.total < 5) {
+    return { qualified: false, reason: 'Sampel kembaran kurang dari 5 pola' };
+  }
+  const domPct = Math.max(summary.upPct || 0, summary.downPct || 0);
+  const domDir = (summary.upPct || 0) > (summary.downPct || 0) ? 1 : ((summary.downPct || 0) > (summary.upPct || 0) ? -1 : 0);
+  if (domDir === 0 || domPct < 58 || Math.abs((summary.upPct || 0) - (summary.downPct || 0)) <= 10) {
+    return { qualified: false, reason: 'Arah historis belum dominan (>= 58%)' };
+  }
+  if (tf !== 'M15') {
+    return { qualified: false, reason: 'Filter profitable teruji khusus pada TF M15 (M5 noise/spread tinggi)' };
+  }
+  const er = Number(queryFeat.er || 0);
+  const drPct = Number(queryFeat.drPct);
+  const ses = String(queryFeat.session || liveCtx?.session || '').toUpperCase();
+  const inKz = ses === 'LONDON' || ses === 'NY';
+  const inExtreme = (domDir === 1 && drPct <= 35) || (domDir === -1 && drPct >= 65);
+  const passKz = inKz && er >= 0.28;
+  const passExt = inExtreme && er >= 0.22;
+
+  if (!passKz && !passExt) {
+    if (er < 0.22) return { qualified: false, reason: `Market choppy (ER ${er.toFixed(2)} < 0.22)` };
+    return { qualified: false, reason: 'Bukan di Killzone (ER >= 0.28) maupun zona ekstrem Discount/Premium' };
+  }
+
+  const atr = Math.max(0.5, Number(queryFeat.atr || 2.0));
+  const entry = Number(window.amyfxCurrentPrice || queryFeat.lastClose || 0);
+  const slDist = 0.8 * atr;
+  const tpDist = 1.6 * atr;
+  const sl = entry > 0 ? (domDir === 1 ? entry - slDist : entry + slDist) : NaN;
+  const tp = entry > 0 ? (domDir === 1 ? entry + tpDist : entry - tpDist) : NaN;
+  const tag = passKz && passExt ? 'Killzone + Zona Ekstrem' : (passKz ? 'Killzone (ER >= 0.28)' : 'Zona Ekstrem ICT');
+
+  return {
+    qualified: true,
+    side: domDir === 1 ? 'BUY' : 'SELL',
+    domPct,
+    tag,
+    atr,
+    sl,
+    tp,
+    slDist,
+    tpDist
+  };
+}
+
 function resolveLiveContext(candles) {
   const ctx = window.amyfxLastContext || {};
   const cockpit = window.AmyMappingLiveCockpit || {};
-  const h1Bias = normalizeBiasDir(ctx?.h1?.bias || cockpit?.bias?.h1);
+  const brain = window.AmyExecutionBrain || null;
+  const h1Bias = normalizeBiasDir(ctx?.h1?.bias || cockpit?.bias?.h1 || brain?.h1Seq?.dir);
 
-  let drPct = Number(cockpit?.dealingRange?.pct);
+  let drPct = Number(brain?.drPct ?? cockpit?.dealingRange?.pct);
   if (!Number.isFinite(drPct)) {
     const dr = ctx?.m15?.dealingRange;
     const hi = Number(dr?.rangeHigh || dr?.high);
@@ -125,6 +172,10 @@ function resolveLiveContext(candles) {
 
   return {
     h1Bias,
+    m15SeqDir: Number(brain?.m15Seq?.dir || 0),
+    m15Pattern: brain?.m15Seq?.pattern || '',
+    m15TrendLabel: brain?.m15Seq?.trendLabel || '',
+    dolCycle: brain?.dolCycle?.cycle || '',
     drPct: Number.isFinite(drPct) ? drPct : undefined,
     session
   };
@@ -265,7 +316,10 @@ function publishPatternSnapshot(summary, brief) {
 
   const quickMeta = $('adp-pattern-quick-meta');
   if (quickMeta && summary && summary.total > 0) {
-    quickMeta.textContent = `${summary.total} pola · ${summary.downPct}% turun / ${summary.upPct}% naik (${state.horizon})`;
+    const isAmbiguous = Math.abs((summary.upPct || 0) - (summary.downPct || 0)) <= 10;
+    quickMeta.textContent = isAmbiguous
+      ? `${summary.total} pola · Terbelah (Netral) · Ikuti Rencana Eksekusi`
+      : `${summary.total} pola · ${summary.downPct}% turun / ${summary.upPct}% naik (${state.horizon})`;
   }
 }
 
@@ -497,7 +551,7 @@ export async function refreshPatternCockpit({ forceAi = false } = {}) {
   if (!state.isActive && !loadedPatterns) return;
 
   if (loadNoticeEl && !loadedPatterns) {
-    loadNoticeEl.textContent = 'Memuat pustaka historis XAU/USD 2022–2026 (3.200 pola)…';
+    loadNoticeEl.textContent = 'Memuat pustaka historis XAU/USD 2019–2026 (10.109 pola)…';
     loadNoticeEl.hidden = false;
   }
 
@@ -529,7 +583,7 @@ export async function refreshPatternCockpit({ forceAi = false } = {}) {
   const liveCtx = resolveLiveContext(candles);
   const lastCandle = candles[candles.length - 1];
   const lastTs = Number(lastCandle?.time ?? lastCandle?.t ?? 0);
-  const sig = `${state.tf}|${state.horizon}|${state.filterMode}|${lastTs}|${liveCtx.h1Bias}|${liveCtx.drPct ?? ''}|${liveCtx.session}`;
+  const sig = `${state.tf}|${state.horizon}|${state.filterMode}|${lastTs}|${liveCtx.h1Bias}|${liveCtx.m15SeqDir}|${liveCtx.drPct ?? ''}|${liveCtx.session}`;
 
   if (forceAi || sig !== state.lastSig) {
     state.lastSig = sig;
@@ -546,8 +600,18 @@ export async function refreshPatternCockpit({ forceAi = false } = {}) {
       maxMatches: 60
     });
 
+    let alignedMatches = searchRes.matches;
+    let alignedByBrain = false;
+    if (state.filterMode === 'CONTEXT' && liveCtx.m15SeqDir !== 0 && Array.isArray(searchRes.matches)) {
+      const filtered = searchRes.matches.filter(m => Number(m?.pattern?.md || m?.pattern?.h1 || 0) === liveCtx.m15SeqDir);
+      if (filtered.length >= 5) {
+        alignedMatches = filtered;
+        alignedByBrain = true;
+      }
+    }
+
     const summary = computePatternEvidenceSummary({
-      matches: searchRes.matches,
+      matches: alignedMatches,
       horizon: state.horizon,
       currentAtr: searchRes.queryFeat?.atr || 4.0
     });
@@ -560,22 +624,46 @@ export async function refreshPatternCockpit({ forceAi = false } = {}) {
       filterMode: state.filterMode
     });
 
-    state.lastResult = { ...searchRes, candles };
+    const isAmbiguous = summary.total > 0 && Math.abs((summary.upPct || 0) - (summary.downPct || 0)) <= 10;
+    const setupEval = evaluatePatternTradeSetup({ tf: state.tf, summary, queryFeat: searchRes.queryFeat, liveCtx });
+    if (isAmbiguous) {
+      const brainTag = liveCtx.m15SeqDir !== 0
+        ? `${liveCtx.m15TrendLabel} (${liveCtx.m15Pattern})`
+        : 'Rencana Eksekusi';
+      detBrief.headline = `Historis Terbelah (Netral ${summary.upPct}% Naik vs ${summary.downPct}% Turun) · Ikuti ${brainTag}`;
+      detBrief.conclusion =
+        `Data historis saat ini terbelah hampir seimbang (selisih <= 10%), sehingga tidak dipakai menebak arah. Tetap ikuti struktur Rencana Eksekusi (${brainTag}${liveCtx.dolCycle ? ` · DOL ${liveCtx.dolCycle}` : ''}).`;
+    } else if (setupEval.qualified) {
+      const slTxt = Number.isFinite(setupEval.sl) ? `$${setupEval.sl.toFixed(2)}` : `-${setupEval.slDist.toFixed(2)}`;
+      const tpTxt = Number.isFinite(setupEval.tp) ? `$${setupEval.tp.toFixed(2)}` : `+${setupEval.tpDist.toFixed(2)}`;
+      detBrief.headline = `Peluang Valid M15 · ${setupEval.side} (${setupEval.domPct}% · ${setupEval.tag})`;
+      detBrief.conclusion =
+        `Lolos filter teruji backtest 2024–2026 (PF 2.19, RR 1:2). Rencana terukur: SL ${slTxt} (0.8 ATR) · TP ${tpTxt} (1.6 ATR). Tetap konfirmasi candle M5 sebelum eksekusi.`;
+    } else {
+      detBrief.headline = `Belum Memenuhi Syarat Profitable (Tahan / Skip)`;
+      detBrief.conclusion =
+        `Filter kualitas menahan sinyal (${setupEval.reason}). Jangan entry hanya dari pola candle ini—ikuti Rencana Eksekusi ICT.`;
+      if (alignedByBrain) {
+        detBrief.structureNote = `${detBrief.structureNote || ''} (Terkunci searah struktur M15 ${liveCtx.m15TrendLabel} ${liveCtx.m15Pattern}).`.trim();
+      }
+    }
+
+    state.lastResult = { ...searchRes, matches: alignedMatches, candles };
     state.lastSummary = summary;
     state.lastDetBrief = detBrief;
 
     renderSummaryHero(summary, searchRes.queryFeat);
-    renderComparisonSection(candles, searchRes.matches);
-    renderMatchesTable(searchRes.matches);
+    renderComparisonSection(candles, alignedMatches);
+    renderMatchesTable(alignedMatches);
     renderIntelligenceCard(detBrief, { sourceLabel: 'Analisis Statistik Terukur' });
     publishPatternSnapshot(summary, detBrief);
 
     if (forceAi) state.aiCache.delete(sig);
-    if (summary.total > 0) {
+    if (summary.total > 0 && !isAmbiguous) {
       requestAiNarrative(sig, {
         queryFeat: searchRes.queryFeat,
         summary,
-        matches: searchRes.matches,
+        matches: alignedMatches,
         detBrief
       });
     }
@@ -587,7 +675,7 @@ export async function refreshPatternCockpit({ forceAi = false } = {}) {
 
   const libCountEl = $('pat-lib-count');
   if (libCountEl && libraryMeta?.counts?.total) {
-    libCountEl.textContent = `${libraryMeta.counts.total.toLocaleString('id-ID')} jendela (2022–2026)`;
+    libCountEl.textContent = `${libraryMeta.counts.total.toLocaleString('id-ID')} jendela (2019–2026)`;
   }
 }
 

@@ -253,26 +253,26 @@ export function resolveMarketActionCue({
   const m5 = norm(m5Dir);
 
   if (m15 === -1 && (h1 === -1 || m5 === -1)) {
-    if (isPremiumZone) return 'Fokus SELL di area Premium — pantau rejection di Supply terdekat.';
-    if (isDiscountZone) return 'Tren turun aktif — sabar tunggu pullback ke Supply Premium, hindari kejar jual di dasar.';
-    return 'Tren turun aktif — tunggu harga masuk zona Supply Premium sebelum eksekusi SELL.';
+    if (isPremiumZone) return 'Fokus SELL di area Premium — pantau rejection di Premium POI (OB/FVG) terdekat.';
+    if (isDiscountZone) return 'Tren turun aktif — sabar tunggu retracement ke Premium POI, hindari kejar jual di dasar.';
+    return 'Tren turun aktif — tunggu harga masuk zona Premium POI (OB/FVG) sebelum eksekusi SELL.';
   }
   if (m15 === 1 && (h1 === 1 || m5 === 1)) {
-    if (isDiscountZone) return 'Fokus BUY di area Diskon — pantau rejection di Demand terdekat.';
-    if (isPremiumZone) return 'Tren naik aktif — sabar tunggu pullback ke Demand Diskon, hindari kejar beli di pucuk.';
-    return 'Tren naik aktif — tunggu harga masuk zona Demand Diskon sebelum eksekusi BUY.';
+    if (isDiscountZone) return 'Fokus BUY di area Discount — pantau reaksi di Discount POI (OB/FVG) terdekat.';
+    if (isPremiumZone) return 'Tren naik aktif — sabar tunggu retracement ke Discount POI, hindari kejar beli di pucuk.';
+    return 'Tren naik aktif — tunggu harga masuk zona Discount POI (OB/FVG) sebelum eksekusi BUY.';
   }
   if (h1 === -1 && m15 === 1) {
-    return 'Koreksi naik jangka pendek — tunggu reaksi di Supply H1 atau konfirmasi MSS M5.';
+    return 'Koreksi naik jangka pendek — tunggu reaksi di Premium POI H1 atau konfirmasi MSS M5.';
   }
   if (h1 === 1 && m15 === -1) {
-    return 'Koreksi turun jangka pendek — tunggu reaksi di Demand H1 atau konfirmasi MSS M5.';
+    return 'Koreksi turun jangka pendek — tunggu reaksi di Discount POI H1 atau konfirmasi MSS M5.';
   }
   if (m15 === -1 || h1 === -1) {
     return 'Condong Bearish — prioritaskan SELL di area Premium dengan konfirmasi M5.';
   }
   if (m15 === 1 || h1 === 1) {
-    return 'Condong Bullish — prioritaskan BUY di area Diskon dengan konfirmasi M5.';
+    return 'Condong Bullish — prioritaskan BUY di area Discount dengan konfirmasi M5.';
   }
   return 'Struktur belum searah — tahan entry hingga muncul BOS atau MSS yang jelas.';
 }
