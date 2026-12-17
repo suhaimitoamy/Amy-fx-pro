@@ -46,6 +46,9 @@ test('release identity is synchronized for Amy FX Pro', () => {
   const version = read('app/src/main/assets/app-version.js');
   const identity = version.match(/name:\s*'(2\.0\.0-pro\.(\d+))',\s*code:\s*(95\d{4})/);
   const [, versionName, , versionCode] = identity;
+  const checker = read('app/src/main/assets/update-checker.js');
+  assert.ok(checker.includes("name: '" + versionName + "', code: " + versionCode));
+  assert.ok(checker.includes("Number(VERSION.code) || " + versionCode));
   assert.match(read('app/build.gradle.kts'), new RegExp(`versionCode = .*${versionCode}`));
   assert.match(read('app/build.gradle.kts'), new RegExp(versionName.replace(/\./g, '\\.')));
   assert.match(read('app/src/main/assets/app-version.js'), new RegExp(`code: ${versionCode}`));

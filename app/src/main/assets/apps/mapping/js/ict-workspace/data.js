@@ -45,7 +45,7 @@ export async function loadCandles(tf, signal, fetcher=fetch) {
     }
     const data=await response.json();
     if(data.status==='error'||!Array.isArray(data.values)||!data.values.length) throw new Error(`Candle ${tf} tidak tersedia`);
-    return {candles:data.values,degraded:/stale|degraded/i.test(`${data.source||''} ${data.amyfxCacheState||''}`)};
+    return {candles:data.values,activeCandle:data.activeCandle,degraded:/stale|degraded/i.test(`${data.source||''} ${data.amyfxCacheState||''}`)};
   }
 
   const endpoints=[];
@@ -69,7 +69,7 @@ export async function loadCandles(tf, signal, fetcher=fetch) {
           localStorage.setItem(cacheKey,JSON.stringify({time:Date.now(),values:data.values}));
         }
       }catch(_){}
-      return {candles:data.values,degraded:/stale|degraded/i.test(`${data.source||''} ${data.amyfxCacheState||''}`)};
+      return {candles:data.values,activeCandle:data.activeCandle,degraded:/stale|degraded/i.test(`${data.source||''} ${data.amyfxCacheState||''}`)};
     }catch(e){
       if(e.name==='AbortError')throw e;
       lastError=e;
@@ -94,3 +94,4 @@ export async function loadCandles(tf, signal, fetcher=fetch) {
 
   throw lastError||new Error(`Candle ${tf} tidak tersedia`);
 }
+

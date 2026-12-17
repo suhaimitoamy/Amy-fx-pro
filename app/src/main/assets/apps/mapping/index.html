@@ -12,7 +12,14 @@
 <link rel="stylesheet" href="../shared/amyfx-natural-ui-pro355.css" data-amyfx-natural-ui="pro355">
 <link rel="stylesheet" href="../shared/amyfx-obsidian-glass.css" data-amyfx-obsidian-glass="v1">
 <link rel="stylesheet" href="css/ict-dashboard-v2.css">
-</head>
+<style>
+.map-review{margin:10px 0;padding:12px 14px;border:1px solid rgba(135,165,195,.26);border-radius:14px;line-height:1.6;font-size:13px;text-align:left;overflow-wrap:anywhere;background:rgba(117,148,189,.055)}
+.map-review summary{cursor:pointer;font-weight:650;padding:7px 0}
+.map-review p{margin:0 0 5px}
+.map-review div{white-space:pre-line;font-variant-numeric:tabular-nums}
+#map-health{font-size:12px;opacity:.8}
+#map-log{max-height:22rem;overflow:auto}
+</style></head>
 <body class="amyfx-module amyfx-module--mapping amyfx-module--ict">
 
 <!-- ── HEADER: Modern Glass Cockpit Bar ── -->
@@ -151,14 +158,14 @@
     <nav class="cockpit-mode-bar" aria-label="Mode tampilan Mapping">
       <div class="cockpit-mode-tabs" role="tablist" aria-label="Pilih mode Mapping">
         <button type="button" role="tab" id="tab-workspace-exec" class="cockpit-mode-tab is-active" data-workspace-tab="EXECUTION" aria-selected="true" aria-controls="cockpit-view-execution">
-          <span>Rencana Eksekusi</span>
+          <span>Dashboard</span>
         </button>
         <button type="button" role="tab" id="tab-workspace-audit" class="cockpit-mode-tab" data-workspace-tab="AUDIT" aria-selected="false" aria-controls="cockpit-view-audit">
-          <span>Riwayat &amp; Audit</span>
+          <span>Riwayat</span>
           <span class="cockpit-mode-count" id="workspace-audit-count" hidden></span>
         </button>
         <button type="button" role="tab" id="tab-workspace-pattern" class="cockpit-mode-tab" data-workspace-tab="PATTERNS" aria-selected="false" aria-controls="cockpit-view-patterns">
-          <span>Pola Historis</span>
+          <span>Analisis</span>
         </button>
       </div>
       <div class="cockpit-mode-meta">
@@ -217,6 +224,13 @@
         <p class="adp-verdict-cue" id="adp-headline-cue">Sedang menyelaraskan arah tren dan area harga dari Chart Gold…</p>
       </div>
 
+      <section class="map-review" aria-label="Alasan keputusan">
+        <p id="map-story"></p><strong id="map-invalid"></strong>
+        <details><summary id="map-review-title">Pemeriksaan setup</summary>
+          <div id="map-checks"></div><p id="map-news"></p>
+        </details>
+        <div id="map-health" aria-label="Kesehatan data">Menunggu sumber harga</div>
+      </section>
       <!-- Area Pantau Chart Gold (Tampil saat Auto menahan posisi) -->
       <div class="adp-watch-zones" id="adp-watch-zones" aria-label="Area Pantau Chart Gold" hidden>
         <div class="adp-watch-row">
@@ -833,12 +847,15 @@
     <!-- ══════════════════════════════════════
          4B. AUDIT ADAPTIVE MULTI-PLAYBOOK (Causal M5/M15/H1)
          ══════════════════════════════════════ -->
+    <details class="map-review"><summary>Riwayat setup di perangkat</summary>
+      <p>Pemantauan harga saat layar aktif. Hasil sentuhan tidak membuktikan transaksi broker.</p><div id="map-log"></div>
+    </details>
     <article class="cockpit-card adaptive-audit-card" id="card-adaptive-audit" aria-label="Audit Live Adaptive Multi-Playbook">
       <div class="cockpit-card-head adp-audit-head">
         <div class="cockpit-card-title">
           <h3>Audit Playbook Adaptif</h3>
         </div>
-        <span class="adp-audit-meta-inline" id="adp-audit-mode-badge">R-Step 1.2R · Validasi 2019–2026</span>
+        <span class="adp-audit-meta-inline" id="adp-audit-mode-badge">Simulasi candle tertutup</span>
       </div>
       <div class="adp-audit-kpis" id="adp-audit-kpis">
         <div class="adp-audit-kpi"><span>Total Setup</span><strong id="adp-audit-total">0</strong></div>
@@ -846,6 +863,7 @@
         <div class="adp-audit-kpi"><span>Net R</span><strong id="adp-audit-netr">—</strong></div>
         <div class="adp-audit-kpi"><span>Profit Factor</span><strong id="adp-audit-pf">—</strong></div>
       </div>
+      <p class="map-review">Replay candle yang tersedia · biaya spread dan slippage 0,35 USD per ons · tanpa komisi atau kalender historis. SL dihitung dahulu bila kedua batas tersentuh.</p>
       <div class="adp-audit-pb-line" id="adp-audit-pb-strip"></div>
       <div class="adp-audit-table-wrap">
         <table class="adp-audit-table" aria-label="Daftar Trade Adaptive Playbook Terakhir">
@@ -969,6 +987,7 @@
          TAB 3: POLA HISTORIS XAU/USD (Evidence-Based Pattern Matching)
          ══════════════════════════════════════ -->
     <div id="cockpit-view-patterns" class="cockpit-workspace-panel" role="tabpanel" aria-labelledby="tab-workspace-pattern" hidden>
+    <details class="map-review" open><summary>Peta likuiditas</summary><div id="map-pools"></div></details>
       <!-- Strip Kontrol Pola Historis -->
       <article class="cockpit-card pat-controls-card" aria-label="Pengaturan Pencarian Pola Historis">
         <div class="pat-controls-top">
@@ -1209,3 +1228,4 @@ if (typeof window.setTab !== 'function') {
 </script>
 
 </body></html>
+

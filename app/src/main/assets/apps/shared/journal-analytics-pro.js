@@ -38,13 +38,14 @@
       { val: entry?.exitTime, hasTime: true },
       { val: entry?.analysisTime, hasTime: true },
       { val: entry?.date, hasTime: false },
-      { val: entry?.createdAt, hasTime: true },
+      { val: entry?.createdAt, hasTime: true, metadata:true },
       { val: entry?.updatedAt, hasTime: true },
       { val: entry?.timestamp, hasTime: true }
     ];
 
     let dateOnlyMs = null;
     for (const item of candidates) {
+      if (dateOnlyMs !== null && item.metadata) break;
       if (item.val == null || item.val === "") continue;
       if (typeof item.val === "number" && Number.isFinite(item.val)) {
         const ms = item.val > 1e11 ? item.val : item.val * 1000;
@@ -54,13 +55,13 @@
       if (!raw) continue;
       const isDateOnly = /^\d{4}-\d{2}-\d{2}$/.test(raw);
       if (isDateOnly) {
-        const ms = Date.parse(raw + "T12:00:00Z");
+        const ms = Date.parse(raw + "T00:00:00+08:00");
         if (Number.isFinite(ms) && dateOnlyMs === null) {
           dateOnlyMs = ms;
         }
         continue;
       }
-      const ms = Date.parse(raw);
+      const ms = Date.parse(/^\d{4}-\d\d-\d\d[T ]\d\d:\d\d(:\d\d(\.\d+)?)?$/.test(raw) ? raw.replace(" ","T")+"+08:00" : raw);
       if (Number.isFinite(ms)) {
         return { ms, hasTime: item.hasTime || /[T ]\d{1,2}:\d{2}/.test(raw), iso: new Date(ms).toISOString() };
       }
@@ -71,8 +72,8 @@
       const createdRaw = entry?.createdAt;
       const createdMs = createdRaw ? Date.parse(String(createdRaw)) : NaN;
       if (Number.isFinite(createdMs)) {
-        const dateStr = new Date(dateOnlyMs).toISOString().slice(0, 10);
-        const createdDateStr = new Date(createdMs).toISOString().slice(0, 10);
+        const dateStr = new Date(dateOnlyMs + 28800000).toISOString().slice(0, 10);
+        const createdDateStr = new Date(createdMs + 28800000).toISOString().slice(0, 10);
         if (dateStr === createdDateStr) {
           return { ms: createdMs, hasTime: true, iso: new Date(createdMs).toISOString() };
         }
@@ -157,19 +158,13 @@
       return 0;
     })();
 
-    const rrNum = Number(raw?.riskReward);
-    let deltaR = 0;
-    if (result === "BE") {
-      deltaR = 0;
-    } else if (Number.isFinite(rrNum) && rrNum > 0) {
-      deltaR = result === "Win" ? rrNum : -1;
-    } else if (hasMoney && riskAmount > 0) {
-      deltaR = deltaMoney / riskAmount;
-    } else if (result === "Win") {
-      deltaR = 2;
-    } else if (result === "Loss") {
-      deltaR = -1;
-    }
+    const rrNum = Number(raw?.plannedRR ?? raw?.riskReward);
+    const realizedR = hasMoney && Number(raw?.riskMoney) > 0 ? deltaMoney / Number(raw.riskMoney)
+      : raw?.realizedR != null && raw.realizedR !== "" && Number.isFinite(Number(raw.realizedR))
+      ? Number(raw.realizedR) : result === "BE" && !deltaMoney ? 0 : null;
+    const estimatedR = realizedR !== null ? null : hasMoney && riskAmount > 0 ? deltaMoney / riskAmount
+      : rrNum > 0 && Number.isFinite(rrNum) ? (result === "Win" ? rrNum : result === "Loss" ? -1 : null) : null;
+    const deltaR = realizedR ?? estimatedR ?? 0;
 
     const pair = String(raw?.pair || raw?.market || "XAU/USD").trim().toUpperCase() || "XAU/USD";
     const setupRaw = String(raw?.setup || raw?.setupType || "").trim();
@@ -192,7 +187,7 @@
       session,
       result,
       deltaMoney: Number.isFinite(deltaMoney) ? deltaMoney : 0,
-      hasMoney,
+      hasMoney, realizedR, estimatedR, plannedRR: rrNum > 0 ? rrNum : null,
       deltaR: Number.isFinite(deltaR) ? deltaR : 0,
       riskReward: Number.isFinite(rrNum) && rrNum > 0 ? rrNum : null,
       pips: Number(raw?.pnlPips || raw?.pips) || 0,
@@ -208,7 +203,7 @@
     const days = daysMap[range];
     if (!days) return normalizedList;
     const cutoff = (Number.isFinite(nowMs) ? nowMs : Date.now()) - days * DAY_MS;
-    return normalizedList.filter((item) => item.timestampMs > 0 && item.timestampMs >= cutoff);
+    return normalizedList.filter((item) => item.timestampMs > 0 && item.timestampMs >= cutoff && item.timestampMs <= nowMs);
   }
 
   function formatSignedMoney(val, fmtOpts) {
@@ -236,6 +231,7 @@
   }
 
   function formatValue(val, unit, fmtOpts) {
+    if (val == null) return "—";
     return unit === "money" ? formatSignedMoney(val, fmtOpts) : formatSignedR(val);
   }
 
@@ -347,8 +343,8 @@
 
       if (ddAbs > maxDrawdown) {
         maxDrawdown = ddAbs;
-        maxDrawdownPct = drawdownPct;
       }
+      if (drawdownPct != null) maxDrawdownPct = Math.max(maxDrawdownPct ?? 0, drawdownPct);
 
       // Streak tracking (BE keeps streak neutral without resetting best/worst)
       if (item.result === "Win") {
@@ -417,6 +413,7 @@
         dateLabel: item.dateLabel,
         delta: +delta.toFixed(4),
         deltaMoney: +item.deltaMoney.toFixed(2),
+        realizedR:item.realizedR, estimatedR:item.estimatedR, plannedRR:item.plannedRR,
         deltaR: +item.deltaR.toFixed(2),
         equity: +equity.toFixed(4),
         equityMoney: +equityMoney.toFixed(2),
@@ -429,11 +426,15 @@
     });
 
     const currentDrawdown = equitySeries.length ? equitySeries[equitySeries.length - 1].drawdownAbs : 0;
-    const profitFactor = grossLoss > 0 ? grossProfit / grossLoss : grossProfit > 0 ? Infinity : 0;
+    const missing = closed.filter(x => unit === "money" ? !x.hasMoney && x.result !== "BE" : x.realizedR == null && x.estimatedR == null).length;
+    const estimated = closed.filter(x => x.estimatedR != null).length;
+    const coverage = [missing ? "Data parsial · " + (closedCount - missing) + "/" + closedCount + " lengkap" : "",
+      estimated ? estimated + " estimasi R" : ""].filter(Boolean).join(" · ");
+    const profitFactor = missing ? null : grossLoss > 0 ? grossProfit / grossLoss : grossProfit > 0 ? Infinity : 0;
     const avgWin = winValCount > 0 ? sumWinVal / winValCount : 0;
     const avgLoss = lossValCount > 0 ? sumLossVal / lossValCount : 0;
     const winLossRatio = avgLoss > 0 ? avgWin / avgLoss : avgWin > 0 ? Infinity : 0;
-    const expectancy = closedCount > 0 ? equity / closedCount : 0;
+    const expectancy = missing ? null : closedCount > 0 ? equity / closedCount : 0;
     const returnPct = defaultBalance > 0 && hasAnyMoney ? (equityMoney / defaultBalance) * 100 : null;
 
     const finalizeBreakdown = (map) =>
@@ -499,6 +500,7 @@
       hasAnyMoney,
       defaultBalance,
       summary: {
+        missing, estimated, coverage,
         totalLogged: ranged.length,
         totalAllTime: allNormalized.length,
         closedCount,
@@ -517,7 +519,7 @@
         avgWin: +avgWin.toFixed(2),
         avgLoss: +avgLoss.toFixed(2),
         winLossRatio: Number.isFinite(winLossRatio) ? +winLossRatio.toFixed(2) : winLossRatio,
-        expectancy: +expectancy.toFixed(2),
+        expectancy: expectancy == null ? null : +expectancy.toFixed(2),
         maxDrawdown: +maxDrawdown.toFixed(2),
         maxDrawdownPct: maxDrawdownPct != null ? +maxDrawdownPct.toFixed(1) : null,
         currentDrawdown: +currentDrawdown.toFixed(2),
@@ -544,6 +546,7 @@
   }
 
   function formatProfitFactor(pf) {
+    if (pf == null) return "—";
     if (pf === Infinity) return "∞";
     if (!Number.isFinite(pf) || pf <= 0) return "0.00";
     return pf.toFixed(2);
@@ -1238,7 +1241,7 @@
             </article>
             <article class="jp-kpi-cell">
               <span class="jp-kpi-label">Profit Factor</span>
-              <strong class="jp-kpi-val jp-tabular ${pfTone}">${escapeHtml(formatProfitFactor(s.profitFactor))}</strong>
+              <strong class="jp-kpi-val jp-tabular ${pfTone}">${escapeHtml(formatProfitFactor(s.profitFactor) + (s.coverage ? " · " + s.coverage : ""))}</strong>
               <span class="jp-kpi-sub jp-tabular">${escapeHtml(expLabel)}</span>
             </article>
             <article class="jp-kpi-cell">
@@ -1453,7 +1456,7 @@
           </div>
           <div class="jp-home-kpi">
             <span>Profit Factor</span>
-            <strong class="jp-tabular ${pfTone}">${escapeHtml(formatProfitFactor(s.profitFactor))}</strong>
+            <strong class="jp-tabular ${pfTone}">${escapeHtml(formatProfitFactor(s.profitFactor) + (s.coverage ? " · " + s.coverage : ""))}</strong>
           </div>
           <div class="jp-home-kpi">
             <span>Expectancy</span>
@@ -1488,7 +1491,7 @@
     const lines = [
       `**Analitik Jurnal Pro (${s.closedCount} Trade Tertutup${s.openCount ? ` · ${s.openCount} terbuka` : ""})**`,
       `• Hasil: **${s.wins} Win** · **${s.losses} Loss** · **${s.breakevens} BE** | Win Rate: **${s.winRate}%**`,
-      `• Equity Net: **${formatValue(s.netValue, unit)}**${data.hasAnyMoney ? ` (${formatSignedR(s.netR)})` : ""}${s.returnPct != null ? ` · Return **${s.returnPct >= 0 ? "+" : ""}${s.returnPct}%**` : ""} | Profit Factor: **${formatProfitFactor(s.profitFactor)}** | Expectancy: **${formatValue(s.expectancy, unit)}/trade**`,
+      `• Equity Net: **${formatValue(s.netValue, unit)}**${data.hasAnyMoney ? ` (${formatSignedR(s.netR)})` : ""}${s.returnPct != null ? ` · Return **${s.returnPct >= 0 ? "+" : ""}${s.returnPct}%**` : ""} | Profit Factor: **${formatProfitFactor(s.profitFactor) + (s.coverage ? " · " + s.coverage : "")}** | Expectancy: **${formatValue(s.expectancy, unit)}/trade**`,
       `• Max Drawdown: **-${formatAbsValue(s.maxDrawdown, unit)}**${s.maxDrawdownPct != null ? ` (${s.maxDrawdownPct}%)` : ""} | Drawdown Aktif: **${s.currentDrawdown > 0 ? "-" + formatAbsValue(s.currentDrawdown, unit) : "Di puncak baru"}** | Streak: **${formatStreak(s.currentStreak)}** (Rekor +${s.bestWinStreak}W / -${s.worstLossStreak}L)`
     ];
 
@@ -1524,7 +1527,7 @@
     const rawList = Array.isArray(entries) ? entries : [];
     const normalized = rawList
       .map((entry, idx) => normalizeEntry(entry, idx, options))
-      .filter((item) => item.result !== null && item.timestampMs > 0 && item.timestampMs >= cutoff);
+      .filter((item) => item.result !== null && item.timestampMs > 0 && item.timestampMs >= cutoff && item.timestampMs <= nowMs);
 
     if (!normalized.length) {
       return {
@@ -1937,3 +1940,4 @@
     formatStreak
   });
 })(typeof window !== "undefined" ? window : globalThis);
+

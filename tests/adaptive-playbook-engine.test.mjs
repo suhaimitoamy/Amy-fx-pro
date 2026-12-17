@@ -301,12 +301,15 @@ test('Distinguishes Liquidity Sweep (Judas Reversal) vs Liquidity Run (Expansion
   m5Run.push({ time: nowSec - 300, open: 3617.0, high: 3619.5, low: 3616.5, close: 3619.2 });
   m5Run.push({ time: nowSec, open: 3619.2, high: 3625.0, low: 3619.0, close: 3624.5 });
 
+  const premature = analyzeAdaptivePlaybook({h1Candles:h1,m15Candles:m15,m5Candles:m5Run,
+    nowMs: (nowSec + 299)*1000, livePrice:3624.5,pdh:3620,pdl:3560});
+  assert.notEqual(premature.liquidityEvent.kind,'RUN');
   const runRes = analyzeAdaptivePlaybook({
     h1Candles: h1,
     m15Candles: m15,
     m5Candles: m5Run,
     livePrice: 3624.5,
-    nowMs: nowSec * 1000,
+    nowMs: (nowSec + 300) * 1000,
     pdh: 3620,
     pdl: 3560
   });
@@ -512,7 +515,7 @@ test('v13 Regression: Manual SELL in H4/H1 Bear + M15 Bull + DR 47% (Discount) +
     close: b.close
   }));
 
-  const h1Bear = toIsoBars(makeTrendingBars(70, nowSec - 70 * 3600, 3600, 3760, -1.6, 2.0));
+  const h1Bear = toIsoBars(makeTrendingBars(70, Math.floor(nowSec / 3600) * 3600 - 70 * 3600, 3600, 3760, -1.6, 2.0));
   const m15Bull = toIsoBars(makeTrendingBars(70, nowSec - 70 * 900, 900, 3580, 0.9, 1.5));
   const m5Wave = toIsoBars(makeRangingBars(50, nowSec - 50 * 300, 300, 3643, 3.0));
   const live = 3644.5;
@@ -739,7 +742,7 @@ test('Regression 3: detectLiquidityEvent respects consumed flags and invalidates
     m15Candles: m15,
     m5Candles: m5BrokenSweep,
     livePrice: 3620.8,
-    nowMs: nowSec * 1000,
+    nowMs: (nowSec + 300) * 1000,
     pdh: 3620,
     pdl: 3560
   });
@@ -841,7 +844,10 @@ test('Regression 4: backfillAdaptivePlaybookTrades clears lastH4Sh/Sl & lastH1Sh
   const m15 = agg(m5, 900);
   const h1 = agg(m5, 3600);
 
-  const audit = backfillAdaptivePlaybookTrades({ h1Candles: h1, m15Candles: m15, m5Candles: m5 });
+  // Without a structural target the monotone highs/lows cannot be traded.
+  // Use fixed external levels known before the first bar, in both directions.
+  const audit = backfillAdaptivePlaybookTrades({ h1Candles: h1, m15Candles: m15, m5Candles: m5,
+    indicatorsAt: () => ({pdh:5400,pdl:2100,unifiedDr:{high:5400,low:2100}}) });
   const htfBuys = audit.trades.filter(t => t.side === 'BUY' && t.playbook !== 'RANGE_EDGE').length;
   const htfSells = audit.trades.filter(t => t.side === 'SELL' && t.playbook !== 'RANGE_EDGE').length;
   assert.ok(htfBuys > 0, `Expected HTF-aligned BUY trades in bullish phase, got ${htfBuys}`);
@@ -1065,4 +1071,5 @@ test('Mapping cockpit HTML preserves Chart Gold parity, hides duplicate POI setu
   assert.match(trailingSection, /id="btn-trail-mode-rstep"/);
   assert.match(trailingSection, /id="btn-trail-mode-fixed"/);
 });
+
 

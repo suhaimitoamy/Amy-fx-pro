@@ -248,7 +248,7 @@ function isWeekendClosure(timeSec){
   }
 }
 function filterCandles(values,closed){
-  if(!closed||!Array.isArray(values))return values||[];
+  if(!Array.isArray(values))return [];
   return values.filter(c=>{
     if(c?.amyfxSyntheticCurrent||c?.synthetic)return false;
     const t=timestamp(c.time??c.datetime??c.open_time);
@@ -262,7 +262,7 @@ function lenientCandles(values){
   for(const c of values||[]){
     if(c?.amyfxSyntheticCurrent||c?.synthetic)continue;
     const t=timestamp(c.time??c.datetime??c.open_time);
-    if(closed&&isWeekendClosure(t))continue;
+    if(isWeekendClosure(t) || t+({M1:60,M5:300,M15:900,H1:3600}[$('timeframe').value]||900)>Date.now()/1000)continue;
     const o={time:t,open:Number(c.open),high:Number(c.high),low:Number(c.low),close:Number(c.close)};
     if(Object.values(o).every(Number.isFinite)&&o.low>0)map.set(t,o);
   }
@@ -302,13 +302,18 @@ function draw(degraded=false){
   drawingTool?.setCandles?.(result.candles);
   updateCandleCountdown();
   const last=result.candles.at(-1);
-  const currentLive=Number(window.amyfxCurrentPrice);
+  const tick = Number(window.amyfxTickAt);
+  const currentLive=Date.now()-tick < 90000 ? Number(window.amyfxCurrentPrice) : NaN;
   const displayPrice=(!closed&&Number.isFinite(currentLive)&&currentLive>0)?currentLive:(last?last.close:null);
   if(closed&&last&&Number.isFinite(last.close)){
     window.amyfxCurrentPrice=last.close;
   }
   if($('chart-price'))$('chart-price').textContent=displayPrice?displayPrice.toFixed(2):'—';
-  if(displayPrice&&!closed)chart?.updateActiveCandle?.(displayPrice);
+  if (!closed) {
+    const seed=raw?.tf===tf ? raw.activeCandle : null;
+    if (Number.isFinite(currentLive)) chart?.updateActiveCandle?.(currentLive,tick,seed);
+    else if(seed) chart?.updateActiveCandle?.(seed.close,raw.receivedAt,seed);
+  }
   if(displayPrice&&Number.isFinite(displayPrice)&&typeof window.AmyPriceAlertManager?.setPreviousPrice==='function'&&window.AmyPriceAlertManager.getPreviousPrice?.()==null){
     window.AmyPriceAlertManager.setPreviousPrice(displayPrice);
   }
@@ -361,6 +366,9 @@ function draw(degraded=false){
 function applyLivePrice(price, timestamp){
   if(!Number.isFinite(price)||price<=0)return;
   if(!isGoldMarketOpen(Date.now()/1000))return;
+  if (!Number.isFinite(timestamp) || timestamp < (window.amyfxTickAt || 0) ||
+      timestamp > Date.now()+5000 || Date.now()-timestamp>90000) return;
+  window.amyfxTickAt=timestamp;
   window.amyfxCurrentPrice=price;
   if($('chart-price'))$('chart-price').textContent=price.toFixed(2);
   chart?.updateActiveCandle?.(price,timestamp);
@@ -470,7 +478,7 @@ function getRefreshInterval(tf){
   const now=Date.now();
   const nextClose=(Math.floor(now/(durationSec*1000))+1)*(durationSec*1000)+5000;
   const msUntilClose=nextClose-now;
-  return Math.min(120000,Math.max(90000,msUntilClose));
+  return Math.min(120000,Math.max(15000,msUntilClose+7000));
 }
 function schedule(){
   clearTimeout(timer);
@@ -501,7 +509,11 @@ async function refresh(){
     }else if(tf==='M5'){
       window.amyfxLastCandlesM5=candles;
     }
-    const next={candles,context:contextCandles,tf,degraded:response.degraded||h1Context.degraded};
+    const seed=response.activeCandle, receivedAt=Date.now();
+    const period={M1:60,M5:300,M15:900,H1:3600}[tf];
+    const activeCandle=seed && !response.degraded && timestamp(seed.datetime)===Math.floor(receivedAt/1000/period)*period
+      ? { time:timestamp(seed.datetime),open:+seed.open,high:+seed.high,low:+seed.low,close:+seed.close } : null;
+    const next={candles,context:contextCandles,tf,activeCandle,receivedAt,degraded:response.degraded||h1Context.degraded};
     const result=analyze({...next,now:Date.now()/1000});
     const previous=raw?analyze({...raw,now:Date.now()/1000}):null;
     if(!result.candles.length||(previous&&raw?.tf===next.tf&&result.sourceTime<previous.sourceTime))throw Error('Candle tidak lengkap atau lebih lama');
@@ -617,4 +629,5 @@ import('./details-persistence.js')
   .then(mod=>mod?.initDetailsPersistence?.())
   .catch(()=>{});
 draw();refresh();
+
 

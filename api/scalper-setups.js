@@ -2,7 +2,7 @@ import { buildMarketContext, isGoldMarketOpen, synthesizeD1FromH1 } from '../lib
 import { evaluateSixDrivers, SIX_ENGINE_VERSION } from '../lib/scalper-engine/six-drivers.mjs';
 import { baseVisuals } from '../lib/scalper-engine/amy-ict.mjs';
 import { analyzeAdaptivePlaybook, ADAPTIVE_TRAIL_MODES } from '../app/src/main/assets/apps/mapping/js/ict-workspace/adaptive-playbook-engine.js';
-import { calculateNextGenIndicators } from '../app/src/main/assets/apps/mapping/js/ict-workspace/nextgen-indicators.js';
+import { createIndicatorReader } from '../app/src/main/assets/apps/mapping/js/ict-workspace/mapping-inputs.js';
 
 let cachePayload = null;
 let cacheTime = 0;
@@ -31,11 +31,12 @@ function convertCandles(vals, dur, maxBars = 200) {
   for (const v of list) {
     if (!v || v.amyfxSyntheticCurrent || v.synthetic) continue;
     const rawDt = String(v.datetime || '').trim();
+    if (!rawDt || v.is_closed === false || v.isClosed === false) continue;
     const dt = !rawDt
       ? new Date().toISOString()
       : (/Z$|[+-]\d{2}:?\d{2}$/.test(rawDt) ? rawDt : `${rawDt.replace(' ', 'T')}Z`);
     const openTime = Math.floor(new Date(dt).getTime() / 1000);
-    if (!Number.isFinite(openTime) || openTime <= 0) continue;
+    if (!Number.isFinite(openTime) || openTime <= 0 || openTime + dur > Date.now()/1000) continue;
     if (dur < 86400 && isWeekendClosure(openTime)) continue;
     mapped.push({
       open_time: openTime,
@@ -225,39 +226,13 @@ export default async function handler(req, res) {
     const driverEvaluation = evaluateSixDrivers({ m15, m5, h1, d1, context, nowSeconds: nowSec });
 
     const liveTickPrice = Number(context?.price) || m5.at(-1)?.close || m15.at(-1)?.close || NaN;
-    const levelsObj = context?.amy?.levels || {};
-    const toNgCandles = (rows) => (Array.isArray(rows) ? rows : [])
-      .map(c => ({
-        time: Number(c.open_time ?? c.time),
-        open: Number(c.open),
-        high: Number(c.high),
-        low: Number(c.low),
-        close: Number(c.close)
-      }))
-      .filter(c => Number.isFinite(c.time) && Number.isFinite(c.open) && Number.isFinite(c.high) && Number.isFinite(c.low) && Number.isFinite(c.close) && c.open > 0);
-    const ngM15 = m15.length >= 20 ? calculateNextGenIndicators(toNgCandles(m15), { tf: 'M15', context }) : null;
-    const ngM5 = m5.length >= 20 ? calculateNextGenIndicators(toNgCandles(m5), { tf: 'M5', context }) : null;
-    const ngH1 = h1.length >= 20 ? calculateNextGenIndicators(toNgCandles(h1), { tf: 'H1', context }) : null;
-    const ngKl = ngM15?.keyLevels || {};
+    const degraded = [res5,res15,res60].some(r => !r || r.staleFallback ||
+      /stale|offline|degraded/i.test([r.source,r.amyfxCacheState].join(' ')));
+    context.degraded = degraded;
+    const inputs = {h1Candles:h1,m15Candles:m15,m5Candles:m5,nowMs:now};
     const adaptivePlaybook = analyzeAdaptivePlaybook({
-      h1Candles: h1,
-      m15Candles: m15,
-      m5Candles: m5,
-      livePrice: liveTickPrice,
-      nowMs: now,
-      pdh: Number(ngKl.pdh ?? levelsObj.pdh),
-      pdl: Number(ngKl.pdl ?? levelsObj.pdl),
-      asiaHigh: Number(ngKl.asiaHigh ?? levelsObj.asiaHigh),
-      asiaLow: Number(ngKl.asiaLow ?? levelsObj.asiaLow),
-      pdhConsumed: Boolean(ngKl.pdhConsumed),
-      pdlConsumed: Boolean(ngKl.pdlConsumed),
-      pwhConsumed: Boolean(ngKl.pwhConsumed),
-      pwlConsumed: Boolean(ngKl.pwlConsumed),
-      asiaHighConsumed: Boolean(ngKl.asiaHighConsumed),
-      asiaLowConsumed: Boolean(ngKl.asiaLowConsumed),
-      ngM15,
-      ngM5,
-      ngH1,
+      ...inputs, ...createIndicatorReader()(inputs), livePrice: liveTickPrice,
+      newsStatus: context.news?.status, degraded: degraded || !context.fresh,
       trailMode: ADAPTIVE_TRAIL_MODES.R_STEP
     });
     context.adaptivePlaybook = adaptivePlaybook;

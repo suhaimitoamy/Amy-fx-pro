@@ -1,3 +1,4 @@
+import { completeH4, assessMapping } from './mapping-policy.js';
 /**
  * Amy FX Pro — Adaptive Multi-Playbook Engine (v11)
  * Walk-Forward Validated on Raw XAUUSD M1 Data (2019–2025 Design: 7/7 Years Green, +638.7R, PF 1.28;
@@ -292,12 +293,12 @@ export function normalizeBars(rawBars = [], options = {}) {
     }
     let rawT = Number(b.open_time ?? b.time ?? b.t);
     if (!Number.isFinite(rawT) && typeof b.datetime === 'string' && b.datetime.trim()) {
-      const parsedMs = Date.parse(b.datetime);
+      const parsedMs = Date.parse(/Z$|[+-]\d\d:?\d\d$/.test(b.datetime) ? b.datetime : b.datetime.replace(' ', 'T')+'Z');
       if (Number.isFinite(parsedMs)) rawT = parsedMs;
     }
     const t = rawT > 1e11 ? Math.floor(rawT / 1000) : Math.floor(rawT);
-    const explicitlyClosed = b.isClosed === true || b.closed === true || b.is_closed === true;
-    if (!explicitlyClosed && Number.isFinite(nowSec)) {
+    if (Number.isFinite(nowSec)) {
+      if (periodSec > 0 && t + periodSec > nowSec) continue;
       let rawCloseT = Number(b.close_time ?? b.closeTime);
       if (!Number.isFinite(rawCloseT) && typeof b.close_datetime === 'string' && b.close_datetime.trim()) {
         const parsedCloseMs = Date.parse(b.close_datetime);
@@ -306,15 +307,13 @@ export function normalizeBars(rawBars = [], options = {}) {
       if (Number.isFinite(rawCloseT) && rawCloseT > 0) {
         const closeT = rawCloseT > 1e11 ? Math.floor(rawCloseT / 1000) : Math.floor(rawCloseT);
         if (closeT > nowSec) continue;
-      } else if (closedOnly && periodSec > 0 && (t + periodSec) > nowSec) {
-        continue;
       }
     }
     const o = Number(b.open ?? b.o);
     const h = Number(b.high ?? b.h);
     const l = Number(b.low ?? b.l);
     const c = Number(b.close ?? b.c);
-    if (Number.isFinite(t) && t > 0 && Number.isFinite(o) && Number.isFinite(h) && Number.isFinite(l) && Number.isFinite(c) && h >= l && o > 0) {
+    if (Number.isFinite(t) && t > 0 && Number.isFinite(o) && Number.isFinite(h) && Number.isFinite(l) && Number.isFinite(c) && h >= Math.max(o,c) && l <= Math.min(o,c) && l > 0) {
       out.push({ t, o, h, l, c });
     }
   }
@@ -816,14 +815,15 @@ export function analyzeAdaptivePlaybook({
   unifiedDr = null,
   manualSide = ADAPTIVE_MANUAL_MODES.AUTO,
   trailMode = ADAPTIVE_TRAIL_MODES.R_STEP,
-  closedOnly = false
+  closedOnly = true,
+  newsStatus = "UNVERIFIED", degraded = false
 } = {}) {
   const mode = normalizeTrailMode(trailMode);
   const controlMode = normalizeManualSide(manualSide);
-  const h1 = normalizeBars(h1Candles, { closedOnly, nowMs, periodSec: 3600 });
-  const m15 = normalizeBars(m15Candles, { closedOnly, nowMs, periodSec: 900 });
-  const m5 = normalizeBars(m5Candles, { closedOnly, nowMs, periodSec: 300 });
-  const h4 = aggregateBarsByPeriod(h1, 14400);
+  const h1 = normalizeBars(h1Candles, { closedOnly, nowMs, periodSec: 3600 }).slice(-168);
+  const m15 = normalizeBars(m15Candles, { closedOnly, nowMs, periodSec: 900 }).slice(-160);
+  const m5 = normalizeBars(m5Candles, { closedOnly, nowMs, periodSec: 300 }).slice(-160);
+  const h4 = completeH4(h1, aggregateBarsByPeriod);
 
   const kz = classifyUserKillzone(nowMs);
   const h4Struct = analyzeTfStructure(h4, 2, 2);
@@ -837,7 +837,7 @@ export function analyzeAdaptivePlaybook({
   const ngM5Dir = parseNgTrendDir(ngM5);
 
   const h1Dir = ngH1Dir !== 0 ? ngH1Dir : h1Struct.dir;
-  const effH4Dir = h4.length >= 12 && h4Struct.dir !== 0 ? h4Struct.dir : h1Dir;
+  const effH4Dir = h4.length >= 12 && h4Struct.dir !== 0 ? h4Struct.dir : 0;
   const m15Dir = ngM15Dir !== 0 ? ngM15Dir : m15Struct.dir;
   const m5Dir = ngM5Dir !== 0 ? ngM5Dir : m5Struct.dir;
 
@@ -856,9 +856,8 @@ export function analyzeAdaptivePlaybook({
     ? 'WHIPSAW'
     : (er15 >= 0.34 ? 'EXPANSION' : (er15 < 0.24 ? 'RANGING' : 'BALANCED'));
 
-  const refPrice = Number.isFinite(Number(livePrice)) && Number(livePrice) > 0
-    ? Number(livePrice)
-    : (m5.length ? m5[m5.length - 1].c : (m15.length ? m15[m15.length - 1].c : NaN));
+  const tickPrice = Number.isFinite(Number(livePrice)) && Number(livePrice)>0 ? Number(livePrice) : m5.at(-1)?.c;
+  const refPrice = controlMode === ADAPTIVE_MANUAL_MODES.AUTO ? m5.at(-1)?.c ?? tickPrice : tickPrice;
 
   // Resolve authoritative key levels from Chart Gold NextGen first, then arguments
   const kl = ngM15?.keyLevels || {};
@@ -894,8 +893,8 @@ export function analyzeAdaptivePlaybook({
   }
   const drSpan = Number.isFinite(drHigh) && Number.isFinite(drLow) ? (drHigh - drLow) : 0;
   const drEq = Number.isFinite(drHigh) && Number.isFinite(drLow) ? Number(((drHigh + drLow) / 2).toFixed(2)) : NaN;
-  const rawDrPct = drSpan > 0.5 && Number.isFinite(refPrice)
-    ? ((refPrice - drLow) / drSpan) * 100
+  const rawDrPct = drSpan > 0.5 && Number.isFinite(tickPrice)
+    ? ((tickPrice - drLow) / drSpan) * 100
     : 50;
   const drPos = Math.min(1, Math.max(0, rawDrPct / 100));
   const drPct = Math.min(100, Math.max(0, Math.round(rawDrPct)));
@@ -1549,14 +1548,14 @@ export function analyzeAdaptivePlaybook({
     if (bestPoi && (!isManualOverride ? activePlaybook.id !== 'RANGE_EDGE' : true)) {
       entryZone = bestPoi;
       if (bestPoi.isTapped && isTriggered && Number.isFinite(refPrice)) {
-        entryAnchor = refPrice;
+        entryAnchor = isManualOverride ? refPrice : lastM5.c;
         entryType = 'M5_CONFIRMED';
       } else {
         entryAnchor = bestPoi.ce;
         entryType = 'POI_PULLBACK';
       }
     } else if (isTriggered && Number.isFinite(refPrice)) {
-      entryAnchor = refPrice;
+      entryAnchor = isManualOverride ? refPrice : lastM5.c;
       entryType = 'M5_CONFIRMED';
     } else {
       entryAnchor = planSide === 'BUY'
@@ -1729,7 +1728,7 @@ export function analyzeAdaptivePlaybook({
     verdictKicker = kz.isWeekendClosed ? 'Buka kembali Senin pagi WITA' : 'Lindungi modal dari kondisi kurang ideal';
     headlineCue = activePlaybook.detail;
   } else if (activePlaybook.status === 'TRIGGERED' && planSide) {
-    verdictStatusLabel = 'Siap Eksekusi';
+    verdictStatusLabel = 'Setup Terkonfirmasi';
     verdictTitle = `Peluang ${planSide} Terkonfirmasi M5`;
     verdictKicker = activePlaybook.shortName;
     headlineCue = `Skenario ${activePlaybook.shortName} ${planSide} sudah terkonfirmasi candle M5! Titik entry ${trigPriceTxt}, batas rugi (SL) ${slSimpleTxt}, dan target ${tpSimpleTxt}.`;
@@ -1770,8 +1769,34 @@ export function analyzeAdaptivePlaybook({
     headlineCue = `Arah pasar cenderung ${alignedSide === 'BUY' ? 'naik' : 'turun'}, namun harga belum menyentuh area pantau maupun memberi konfirmasi M5. Tunggu di area bawah/atas yang tertera.`;
   }
 
+  const closePct = drSpan > 0.5 ? (lastM5?.c-drLow)*100/drSpan : NaN;
+  const invalidClose = activePlaybook.status === 'TRIGGERED' && (planSide === 'BUY'
+    ? closePct > (activePlaybook.id==='RANGE_EDGE'?24:52.5)
+    : closePct < (activePlaybook.id==='RANGE_EDGE'?76:47.5));
+  const decision = assessMapping({
+    h1,h4,m15,m5,nowMs,news:newsStatus,degraded,playbook:activePlaybook,manual:isManualOverride,
+    side:planSide,alignment:alignmentLevel,trendConflict:hasTrendConflict,locationConflict:hasLocationMismatch || invalidClose,
+    aligned:alignedSide,htfReady:effH4Dir !== 0,entry:entryAnchor,entryType,sl:slInfo.sl,tp:tpInfo.price,
+    livePrice:tickPrice,atr5,zone:entryZone,drSpan
+  });
+  const withheld = !isManualOverride && !decision.confirmed && decision.code !== 'ARMED';
+  if (withheld && activePlaybook.status !== 'BLOCKED') {
+    activePlaybook = { ...activePlaybook, status:'BLOCKED', detail:decision.reason };
+    verdictStatusLabel = ({COUNTER_TREND:'Lawan tren', DATA_INVALID:'Periksa data',
+      WAIT_LOCATION:'Tunggu lokasi', WAIT_HTF:'Tunggu struktur', MISSED:'Jangan kejar harga'})[decision.code] || 'Tahan Entry';
+    verdictTitle = decision.reason;
+    verdictKicker = hasAutoSetup ? decision.scenario : 'Pantau area';
+    headlineCue = planWarnings.length ? planWarnings.join(' · ') : 'Pantau area atas dan bawah. Evaluasi lagi saat candle berikutnya ditutup.';
+  }
+  const levels = [['PDH',effPdh,kl.pdhConsumed],['PDL',effPdl,kl.pdlConsumed],
+    ['PWH',effPwh,kl.pwhConsumed],['PWL',effPwl,kl.pwlConsumed],
+    ['Asia High',effAsiaHigh,kl.asiaHighConsumed],['Asia Low',effAsiaLow,kl.asiaLowConsumed]]
+    .filter(([,price])=>Number.isFinite(price)).map(([name,price,used])=>({
+      name, price, status:liquidityEvent?.levelName === name && ['RUN','SWEEP'].includes(liquidityEvent.kind)
+        ? (liquidityEvent.kind === 'RUN' ? 'Broken':'Swept') : used ? 'Consumed':'Fresh'
+    }));
   return {
-    version: ADAPTIVE_ENGINE_VERSION,
+    version: ADAPTIVE_ENGINE_VERSION, decision, levels, lastM15: m15.at(-1),
     trailMode: mode,
     controlMode,
     zoneSource,
@@ -1805,6 +1830,9 @@ export function analyzeAdaptivePlaybook({
     },
     activePlaybook,
     playbooks: playbookStates,
+    reviewedPlaybooks: playbookStates.map(p=>['TRIGGERED','ARMED'].includes(p.status) &&
+      (p.id!==activePlaybook.id || activePlaybook.status==='BLOCKED' || isManualOverride)
+      ? {...p,status:'STANDBY',detail:decision.reason} : p),
     htfRadar: {
       status: htfWatchStatus,
       zone: tappedHtfZone
@@ -1818,7 +1846,7 @@ export function analyzeAdaptivePlaybook({
       below: freshPools.below.slice(0, 5)
     },
     executionPlan: {
-      hasSetup,
+      hasSetup, actionable: decision.confirmed,
       mode: controlMode,
       side: planSide,
       status: isManualOverride ? 'MANUAL' : activePlaybook.status,
@@ -1855,280 +1883,44 @@ export function analyzeAdaptivePlaybook({
 
 /**
  * Causal Adaptive Multi-Playbook Backfill on recent closed M5 + M15 + H1 candles
- * (for live Audit tab verification — uses the exact locked V6_A / v11 rules!).
+ * (reuses live selection and risk policy).
  */
 export function backfillAdaptivePlaybookTrades({
   h1Candles = [],
   m15Candles = [],
   m5Candles = [],
   trailMode = ADAPTIVE_TRAIL_MODES.R_STEP,
+  nowMs = Date.now(), newsAt = null, indicatorsAt = null, commission = 0,
   spreadSlip = 0.35
 } = {}) {
   const mode = normalizeTrailMode(trailMode);
-  const h1 = normalizeBars(h1Candles);
-  const m15 = normalizeBars(m15Candles);
-  const m5 = normalizeBars(m5Candles);
-  const h4 = aggregateBarsByPeriod(h1, 14400);
-
-  if (m5.length < 35 || m15.length < 30 || h1.length < 10) {
-    return { trades: [], summary: { total: 0, wins: 0, losses: 0, beps: 0, wr: 0, netR: 0, pf: 0 }, byPlaybook: {}, trailMode: mode };
-  }
-
-  const m5Atr = computeAtrSeries(m5, 14);
-  const m15Atr = computeAtrSeries(m15, 14);
-
-  let m15Ptr = -1;
-  let h1Ptr = -1;
-  let h4Ptr = -1;
-  let curNyDay = '';
-  let curDayH = -Infinity;
-  let curDayL = Infinity;
-  let pdh = NaN;
-  let pdl = NaN;
-  let pdhConsumed = false;
-  let pdlConsumed = false;
-  let asiaH = -Infinity;
-  let asiaL = Infinity;
-  let asiaReady = false;
-  let asiaHConsumed = false;
-  let asiaLConsumed = false;
-
-  const m5SwingH = [];
-  const m5SwingL = [];
-  const m15SwingH = [];
-  const m15SwingL = [];
-  const m15Fvgs = [];
-  const m15Obs = [];
-
-  let h4Dir = 0, lastH4Sh = NaN, lastH4Sl = NaN;
-  let h1Dir = 0, lastH1Sh = NaN, lastH1Sl = NaN;
-  let m15Dir = 0, lastM15Sh = NaN, lastM15Sl = NaN;
-  let activeSweep = null;
-  let busyUntilIdx = -1;
+  const historyBars = (rows,periodSec) => normalizeBars(rows,{periodSec,nowMs,closedOnly:true});
+  const h1 = historyBars(h1Candles,3600);
+  const m15 = historyBars(m15Candles,900);
+  const m5 = historyBars(m5Candles,300);
   const trades = [];
-
-  for (let i = 20; i < m5.length - 2; i += 1) {
-    const bar = m5[i];
-    const closeT = bar.t + 300;
-    const ny = getNyClockInfo(bar.t * 1000);
-    const kz = classifyUserKillzone(bar.t * 1000);
-
-    if (ny.nyDayKey !== curNyDay) {
-      if (curNyDay !== '' && Number.isFinite(curDayH) && Number.isFinite(curDayL)) {
-        pdh = curDayH;
-        pdl = curDayL;
-      }
-      curNyDay = ny.nyDayKey;
-      curDayH = bar.h;
-      curDayL = bar.l;
-      pdhConsumed = false;
-      pdlConsumed = false;
-      asiaH = -Infinity;
-      asiaL = Infinity;
-      asiaReady = false;
-      asiaHConsumed = false;
-      asiaLConsumed = false;
-    } else {
-      if (bar.h > curDayH) curDayH = bar.h;
-      if (bar.l < curDayL) curDayL = bar.l;
-    }
-    // ICT Asia Range: 20:00–00:00 America/New_York (DST-aware)
-    if (ny.nyHour >= 20 && ny.nyHour <= 23) {
-      if (bar.h > asiaH) asiaH = bar.h;
-      if (bar.l < asiaL) asiaL = bar.l;
-    } else if (!asiaReady && Number.isFinite(asiaH) && Number.isFinite(asiaL)) {
-      asiaReady = true;
-    }
-
-    while (h4Ptr + 1 < h4.length && (h4[h4Ptr + 1].t + 14400) <= closeT) {
-      h4Ptr += 1;
-      const hb = h4[h4Ptr];
-      if (h4Ptr >= 4) {
-        const cIdx = h4Ptr - 2;
-        if (isSwingHigh(h4, cIdx, 2, 2)) lastH4Sh = h4[cIdx].h;
-        if (isSwingLow(h4, cIdx, 2, 2)) lastH4Sl = h4[cIdx].l;
-      }
-      if (Number.isFinite(lastH4Sh) && hb.c > lastH4Sh) { h4Dir = 1; lastH4Sh = NaN; }
-      else if (Number.isFinite(lastH4Sl) && hb.c < lastH4Sl) { h4Dir = -1; lastH4Sl = NaN; }
-    }
-
-    while (h1Ptr + 1 < h1.length && (h1[h1Ptr + 1].t + 3600) <= closeT) {
-      h1Ptr += 1;
-      const hb = h1[h1Ptr];
-      if (h1Ptr >= 4) {
-        const cIdx = h1Ptr - 2;
-        if (isSwingHigh(h1, cIdx, 2, 2)) lastH1Sh = h1[cIdx].h;
-        if (isSwingLow(h1, cIdx, 2, 2)) lastH1Sl = h1[cIdx].l;
-      }
-      if (Number.isFinite(lastH1Sh) && hb.c > lastH1Sh) { h1Dir = 1; lastH1Sh = NaN; }
-      else if (Number.isFinite(lastH1Sl) && hb.c < lastH1Sl) { h1Dir = -1; lastH1Sl = NaN; }
-    }
-
-    while (m15Ptr + 1 < m15.length && (m15[m15Ptr + 1].t + 900) <= closeT) {
-      m15Ptr += 1;
-      const mb = m15[m15Ptr];
-      const atr15 = m15Atr[m15Ptr] || 3;
-      if (m15Ptr >= 4) {
-        const cIdx = m15Ptr - 2;
-        if (isSwingHigh(m15, cIdx, 2, 2)) { lastM15Sh = m15[cIdx].h; m15SwingH.push({ price: m15[cIdx].h, swept: false }); if (m15SwingH.length > 10) m15SwingH.shift(); }
-        if (isSwingLow(m15, cIdx, 2, 2)) { lastM15Sl = m15[cIdx].l; m15SwingL.push({ price: m15[cIdx].l, swept: false }); if (m15SwingL.length > 10) m15SwingL.shift(); }
-      }
-      const m15BullBreak = Number.isFinite(lastM15Sh) && mb.c > lastM15Sh;
-      const m15BearBreak = Number.isFinite(lastM15Sl) && mb.c < lastM15Sl;
-      if (m15BullBreak) {
-        m15Dir = 1;
-        lastM15Sh = NaN;
-        const ob = findOriginObOnBreak(m15, m15Ptr, 'BUY', atr15, 'M15', 10);
-        if (ob) m15Obs.push(ob);
-      } else if (m15BearBreak) {
-        m15Dir = -1;
-        lastM15Sl = NaN;
-        const ob = findOriginObOnBreak(m15, m15Ptr, 'SELL', atr15, 'M15', 10);
-        if (ob) m15Obs.push(ob);
-      }
-
-      const fvg = detectFvgAtIndex(m15, m15Ptr, atr15, 900, 'M15');
-      if (fvg) m15Fvgs.push(fvg);
-      if (m15Fvgs.length > 12) m15Fvgs.shift();
-      if (m15Obs.length > 12) m15Obs.shift();
-      for (const z of m15Fvgs) { if (z.createdIdx < m15Ptr && ((z.side === 'BUY' && mb.c < z.lo) || (z.side === 'SELL' && mb.c > z.hi))) z.mitigated = true; }
-      for (const z of m15Obs) { if (z.createdIdx < m15Ptr && ((z.side === 'BUY' && mb.c < z.lo) || (z.side === 'SELL' && mb.c > z.hi))) z.mitigated = true; }
-    }
-
-    const m5Center = i - 2;
-    if (isSwingHigh(m5, m5Center, 2, 2)) { m5SwingH.push({ price: m5[m5Center].h }); if (m5SwingH.length > 12) m5SwingH.shift(); }
-    if (isSwingLow(m5, m5Center, 2, 2)) { m5SwingL.push({ price: m5[m5Center].l }); if (m5SwingL.length > 12) m5SwingL.shift(); }
-
-    if (kz.isRollover || kz.isWeekendClosed || m15Ptr < 22 || m5SwingH.length < 2 || m5SwingL.length < 2) continue;
-
-    const er15 = computeEfficiencyRatio(m15, m15Ptr, 20);
-    const atrPct15 = computeAtrPercentile(m15Atr, m15Ptr, 80);
-    const atr5 = m5Atr[i] || 1.5;
-    if (atrPct15 >= 88 && er15 < 0.28) continue;
-    const regime = er15 >= 0.34 ? 'EXPANSION' : (er15 < 0.24 ? 'RANGING' : 'BALANCED');
-
-    let drHigh = -Infinity, drLow = Infinity;
-    for (let k = Math.max(0, m15Ptr - 79); k <= m15Ptr; k += 1) {
-      if (m15[k].h > drHigh) drHigh = m15[k].h;
-      if (m15[k].l < drLow) drLow = m15[k].l;
-    }
-    const drSpan = drHigh - drLow;
-    const drPos = drSpan > 0.5 ? Math.min(1, Math.max(0, (bar.c - drLow) / drSpan)) : 0.5;
-
-    const swH = [];
-    if (Number.isFinite(pdh) && !pdhConsumed) swH.push({ name: 'PDH', price: pdh });
-    if (asiaReady && Number.isFinite(asiaH) && !asiaHConsumed) swH.push({ name: 'ASIA_H', price: asiaH });
-    for (const sh of m15SwingH.slice(-3)) if (!sh.swept) swH.push({ name: 'BSL', price: sh.price, ref: sh });
-    for (const lv of swH) {
-      if (bar.h > lv.price + 0.20 && bar.c < lv.price) {
-        activeSweep = { side: 'SELL', levelName: lv.name, levelPrice: lv.price, m5Idx: i };
-        if (lv.name === 'PDH') pdhConsumed = true;
-        else if (lv.name === 'ASIA_H') asiaHConsumed = true;
-        else if (lv.ref) lv.ref.swept = true;
-        break;
-      }
-    }
-    const swL = [];
-    if (Number.isFinite(pdl) && !pdlConsumed) swL.push({ name: 'PDL', price: pdl });
-    if (asiaReady && Number.isFinite(asiaL) && !asiaLConsumed) swL.push({ name: 'ASIA_L', price: asiaL });
-    for (const sl of m15SwingL.slice(-3)) if (!sl.swept) swL.push({ name: 'SSL', price: sl.price, ref: sl });
-    for (const lv of swL) {
-      if (bar.l < lv.price - 0.20 && bar.c > lv.price) {
-        activeSweep = { side: 'BUY', levelName: lv.name, levelPrice: lv.price, m5Idx: i };
-        if (lv.name === 'PDL') pdlConsumed = true;
-        else if (lv.name === 'ASIA_L') asiaLConsumed = true;
-        else if (lv.ref) lv.ref.swept = true;
-        break;
-      }
-    }
-    if (Number.isFinite(pdh) && bar.c > pdh) pdhConsumed = true;
-    if (Number.isFinite(pdl) && bar.c < pdl) pdlConsumed = true;
-    if (asiaReady && Number.isFinite(asiaH) && bar.c > asiaH) asiaHConsumed = true;
-    if (asiaReady && Number.isFinite(asiaL) && bar.c < asiaL) asiaLConsumed = true;
-
-    if (activeSweep && (
-      i - activeSweep.m5Idx > 6
-      || (i > activeSweep.m5Idx && (activeSweep.side === 'SELL' ? bar.c > activeSweep.levelPrice : bar.c < activeSweep.levelPrice))
-    )) {
-      activeSweep = null;
-    }
-
+  let i15 = 0, ih = 0, busyUntilIdx = -1;
+  for (let i=19; i<m5.length; i++) {
     if (i <= busyUntilIdx) continue;
-
-    const lastM5H = m5SwingH[m5SwingH.length - 1];
-    const lastM5L = m5SwingL[m5SwingL.length - 1];
-    const prevM5 = m5[i - 1];
-    const m5Bull = bar.c > lastM5H.price && prevM5.c <= lastM5H.price && (bar.c - bar.o) >= atr5 * 0.25;
-    const m5Bear = bar.c < lastM5L.price && prevM5.c >= lastM5L.price && (bar.o - bar.c) >= atr5 * 0.25;
-    if (!m5Bull && !m5Bear) continue;
-
-    const side = m5Bull ? 'BUY' : 'SELL';
-    const dir = m5Bull ? 1 : -1;
-
-    let localExtreme = side === 'BUY' ? Math.min(bar.l, prevM5.l) : Math.max(bar.h, prevM5.h);
-    for (let k = Math.max(0, i - 5); k <= i; k += 1) {
-      if (side === 'BUY' && m5[k].l < localExtreme) localExtreme = m5[k].l;
-      if (side === 'SELL' && m5[k].h > localExtreme) localExtreme = m5[k].h;
-    }
-    const slBuf = Math.max(0.50, Math.min(2.0, atr5 * 0.35));
-    const rawSl = side === 'BUY' ? (localExtreme - slBuf) : (localExtreme + slBuf);
-    const rawRisk = Math.abs(bar.c - rawSl);
-    if (rawRisk < Math.max(1.8, atr5 * 0.90) || rawRisk > Math.max(7.5, atr5 * 3.0)) continue;
-
-    const effH4 = h4Ptr >= 6 && h4Dir !== 0 ? h4Dir : h1Dir;
-    const htfAligned = effH4 === dir && h1Dir === dir;
-    const drAllows = side === 'BUY' ? drPos <= 0.52 : drPos >= 0.48;
-    let playbook = null;
-    let isRunner = false;
-
-    if ((regime === 'EXPANSION' || regime === 'BALANCED') && htfAligned && m15Dir === dir && drAllows) {
-      let tappedPoi = false;
-      for (const z of [...m15Fvgs, ...m15Obs]) {
-        if (z.mitigated || z.side !== side) continue;
-        for (let k = Math.max(0, i - 4); k <= i; k += 1) {
-          if (m5[k].l <= z.hi && m5[k].h >= z.lo) { tappedPoi = true; break; }
-        }
-        if (tappedPoi) break;
-      }
-      if (tappedPoi) { playbook = 'EXPANSION_PULLBACK'; isRunner = kz.inKillzone || regime === 'EXPANSION'; }
-    }
-    if (!playbook && activeSweep && activeSweep.side === side && htfAligned && m15Dir === dir && regime !== 'RANGING') {
-      playbook = 'JUDAS_SWEEP'; isRunner = true; activeSweep = null;
-    }
-    if (!playbook && regime === 'EXPANSION' && kz.inKillzone && htfAligned && m15Dir === dir && Math.abs(bar.c - bar.o) >= atr5 * 0.70) {
-      playbook = 'EXPANSION_BREAKOUT'; isRunner = true;
-    }
-    if (!playbook && regime === 'RANGING' && ((side === 'BUY' && drPos <= 0.24) || (side === 'SELL' && drPos >= 0.76))) {
-      playbook = 'RANGE_EDGE'; isRunner = false;
-    }
-    if (!playbook) continue;
-
+    const bar = m5[i], closeT = bar.t + 300;
+    while (ih < h1.length && h1[ih].t + 3600 <= closeT) ih++;
+    while (i15 < m15.length && m15[i15].t + 900 <= closeT) i15++;
+    if (ih < 48 || i15 < 22) continue;
+    const inputs = {
+      h1Candles:h1.slice(Math.max(0,ih-168),ih),
+      m15Candles:m15.slice(Math.max(0,i15-160),i15),
+      m5Candles:m5.slice(Math.max(0,i-159),i+1),
+      livePrice:bar.c, nowMs:closeT*1000, trailMode:mode,
+      newsStatus:newsAt ? newsAt(closeT) : 'REPLAY'
+    };
+    const state = analyzeAdaptivePlaybook({...inputs,...indicatorsAt?.(inputs)});
+    if (!state.decision.confirmed) continue;
+    const kz = state.killzone, playbook = state.activePlaybook.id, regime = state.regime.code;
+    const {side,sl:rawSl,isRunner,swingTp:hardTp,trailing} = state.executionPlan;
     const isBuy = side === 'BUY';
-    const effEntry = isBuy ? (bar.c + spreadSlip * 0.5) : (bar.c - spreadSlip * 0.5);
-    const risk = isBuy ? (effEntry - rawSl) : (rawSl - effEntry);
-    if (!Number.isFinite(risk) || risk < 1.2) continue;
-
-    let swingTp = null;
-    if (!isRunner) {
-      if (isBuy) {
-        const cands = [...m5SwingH, ...m15SwingH].map(s => s.price).filter(p => p >= effEntry + risk * 1.5).sort((a, b) => a - b);
-        swingTp = cands.length ? cands[0] : (effEntry + risk * 2.2);
-      } else {
-        const cands = [...m5SwingL, ...m15SwingL].map(s => s.price).filter(p => p <= effEntry - risk * 1.5).sort((a, b) => b - a);
-        swingTp = cands.length ? cands[0] : (effEntry - risk * 2.2);
-      }
-    }
-
-    const bepTrig = mode === ADAPTIVE_TRAIL_MODES.FIXED_USD ? 8.0 : risk * 1.2;
-    const lockStart = mode === ADAPTIVE_TRAIL_MODES.FIXED_USD ? 15.0 : risk * 2.2;
-    const lockInit = mode === ADAPTIVE_TRAIL_MODES.FIXED_USD ? 5.0 : risk * 1.0;
-    const lockStep = mode === ADAPTIVE_TRAIL_MODES.FIXED_USD ? 5.0 : risk * 1.0;
-
-    const capTp = isBuy ? (effEntry + risk * 9.0) : (effEntry - risk * 9.0);
-    const hardTp = (!isRunner && swingTp !== null)
-      ? (isBuy ? Math.min(swingTp, capTp) : Math.max(swingTp, capTp))
-      : capTp;
-
+    const effEntry = bar.c + (isBuy ? 1 : -1)*spreadSlip/2;
+    const risk = isBuy ? effEntry-rawSl : rawSl-effEntry;
+    if (risk <= 0 || (isBuy ? hardTp-effEntry : effEntry-hardTp) <= 0) continue;
     let curSl = rawSl;
     let peakFav = 0;
     const maxIdx = Math.min(m5.length - 1, i + 12 * 16);
@@ -2140,7 +1932,7 @@ export function backfillAdaptivePlaybookTrades({
       const fb = m5[j];
       const slHit = isBuy ? (fb.l <= curSl + spreadSlip * 0.5) : (fb.h >= curSl - spreadSlip * 0.5);
       if (slHit) {
-        exitPrice = curSl;
+        exitPrice = isBuy ? Math.min(curSl, fb.o-spreadSlip/2) : Math.max(curSl, fb.o+spreadSlip/2);
         exitIdx = j;
         exitReason = curSl === rawSl ? 'SL' : (Math.abs(curSl - effEntry) < 0.05 ? 'BEP' : 'TRAIL_WIN');
         break;
@@ -2155,13 +1947,8 @@ export function backfillAdaptivePlaybookTrades({
       const barFav = isBuy ? (fb.h - effEntry - spreadSlip * 0.5) : (effEntry - fb.l - spreadSlip * 0.5);
       if (barFav > peakFav) {
         peakFav = barFav;
-        if (peakFav >= lockStart) {
-          const steps = Math.floor((peakFav - lockStart) / lockStep);
-          const locked = lockInit + steps * lockStep;
-          const newSl = isBuy ? (effEntry + locked) : (effEntry - locked);
-          if ((isBuy && newSl > curSl) || (!isBuy && newSl < curSl)) curSl = newSl;
-        } else if (peakFav >= bepTrig) {
-          if ((isBuy && effEntry > curSl) || (!isBuy && effEntry < curSl)) curSl = effEntry;
+        for (const step of trailing.steps) {
+          if (peakFav >= step.triggerUsd) curSl = isBuy ? Math.max(curSl,step.lockPrice) : Math.min(curSl,step.lockPrice);
         }
       }
       if (j === maxIdx) {
@@ -2172,11 +1959,11 @@ export function backfillAdaptivePlaybookTrades({
     }
 
     busyUntilIdx = exitIdx;
-    const pnlR = Number((((isBuy ? (exitPrice - effEntry) : (effEntry - exitPrice)) / risk)).toFixed(2));
+    const pnlR = Number(((((isBuy ? (exitPrice - effEntry) : (effEntry - exitPrice)) - commission) / risk)).toFixed(2));
     trades.push({
       id: `adp-${bar.t}-${side}-${playbook}`,
-      t: bar.t * 1000,
-      exitT: m5[exitIdx].t * 1000,
+      t: closeT * 1000,
+      exitT: (m5[exitIdx].t + 300) * 1000,
       side,
       playbook,
       playbookName: ADAPTIVE_PLAYBOOK_META[playbook]?.shortName || playbook,
@@ -2204,7 +1991,12 @@ export function backfillAdaptivePlaybookTrades({
     else if (t.pnlR < -0.05) { losses += 1; grossL += Math.abs(t.pnlR); }
     else beps += 1;
     if (!byPlaybook[t.playbook]) byPlaybook[t.playbook] = { n: 0, wins: 0, netR: 0 };
-    byPlaybook[t.playbook].n += 1;
+    const row = byPlaybook[t.playbook];
+    row.n += 1;
+    const net = row.netR + t.pnlR;
+    row.peak = Math.max(row.peak || 0, net);
+    row.maxDD = Math.max(row.maxDD || 0, row.peak - net);
+    row.expectancy = net / row.n;
     if (t.pnlR > 0.05) byPlaybook[t.playbook].wins += 1;
     byPlaybook[t.playbook].netR = Number((byPlaybook[t.playbook].netR + t.pnlR).toFixed(2));
   }
@@ -2219,7 +2011,7 @@ export function backfillAdaptivePlaybookTrades({
       beps,
       wr: closed.length ? Number(((wins / closed.length) * 100).toFixed(1)) : 0,
       netR: Number(netR.toFixed(2)),
-      pf: grossL > 0 ? Number((grossW / grossL).toFixed(2)) : (grossW > 0 ? 9.9 : 0)
+      pf: grossL > 0 ? Number((grossW / grossL).toFixed(2)) : (grossW > 0 ? Infinity : 0)
     },
     byPlaybook,
     trailMode: mode
@@ -2299,6 +2091,9 @@ export function evaluateAdaptiveNotificationEvents({
 
   const pb = state.activePlaybook;
   const plan = state.executionPlan || {};
+  if (state.decision && (state.decision.code === 'MANUAL' || nowMs > state.decision.expiresAt ||
+      (pb.status === 'TRIGGERED' && !state.decision.confirmed) ||
+      (pb.status === 'ARMED' && state.decision.code !== 'ARMED'))) return {alerts,nextActiveSetup};
   const sideIcon = plan.side === 'SELL' ? '🔴' : '🟢';
   const isFixed = state.trailMode === ADAPTIVE_TRAIL_MODES.FIXED_USD;
   const steps = Array.isArray(plan.trailing?.steps) ? plan.trailing.steps : [];
@@ -2316,14 +2111,11 @@ export function evaluateAdaptiveNotificationEvents({
       sound: 'default'
     });
   } else if (pb.status === 'TRIGGERED' && plan.side && Number.isFinite(plan.entry) && Number.isFinite(plan.sl)) {
-    const setupId = `${pb.id}_${plan.side}_${plan.entry.toFixed(1)}_${plan.sl.toFixed(1)}`;
+    const setupId = state.decision?.id || `${pb.id}_${plan.side}_${plan.entry.toFixed(1)}_${plan.sl.toFixed(1)}`;
     const bepText = bepStep
       ? `BEP ${isFixed ? `+${bepStep.triggerPips}p` : `+${bepStep.triggerR}R`} $${bepStep.triggerPrice.toFixed(2)}`
       : (isFixed ? 'BEP +80p' : 'BEP +1.2R');
-    const targetText = pb.isRunner
-      ? (Number.isFinite(plan.maxRunnerPrice) ? `Runner 9R $${plan.maxRunnerPrice.toFixed(2)}` : 'Runner 2R–9R')
-      : (Number.isFinite(plan.swingTp) ? `Swing $${plan.swingTp.toFixed(2)}` : 'Scalp Swing');
-
+    const targetText = Number.isFinite(plan.swingTp) ? 'Likuiditas $' + plan.swingTp.toFixed(2) : 'Target belum tersedia';
     if (!nextActiveSetup || nextActiveSetup.id !== setupId) {
       nextActiveSetup = {
         id: setupId,
@@ -2366,3 +2158,4 @@ export function evaluateAdaptiveNotificationEvents({
 
   return { alerts, nextActiveSetup };
 }
+

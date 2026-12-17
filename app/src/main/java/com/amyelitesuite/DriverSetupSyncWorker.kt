@@ -208,6 +208,7 @@ class DriverSetupSyncWorker(
             return
         } else {
             val adaptiveObj = payload?.optJSONObject("adaptivePlaybook") ?: contextObj.optJSONObject("adaptivePlaybook")
+            if (payload?.optBoolean("staleFallback", false) == true || contextObj.optBoolean("degraded", false)) return
             if (adaptiveObj != null) {
                 // Sinkronisasi penuh dengan Mapping Cockpit terbaru: Adaptive Multi-Playbook v11
                 processAdaptivePlaybookAlerts(adaptiveObj, contextObj, currentPrice, cHigh, cLow)
@@ -484,16 +485,16 @@ class DriverSetupSyncWorker(
 
         if ((side != "BUY" && side != "SELL") || entry <= 0.0 || sl <= 0.0) return
 
+        val policy = adaptiveObj.optJSONObject("decision") ?: return
+        if (!policy.optBoolean("fresh") || nowMs > policy.optLong("expiresAt", 0L)) return
+        if (status == "ARMED" && policy.optString("code") != "ARMED") return
         if (status == "TRIGGERED") {
-            val setupId = String.format(java.util.Locale.US, "%s_%s_%.1f_%.1f", pbId, side, entry, sl)
+            if (!policy.optBoolean("confirmed") || swingTp <= 0.0) return
+            val setupId = policy.optString("id").ifBlank { return }
             val trigKey = "adaptive_trig_$setupId"
             val bepBaseLabel = if (isFixedMode) "BEP +80p" else "BEP +1.2R"
             val bepText = if (bepPrice > 0.0) String.format(java.util.Locale.US, "%s $%.2f", bepBaseLabel, bepPrice) else bepBaseLabel
-            val targetText = if (isRunner) {
-                if (maxRunner > 0.0) String.format(java.util.Locale.US, "Runner 9R $%.2f", maxRunner) else "Runner 2R–9R"
-            } else {
-                if (swingTp > 0.0) String.format(java.util.Locale.US, "Swing $%.2f", swingTp) else "Scalp Swing"
-            }
+            val targetText = String.format(java.util.Locale.US, "Likuiditas $%.2f", swingTp)
 
             val lastTrigMs = prefs.getLong(trigKey, 0L)
             if (lastTrigMs <= 0L || nowMs - lastTrigMs >= 12L * 3600L * 1000L) {

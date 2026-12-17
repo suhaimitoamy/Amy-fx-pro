@@ -1,0 +1,7 @@
+{
+  "2.0.0-pro.497": [
+    "Mapping Gold memeriksa penutupan candle, keselarasan H4–M15, risiko berita, jarak entry dan target sebelum mengonfirmasi setup.",
+    "Chart memisahkan tick sementara dari OHLC tertutup. Lihat kesehatan data, alasan menunggu dan riwayat setup di Mapping.",
+    "Jurnal memisahkan realisasi R dan estimasi, memperbaiki filter waktu, drawdown dan statistik data parsial."
+  ]
+}

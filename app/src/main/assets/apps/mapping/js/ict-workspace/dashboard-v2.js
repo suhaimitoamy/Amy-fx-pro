@@ -1,3 +1,5 @@
+import { renderReview } from './mapping-review.js';
+import { createIndicatorReader } from './mapping-inputs.js';
 /**
  * ICT DASHBOARD V3 — Amy FX Pro Modern Glass Cockpit
  * Menggerakkan:
@@ -550,6 +552,7 @@ import {
     if (execPanel) execPanel.hidden = !isExec;
     if (auditPanel) auditPanel.hidden = !isAudit;
     if (patPanel) patPanel.hidden = !isPatterns;
+    if (isAudit && window.amyfxLastContext) renderAdaptiveAuditPanel(window.amyfxLastContext);
 
     setPatternTabActive(isPatterns);
 
@@ -569,6 +572,8 @@ import {
       return ADAPTIVE_TRAIL_MODES.R_STEP;
     }
   })();
+  const readClosedIndicators = createIndicatorReader();
+  let auditWorker = null;
   let latestAdaptiveState = null;
   let latestAdaptiveAudit = null;
   let latestAdaptiveAuditSig = '';
@@ -796,34 +801,21 @@ import {
     if (!deck) return;
 
     const { amy, h1Candles, m15Candles, m5Candles } = getAdaptiveCandleSets(ctx);
-    const { ngM15, ngM5, ngH1 } = getDualLayerNextGen(amy, window.amyfxLastIndicators);
-
-    const livePrice = Number.isFinite(overrideLivePrice) && overrideLivePrice > 0
-      ? overrideLivePrice
-      : (num(window.amyfxCurrentPrice) || num(ctx?.price) || num(amy?.livePrice));
-    const unifiedDr = resolveUnifiedDealingRange(ctx, livePrice);
-    const pdh = num(amy?.levels?.pdh ?? ngM15?.keyLevels?.pdh);
-    const pdl = num(amy?.levels?.pdl ?? ngM15?.keyLevels?.pdl);
-    const asiaHigh = num(amy?.levels?.asiaHigh ?? ngM15?.keyLevels?.asiaHigh);
-    const asiaLow = num(amy?.levels?.asiaLow ?? ngM15?.keyLevels?.asiaLow);
-
+    const nowMs = Date.now();
+    const tickOK = nowMs-window.amyfxTickAt < 90000;
+    const livePrice = tickOK ? (num(overrideLivePrice) || num(window.amyfxCurrentPrice)) :
+      (num(ctx?.price) || num(amy?.livePrice) || num(m5Candles.at(-1)?.close));
+    const inputs = {h1Candles,m15Candles,m5Candles,nowMs};
     const state = analyzeAdaptivePlaybook({
-      h1Candles,
-      m15Candles,
-      m5Candles,
-      livePrice,
-      nowMs: Date.now(),
-      pdh,
-      pdl,
-      asiaHigh,
-      asiaLow,
-      ngM15,
-      ngM5,
-      ngH1,
-      unifiedDr,
-      manualSide: activeManualMode,
-      trailMode: activeTrailMode
+      ...inputs, ...readClosedIndicators(inputs), livePrice, closedOnly:true,
+      newsStatus:ctx?.news?.status, degraded:ctx?.fresh!==true || ctx?.degraded || ctx?.staleFallback,
+      manualSide: activeManualMode, trailMode: activeTrailMode
     });
+    renderReview(state,ctx);
+    if (state.decision.code !== 'MANUAL' && state.activePlaybook.status==='BLOCKED') {
+      state.executionPlan.hasSetup = false;
+      state.executionPlan.side = null;
+    }
     latestAdaptiveState = state;
     try { window.AmyAdaptivePlaybook = state; } catch (_) {}
 
@@ -890,6 +882,7 @@ import {
       if (val) val.textContent = dir === 1 ? 'Naik' : (dir === -1 ? 'Turun' : 'Netral');
     };
     setTfCell('adp-tf-h4', 'adp-tf-h4-val', state.structure.h4.dir);
+    if (!state.structure.h4.dir && $('adp-tf-h4-val')) $('adp-tf-h4-val').textContent='Belum terkonfirmasi';
     setTfCell('adp-tf-h1', 'adp-tf-h1-val', state.structure.h1.dir);
     setTfCell('adp-tf-m15', 'adp-tf-m15-val', state.structure.m15.dir);
     setTfCell('adp-tf-m5', 'adp-tf-m5-val', state.structure.m5.dir);
@@ -1100,7 +1093,7 @@ import {
     }
 
     // 8. 4-Playbook Hairline List (inside Disclosure B) + Summary preview
-    const activeCount = state.playbooks.filter(p => p.status === 'TRIGGERED' || p.status === 'ARMED').length;
+    const activeCount = state.reviewedPlaybooks.filter(p => p.status === 'TRIGGERED' || p.status === 'ARMED').length;
     const discPbMeta = $('adp-disc-pb-meta');
     if (discPbMeta) {
       discPbMeta.textContent = activeCount > 0
@@ -1121,7 +1114,7 @@ import {
         if (s === 'BLOCKED') return 'Tahan';
         return 'Off';
       };
-      matrixEl.innerHTML = state.playbooks.map(p => {
+      matrixEl.innerHTML = state.reviewedPlaybooks.map(p => {
         const cls = String(p.status || 'INACTIVE').toLowerCase();
         const isPrimary = pb.id === p.id;
         return `<div class="adp-pb-row is-${cls}${isPrimary ? ' is-primary' : ''}">`
@@ -1140,30 +1133,43 @@ import {
 
   function renderAdaptiveAuditPanel(ctx) {
     const card = $('card-adaptive-audit');
-    if (!card) return;
+    if (!card || activeWorkspaceTab !== 'AUDIT') return;
 
     const { h1Candles, m15Candles, m5Candles } = getAdaptiveCandleSets(ctx);
 
-    const lastM5Ts = m5Candles.length ? Number(m5Candles[m5Candles.length - 1]?.open_time ?? m5Candles[m5Candles.length - 1]?.time ?? 0) : 0;
-    const sig = `${activeTrailMode}|${m5Candles.length}|${lastM5Ts}|${m15Candles.length}|${h1Candles.length}`;
-    if (sig !== latestAdaptiveAuditSig || !latestAdaptiveAudit) {
+    const data = {h1Candles,m15Candles,m5Candles,trailMode:activeTrailMode};
+    const sig = JSON.stringify(data);
+    if (sig !== latestAdaptiveAuditSig) {
       latestAdaptiveAuditSig = sig;
-      latestAdaptiveAudit = backfillAdaptivePlaybookTrades({
-        h1Candles,
-        m15Candles,
-        m5Candles,
-        trailMode: activeTrailMode
-      });
+      latestAdaptiveAudit = null;
+      auditWorker?.terminate();
+      const fallback = () => {
+        if (sig !== latestAdaptiveAuditSig) return;
+        latestAdaptiveAudit = backfillAdaptivePlaybookTrades({...data,indicatorsAt:createIndicatorReader()});
+        renderAdaptiveAuditPanel(ctx);
+      };
+      try {
+        const worker = new Worker(new URL('./mapping-replay-worker.js',import.meta.url),{type:'module'});
+        auditWorker = worker;
+        worker.onmessage = event => {
+          worker.terminate();
+          if (sig !== latestAdaptiveAuditSig) return;
+          latestAdaptiveAudit = event.data;
+          renderAdaptiveAuditPanel(ctx);
+        };
+        worker.onerror = () => {worker.terminate();fallback();};
+        worker.postMessage(data);
+      } catch { fallback(); }
     }
-
+    if (!latestAdaptiveAudit) return;
     const res = latestAdaptiveAudit;
     const s = res.summary;
 
     const modeBadge = $('adp-audit-mode-badge');
     if (modeBadge) {
       modeBadge.textContent = activeTrailMode === ADAPTIVE_TRAIL_MODES.FIXED_USD
-        ? 'Mode Pips 80/150 · Validasi 2019–2026'
-        : 'R-Step 1.2R · Validasi 2019–2026 (8/8 Thn)';
+        ? 'Mode Pips 80/150 · Replay'
+        : 'R-Step 1.2R · Replay';
     }
 
     const totEl = $('adp-audit-total');
@@ -1187,7 +1193,7 @@ import {
       stripEl.innerHTML = order.map(key => {
         const meta = ADAPTIVE_PLAYBOOK_META[key];
         const stat = res.byPlaybook[key] || { n: 0, wins: 0, netR: 0 };
-        const netStr = stat.n ? `${stat.netR >= 0 ? '+' : ''}${stat.netR.toFixed(1)}R` : '0R';
+        const netStr = stat.n ? (100*stat.wins/stat.n).toFixed(0)+'% menang · '+stat.expectancy.toFixed(2)+'R/setup · DD '+stat.maxDD.toFixed(2)+'R' : '—';
         const tone = stat.n ? (stat.netR > 0 ? 'is-buy' : (stat.netR < 0 ? 'is-sell' : '')) : '';
         return `<span class="adp-audit-pb-inline">${meta.shortName} <b class="${tone}">${stat.n}x (${netStr})</b></span>`;
       }).join('<span class="adp-sep" aria-hidden="true">·</span>');
@@ -3077,6 +3083,7 @@ import {
     const nowMs = Date.now();
     const sessState = resolveGoldSessionState(nowMs);
     if (sessState.isClosed || sessState.status === 'OFFLINE') return;
+    if (!state.decision?.fresh) return;
     const prevSetup = loadActiveAdaptiveSetup();
     const { alerts, nextActiveSetup } = evaluateAdaptiveNotificationEvents({
       state,
@@ -5615,6 +5622,7 @@ import {
   window.addEventListener('amyfx:market-context', event => {
     const ctx = event?.detail;
     if (ctx) updateAll(ctx);
+    else renderAdaptivePlaybookDeck({fresh:false});
   });
 
   window.addEventListener('amyfx:indicators-updated', () => {
@@ -5658,6 +5666,8 @@ import {
     const p = Number(event?.detail?.price);
     if (!Number.isFinite(p) || p <= 0) return;
     const now = Date.now();
+    const stamp = Number(event.detail.timestamp ?? event.detail.capturedAt);
+    if (!Number.isFinite(stamp) || stamp > now+5000 || now-stamp > 90000 || stamp < (window.amyfxTickAt || 0)) return;
     if (p === lastTickPrice && now - lastTickTs < 350) return;
     lastTickPrice = p;
     lastTickTs = now;
@@ -5668,6 +5678,11 @@ import {
     }
   }
 
+  setInterval(() => {
+    if (!document.hidden && latestAdaptiveState && window.amyfxLastContext) {
+      renderAdaptivePlaybookDeck(window.amyfxLastContext);
+    }
+  }, 15000);
   window.addEventListener('amyfx:twelvedata-price', handleLivePriceTick);
   window.addEventListener('amyfx:live-price-display', handleLivePriceTick);
   document.addEventListener('visibilitychange', () => {

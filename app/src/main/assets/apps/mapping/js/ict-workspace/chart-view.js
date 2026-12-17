@@ -1,3 +1,4 @@
+import { nextLiveBar } from './live-bar.js';
 import {createIctCanvas} from './ict-canvas.js';
 import {calculateNextGenIndicators} from './nextgen-indicators.js';
 
@@ -485,8 +486,8 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
       crosshairCallback = fn;
     },
     draw(result, plan = result.plan, presentation = null) {
+      if (result.tf !== lastResult?.tf || activeBar?.time <= result.candles?.at(-1)?.time) activeBar = null;
       lastResult = result;
-      activeBar = null;
       if (presentation?.layers) {
         activeLayers = { ...DEFAULT_CHART_LAYERS, ...presentation.layers };
       }
@@ -507,6 +508,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
       if (next !== key) {
         const initial = !key;
         series.setData(result.candles);
+        if (activeBar && result.candles.length) series.update(activeBar);
         key = result.candles.length ? next : '';
         if (initial && result.candles.length) {
           fitRecentCandles();
@@ -676,7 +678,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
       alertLines.forEach(line => { try { series.removePriceLine(line); } catch (_) {} });
       alertLines = [];
     },
-    updateActiveCandle(price, timeMs = Date.now()) {
+    updateActiveCandle(price, timeMs = Date.now(), seed = null) {
       if (!Number.isFinite(price) || price <= 0) return;
       const cs = lastResult?.candles;
       if (!cs || !cs.length) return;
@@ -690,35 +692,9 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
       // Do not synthesize weekend bars (Weekend Anti-Spam)
       if (isWeekendClosure(nowSec)) return;
 
-      const bucketTime = Math.floor(nowSec / duration) * duration;
-      const activeBarTime = Math.max(lastClosed.time + duration, bucketTime);
-
-      if (activeBarTime <= lastClosed.time) {
-        lastClosed.high = Math.max(lastClosed.high, price);
-        lastClosed.low = Math.min(lastClosed.low, price);
-        lastClosed.close = price;
-        lastClosePrice = price;
-        if (typeof series.update === 'function') {
-          series.update(lastClosed);
-        }
-        if (!isHoveringCrosshair) emitOHLC(lastClosed, false);
-        ict?.invalidate();
-        return;
-      }
-
-      if (!activeBar || activeBar.time !== activeBarTime) {
-        activeBar = {
-          time: activeBarTime,
-          open: lastClosed.close,
-          high: Math.max(lastClosed.close, price),
-          low: Math.min(lastClosed.close, price),
-          close: price
-        };
-      } else {
-        activeBar.high = Math.max(activeBar.high, price);
-        activeBar.low = Math.min(activeBar.low, price);
-        activeBar.close = price;
-      }
+      const next = nextLiveBar(activeBar, price, Number(timeMs), duration, lastClosed.time, seed);
+      if (!next) return;
+      activeBar = next;
 
       lastClosePrice = price;
       if (typeof series.update === 'function') {

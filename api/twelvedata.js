@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getCandles, marketStoreInfo } from '../lib/market-candle-store.mjs';
+import { getCandles, marketStoreInfo, validClosedRow } from '../lib/market-candle-store.mjs';
 import { inspectProviderPayload } from '../lib/provider-error-guard.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -17,7 +17,7 @@ function readSnapshotFallback(symbol, interval, limit = 300) {
       const safeInterval = String(interval || '').toLowerCase();
       const rows = parsed?.snapshots?.[`${safeSymbol}_${safeInterval}`];
       if (Array.isArray(rows) && rows.length) {
-        const values = rows.slice(0, limit).map(row => ({
+        const values = rows.filter(row => validClosedRow(row, interval)).slice(0, limit).map(row => ({
           datetime: new Date(Number(row.open_time) * 1000).toISOString().replace('.000Z', 'Z'),
           open: String(row.open),
           high: String(row.high),
@@ -25,6 +25,7 @@ function readSnapshotFallback(symbol, interval, limit = 300) {
           close: String(row.close),
           volume: String(row.volume_tick || 0)
         }));
+        if (!values.length) return null;
         return {
           status: 'ok',
           meta: { symbol, interval },
