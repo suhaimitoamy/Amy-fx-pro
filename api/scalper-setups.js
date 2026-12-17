@@ -1,3 +1,4 @@
+import { calculateNextGenIndicators } from '../app/src/main/assets/apps/mapping/js/ict-workspace/nextgen-indicators.js';
 import { buildMarketContext, isGoldMarketOpen, synthesizeD1FromH1 } from '../lib/scalper-engine/market-context.mjs';
 import { evaluateSixDrivers, SIX_ENGINE_VERSION } from '../lib/scalper-engine/six-drivers.mjs';
 import { baseVisuals } from '../lib/scalper-engine/amy-ict.mjs';
@@ -32,9 +33,7 @@ function convertCandles(vals, dur, maxBars = 200) {
     if (!v || v.amyfxSyntheticCurrent || v.synthetic) continue;
     const rawDt = String(v.datetime || '').trim();
     if (!rawDt || v.is_closed === false || v.isClosed === false) continue;
-    const dt = !rawDt
-      ? new Date().toISOString()
-      : (/Z$|[+-]\d{2}:?\d{2}$/.test(rawDt) ? rawDt : `${rawDt.replace(' ', 'T')}Z`);
+    const dt = (/Z$|[+-]\d{2}:?\d{2}$/.test(rawDt) ? rawDt : `${rawDt.replace(' ', 'T')}Z`);
     const openTime = Math.floor(new Date(dt).getTime() / 1000);
     if (!Number.isFinite(openTime) || openTime <= 0 || openTime + dur > Date.now()/1000) continue;
     if (dur < 86400 && isWeekendClosure(openTime)) continue;
@@ -229,9 +228,11 @@ export default async function handler(req, res) {
     const degraded = [res5,res15,res60].some(r => !r || r.staleFallback ||
       /stale|offline|degraded/i.test([r.source,r.amyfxCacheState].join(' ')));
     context.degraded = degraded;
-    const inputs = {h1Candles:h1,m15Candles:m15,m5Candles:m5,nowMs:now};
+    context.mappingDaily = d1.slice(-10);
+    const inputs = {h1Candles:h1,m15Candles:m15,m5Candles:m5,nowMs:now,daily:context.mappingDaily};
+    const {ngH1,ngM15,ngM5} = createIndicatorReader(calculateNextGenIndicators)(inputs);
     const adaptivePlaybook = analyzeAdaptivePlaybook({
-      ...inputs, ...createIndicatorReader()(inputs), livePrice: liveTickPrice,
+      ...inputs, ngH1, ngM15, ngM5, livePrice: liveTickPrice,
       newsStatus: context.news?.status, degraded: degraded || !context.fresh,
       trailMode: ADAPTIVE_TRAIL_MODES.R_STEP
     });

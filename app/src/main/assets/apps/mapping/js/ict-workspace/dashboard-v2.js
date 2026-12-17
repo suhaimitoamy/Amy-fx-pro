@@ -805,7 +805,7 @@ import {
     const tickOK = nowMs-window.amyfxTickAt < 90000;
     const livePrice = tickOK ? (num(overrideLivePrice) || num(window.amyfxCurrentPrice)) :
       (num(ctx?.price) || num(amy?.livePrice) || num(m5Candles.at(-1)?.close));
-    const inputs = {h1Candles,m15Candles,m5Candles,nowMs};
+    const inputs = {h1Candles,m15Candles,m5Candles,nowMs,daily:ctx?.mappingDaily};
     const state = analyzeAdaptivePlaybook({
       ...inputs, ...readClosedIndicators(inputs), livePrice, closedOnly:true,
       newsStatus:ctx?.news?.status, degraded:ctx?.fresh!==true || ctx?.degraded || ctx?.staleFallback,
@@ -1137,7 +1137,7 @@ import {
 
     const { h1Candles, m15Candles, m5Candles } = getAdaptiveCandleSets(ctx);
 
-    const data = {h1Candles,m15Candles,m5Candles,trailMode:activeTrailMode};
+    const data = {h1Candles,m15Candles,m5Candles,daily:ctx?.mappingDaily,trailMode:activeTrailMode};
     const sig = JSON.stringify(data);
     if (sig !== latestAdaptiveAuditSig) {
       latestAdaptiveAuditSig = sig;

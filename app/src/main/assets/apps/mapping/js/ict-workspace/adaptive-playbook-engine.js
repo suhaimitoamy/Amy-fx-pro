@@ -1890,7 +1890,7 @@ export function backfillAdaptivePlaybookTrades({
   m15Candles = [],
   m5Candles = [],
   trailMode = ADAPTIVE_TRAIL_MODES.R_STEP,
-  nowMs = Date.now(), newsAt = null, indicatorsAt = null, commission = 0,
+  nowMs = Date.now(), daily = [], newsAt = null, indicatorsAt = null, commission = 0,
   spreadSlip = 0.35
 } = {}) {
   const mode = normalizeTrailMode(trailMode);
@@ -1910,7 +1910,7 @@ export function backfillAdaptivePlaybookTrades({
       h1Candles:h1.slice(Math.max(0,ih-168),ih),
       m15Candles:m15.slice(Math.max(0,i15-160),i15),
       m5Candles:m5.slice(Math.max(0,i-159),i+1),
-      livePrice:bar.c, nowMs:closeT*1000, trailMode:mode,
+      livePrice:bar.c, nowMs:closeT*1000, trailMode:mode, daily:daily.filter(day=>day.close_time<=closeT),
       newsStatus:newsAt ? newsAt(closeT) : 'REPLAY'
     };
     const state = analyzeAdaptivePlaybook({...inputs,...indicatorsAt?.(inputs)});
