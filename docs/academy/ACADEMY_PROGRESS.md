@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–06 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–07 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 64 |
+| Kerangka saja | 63 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 4 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 5 |
 | Naskah baru diterapkan di aplikasi | 0 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -20,7 +20,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | Level | Bab | Status |
 |---|---|---|
 | 1 · Fondasi trading | 01–06 | 01–02 disetujui, 03–06 selesai diperiksa, audit naskah selesai |
-| 2 · Market structure | 07–14 | Kerangka |
+| 2 · Market structure | 07–14 | 07 selesai diperiksa, 08–14 berupa kerangka |
 | 3 · Liquidity | 15–23 | Kerangka |
 | 4 · Dealing range dan OTE | 24–29 | Kerangka |
 | 5 · Point of Interest | 30–37 | Kerangka |
@@ -98,9 +98,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Koreksi dan batas audit** — Variasikan letak kunci Bab 05 dan 06 yang semula mengulang pola kuis terdahulu. Opsi dan pembahasan telah diselaraskan. Pada implementasi, pertahankan pembahasan tertutup sampai jawaban dipilih, acak urutan pilihan tanpa kehilangan kunci, dan uji tabel OHLC lima kolom dengan alternatif tampilan satu kartu per waktu di layar sempit. Audit ini terbatas pada naskah, perhitungan dan rancangan latihan. Tampilan, gestur, penyimpanan dan penilaian di perangkat belum diuji.
 
+## Bab 07 · Selesai diperiksa
+
+**Judul naskah** — [Titiknya di 15.05. Kapan kita boleh menandainya?](bab/07-swing-high-dan-swing-low.md)
+
+**Acuan** — Mapping pro.499, fungsi `swings` untuk M5 tertutup. Berkaitan dengan sebagian kompetensi `struktur-pasar-dasar` di Academy lama.
+
+**Pemeriksaan** — Tiga akhir candle 15.10, dua high setara, satu candle dengan dua tanda, hilangnya slot M5, waktu konfirmasi dan latihan mandiri 17.00–17.30 diperiksa dengan mesin struktur. Kuis teori lima soal. Pada chart utama, puncak B, E dan H diketahui berturut-turut pada 15.15, 15.30 dan 15.45 WITA.
+
 ## Urutan kerja
 
-1. Bab 07 meneruskan tiga M5 berlabel 15.00, 15.05 dan 15.10 dari ujian Bab 06 pada jeda 15.12 WITA. Bedakan lokasi titik ekstrem dari waktu konfirmasi.
+1. Bab 08 mulai dengan tiga high B, E dan H dari Bab 07. Periksa kapan E diketahui sebagai swing minor dan kapan baru bisa menjadi swing mayor.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 14. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.
