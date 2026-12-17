@@ -2,7 +2,7 @@
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md) · [Progres](ACADEMY_PROGRESS.md)
 
-Ini peta belajar. Hanya [Bab 01](bab/01-mengenal-trading-emas.md) yang sudah memiliki draf narasi. Urutan, nomor dan cakupan 70 bab mengikuti rancangan sembilan level. Setiap baris menetapkan apa yang akan dilihat dan dikerjakan pembaca saat bab itu ditulis.
+Ini peta belajar. Lihat [progres penulisan](ACADEMY_PROGRESS.md) untuk mengetahui status peninjauan setiap bab. Urutan, nomor dan cakupan 70 bab mengikuti rancangan sembilan level. Setiap baris menetapkan apa yang akan dilihat dan dikerjakan pembaca saat bab itu ditulis.
 
 **Cara membaca.** Setiap bab memakai kemampuan pada baris sebelumnya. Pengantar level menjelaskan bekal yang dibawa dari level lain. Kolom terakhir membatasi pembahasan dan mengantar ke konsep berikutnya. Saat contoh berlanjut, pertahankan chart serta waktu pengamatan yang sama. Untuk ujian gunakan kasus baru.
 
@@ -13,7 +13,7 @@ Bekal awal cukup bisa membandingkan dua angka. Sepanjang level ini pembaca memak
 | Bab | Kemampuan | Visual dan latihan | Jembatan |
 |---|---|---|---|
 | 01 · [Mengenal Forex, Gold dan broker](bab/01-mengenal-trading-emas.md) | Membedakan harga, posisi dan saldo | Buka arah pada dua HP, lalu satuan dan status akun | Mengapa harga BUY dan SELL berbeda? |
-| 02 · Bid, Ask, spread, pip dan point | Membaca harga yang berlaku saat masuk dan keluar | Pasangkan dua kuotasi untuk BUY dan SELL, lalu hitung selisih menurut spesifikasi simbol | Berapa nilainya dalam uang? |
+| 02 · [Bid, Ask, spread, pip dan point](bab/02-bid-ask-spread-pip-dan-point.md) | Membaca harga yang berlaku saat masuk dan keluar | Pasangkan dua kuotasi untuk BUY dan SELL, lalu hitung selisih menurut spesifikasi simbol | Berapa nilainya dalam uang? |
 | 03 · Lot, leverage, margin, balance dan equity | Membedakan ukuran posisi, jaminan dan perubahan nilai akun | Ubah lot dengan harga tetap, lalu ubah leverage dengan lot tetap. Bandingkan kolom yang berubah | Bagaimana instruksi dikirim? |
 | 04 · Market, limit dan stop di MT5 | Memilih jenis order sesuai arah dan harga pemicu | Letakkan satu market order serta empat pending order dasar di sisi harga yang tepat | Bagaimana membaca riwayat geraknya? |
 | 05 · Candlestick dan OHLC | Membaca open, high, low dan close | Hentikan satu candle sebelum dan sesudah tutup. Tandai angka yang masih bisa berubah | Berapa lama satu candle berlangsung? |
