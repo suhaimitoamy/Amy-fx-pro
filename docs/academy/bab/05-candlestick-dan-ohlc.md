@@ -272,13 +272,13 @@ Untuk setiap soal, pilih satu jawaban dan beri satu poin jika benar.
 **1.** Sebuah candle dibuka di 2.430,60 dan ditutup di 2.430,20. Di mana tepi bawah badannya?
 
 - **A.** 2.430,60
-- **B.** 2.430,20
-- **C.** Selalu tepat di low.
+- **B.** Selalu tepat di low.
+- **C.** 2.430,20
 
 <details>
 <summary>Periksa jawaban 1</summary>
 
-**B.** Close lebih rendah daripada open. Ujung sumbu bawah bisa berada lebih rendah lagi.
+**C.** Close lebih rendah daripada open. Ujung sumbu bawah bisa berada lebih rendah lagi.
 
 </details>
 
@@ -298,13 +298,13 @@ Untuk setiap soal, pilih satu jawaban dan beri satu poin jika benar.
 **3.** O 2.440,10, H 2.441,00, L 2.439,90 dan C 2.440,70. Berapa panjang sumbu atas?
 
 - **A.** 0,90
-- **B.** 1,10
-- **C.** 0,30
+- **B.** 0,30
+- **C.** 1,10
 
 <details>
 <summary>Periksa jawaban 3</summary>
 
-**C.** Tepi badan yang lebih tinggi adalah close. Dari 2.440,70 ke 2.441,00 jaraknya 0,30.
+**B.** Tepi badan yang lebih tinggi adalah close. Dari 2.440,70 ke 2.441,00 jaraknya 0,30.
 
 </details>
 

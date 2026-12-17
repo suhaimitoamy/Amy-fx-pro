@@ -19,7 +19,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 | Level | Bab | Status |
 |---|---|---|
-| 1 · Fondasi trading | 01–06 | 01–02 disetujui, 03–06 selesai diperiksa, audit level berikutnya |
+| 1 · Fondasi trading | 01–06 | 01–02 disetujui, 03–06 selesai diperiksa, audit naskah selesai |
 | 2 · Market structure | 07–14 | Kerangka |
 | 3 · Liquidity | 15–23 | Kerangka |
 | 4 · Dealing range dan OTE | 24–29 | Kerangka |
@@ -83,9 +83,24 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Pemeriksaan** — Penggabungan M1 ke M5 dan M5 ke M15, tiga jeda candle berjalan, dua tanggal DST dan EST, data tidak lengkap, lima soal teori dan tiket ujian Level 1. Angka agregasi dan waktu dicocokkan dengan fungsi Mapping. Belum diterapkan di aplikasi.
 
+## Audit Level 1 · 18 Desember 2026
+
+**Cakupan** — Enam naskah, 30 soal teori, latihan terbimbing dan mandiri, ujian lintas bab serta penutup menuju struktur. Semua judul terhubung ke kurikulum, tabel dan blok pembahasan konsisten, rujukan internal ditemukan. Bab 01 dan 02 yang disetujui tetap utuh.
+
+| Rangkaian | Hasil pemeriksaan |
+|---|---|
+| 01 → 02 | Dana virtual dan satuan dibedakan. Harga jual 2.400,00 dan beli 2.400,25 menghasilkan spread 0,25, setara 2,5 pip pada konvensi aplikasi. |
+| 02 → 03 | BUY 2.415,20 ke 2.415,70 menghasilkan 5 pip. Kontrak 100 troy ounce per lot memberi 0,50 dan 5,00 USD pada 0,01 dan 0,10 lot. Spread sudah tercermin dalam harga. |
+| 03 → 04 | Batas beli 2.414,20 dibawa ke tiket yang sama. Pisahkan Bid menyentuh garis, Ask memenuhi syarat, pembatalan dan bukti transaksi. |
+| 04 → 05 | Tujuh waktu dan harga Bid sama. Kedua jalur OHLC sengaja berbeda urutan. Close sementara tidak digunakan sebagai bukti akhir. |
+| 05 → 06 | M1 awal cocok. Penggabungan lima M1 dan tiga M5, jeda sebelum close, perbedaan sesi DST dan EST diperiksa dengan fungsi Mapping. |
+| Ujian → 07 | SELL 0,02 lot memberi +5 pip dan +1 USD berjalan. M5 pukul 15.10 belum selesai saat 15.12. Pertanyaan penutup belum dinilai sebagai kompetensi struktur. |
+
+**Koreksi dan batas audit** — Variasikan letak kunci Bab 05 dan 06 yang semula mengulang pola kuis terdahulu. Opsi dan pembahasan telah diselaraskan. Pada implementasi, pertahankan pembahasan tertutup sampai jawaban dipilih, acak urutan pilihan tanpa kehilangan kunci, dan uji tabel OHLC lima kolom dengan alternatif tampilan satu kartu per waktu di layar sempit. Audit ini terbatas pada naskah, perhitungan dan rancangan latihan. Tampilan, gestur, penyimpanan dan penilaian di perangkat belum diuji.
+
 ## Urutan kerja
 
-1. Audit seluruh Level 1. Sesudah audit, Bab 07 meneruskan tiga M5 berlabel 15.00, 15.05 dan 15.10 dari ujian Bab 06 pada jeda 15.12 WITA.
+1. Bab 07 meneruskan tiga M5 berlabel 15.00, 15.05 dan 15.10 dari ujian Bab 06 pada jeda 15.12 WITA. Bedakan lokasi titik ekstrem dari waktu konfirmasi.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
-3. Setelah Bab 06, audit alur Level 1 sebelum masuk Level 2. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
+3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 14. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.

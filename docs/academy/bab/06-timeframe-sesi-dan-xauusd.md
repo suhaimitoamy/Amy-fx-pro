@@ -258,27 +258,27 @@ Berikan satu poin pada setiap jawaban benar.
 
 **1.** Pukul 10.14 WITA, M5 aktif berlabel 10.10. Kapan periode itu berakhir?
 
-- **A.** 10.14
-- **B.** 10.15
+- **A.** 10.15
+- **B.** 10.14
 - **C.** 10.20
 
 <details>
 <summary>Periksa jawaban 1</summary>
 
-**B.** Label menunjukkan awal. Tambahkan lima menit. Pembaruan tepat 10.15 masuk ke candle baru.
+**A.** Label menunjukkan awal. Tambahkan lima menit. Pembaruan tepat 10.15 masuk ke candle baru.
 
 </details>
 
 **2.** Kamu menyusun M15 pukul 11.30. M5 pukul 11.30 dan 11.40 sudah ada. Pukul 11.45 sudah lewat, tetapi M5 pukul 11.35 belum diterima. Apa yang kamu catat?
 
-- **A.** Data untuk menyusun M15 itu belum lengkap.
-- **B.** Pakai M5 pukul 11.25 sebagai pengganti.
+- **A.** Pakai M5 pukul 11.25 sebagai pengganti.
+- **B.** Data untuk menyusun M15 itu belum lengkap.
 - **C.** Pakai harga tertinggi dan terendah dari dua M5 yang terlihat sebagai hasil pasti.
 
 <details>
 <summary>Periksa jawaban 2</summary>
 
-**A.** Kita kehilangan lima menit di tengah. Periode yang hilang bisa memuat high atau low yang mengubah hasil.
+**B.** Kita kehilangan lima menit di tengah. Periode yang hilang bisa memuat high atau low yang mengubah hasil.
 
 </details>
 
