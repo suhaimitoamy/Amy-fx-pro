@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–05 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–06 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 65 |
+| Kerangka saja | 64 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 3 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 4 |
 | Naskah baru diterapkan di aplikasi | 0 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -19,7 +19,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 | Level | Bab | Status |
 |---|---|---|
-| 1 · Fondasi trading | 01–06 | 01–02 disetujui, 03–05 selesai diperiksa, 06 berupa kerangka |
+| 1 · Fondasi trading | 01–06 | 01–02 disetujui, 03–06 selesai diperiksa, audit level berikutnya |
 | 2 · Market structure | 07–14 | Kerangka |
 | 3 · Liquidity | 15–23 | Kerangka |
 | 4 · Dealing range dan OTE | 24–29 | Kerangka |
@@ -75,9 +75,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Pemeriksaan** — Tujuh pembaruan persis dari Bab 04. Periksa badan 0,20, sumbu 0,30 dan 0,85 serta rentang 1,35. Dua jalur dengan OHLC identik, jeda candle berjalan, latihan 10.07 dengan badan akhir nol, deteksi OHLC mustahil dan lima soal teori. Naskah dan hitungan diperiksa tanpa perubahan aplikasi.
 
+## Bab 06 · Selesai diperiksa
+
+**Judul naskah** — [Sama-sama tertulis 09.20. Kenapa candle saya belum selesai?](bab/06-timeframe-sesi-dan-xauusd.md)
+
+**Acuan** — Amy FX Pro pro.499. ID materi lama `karakter-xauusd-spread-wita`. WITA, zona America/New_York dan klasifikasi jam yang dipakai Mapping.
+
+**Pemeriksaan** — Penggabungan M1 ke M5 dan M5 ke M15, tiga jeda candle berjalan, dua tanggal DST dan EST, data tidak lengkap, lima soal teori dan tiket ujian Level 1. Angka agregasi dan waktu dicocokkan dengan fungsi Mapping. Belum diterapkan di aplikasi.
+
 ## Urutan kerja
 
-1. Bab 06 dimulai pada 09.21 WITA dengan candle berlabel 09.20 di M1 dan M5. Sambungkan ke tiga M5 untuk membangun M15, sesi berdasarkan tanggal, uji Level 1 dan audit sebelum Bab 07.
+1. Audit seluruh Level 1. Sesudah audit, Bab 07 meneruskan tiga M5 berlabel 15.00, 15.05 dan 15.10 dari ujian Bab 06 pada jeda 15.12 WITA.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Setelah Bab 06, audit alur Level 1 sebelum masuk Level 2. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.
