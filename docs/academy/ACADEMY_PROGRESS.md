@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. [Bab 03](bab/03-lot-leverage-margin-balance-dan-equity.md) selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03 dan [Bab 04](bab/04-market-limit-dan-stop-di-mt5.md) selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 67 |
+| Kerangka saja | 66 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 1 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 2 |
 | Naskah baru diterapkan di aplikasi | 0 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -19,7 +19,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 | Level | Bab | Status |
 |---|---|---|
-| 1 · Fondasi trading | 01–06 | 01–02 disetujui, 03 selesai diperiksa, 04–06 berupa kerangka |
+| 1 · Fondasi trading | 01–06 | 01–02 disetujui, 03–04 selesai diperiksa, 05–06 berupa kerangka |
 | 2 · Market structure | 07–14 | Kerangka |
 | 3 · Liquidity | 15–23 | Kerangka |
 | 4 · Dealing range dan OTE | 24–29 | Kerangka |
@@ -59,9 +59,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Alur editorial · 18 Desember 2026** — Atas arahan editor, mulai Bab 03 tidak perlu mengirim naskah untuk ditinjau atau menunggu persetujuan tiap bab. Pemeriksaan mandiri dan audit tiap level tetap dilakukan.
 
+## Bab 04 · Selesai diperiksa
+
+**Judul naskah** — [Harga sudah menyentuh garis saya. Kenapa BUY belum terbuka?](bab/04-market-limit-dan-stop-di-mt5.md)
+
+**Acuan** — Amy FX Pro 2.0.0-pro.499 (950499). ID materi lama `panduan-mt5-lima-jenis-order`. Jenis instruksi, pemicu serta catatan eksekusi mengacu pada dokumentasi MetaTrader 5 untuk Android. Latihan memakai CFD XAU/USD simulasi.
+
+**Pemeriksaan** — Tiket lanjutan dari Bab 03, jarak minimum dalam point, pemicu Bid dan Ask, perubahan spread, pembatalan, loncatan harga, penempatan lima tiket, perbedaan waktu pemicu, kasus observasi tanpa order dan lima soal teori. Tujuh pembaruan Bid disiapkan untuk Bab 05. Pemeriksaan mencakup naskah dan skenario simulasi. Tidak ada transaksi broker atau perubahan kode aplikasi.
+
 ## Urutan kerja
 
-1. Bab berikutnya adalah Bab 04. Mulai dari Bid 2.415,00 dan Ask 2.415,20, volume 0,01 lot dan keinginan membeli hanya jika Ask turun ke 2.414,20.
+1. Bab berikutnya adalah Bab 05. Mulai dari rekaman Bid 09.20 WITA di akhir Bab 04. Bentuk satu candle M1 dengan open 2.415,00, high 2.415,30, low 2.413,95 dan close 2.414,80. Bandingkan dengan urutan lain yang menghasilkan OHLC sama dan bedakan candle berjalan dari candle yang sudah ditutup.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Setelah Bab 06, audit alur Level 1 sebelum masuk Level 2. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.

@@ -15,7 +15,7 @@ Bekal awal cukup bisa membandingkan dua angka. Sepanjang level ini pembaca memak
 | 01 · [Mengenal Forex, Gold dan broker](bab/01-mengenal-trading-emas.md) | Membedakan harga, posisi dan saldo | Buka arah pada dua HP, lalu satuan dan status akun | Mengapa harga BUY dan SELL berbeda? |
 | 02 · [Bid, Ask, spread, pip dan point](bab/02-bid-ask-spread-pip-dan-point.md) | Membaca harga yang berlaku saat masuk dan keluar | Pasangkan dua kuotasi untuk BUY dan SELL, lalu hitung selisih menurut spesifikasi simbol | Berapa nilainya dalam uang? |
 | 03 · [Lot, leverage, margin, balance dan equity](bab/03-lot-leverage-margin-balance-dan-equity.md) | Membedakan ukuran posisi, jaminan dan perubahan nilai akun | Ubah lot dengan harga tetap, lalu ubah leverage dengan lot tetap. Bandingkan kolom yang berubah | Bagaimana instruksi dikirim? |
-| 04 · Market, limit dan stop di MT5 | Memilih jenis order sesuai arah dan harga pemicu | Letakkan satu market order serta empat pending order dasar di sisi harga yang tepat | Bagaimana membaca riwayat geraknya? |
+| 04 · [Market, limit dan stop di MT5](bab/04-market-limit-dan-stop-di-mt5.md) | Memilih jenis order sesuai arah dan harga pemicu | Letakkan satu market order serta empat pending order dasar di sisi harga yang tepat | Bagaimana membaca riwayat geraknya? |
 | 05 · Candlestick dan OHLC | Membaca open, high, low dan close | Hentikan satu candle sebelum dan sesudah tutup. Tandai angka yang masih bisa berubah | Berapa lama satu candle berlangsung? |
 | 06 · Timeframe, sesi dan XAU/USD | Menyamakan waktu pada beberapa chart | Susun tiga M5 menjadi satu M15, tandai waktu WITA dan sesi sesuai tanggal | Di mana harga berbalik? |
 
