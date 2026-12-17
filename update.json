@@ -1,23 +1,23 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.497/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.498/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Mapping Gold memeriksa penutupan candle, keselarasan H4–M15, risiko berita, jarak entry dan target sebelum mengonfirmasi setup.",
-    "Chart memisahkan tick sementara dari OHLC tertutup. Lihat kesehatan data, alasan menunggu dan riwayat setup di Mapping.",
-    "Jurnal memisahkan realisasi R dan estimasi, memperbaiki filter waktu, drawdown dan statistik data parsial."
+    "Candle Replay memakai Mapping dari candle tertutup, menampilkan struktur dan zona, serta membandingkan keputusan dengan hasil simulasi.",
+    "Latihan dengan empat grafik, mode tanggal tersembunyi, Fibonacci Extension, Stop Limit, TP parsial dan pengaturan biaya.",
+    "Putar mundur posisi baru dan tinjau drawdown, ekspektasi, MAE/MFE dan hasil per playbook di Riwayat."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.497/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.498/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950497,
-  "latest_version_name": "2.0.0-pro.497",
+  "latest_version_code": 950498,
+  "latest_version_name": "2.0.0-pro.498",
   "mandatory": false,
   "releaseDate": "2026-12-17",
   "release_notes": [
-    "Mapping Gold memeriksa penutupan candle, keselarasan H4–M15, risiko berita, jarak entry dan target sebelum mengonfirmasi setup.",
-    "Chart memisahkan tick sementara dari OHLC tertutup. Lihat kesehatan data, alasan menunggu dan riwayat setup di Mapping.",
-    "Jurnal memisahkan realisasi R dan estimasi, memperbaiki filter waktu, drawdown dan statistik data parsial."
+    "Candle Replay memakai Mapping dari candle tertutup, menampilkan struktur dan zona, serta membandingkan keputusan dengan hasil simulasi.",
+    "Latihan dengan empat grafik, mode tanggal tersembunyi, Fibonacci Extension, Stop Limit, TP parsial dan pengaturan biaya.",
+    "Putar mundur posisi baru dan tinjau drawdown, ekspektasi, MAE/MFE dan hasil per playbook di Riwayat."
   ],
-  "version": "2.0.0-pro.497",
-  "versionCode": 950497,
-  "sha256": "1ba7d3ba69b1c8c8e4b791d60c61db32a5720ab5db5b92b3d1ce5f6186b52cfd"
+  "version": "2.0.0-pro.498",
+  "versionCode": 950498,
+  "sha256": "1b954d0b679d4fd6457bbe70ed30db91b4c817e9e17dee2e54037b7baf4b58ce"
 }
