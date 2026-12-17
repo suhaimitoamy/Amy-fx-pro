@@ -2,7 +2,7 @@
 
 [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md) · [Progres](ACADEMY_PROGRESS.md) · [Bab 01](bab/01-mengenal-trading-emas.md)
 
-**Keputusan editorial 18 Desember 2026.** Pertahankan 70 bab dalam sembilan level. Tulis dan periksa satu bab secara utuh sebelum mengerjakan bab berikutnya. Editor telah menyetujui Bab 01 dan 02. Mulai Bab 03, selesaikan setiap naskah tanpa menunggu persetujuan per bab atau mengirim isi lengkap untuk ditinjau, kecuali diminta. Materi pendalaman tetap tersedia sebagai jalur terpisah. Naskah di sini belum mengganti materi pada aplikasi.
+**Keputusan editorial 18 Desember 2026.** Pertahankan 70 bab dalam sembilan level. Tulis dan periksa satu bab secara utuh sebelum mengerjakan bab berikutnya. Editor telah menyetujui Bab 01 dan 02. Mulai Bab 03, selesaikan setiap naskah tanpa menunggu persetujuan per bab atau mengirim isi lengkap untuk ditinjau, kecuali diminta. Setelah satu bab tersimpan dan terverifikasi, lanjutkan langsung secara berurutan hingga Bab 70 tanpa laporan per bab. Catat progres di repositori dan audit setiap level sebelum melanjutkan. Materi pendalaman tetap tersedia sebagai jalur terpisah. Naskah di sini belum mengganti materi pada aplikasi.
 
 ## Suara mentor
 

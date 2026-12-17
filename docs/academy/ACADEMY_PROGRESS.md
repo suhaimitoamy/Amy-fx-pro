@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03 dan [Bab 04](bab/04-market-limit-dan-stop-di-mt5.md) selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–05 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 66 |
+| Kerangka saja | 65 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 2 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 3 |
 | Naskah baru diterapkan di aplikasi | 0 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -19,7 +19,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 | Level | Bab | Status |
 |---|---|---|
-| 1 · Fondasi trading | 01–06 | 01–02 disetujui, 03–04 selesai diperiksa, 05–06 berupa kerangka |
+| 1 · Fondasi trading | 01–06 | 01–02 disetujui, 03–05 selesai diperiksa, 06 berupa kerangka |
 | 2 · Market structure | 07–14 | Kerangka |
 | 3 · Liquidity | 15–23 | Kerangka |
 | 4 · Dealing range dan OTE | 24–29 | Kerangka |
@@ -67,9 +67,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Pemeriksaan** — Tiket lanjutan dari Bab 03, jarak minimum dalam point, pemicu Bid dan Ask, perubahan spread, pembatalan, loncatan harga, penempatan lima tiket, perbedaan waktu pemicu, kasus observasi tanpa order dan lima soal teori. Tujuh pembaruan Bid disiapkan untuk Bab 05. Pemeriksaan mencakup naskah dan skenario simulasi. Tidak ada transaksi broker atau perubahan kode aplikasi.
 
+## Bab 05 · Selesai diperiksa
+
+**Judul naskah** — [Dua perjalanan harga, satu bentuk candle](bab/05-candlestick-dan-ohlc.md)
+
+**Acuan** — Amy FX Pro pro.499. ID materi lama `membaca-chart-candlestick-nol`. Chart Bid XAU/USD, waktu WITA.
+
+**Pemeriksaan** — Tujuh pembaruan persis dari Bab 04. Periksa badan 0,20, sumbu 0,30 dan 0,85 serta rentang 1,35. Dua jalur dengan OHLC identik, jeda candle berjalan, latihan 10.07 dengan badan akhir nol, deteksi OHLC mustahil dan lima soal teori. Naskah dan hitungan diperiksa tanpa perubahan aplikasi.
+
 ## Urutan kerja
 
-1. Bab berikutnya adalah Bab 05. Mulai dari rekaman Bid 09.20 WITA di akhir Bab 04. Bentuk satu candle M1 dengan open 2.415,00, high 2.415,30, low 2.413,95 dan close 2.414,80. Bandingkan dengan urutan lain yang menghasilkan OHLC sama dan bedakan candle berjalan dari candle yang sudah ditutup.
-2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
+1. Bab 06 dimulai pada 09.21 WITA dengan candle berlabel 09.20 di M1 dan M5. Sambungkan ke tiga M5 untuk membangun M15, sesi berdasarkan tanggal, uji Level 1 dan audit sebelum Bab 07.
+2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Setelah Bab 06, audit alur Level 1 sebelum masuk Level 2. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.
