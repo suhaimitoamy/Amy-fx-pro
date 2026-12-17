@@ -63,8 +63,11 @@
     const ticket = ++sequence;
     current = null;
     el('mapCopy').disabled = true;
-    el('mapDetail').textContent = '';
-    el('mapHeadline').textContent = 'Membaca candle tertutup…';
+    // Leave the last measured layout intact while a new decision is pending.
+    if (payload.reason === 'start') {
+      el('mapDetail').textContent = '';
+      el('mapHeadline').textContent = 'Membaca candle tertutup…';
+    }
     el('labStep').textContent = 'Data '+payload.sourceTimeframe+' · langkah '+payload.effectiveStepTimeframe+
       (payload.stepFallback ? ' · '+payload.stepTimeframe+' tidak tersedia' : '');
     try {
@@ -88,6 +91,7 @@
       el('mapCopy').disabled = !m.confirmed;
     } catch (error) {
       if (ticket!==sequence) return false;
+      el('mapDetail').textContent = '';
       el('mapHeadline').textContent = 'Mapping belum tersedia · '+error.message;
     }
     return true;
