@@ -8,13 +8,13 @@
   var FIB_LEVELS = Object.freeze([0, 0.236, 0.382, 0.5, 0.618, 0.705, 0.786, 1]);
   var COLORS = Object.freeze({
     horizontal: '#9ca3af', horizontalRay: '#94a3b8', vertical: '#94a3b8', trend: '#60a5fa', parallelChannel: '#38bdf8',
-    fibonacci: '#f59e0b', longPosition: '#22c55e', shortPosition: '#ef4444', priceRange: '#facc15',
+    fibExtension:'#38bdf8', fibonacci: '#f59e0b', longPosition: '#22c55e', shortPosition: '#ef4444', priceRange: '#facc15',
     datePriceRange: '#38bdf8', rectangle: '#a78bfa', arrow: '#60a5fa', path: '#e2e8f0', circle: '#c084fc', text: '#f8fafc',
     note: '#fbbf24', priceNote: '#fbbf24', entry: '#facc15', stop: '#ef4444', target: '#22c55e', measure: '#38bdf8'
   });
   var TOOL_LABELS = Object.freeze({
     horizontal: 'Garis Horizontal', horizontalRay: 'Sinar Horizontal', vertical: 'Garis Vertikal', trend: 'Trend Line', parallelChannel: 'Kanal Paralel',
-    fibonacci: 'Fibonacci Retracement', longPosition: 'Posisi Pembelian', shortPosition: 'Posisi Penjualan', priceRange: 'Rentang Harga',
+    fibExtension:'Fibonacci Extension', fibonacci: 'Fibonacci Retracement', longPosition: 'Posisi Pembelian', shortPosition: 'Posisi Penjualan', priceRange: 'Rentang Harga',
     datePriceRange: 'Rentang Harga & Waktu', rectangle: 'Rectangle', arrow: 'Panah', path: 'Path / Free Line', circle: 'Lingkaran', text: 'Teks', note: 'Catatan',
     priceNote: 'Catatan Harga', entry: 'Entry', stop: 'Stop', target: 'Target', select: 'Pilih / Edit', measure: 'Pengukur (Ruler)'
   });
@@ -683,6 +683,7 @@
   };
 
   CandleChart.prototype.saveDrawings = function () {
+    if (this.options.onSavedDrawings) this.options.onSavedDrawings();
     if (!this.storageKey) return;
     try { localStorage.setItem(this.storageKey, JSON.stringify(this.drawings)); } catch (_) {}
   };
@@ -1277,7 +1278,7 @@
       this.appendLine(group, { x: a.x, y: 0 }, { x: a.x, y: h }, {
         stroke: color, 'stroke-width': 1.6, 'stroke-dasharray': '5 4'
       });
-      var vTimeLabel = root.AmyPracticeCore && root.AmyPracticeCore.formatWita
+      var vTimeLabel = this.options.blind ? '│' : root.AmyPracticeCore && root.AmyPracticeCore.formatWita
         ? root.AmyPracticeCore.formatWita(domain[0].time, true)
         : new Date(domain[0].time * 1000).toISOString().slice(5, 16).replace('T', ' ');
       this.appendLabel(group, a.x + 6, h - 18, vTimeLabel, { stroke: color, color: color });
@@ -1342,6 +1343,18 @@
       var delta = domain[1].price - domain[0].price;
       var percent = domain[0].price === 0 ? 0 : delta / domain[0].price * 100;
       this.appendLabel(group, (a.x + b.x) / 2 + 7, (a.y + b.y) / 2, (delta >= 0 ? '+' : '') + priceText(delta) + ' · ' + percent.toFixed(2) + '%', { stroke: color, color: color });
+    } else if (drawing.type === 'fibExtension' && b) {
+      this.appendLine(group,a,b,{stroke:color});
+      if (c) {
+        this.appendLine(group,b,c,{stroke:color,'stroke-dasharray':'4 4'});
+        [0.618,1,1.272,1.618,2,2.618].forEach(function (ratio) {
+          var target = domain[2].price + (domain[1].price-domain[0].price)*ratio;
+          var y = this.series.priceToCoordinate(target);
+          if (y == null) return;
+          this.appendLine(group,{x:Math.min(a.x,c.x),y:y},{x:c.x+60,y:y},{stroke:color});
+          this.appendLabel(group,c.x+4,y,ratio+' · '+priceText(target),{stroke:color});
+        },this);
+      }
     } else if (drawing.type === 'fibonacci' && b) {
       var left = Math.min(a.x, b.x);
       var right = Math.max(a.x, b.x);
@@ -1546,7 +1559,7 @@
         stroke: '#38bdf8', 'stroke-width': 2, 'stroke-dasharray': '6 4'
       }));
       var bar = this.cutMode.hoverBar;
-      var tsLabel = bar && root.AmyPracticeCore && root.AmyPracticeCore.formatWita
+      var tsLabel = this.options.blind ? 'Pilih bar' : bar && root.AmyPracticeCore && root.AmyPracticeCore.formatWita
         ? root.AmyPracticeCore.formatWita(bar.time, true)
         : 'Klik untuk potong di sini';
       this.appendLabel(group, hx - 74, 24, '✂ Potong: ' + tsLabel, {
@@ -1867,7 +1880,7 @@
         for (var p = 1; p < points.length; p += 1) if (points[p - 1] && points[p] && segmentDistance(hit, points[p - 1], points[p]) <= 15) return drawing;
       }
       if (['trend', 'arrow', 'priceRange'].indexOf(drawing.type) >= 0 && b && segmentDistance(hit, a, b) <= 15) return drawing;
-      if (drawing.type === 'parallelChannel' && b && c && (segmentDistance(hit, a, b) <= 15 || distance(hit, c) <= 25)) return drawing;
+      if (['fibExtension','parallelChannel'].includes(drawing.type) && b && c && (segmentDistance(hit, a, b) <= 15 || distance(hit, c) <= 25)) return drawing;
       if (drawing.type === 'circle' && b) {
         var rx = Math.max(4, Math.abs(a.x - b.x) / 2);
         var ry = Math.max(4, Math.abs(a.y - b.y) / 2);
@@ -2215,7 +2228,7 @@
       this.gestureStart = null;
       this.hoverPoint = point;
       this.renderDrawings();
-      this.notify(tool === 'parallelChannel' ? 'Tap titik ketiga untuk menentukan lebar kanal.' : 'Tap titik ketiga untuk menentukan Stop Loss.');
+      this.notify(tool === 'fibExtension' ? 'Tap titik ketiga untuk awal proyeksi.' : tool === 'parallelChannel' ? 'Tap titik ketiga untuk menentukan lebar kanal.' : 'Tap titik ketiga untuk menentukan Stop Loss.');
     }
     } finally {
       // Pointer ended: keep multi-tap anchors, but never block queued candles.

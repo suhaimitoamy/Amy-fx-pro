@@ -223,12 +223,21 @@
     });
   }
 
-  async function saveTrade(record) {
+  async function saveTrade(record, manualCursor) {
     var value = Object.assign({}, record);
     if (!value.id) value.id = identifier('trade');
     if (!value.sessionId) value.sessionId = getActiveSessionId();
     if (!value.createdAt) value.createdAt = Date.now();
     value.updatedAt = Date.now();
+    // Automatic fills are reproducible from the pack. Only user actions need snapshots.
+    if (value.replayVersion && (!value.checkpoints || manualCursor != null)) {
+      var at = manualCursor == null ? value.tradeTime : manualCursor;
+      var history = (value.checkpoints || []).filter(function (c) { return c.at < at; });
+      delete value.checkpoints;
+      delete value.previewOnly;
+      value.evaluatedUntil = at;
+      value.checkpoints = history.concat([{ at: at, state: Object.assign({}, value) }]);
+    }
     return put(STORES.trades, value);
   }
 

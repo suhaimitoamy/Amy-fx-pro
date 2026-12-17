@@ -60,7 +60,10 @@
     var close = finite(isArray ? input[4] : input.close);
     if (![time, open, high, low, close].every(Number.isFinite)) return null;
     if (high < low || high < Math.max(open, close) || low > Math.min(open, close)) return null;
-    return { time: time, open: open, high: high, low: low, close: close };
+    var result = { time: time, open: open, high: high, low: low, close: close };
+    var volume = finite(isArray ? input[5] : input.volume);
+    if (volume != null && volume >= 0) result.volume = volume;
+    return result;
   }
 
   function normalizeCandles(items) {
@@ -257,7 +260,7 @@
     }
     if (targetSeconds === sourceSeconds) {
       return normalized.map(function (candle) {
-        return { time: candle.time, open: candle.open, high: candle.high, low: candle.low, close: candle.close };
+        return { time: candle.time, open: candle.open, high: candle.high, low: candle.low, close: candle.close, ...(Number.isFinite(candle.volume) ? {volume:candle.volume} : {}) };
       });
     }
 
@@ -279,6 +282,7 @@
           high: candle.high,
           low: candle.low,
           close: candle.close,
+          ...(Number.isFinite(candle.volume) ? {volume:candle.volume} : {}),
           sourceCount: 1,
           lastSourceTime: candle.time
         };
@@ -286,6 +290,8 @@
         if (candle.high > current.high) current.high = candle.high;
         if (candle.low < current.low) current.low = candle.low;
         current.close = candle.close;
+        if (Number.isFinite(current.volume) && Number.isFinite(candle.volume)) current.volume += candle.volume;
+        else delete current.volume;
         current.sourceCount += 1;
         current.lastSourceTime = candle.time;
       }
@@ -355,6 +361,7 @@
       throw new Error('CSV wajib memiliki kolom datetime/time, open, high, low, close.');
     }
 
+    var volumeIndex = indexOf(["volume","vol","tick_volume","tickvol"]);
     var candles = [];
     var pos = firstNl + 1;
     while (pos < len) {
@@ -368,7 +375,7 @@
           open: cells[indexes.open],
           high: cells[indexes.high],
           low: cells[indexes.low],
-          close: cells[indexes.close]
+          close: cells[indexes.close], volume: cells[volumeIndex]
         });
       }
       if (nextNl < 0) break;
@@ -421,7 +428,8 @@
           open: Number(c.open),
           high: Number(c.high),
           low: Number(c.low),
-          close: Number(c.close)
+          close: Number(c.close),
+          ...(Number.isFinite(c.volume) ? {volume:c.volume} : {})
         });
       }
     }

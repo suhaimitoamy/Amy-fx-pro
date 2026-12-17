@@ -197,12 +197,22 @@
         </table>
       </div>
     </section>
+    <details class="bt-card bt-section">
+      <summary>Analisis lanjutan · WITA</summary>
+      <label>Kelompokkan entry <select class="bt-select" id="labGroup">
+        <option value="setup">Setup</option><option value="playbook">Playbook Mapping</option>
+        <option value="side">BUY / SELL</option><option value="hour">Jam</option>
+        <option value="weekday">Hari</option><option value="day">Tanggal</option><option value="month">Bulan</option>
+      </select></label>
+      <div id="labStats" style="white-space:pre-line;line-height:1.8;max-height:24rem;overflow:auto"></div>
+    </details>
   </main>
 
   <script src="assets/js/practice-core.js"></script>
   <script src="assets/js/storage.js"></script>
   <script src="assets/js/practice-analytics.js"></script>
   <script src="assets/js/practice-ui.js"></script>
+  <script src="assets/js/replay-metrics.js"></script>
   <script src="assets/js/backtest-history.js"></script>
 </body>
 </html>

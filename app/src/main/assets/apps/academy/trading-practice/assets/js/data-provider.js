@@ -343,6 +343,8 @@
       return Number(a.start || 0) - Number(b.start || 0);
     });
     if (!packs.length) return loadSample();
+    if (new Set(packs.map(p=>p.timeframe || 'M1')).size>1)
+      throw Error('Pilih satu pack. Timeframe dasar berbeda tidak dapat digabung tanpa mengubah urutan harga.');
     var seriesList = [];
     var finestTf = 'D1';
     for (var i = 0; i < packs.length; i += 1) {
@@ -364,7 +366,7 @@
       id: STITCHED_ALL_ID,
       kind: 'stitched',
       symbol: requested,
-      timeframe: finestTf === 'D1' ? 'M1' : finestTf,
+      timeframe: finestTf,
       source: 'Lintas Bulan ' + startYm + ' → ' + endYm + ' (' + packs.length + ' pack)',
       sampleOnly: false,
       start: startTs,
@@ -386,7 +388,7 @@
       }).sort(function (a, b) { return Number(a.start || 0) - Number(b.start || 0); });
     } catch (_) {}
     var output = [];
-    if (packs.length >= 2) {
+    if (packs.length >= 2 && packs.every(p=>p.timeframe===packs[0].timeframe)) {
       var firstYm = packs[0].start ? new Date(Number(packs[0].start) * 1000).toISOString().slice(0, 7) : '';
       var lastYm = packs[packs.length - 1].end ? new Date(Number(packs[packs.length - 1].end) * 1000).toISOString().slice(0, 7) : '';
       var totalRows = packs.reduce(function (acc, p) { return acc + Number(p.rowCount || 0); }, 0);
@@ -394,7 +396,7 @@
         id: STITCHED_ALL_ID,
         kind: 'stitched',
         symbol: requested,
-        timeframe: 'M1',
+        timeframe: packs[0].timeframe || 'M1',
         source: 'Lintas Bulan ' + firstYm + ' → ' + lastYm + ' (' + packs.length + ' pack)',
         sampleOnly: false,
         start: packs[0].start,
@@ -495,12 +497,15 @@
         if (!partial) {
           partial = {
             time: bucketStart, open: c.open, high: c.high, low: c.low, close: c.close,
+            ...(Number.isFinite(c.volume) ? {volume:c.volume} : {}),
             sourceCount: 1, lastSourceTime: c.time
           };
         } else {
           if (c.high > partial.high) partial.high = c.high;
           if (c.low < partial.low) partial.low = c.low;
           partial.close = c.close;
+          if (Number.isFinite(partial.volume) && Number.isFinite(c.volume)) partial.volume += c.volume;
+          else delete partial.volume;
           partial.sourceCount += 1;
           partial.lastSourceTime = c.time;
         }
@@ -517,8 +522,17 @@
     var source = await sourceFor(options.symbol || 'XAUUSD', timeframe, options.sourceId);
     var cursor = options.cursor == null ? null : core.finite(options.cursor);
     var candles = fastVisibleCandles(source, timeframe, cursor);
+    var last = candles[candles.length-1];
+    var lastTime = last && (last.lastSourceTime ?? last.time);
+    var low = 0, high = source.candles.length;
+    while (low<high) {
+      var mid = (low+high) >> 1;
+      if (source.candles[mid].time < lastTime) low=mid+1;
+      else high=mid;
+    }
     return {
       sourceId: source.id,
+      baseCandle: last && source.candles[low]?.time===lastTime ? source.candles[low] : null,
       symbol: source.symbol,
       timeframe: timeframe,
       sourceTimeframe: source.timeframe,

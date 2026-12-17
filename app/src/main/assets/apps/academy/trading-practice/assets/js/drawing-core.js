@@ -7,7 +7,7 @@
   var TYPE_ALIASES = Object.freeze({ zone: 'rectangle' });
   var SINGLE_POINT = Object.freeze(['horizontal', 'horizontalRay', 'vertical', 'entry', 'stop', 'target', 'text', 'note', 'priceNote']);
   var TWO_POINT = Object.freeze(['trend', 'fibonacci', 'priceRange', 'datePriceRange', 'rectangle', 'arrow', 'circle']);
-  var THREE_POINT = Object.freeze(['parallelChannel', 'longPosition', 'shortPosition']);
+  var THREE_POINT = Object.freeze(['fibExtension', 'parallelChannel', 'longPosition', 'shortPosition']);
   var SUPPORTED = Object.freeze(SINGLE_POINT.concat(TWO_POINT, THREE_POINT, ['path']));
 
   function finite(value) {
@@ -71,6 +71,7 @@
       style: normalizeStyle(input.style),
       replayCreatedAt: input.replayCreatedAt == null ? null : finite(input.replayCreatedAt),
       text: String(input.text || '').trim().slice(0, 240),
+      group: String(input.group || '').slice(0,32),
       locked: Boolean(input.locked),
       visible: input.visible !== false,
       createdAt: Number(input.createdAt || Date.now())
@@ -102,6 +103,7 @@
       style: normalizeStyle(normalized.style),
       replayCreatedAt: normalized.replayCreatedAt,
       text: normalized.text,
+      group: normalized.group,
       locked: normalized.locked,
       visible: normalized.visible,
       createdAt: normalized.createdAt

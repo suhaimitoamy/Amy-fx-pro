@@ -14,6 +14,7 @@
   var replay = null;
   var cloudUi = null;
 
+  var executionBar = null;
   var visibleCandles = [];
   var secondaryVisibleCandles = [];
   var splitEnabled = false;
@@ -81,10 +82,8 @@
     var sym = String(t.symbol || 'XAUUSD').toUpperCase();
     var curSym = String(replay.symbol || 'XAUUSD').toUpperCase();
     if (sym !== curSym) return false;
-    // Allow cross-pack continuity whenever the dataset is stitched OR trade was created at/before current replay cursor
-    if (replay.sourceId === data.STITCHED_ALL_ID || t.sourceId === data.STITCHED_ALL_ID) return true;
-    var ts = Number(t.tradeTime);
-    if (replay.cursor != null && Number.isFinite(ts) && ts <= Number(replay.cursor)) return true;
+    // A different pack may carry conflicting prices. Only the stitched timeline spans packs.
+    if (replay.sourceId === data.STITCHED_ALL_ID) return true;
     return false;
   }
 
@@ -129,6 +128,7 @@
   }
 
   function syncOrderTypeButtons(val) {
+    ui.byId('labTriggerField').hidden = val !== 'STOP_LIMIT';
     var form = ui.byId('tradeForm');
     if (form && form.elements.orderType) form.elements.orderType.value = val;
     var orderSeg = ui.byId('orderTypeSeg');
@@ -251,7 +251,7 @@
       var riskDist = Number.isFinite(Number(t.initialRiskPrice)) && Number(t.initialRiskPrice) > 0
         ? Number(t.initialRiskPrice)
         : Math.abs(entryPx - Number(t.stopLoss));
-      var pendingTag = t.orderType === 'STOP' ? 'STOP' : 'LIMIT';
+      var pendingTag = String(t.orderType || 'LIMIT').replace('_',' ');
       var fl = isActive ? tradesApi.computeFloatingPnl(t, px) : null;
       var entryPillText = isActive
         ? (t.bias + tag + ' ' + remLot.toFixed(2) + 'L' + (fl ? (' · ' + (fl.floatingR >= 0 ? '+' : '') + fl.floatingR.toFixed(2) + 'R') : ''))
@@ -275,6 +275,12 @@
         bias: t.bias
       });
 
+      if (t.tp1 && !t.tp1Done && remLot>=0.02 && remFrac>0.15) {
+        levels.push({type:'target',price:t.tp1,title:'TP1 · 50%',color:'#22c55e',draggable:false});
+      }
+      if (!isActive && t.triggerPrice && !t.triggeredAt) {
+        levels.push({type:'entry',price:t.triggerPrice,title:'Pemicu stop',color:'#f59e0b',draggable:false});
+      }
       if (Number.isFinite(Number(t.stopLoss))) {
         var slPx = Number(t.stopLoss);
         var slDiff = t.bias === 'BUY' ? (slPx - entryPx) : (entryPx - slPx);
@@ -359,12 +365,12 @@
 
   function syncIctLevels() {
     if (!chart) return;
-    if (!ictOverlayEnabled || !visibleCandles.length) {
+    if (!visibleCandles.length) {
       chart.setIctLevels([]);
       if (secondaryChart && splitEnabled) secondaryChart.setIctLevels([]);
       return;
     }
-    var levels = core.computeReplayIctLevels(visibleCandles, replay ? replay.cursor : null);
+    var levels = (ictOverlayEnabled ? core.computeReplayIctLevels(visibleCandles, replay ? replay.cursor : null) : []).concat(window.AmyLab.levels());
     chart.setIctLevels(levels);
     if (secondaryChart && splitEnabled) secondaryChart.setIctLevels(levels);
   }
@@ -403,9 +409,9 @@
       } else if (isActive && fl) {
         pnlHtml = '<span class="bt-pos-pnl ' + (fl.floatingUsd >= 0 ? 'is-pos' : 'is-neg') + '">' + fmtMoney(fl.floatingUsd, true) + '<small>' + (fl.floatingR >= 0 ? '+' : '') + fl.floatingR.toFixed(2) + 'R</small></span>';
       } else {
-        pnlHtml = '<span class="bt-tag bt-tag-wait">' + (t.orderType === 'STOP' ? 'STOP WAIT' : 'LIMIT WAIT') + '</span>';
+        pnlHtml = '<span class="bt-tag bt-tag-wait">' + (t.orderType==='STOP_LIMIT' ? (t.triggeredAt?'LIMIT AKTIF':'PEMICU '+core.price(t.triggerPrice)) : (t.orderType === 'STOP' ? 'STOP WAIT' : 'LIMIT WAIT')) + '</span>';
       }
-      var shortType = t.orderType === 'LIMIT' ? 'LMT' : (t.orderType === 'STOP' ? 'STP' : 'MKT');
+      var shortType = t.orderType==='STOP_LIMIT' ? 'STL' : t.orderType === 'LIMIT' ? 'LMT' : (t.orderType === 'STOP' ? 'STP' : 'MKT');
       var isEditing = editingTradeId === t.id;
       var cancelLabel = isActive ? 'Tutup Manual' : (t.orderType === 'STOP' ? 'Batal Stop' : 'Batal Limit');
 
@@ -437,6 +443,7 @@
         '<div class="bt-pos-meta">' +
           '<span>Entry ' + core.price(entryPx) + '</span>' +
           '<span>SL ' + core.price(t.stopLoss) + '</span>' +
+          (t.tp1 ? '<span>TP1 '+core.price(t.tp1)+(t.tp1Done?' ✓':'')+'</span>' : '') +
           '<span>TP ' + core.price(t.takeProfit) + '</span>' +
           (t.realizedUsd ? '<span>Terkunci ' + fmtMoney(t.realizedUsd, true) + '</span>' : '') +
         '</div>' +
@@ -482,7 +489,9 @@
         '<td class="tabular">' + escapeHtml(core.formatWita(t.tradeTime, true)) + '<br><span style="color:var(--bt-text-muted);font-size:11px">' + escapeHtml(t.timeframe || 'M15') + ' · ' + escapeHtml(sessLabel) + '</span></td>' +
         '<td><span class="bt-tag ' + (t.bias === 'BUY' ? 'bt-tag-buy' : (t.bias === 'SELL' ? 'bt-tag-sell' : 'bt-tag-wait')) + '">' + escapeHtml(t.bias) + '</span> <span class="tabular" style="font-size:11.5px;color:var(--bt-text-muted)">' + (t.lot ? Number(t.lot).toFixed(2) + 'L' : '') + '</span></td>' +
         '<td class="tabular">' + (t.bias === 'WAIT' ? 'WAIT' : ('E ' + core.price(t.fillPrice || t.entry) + ' · SL ' + core.price(t.stopLoss) + ' · TP ' + core.price(t.takeProfit))) + '</td>' +
-        '<td>' + escapeHtml(setupLabel) + '</td>' +
+        '<td>' + escapeHtml(setupLabel) + (t.mappingAtEntry ? '<details><summary>Mapping saat entry</summary>' +
+          escapeHtml([t.mappingAtEntry.playbook,t.mappingAtEntry.reason,t.notes].filter(Boolean).join(' · ')) +
+          '</details>' : '') + '</td>' +
         '<td><span class="bt-tag ' + resultTagClass(t.result) + '">' + escapeHtml(t.result || 'OPEN') + '</span></td>' +
         '<td class="num ' + (Number(t.r || 0) > 0 ? 'is-pos' : (Number(t.r || 0) < 0 ? 'is-neg' : '')) + '">' + escapeHtml(rStr) + '<br><span style="font-size:11px;color:var(--bt-text-muted)">' + escapeHtml(usdStr) + '</span></td>' +
         '<td><div class="bt-row-actions">' +
@@ -495,7 +504,12 @@
 
   async function runRefreshTradesAndEvaluate() {
     var sid = activeSession ? activeSession.id : storage.getActiveSessionId();
-    sessionTrades = await storage.listTrades(sid);
+    var cursor = replay && replay.cursor;
+    var pack = replay && replay.sourceId;
+    var stored = await storage.listTrades(sid);
+    if (replay && (cursor !== replay.cursor || pack !== replay.sourceId)) return;
+    sessionTrades = stored.map(t=>window.AmyLab.project(t,cursor)).filter(Boolean);
+    ui.byId('labRewind').hidden = !sessionTrades.some(t=>t.previewOnly) && stored.length===sessionTrades.length;
 
     var triggeredEvents = [];
     if (visibleCandles.length) {
@@ -506,7 +520,7 @@
         if (!cand || cand.result !== 'OPEN' || !['BUY', 'SELL'].includes(cand.bias)) continue;
         if (!isTradeOnCurrentSource(cand) || isTradeAfterCursor(cand)) continue;
         evaluatable.push(k);
-        var openTs = Number(cand.tradeTime);
+        var openTs = Number(cand.evaluatedUntil || cand.tradeTime);
         if (Number.isFinite(openTs) && openTs < minOpenTs) minOpenTs = openTs;
       }
 
@@ -525,25 +539,25 @@
         }
       }
 
-      var changed = false;
+      if (!replay || cursor!==replay.cursor || pack!==replay.sourceId) return;
       for (var e = 0; e < evaluatable.length; e += 1) {
         var i = evaluatable[e];
         var t = sessionTrades[i];
-        var evalOpts = (subCandles && subCandles.length)
+        var evalOpts = Array.isArray(subCandles)
           ? { subCandles: subCandles, trustedSeries: true }
           : undefined;
-        var updated = tradesApi.evaluate(t, visibleCandles, evalOpts);
-        if (updated.result !== t.result || updated.entryStatus !== t.entryStatus || updated.r !== t.r) {
-          await storage.saveTrade(updated);
+        var updated = tradesApi.evaluate(t, subCandles || visibleCandles, evalOpts);
+        if (updated.result !== t.result || updated.entryStatus !== t.entryStatus || updated.r !== t.r || updated.evaluatedUntil !== t.evaluatedUntil) {
+          if (!updated.previewOnly) await storage.saveTrade(updated);
           sessionTrades[i] = updated;
-          changed = true;
+          if (updated.previewOnly) continue;
 
           if (window.AmyReplayIndicators && typeof window.AmyReplayIndicators.detectTradeEvents === 'function') {
             var ev = window.AmyReplayIndicators.detectTradeEvents(t, updated);
             if (ev) triggeredEvents.push(ev);
           }
 
-          var orderLabel = updated.orderType === 'STOP' ? 'Stop order' : 'Limit order';
+          var orderLabel = updated.orderType==='STOP_LIMIT' ? 'Stop Limit' : updated.orderType === 'STOP' ? 'Stop order' : 'Limit order';
           if (updated.result === 'WIN' || updated.result === 'LOSS' || updated.result === 'BE') {
             ui.status('tradeStatus', 'Posisi ' + updated.bias + ' selesai: ' + updated.result + ' (' + (updated.r >= 0 ? '+' : '') + Number(updated.r).toFixed(2) + 'R · ' + fmtMoney(updated.pnlUsd, true) + ').', updated.result === 'LOSS', updated.result === 'WIN');
           } else if (updated.result === 'MISSED') {
@@ -555,9 +569,7 @@
           }
         }
       }
-      if (changed) {
-        sessionTrades = await storage.listTrades(sid);
-      }
+
     }
 
     // Auto-Pause & sleek event toast when pending fills or SL/TP hits
@@ -573,7 +585,7 @@
       }
       var toastText = '';
       if (primaryEv.type === 'FILLED') {
-        toastText = (tr.orderType === 'STOP' ? 'STOP' : 'LIMIT') + ' TER-FILL · ' + tr.bias + ' @ ' + core.price(tr.fillPrice || tr.entry);
+        toastText = (String(tr.orderType || 'LIMIT').replace('_',' ')) + ' TER-FILL · ' + tr.bias + ' @ ' + core.price(tr.fillPrice || tr.entry);
       } else if (primaryEv.type === 'TP' || primaryEv.type === 'SL' || primaryEv.type === 'BE') {
         var tagTxt = primaryEv.type === 'TP' ? 'TP TERCAPAI' : (primaryEv.type === 'BE' ? 'KENA BREAKEVEN' : 'STOP LOSS');
         toastText = tagTxt + ' · ' + tr.bias + ' ' + (Number(tr.r) >= 0 ? '+' : '') + Number(tr.r || 0).toFixed(2) + 'R (' + fmtMoney(tr.pnlUsd || 0, true) + ')';
@@ -588,6 +600,9 @@
     renderActivePositions();
     renderSessionTradesTable();
     syncChartTradeLevels();
+    if (replay) window.AmyLab.review(sessionTrades,cursor,pack).catch(function () {
+      ui.text('mapReview','Perbandingan belum tersedia.');
+    });
   }
 
   function refreshTradesAndEvaluate() {
@@ -724,6 +739,8 @@
     storage.saveReplayState({
       sourceId: replay.sourceId,
       timeframe: replay.timeframe,
+      stepTimeframe: replay.stepTimeframe,
+      speedMs: replay.speedMs,
       cursor: replay.cursor
     });
   }
@@ -1028,9 +1045,10 @@
         if (val === 'MARKET' && px != null) {
           slTpPinnedByUser = false;
           syncMarketOrderPrices(px);
-        } else if ((val === 'STOP' || val === 'LIMIT') && px != null && bias !== 'WAIT') {
+        } else if ((val === 'STOP' || val === 'LIMIT' || val === 'STOP_LIMIT') && px != null && bias !== 'WAIT') {
           var offset = 3;
-          var suggestedEntry = val === 'STOP'
+          if (val === 'STOP_LIMIT') ui.byId('labTrigger').value = (px+(bias==='BUY'?4:-4)).toFixed(2);
+          var suggestedEntry = val !== 'LIMIT'
             ? (bias === 'BUY' ? px + offset : px - offset)
             : (bias === 'BUY' ? px - offset : px + offset);
           form.elements.entry.value = suggestedEntry.toFixed(2);
@@ -1098,7 +1116,7 @@
             tradeTime: replay.cursor,
             currentPrice: liveBar.close,
             currentCandle: liveBar,
-            spreadUsd: spreadUsd,
+            ...window.AmyLab.orderOptions(spreadUsd,replay.cursor,replay.sourceId,true),
             balanceUsd: stats.currentBalanceUsd,
             riskPercent: activeSession ? activeSession.riskPercent : 1,
             nonce: Date.now().toString(36)
@@ -1106,7 +1124,8 @@
           slTpPinnedByUser = false;
           ui.status('tradeStatus', record.bias === 'WAIT'
             ? 'Catatan observasi WAIT tersimpan di riwayat sesi.'
-            : (record.bias + ' ' + record.orderType + ' ' + record.lot.toFixed(2) + ' lot dieksekusi di ' + core.price(record.fillPrice || record.entry) + '.'), false, true);
+            : (record.bias + ' ' + record.orderType + ' ' + record.lot.toFixed(2) + (record.entryStatus==='ACTIVE'?' lot dieksekusi di ':' lot menunggu di ') + core.price(record.fillPrice || record.entry) + '.'), false, true);
+          ui.byId('labTp1').value='';
           if (form.elements.notes) form.elements.notes.value = '';
           await runRefreshTradesAndEvaluate();
         } catch (err) {
@@ -1138,7 +1157,7 @@
             patch.entry = core.finite(editForm.elements.entry.value);
           }
           var updated = tradesApi.modifyLevels(tr, patch, px);
-          await storage.saveTrade(updated);
+          await storage.saveTrade(updated, replay.cursor);
           editingTradeId = null;
           ui.status('tradeStatus', 'Level ' + updated.bias + ' diperbarui (SL ' + core.price(updated.stopLoss) + ' · TP ' + core.price(updated.takeProfit) + ').', false, true);
           await runRefreshTradesAndEvaluate();
@@ -1174,7 +1193,7 @@
           if (!trBe) return;
           try {
             var updatedBe = tradesApi.moveStopToBreakeven(trBe, px);
-            await storage.saveTrade(updatedBe);
+            await storage.saveTrade(updatedBe, replay.cursor);
             ui.status('tradeStatus', 'Stop Loss digeser ke Breakeven (' + core.price(updatedBe.stopLoss) + ').', false, true);
             await runRefreshTradesAndEvaluate();
           } catch (err) {
@@ -1195,7 +1214,7 @@
           if (!trP) return;
           try {
             var updatedP = tradesApi.closePartial(trP, px, 0.5, ts);
-            await storage.saveTrade(updatedP);
+            await storage.saveTrade(updatedP, replay.cursor);
             var lastPart = updatedP.partials[updatedP.partials.length - 1];
             ui.status('tradeStatus', 'Partial 50% dikunci ke Saldo: ' + fmtMoney(lastPart.pnlUsd, true) + ' (' + (lastPart.r >= 0 ? '+' : '') + lastPart.r.toFixed(2) + 'R).', false, true);
             await runRefreshTradesAndEvaluate();
@@ -1217,7 +1236,7 @@
           if (!trC) return;
           try {
             var updatedC = tradesApi.closeManual(trC, px, ts);
-            await storage.saveTrade(updatedC);
+            await storage.saveTrade(updatedC, replay.cursor);
             if (editingTradeId === idC) editingTradeId = null;
             ui.status('tradeStatus', updatedC.result === 'CANCELLED'
               ? 'Pending order dibatalkan.'
@@ -1445,7 +1464,7 @@
           var patch = {};
           patch[payload.field] = Number(payload.price);
           var updated = tradesApi.modifyLevels(tr, patch, px);
-          await storage.saveTrade(updated);
+          await storage.saveTrade(updated, replay.cursor);
           var lbl = payload.field === 'stopLoss' ? 'SL' : (payload.field === 'takeProfit' ? 'TP' : 'Entry');
           ui.status('tradeStatus', lbl + ' digeser langsung di chart ke ' + core.price(payload.price) + '.', false, true);
           await runRefreshTradesAndEvaluate();
@@ -1465,7 +1484,7 @@
         if (!tr) return;
         try {
           var updated = tradesApi.closeManual(tr, px, ts);
-          await storage.saveTrade(updated);
+          await storage.saveTrade(updated, replay.cursor);
           if (editingTradeId === tradeId) editingTradeId = null;
           ui.status('tradeStatus', updated.result === 'CANCELLED'
             ? 'Pending order dibatalkan dari chart.'
@@ -1577,7 +1596,7 @@
       secondaryChart = new window.AmyCandleChart.CandleChart(secEl, {
         storageKey: '',
         followReplay: true,
-        allowDrawingProjection: false,
+        allowDrawingProjection: true,
         timeframeSeconds: core.timeframeSeconds(secondaryTf) || 3600,
         onTradeLevelDrag: handleChartTradeLevelDrag,
         onTradeLevelClose: handleChartTradeLevelClose,
@@ -1587,6 +1606,10 @@
       if (chart) {
         if (chart.chartStyle && secondaryChart.setChartStyle) secondaryChart.setChartStyle(chart.chartStyle);
         if (chart.indicators && secondaryChart.setIndicators) secondaryChart.setIndicators(chart.indicators);
+      }
+      if (labViews) {
+        labViews.appearance(secondaryChart);
+        labViews.mirror();
       }
       return secondaryChart;
     }
@@ -1642,6 +1665,7 @@
 
     function setSplitEnabled(enabled) {
       splitEnabled = Boolean(enabled);
+      if (!splitEnabled && ui.byId('labFour').checked) ui.byId('labFour').click();
       var grid = ui.byId('tvChartsGrid');
       var pane = ui.byId('secondaryChartPane');
       var splitBtn = ui.byId('replaySplitToggle');
@@ -1744,7 +1768,7 @@
                 tradeTime: replay.cursor,
                 currentPrice: Number(bar.close),
                 currentCandle: bar,
-                spreadUsd: spreadUsd,
+                ...window.AmyLab.orderOptions(spreadUsd,replay.cursor,replay.sourceId),
                 balanceUsd: stats.currentBalanceUsd,
                 riskPercent: riskPct,
                 nonce: Date.now().toString(36)
@@ -1783,7 +1807,7 @@
       var bidEl = ui.byId('qtBidPrice');
       var askEl = ui.byId('qtAskPrice');
       var spEl = ui.byId('qtSpreadLabel');
-      var sp = Math.max(0, Number(spreadUsd || 0.25));
+      var sp = ui.byId('labDynamic').checked && executionBar ? (executionBar.high-executionBar.low>4 ? 0.45 : 0.20) : Math.max(0, Number(spreadUsd ?? 0.25));
       if (spEl) spEl.textContent = sp.toFixed(2);
       if (px == null || !Number.isFinite(Number(px))) {
         if (bidEl) bidEl.textContent = '—';
@@ -1844,6 +1868,35 @@
     applyOrderPanelState(orderPanelOpen);
 
     var savedState = storage.loadReplayState();
+    if (savedState?.speedMs) ui.byId('speedSelect').value = String(savedState.speedMs);
+    if (savedState?.stepTimeframe) ui.byId('stepTfSelect').value = savedState.stepTimeframe;
+    var labViews = window.AmyReplayViews.mount(chart,()=>secondaryChart,setSplitEnabled);
+    ui.byId('mapOverlay').addEventListener('change',syncIctLevels);
+    ui.byId('labDD').addEventListener('change',refreshTradesAndEvaluate);
+    ui.byId('labDynamic').addEventListener('change',()=>updateQuickTradePrices(currentPrice()));
+    ui.byId('labRandom').onclick = function () {
+      var blind=ui.byId('labBlind');
+      if (!blind.checked) blind.click();
+      ui.byId('replayRandomBtn').click();
+    };
+    ui.byId('mapCopy').onclick = function () {
+      var m = window.AmyLab.snapshot(replay.cursor,replay.sourceId);
+      if (!m?.confirmed) return;
+      replay.pause();
+      setPlayButtonLabel(false);
+      applyOrderPanelState(true);
+      document.querySelector('#biasSeg [data-bias="'+m.side+'"]').click();
+      syncOrderTypeButtons('MARKET');
+      var ticket=ui.byId('tradeForm');
+      ticket.elements.entry.value=currentPrice().toFixed(2);
+      ticket.elements.stopLoss.value=m.sl.toFixed(2);
+      ticket.elements.takeProfit.value=m.tp.toFixed(2);
+      ui.byId('labTp1').value='';
+      slTpPinnedByUser=true;
+      autoCalculateLot();
+      updateOrderPreview();
+      ticket.scrollIntoView({block:'nearest'});
+    };
     var initialSourceId = await populateSources(savedState && savedState.sourceId);
     var initialTf = (savedState && savedState.timeframe && core.timeframeSeconds(savedState.timeframe)) ? savedState.timeframe : 'M15';
     syncTimeframeButtons(initialTf);
@@ -1863,6 +1916,7 @@
       onChange: async function (payload) {
         if (!payload) return;
         visibleCandles = payload.candles || [];
+        executionBar = payload.baseCandle || currentBar();
         chart.options.timeframeSeconds = core.timeframeSeconds(payload.timeframe) || 900;
         chart.setWatermark('XAU/USD · ' + payload.timeframe + (payload.isIntraBar ? (' (' + payload.effectiveStepTimeframe + ')') : ''));
         chart.setDrawingTimeBoundary(payload.cursor);
@@ -1892,6 +1946,10 @@
         }
 
         persistReplayCursor();
+        var mappingReady=window.AmyLab.update(payload);
+        syncIctLevels();
+        await labViews.update(payload);
+        if (!await mappingReady || replay.cursor!==payload.cursor || replay.sourceId!==payload.sourceId) return;
         syncIctLevels();
         if (splitEnabled) {
           await syncSecondaryChart(payload.reason);
@@ -2000,6 +2058,7 @@
     if (speedSel) {
       speedSel.addEventListener('change', function () {
         replay.setSpeed(Number(speedSel.value));
+        persistReplayCursor();
       });
     }
 
@@ -2009,7 +2068,7 @@
       stepTfSel.addEventListener('change', async function () {
         try {
           await replay.setStepTimeframe(stepTfSel.value);
-          var eff = replay.getEffectiveStepTimeframe ? replay.getEffectiveStepTimeframe() : replay.timeframe;
+          var eff = replay.loadedStep || replay.timeframe;
           ui.status('replayStatus', stepTfSel.value === 'AUTO'
             ? ('Mode langkah: per bar ' + replay.timeframe + '.')
             : ('Mode Intra-Bar aktif: melangkah per ' + eff + ' di chart ' + replay.timeframe + '.'), false, true);
@@ -2165,13 +2224,13 @@
             tradeTime: replay.cursor,
             currentPrice: px,
             currentCandle: bar,
-            spreadUsd: spreadUsd,
+            ...window.AmyLab.orderOptions(spreadUsd,replay.cursor,replay.sourceId),
             balanceUsd: stats.currentBalanceUsd,
             riskPercent: activeSession ? activeSession.riskPercent : 1,
             nonce: Date.now().toString(36)
           });
           await storage.saveTrade(rec);
-          ui.status('tradeStatus', '1-Klik ' + direction + ' ' + rec.lot.toFixed(2) + ' lot dieksekusi di ' + core.price(rec.fillPrice || rec.entry) + ' (SL ' + core.price(sl) + ' · TP ' + core.price(tp) + ').', false, true);
+          ui.status('tradeStatus', '1-Klik ' + direction + ' ' + rec.lot.toFixed(2) + (record.entryStatus==='ACTIVE'?' lot dieksekusi di ':' lot menunggu di ') + core.price(rec.fillPrice || rec.entry) + ' (SL ' + core.price(sl) + ' · TP ' + core.price(tp) + ').', false, true);
           await runRefreshTradesAndEvaluate();
         } catch (err) {
           ui.status('tradeStatus', err && err.message || 'Gagal eksekusi 1-Klik.', true);
@@ -2289,7 +2348,7 @@
     if (snapBtn) {
       snapBtn.addEventListener('click', async function () {
         var bar = currentBar();
-        var stamp = bar ? core.formatWita(bar.time, true) : '';
+        var stamp = ui.byId('labBlind').checked ? 'Latihan' : bar ? core.formatWita(bar.time, true) : '';
         var dataUrl = await chart.exportSnapshotDataUrl('Amy FX Replay · XAU/USD ' + replay.timeframe + (stamp ? ' · ' + stamp : ''));
         if (!dataUrl) {
           ui.status('replayStatus', 'Gagal membuat screenshot chart.', true);

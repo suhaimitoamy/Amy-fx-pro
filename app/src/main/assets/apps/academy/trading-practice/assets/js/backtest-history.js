@@ -316,6 +316,7 @@
     renderKpis(stats);
     renderBreakdowns(stats);
     renderLedgerTable(list);
+    window.AmyReplayMetrics.render(list);
     renderGuidedSummary();
   }
 

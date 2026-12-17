@@ -74,13 +74,14 @@
         stepTl = primary;
       }
     }
-    return { timeline: primary, stepTimeline: stepTl };
+    return { timeline: primary, stepTimeline: stepTl, effective: stepTl === primary ? tf : effStep };
   };
 
   ReplayController.prototype.loadTimeline = async function () {
     var loaded = await this.fetchTimelinesFor(this.timeframe);
     this.timeline = loaded.timeline;
     this.stepTimeline = loaded.stepTimeline;
+    this.loadedStep = loaded.effective;
     return this.timeline.slice();
   };
 
@@ -98,18 +99,14 @@
     this.pause();
     await this.loadTimeline();
     var requested = core.finite(timestamp);
-    var index;
-    if (requested == null || requested < this.timeline[0] || requested > this.timeline[this.timeline.length - 1]) {
-      index = Math.min(80, this.timeline.length - 1);
+    var active = this.activeTimeline();
+    if (requested == null || requested < active[0] - core.timeframeSeconds(this.loadedStep) + 1 || requested > active[active.length - 1]) {
+      var index = Math.min(80, this.timeline.length - 1);
       this.isDefaultInitial = true;
       this.cursor = this.timeline[index];
     } else {
-      var tl = this.activeTimeline();
-      index = lowerBound(tl, requested);
-      if (tl[index] !== requested && index > 0) index -= 1;
-      index = Math.max(0, Math.min(index, tl.length - 1));
       this.isDefaultInitial = false;
-      this.cursor = tl[index];
+      this.cursor = requested;
     }
     this.startTime = this.cursor;
     return this.emit('start', null);
@@ -127,14 +124,14 @@
     this.timeframe = nextTf;
     this.timeline = loaded.timeline;
     this.stepTimeline = loaded.stepTimeline;
+    this.loadedStep = loaded.effective;
     var activeTl = this.activeTimeline();
-    if (this.cursor == null || this.isDefaultInitial) {
+    if (this.cursor == null) {
       this.cursor = this.timeline[Math.min(80, this.timeline.length - 1)];
       this.startTime = this.cursor;
     } else if (activeTl.length) {
       // Clamp cursor inside target timeframe bounds so lower TF (M1/M5) never renders 0 candles
-      if (this.cursor < activeTl[0]) this.cursor = activeTl[0];
-      else if (this.cursor > activeTl[activeTl.length - 1]) this.cursor = activeTl[activeTl.length - 1];
+      if (this.cursor > activeTl[activeTl.length - 1]) this.cursor = activeTl[activeTl.length - 1];
     }
     return this.emit('timeframe', this.cursor);
   };
@@ -162,7 +159,9 @@
     var previous = this.cursor;
     var insertion = lowerBound(tl, this.cursor == null ? tl[0] : this.cursor);
     var currentIndex = tl[insertion] === this.cursor ? insertion : Math.max(0, insertion - 1);
-    var targetIndex = Math.max(0, Math.min(tl.length - 1, currentIndex + Number(count || 0)));
+    var delta = Number(count || 0);
+    if (this.cursor != null && tl[insertion] !== this.cursor) currentIndex = delta < 0 ? insertion : insertion-1;
+    var targetIndex = Math.max(0, Math.min(tl.length - 1, currentIndex + delta));
     this.cursor = tl[targetIndex];
     if (targetIndex === tl.length - 1 && Number(count || 0) > 0) {
       this.pause();
@@ -279,7 +278,7 @@
     var tl = this.activeTimeline();
     var endTime = tl.length ? tl[tl.length - 1] : null;
     var progress = this.getProgress();
-    var effStep = this.getEffectiveStepTimeframe();
+    var effStep = this.loadedStep || this.getEffectiveStepTimeframe();
     var payload = {
       reason: reason,
       sourceId: this.sourceId,
@@ -287,6 +286,9 @@
       timeframe: this.timeframe,
       stepTimeframe: this.stepTimeframe,
       effectiveStepTimeframe: effStep,
+      stepFallback: effStep !== this.getEffectiveStepTimeframe(),
+      sourceTimeframe: result.sourceTimeframe || effStep,
+      baseCandle: result.baseCandle || null,
       isIntraBar: effStep !== this.timeframe,
       cursor: this.cursor,
       previousCursor: previousCursor,

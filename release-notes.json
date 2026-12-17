@@ -1,4 +1,9 @@
 {
+  "2.0.0-pro.498": [
+    "Candle Replay memakai Mapping dari candle tertutup, menampilkan struktur dan zona, serta membandingkan keputusan dengan hasil simulasi.",
+    "Latihan dengan empat grafik, mode tanggal tersembunyi, Fibonacci Extension, Stop Limit, TP parsial dan pengaturan biaya.",
+    "Putar mundur posisi baru dan tinjau drawdown, ekspektasi, MAE/MFE dan hasil per playbook di Riwayat."
+  ],
   "2.0.0-pro.497": [
     "Mapping Gold memeriksa penutupan candle, keselarasan H4–M15, risiko berita, jarak entry dan target sebelum mengonfirmasi setup.",
     "Chart memisahkan tick sementara dari OHLC tertutup. Lihat kesehatan data, alasan menunggu dan riwayat setup di Mapping.",

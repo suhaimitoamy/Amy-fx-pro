@@ -121,8 +121,16 @@
     var geometry = validate(input);
     var currentPrice = core.finite(input.currentPrice);
     var requestedType = String(input.orderType || '').toUpperCase();
+    var stopLimit = requestedType === 'STOP_LIMIT';
+    var trigger = Number(input.triggerPrice);
+    if (stopLimit && geometry.bias !== 'WAIT') {
+      var sign = geometry.bias === 'BUY' ? 1 : -1;
+      if (!(trigger>0 && currentPrice>0 && (trigger-currentPrice)*sign>0 &&
+          (trigger-geometry.entry)*sign>=0 && (geometry.takeProfit-trigger)*sign>0))
+        throw new Error('Pemicu Stop Limit harus melewati harga kini, di antara limit dan TP.');
+    }
     var isStop = requestedType === 'STOP';
-    var isLimit = requestedType === 'LIMIT';
+    var isLimit = requestedType === 'LIMIT' || stopLimit;
     if (isStop && currentPrice != null && geometry.entry != null) {
       if (geometry.bias === 'BUY' && geometry.entry <= currentPrice) {
         throw new Error('BUY STOP wajib memiliki Entry di atas harga saat ini (' + currentPrice.toFixed(2) + ').');
@@ -169,7 +177,9 @@
           : computeLotFromRisk(input.balanceUsd || 1000, input.riskPercent || 1, geometry.entry, geometry.stopLoss)));
 
     var riskUsd = geometry.bias === 'WAIT' ? 0 : round2(initialRiskPrice * lot * CONTRACT_OZ);
-    var resolvedOrderType = isStop ? 'STOP' : (isLimit ? 'LIMIT' : (activeAtSave ? 'MARKET' : 'LIMIT'));
+    if (input.tp1 && geometry.bias !== 'WAIT' && !(lot>=0.02 && Number(input.tp1)>Math.min(friction.fillPrice,geometry.takeProfit)
+      && Number(input.tp1)<Math.max(friction.fillPrice,geometry.takeProfit))) throw Error('TP1 harus di antara entry dan TP akhir dengan lot minimal 0,02.');
+    var resolvedOrderType = stopLimit ? "STOP_LIMIT" : isStop ? 'STOP' : (isLimit ? 'LIMIT' : (activeAtSave ? 'MARKET' : 'LIMIT'));
 
     return {
       id: input.id || (input.lockDecision ? decisionId(input) : (root.AmyPracticeStorage ? root.AmyPracticeStorage.identifier('trade') : ('trade-' + Date.now()))),
@@ -180,6 +190,14 @@
       tradeTime: tradeTime,
       decisionCandleTime: tradeTime,
       orderType: resolvedOrderType,
+      triggerPrice: stopLimit ? trigger : null,
+      commissionPerLot: Math.max(0, Number(input.commissionPerLot)||0),
+      dynamicSpread: Boolean(input.dynamicSpread),
+      tp1: input.tp1 && geometry.bias !== 'WAIT' ? Number(input.tp1) : null,
+      mappingAtEntry: input.mappingAtEntry || null,
+      mappingTrade: input.mappingTrade || null,
+      replayVersion: input.replayVersion || null,
+      excursions: {mae:0,mfe:0},
       placedAtPrice: currentPrice != null ? currentPrice : null,
       sourceId: String(input.sourceId || ''),
       locked: Boolean(input.lockDecision),
@@ -252,6 +270,7 @@
     var remLot = record.remainingLot != null ? Number(record.remainingLot) : (Number(record.lot) || 0.01);
     var diff = directionalPriceDiff(record.bias, entryPx, px);
     var riskDist = initialRiskDist(record);
+    diff -= (record.commissionPerLot || 0)/CONTRACT_OZ;
     var floatingR = round2((diff / riskDist) * remFrac);
     var floatingUsd = round2(diff * remLot * CONTRACT_OZ);
     var pips = round2(diff * 10);
@@ -271,6 +290,9 @@
     var diff = directionalPriceDiff(next.bias, entryPx, exitPrice);
     var riskDist = initialRiskDist(next);
 
+    var fee = (next.commissionPerLot || 0) * remLot;
+    next.commissionUsd = round2((next.commissionUsd || 0) + fee);
+    diff -= (next.commissionPerLot || 0) / CONTRACT_OZ;
     var legR = (diff / riskDist) * remFrac;
     var legUsd = diff * remLot * CONTRACT_OZ;
     var totalR = round2(Number(next.realizedR || 0) + legR);
@@ -285,12 +307,12 @@
     next.resolution = resolution;
     next.outcomeEvidence = evidence;
 
-    if (Math.abs(totalR) < 0.05) {
+    if (Math.abs(totalR) < 0.05 && !next.commissionPerLot) {
       next.result = 'BE';
       next.r = 0;
       next.pnlUsd = Math.abs(totalUsd) < 0.5 ? 0 : totalUsd;
     } else {
-      next.result = totalR > 0 ? 'WIN' : 'LOSS';
+      next.result = totalUsd > 0 ? 'WIN' : totalUsd < 0 ? 'LOSS' : 'BE';
     }
     next.updatedAt = Date.now();
     return next;
@@ -352,6 +374,12 @@
       }
     }
 
+    var sign = record.bias === 'BUY' ? 1 : -1;
+    if (record.tp1 && !record.tp1Done && ((record.tp1-refEntry)*sign<=0 || (nextTp-record.tp1)*sign<=0))
+      throw Error('TP1 harus tetap di antara entry dan TP akhir.');
+    if (!isActive && record.triggerPrice && ((record.triggerPrice-nextEntry)*sign<0 || (nextTp-record.triggerPrice)*sign<=0))
+      throw Error('Level tidak sesuai dengan pemicu Stop Limit.');
+
     var beFlag = isActive && (
       (record.bias === 'BUY' && nextSl >= refEntry - 0.005) ||
       (record.bias === 'SELL' && nextSl <= refEntry + 0.005)
@@ -399,10 +427,12 @@
     var entryPx = Number.isFinite(Number(record.fillPrice)) ? Number(record.fillPrice) : Number(record.entry);
     var diff = directionalPriceDiff(record.bias, entryPx, px);
     var riskDist = initialRiskDist(record);
+    diff -= (record.commissionPerLot || 0) / CONTRACT_OZ;
     var partR = round2((diff / riskDist) * closeFrac);
     var partUsd = round2(diff * closeLot * CONTRACT_OZ);
 
     var next = Object.assign({}, record);
+    next.commissionUsd = round2((record.commissionUsd || 0) + (record.commissionPerLot || 0)*closeLot);
     next.partials = (Array.isArray(record.partials) ? record.partials : []).concat([{
       time: closeTime || Date.now(),
       price: round2(px),
@@ -473,6 +503,7 @@
     // Strictly evaluate candles AFTER decision/activation timestamp (prevents same-candle instant SL!)
     var sequence = baseSeq.filter(function (candle) {
       if (!candle || !Number.isFinite(Number(candle.time))) return false;
+      if (next.evaluatedUntil && Number(candle.time)<=next.evaluatedUntil) return false;
       if (next.entryStatus === 'ACTIVE') {
         return Number(candle.time) > activatedTs;
       }
@@ -491,6 +522,8 @@
 
     for (var i = 0; i < sequence.length; i += 1) {
       var candle = sequence[i];
+      next.evaluatedUntil = Number(candle.time);
+      if (next.dynamicSpread) spreadPoints = resolveSpread(candle, null).spreadPoints;
       var bidOpen = Number(candle.open);
       var bidHigh = Number(candle.high);
       var bidLow = Number(candle.low);
@@ -505,7 +538,15 @@
         var entryHit = false;
         var gapFillPrice = null;
 
-        if (isStopOrder) {
+        if (next.orderType === 'STOP_LIMIT') {
+          // OHLC cannot establish whether the limit was visited after the trigger.
+          if (!next.triggeredAt) {
+            if (isBuy ? askHigh >= next.triggerPrice : bidLow <= next.triggerPrice) next.triggeredAt = candle.time;
+            continue;
+          }
+          if (isBuy ? askOpen <= entryVal : bidOpen >= entryVal) gapFillPrice = isBuy ? askOpen : bidOpen;
+          else entryHit = isBuy ? askLow <= entryVal : bidHigh >= entryVal;
+        } else if (isStopOrder) {
           if (isBuy) {
             if (askOpen >= entryVal) gapFillPrice = askOpen;
             else if (askHigh >= entryVal) entryHit = true;
@@ -578,6 +619,20 @@
       var stopHit = isBuy ? bidLow <= slLevel : askHigh >= slLevel;
       var targetHit = isBuy ? bidHigh >= tpLevel : askLow <= tpLevel;
 
+      // Use completed non-exit bars for excursions. Avoid prices after exit.
+      if (!stopHit && !targetHit && candle.time > next.entryActivatedAt) {
+        var old = next.excursions || {mae:0,mfe:0};
+        var risk = initialRiskDist(next);
+        next.excursions = {
+          mae:Math.max(old.mae,(isBuy ? next.fillPrice-bidLow : askHigh-next.fillPrice)/risk),
+          mfe:Math.max(old.mfe,(isBuy ? bidHigh-next.fillPrice : next.fillPrice-askLow)/risk)
+        };
+      }
+      if (!stopHit && next.tp1 && !next.tp1Done && next.remainingLot>=0.02 && next.remainingFraction>0.15 &&
+          (isBuy ? bidHigh>=next.tp1 : askLow<=next.tp1)) {
+        next = closePartial(next,next.tp1,0.5,candle.time);
+        next.tp1Done = true;
+      }
       if (stopHit) {
         var gappedSl = isBuy ? bidOpen < slLevel : askOpen > slLevel;
         var slFill = gappedSl ? (isBuy ? bidOpen : askOpen) : slLevel;

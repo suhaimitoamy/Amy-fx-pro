@@ -1,0 +1,16 @@
+.lab-panel { margin:8px 0; padding:12px; border:1px solid var(--bt-border); border-radius:12px; font-size:13px; line-height:1.65; overflow-wrap:anywhere; }
+.lab-row { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:6px 0; }
+.lab-row label { display:inline-flex; align-items:center; gap:4px; flex-wrap:wrap; }
+.lab-row input[type=number] { width:5em; color:inherit; background:var(--bt-bg-elev); border:1px solid var(--bt-border); border-radius:6px; padding:6px; }
+.lab-row .bt-input { width:11rem; }
+.lab-row .bt-select { width:auto; }
+.lab-output { white-space:pre-line; font-variant-numeric:tabular-nums; line-height:1.7; padding:6px 0; }
+.lab-panel summary { cursor:pointer; padding:6px 0; border-top:1px solid var(--bt-border); }
+.lab-panel small, #labStep { color:var(--bt-text-muted); }
+#mapHeadline { font-weight:600; padding:4px 0 10px; }
+#mapCopy:disabled { opacity:.45; }
+.lab-panes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; }
+.lab-panes .practice-chart-shell { position:relative; height:280px; min-height:220px; }
+.lab-panes[hidden], #labTriggerField[hidden], .lab-blind :is(#ohlcTime,#replaySourceBadge,#replaySourceSelect,#nextMonthBanner,#bookmarkMomentBtn,.bt-jump-pop,#replayStatus,#replayTradesBody td:first-child), .lab-blind #historyDrawer th:first-child { display:none!important; }
+#orderTypeSeg { flex-wrap:wrap; }
+@media (max-width:740px) { .lab-panes { grid-template-columns:minmax(0,1fr); } }

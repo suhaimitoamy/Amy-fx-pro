@@ -7,7 +7,8 @@
   <meta name="theme-color" content="#070b12">
   <title>Backtest Replay Lab — Amy FX</title>
   <script src="../../shared/amyfx-theme-controller.js" data-amyfx-theme-controller="v1"></script>
-  <link rel="stylesheet" href="assets/css/practice.css?v=20261213-4">
+  <link rel="stylesheet" href="assets/css/practice.css?v=498">
+  <link rel="stylesheet" href="assets/css/replay-lab.css">
 </head>
 <body class="amyfx-module amyfx-module--backtest">
   <header class="bt-header">
@@ -250,6 +251,7 @@
               <div class="drawing-menu-grid">
                 <div class="tv-menu-section-title">Alat Inti Scalper</div>
                 <button type="button" data-drawing-tool="fibonacci">Fibonacci</button>
+                <button type="button" data-drawing-tool="fibExtension">Fib Extension · 3 titik</button>
                 <button type="button" data-drawing-tool="horizontalRay">Sinar Horiz</button>
                 <button type="button" data-drawing-tool="vertical">Garis Vertikal</button>
                 <button type="button" data-drawing-tool="priceRange">Rentang Harga</button>
@@ -367,6 +369,10 @@
           </div>
         </div>
 
+        <div class="lab-panes" id="labPanes" hidden>
+          <div><select id="labTf3" class="bt-select" aria-label="Grafik ketiga"></select><div id="labChart3" class="practice-chart-shell"></div></div>
+          <div><select id="labTf4" class="bt-select" aria-label="Grafik keempat"></select><div id="labChart4" class="practice-chart-shell"></div></div>
+        </div>
         <!-- Timeline Progress Scrubber + Scale Modes (%, Log, Auto) -->
         <div class="tv-scrubber-row" id="replayScrubberRow">
           <span class="tv-scrub-counter tabular" id="replayBarCounter">Bar — / —</span>
@@ -426,6 +432,53 @@
           </div>
         </div>
 
+        <section class="lab-panel" aria-label="Mapping replay">
+          <div class="lab-row"><strong>Mapping · Replay</strong><span id="labStep"></span>
+            <label><input id="labBlind" type="checkbox"> Sembunyikan tanggal</label>
+            <button class="bt-btn-sm" id="labRandom">Acak buta</button>
+          </div>
+          <div id="mapHeadline">Menunggu candle…</div>
+          <details>
+            <summary>Struktur, zona dan konfirmasi</summary>
+            <div class="lab-output" id="mapDetail"></div>
+            <div class="lab-row"><label><input id="mapOverlay" type="checkbox"> Level Mapping</label>
+              <button class="bt-btn-sm" id="mapCopy" disabled>Salin ke tiket Market</button>
+            </div>
+            <small>Simulasi memakai candle tertutup. Kalender berita historis tidak diperiksa. Harga tiket mengikuti cursor.</small>
+          </details>
+          <details>
+            <summary>Grafik, indikator dan alat gambar</summary>
+            <div class="lab-row">
+              <label><input id="labFour" type="checkbox"> Empat grafik</label>
+              <label><input type="checkbox" id="labSync" checked> Salin gambar utama</label>
+              <label>Warna <select class="bt-select" id="labColor"><option value="classic">Hijau / merah</option><option value="ice">Biru / jingga</option><option value="mono">Abu-abu</option></select></label>
+              <label>Lebar <select class="bt-select" id="labSize"><option value="0">Otomatis</option><option value="5">Rapat</option><option value="10">Sedang</option><option value="16">Lebar</option></select></label>
+            </div>
+            <div id="labIndicators"></div>
+            <div id="labVolume" class="lab-output"></div>
+            <div class="lab-row">
+              <input class="bt-input" id="labName" maxlength="32" placeholder="Nama grup / gaya" aria-label="Nama grup atau gaya">
+              <button class="bt-btn-sm" data-lab="add">Masukkan ke grup</button>
+              <button class="bt-btn-sm" data-lab="visible">Tampil / sembunyi</button>
+              <button class="bt-btn-sm" data-lab="locked">Kunci / buka</button>
+              <button class="bt-btn-sm" data-lab="save">Simpan gaya</button>
+              <button class="bt-btn-sm" data-lab="apply">Pakai gaya</button>
+            </div>
+            <small id="labFeedback">Pilih objek di grafik utama dan beri nama grup atau gaya.</small>
+          </details>
+          <details>
+            <summary>Biaya simulasi dan tantangan</summary>
+            <div class="lab-row">
+              <label>Komisi USD / lot pulang pergi <input type="number" id="labFee" min="0" step="0.1" value="0"></label>
+              <label>Pengali slippage Market <input type="number" id="labSlip" min="0" step="0.1" value="1"></label>
+              <label><input type="checkbox" id="labDynamic"> Spread simulasi $0,20 / $0,45 saat volatil</label>
+              <label>Batas DD (R) <input id="labDD" type="number" min="0.1" step="0.1" value="5"></label>
+            </div>
+            <div id="mapReview" class="lab-output"></div>
+            <small>20 posisi pertama sesi pada pack ini. Pembanding membuka Market 1 lot dengan biaya yang sama saat keputusan trader mendapat konfirmasi Mapping. Hanya pasangan selesai dihitung. Satuan R mengikuti risiko masing-masing.</small>
+          </details>
+          <small id="labRewind" hidden>Mundur ke riwayat. Mengubah posisi akan mengganti tindakan berikutnya pada posisi tersebut. Posisi lama tanpa rekaman lengkap dapat disembunyikan.</small>
+        </section>
         <div id="nextMonthBanner" class="bt-next-month-bar" hidden>
           <span id="nextMonthText">Akhir bulan tercapai</span>
           <button type="button" id="loadNextMonthBtn" class="bt-btn-sm bt-btn-primary">Lanjut Bulan Berikutnya</button>
@@ -477,9 +530,16 @@
                   <button type="button" data-order-type="MARKET" class="is-active">Market</button>
                   <button type="button" data-order-type="LIMIT">Limit</button>
                   <button type="button" data-order-type="STOP">Stop</button>
+                  <button type="button" data-order-type="STOP_LIMIT">Stop Limit</button>
                 </div>
               </div>
 
+              <label class="bt-field" id="labTriggerField" hidden>Pemicu stop
+                <input id="labTrigger" type="number" step="0.01" class="bt-input" placeholder="Limit di bar berikutnya">
+              </label>
+              <label class="bt-field">TP1 opsional · 50%
+                <input id="labTp1" type="number" step="0.01" class="bt-input" placeholder="Min. 0,02 lot">
+              </label>
               <div class="bt-field">
                 <label>
                   <span>Entry</span>
@@ -685,13 +745,16 @@
   <script src="assets/js/data-provider.js"></script>
   <script src="assets/js/drawing-core.js"></script>
   <script src="assets/js/replay-indicators.js"></script>
-  <script src="assets/js/chart-engine.js?v=20261213-4"></script></script></script>
+  <script src="assets/js/chart-engine.js?v=498"></script>
   <script src="assets/js/replay-engine.js"></script>
   <script src="assets/js/trade-engine.js"></script>
   <script src="assets/js/practice-analytics.js"></script>
   <script src="assets/js/practice-ui.js"></script>
   <script src="assets/js/cloud-library-ui.js"></script>
   <script src="../../shared/trader-insights-engine.js"></script>
-  <script src="assets/js/candle-replay.js?v=20261213-4"></script></script></script>
+  <script src="assets/js/replay-metrics.js"></script>
+  <script src="assets/js/replay-lab.js"></script>
+  <script src="assets/js/replay-views.js"></script>
+  <script src="assets/js/candle-replay.js?v=498"></script>
 </body>
 </html>
