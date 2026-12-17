@@ -106,6 +106,7 @@ export function generatePlanKey(plan) {
 }
 
 export function trackAssistantPlan(plan, priceOverride = null) {
+  if (typeof document!=='undefined' && document.getElementById?.('lm-status')) return;
   if (!plan || !plan.entry) return null;
 
   const side = plan.side || plan.direction || (plan.signalType > 0 ? 'BUY' : 'SELL');
@@ -1161,6 +1162,7 @@ export function renderLifecycleArchive(container, serverHistory = null) {
 
 // Inisialisasi listener global otomatis
 export function initTradeLifecycleTracker() {
+  if (typeof document!=='undefined' && document.getElementById?.('lm-status')) return;
   if (typeof window === 'undefined') return;
 
   // 1. Tangkap konteks pasar & plan dari Amy ICT / Entry Assistant V3

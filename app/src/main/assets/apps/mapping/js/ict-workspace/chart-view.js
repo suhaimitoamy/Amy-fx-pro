@@ -526,8 +526,9 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
 
       ict?.update(presentation ? { ...presentation, layers: activeLayers, indicators, candles: result.candles, tf: result.tf } : null);
 
+      const liquidityMap = typeof document!=='undefined' && document.getElementById?.('lm-status');
       const signalMarkers = [];
-      if (presentation?.amy && presentation.settings?.signals) {
+      if (!liquidityMap && presentation?.amy && presentation.settings?.signals) {
         const duration = { M1: 60, M5: 300, M15: 900, H1: 3600 }[result.tf] || 900;
         const times = new Set(result.candles.map(c => c.time));
         const seen = new Set();
@@ -566,7 +567,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
       const placedPlanPrices = [];
       const proximityLimit = result.tf === 'H1' ? 75 : 42;
       const klRef = indicators?.keyLevels || null;
-      if (plan && activeLayers.poi !== false) {
+      if (!liquidityMap && plan && activeLayers.poi !== false) {
         const lastPrice = Number(window.amyfxCurrentPrice) || result.candles?.at(-1)?.close;
         const structInvLevel = Number(indicators?.structure?.invalidation?.level);
         const nearStructInv = v => activeLayers.structure && Number.isFinite(structInvLevel) && Math.abs(v - structInvLevel) <= 1.0;
@@ -647,7 +648,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
           if (valid(kl.pwl) && !nearPlanLine(kl.pwl)) indicatorLines.push(series.createPriceLine({ price: kl.pwl, title: 'PWL', color: '#06b6d4', lineWidth: 1, lineStyle: 1, axisLabelVisible: true }));
           if (valid(kl.pdEq) && !nearPlanLine(kl.pdEq)) indicatorLines.push(series.createPriceLine({ price: kl.pdEq, title: 'PD EQ', color: '#94a3b8', lineWidth: 1, lineStyle: 2, axisLabelVisible: true }));
         }
-        if (activeLayers.structure && indicators.structure?.invalidation && valid(indicators.structure.invalidation.level)) {
+        if (!liquidityMap && activeLayers.structure && indicators.structure?.invalidation && valid(indicators.structure.invalidation.level)) {
           const inv = indicators.structure.invalidation;
           indicatorLines.push(series.createPriceLine({
             price: inv.level,

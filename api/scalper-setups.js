@@ -1,3 +1,4 @@
+import { analyzeLiquidityMap } from '../app/src/main/assets/apps/mapping/js/ict-workspace/liquidity-map.js';
 import { calculateNextGenIndicators } from '../app/src/main/assets/apps/mapping/js/ict-workspace/nextgen-indicators.js';
 import { buildMarketContext, isGoldMarketOpen, synthesizeD1FromH1 } from '../lib/scalper-engine/market-context.mjs';
 import { evaluateSixDrivers, SIX_ENGINE_VERSION } from '../lib/scalper-engine/six-drivers.mjs';
@@ -237,6 +238,9 @@ export default async function handler(req, res) {
       trailMode: ADAPTIVE_TRAIL_MODES.R_STEP
     });
     context.adaptivePlaybook = adaptivePlaybook;
+    const map = analyzeLiquidityMap({...inputs,ngM15,livePrice:liveTickPrice,
+      newsStatus:context.news?.status,degraded:degraded || !context.fresh});
+    context.liquidityMap = {decision:map.decision,poi:map.poi,bias:map.bias};
 
     const poiList = extractActivePoiList(context, m15, m5);
     context.poiList = poiList;

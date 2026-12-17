@@ -41,10 +41,11 @@ export function createIctCanvas(element, chart, series) {
     if (!state?.candles?.length) return;
 
     const {candles, amy, settings: s = {}, layers = {}, tf} = state;
-    const showPoi = layers.poi !== false;
-    const showTouches = layers.touches !== false;
-    const showStructure = layers.structure !== false;
-    const showLiquidity = layers.liquidity !== false;
+    const map=window.AmyAdaptivePlaybook?.liquidity ? window.AmyAdaptivePlaybook : null;
+    const showPoi = !map && layers.poi !== false;
+    const showTouches = !map && layers.touches !== false;
+    const showStructure = !map && layers.structure !== false;
+    const showLiquidity = !map && layers.liquidity !== false;
     const showAsia = layers.asia === true;
     const showIdm = layers.idm === true;
     const showExpansion = layers.expansion === true;
@@ -503,7 +504,7 @@ export function createIctCanvas(element, chart, series) {
     }
 
     // 8. Compact Chart Narration (Hanya jika fullscreen & diaktifkan)
-    if (s.narration && fullscreen && amy?.entry) {
+    if (!map && s.narration && fullscreen && amy?.entry) {
       const lines = compactChartNarration(amy, state.news);
       ctx.font = (fullscreen ? 13 : 11) + 'px sans-serif';
       const lineHeight = fullscreen ? 19 : 15;
@@ -517,6 +518,47 @@ export function createIctCanvas(element, chart, series) {
       lines.forEach((text, i) => ctx.fillText(text, 14, 30 + lineHeight + i * lineHeight, bw - 12));
     }
 
+    if(map){
+      const neutral=light?'#475569':'#94a3b8',green=light?'#047857':'#34d399',red=light?'#be123c':'#fb7185';
+      const gold=light?'#946407':'#fbbf24';
+      const level=(v,title,color,time=null)=>{
+        if(Number.isFinite(v)) line(v,title+' '+v.toFixed(2),color,time,null,true);
+      };
+      if(layers.poi!==false){
+        const p=map.position || (map.decision.confirmed?map.plan:null);
+        if(p){
+          level(map.position?p.entry:p.fillPrice,'Entry',gold);
+          level(p.sl,'SL',red);level(p.tp1,'TP1',green);level(p.tp2,'TP2',green);
+        }else if(map.plan) level(map.plan.entry,'Retest',gold);
+        for(const z of map.zones){
+          const top=y(z.hi),bottom=y(z.lo);
+          if(top==null || bottom==null || bottom<0 || top>plotBottom) continue;
+          const color=z.role==='REACTION'?'#f58a31':z.role==='WATCH'?neutral:z.side==='BUY'?green:red;
+          const start=Math.max(0,leftAt(z.formed)??0);
+          if(start>=lineRight) continue;
+          ctx.fillStyle=color+'24';ctx.fillRect(start,top,lineRight-start,Math.max(2,bottom-top));
+          ctx.strokeStyle=color;ctx.strokeRect(start,top,lineRight-start,Math.max(2,bottom-top));
+          label(z.role==='REACTION'?'Reaksi':z.role==='WATCH'?'Pantau':'POI '+z.side,
+            Math.max(4,Math.min(start+4,plotRight-85)),(top+bottom)/2,color);
+        }
+      }
+      if(layers.liquidity!==false){
+        if(!map.position && !map.decision.confirmed) level(map.dol?.price,'DOL',gold);
+        level(map.range?.eq,'EQ',neutral);
+      }
+      if(layers.touches!==false && map.tapTime && map.poi){
+        const xx=leftAt(map.tapTime),yy=y(map.poi.ce);
+        if(xx!=null && yy!=null && xx>0 && xx<plotRight){
+          ctx.fillStyle=gold;ctx.beginPath();ctx.arc(xx,yy,3,0,Math.PI*2);ctx.fill();
+        }
+      }
+      if(layers.structure!==false){
+        if(!map.position && !map.plan) level(map.decision.invalidation,'Batal',red);
+        if(map.signal) level(map.signal.level,map.signal.swept?'Sweep · MSS M5':'MSS M5',neutral,map.signal.time);
+        else if(map.event) level(map.event.level,map.event.type+' M15',neutral,map.event.time);
+      }
+    }
+
     ctx.restore();
   }
 
@@ -525,6 +567,7 @@ export function createIctCanvas(element, chart, series) {
   const move = () => { if (interacting) request(); };
   const end = event => { interacting = Boolean(event?.touches?.length); request(); };
   const bindings = [
+    [window,'amyfx:liquidity-map',request],
     [element, 'touchstart', begin], [element, 'mousedown', begin], [element, 'dblclick', request],
     [document, 'touchmove', move], [document, 'mousemove', move], [document, 'touchend', end],
     [document, 'touchcancel', end], [document, 'mouseup', end], [window, 'blur', end]

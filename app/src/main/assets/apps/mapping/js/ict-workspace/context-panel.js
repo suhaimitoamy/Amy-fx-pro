@@ -173,7 +173,7 @@ function render(){
   setTxt('m15-range',poi?`${number(poi.low||poi.bot)}–${number(poi.high||poi.top)}`:'Menunggu area M15');
   setTxt('m15-control',id(c.m15?.control||'BALANCED'));
   const aPlus = c.execution?.aPlusReady === true && c.execution?.status === 'READY TO REVIEW' && c.confluence?.score >= 75;
-  if (aPlus) {
+  if (aPlus && !$('lm-status')) {
     const lastAPlusKey = `amy_last_aplus_${c.execution?.setupId || c.source?.M15 || 'current'}`;
     try {
       if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem(lastAPlusKey) !== 'notified') {

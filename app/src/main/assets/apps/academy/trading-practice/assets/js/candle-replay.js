@@ -1947,7 +1947,7 @@
         }
 
         persistReplayCursor();
-        var mappingReady=window.AmyLab.update(payload);
+        var mappingReady=window.AmyLab.update({...payload,spreadUsd});
         await labViews.update(payload);
         if (!await mappingReady || replay.cursor!==payload.cursor || replay.sourceId!==payload.sourceId) return;
         if (splitEnabled) {

@@ -19,7 +19,7 @@
 .map-review div{white-space:pre-line;font-variant-numeric:tabular-nums}
 #map-health{font-size:12px;opacity:.8}
 #map-log{max-height:22rem;overflow:auto}
-</style></head>
+</style><link rel="stylesheet" href="css/liquidity-map.css"></head>
 <body class="amyfx-module amyfx-module--mapping amyfx-module--ict">
 
 <!-- ── HEADER: Modern Glass Cockpit Bar ── -->
@@ -33,7 +33,7 @@
   <div class="cockpit-header-center">
     <span class="cockpit-eyebrow">AMY FX PRO · XAU/USD</span>
     <div class="cockpit-title-row">
-      <h1>Mapping Cockpit</h1>
+      <h1>Mapping</h1>
       <span id="cockpit-session-pill" class="cockpit-session-tag">Memuat sesi…</span>
     </div>
   </div>
@@ -54,10 +54,25 @@
 <!-- ── MAIN: Modern Glass Cockpit ── -->
 <main id="app">
   <div class="ict-dashboard-scroll">
+    <nav class="cockpit-mode-bar" aria-label="Mode tampilan Mapping">
+      <div class="cockpit-mode-tabs" role="tablist" aria-label="Pilih mode Mapping">
+        <button type="button" role="tab" id="tab-workspace-exec" class="cockpit-mode-tab is-active" data-workspace-tab="EXECUTION" aria-selected="true" aria-controls="cockpit-view-execution">
+          <span>Market</span>
+        </button>
+        <button type="button" role="tab" id="tab-workspace-pattern" class="cockpit-mode-tab" data-workspace-tab="PATTERNS" aria-selected="false" aria-controls="cockpit-view-patterns">
+          <span>Analisis</span>
+        </button>
+        <button type="button" role="tab" id="tab-workspace-audit" class="cockpit-mode-tab" data-workspace-tab="AUDIT" aria-selected="false" aria-controls="cockpit-view-audit">
+          <span>Riwayat</span>
+          <span class="cockpit-mode-count" id="workspace-audit-count" hidden></span>
+        </button>
+      </div>
+      <div class="cockpit-mode-meta">
+        <span class="cockpit-mode-clock" id="hero-clock">— WITA</span>
+      </div>
+    </nav>
 
-    <!-- ══════════════════════════════════════
-         1. CHART GOLD · XAU/USD (Paling Atas — 100% Paritas Peta Harga)
-         ══════════════════════════════════════ -->
+    <div id="map-timeframes" class="lm-strip" aria-label="Struktur empat timeframe"></div>
     <article class="price-map gold-price-panel">
       <section id="gold-chart-workspace" aria-label="Chart Gold XAU/USD">
         <div class="section-heading chart-heading gold-price-head">
@@ -129,9 +144,9 @@
           </div>
           <div class="chart-layer-grid">
             <label class="chart-layer-item"><input type="checkbox" data-layer-key="poi" checked><span>Zona OB &amp; FVG</span></label>
-            <label class="chart-layer-item"><input type="checkbox" data-layer-key="touches" checked><span>Jejak Sentuhan POI</span></label>
+            <label class="chart-layer-item"><input type="checkbox" data-layer-key="touches" checked><span>Sentuhan POI</span></label>
             <label class="chart-layer-item"><input type="checkbox" data-layer-key="structure" checked><span>BOS / MSS &amp; Inv</span></label>
-            <label class="chart-layer-item"><input type="checkbox" data-layer-key="liquidity" checked><span>Sweep &amp; BSL/SSL</span></label>
+            <label class="chart-layer-item"><input type="checkbox" data-layer-key="liquidity" checked><span>DOL &amp; EQ</span></label>
             <label class="chart-layer-item"><input type="checkbox" data-layer-key="pdhl" checked><span>PDH / PDL</span></label>
             <label class="chart-layer-item"><input type="checkbox" data-layer-key="alarms" checked><span>Garis Alarm</span></label>
             <label class="chart-layer-item"><input type="checkbox" data-layer-key="asia"><span>Sesi Asia H/L</span></label>
@@ -151,31 +166,6 @@
       </section>
       <details class="ict-settings" style="display:none;"><summary>Atur tampilan chart</summary><div id="ict-controls"></div></details>
     </article>
-
-    <!-- ══════════════════════════════════════
-         WORKSPACE MODE BAR · EKSEKUSI LIVE | RIWAYAT & AUDIT
-         ══════════════════════════════════════ -->
-    <nav class="cockpit-mode-bar" aria-label="Mode tampilan Mapping">
-      <div class="cockpit-mode-tabs" role="tablist" aria-label="Pilih mode Mapping">
-        <button type="button" role="tab" id="tab-workspace-exec" class="cockpit-mode-tab is-active" data-workspace-tab="EXECUTION" aria-selected="true" aria-controls="cockpit-view-execution">
-          <span>Dashboard</span>
-        </button>
-        <button type="button" role="tab" id="tab-workspace-audit" class="cockpit-mode-tab" data-workspace-tab="AUDIT" aria-selected="false" aria-controls="cockpit-view-audit">
-          <span>Riwayat</span>
-          <span class="cockpit-mode-count" id="workspace-audit-count" hidden></span>
-        </button>
-        <button type="button" role="tab" id="tab-workspace-pattern" class="cockpit-mode-tab" data-workspace-tab="PATTERNS" aria-selected="false" aria-controls="cockpit-view-patterns">
-          <span>Analisis</span>
-        </button>
-      </div>
-      <div class="cockpit-mode-meta">
-        <span class="cockpit-mode-clock" id="hero-clock">— WITA</span>
-      </div>
-    </nav>
-
-    <!-- ══════════════════════════════════════
-         TAB 1: MODE EKSEKUSI (Fokus 3 Detik · Anti-Paralize)
-         ══════════════════════════════════════ -->
     <div id="cockpit-view-execution" class="cockpit-workspace-panel" role="tabpanel" aria-labelledby="tab-workspace-exec">
 
     <!-- Safety Guards: Hanya muncul saat News Lock atau Daily Guard aktif -->
@@ -191,189 +181,30 @@
       <a class="poi-cb-link" href="../journal/index.html">Jurnal →</a>
     </div>
 
-    <!-- ══════════════════════════════════════
-         1B. KOKPIT KEPUTUSAN HARIAN (Sinkron 100% Chart Gold)
-         ══════════════════════════════════════ -->
-    <article id="card-adaptive-cockpit" class="cockpit-card adaptive-deck adaptive-deck--calm" aria-label="Rencana Eksekusi XAU/USD">
-      <!-- Baris 1: Ringkasan Kondisi + Skenario (Auto | BUY | SELL) -->
-      <div class="adp-calm-meta">
-        <span id="adp-calm-context-line" class="adp-calm-ctx">Membaca arah pasar H4 · H1 · M15…</span>
-        <div class="adp-calm-right">
-          <span id="adp-calm-session-line" class="adp-calm-sess">—</span>
-          <div class="adp-mode-group">
-            <span class="adp-mode-lbl">Skenario:</span>
-            <div class="adp-mode-seg" role="group" aria-label="Pilih skenario rencana">
-              <button type="button" class="adp-mode-btn is-active" id="btn-adp-mode-auto" data-adp-mode="AUTO" aria-pressed="true">Auto</button>
-              <button type="button" class="adp-mode-btn" id="btn-adp-mode-buy" data-adp-mode="BUY" aria-pressed="false">BUY</button>
-              <button type="button" class="adp-mode-btn" id="btn-adp-mode-sell" data-adp-mode="SELL" aria-pressed="false">SELL</button>
-            </div>
-          </div>
+    <article id="card-adaptive-cockpit" class="lm-market" aria-label="Peta market XAU/USD">
+      <div class="lm-row"><strong id="lm-bias"></strong><span id="lm-status" role="status">Memindai</span></div>
+      <p id="map-story"></p>
+      <div id="lm-zones"></div>
+      <div class="lm-row"><span id="lm-levels"></span><button type="button" id="btn-adp-alarm" hidden>Pasang Alarm</button></div>
+      <small id="map-invalid"></small>
+      <section id="lm-order" hidden>
+        <strong id="lm-order-title"></strong>
+        <div id="lm-prices"></div>
+        <p id="lm-guidance"></p>
+        <div id="lm-links" class="lm-row">
+          <button type="button" id="btn-adp-lot">Hitung lot</button>
+          <button type="button" id="btn-adp-journal">Catat jurnal</button>
         </div>
-      </div>
-
-      <!-- Baris 2: Satu Keputusan Utama -->
-      <div class="adp-verdict-hero is-standby" id="adp-decision-strip">
-        <div class="adp-verdict-kicker-row">
-          <span class="adp-status-text" id="adp-status-tag">Pantau</span>
-          <span class="adp-sep" aria-hidden="true">·</span>
-          <span class="adp-side-text" id="adp-side-tag">Tunggu</span>
-          <span class="adp-sep" aria-hidden="true">·</span>
-          <span class="adp-target-text" id="adp-target-mode-tag">Sinkron dengan Chart Gold</span>
-        </div>
-        <h2 class="adp-verdict-title" id="adp-playbook-name">Memindai Kondisi Pasar…</h2>
-        <p class="adp-verdict-cue" id="adp-headline-cue">Sedang menyelaraskan arah tren dan area harga dari Chart Gold…</p>
-      </div>
-
-      <section class="map-review" aria-label="Alasan keputusan">
-        <p id="map-story"></p><strong id="map-invalid"></strong>
-        <details><summary id="map-review-title">Pemeriksaan setup</summary>
-          <div id="map-checks"></div><p id="map-news"></p>
-        </details>
-        <div id="map-health" aria-label="Kesehatan data">Menunggu sumber harga</div>
+        <form id="lm-start">
+          <label>Harga entry broker<input id="lm-fill" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
+          <button type="submit">Pantau posisi</button>
+        </form>
+        <button type="button" id="lm-stop" hidden>Akhiri pemantauan</button>
+        <small>Panduan manual saat Mapping aktif. Jalankan order dan ubah SL di broker.</small>
       </section>
-      <!-- Area Pantau Chart Gold (Tampil saat Auto menahan posisi) -->
-      <div class="adp-watch-zones" id="adp-watch-zones" aria-label="Area Pantau Chart Gold" hidden>
-        <div class="adp-watch-row">
-          <span class="adp-watch-k is-sell">Area Jual (Atas)</span>
-          <strong class="adp-watch-v" id="adp-watch-upper">—</strong>
-        </div>
-        <div class="adp-watch-row">
-          <span class="adp-watch-k is-buy">Area Beli (Bawah)</span>
-          <strong class="adp-watch-v" id="adp-watch-lower">—</strong>
-        </div>
-      </div>
-
-      <!-- Baris 3: Tiga Angka Utama -->
-      <div class="adp-three-nums" id="adp-three-nums" aria-label="Tiga Angka Rencana Trading">
-        <div class="adp-metric-block">
-          <span class="adp-metric-lbl">Titik Entry</span>
-          <strong class="adp-metric-val is-muted" id="adp-plan-entry">—</strong>
-          <span class="adp-metric-sub" id="adp-m5-state-label">Menunggu peluang valid</span>
-        </div>
-        <div class="adp-metric-block">
-          <span class="adp-metric-lbl">Batas Rugi (SL)</span>
-          <strong class="adp-metric-val is-muted" id="adp-plan-sl">—</strong>
-          <span class="adp-metric-sub" id="adp-risk-badge">Risiko —</span>
-        </div>
-        <div class="adp-metric-block">
-          <span class="adp-metric-lbl">Target Profit (TP)</span>
-          <strong class="adp-metric-val is-muted" id="adp-plan-swing-tp">—</strong>
-          <span class="adp-metric-sub" id="adp-target-bep-sub">BEP — · Target lanjut —</span>
-        </div>
-      </div>
-
-      <!-- Baris 4: Aksi Cepat -->
-      <div class="adp-calm-actions">
-        <button type="button" class="adp-cta-primary" id="btn-adp-lot">Hitung Lot &amp; Risiko</button>
-        <div class="adp-calm-sec-group">
-          <button type="button" class="adp-cta-sec" id="btn-adp-alarm">Pasang Alarm</button>
-          <button type="button" class="adp-cta-sec" id="btn-adp-journal">Catat Jurnal</button>
-        </div>
-      </div>
-
-      <!-- Baris 5: Detail Lanjutan (Tertutup Default) -->
-      <div class="adp-disclosures">
-        <!-- Disclosure A: Aturan Geser SL & Level Konfirmasi M5 -->
-        <details class="adp-disclosure" id="adp-disc-trailing">
-          <summary class="adp-disclosure-sum">
-            <span class="adp-disclosure-title">Aturan Geser SL (BEP &amp; Kunci Profit) + Level M5</span>
-            <span class="adp-disclosure-meta" id="adp-disc-trail-meta">R-Step 1.2R</span>
-          </summary>
-          <div class="adp-disclosure-body adp-disc-two-col">
-            <section class="adp-sub-col" aria-label="Tangga Geser SL">
-              <div class="adp-col-head">
-                <span>Aturan Geser SL</span>
-                <div class="cockpit-session-switch cockpit-trail-switch" role="group" aria-label="Pilih cara hitung geser SL">
-                  <button type="button" id="btn-trail-mode-rstep" class="cockpit-session-btn is-active" data-trail-mode="R_STEP" aria-pressed="true" title="Otomatis berdasarkan rasio risiko (BEP +1.2R, kunci +1R di +2.2R)">R-Step 1.2R</button>
-                  <button type="button" id="btn-trail-mode-fixed" class="cockpit-session-btn" data-trail-mode="FIXED_USD" aria-pressed="false" title="Berdasarkan jarak pips (+80p BEP, +150p kunci +50p)">Pips 80/150</button>
-                </div>
-              </div>
-              <span class="adp-col-sub" id="adp-trail-mode-caption">R-Step (+1.2R BEP ≤ TP1 · +2.2R Kunci +1R)</span>
-              <table class="adp-trail-table" aria-label="Tangga Proteksi Profit">
-                <thead>
-                  <tr>
-                    <th>Tahap</th>
-                    <th>Saat Harga</th>
-                    <th>Geser SL →</th>
-                  </tr>
-                </thead>
-                <tbody id="adp-trail-tbody">
-                  <tr><td colspan="3" class="adp-trail-empty">Menghitung tangga geser SL…</td></tr>
-                </tbody>
-              </table>
-            </section>
-
-            <section class="adp-sub-col" aria-label="Level Konfirmasi M5 dan Zona Besar">
-              <div class="adp-col-head">
-                <span>Konfirmasi M5 &amp; Area Besar</span>
-                <span class="adp-col-sub" id="adp-plan-runner-tp">—</span>
-              </div>
-              <div class="adp-kv-list">
-                <div class="adp-kv-row">
-                  <span>Konfirmasi Beli (Tembus Atas M5)</span>
-                  <strong class="adp-num is-buy" id="adp-m5-high">—</strong>
-                </div>
-                <div class="adp-kv-row">
-                  <span>Konfirmasi Jual (Tembus Bawah M5)</span>
-                  <strong class="adp-num is-sell" id="adp-m5-low">—</strong>
-                </div>
-                <div class="adp-kv-row">
-                  <span>Sapuan Likuiditas Terakhir</span>
-                  <strong class="adp-num" id="adp-sweep-state">Belum ada</strong>
-                </div>
-                <div class="adp-kv-row">
-                  <span>Hambatan Zona Besar (H4/H1)</span>
-                  <strong class="adp-num" id="adp-htf-radar">Bebas hambatan zona H4/H1</strong>
-                </div>
-              </div>
-            </section>
-          </div>
-        </details>
-
-        <!-- Disclosure B: 4 Skenario Pasar & Arah 4 Timeframe (Disembunyikan agar tidak duplikat dengan Konteks Pasar) -->
-        <details class="adp-disclosure" id="adp-disc-playbooks" hidden>
-          <summary class="adp-disclosure-sum">
-            <span class="adp-disclosure-title">Detail Kondisi Pasar (4 Timeframe &amp; 4 Skenario)</span>
-            <span class="adp-disclosure-meta" id="adp-disc-pb-meta">4 Skenario · 4-TF</span>
-          </summary>
-          <div class="adp-disclosure-body">
-            <div class="adp-telemetry-bar">
-              <span class="adp-tel-group">
-                <strong id="adp-regime-badge" class="adp-regime-inline is-balanced">Tren Sehat</strong>
-                <span class="adp-sep" aria-hidden="true">·</span>
-                <span id="adp-regime-metrics" class="adp-mono-meta">ER — · ATR% — · M5 ATR —</span>
-              </span>
-              <div class="adp-tf-inline" aria-label="Arah Struktur 4 Timeframe">
-                <span class="adp-tf-item" id="adp-tf-h4">H4 <b id="adp-tf-h4-val">—</b></span>
-                <span class="adp-tf-item" id="adp-tf-h1">H1 <b id="adp-tf-h1-val">—</b></span>
-                <span class="adp-tf-item" id="adp-tf-m15">M15 <b id="adp-tf-m15-val">—</b></span>
-                <span class="adp-tf-item" id="adp-tf-m5">M5 <b id="adp-tf-m5-val">—</b></span>
-              </div>
-            </div>
-            <div class="adp-kz-inline" role="group" aria-label="3 Jam Aktif Utama WITA">
-              <span class="adp-kz-lbl">Jam Ramai:</span>
-              <span class="adp-kz-text" id="adp-kz-asia" data-kz="ASIA_KZ">Asia ~09 WITA</span>
-              <span class="adp-sep" aria-hidden="true">·</span>
-              <span class="adp-kz-text" id="adp-kz-london" data-kz="LONDON_KZ">London ~14 WITA</span>
-              <span class="adp-sep" aria-hidden="true">·</span>
-              <span class="adp-kz-text" id="adp-kz-ny" data-kz="NY_KZ">NY ~22/23 WITA</span>
-              <span class="adp-tier-inline" id="adp-tier-tag" hidden></span>
-            </div>
-            <div class="adp-playbook-list" id="adp-playbook-matrix" aria-label="Status 4 Skenario Pasar"></div>
-          </div>
-        </details>
-      </div>
-
-      <button type="button" class="adp-pattern-quick-link" id="btn-open-patterns-tab" hidden>
-        <span class="adp-pattern-quick-title">Bandingkan Pola Historis XAU/USD (2019–2026)</span>
-        <span class="adp-pattern-quick-meta" id="adp-pattern-quick-meta">Buka Pola Historis →</span>
-      </button>
     </article>
-
-    <!-- ══════════════════════════════════════
-         2. PETA LENGKAP: ARAH 3 TIMEFRAME & POSISI RANGE (Tertutup Default)
-         ══════════════════════════════════════ -->
-    <details class="cockpit-deep-drawer" id="mapping-deep-analysis-drawer" open>
+    <div hidden inert aria-hidden="true" id="lm-legacy">
+    <details class="cockpit-deep-drawer" id="mapping-deep-analysis-drawer">
       <summary class="cockpit-deep-summary">
         <div class="cockpit-deep-summary-left">
           <span class="cockpit-deep-title">Peta Lengkap: Arah 3 Timeframe &amp; Posisi Range</span>
@@ -837,6 +668,7 @@
       </section>
     </article>
     </div>
+    </div>
     </div><!-- /#cockpit-view-execution -->
 
     <!-- ══════════════════════════════════════
@@ -850,10 +682,10 @@
     <details class="map-review"><summary>Riwayat setup di perangkat</summary>
       <p>Pemantauan harga saat layar aktif. Hasil sentuhan tidak membuktikan transaksi broker.</p><div id="map-log"></div>
     </details>
-    <article class="cockpit-card adaptive-audit-card" id="card-adaptive-audit" aria-label="Audit Live Adaptive Multi-Playbook">
+    <article class="cockpit-card adaptive-audit-card" id="card-adaptive-audit" aria-label="Simulasi Mapping">
       <div class="cockpit-card-head adp-audit-head">
         <div class="cockpit-card-title">
-          <h3>Audit Playbook Adaptif</h3>
+          <h3>Replay Mapping</h3>
         </div>
         <span class="adp-audit-meta-inline" id="adp-audit-mode-badge">Simulasi candle tertutup</span>
       </div>
@@ -863,14 +695,14 @@
         <div class="adp-audit-kpi"><span>Net R</span><strong id="adp-audit-netr">—</strong></div>
         <div class="adp-audit-kpi"><span>Profit Factor</span><strong id="adp-audit-pf">—</strong></div>
       </div>
-      <p class="map-review">Replay candle yang tersedia · biaya spread dan slippage 0,35 USD per ons · tanpa komisi atau kalender historis. SL dihitung dahulu bila kedua batas tersentuh.</p>
+      <p class="map-review">Replay candle yang tersedia · biaya dari Analisis · tanpa kalender historis. SL dihitung dahulu bila kedua batas tersentuh.</p>
       <div class="adp-audit-pb-line" id="adp-audit-pb-strip"></div>
       <div class="adp-audit-table-wrap">
-        <table class="adp-audit-table" aria-label="Daftar Trade Adaptive Playbook Terakhir">
+        <table class="adp-audit-table" aria-label="Daftar Trade Mapping Terakhir">
           <thead>
             <tr>
               <th>Waktu (WITA)</th>
-              <th>Playbook</th>
+              <th>Metode</th>
               <th>Arah</th>
               <th>Entry / SL</th>
               <th>Peak</th>
@@ -884,111 +716,8 @@
       </div>
     </article>
 
-    <!-- ══════════════════════════════════════
-         5. ARSIP RIWAYAT POI & KALENDER 180 HARI (Tertutup Default)
-         ══════════════════════════════════════ -->
-    <details class="cockpit-deep-drawer" id="mapping-poi-archive-drawer">
-      <summary class="cockpit-deep-summary">
-        <div class="cockpit-deep-summary-left">
-          <span class="cockpit-deep-title">Arsip Reaksi POI &amp; Kalender 180 Hari</span>
-          <span class="cockpit-deep-sub">Rekap zona M15/M5 · Timeline · Kalender Bulanan</span>
-        </div>
-        <svg class="cockpit-deep-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-      </summary>
-      <div class="cockpit-deep-body">
-    <article class="cockpit-card history-cockpit-card" id="mapping-history-card" aria-label="Riwayat Reaksi Market dan Hasil POI">
-      <div class="history-cockpit-head">
-        <div class="history-title-group">
-          <div class="cockpit-card-title">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="9"></circle>
-              <polyline points="12 7 12 12 15.5 14"></polyline>
-            </svg>
-            <h3>Riwayat Reaksi &amp; POI <button type="button" class="amy-info-btn" data-info-tip="Rekap otomatis 30 jam terakhir dari candle tertutup M15/M5 + arsip detail 180 hari, ringkasan kalender permanen, dan sinkronisasi GitHub Cloud Sync." aria-label="Info riwayat POI" aria-expanded="false">i</button></h3>
-          </div>
-          <div class="history-range-switch" id="history-range-switch" role="group" aria-label="Filter rentang waktu riwayat">
-            <button type="button" class="history-range-btn is-active" id="history-range-today" data-history-range="TODAY" aria-pressed="true">Hari Ini</button>
-            <button type="button" class="history-range-btn" id="history-range-7d" data-history-range="7D" aria-pressed="false">7 Hari</button>
-          </div>
-        </div>
 
-        <div class="history-segmented history-segmented--three" role="tablist" aria-label="Pilih tampilan riwayat Mapping">
-          <button type="button" role="tab" id="tab-history-poi" class="history-tab-btn is-active" data-history-tab="POI" aria-selected="true" aria-controls="panel-history-poi">
-            <span>Hasil POI</span>
-            <span class="history-tab-count" id="history-poi-count">0</span>
-          </button>
-          <button type="button" role="tab" id="tab-history-timeline" class="history-tab-btn" data-history-tab="TIMELINE" aria-selected="false" aria-controls="panel-history-timeline">
-            <span>Timeline</span>
-            <span class="history-tab-count" id="history-timeline-count">0</span>
-          </button>
-          <button type="button" role="tab" id="tab-history-calendar" class="history-tab-btn" data-history-tab="CALENDAR" aria-selected="false" aria-controls="panel-history-calendar">
-            <span>Kalender</span>
-            <span class="history-tab-count" id="history-calendar-count">0</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Skor Rekap POI -->
-      <div class="history-scorebar" id="history-poi-scorebar" aria-live="polite">
-        <span class="history-score-main" id="history-score-main">Memindai jejak POI hari ini…</span>
-        <div class="history-score-chips" id="history-score-chips"></div>
-      </div>
-
-      <!-- Panel 1: Hasil POI -->
-      <section id="panel-history-poi" class="history-panel" role="tabpanel" aria-labelledby="tab-history-poi">
-        <div class="history-list" id="history-poi-list">
-          <div class="history-empty">Memuat riwayat sentuhan POI…</div>
-        </div>
-        <div class="poi-quant-health" id="history-quant-scorecard" hidden aria-label="Kesehatan Sistem Quant"></div>
-        <div class="poi-breakdown-wrap" id="history-poi-breakdown" hidden aria-label="Performa Zona dan Sesi POI"></div>
-      </section>
-
-      <!-- Panel 2: Timeline Market -->
-      <section id="panel-history-timeline" class="history-panel" role="tabpanel" aria-labelledby="tab-history-timeline" hidden>
-        <div class="history-list" id="history-timeline-list">
-          <div class="history-empty">Memuat jejak kejadian market…</div>
-        </div>
-      </section>
-
-      <!-- Panel 3: Kalender Reaksi & POI Bulanan -->
-      <section id="panel-history-calendar" class="history-panel" role="tabpanel" aria-labelledby="tab-history-calendar" hidden>
-        <div class="poi-cal-nav">
-          <button type="button" class="poi-cal-nav-btn" id="btn-poi-cal-prev" aria-label="Bulan sebelumnya">‹</button>
-          <div class="poi-cal-title-wrap">
-            <strong class="poi-cal-month-label" id="poi-cal-month-label">—</strong>
-            <span class="poi-cal-sub-meta" id="poi-cal-sub-meta">Arsip 180 hari detail · ringkasan permanen</span>
-          </div>
-          <button type="button" class="poi-cal-nav-btn" id="btn-poi-cal-next" aria-label="Bulan berikutnya">›</button>
-        </div>
-        <div class="poi-cal-backfill-bar">
-          <button type="button" class="poi-cal-backfill-btn" id="btn-poi-cal-backfill-30d">Tarik Riwayat 30 Hari</button>
-          <span class="poi-cal-backfill-status" id="poi-cal-backfill-status" aria-live="polite">Isi otomatis 30 hari terakhir (H1 + M15 + M5 · v8)</span>
-        </div>
-        <div class="poi-cal-grid-wrap" id="poi-cal-grid-wrap"></div>
-        <div class="poi-cal-legend" aria-label="Keterangan warna kalender">
-          <span class="poi-cal-legend-item is-win">Profit (+R)</span>
-          <span class="poi-cal-legend-item is-neutral">Impas / Aktif</span>
-          <span class="poi-cal-legend-item is-loss">Rugi (&minus;R)</span>
-        </div>
-        <div class="poi-cal-day-detail" id="poi-cal-day-detail"></div>
-      </section>
-
-      <div class="history-footer-row" id="history-footer-row" hidden>
-        <button type="button" class="history-more-btn" id="btn-history-toggle-all">Tampilkan semua</button>
-        <button type="button" class="history-clear-btn" id="btn-history-clear" title="Hapus riwayat lokal yang tersimpan">Reset Riwayat</button>
-      </div>
-    </article>
-      </div><!-- /.cockpit-deep-body -->
-    </details><!-- /#mapping-poi-archive-drawer -->
-
-    </div><!-- /#cockpit-view-audit -->
-
-    <!-- ══════════════════════════════════════
-         TAB 3: POLA HISTORIS XAU/USD (Evidence-Based Pattern Matching)
-         ══════════════════════════════════════ -->
-    <div id="cockpit-view-patterns" class="cockpit-workspace-panel" role="tabpanel" aria-labelledby="tab-workspace-pattern" hidden>
-    <details class="map-review" open><summary>Peta likuiditas</summary><div id="map-pools"></div></details>
-      <!-- Strip Kontrol Pola Historis -->
+    <details class="map-review" id="lm-patterns"><summary>Pola historis</summary>
       <article class="cockpit-card pat-controls-card" aria-label="Pengaturan Pencarian Pola Historis">
         <div class="pat-controls-top">
           <div class="pat-controls-title-wrap">
@@ -1116,6 +845,139 @@
           </table>
         </div>
       </article>
+    </details>
+    <!-- ══════════════════════════════════════
+         5. ARSIP RIWAYAT POI & KALENDER 180 HARI (Tertutup Default)
+         ══════════════════════════════════════ -->
+    <details class="cockpit-deep-drawer" id="mapping-poi-archive-drawer">
+      <summary class="cockpit-deep-summary">
+        <div class="cockpit-deep-summary-left">
+          <span class="cockpit-deep-title">Arsip Reaksi POI &amp; Kalender 180 Hari</span>
+          <span class="cockpit-deep-sub">Rekap zona M15/M5 · Timeline · Kalender Bulanan</span>
+        </div>
+        <svg class="cockpit-deep-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </summary>
+      <div class="cockpit-deep-body">
+    <article class="cockpit-card history-cockpit-card" id="mapping-history-card" aria-label="Riwayat Reaksi Market dan Hasil POI">
+      <div class="history-cockpit-head">
+        <div class="history-title-group">
+          <div class="cockpit-card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <polyline points="12 7 12 12 15.5 14"></polyline>
+            </svg>
+            <h3>Riwayat Reaksi &amp; POI <button type="button" class="amy-info-btn" data-info-tip="Rekap otomatis 30 jam terakhir dari candle tertutup M15/M5 + arsip detail 180 hari, ringkasan kalender permanen, dan sinkronisasi GitHub Cloud Sync." aria-label="Info riwayat POI" aria-expanded="false">i</button></h3>
+          </div>
+          <div class="history-range-switch" id="history-range-switch" role="group" aria-label="Filter rentang waktu riwayat">
+            <button type="button" class="history-range-btn is-active" id="history-range-today" data-history-range="TODAY" aria-pressed="true">Hari Ini</button>
+            <button type="button" class="history-range-btn" id="history-range-7d" data-history-range="7D" aria-pressed="false">7 Hari</button>
+          </div>
+        </div>
+
+        <div class="history-segmented history-segmented--three" role="tablist" aria-label="Pilih tampilan riwayat Mapping">
+          <button type="button" role="tab" id="tab-history-poi" class="history-tab-btn is-active" data-history-tab="POI" aria-selected="true" aria-controls="panel-history-poi">
+            <span>Hasil POI</span>
+            <span class="history-tab-count" id="history-poi-count">0</span>
+          </button>
+          <button type="button" role="tab" id="tab-history-timeline" class="history-tab-btn" data-history-tab="TIMELINE" aria-selected="false" aria-controls="panel-history-timeline">
+            <span>Timeline</span>
+            <span class="history-tab-count" id="history-timeline-count">0</span>
+          </button>
+          <button type="button" role="tab" id="tab-history-calendar" class="history-tab-btn" data-history-tab="CALENDAR" aria-selected="false" aria-controls="panel-history-calendar">
+            <span>Kalender</span>
+            <span class="history-tab-count" id="history-calendar-count">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Skor Rekap POI -->
+      <div class="history-scorebar" id="history-poi-scorebar" aria-live="polite">
+        <span class="history-score-main" id="history-score-main">Memindai jejak POI hari ini…</span>
+        <div class="history-score-chips" id="history-score-chips"></div>
+      </div>
+
+      <!-- Panel 1: Hasil POI -->
+      <section id="panel-history-poi" class="history-panel" role="tabpanel" aria-labelledby="tab-history-poi">
+        <div class="history-list" id="history-poi-list">
+          <div class="history-empty">Memuat riwayat sentuhan POI…</div>
+        </div>
+        <div class="poi-quant-health" id="history-quant-scorecard" hidden aria-label="Kesehatan Sistem Quant"></div>
+        <div class="poi-breakdown-wrap" id="history-poi-breakdown" hidden aria-label="Performa Zona dan Sesi POI"></div>
+      </section>
+
+      <!-- Panel 2: Timeline Market -->
+      <section id="panel-history-timeline" class="history-panel" role="tabpanel" aria-labelledby="tab-history-timeline" hidden>
+        <div class="history-list" id="history-timeline-list">
+          <div class="history-empty">Memuat jejak kejadian market…</div>
+        </div>
+      </section>
+
+      <!-- Panel 3: Kalender Reaksi & POI Bulanan -->
+      <section id="panel-history-calendar" class="history-panel" role="tabpanel" aria-labelledby="tab-history-calendar" hidden>
+        <div class="poi-cal-nav">
+          <button type="button" class="poi-cal-nav-btn" id="btn-poi-cal-prev" aria-label="Bulan sebelumnya">‹</button>
+          <div class="poi-cal-title-wrap">
+            <strong class="poi-cal-month-label" id="poi-cal-month-label">—</strong>
+            <span class="poi-cal-sub-meta" id="poi-cal-sub-meta">Arsip 180 hari detail · ringkasan permanen</span>
+          </div>
+          <button type="button" class="poi-cal-nav-btn" id="btn-poi-cal-next" aria-label="Bulan berikutnya">›</button>
+        </div>
+        <div class="poi-cal-backfill-bar">
+          <button type="button" class="poi-cal-backfill-btn" id="btn-poi-cal-backfill-30d">Tarik Riwayat 30 Hari</button>
+          <span class="poi-cal-backfill-status" id="poi-cal-backfill-status" aria-live="polite">Isi otomatis 30 hari terakhir (H1 + M15 + M5 · v8)</span>
+        </div>
+        <div class="poi-cal-grid-wrap" id="poi-cal-grid-wrap"></div>
+        <div class="poi-cal-legend" aria-label="Keterangan warna kalender">
+          <span class="poi-cal-legend-item is-win">Profit (+R)</span>
+          <span class="poi-cal-legend-item is-neutral">Impas / Aktif</span>
+          <span class="poi-cal-legend-item is-loss">Rugi (&minus;R)</span>
+        </div>
+        <div class="poi-cal-day-detail" id="poi-cal-day-detail"></div>
+      </section>
+
+      <div class="history-footer-row" id="history-footer-row" hidden>
+        <button type="button" class="history-more-btn" id="btn-history-toggle-all">Tampilkan semua</button>
+        <button type="button" class="history-clear-btn" id="btn-history-clear" title="Hapus riwayat lokal yang tersimpan">Reset Riwayat</button>
+      </div>
+    </article>
+      </div><!-- /.cockpit-deep-body -->
+    </details><!-- /#mapping-poi-archive-drawer -->
+
+    </div><!-- /#cockpit-view-audit -->
+
+    <!-- ══════════════════════════════════════
+         TAB 3: POLA HISTORIS XAU/USD (Evidence-Based Pattern Matching)
+         ══════════════════════════════════════ -->
+    <div id="cockpit-view-patterns" class="cockpit-workspace-panel" role="tabpanel" aria-labelledby="tab-workspace-pattern" hidden>
+
+    <section class="lm-analysis map-review">
+      <h3>Struktur dan range</h3>
+      <div id="lm-structure"></div>
+      <p id="lm-ote"></p>
+      <h3 id="map-review-title">Konfirmasi M5</h3>
+      <div id="lm-signal"></div>
+      <div id="map-checks"></div>
+      <p id="map-news"></p><div id="map-health"></div>
+      <details open><summary>Peta likuiditas</summary><div id="map-pools"></div></details>
+      <details><summary>Simulasi arah</summary>
+        <div class="lm-row">
+              <button type="button" class="adp-mode-btn is-active" id="btn-adp-mode-auto" data-adp-mode="AUTO" aria-pressed="true">Auto</button>
+              <button type="button" class="adp-mode-btn" id="btn-adp-mode-buy" data-adp-mode="BUY" aria-pressed="false">BUY</button>
+              <button type="button" class="adp-mode-btn" id="btn-adp-mode-sell" data-adp-mode="SELL" aria-pressed="false">SELL</button>
+
+        </div>
+        <p id="lm-simulation"></p>
+      </details>
+      <details><summary>Biaya XAU/USD · USD per ons</summary>
+        <form id="lm-costs">
+          <label>Spread<input type="number" id="lm-spread" min="0" step="0.01" inputmode="decimal" required></label>
+          <label>Slippage<input type="number" id="lm-slip" min="0" step="0.01" inputmode="decimal" required></label>
+          <label>Komisi total<input type="number" id="lm-fee" min="0" step="0.01" inputmode="decimal" required></label>
+          <button type="submit">Simpan biaya</button>
+        </form>
+        <small id="lm-total"></small>
+      </details>
+    </section>
     </div><!-- /#cockpit-view-patterns -->
 
     <!-- ── Hidden Sync Timestamp Compat ── -->

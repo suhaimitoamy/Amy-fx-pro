@@ -595,20 +595,21 @@ test('v13 Regression: Manual SELL in H4/H1 Bear + M15 Bull + DR 47% (Discount) +
   }
 });
 
-test('Phone & Web/API notification pipeline (api/scalper-setups, dashboard-v2, DriverSetupSyncWorker, NotificationGate, MainActivity) aligns with Adaptive Multi-Playbook v13', () => {
+test('Phone & Web/API notification pipeline (api/scalper-setups, dashboard-v2, DriverSetupSyncWorker, NotificationGate, MainActivity) uses closed M5 liquidity decisions and retains the old API payload', () => {
   const apiSrc = fs.readFileSync('api/scalper-setups.js', 'utf8');
   assert.match(apiSrc, /analyzeAdaptivePlaybook/);
   assert.match(apiSrc, /adaptivePlaybook/);
 
   const dashSrc = fs.readFileSync('app/src/main/assets/apps/mapping/js/ict-workspace/dashboard-v2.js', 'utf8');
-  assert.match(dashSrc, /dispatchAdaptivePlaybookNotifications/);
-  assert.match(dashSrc, /evaluateAdaptiveNotificationEvents/);
-
+  assert.match(apiSrc,/context\.liquidityMap/);
+  assert.match(dashSrc,/renderMap\(/);
+  assert.match(dashSrc,/bindMapScreen/);
   const workerSrc = fs.readFileSync('app/src/main/java/com/amyelitesuite/DriverSetupSyncWorker.kt', 'utf8');
-  assert.match(workerSrc, /processAdaptivePlaybookAlerts/);
-  assert.match(workerSrc, /Terkonfirmasi M5/);
-  assert.match(workerSrc, /Siaga di Lokasi/);
-  assert.match(workerSrc, /Perisai Whipsaw Aktif/);
+  assert.match(workerSrc,/optJSONObject\("liquidityMap"\)/);
+  assert.match(workerSrc,/optLong\("expiresAt"\) <= now/);
+  assert.match(workerSrc,/WAIT_RETRACEMENT/);
+  assert.match(workerSrc,/ENTRY_READY/);
+  assert.doesNotMatch(workerSrc,/processAdaptivePlaybookAlerts|active_adaptive_setup_json/);
 
   const gateSrc = fs.readFileSync('app/src/main/java/com/amyelitesuite/AmyFxNotificationGate.java', 'utf8');
   assert.match(gateSrc, /terkonfirmasi m5/);
@@ -1060,16 +1061,13 @@ test('unifiedDr single source of truth & alignmentCategory clearly separate WAIT
   assert.match(sellCounter.verdictTitle, /Melawan Arah Tren Utama/i);
 });
 
-test('Mapping cockpit HTML preserves Chart Gold parity, hides duplicate POI setup card, and keeps R-Step inside disclosure', () => {
+test('Mapping cockpit HTML preserves Chart Gold parity, hides duplicate POI setup card, and replaces R-Step with M5 position tracking', () => {
   const html = fs.readFileSync('app/src/main/assets/apps/mapping/index.html', 'utf8');
   assert.match(html, /class="price-map gold-price-panel"/);
   assert.match(html, /id="card-poi-cockpit"[^>]*hidden/);
-  const adpDiscTrailing = html.slice(html.indexOf('id="adp-disc-trailing"'));
-  const closeDiscIdx = adpDiscTrailing.indexOf('</details>');
-  assert.ok(closeDiscIdx > 0);
-  const trailingSection = adpDiscTrailing.slice(0, closeDiscIdx);
-  assert.match(trailingSection, /id="btn-trail-mode-rstep"/);
-  assert.match(trailingSection, /id="btn-trail-mode-fixed"/);
+  assert.doesNotMatch(html,/id="btn-trail-mode-(fixed|rstep)"/);
+  assert.match(html,/id="lm-order" hidden/);
+  assert.match(html,/id="lm-start"/);
+  assert.match(html,/id="lm-stop"/);
+  assert.match(html,/Market<.*Analisis<.*Riwayat</s);
 });
-
-

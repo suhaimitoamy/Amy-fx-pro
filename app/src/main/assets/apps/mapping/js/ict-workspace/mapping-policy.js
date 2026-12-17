@@ -1,3 +1,16 @@
+export function frameHealth({m5,m15,h1,h4,nowMs}) {
+  const tf = {};
+  for (const [key,bars,period,maxAge,min] of [
+    ['M5',m5,300,900,20],['M15',m15,900,2100,22],['H1',h1,3600,10800,12],['H4',h4,14400,21600,12]
+  ]) {
+    const end = bars.at(-1)?.t + period;
+    const age = Math.floor(nowMs/1000) - end;
+    const gap = bars.length > 1 && bars.at(-1).t - bars.at(-2).t !== period;
+    tf[key] = { end, age, gap, valid: bars.length >= min && age >= 0 && age <= maxAge && !gap };
+  }
+  return tf;
+}
+
 // One decision for foreground, background alerts and closed-bar replay.
 export function completeH4(h1, aggregate) {
   const times = new Set(h1.map(b => b.t));
@@ -8,15 +21,7 @@ export function completeH4(h1, aggregate) {
 export function assessMapping({h1,h4,m15,m5,nowMs,news,degraded,playbook,manual,
   side,alignment,trendConflict,locationConflict,aligned,entry,entryType,sl,tp,
   livePrice,atr5,zone,htfReady,drSpan}) {
-  const tf = {};
-  for (const [key,bars,period,maxAge,min] of [
-    ['M5',m5,300,900,20],['M15',m15,900,2100,22],['H1',h1,3600,10800,12],['H4',h4,14400,21600,12]
-  ]) {
-    const end = bars.at(-1)?.t + period;
-    const age = Math.floor(nowMs/1000) - end;
-    const gap = bars.length > 1 && bars.at(-1).t - bars.at(-2).t !== period;
-    tf[key] = { end, age, gap, valid: bars.length >= min && age >= 0 && age <= maxAge && !gap };
-  }
+  const tf = frameHealth({m5,m15,h1,h4,nowMs});
   const fresh = !degraded && Object.values(tf).every(x => x.valid);
   const buy = side === 'BUY', sign = buy ? 1 : -1;
   const risk = (entry - sl)*sign;

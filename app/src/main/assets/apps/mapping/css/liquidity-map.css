@@ -1,0 +1,42 @@
+#app .gold-price-panel[hidden],#app .lm-strip[hidden],#app .lm-market [hidden],
+#app [id^="cockpit-view-"][hidden],#app #lm-legacy,#app #chart-dealing-range-badge{display:none!important}
+body.amyfx-module--ict #gold-chart-workspace:not(.is-fullscreen) #chart{
+  min-height:260px!important;height:clamp(260px,55vh,580px)!important;height:clamp(260px,55svh,580px)!important
+}
+#app .ict-dashboard-scroll{gap:8px}
+#app .cockpit-mode-bar{padding:0}
+#app .gold-price-panel{margin:0}
+#app .lm-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;font:600 12px/1.6 var(--ck-mono)}
+.lm-market,.lm-analysis{color:var(--ck-text-secondary);font-size:14px;line-height:1.48;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.lm-market{padding:8px 4px 16px}
+.lm-row,.lm-market form,.lm-analysis form{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:8px}
+.lm-market p,.lm-analysis p{margin:6px 0}
+.lm-market small,.lm-analysis small{color:var(--ck-muted);font-size:12px}
+.lm-market [data-tone="BUY"],.lm-strip [data-tone="BUY"]{color:var(--ck-buy)}
+.lm-market [data-tone="SELL"],.lm-strip [data-tone="SELL"]{color:var(--ck-sell)}
+.lm-market [data-tone="WAIT"]{color:var(--ck-warn)}
+.lm-market [data-tone="WATCH"],.lm-strip [data-tone="WATCH"]{color:var(--ck-muted)}
+.lm-market [data-tone="REACTION"]{color:#fb923c}
+:is(html[data-theme="light"],html[data-amyfx-theme="light"]) .lm-market [data-tone="REACTION"]{color:#ad4d0e}
+#lm-bias{font-size:17px}
+#lm-status{font-size:12px;font-weight:700}
+#lm-zones>div{border-inline-start:3px solid currentColor;padding:3px 10px;margin:8px 0}
+#lm-zones small{display:block}
+#lm-levels{flex:1;min-width:150px;font-size:13px}
+#lm-order,.lm-analysis details,.lm-analysis h3:not(:first-child){border-top:1px solid var(--ck-border-subtle);margin-top:12px;padding-top:10px}
+#lm-prices{white-space:pre-line;font:600 13px/1.7 var(--ck-mono);margin:6px 0}
+#app :is(.lm-market,.lm-analysis) :is(button,input){border-radius:9px;border:1px solid var(--ck-border-subtle);min-height:40px;padding:7px 10px;font-size:13px;font-weight:600;background:var(--ck-surface-inset);color:inherit}
+#app :is(.lm-market,.lm-analysis) button:is(:active,.is-active,[type="submit"]){color:var(--ck-gold);border-color:var(--ck-gold-border);background:var(--ck-gold-bg)}
+.lm-market form,.lm-analysis form{align-items:flex-end;margin-block:10px}
+:is(.lm-market,.lm-analysis) label{font-size:12px;flex:1 1 80px}
+:is(.lm-market,.lm-analysis) input{display:block;width:100%;min-width:0;box-sizing:border-box}
+#lm-links button{flex:1}
+.lm-analysis h3{font-size:15px;margin:0 0 6px;color:var(--ck-text)}
+#lm-structure,#lm-pools,#map-pools,#lm-ote,#lm-signal{white-space:pre-line}
+#lm-patterns div{white-space:normal}
+@media(max-width:640px){
+  #app .cockpit-mode-meta{display:block;font-size:10px}
+  #app .cockpit-mode-tabs{width:auto;flex:1 1 200px;grid-template-columns:repeat(3,1fr)}
+  #app .cockpit-mode-clock{font-size:10px;padding:0}
+  #app .lm-market{font-size:13px}
+}
