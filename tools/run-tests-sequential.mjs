@@ -23,6 +23,7 @@ const excerpt = (text, maxLines = 220) => String(text || '')
   .join('\n')
   .trim();
 
+const failures = [];
 for (const file of files) {
   const path = resolve(testsDir, file);
   const result = spawnSync(
@@ -50,7 +51,8 @@ for (const file of files) {
     ].join('\n');
     writeFileSync(failureReportPath, `${report}\n`, 'utf8');
     console.error(report);
-    process.exit(1);
+    failures.push(file);
+    continue;
   }
 
   if (result.status !== 0) {
@@ -63,10 +65,15 @@ for (const file of files) {
     ].join('\n');
     writeFileSync(failureReportPath, `${report}\n`, 'utf8');
     console.error(report);
-    process.exit(result.status || 1);
+    failures.push(file);
+    continue;
   }
 
   console.log(`PASS ${file}`);
 }
 
+if (failures.length) {
+  console.error('Failed regression files',failures);
+  process.exit(1);
+}
 console.log(`All ${files.length} Amy FX regression files passed without forced process exit.`);

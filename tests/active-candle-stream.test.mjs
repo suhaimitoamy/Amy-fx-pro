@@ -1,3 +1,4 @@
+import {nextLiveBar} from '../app/src/main/assets/apps/mapping/js/ict-workspace/live-bar.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -31,6 +32,7 @@ test('chart-view updateActiveCandle tracks live price ticks into forming bar and
       documentElement: { dataset: { amyfxTheme: 'light' } }
     },
     createIctCanvas: () => ({ update() {}, invalidate() {}, destroy() {} }),
+    nextLiveBar:(prev,price,stamp,period,last,seed)=>nextLiveBar(prev,price,stamp,period,last,seed,stamp),
     Date
   };
 
@@ -43,7 +45,7 @@ test('chart-view updateActiveCandle tracks live price ticks into forming bar and
   const view = context.createPriceChart({});
 
   // 1. Initial draw with closed candle at 14:00 (M15 duration = 900s)
-  const initialClosedTime = 1792392000; // Mon Oct 19 2026 14:00:00 GMT
+  const initialClosedTime = Date.parse('2026-10-19T14:00:00Z')/1000; // Mon Oct 19 2026 14:00:00 GMT
   const candles = [
     { time: initialClosedTime - 900, open: 4170, high: 4175, low: 4168, close: 4172 },
     { time: initialClosedTime, open: 4172, high: 4178, low: 4171, close: 4175 }
@@ -53,27 +55,28 @@ test('chart-view updateActiveCandle tracks live price ticks into forming bar and
   assert.equal(setDatas.length, 1);
   assert.equal(updates.length, 0);
 
-  // 2. A live price tick arrives at 14:05 (time = 1792392300)
-  // Active bar bucket for M15 should be 1792392900 (14:15)
-  const tickTimeMs = (initialClosedTime + 300) * 1000;
+  // A late tick inside the already closed bar cannot fabricate a future bar.
+  view.updateActiveCandle(4177.50, (initialClosedTime + 300)*1000);
+  assert.equal(updates.length, 0);
+  const tickTimeMs = (initialClosedTime + 900) * 1000;
   view.updateActiveCandle(4177.50, tickTimeMs);
 
   assert.equal(updates.length, 1);
   const bar1 = updates[0];
   assert.equal(bar1.time, initialClosedTime + 900); // 14:15
-  assert.equal(bar1.open, 4175); // Opened at previous close
+  assert.equal(bar1.open, 4177.50); // First tick after a gap
   assert.equal(bar1.high, 4177.50);
-  assert.equal(bar1.low, 4175);
+  assert.equal(bar1.low, 4177.50);
   assert.equal(bar1.close, 4177.50);
 
-  // 3. Higher price tick arrives at 14:06 -> High expands
+  // 3. Higher price tick arrives at 14:16 -> High expands
   view.updateActiveCandle(4182.00, tickTimeMs + 60000);
   assert.equal(updates.length, 2);
   const bar2 = updates[1];
   assert.equal(bar2.high, 4182.00);
   assert.equal(bar2.close, 4182.00);
 
-  // 4. Lower price tick arrives at 14:07 -> Low expands
+  // 4. Lower price tick arrives at 14:17 -> Low expands
   view.updateActiveCandle(4173.00, tickTimeMs + 120000);
   assert.equal(updates.length, 3);
   const bar3 = updates[2];
@@ -90,12 +93,12 @@ test('chart-view updateActiveCandle tracks live price ticks into forming bar and
   assert.equal(setDatas.length, 2);
 
   // 6. After draw(), new active bar starts for the subsequent period
-  const newTickTimeMs = (initialClosedTime + 1200) * 1000; // 14:20
+  const newTickTimeMs = (initialClosedTime + 1800) * 1000; // 14:30
   view.updateActiveCandle(4181.50, newTickTimeMs);
   assert.equal(updates.length, 4);
   const bar4 = updates[3];
   assert.equal(bar4.time, initialClosedTime + 1800); // 14:30 bucket
-  assert.equal(bar4.open, 4180); // Previous closed close
+  assert.equal(bar4.open, 4181.50); // First tick of the new bucket
   assert.equal(bar4.close, 4181.50);
 });
 
@@ -118,6 +121,7 @@ test('chart-view updateActiveCandle suppresses active candle synthesis during we
     window: { LightweightCharts: { createChart: () => chart }, addEventListener() {}, removeEventListener() {} },
     document: { documentElement: { dataset: {} } },
     createIctCanvas: () => ({ update() {}, invalidate() {}, destroy() {} }),
+    nextLiveBar:(prev,price,stamp,period,last,seed)=>nextLiveBar(prev,price,stamp,period,last,seed,stamp),
     Date
   };
 
