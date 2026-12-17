@@ -1,23 +1,23 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.498/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.499/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Candle Replay memakai Mapping dari candle tertutup, menampilkan struktur dan zona, serta membandingkan keputusan dengan hasil simulasi.",
-    "Latihan dengan empat grafik, mode tanggal tersembunyi, Fibonacci Extension, Stop Limit, TP parsial dan pengaturan biaya.",
-    "Putar mundur posisi baru dan tinjau drawdown, ekspektasi, MAE/MFE dan hasil per playbook di Riwayat."
+    "Mapping kini terbagi menjadi Market, Analisis, dan Riwayat. POI searah tren dan zona reaksi ditampilkan terpisah.",
+    "Konfirmasi M5 memakai candle tertutup, MSS, displacement, dan risiko setelah biaya. Tersedia panduan retracement, TP parsial, BE, dan trailing manual.",
+    "Candle Replay memakai logika Mapping terbaru dan mempertahankan posisi layar saat diputar."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.498/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.499/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950498,
-  "latest_version_name": "2.0.0-pro.498",
+  "latest_version_code": 950499,
+  "latest_version_name": "2.0.0-pro.499",
   "mandatory": false,
   "releaseDate": "2026-12-17",
   "release_notes": [
-    "Candle Replay memakai Mapping dari candle tertutup, menampilkan struktur dan zona, serta membandingkan keputusan dengan hasil simulasi.",
-    "Latihan dengan empat grafik, mode tanggal tersembunyi, Fibonacci Extension, Stop Limit, TP parsial dan pengaturan biaya.",
-    "Putar mundur posisi baru dan tinjau drawdown, ekspektasi, MAE/MFE dan hasil per playbook di Riwayat."
+    "Mapping kini terbagi menjadi Market, Analisis, dan Riwayat. POI searah tren dan zona reaksi ditampilkan terpisah.",
+    "Konfirmasi M5 memakai candle tertutup, MSS, displacement, dan risiko setelah biaya. Tersedia panduan retracement, TP parsial, BE, dan trailing manual.",
+    "Candle Replay memakai logika Mapping terbaru dan mempertahankan posisi layar saat diputar."
   ],
-  "version": "2.0.0-pro.498",
-  "versionCode": 950498,
-  "sha256": "1b954d0b679d4fd6457bbe70ed30db91b4c817e9e17dee2e54037b7baf4b58ce"
+  "version": "2.0.0-pro.499",
+  "versionCode": 950499,
+  "sha256": "ae73d420a453619a3e33265110dce42b9e8a7de99be2f92b0c7e900039162368"
 }
