@@ -1,4 +1,9 @@
 {
+  "2.0.0-pro.499": [
+    "Mapping kini terbagi menjadi Market, Analisis, dan Riwayat. POI searah tren dan zona reaksi ditampilkan terpisah.",
+    "Konfirmasi M5 memakai candle tertutup, MSS, displacement, dan risiko setelah biaya. Tersedia panduan retracement, TP parsial, BE, dan trailing manual.",
+    "Candle Replay memakai logika Mapping terbaru dan mempertahankan posisi layar saat diputar."
+  ],
   "2.0.0-pro.498": [
     "Candle Replay memakai Mapping dari candle tertutup, menampilkan struktur dan zona, serta membandingkan keputusan dengan hasil simulasi.",
     "Latihan dengan empat grafik, mode tanggal tersembunyi, Fibonacci Extension, Stop Limit, TP parsial dan pengaturan biaya.",
