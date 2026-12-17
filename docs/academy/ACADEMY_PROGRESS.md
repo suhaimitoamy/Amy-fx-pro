@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–07 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–08 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 63 |
+| Kerangka saja | 62 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 5 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 6 |
 | Naskah baru diterapkan di aplikasi | 0 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -20,7 +20,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | Level | Bab | Status |
 |---|---|---|
 | 1 · Fondasi trading | 01–06 | 01–02 disetujui, 03–06 selesai diperiksa, audit naskah selesai |
-| 2 · Market structure | 07–14 | 07 selesai diperiksa, 08–14 berupa kerangka |
+| 2 · Market structure | 07–14 | 07–08 selesai diperiksa, 09–14 berupa kerangka |
 | 3 · Liquidity | 15–23 | Kerangka |
 | 4 · Dealing range dan OTE | 24–29 | Kerangka |
 | 5 · Point of Interest | 30–37 | Kerangka |
@@ -106,9 +106,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Pemeriksaan** — Tiga akhir candle 15.10, dua high setara, satu candle dengan dua tanda, hilangnya slot M5, waktu konfirmasi dan latihan mandiri 17.00–17.30 diperiksa dengan mesin struktur. Kuis teori lima soal. Pada chart utama, puncak B, E dan H diketahui berturut-turut pada 15.15, 15.30 dan 15.45 WITA.
 
+## Bab 08 · Selesai diperiksa
+
+**Judul naskah** — [Satu puncak, dua waktu konfirmasi](bab/08-swing-minor-dan-mayor.md)
+
+**Acuan** — Mapping pro.499, perbandingan tiga minor berurutan sejenis pada skala yang sama. Kompetensi terkait `struktur-pasar-dasar`.
+
+**Pemeriksaan** — Rangkaian A–O diuji melalui fungsi `swings`. E menjadi mayor pada 15.45 dan J pada 16.15. Uji kesetaraan J dan N, dua jeda sebelum bukti kanan, urutan puncak terlewat, kunci kuis dan penyambungan Bab 07–09.
+
 ## Urutan kerja
 
-1. Bab 08 mulai dengan tiga high B, E dan H dari Bab 07. Periksa kapan E diketahui sebagai swing minor dan kapan baru bisa menjadi swing mayor.
+1. Bab 09 dimulai dengan B–E–H–L dan D–G–J–N di chart M5 pukul 16.15. Bedakan hubungan berurutan sejenis, nilai setara dan skala mayor.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 14. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.
