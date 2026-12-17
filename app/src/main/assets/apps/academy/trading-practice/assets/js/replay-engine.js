@@ -28,7 +28,6 @@
     this.timeline = [];
     this.stepTimeline = [];
     this.playTimer = null;
-    this.firstTickTimer = null;
     this.playSessionId = 0;
     this.requestSequence = 0;
     this.movePending = false;
@@ -308,7 +307,7 @@
 
   ReplayController.prototype.play = function () {
     var self = this;
-    if (self.playTimer || self.firstTickTimer) return;
+    if (self.playTimer) return;
     var tl = self.activeTimeline();
     if (tl.length && self.cursor != null && self.cursor >= tl[tl.length - 1]) {
       self.onEnd();
@@ -319,6 +318,7 @@
     function runStep() {
       if (self.movePending || token !== self.playSessionId) return;
       self.movePending = true;
+      var started = Date.now();
       self.move(1, { autoplayToken: token }).catch(function () {
         if (token === self.playSessionId) {
           self.pause();
@@ -327,28 +327,25 @@
       }).finally(function () {
         if (token === self.playSessionId) {
           self.movePending = false;
+          // Keep the requested cadence without a burst after a slow render.
+          var elapsed = Math.max(0, Date.now() - started);
+          self.playTimer = setTimeout(runStep, Math.max(self.speedMs / 2, self.speedMs - elapsed));
         }
       });
     }
     var firstDelay = Math.min(80, Math.max(20, Math.floor(self.speedMs * 0.15)));
-    self.firstTickTimer = setTimeout(function () {
-      self.firstTickTimer = null;
-      runStep();
-    }, firstDelay);
-    self.playTimer = setInterval(runStep, self.speedMs);
+    self.playTimer = setTimeout(runStep, firstDelay);
   };
 
   ReplayController.prototype.pause = function () {
     this.playSessionId += 1;
-    if (this.firstTickTimer) clearTimeout(this.firstTickTimer);
-    if (this.playTimer) clearInterval(this.playTimer);
-    this.firstTickTimer = null;
+    if (this.playTimer) clearTimeout(this.playTimer);
     this.playTimer = null;
     this.movePending = false;
   };
 
   ReplayController.prototype.isPlaying = function () {
-    return Boolean(this.playTimer || this.firstTickTimer);
+    return Boolean(this.playTimer);
   };
 
   ReplayController.prototype.setSpeed = function (milliseconds) {

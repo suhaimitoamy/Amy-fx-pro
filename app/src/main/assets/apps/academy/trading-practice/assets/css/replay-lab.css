@@ -14,3 +14,18 @@
 .lab-panes[hidden], #labTriggerField[hidden], .lab-blind :is(#ohlcTime,#replaySourceBadge,#replaySourceSelect,#nextMonthBanner,#bookmarkMomentBtn,.bt-jump-pop,#replayStatus,#replayTradesBody td:first-child), .lab-blind #historyDrawer th:first-child { display:none!important; }
 #orderTypeSeg { flex-wrap:wrap; }
 @media (max-width:740px) { .lab-panes { grid-template-columns:minmax(0,1fr); } }
+
+/* Keep the transport and chart geometry independent of changing replay text. */
+#playToggle { box-sizing:border-box; inline-size:5.6em; flex:none; }
+#replayWorkspace .lab-panel { overflow-anchor:none; }
+#mapHeadline { box-sizing:content-box; height:3.3em; overflow:auto; }
+#mapDetail { height:12em; overflow:auto; }
+#mapReview { height:8.5em; overflow:auto; }
+#replayWorkspace.is-fullscreen .lab-panel {
+  flex:0 0 clamp(54px,15dvh,140px);
+  min-height:0;
+  overflow:auto;
+  margin:0;
+  padding:4px 8px;
+  box-sizing:border-box;
+}

@@ -804,34 +804,23 @@
 
   CandleChart.prototype.ensureCursorVisibleForPlayback = function () {
     if (!this.chart) return;
-    this.followReplay = true;
-    this.chart.applyOptions({
-      rightPriceScale: { autoScale: true },
-      timeScale: { shiftVisibleRangeOnNewBar: true }
-    });
     var scale = this.chart.timeScale();
-    if (!this.candles.length) {
-      this.notify('Chart mengikuti candle replay. Geser chart untuk melepas.');
-      return;
-    }
-    var range = scale && typeof scale.getVisibleLogicalRange === 'function' ? scale.getVisibleLogicalRange() : null;
+    var range = scale.getVisibleLogicalRange && scale.getVisibleLogicalRange();
+    var span = range && range.to - range.from;
     var lastIdx = this.candles.length - 1;
-    var pref = this.preferredVisibleBarCount();
-    var maxReadable = Math.max(160, Math.round(pref * 2.4));
-    var span = (range && Number.isFinite(range.from) && Number.isFinite(range.to)) ? (range.to - range.from) : 0;
-    var needsReframe = !range || !Number.isFinite(span) || span <= 2 ||
-      range.to < lastIdx + 0.5 || range.from > lastIdx - 3 ||
-      (this.candles.length > pref && span > maxReadable);
-
-    if (needsReframe) {
-      this.focusCursorWindow({ follow: true });
-    } else if (range.to < lastIdx + 2 && scale && typeof scale.setVisibleLogicalRange === 'function') {
-      var targetTo = lastIdx + 5;
-      scale.setVisibleLogicalRange({ from: targetTo - span, to: targetTo });
-      this.syncOverlaySize();
-      this.renderDrawings();
+    // Resuming follow must not reset the price scale, pinch zoom or right margin.
+    if (!this.followReplay) {
+      this.followReplay = true;
+      this.chart.applyOptions({ timeScale: { shiftVisibleRangeOnNewBar: true } });
     }
-    this.notify('Chart mengikuti candle replay. Geser chart untuk melepas.');
+    if (lastIdx < 0) return;
+    if (!range || !Number.isFinite(span) || span <= 0) {
+      this.focusCursorWindow({ follow: true });
+    } else if ((range.to < lastIdx || range.from > lastIdx) && scale.setVisibleLogicalRange) {
+      var targetTo = lastIdx + Math.min(5, span / 4);
+      scale.setVisibleLogicalRange({ from: targetTo - span, to: targetTo });
+      this.scheduleDrawingSync();
+    }
   };
 
   CandleChart.prototype.resize = function () {
@@ -880,17 +869,14 @@
     }
     this.candles = safe;
     if (incremental) {
-      for (var j = previous.length - 1; j < safe.length; j += 1) this.series.update(this.formatSeriesPoint(safe[j]));
-      if (this.followReplay && safe.length > previous.length && scale.getVisibleLogicalRange && scale.setVisibleLogicalRange) {
-        var afterRange = scale.getVisibleLogicalRange();
-        var lastIdx = safe.length - 1;
-        if (!afterRange || afterRange.to < lastIdx + 0.5 || afterRange.from > lastIdx - 2) {
-          var keepSpan = (afterRange && Number.isFinite(afterRange.to - afterRange.from) && (afterRange.to - afterRange.from) > 10)
-            ? clamp(afterRange.to - afterRange.from, 20, Math.max(160, Math.round(this.preferredVisibleBarCount() * 2.4)))
-            : this.preferredVisibleBarCount();
-          var targetEnd = lastIdx + 5;
-          scale.setVisibleLogicalRange({ from: targetEnd - keepSpan, to: targetEnd });
-        }
+      // The native scale already follows appended bars. A second range write here
+      // used to periodically jump several bars, especially with zero right margin.
+      var tail = previous[previous.length - 1];
+      var nextTail = safe[previous.length - 1];
+      var reviseTail = tail.open !== nextTail.open || tail.high !== nextTail.high ||
+        tail.low !== nextTail.low || tail.close !== nextTail.close;
+      for (var j = previous.length - (reviseTail ? 1 : 0); j < safe.length; j += 1) {
+        this.series.update(this.formatSeriesPoint(safe[j]));
       }
     } else this.series.setData(safe.map(this.formatSeriesPoint.bind(this)));
     this.syncIndicatorSeries();
@@ -939,7 +925,7 @@
   };
 
   CandleChart.prototype.goToCursor = function () {
-    this.ensureCursorVisibleForPlayback();
+    this.focusCursorWindow({ follow: true });
   };
 
   CandleChart.prototype.redo = function () {

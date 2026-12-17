@@ -1644,6 +1644,7 @@
       } catch (err) {
         if (reqSeq !== secondarySyncSeq) return;
         ui.text('ohlc2Close', targetTf + ' · N/A');
+        syncIctLevels();
       }
     }
 
@@ -1947,12 +1948,12 @@
 
         persistReplayCursor();
         var mappingReady=window.AmyLab.update(payload);
-        syncIctLevels();
         await labViews.update(payload);
         if (!await mappingReady || replay.cursor!==payload.cursor || replay.sourceId!==payload.sourceId) return;
-        syncIctLevels();
         if (splitEnabled) {
           await syncSecondaryChart(payload.reason);
+        } else {
+          syncIctLevels();
         }
         await refreshTradesAndEvaluate();
         updateOrderPreview();
