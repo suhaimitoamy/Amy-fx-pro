@@ -58,6 +58,11 @@ class DriverSetupSyncWorker(
                 val result = engine?.optJSONObject("result")
                 val contextObj = payload.optJSONObject("context") ?: result?.optJSONObject("context")
 
+                if (contextObj?.optString("session")?.trim().equals("PASAR TUTUP", ignoreCase = true)) {
+                    scheduleNextCandleSync(applicationContext)
+                    return@withContext Result.success()
+                }
+
                 val active = payload.optJSONArray("active")
                 if (active != null && active.length() > 0) {
                     processActiveSetups(active, contextObj)
@@ -130,9 +135,30 @@ class DriverSetupSyncWorker(
         if (!decision.optBoolean("fresh") || decision.optLong("expiresAt") <= now ||
             decision.optString("news") != "SAFE") return
         val message = when (decision.optString("code")) {
-            "IN_POI", "WAIT_MSS" -> if (ENABLE_POI_ALERTS) "Harga menyentuh POI. Tunggu konfirmasi M5." else return
+            "IN_POI", "WAIT_MSS" -> {
+                val side = map.optJSONObject("poi")?.optString("side").orEmpty()
+                val end = decision.optJSONObject("tf")?.optJSONObject("M5")?.optLong("end") ?: 0L
+                val sweep = if (ENABLE_SWEEP_ALERTS) contextObj.optJSONObject("amy")?.let {
+                    resolveSweepDetails(it, side, end)
+                } else null
+                when {
+                    sweep != null -> String.format(java.util.Locale.US,
+                        "%s @ %.2f Swept! Tersapu hingga ekor %.2f. Pantau pembentukan rejection untuk potensi %s. Tunggu konfirmasi M5.",
+                        sweep.name, sweep.level, sweep.extreme, side)
+                    ENABLE_POI_ALERTS -> "Harga menyentuh POI. Tunggu konfirmasi M5."
+                    else -> return
+                }
+            }
             "WAIT_RETRACEMENT" -> "M5 terkonfirmasi. Periksa area retracement di Mapping."
-            "ENTRY_READY" -> "Periksa harga, biaya dan batas risiko di Mapping sebelum entry."
+            "ENTRY_READY" -> {
+                val review = "Periksa harga, biaya dan batas risiko di Mapping sebelum entry."
+                val plan = map.optJSONObject("executionPlan")
+                if (ENABLE_DOL_ALERTS && plan != null && plan.optBoolean("hasSetup") &&
+                    plan.optDouble("entry") > 0.0 && plan.optDouble("swingTp") > 0.0) {
+                    review + " " + computeDynamicTpString(plan.optDouble("entry"),
+                        plan.optDouble("swingTp"), plan.optDouble("maxRunnerPrice", 0.0))
+                } else review
+            }
             else -> return
         }
         val key = decision.optString("id") + "_" + message.hashCode()
@@ -140,6 +166,51 @@ class DriverSetupSyncWorker(
         if (prefs.getString("last_liquidity_alert", null) == key) return
         showDriverNotification("XAU/USD · Mapping M5", message, key)
         prefs.edit().putString("last_liquidity_alert", key).apply()
+    }
+
+    private fun computeDynamicTpString(entryPrice: Double, tp1Price: Double, tp2Price: Double): String {
+        val tp1Pips = Math.abs(tp1Price - entryPrice) * 10.0
+        val tpTargetStr = if (tp2Price > 0.0) {
+            val tp2Pips = Math.abs(tp2Price - entryPrice) * 10.0
+            String.format(
+                java.util.Locale.US,
+                "TP1: $%.2f (+%.0f Pips) | TP2: $%.2f (+%.0f Pips)",
+                tp1Price, tp1Pips, tp2Price, tp2Pips
+            )
+        } else {
+            String.format(
+                java.util.Locale.US,
+                "TP1: $%.2f (+%.0f Pips)",
+                tp1Price, tp1Pips
+            )
+        }
+        return tpTargetStr
+    }
+
+    private data class SweepDetails(val name: String, val level: Double, val extreme: Double)
+
+    private fun resolveSweepDetails(amy: JSONObject, side: String, closeTime: Long): SweepDetails? {
+        val trigger = amy.optJSONObject("trigger") ?: return null
+        val candle = trigger.optJSONObject("candle") ?: return null
+        if (closeTime <= 0L || candle.optLong("close_time") != closeTime) return null
+        val levels = amy.optJSONObject("levels")
+        val buy = side == "BUY"
+        if (!buy && side != "SELL") return null
+        val wick = candle.optDouble(if (buy) "low" else "high")
+        val close = candle.optDouble("close")
+        if (!wick.isFinite() || wick <= 0.0 || !close.isFinite()) return null
+        val candidates = listOf(
+            (if (buy) "Asia Low" else "Asia High") to levels?.optDouble(if (buy) "asiaLow" else "asiaHigh"),
+            (if (buy) "PDL" else "PDH") to levels?.optDouble(if (buy) "pdl" else "pdh"),
+            (if (buy) "SSL" else "BSL") to trigger.optDouble("sweptPrice")
+        )
+        for ((label, level) in candidates) {
+            if (level == null || !level.isFinite() || level <= 0.0) continue
+            if (if (buy) wick < level && close > level else wick > level && close < level) {
+                return SweepDetails(label, level, wick)
+            }
+        }
+        return null
     }
 
     private fun showDriverNotification(title: String, body: String, targetId: String) {

@@ -240,7 +240,8 @@ export default async function handler(req, res) {
     context.adaptivePlaybook = adaptivePlaybook;
     const map = analyzeLiquidityMap({...inputs,ngM15,livePrice:liveTickPrice,
       newsStatus:context.news?.status,degraded:degraded || !context.fresh});
-    context.liquidityMap = {decision:map.decision,poi:map.poi,bias:map.bias};
+    context.liquidityMap = {decision:map.decision,poi:map.poi,bias:map.bias,
+      executionPlan:map.decision.confirmed ? map.executionPlan : null};
 
     const poiList = extractActivePoiList(context, m15, m5);
     context.poiList = poiList;
