@@ -1,14 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 disetujui. Bab 02 dalam peninjauan.** [Baca draf Bab 02](bab/02-bid-ask-spread-pip-dan-point.md).
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. [Bab 03](bab/03-lot-leverage-margin-balance-dan-equity.md) selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 68 |
-| Draf dalam peninjauan | 1 |
-| Naskah disetujui editor | 1 |
+| Kerangka saja | 67 |
+| Draf dalam peninjauan | 0 |
+| Naskah disetujui editor | 2 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 1 |
 | Naskah baru diterapkan di aplikasi | 0 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -18,7 +19,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 | Level | Bab | Status |
 |---|---|---|
-| 1 · Fondasi trading | 01–06 | 01 disetujui, 02 dalam peninjauan, 03–06 berupa kerangka |
+| 1 · Fondasi trading | 01–06 | 01–02 disetujui, 03 selesai diperiksa, 04–06 berupa kerangka |
 | 2 · Market structure | 07–14 | Kerangka |
 | 3 · Liquidity | 15–23 | Kerangka |
 | 4 · Dealing range dan OTE | 24–29 | Kerangka |
@@ -38,7 +39,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Keputusan editor · 18 Desember 2026** — Disetujui tanpa revisi. Naskah pada commit `c40792c` dipertahankan. Perubahan berikutnya memerlukan izin editor.
 
-## Lembar peninjauan Bab 02
+## Bab 02 · Disetujui
 
 **Judul naskah** — [Emas sudah naik. Kenapa BUY saya masih minus?](bab/02-bid-ask-spread-pip-dan-point.md)
 
@@ -46,18 +47,21 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Latihan diperiksa** — BUY dari kuotasi penutup Bab 01, dua kemungkinan Ask untuk Bid yang sama, spread 25 dan 250 point, koreksi penghitungan spread ganda, tiket SELL +6 pip dan pengulangan −0,5 pip, serta lima soal teori. Pemeriksaan terbatas pada naskah dan hitungan. Belum ada implementasi atau pengujian di HP.
 
-**Yang perlu didengar dari editor**
+**Keputusan editor · 18 Desember 2026** — Disetujui tanpa revisi. Pertahankan naskah pada commit `c7a33b9` kecuali editor mengizinkan perubahan.
 
-- Apakah perpindahan dari harga masuk ke harga keluar mudah diikuti di layar HP?
-- Apakah contoh dua HP cukup jelas untuk membedakan pip dari point?
-- Apakah pembaca bisa menjelaskan perubahan hasil SELL ketika hanya Ask yang berubah?
+## Bab 03 · Selesai diperiksa
 
-**Keputusan editor** — Menunggu tinjauan. Bab 03 belum ditulis.
+**Judul naskah** — [Sama-sama dapat 5 pip. Kenapa hasilnya beda?](bab/03-lot-leverage-margin-balance-dan-equity.md)
+
+**Acuan** — Amy FX Pro 2.0.0-pro.499 (950499). ID materi lama `lot-leverage-margin-equity`. Mesin [simulasi akun](../../app/src/main/assets/apps/shared/account-sim-engine.js) memakai 100 troy ounce per lot dan 10 pip per perubahan harga 1,00.
+
+**Pemeriksaan** — Sepuluh skenario BUY dan SELL dicocokkan dengan mesin akun. Pemeriksaan mencakup dua volume dari Bab 02, keadaan akun sebelum dan sesudah penutupan, perubahan leverage, dua tiket dengan margin sama serta latihan menemukan kesalahan free margin. Lima soal teori dan pembahasan diperiksa terpisah. Belum ada perubahan aplikasi atau pengujian di HP.
+
+**Alur editorial · 18 Desember 2026** — Atas arahan editor, mulai Bab 03 tidak perlu mengirim naskah untuk ditinjau atau menunggu persetujuan tiap bab. Pemeriksaan mandiri dan audit tiap level tetap dilakukan.
 
 ## Urutan kerja
 
-1. Tinjau Bab 02 dan catat koreksi atau persetujuan editor.
-2. Setelah Bab 02 disetujui, lanjutkan hanya ke Bab 03 dari contoh BUY 2.415,20 ke 2.415,70 dengan volume 0,01 dan 0,10 lot.
-3. Untuk tiap bab berikutnya, catat judul, versi acuan, keputusan editor dan latihan yang telah diperiksa. Pisahkan persetujuan tulisan dari penerapan dan pengujian aplikasi.
-4. Setelah Bab 06, audit alur Level 1 sebelum masuk Level 2. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
-5. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.
+1. Bab berikutnya adalah Bab 04. Mulai dari Bid 2.415,00 dan Ask 2.415,20, volume 0,01 lot dan keinginan membeli hanya jika Ask turun ke 2.414,20.
+2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
+3. Setelah Bab 06, audit alur Level 1 sebelum masuk Level 2. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
+4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.

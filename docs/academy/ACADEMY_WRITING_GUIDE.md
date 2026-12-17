@@ -1,8 +1,8 @@
 # Pedoman penulisan Amy FX Academy
 
-[Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md) · [Progres](ACADEMY_PROGRESS.md) · [Draf Bab 01](bab/01-mengenal-trading-emas.md)
+[Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md) · [Progres](ACADEMY_PROGRESS.md) · [Bab 01](bab/01-mengenal-trading-emas.md)
 
-**Keputusan editorial 18 Desember 2026.** Pertahankan 70 bab dalam sembilan level. Tulis satu bab secara utuh, baca bersama editor, lalu gunakan hasil koreksinya untuk bab berikutnya. Materi pendalaman tetap tersedia sebagai jalur terpisah. Naskah di sini belum mengganti materi pada aplikasi.
+**Keputusan editorial 18 Desember 2026.** Pertahankan 70 bab dalam sembilan level. Tulis dan periksa satu bab secara utuh sebelum mengerjakan bab berikutnya. Editor telah menyetujui Bab 01 dan 02. Mulai Bab 03, selesaikan setiap naskah tanpa menunggu persetujuan per bab atau mengirim isi lengkap untuk ditinjau, kecuali diminta. Materi pendalaman tetap tersedia sebagai jalur terpisah. Naskah di sini belum mengganti materi pada aplikasi.
 
 ## Suara mentor
 
@@ -60,14 +60,14 @@ Panjang bab mengikuti kebutuhan. Pecah halaman ketika perhatian berpindah ke tug
 
 **Progres.** Bedakan hasil teori, praktik dan keputusan. Tampilkan kesalahan spesifik beserta contoh latihan ulang. Jangan menyamakan jumlah halaman yang dibaca dengan kemampuan yang telah ditunjukkan.
 
-Untuk Bab 01, alur baca yang diuji di draf ialah dua HP → buka arah → ubah harga tutup → bedakan platform dan broker → buka satuan dan status dana → jawab kasus baru. Penanda kemajuan mengikuti langkah yang selesai. Ini rancangan interaksi untuk ditinjau, belum menjadi fitur aplikasi.
+Untuk Bab 01, alur baca yang diuji di naskah ialah dua HP → buka arah → ubah harga tutup → bedakan platform dan broker → buka satuan dan status dana → jawab kasus baru. Penanda kemajuan mengikuti langkah yang selesai. Rancangan interaksi ini belum diterapkan di aplikasi.
 
-## Evaluasi dan persetujuan
+## Evaluasi dan pemeriksaan naskah
 
 Pedoman awal untuk bab yang memuat semua komponen ialah teori 20%, pengamatan visual 25%, praktik 35% dan keputusan 20%. Ambang usulan 80% keseluruhan serta minimal 80% praktik. Kesalahan kritis seperti membuka posisi sebelum konfirmasi yang diwajibkan atau mengabaikan batas risiko harus dikoreksi. Bila kompetensi belum diajarkan, jangan mengujinya atau memberinya nilai fiktif. Pada Bab 01 laporkan teori dan praktik secara terpisah.
 
 Untuk setiap kesalahan, tunjukkan bukti di layar, alasan jawaban tampak masuk akal, bagian yang terlewat, lalu berikan kasus lain. Beri nilai pada keputusan sesuai informasi saat itu. Hasil laba atau rugi dicatat terpisah.
 
-Sebelum menyerahkan satu bab, baca keras-keras narasinya. Periksa istilah yang belum dijelaskan, jawaban yang bocor, hitungan, urutan waktu dan kaitan dengan bab berikutnya. Simpan catatan koreksi editor di [progres](ACADEMY_PROGRESS.md). Hanya editor yang dapat menyetujui naskah. Setelah satu level lengkap, baca kembali seluruh rangkaiannya sebelum melanjutkan.
+Sebelum menyelesaikan satu bab, baca keras-keras narasinya. Periksa istilah yang belum dijelaskan, jawaban yang bocor, hitungan, urutan waktu dan kaitan dengan bab berikutnya. Catat naskah yang selesai, pemeriksaan dan koreksi di [progres](ACADEMY_PROGRESS.md). Gunakan status “Selesai diperiksa” untuk pemeriksaan mandiri dan “Disetujui editor” hanya untuk persetujuan yang diberikan secara langsung. Jangan mengubah materi yang sudah disetujui tanpa izin editor. Setelah satu level lengkap, audit seluruh rangkaiannya sebelum melanjutkan.
 
 **Rujukan pendekatan.** ICT Made Easy, materi 1–19, Trader Mayne. Ambil cara membangun pemahaman lewat contoh yang berkembang. Tulis ulang penjelasan, soal dan kasus secara orisinal untuk XAU/USD.
