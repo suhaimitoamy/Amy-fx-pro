@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–09 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–10 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 61 |
+| Kerangka saja | 60 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 7 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 8 |
 | Naskah baru diterapkan di aplikasi | 0 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -20,7 +20,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | Level | Bab | Status |
 |---|---|---|
 | 1 · Fondasi trading | 01–06 | 01–02 disetujui, 03–06 selesai diperiksa, audit naskah selesai |
-| 2 · Market structure | 07–14 | 07–09 selesai diperiksa, 10–14 berupa kerangka |
+| 2 · Market structure | 07–14 | 07–10 selesai diperiksa, 11–14 berupa kerangka |
 | 3 · Liquidity | 15–23 | Kerangka |
 | 4 · Dealing range dan OTE | 24–29 | Kerangka |
 | 5 · Point of Interest | 30–37 | Kerangka |
@@ -122,9 +122,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Pemeriksaan** — Tiga pasangan high dan tiga pasangan low pada A–O, keadaan 15.30, 16.05 dan 16.15, dua kesalahan catatan, kesetaraan, sembilan titik mandiri dan lima soal. Titik minor dan mayor tidak dicampur.
 
+## Bab 10 · Selesai diperiksa
+
+**Naskah** — [Puncaknya naik. Bagaimana dengan dasarnya?](bab/10-bullish-bearish-dan-ranging.md)
+
+**Acuan** — Mapping pro.499, arah per timeframe dan bias gabungan. Kompetensi terkait `struktur-pasar-dasar`.
+
+**Pemeriksaan** — Riwayat close A–O, waktu penembusan dan konfirmasi, hubungan lokal HH dan LL pada 16.05 lalu HH dan HL pada 16.15. Perbandingan batas melebar, menyempit dan berulang, lima kombinasi H4/H1, tiga judul jurnal dan lima soal.
+
 ## Urutan kerja
 
-1. Bab 10 mulai dari chart A–O. Pada 16.05 hubungan minor terakhir HH dan LL, pada 16.15 HH dan HL. Pisahkan pembacaan lokal dari status tren mesin dan bias gabungan H4/H1.
+1. Bab 11 mulai dari P yang masih berjalan pada 16.18. Bandingkan dua penutupan pukul 16.20 terhadap high L di 2.453,45.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 14. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.
