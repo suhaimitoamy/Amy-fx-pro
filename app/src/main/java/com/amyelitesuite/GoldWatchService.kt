@@ -226,6 +226,8 @@ class GoldWatchService : Service() {
             val channel="amy_mapping_m5_v2"
             manager.createNotificationChannel(NotificationChannel(channel,"Setup Mapping M5",NotificationManager.IMPORTANCE_HIGH).apply {
                 enableVibration(true)
+                setSound(android.net.Uri.parse("android.resource://"+c.packageName+"/"+R.raw.amy_gold_chime),
+                    android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION_EVENT).build())
             })
             if (manager.getNotificationChannel(channel)?.importance==NotificationManager.IMPORTANCE_NONE) return
             val notification=NotificationCompat.Builder(c,channel)

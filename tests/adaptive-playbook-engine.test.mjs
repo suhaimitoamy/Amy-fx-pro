@@ -604,9 +604,11 @@ test('Phone & Web/API notification pipeline (api/scalper-setups, dashboard-v2, D
   assert.match(apiSrc,/context\.liquidityMap/);
   assert.match(dashSrc,/renderMap\(/);
   assert.match(dashSrc,/bindMapScreen/);
-  const workerSrc = fs.readFileSync('app/src/main/java/com/amyelitesuite/DriverSetupSyncWorker.kt', 'utf8');
+  const workerSrc = fs.readFileSync('app/src/main/java/com/amyelitesuite/GoldWatchService.kt', 'utf8');
+  assert.match(workerSrc,/pref\.contains\(key\)/);
+  assert.match(workerSrc,/optString\("news"\)!="SAFE"/);
   assert.match(workerSrc,/optJSONObject\("liquidityMap"\)/);
-  assert.match(workerSrc,/optLong\("expiresAt"\) <= now/);
+  assert.match(workerSrc,/optLong\("expiresAt"\)\s*<=\s*now/);
   assert.match(workerSrc,/WAIT_RETRACEMENT/);
   assert.match(workerSrc,/ENTRY_READY/);
   assert.doesNotMatch(workerSrc,/processAdaptivePlaybookAlerts|active_adaptive_setup_json/);

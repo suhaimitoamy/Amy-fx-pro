@@ -1,0 +1,9 @@
+# Keep the existing production set of 12 functions on Hobby.
+api/pattern-intelligence.js
+.agent-memory/
+.github/
+tests/
+docs/
+app/src/main/java/
+app/src/main/res/
+app/google-services.json

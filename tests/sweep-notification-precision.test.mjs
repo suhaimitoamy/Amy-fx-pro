@@ -181,28 +181,14 @@ test('detectLiquiditySweep detects PDH and PDL sweeps', () => {
   assert.equal(sweepPdl.side, 'BUY');
 });
 
-test('DriverSetupSyncWorker code audit verifies numeric sweep formatting and no generic messages', () => {
-  const workerCode = fs.readFileSync('app/src/main/java/com/amyelitesuite/DriverSetupSyncWorker.kt', 'utf8');
-
-  // Verify generic text is completely gone
-  assert.ok(!workerCode.includes('Likuiditas terambil, pantau reaksi harga.'));
-  assert.ok(!workerCode.includes('Sell-Side (SSL) Swept di M5'));
-  assert.ok(!workerCode.includes('Buy-Side (BSL) Swept di M5'));
-
-  // Verify helper and precision format exists
-  assert.ok(workerCode.includes('resolveSweepDetails'));
-  assert.ok(workerCode.includes('SweepDetails'));
-  assert.ok(workerCode.includes('Swept!'));
-  assert.ok(workerCode.includes('Tersapu hingga ekor'));
-  assert.ok(workerCode.includes('Pantau pembentukan rejection untuk potensi'));
-
-  // Verify all 4 categories handled
-  assert.ok(workerCode.includes('Asia High'));
-  assert.ok(workerCode.includes('Asia Low'));
-  assert.ok(workerCode.includes('PDH'));
-  assert.ok(workerCode.includes('PDL'));
-  assert.ok(workerCode.includes('SSL'));
-  assert.ok(workerCode.includes('BSL'));
+test('Obsolete sweep and scalper messages cannot surface as new setups', () => {
+  const worker = fs.readFileSync('app/src/main/java/com/amyelitesuite/DriverSetupSyncWorker.kt', 'utf8');
+  const watch = fs.readFileSync('app/src/main/java/com/amyelitesuite/GoldWatchService.kt', 'utf8');
+  const fcm = fs.readFileSync('app/src/main/java/com/amyelitesuite/AmyFirebaseMessagingService.kt', 'utf8');
+  assert.doesNotMatch(worker + watch, /Swept!|resolveSweepDetails|Siapkan eksekusi!/);
+  assert.match(fcm, /"scalper" -> return/);
+  assert.match(fcm, /"market_context" -> return/);
+  assert.match(watch, /if \(!ready && code!="WAIT_RETRACEMENT"\) return/);
 });
 
 test('detectLiquiditySweep uses dynamic active candle/market price instead of hardcoded 2642.50/2665.30', () => {
@@ -218,13 +204,9 @@ test('detectLiquiditySweep uses dynamic active candle/market price instead of ha
   assert.notEqual(sweep.level, 2642.50);
 });
 
-test('DriverSetupSyncWorker code audit verifies dynamic TP pips calculation without hardcoded (+100 Pips)', () => {
-  const workerCode = fs.readFileSync('app/src/main/java/com/amyelitesuite/DriverSetupSyncWorker.kt', 'utf8');
-
-  // Hardcoded (+100 Pips) string in entry notification format must be eliminated
-  assert.ok(!workerCode.includes('TP1: $%.2f%s (+100 Pips)%s. Siapkan eksekusi!'));
-
-  // Dynamic calculation must exist
-  assert.ok(workerCode.includes('tp1Pips = Math.abs(tp1Price - entryPrice) * 10.0'));
-  assert.ok(workerCode.includes('tpTargetStr'));
+test('Setup uses actual entry, SL and liquidity targets from Mapping', () => {
+  const watch = fs.readFileSync('app/src/main/java/com/amyelitesuite/GoldWatchService.kt', 'utf8');
+  assert.doesNotMatch(watch,/100 Pips/);
+  for (const key of ['entry','sl','swingTp','maxRunnerPrice']) assert.ok(watch.includes('price("'+key+'")'));
+  assert.match(watch,/plan\.optDouble\("maxRunnerPrice"\)>0\.0/);
 });
