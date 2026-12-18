@@ -31,7 +31,7 @@ Gunakan OHLC dan waktu tutup dari Level 1. Pertahankan satu chart saat berpindah
 | 08 · [Swing minor dan mayor](bab/08-swing-minor-dan-mayor.md) | Mengenali swing mayor di antara tiga minor sejenis | Redupkan minor lain dan tandai kapan titik mayor baru diketahui | Bagaimana membandingkan dua titik sejenis? |
 | 09 · [HH, HL, LH dan LL](bab/09-hh-hl-lh-dan-ll.md) | Memberi label relatif pada swing | Sambungkan high ke high dan low ke low. Tandai kasus setara secara terpisah | Pola apa yang terbentuk? |
 | 10 · [Bullish, bearish dan ranging](bab/10-bullish-bearish-dan-ranging.md) | Membedakan arah yang jelas dari kondisi belum pasti | Bandingkan tiga potongan chart dan satu contoh struktur campuran | Apa bukti kelanjutan? |
-| 11 · Break of Structure | Menemukan penembusan searah struktur | Tarik garis pada batas lama, lalu buka close berikutnya | Bagaimana jika arah patahan berlawanan? |
+| 11 · [Break of Structure](bab/11-break-of-structure.md) | Menemukan penembusan searah struktur | Tarik garis pada batas lama, lalu buka close berikutnya | Bagaimana jika arah patahan berlawanan? |
 | 12 · Market Structure Shift | Mengenali perubahan struktur yang relevan | Tandai swing yang menghasilkan ekstrem baru dan close yang melewatinya | Apakah wick cukup? |
 | 13 · Valid break, wick break dan false break | Memisahkan bukti saat close dari kegagalan sesudahnya | Bandingkan wick saja, close melewati batas dan close yang kemudian gagal bertahan | Di timeframe mana peristiwa terjadi? |
 | 14 · H4, H1, M15 dan M5 | Menjelaskan peran tiap timeframe | Sinkronkan empat chart pada satu waktu. Cari pullback M15 saat H4 dan H1 masih searah | Level mana yang menarik perhatian? |

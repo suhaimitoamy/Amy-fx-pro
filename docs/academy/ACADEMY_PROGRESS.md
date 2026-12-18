@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–10 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–11 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 60 |
+| Kerangka saja | 59 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 8 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 9 |
 | Naskah baru diterapkan di aplikasi | 0 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -20,7 +20,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | Level | Bab | Status |
 |---|---|---|
 | 1 · Fondasi trading | 01–06 | 01–02 disetujui, 03–06 selesai diperiksa, audit naskah selesai |
-| 2 · Market structure | 07–14 | 07–10 selesai diperiksa, 11–14 berupa kerangka |
+| 2 · Market structure | 07–14 | 07–11 selesai diperiksa, 12–14 berupa kerangka |
 | 3 · Liquidity | 15–23 | Kerangka |
 | 4 · Dealing range dan OTE | 24–29 | Kerangka |
 | 5 · Point of Interest | 30–37 | Kerangka |
@@ -130,9 +130,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Pemeriksaan** — Riwayat close A–O, waktu penembusan dan konfirmasi, hubungan lokal HH dan LL pada 16.05 lalu HH dan HL pada 16.15. Perbandingan batas melebar, menyempit dan berulang, lima kombinasi H4/H1, tiga judul jurnal dan lima soal.
 
+## Bab 11 · Selesai diperiksa
+
+**Naskah** — [Di mana garis itu harus berhenti?](bab/11-break-of-structure.md)
+
+**Acuan** — Mapping pro.499, structure, kompetensi terkait `struktur-pasar-dasar` dan `bos-valid-vs-sweep-palsu`.
+
+**Pemeriksaan** — Tiga close P, satu BOS untuk titik yang sama, arah awal netral, contoh turun dengan close sebelumnya tepat di garis, pilihan antara dua high dan lima soal. Mesin mencatat BOS di L hanya untuk P yang tutup di atas 2.453,45.
+
 ## Urutan kerja
 
-1. Bab 11 mulai dari P yang masih berjalan pada 16.18. Bandingkan dua penutupan pukul 16.20 terhadap high L di 2.453,45.
+1. Bab 12 ikuti salinan P kanan dan garis bawah dari N. Pisahkan perubahan arah lokal dari konfirmasi eksekusi.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 14. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.
