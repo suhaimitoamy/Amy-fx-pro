@@ -5,6 +5,12 @@ import { evaluateSixDrivers, SIX_ENGINE_VERSION } from '../lib/scalper-engine/si
 import { baseVisuals } from '../lib/scalper-engine/amy-ict.mjs';
 import { analyzeAdaptivePlaybook, ADAPTIVE_TRAIL_MODES } from '../app/src/main/assets/apps/mapping/js/ict-workspace/adaptive-playbook-engine.js';
 import { createIndicatorReader } from '../app/src/main/assets/apps/mapping/js/ict-workspace/mapping-inputs.js';
+import {
+  handleFcmRegister,
+  handleAlertSync,
+  handleFcmTest,
+  handleAlertCron
+} from '../lib/fcm/handlers.mjs';
 
 let cachePayload = null;
 let watchInputs = null;
@@ -19,6 +25,72 @@ function sendWatch(req,res,payload,inputs) {
     executionPlan:map.decision.confirmed?map.executionPlan:null};
   res.setHeader('Cache-Control','private, no-store');
   return res.status(200).json({ok:true,context:{fresh,degraded,session,liquidityMap}});
+}
+
+async function loadWatchSnapshot(req) {
+  const now = Date.now();
+  const nowSec = Math.floor(now / 1000);
+  const marketOpen = isGoldMarketOpen(nowSec);
+  if (!marketOpen) {
+    return { nowMs: now, marketOpen: false, isStale: false, inputs: {}, livePrice: NaN, recentPriceBars: [] };
+  }
+
+  const host = req?.headers?.host || (process.env.VERCEL_URL ? process.env.VERCEL_URL : 'amy-fx.vercel.app');
+  const protocol = host.startsWith('localhost') || host.startsWith('127.') || host.startsWith('10.') || host.startsWith('192.') ? 'http' : 'https';
+  const baseUrl = `${protocol}://${host}`;
+  const [res15, res5, res60, resD1, res1m, calRes] = await Promise.all([
+    fetchWithAbort(`${baseUrl}/api/twelvedata?symbol=XAU/USD&interval=15min&outputsize=160`),
+    fetchWithAbort(`${baseUrl}/api/twelvedata?symbol=XAU/USD&interval=5min&outputsize=160`),
+    fetchWithAbort(`${baseUrl}/api/twelvedata?symbol=XAU/USD&interval=1h&outputsize=168`),
+    fetchWithAbort(`${baseUrl}/api/twelvedata?symbol=XAU/USD&interval=1day&outputsize=10`),
+    fetchWithAbort(`${baseUrl}/api/twelvedata?symbol=XAU/USD&interval=1min&outputsize=15`),
+    fetchWithAbort(`${baseUrl}/api/calendar`)
+  ]);
+
+  const m15 = convertCandles(res15?.values || res15, 900, 180);
+  const m5 = convertCandles(res5?.values || res5, 300, 180);
+  const h1 = convertCandles(res60?.values || res60, 3600, 180);
+  let d1 = convertCandles(resD1?.values || resD1, 86400, 180);
+  if ((!d1 || !d1.length) && h1 && h1.length >= 12) {
+    d1 = synthesizeD1FromH1(h1, nowSec);
+  }
+  const calendar = Array.isArray(calRes) ? calRes : (Array.isArray(calRes?.events) ? calRes.events : []);
+  const context = buildMarketContext({ h1, m15, m5, d1, calendar, nowSeconds: nowSec });
+  const degraded = [res5, res15, res60].some(r => !r || r.staleFallback ||
+    /stale|offline|degraded/i.test([r.source, r.amyfxCacheState].join(' ')));
+  const raw1m = Array.isArray(res1m?.values) ? res1m.values : [];
+  const recentPriceBars = raw1m
+    .filter(v => v && !v.amyfxSyntheticCurrent && !v.synthetic && v.datetime)
+    .map(v => {
+      const rawDt = String(v.datetime).trim();
+      const dt = /Z$|[+-]\d{2}:?\d{2}$/.test(rawDt) ? rawDt : `${rawDt.replace(' ', 'T')}Z`;
+      const tMs = new Date(dt).getTime();
+      return { tMs, h: Number(v.high), l: Number(v.low), c: Number(v.close) };
+    })
+    .filter(b => Number.isFinite(b.tMs) && b.c > 0)
+    .sort((a, b) => a.tMs - b.tMs);
+
+  const livePrice = Number(recentPriceBars.at(-1)?.c || context?.price || m5.at(-1)?.close || NaN);
+  const inputs = {
+    h1Candles: h1,
+    m15Candles: m15,
+    m5Candles: m5,
+    daily: d1.slice(-10),
+    nowMs: now,
+    newsStatus: context.news?.status || 'UNVERIFIED',
+    degraded: degraded || !context.fresh
+  };
+  const { ngM15 } = createIndicatorReader(calculateNextGenIndicators)(inputs);
+  const isStale = degraded || !context.fresh || context.session === 'PASAR TUTUP' || !m5.length || !m15.length || !h1.length;
+
+  return {
+    nowMs: now,
+    marketOpen: context.session !== 'PASAR TUTUP' && isGoldMarketOpen(nowSec),
+    isStale,
+    livePrice,
+    recentPriceBars,
+    inputs: { ...inputs, ngM15 }
+  };
 }
 let cacheTime = 0;
 const CACHE_TTL_MS = 60000; // 1-minute in-memory cache (twelvedata route already caches candles)
@@ -174,12 +246,22 @@ function extractActivePoiList(context, m15Candles, m5Candles) {
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Accept, Content-Type, x-amy-device-token');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Accept, Content-Type, x-amy-device-token, Authorization, x-amy-cron-secret');
 
   if (req.method === 'OPTIONS') {
     res.status(204).end();
     return;
+  }
+
+  const fcmRoute = String(req.query?.__route || '').trim();
+  if (fcmRoute === 'fcm-register') return handleFcmRegister(req, res);
+  if (fcmRoute === 'alert-sync') return handleAlertSync(req, res);
+  if (fcmRoute === 'fcm-test') return handleFcmTest(req, res);
+  if (fcmRoute === 'alert-cron') {
+    return handleAlertCron(req, res, {
+      loadMarketSnapshot: async () => loadWatchSnapshot(req)
+    });
   }
 
   if (req.method !== 'GET') {

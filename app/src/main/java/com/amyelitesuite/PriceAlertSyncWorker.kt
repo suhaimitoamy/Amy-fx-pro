@@ -32,6 +32,8 @@ class PriceAlertSyncWorker(
         .build()
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
+        FcmDeviceRegistrar.flushPendingSync(applicationContext)
+        if (FcmDeviceRegistrar.isServerPushReady(applicationContext)) return@withContext Result.success()
         if (GoldWatchService.paused(applicationContext) || !PriceAlertNativeEvaluator.hasActiveAlerts(applicationContext)) {
             return@withContext Result.success()
         }

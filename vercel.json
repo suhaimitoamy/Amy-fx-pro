@@ -14,7 +14,7 @@
         },
         {
           "key": "Access-Control-Allow-Headers",
-          "value": "Accept, Content-Type, x-amy-device-token"
+          "value": "Accept, Content-Type, x-amy-device-token, Authorization, x-amy-cron-secret"
         },
         {
           "key": "X-Content-Type-Options",
@@ -70,6 +70,22 @@
     {
       "source": "/api/cloud-videos",
       "destination": "/api/gemini-chat?__route=cloud-videos"
+    },
+    {
+      "source": "/api/fcm-register",
+      "destination": "/api/scalper-setups?__route=fcm-register"
+    },
+    {
+      "source": "/api/alert-sync",
+      "destination": "/api/scalper-setups?__route=alert-sync"
+    },
+    {
+      "source": "/api/fcm-test",
+      "destination": "/api/scalper-setups?__route=fcm-test"
+    },
+    {
+      "source": "/api/alert-cron",
+      "destination": "/api/scalper-setups?__route=alert-cron"
     }
   ],
   "functions": {

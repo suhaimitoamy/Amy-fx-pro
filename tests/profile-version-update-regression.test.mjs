@@ -78,8 +78,9 @@ test('profile displays a clean Amy FX Pro version while retaining the Pro update
 
 test('update checks bypass caches and compare the published version code', () => {
   const checker = source(checkerUrl);
-  assert.match(checker, /fetch\(`\$\{UPDATE_URL\}\?_\=\$\{now\}`/);
-  assert.match(checker, /cache: 'no-store'/);
+  assert.match(checker, /UPDATE_URL\s*\+\s*'\?_\='\s*\+\s*now/);
+  assert.match(checker, /api\.github\.com\/repos\/suhaimitoamy\/Amy-fx-pro\/contents\/update\.json\?ref=main/);
+  assert.match(checker, /cache:\s*'no-store'/);
   assert.match(checker, /latestCode > CURRENT_VERSION_CODE/);
   assert.match(checker, /showUpdatePopup\(data, latestCode, latestName\)/);
   assert.match(checker, /DOMContentLoaded', scheduleCheck/);

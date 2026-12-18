@@ -104,12 +104,14 @@ class MainActivity : Activity() {
             androidx.work.WorkManager.getInstance(this).enqueue(
                 androidx.work.OneTimeWorkRequestBuilder<NewsSyncWorker>().build()
             )
-            androidx.work.WorkManager.getInstance(this).enqueue(
-                androidx.work.OneTimeWorkRequestBuilder<DriverSetupSyncWorker>().build()
-            )
-            DriverSetupSyncWorker.scheduleNextCandleSync(this)
-            if (PriceAlertNativeEvaluator.hasActiveAlerts(this)) {
-                PriceAlertSyncWorker.scheduleNext(this, delaySeconds = 30L)
+            if (!FcmDeviceRegistrar.isServerPushReady(this)) {
+                androidx.work.WorkManager.getInstance(this).enqueue(
+                    androidx.work.OneTimeWorkRequestBuilder<DriverSetupSyncWorker>().build()
+                )
+                DriverSetupSyncWorker.scheduleNextCandleSync(this)
+                if (PriceAlertNativeEvaluator.hasActiveAlerts(this)) {
+                    PriceAlertSyncWorker.scheduleNext(this, delaySeconds = 30L)
+                }
             }
         } catch (_: Exception) {}
 
@@ -363,6 +365,9 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        ProUpdateWorker.checkOnResume(this)
+        FcmDeviceRegistrar.registerCurrentToken(this)
+        FcmDeviceRegistrar.flushPendingSync(this)
         GoldWatchService.ensure(this, resume = true)
         if (::webView.isInitialized) {
             webView.onResume()
@@ -1302,6 +1307,32 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun syncMappingState(rawJson: String?) {
+            if (rawJson.isNullOrBlank() || rawJson.length > 32768) return
+            runCatching {
+                val obj = JSONObject(rawJson)
+                val edit = mContext.getSharedPreferences("gold_watch", Context.MODE_PRIVATE).edit()
+                if (obj.has("cost")) {
+                    val cost = obj.optDouble("cost")
+                    if (cost.isFinite() && cost >= 0) edit.putString("cost", cost.toString())
+                }
+                if (obj.has("dailyGuard")) {
+                    edit.putString("daily_guard", obj.optString("dailyGuard", "OK"))
+                }
+                if (obj.has("blocked")) {
+                    edit.putBoolean("blocked", obj.optBoolean("blocked"))
+                }
+                edit.apply()
+                FcmDeviceRegistrar.syncMappingState(mContext, rawJson)
+            }
+        }
+
+        @JavascriptInterface
+        fun requestFcmTestPush(): String {
+            return FcmDeviceRegistrar.requestTestPush(mContext)
+        }
+
+        @JavascriptInterface
         fun notifyMappingSetup(raw: String) {
             if (raw.length <= 16384) runCatching {
                 GoldWatchService.setup(mContext, org.json.JSONObject(raw))
@@ -1356,17 +1387,19 @@ class MainActivity : Activity() {
                 val tLower = title.lowercase(java.util.Locale.ROOT)
                 val isUserPriceAlarm = tLower.contains("alarm harga") || tLower.contains("tes alarm") || tLower.contains("tes notifikasi")
                 val isLearning = tLower.contains("tingkatkan skill") || tLower.contains("materi terakhir") || tLower.contains("belajar")
-                val isPoiOrGold = tLower.contains("sentuh") || tLower.contains("disentuh") || tLower.contains("tp1") || tLower.contains("tp2")
-                    || tLower.contains("a+") || tLower.contains("peluru utama")
+                val isPositionUpdate = tLower.contains("tp1") || tLower.contains("tp2") || tLower.contains("break even")
+                    || tLower.contains("trailing") || tLower.contains("bep") || tLower.contains("sl tersentuh")
+                val isSetupTrading = tLower.contains("setup buy") || tLower.contains("setup sell")
+                    || tLower.contains("retracement") || tLower.contains("entry")
                     || tLower.contains("terkonfirmasi m5") || tLower.contains("siaga di lokasi")
-                    || tLower.contains("pullback m15") || tLower.contains("tepi range")
-                    || tLower.contains("judas sweep") || tLower.contains("fast breakout")
-                    || tLower.contains("bep") || tLower.contains("lock")
+                    || tLower.contains("setup batal") || tLower.contains("sentuh") || tLower.contains("disentuh")
+                    || tLower.contains("a+") || tLower.contains("peluru utama")
 
                 val channelId = when {
                     isUserPriceAlarm -> PriceAlertNativeEvaluator.CHANNEL_ID
                     isLearning -> AmyFxApplication.LEARNING_REMINDER_CHANNEL_ID
-                    isPoiOrGold -> AmyFxApplication.GOLD_SIGNAL_CHANNEL_ID
+                    isPositionUpdate -> AmyFxApplication.POSITION_MGMT_CHANNEL_ID
+                    isSetupTrading -> AmyFxApplication.SETUP_TRADING_CHANNEL_ID
                     else -> "amy_heads_up_v5"
                 }
 

@@ -31,15 +31,29 @@ class BootReceiver : BroadcastReceiver() {
 
         Log.d("AmyFX", "Legacy local Mapping scanner remains disabled")
 
-        if (action != Intent.ACTION_LOCKED_BOOT_COMPLETED) GoldWatchService.ensure(context)
+        if (action != Intent.ACTION_LOCKED_BOOT_COMPLETED) {
+            try {
+                ProUpdateWorker.schedule(context)
+                ProUpdateWorker.checkSoon(context)
+                FcmDeviceRegistrar.registerCurrentToken(context, force = action == Intent.ACTION_MY_PACKAGE_REPLACED)
+                FcmDeviceRegistrar.flushPendingSync(context)
+            } catch (e: Exception) {
+                Log.w("AmyFX", "Failed to re-arm updater or FCM registration on boot", e)
+            }
+            if (!FcmDeviceRegistrar.isServerPushReady(context)) {
+                GoldWatchService.ensure(context)
+            }
+        }
 
-        // Re-arm daily learning reminder alarm and next candle sync
+        // Re-arm daily learning reminder alarm and fallback sync when server FCM is not ready
         try {
             LearningReminderReceiver.schedule(context)
             LearningReminderWorker.schedule(context)
-            DriverSetupSyncWorker.scheduleNextCandleSync(context)
-            if (PriceAlertNativeEvaluator.hasActiveAlerts(context)) {
-                PriceAlertSyncWorker.scheduleNext(context, delaySeconds = 30L)
+            if (!FcmDeviceRegistrar.isServerPushReady(context)) {
+                DriverSetupSyncWorker.scheduleNextCandleSync(context)
+                if (PriceAlertNativeEvaluator.hasActiveAlerts(context)) {
+                    PriceAlertSyncWorker.scheduleNext(context, delaySeconds = 30L)
+                }
             }
         } catch (e: Exception) {
             Log.w("AmyFX", "Failed to re-arm learning reminder or candle sync on boot", e)

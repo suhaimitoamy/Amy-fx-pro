@@ -29,7 +29,7 @@ class GoldWatchService : Service() {
     override fun onBind(intent: Intent?) = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == "pause" || paused(this) || !allowed(this)) {
+        if (intent?.action == "pause" || paused(this) || !allowed(this) || FcmDeviceRegistrar.isServerPushReady(this)) {
             if (intent?.action == "pause") prefs(this).edit().putBoolean("paused",true).apply()
             stopSelf()
             return START_NOT_STICKY
@@ -141,6 +141,12 @@ class GoldWatchService : Service() {
         private const val BASE="https://amy-fx.vercel.app/api/"
         @Volatile private var active: GoldWatchService? = null
         fun refresh() { active?.connection?.cancel() }
+        fun stopIfServerActive(c: Context) {
+            if (FcmDeviceRegistrar.isServerPushReady(c)) {
+                runCatching { c.stopService(Intent(c, GoldWatchService::class.java)) }
+                PriceAlertSyncWorker.cancel(c)
+            }
+        }
         private val http=OkHttpClient.Builder().callTimeout(22,TimeUnit.SECONDS).build()
         private fun prefs(c:Context)=c.getSharedPreferences("gold_watch",Context.MODE_PRIVATE)
         fun paused(c:Context)=prefs(c).getBoolean("paused",false)
@@ -149,6 +155,10 @@ class GoldWatchService : Service() {
             (Build.VERSION.SDK_INT<33 || ContextCompat.checkSelfPermission(c,Manifest.permission.POST_NOTIFICATIONS)==PackageManager.PERMISSION_GRANTED)
 
         fun ensure(c:Context,resume:Boolean=false) {
+            if (FcmDeviceRegistrar.isServerPushReady(c)) {
+                stopIfServerActive(c)
+                return
+            }
             if (resume && paused(c)) {
                 prefs(c).edit().putBoolean("paused",false).apply()
                 DriverSetupSyncWorker.scheduleNextCandleSync(c)

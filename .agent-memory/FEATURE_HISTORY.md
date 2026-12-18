@@ -709,3 +709,9 @@ Pro382 release verification completed: source 11239e1de1b42d6677cbd074619c636507
 ## 18 Desember 2026 · Academy pro.501
 
 Academy pro.501 membuka Belajar, Praktik dan Progres untuk Bab 01–58. Tersedia 290 soal pilihan ganda, pembahasan, catatan lokal, pencarian dan bookmark. Arsip lama tetap tersedia untuk pendalaman serta progres sebelumnya. Build 50259410688 memverifikasi pembaca dan isi paket 58 bab di APK. Manifest pro.501 / 950501 aktif.
+
+## 2026-12-18 — Pro504 Independent FCM Push & Android Notification Channels
+- Menambah channel notifikasi Android terpisah: `amy_setup_trading_v1`, `amy_price_alarm_v1`, `amy_position_mgmt_v1`, dan `amy_pro_updates` (melengkapi `amy_news_v2` dan `amy_learning_reminder_v1`).
+- Menambah backend FCM HTTP v1 + Firestore REST di `lib/fcm/` yang di-route lewat `api/scalper-setups.js` (`/api/fcm-register`, `/api/alert-sync`, `/api/fcm-test`, `/api/alert-cron`).
+- Menambah sinkronisasi offline/retry `FcmDeviceRegistrar.kt` dan `syncMappingState` dari `map-screen.js` + dukungan edit catatan alarm di `price-alert-manager.js`.
+- Menambah `tests/fcm-alerts-504.test.mjs` yang menguji seluruh 16 skenario wajib plus integrasi Android updater.

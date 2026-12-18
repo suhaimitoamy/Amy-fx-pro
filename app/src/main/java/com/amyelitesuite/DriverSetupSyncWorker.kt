@@ -18,6 +18,8 @@ class DriverSetupSyncWorker(
 ) : CoroutineWorker(appContext, workerParams) {
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
+        FcmDeviceRegistrar.flushPendingSync(applicationContext)
+        if (FcmDeviceRegistrar.isServerPushReady(applicationContext)) return@withContext Result.success()
         if (GoldWatchService.paused(applicationContext)) return@withContext Result.success()
         try {
             if (GoldWatchService.open()) GoldWatchService.poll(applicationContext)
@@ -35,6 +37,7 @@ class DriverSetupSyncWorker(
         const val UNIQUE_WORK_NAME = "amy_fx_driver_setup_sync"
         const val NEXT_CANDLE_WORK_NAME = "amy_fx_driver_next_candle"
         fun scheduleNextCandleSync(context: Context, chain: Boolean = false) {
+            if (FcmDeviceRegistrar.isServerPushReady(context)) return
             val next = 300000L - System.currentTimeMillis() % 300000L + 15000L
             val request = OneTimeWorkRequestBuilder<DriverSetupSyncWorker>()
                 .addTag(NEXT_CANDLE_WORK_NAME)

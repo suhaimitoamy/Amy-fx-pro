@@ -1,4 +1,10 @@
 {
+  "2.0.0-pro.504": [
+    "Push notifikasi mandiri Firebase Cloud Messaging (FCM) untuk setup BUY/SELL, konfirmasi M5 retracement, invalidasi, alarm harga, dan status posisi (TP1/partial close/BE/trailing/TP2/SL) menggunakan mesin Mapping terbaru.",
+    "Channel notifikasi Android terpisah (Setup Trading, Alarm Harga, Manajemen Posisi, Update) dengan suara, getar, heads-up, dan deep-link ke Mapping; Breaking News dan pengingat Academy tetap aktif.",
+    "Perbaikan pemeriksa update otomatis: ProUpdateWorker aktif di latar belakang, cek ulang saat aplikasi dibuka/resume dan boot, cadangan GitHub API, serta notifikasi update berprioritas tinggi.",
+    "GoldWatchService otomatis mundur tanpa notifikasi permanen begitu backend FCM Firebase diaktifkan di Vercel."
+  ],
   "2.0.0-pro.503": [
     "Pemantauan setup Mapping M5 dan alarm harga XAU/USD saat aplikasi ditutup. Buka aplikasi setelah update dan izinkan notifikasi.",
     "Ketuk notifikasi untuk membuka Mapping. Pemantauan membutuhkan internet dan bisa dijeda lewat notifikasi status hingga aplikasi dibuka kembali."

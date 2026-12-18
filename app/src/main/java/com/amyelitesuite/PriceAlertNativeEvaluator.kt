@@ -46,6 +46,8 @@ object PriceAlertNativeEvaluator {
                 val item = incoming.optJSONObject(i) ?: continue
                 val prev = byId[item.optString("id")] ?: continue
                 if (prev.optLong("createdAt") != item.optLong("createdAt")) continue
+                if (prev.optDouble("targetPrice", -1.0) != item.optDouble("targetPrice", -2.0)) continue
+                if (prev.optString("direction") != item.optString("direction")) continue
                 if (prev.optString("status") == "TRIGGERED") incoming.put(i, prev)
                 else if (prev.has("sampleAt")) item.put("sampleAt", prev.optLong("sampleAt"))
             }
@@ -57,11 +59,35 @@ object PriceAlertNativeEvaluator {
             prefs.edit()
                 .putString(KEY_ALERTS_JSON, incoming.toString())
                 .commit()
+            FcmDeviceRegistrar.syncAlerts(appContext, incoming.toString())
         }
-        if (hasActiveAlerts(appContext)) {
+        if (!FcmDeviceRegistrar.isServerPushReady(appContext) && hasActiveAlerts(appContext)) {
             PriceAlertSyncWorker.scheduleNext(appContext, delaySeconds = 45L)
         } else {
             PriceAlertSyncWorker.cancel(appContext)
+        }
+    }
+
+    fun markTriggeredSilently(context: Context, alertId: String, createdAt: Long, triggeredAt: Long, price: Double) {
+        if (alertId.isBlank()) return
+        val appContext = context.applicationContext
+        synchronized(lock) {
+            val prefs = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val arr = runCatching { JSONArray(prefs.getString(KEY_ALERTS_JSON, "[]") ?: "[]") }.getOrElse { JSONArray() }
+            var changed = false
+            for (i in 0 until arr.length()) {
+                val item = arr.optJSONObject(i) ?: continue
+                if (item.optString("id") != alertId) continue
+                if (createdAt > 0L && item.optLong("createdAt") != createdAt) continue
+                if (item.optString("status") == "TRIGGERED") continue
+                item.put("status", "TRIGGERED")
+                item.put("triggeredAt", if (triggeredAt > 0L) triggeredAt else System.currentTimeMillis())
+                if (price.isFinite() && price > 0.0) item.put("lastCheckedPrice", price)
+                changed = true
+            }
+            if (changed) {
+                prefs.edit().putString(KEY_ALERTS_JSON, arr.toString()).commit()
+            }
         }
     }
 

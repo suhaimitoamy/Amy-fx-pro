@@ -4,6 +4,8 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.graphics.Color
+import android.media.AudioAttributes
+import android.net.Uri
 import android.os.Build
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -18,24 +20,26 @@ class AmyFxApplication : android.app.Application() {
 
         createNotificationChannels()
         ProUpdateWorker.schedule(this)
+        ProUpdateWorker.checkSoon(this)
 
-        // FCM adalah jalur utama untuk news dan sinyal shadow ketika aplikasi ditutup.
-        // Registrasi otomatis diulang ketika versi aplikasi berubah.
+        // FCM adalah jalur utama untuk breaking news, setup trading, alarm harga, dan status posisi.
+        // Registrasi otomatis ke Breaking News (Supabase lama, read-only) dan backend FCM Vercel mandiri.
         FcmDeviceRegistrar.registerCurrentToken(this)
+        FcmDeviceRegistrar.flushPendingSync(this)
 
-        // WorkManager tetap khusus fallback news yang sudah ada. Scalper engine berjalan di backend.
+        // WorkManager tetap khusus fallback news yang sudah ada.
         scheduleNewsFallback()
 
-        // Background worker mandiri untuk setup driver dari cloud Vercel
+        // Background worker fallback untuk setup driver & alarm harga (otomatis diam bila server FCM sudah aktif).
         scheduleDriverSetupWorker()
 
         // Background alarm & worker terjadwal untuk pengingat materi belajar & skill trading
         LearningReminderReceiver.schedule(this)
         LearningReminderWorker.schedule(this)
 
-        // Monitor background untuk Alarm Target Harga Kustom (jika ada yang aktif)
+        // Channel Alarm Harga Kustom + fallback worker jika server FCM belum aktif
         PriceAlertNativeEvaluator.createAlarmChannel(this)
-        if (PriceAlertNativeEvaluator.hasActiveAlerts(this)) {
+        if (!FcmDeviceRegistrar.isServerPushReady(this) && PriceAlertNativeEvaluator.hasActiveAlerts(this)) {
             PriceAlertSyncWorker.scheduleNext(this, delaySeconds = 30L)
         }
     }
@@ -55,6 +59,55 @@ class AmyFxApplication : android.app.Application() {
             setShowBadge(true)
         }
         manager.createNotificationChannel(newsChannel)
+
+        val goldAudioAttributes = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
+        val goldSoundUri = Uri.parse("android.resource://$packageName/${R.raw.amy_gold_chime}")
+
+        val setupChannel = NotificationChannel(
+            SETUP_TRADING_CHANNEL_ID,
+            "Setup Trading XAU/USD",
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = "Notifikasi setup BUY/SELL, konfirmasi M5 retracement, entry ready, dan invalidasi"
+            enableVibration(true)
+            vibrationPattern = longArrayOf(0, 80, 50, 80, 50, 120)
+            enableLights(true)
+            lightColor = Color.rgb(16, 185, 129)
+            setShowBadge(true)
+            setSound(goldSoundUri, goldAudioAttributes)
+        }
+        manager.createNotificationChannel(setupChannel)
+
+        val positionChannel = NotificationChannel(
+            POSITION_MGMT_CHANNEL_ID,
+            "Manajemen Posisi XAU/USD",
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = "Pembaruan TP1, partial close, break even, trailing SL, TP2, dan SL"
+            enableVibration(true)
+            vibrationPattern = longArrayOf(0, 120, 60, 120)
+            enableLights(true)
+            lightColor = Color.rgb(245, 196, 81)
+            setShowBadge(true)
+            setSound(goldSoundUri, goldAudioAttributes)
+        }
+        manager.createNotificationChannel(positionChannel)
+
+        val updateChannel = NotificationChannel(
+            UPDATES_CHANNEL_ID,
+            "Update Amy FX Pro",
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = "Pemberitahuan rilis versi terbaru Amy FX Pro"
+            enableVibration(true)
+            enableLights(true)
+            lightColor = Color.rgb(105, 183, 255)
+            setShowBadge(true)
+        }
+        manager.createNotificationChannel(updateChannel)
 
         val scalperChannel = NotificationChannel(
             MARKET_CONTEXT_CHANNEL_ID,
@@ -81,12 +134,6 @@ class AmyFxApplication : android.app.Application() {
             setShowBadge(true)
         }
         manager.createNotificationChannel(learningChannel)
-
-        val goldAudioAttributes = android.media.AudioAttributes.Builder()
-            .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION_EVENT)
-            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
-            .build()
-        val goldSoundUri = android.net.Uri.parse("android.resource://$packageName/${R.raw.amy_gold_chime}")
 
         val goldChannel = NotificationChannel(
             GOLD_SIGNAL_CHANNEL_ID,
@@ -130,6 +177,10 @@ class AmyFxApplication : android.app.Application() {
 
     private fun scheduleDriverSetupWorker() {
         val workManager = WorkManager.getInstance(this)
+        if (FcmDeviceRegistrar.isServerPushReady(this)) {
+            workManager.cancelUniqueWork(DriverSetupSyncWorker.UNIQUE_WORK_NAME)
+            return
+        }
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(NetworkType.CONNECTED)
             .build()
@@ -153,6 +204,9 @@ class AmyFxApplication : android.app.Application() {
 
     companion object {
         const val NEWS_CHANNEL_ID = "amy_news_v2"
+        const val SETUP_TRADING_CHANNEL_ID = "amy_setup_trading_v1"
+        const val POSITION_MGMT_CHANNEL_ID = "amy_position_mgmt_v1"
+        const val UPDATES_CHANNEL_ID = "amy_pro_updates"
         const val SCALPER_CHANNEL_ID = "amy_scalper_v1"
         const val MARKET_CONTEXT_CHANNEL_ID = "amy_market_context_v1"
         const val GOLD_SIGNAL_CHANNEL_ID = "amy_gold_signal_channel"

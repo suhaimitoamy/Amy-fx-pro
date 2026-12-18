@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.media.AudioAttributes
 import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
@@ -28,14 +29,131 @@ class AmyFirebaseMessagingService : FirebaseMessagingService() {
 
     override fun onMessageReceived(message: RemoteMessage) {
         super.onMessageReceived(message)
-        when (message.data["notification_type"]?.lowercase()) {
+        val data = message.data
+        when (data["notification_type"]?.lowercase()) {
             "market_context" -> return
-            "mapping_m5" -> runCatching {
-                GoldWatchService.setup(this, org.json.JSONObject(message.data["mapping"] ?: return))
-            }
             "scalper" -> return // The retired setup channel must never surface as a new idea.
+            "mapping_m5" -> runCatching {
+                GoldWatchService.setup(this, org.json.JSONObject(data["mapping"] ?: return))
+            }
+            "mapping_setup" -> handleMappingSetupMessage(message)
+            "price_alarm" -> handlePriceAlarmMessage(message)
+            "position_update" -> handlePositionUpdateMessage(message)
+            "pro_update" -> handleProUpdateMessage(message)
+            "fcm_test" -> handleTestMessage(message)
             else -> handleNewsMessage(message)
         }
+    }
+
+    private fun isExpired(data: Map<String, String>): Boolean {
+        val expiresAt = data["expires_at"]?.toLongOrNull() ?: return false
+        return expiresAt > 0L && System.currentTimeMillis() > expiresAt
+    }
+
+    private fun handleMappingSetupMessage(message: RemoteMessage) {
+        val data = message.data
+        if (isExpired(data) || !AmyFxNotificationGate.isGoldMarketOpen(System.currentTimeMillis())) return
+        val eventId = data["event_id"] ?: data["setup_id"] ?: return
+        val title = message.notification?.title ?: data["title"] ?: "Setup Trading XAU/USD"
+        val body = message.notification?.body ?: data["body"] ?: return
+        showNotification(
+            channelId = AmyFxApplication.SETUP_TRADING_CHANNEL_ID,
+            channelName = "Setup Trading XAU/USD",
+            channelDescription = "Notifikasi setup BUY/SELL, konfirmasi M5 retracement, entry ready, dan invalidasi",
+            title = title,
+            body = body,
+            gateKey = "fcm_setup|$eventId",
+            requestSeed = eventId,
+            targetUrl = "https://appassets.androidplatform.net/assets/apps/mapping/index.html#Dashboard",
+            route = "Dashboard",
+            lightColor = Color.rgb(16, 185, 129),
+            category = NotificationCompat.CATEGORY_EVENT,
+            useGoldChime = true
+        )
+    }
+
+    private fun handlePriceAlarmMessage(message: RemoteMessage) {
+        val data = message.data
+        if (isExpired(data) || !AmyFxNotificationGate.isGoldMarketOpen(System.currentTimeMillis())) return
+        val eventId = data["event_id"] ?: data["alarm_id"] ?: return
+        val alarmId = data["alarm_id"].orEmpty()
+        val createdAt = data["alarm_created_at"]?.toLongOrNull() ?: 0L
+        val price = data["alarm_price"]?.toDoubleOrNull() ?: 0.0
+        if (alarmId.isNotBlank()) {
+            PriceAlertNativeEvaluator.markTriggeredSilently(
+                applicationContext,
+                alarmId,
+                createdAt,
+                System.currentTimeMillis(),
+                price
+            )
+        }
+        val title = message.notification?.title ?: data["title"] ?: "🔔 ALARM HARGA XAU/USD"
+        val body = message.notification?.body ?: data["body"] ?: "Target harga telah tersentuh."
+        showNotification(
+            channelId = PriceAlertNativeEvaluator.CHANNEL_ID,
+            channelName = "Amy FX Alarm Harga Kustom",
+            channelDescription = "Notifikasi pop-up alarm target harga XAU/USD di Peta Harga dan Chart Gold",
+            title = title,
+            body = body,
+            gateKey = "fcm_alarm|$eventId",
+            requestSeed = eventId,
+            targetUrl = "https://appassets.androidplatform.net/assets/apps/mapping/index.html#Dashboard",
+            route = "Dashboard",
+            lightColor = Color.rgb(245, 196, 81),
+            category = NotificationCompat.CATEGORY_ALARM,
+            useGoldChime = true
+        )
+    }
+
+    private fun handlePositionUpdateMessage(message: RemoteMessage) {
+        val data = message.data
+        if (isExpired(data) || !AmyFxNotificationGate.isGoldMarketOpen(System.currentTimeMillis())) return
+        val eventId = data["event_id"] ?: return
+        val title = message.notification?.title ?: data["title"] ?: "Pembaruan Posisi XAU/USD"
+        val body = message.notification?.body ?: data["body"] ?: return
+        showNotification(
+            channelId = AmyFxApplication.POSITION_MGMT_CHANNEL_ID,
+            channelName = "Manajemen Posisi XAU/USD",
+            channelDescription = "Pembaruan TP1, partial close, break even, trailing SL, TP2, dan SL",
+            title = title,
+            body = body,
+            gateKey = "fcm_pos|$eventId",
+            requestSeed = eventId,
+            targetUrl = "https://appassets.androidplatform.net/assets/apps/mapping/index.html#Dashboard",
+            route = "Dashboard",
+            lightColor = Color.rgb(245, 196, 81),
+            category = NotificationCompat.CATEGORY_EVENT,
+            useGoldChime = true
+        )
+    }
+
+    private fun handleProUpdateMessage(message: RemoteMessage) {
+        val data = message.data
+        val code = data["version_code"]?.toIntOrNull() ?: return
+        val name = data["version_name"] ?: return
+        ProUpdateWorker.announce(applicationContext, code, name)
+    }
+
+    private fun handleTestMessage(message: RemoteMessage) {
+        val data = message.data
+        val eventId = data["event_id"] ?: "test_${System.currentTimeMillis()}"
+        val title = message.notification?.title ?: data["title"] ?: "🔔 Tes Push Firebase Amy FX Pro"
+        val body = message.notification?.body ?: data["body"] ?: "Push Firebase aktif untuk perangkat ini."
+        showNotification(
+            channelId = PriceAlertNativeEvaluator.CHANNEL_ID,
+            channelName = "Amy FX Alarm Harga Kustom",
+            channelDescription = "Notifikasi pop-up alarm target harga XAU/USD di Peta Harga dan Chart Gold",
+            title = title,
+            body = body,
+            gateKey = "tes alarm harga|$eventId",
+            requestSeed = eventId,
+            targetUrl = "https://appassets.androidplatform.net/assets/apps/mapping/index.html#Dashboard",
+            route = "Dashboard",
+            lightColor = Color.rgb(245, 196, 81),
+            category = NotificationCompat.CATEGORY_ALARM,
+            useGoldChime = true
+        )
     }
 
     private fun handleNewsMessage(message: RemoteMessage) {
@@ -60,7 +178,8 @@ class AmyFirebaseMessagingService : FirebaseMessagingService() {
             targetUrl = targetUrl,
             route = "MarketIntel",
             lightColor = Color.YELLOW,
-            category = NotificationCompat.CATEGORY_MESSAGE
+            category = NotificationCompat.CATEGORY_MESSAGE,
+            useGoldChime = false
         )
     }
 
@@ -75,7 +194,8 @@ class AmyFirebaseMessagingService : FirebaseMessagingService() {
         targetUrl: String,
         route: String,
         lightColor: Int,
-        category: String
+        category: String,
+        useGoldChime: Boolean
     ) {
         if (
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -91,6 +211,17 @@ class AmyFirebaseMessagingService : FirebaseMessagingService() {
                 this.lightColor = lightColor
                 enableVibration(true)
                 setShowBadge(true)
+                if (useGoldChime) {
+                    val usage = if (category == NotificationCompat.CATEGORY_ALARM) {
+                        AudioAttributes.USAGE_ALARM
+                    } else {
+                        AudioAttributes.USAGE_NOTIFICATION_EVENT
+                    }
+                    setSound(
+                        Uri.parse("android.resource://$packageName/${R.raw.amy_gold_chime}"),
+                        AudioAttributes.Builder().setUsage(usage).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+                    )
+                }
             })
         }
 

@@ -958,6 +958,9 @@ export function updateAlertPrice(id, nextPrice, options = {}) {
   alert.createdAt = Date.now();
   alert.triggeredAt = null;
   alert.lastCheckedPrice = Math.round(curPrice * 100) / 100;
+  if (options.note !== undefined) {
+    alert.note = String(options.note || '').trim() || 'Alarm Target Harga';
+  }
   if (options.direction && ['CROSS_ABOVE', 'CROSS_BELOW'].includes(options.direction)) {
     alert.direction = options.direction;
   } else {

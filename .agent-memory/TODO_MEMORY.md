@@ -287,3 +287,9 @@ Pro382 release verification completed: source 11239e1de1b42d6677cbd074619c636507
 ## 18 Desember 2026 · Academy pro.501
 
 Editor menghentikan penulisan setelah Bab 58. Bab 59–70 menunggu arahan berikutnya. Periksa tampilan perangkat, penerimaan update, pemulihan progres, serta integrasi chart interaktif dengan mesin Mapping dan Candle Replay pada tahap berikut.
+
+## 2026-12-18 — Pro504 Activations Requiring User Credentials / Physical Device
+- [ ] Konfigurasi environment variable Vercel Production (`FIREBASE_SERVICE_ACCOUNT_JSON` untuk project `amy-e6ea0` dan `ALERT_CRON_SECRET` acak minimal 16 karakter) lalu redeploy jika belum otomatis.
+- [ ] Pastikan Cloud Firestore di Firebase project `amy-e6ea0` aktif dalam mode produksi (deny-all public rules; server mengakses via Service Account).
+- [ ] Tambahkan `ALERT_CRON_SECRET` ke GitHub Actions Secrets (`suhaimitoamy/Amy-fx-pro`) agar `.github/workflows/fcm-alert-monitor.yml` aktif otomatis (atau gunakan cron eksternal per 1 menit ke `POST https://amy-fx.vercel.app/api/alert-cron`).
+- [ ] Verifikasi perangkat fisik (build 502 → deteksi & pasang update 504, terima tes push `fcm-test` saat app ditutup & layar terkunci, dan uji alert live saat pasar Gold buka).

@@ -668,3 +668,8 @@ Pro368 commit9bbca50 added Sniper ID, Fib78.6% and quickScalpRR0.8 metadata with
 ## 2026-09-30 — Pro382 six-driver evaluation
 
 Diperbaiki: enam referensi tanpa detector, metadata Sniper palsu, Fib tidak dihitung, ensemble tanpa quorum, Shield tanpa risk policy, Rapid tanpa sesi/exit. Regresi menemukan crossing pada gap M5 dan lifecycle melewatkan candle berikutnya; diperbaiki. Statistik model baru memakai realized R, termasuk BE gap/time exit, dan mengecualikan outcome ambigu.
+
+## 2026-12-18 — Build 502 tidak menampilkan notifikasi update 503 (diperbaiki di pro.504)
+- **Akar masalah:** `ProUpdateWorker.kt` dan jalur cadangan GitHub API pada `update-checker.js` baru ditambahkan pada commit `21d21926` dengan `[skip ci]` setelah rilis `pro.503`, sehingga build 502 (dan 503) belum memiliki pemeriksaan update latar belakang. Selain itu `update-checker.js` hanya dimuat di `index.html`, `BootReceiver` tidak menjadwalkan ulang `ProUpdateWorker`, dan notifikasi `amy_pro_updates` belum diset `PRIORITY_HIGH` / `VISIBILITY_PUBLIC` / getar / lampu / URL eksplisit `https://appassets.androidplatform.net/assets/index.html?checkUpdate=...`.
+- **Perbaikan:** `ProUpdateWorker` ditingkatkan dan disertakan penuh di rilis `2.0.0-pro.504` (`950504`), ditambah `checkSoon()` saat start/boot/package-replace dan `checkOnResume()` di `MainActivity.onResume()` (cooldown 5 menit).
+- **Perbaikan tambahan:** `handlers.mjs` kini hanya menyimpan perubahan state device (mis. alarm `TRIGGERED`) setelah pengiriman FCM tidak mengalami error transien agar retry cron tidak kehilangan alarm. `map-screen.js` memindahkan `lastSyncedState` keluar dari `store` agar tidak mengotori `localStorage`.

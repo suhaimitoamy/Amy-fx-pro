@@ -2011,3 +2011,13 @@ Pro382 release verification completed: source 11239e1de1b42d6677cbd074619c636507
 ## 18 Desember 2026 · Academy pro.501
 
 Gradle mengemas naskah docs/academy/bab 01–58 ke aset offline saat build, tanpa catatan peninjau. Pembaca berada di apps/academy/belajar/index.html. Gunakan kunci lokal amyfx.academy.liquidity.v1 terpisah agar riwayat lama tidak ditimpa. Tautan lesson dan arsip tetap menuju pembaca lama.
+
+## 2026-12-18 — Pro504 Independent FCM Push Architecture (Vercel + Firebase HTTP v1 + Firestore)
+- **Konteks:** Implementasi notifikasi push mandiri XAU/USD (setup BUY/SELL, M5 retracement, invalidasi, alarm harga `CROSS_ABOVE`/`CROSS_BELOW`, dan status posisi TP1/partial close/BE/trailing/TP2/SL) tanpa mengubah Supabase lama (`wliecyxzlwhmtftnfnps` tetap terkunci untuk Breaking News) dan tetap mematuhi batas 12 serverless functions Vercel Hobby.
+- **Keputusan:**
+  1. Menambah modul `lib/fcm/` (`firebase-auth.mjs`, `fcm-sender.mjs`, `device-store.mjs`, `alert-evaluator.mjs`, `handlers.mjs`) murni Node 22 (`node:crypto` + native `fetch`, nol dependency npm baru).
+  2. Routing `/api/fcm-register`, `/api/alert-sync`, `/api/fcm-test`, dan `/api/alert-cron` melalui `vercel.json` rewrite ke `api/scalper-setups.js?__route=...` sehingga jumlah serverless functions tetap 12/12.
+  3. Autentikasi per-perangkat memakai `ScalperDeviceIdentity` (`x-amy-device-token`, disimpan sebagai SHA-256 `tokenHash` + `crypto.timingSafeEqual`); cron dijaga `ALERT_CRON_SECRET` (fail-closed `503` bila belum diatur).
+  4. Mesin evaluasi server memakai langsung `analyzeLiquidityMap`, `checkEntry`, dan `monitor` dari modul Mapping (`liquidity-map.js`, `map-screen.js`) tanpa strategi/rumus terpisah.
+  5. `FcmDeviceRegistrar.kt` mempertahankan registrasi Supabase lama agar Breaking News tetap jalan, sekaligus mendaftar ke Vercel `/api/fcm-register`. `GoldWatchService` otomatis mundur (tanpa notifikasi permanen) begitu server melaporkan `configured: true`.
+  6. Menambah workflow `.github/workflows/fcm-alert-monitor.yml` (cron 5 menit saat jam pasar Gold, otomatis skip jika `ALERT_CRON_SECRET` belum dipasang).

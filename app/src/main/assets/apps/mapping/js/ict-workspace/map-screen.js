@@ -18,7 +18,7 @@ try{
   const saved=JSON.parse(localStorage.getItem(key));
   if(saved?.costs?.length===3 && saved.costs.every(x=>Number.isFinite(x)&&x>=0) && Array.isArray(saved.log)) store=saved;
 }catch{}
-let current,redraw,notify;
+let current,redraw,notify,lastSyncedState='';
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(store));}catch{text('map-health','Penyimpanan lokal tidak tersedia.');}};
 export const tradingCost=()=>money(store.costs.reduce((a,b)=>a+b,0));
 
@@ -167,6 +167,17 @@ export function renderMap(input,manual,newsNote){
   const native=globalThis.window?.Android;
   const blocked=!!pos || ['LOCKED','HARD_STOP'].includes(input.dailyGuard);
   native?.syncMappingWatch?.(tradingCost(),blocked);
+  const statePayload=JSON.stringify({
+    cost:tradingCost(),
+    dailyGuard:input.dailyGuard||'OK',
+    blocked,
+    position:pos||null,
+    pendingSetup:store.pending||null
+  });
+  if(native?.syncMappingState && lastSyncedState!==statePayload){
+    lastSyncedState=statePayload;
+    native.syncMappingState(statePayload);
+  }
   const finished=store.log.find(x=>['MISSED','INVALIDATED'].includes(x.code) && x.uid===d.id+'-'+x.code+'-');
   const consumed=store.log.some(x=>x.uid===d.id+'-RUNNING-');
   if(finished){
