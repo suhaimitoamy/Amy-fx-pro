@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–68 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–69 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 2 |
+| Kerangka saja | 1 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 66 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 67 |
 | Naskah baru diterapkan di aplikasi | 58 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -27,7 +27,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | 6 · Konfirmasi M5 | 38–46 | 38–46 selesai diperiksa, audit naskah selesai |
 | 7 · Risiko dan posisi | 47–55 | 47–55 selesai diperiksa, audit naskah selesai |
 | 8 · Full trading model | 56–63 | 56–63 selesai diperiksa, audit naskah selesai |
-| 9 · Psikologi dan evaluasi | 64–70 | 64–68 selesai diperiksa, 69–70 berupa kerangka |
+| 9 · Psikologi dan evaluasi | 64–70 | 64–69 selesai diperiksa, 70 berupa kerangka |
 
 ## Bab 01 · Disetujui
 
@@ -650,9 +650,15 @@ Bab 01–58 disertakan dalam APK dari naskah yang sama. Tampilan Belajar, Prakti
 
 **Pemeriksaan** — Rekonstruksi S-08 menghasilkan satu transaksi +1,1787R dan B-12 +0,7766R. Pisahkan keluar parsial, pengamatan tanpa entry dan bukti hilang.
 
+## Bab 69 · Selesai diperiksa
+
+**Naskah** — [Sama-sama menang empat kali](bab/69-win-rate-expectancy-drawdown.md)
+
+**Pemeriksaan** — Hitung ulang empat deret secara berurutan. Win rate A dan B 50%, expectancy +0,3125 dan −0,25, drawdown 1R dan 3R. Uji ulang urutan dan pemisahan WAIT dari BE.
+
 ## Urutan kerja
 
-1. Bab 69 membandingkan win rate, expectancy dan drawdown.
+1. Bab 70 menetapkan sampel sebelum melihat hasil dan menutup kurikulum.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 70. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Uji di Android untuk posisi baca, tabel, kuis, catatan, akses arsip dan progres lokal. Saat menambah bab, perbarui batas pengemasan dan pembaca.
