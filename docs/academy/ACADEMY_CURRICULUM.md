@@ -153,7 +153,7 @@ Gunakan catatan keputusan Bab 63. Sembunyikan hasil ketika pertama kali menilai 
 | 67 · [Disiplin terhadap rencana](bab/67-disiplin-terhadap-rencana.md) | Membedakan revisi berbasis bukti dari alasan setelah kejadian | Cocokkan tindakan dengan rencana yang dikunci dan waktu informasi baru | Apa yang perlu dicatat? |
 | 68 · [Jurnal trading](bab/68-jurnal-trading.md) | Merekam bukti yang dapat ditinjau ulang | Lengkapi satu jurnal dari tiket, chart dan riwayat partial | Bagaimana meringkas beberapa catatan? |
 | 69 · [Win rate, expectancy dan drawdown](bab/69-win-rate-expectancy-drawdown.md) | Membaca hasil dalam R dan penurunan dari puncak | Hitung dua rangkaian dengan win rate sama tetapi distribusi hasil berbeda | Apakah pola bertahan di sampel lebih luas? |
-| 70 · Evaluasi 100 sampel | Menyusun evaluasi tanpa memilih hanya kasus yang menarik | Tetapkan aturan sampel sebelum mulai. Pisahkan transaksi selesai, keputusan menunggu dan data tidak lengkap | Pilih kompetensi yang perlu dilatih ulang |
+| 70 · [Evaluasi 100 sampel](bab/70-evaluasi-100-sampel.md) | Menyusun evaluasi tanpa memilih hanya kasus yang menarik | Tetapkan aturan sampel sebelum mulai. Pisahkan transaksi selesai, keputusan menunggu dan data tidak lengkap | Pilih kompetensi yang perlu dilatih ulang |
 
 **Uji akhir.** Tunjukkan satu kekuatan, satu kesalahan berulang dan bukti pendukungnya. Seratus sampel menjadi bahan evaluasi proses. Jumlah ini tidak menjamin keuntungan atau kelayakan memakai dana riil.
 
