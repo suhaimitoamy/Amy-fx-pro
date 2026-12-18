@@ -47,7 +47,7 @@ Gunakan swing terkonfirmasi dari Level 2. Tugas terbatas pada pemetaan level dan
 | 15 · [Dasar liquidity](bab/15-dasar-liquidity.md) | Memisahkan level teramati dari dugaan lokasi order | Tandai ekstrem yang terlihat dan jelaskan informasi yang tidak tersedia dari OHLC | Sisi mana yang sedang diamati? |
 | 16 · [BSL dan SSL](bab/16-bsl-dan-ssl.md) | Membedakan liquidity di atas high dan di bawah low | Pasang label pada dua ekstrem tanpa memilih arah entry | Bagaimana jika beberapa titik sejajar? |
 | 17 · [Equal High dan Equal Low](bab/17-equal-high-dan-equal-low.md) | Mengenali kelompok ekstrem yang setara | Bandingkan pasangan harga pada presisi simbol yang sama | Level apa yang berasal dari waktu tertentu? |
-| 18 · PDH, PDL, Asia High dan Asia Low | Menentukan batas berdasarkan periode selesai | Tandai hari sebelumnya dan sesi Asia, pisahkan level yang masih berkembang | Mana yang berada di dalam batas acuan? |
+| 18 · [PDH, PDL, Asia High dan Asia Low](bab/18-pdh-pdl-asia-high-dan-asia-low.md) | Menentukan batas berdasarkan periode selesai | Tandai hari sebelumnya dan sesi Asia, pisahkan level yang masih berkembang | Mana yang berada di dalam batas acuan? |
 | 19 · Internal Range Liquidity | Membaca IRL dalam range yang sudah disediakan | Pilih level internal dari beberapa kandidat tanpa mengubah batas | Apa yang ada di tepinya? |
 | 20 · External Range Liquidity | Mengenali ERL pada dua batas range | Bandingkan posisi level saat batas acuan diganti | Apa yang terjadi saat level diambil? |
 | 21 · Sweep dan run | Membaca reaksi serta kelanjutan setelah level dilewati | Putar dua skenario dari titik yang sama. Tandai kapan buktinya mencukupi | Level mana yang masih tersedia? |
