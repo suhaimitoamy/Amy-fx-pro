@@ -675,3 +675,11 @@ Bab 01–58 disertakan dalam APK dari naskah yang sama. Tampilan Belajar, Prakti
 Seluruh naskah selesai dan kesembilan level sudah diaudit. Pengemasan Android mencakup Bab 01–70. Pembaca menggunakan jumlah bab dari paket untuk navigasi, tautan dan progres. Kunci penyimpanan lama dipertahankan. Uji Node terhadap pembaca dengan simulasi DOM memeriksa 70 bab, 350 kunci, 1.050 pilihan, jalur Bab 58 ke 59 sampai 70 serta pemulihan catatan Bab 58.
 
 Perubahan ini berada di kode sumber. APK pro.501 tetap berisi 58 bab. Build 70 bab, verifikasi Android fisik, pengembangan chart interaktif baru dan migrasi kompetensi belum dilakukan. Jalur pendalaman serta arsip lama tetap tersedia.
+
+## 18 Desember 2026 · Praktik chart dan persiapan pro.502 (950502)
+
+Tab Praktik, latihan bab dan Progres membuka halaman latihan chart lokal. Delapan mode mencakup identifikasi swing, garis struktur, zona FVG, liquidity, Fibonacci dan OTE, keputusan per candle, pengelolaan posisi dan Blind Mapping. Empat variasi skenario memakai OHLC sintetis XAU/USD. Tidak ada koneksi broker.
+
+Chart memanggil modul Mapping dan Replay untuk agregasi, struktur, POI, OTE, target, konfirmasi, retracement dan pengelolaan posisi. Hanya candle tertutup yang masuk ke tiap langkah. Blind Mapping menunda pembahasan sampai keputusan terakhir. Latihan adaptif memprioritaskan keterampilan dengan koreksi tersisa terbanyak, dua jawaban benar untuk satu kesalahan. Nilai berada di amyfx.academy.chart.v1 dan terpisah dari kuis, penanda serta catatan lama.
+
+Lima uji Node lulus untuk materi, navigasi, soal, perhitungan, penyimpanan dan antarmuka simulasi. Build release memeriksa keberadaan tiga berkas lab selain pembaca dan isi 70 bab. Uji pada perangkat fisik dan migrasi kompetensi lama masih terbuka.

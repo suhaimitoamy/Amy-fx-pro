@@ -61,8 +61,8 @@ android {
         applicationId = configuredApplicationId
         minSdk = 26
         targetSdk = 35
-        versionCode = (System.getenv("AMYFX_VERSION_CODE")?.toIntOrNull() ?: 950501)
-        versionName = System.getenv("AMYFX_VERSION_NAME") ?: "2.0.0-pro.501"
+        versionCode = (System.getenv("AMYFX_VERSION_CODE")?.toIntOrNull() ?: 950502)
+        versionName = System.getenv("AMYFX_VERSION_NAME") ?: "2.0.0-pro.502"
         manifestPlaceholders["appLabel"] = configuredAppLabel
         manifestPlaceholders["amyFxScheme"] = configuredUriScheme
         buildConfigField("String", "UPDATE_MANIFEST_URL", buildConfigString(configuredUpdateManifestUrl))
@@ -130,7 +130,8 @@ tasks.matching { it.name == "assembleRelease" }.configureEach {
         val apk = folder.get().asFile.walkTopDown().first { it.extension == "apk" }
         ZipFile(apk).use { zip ->
             val path = "apps/academy/belajar/"
-            for (name in listOf("index.html", "reader.js", "reader.css", "chapters.js")) {
+            for (name in listOf("index.html", "reader.js", "reader.css", "chapters.js",
+                "lab/index.html", "lab/engine.js", "lab/lab.js")) {
                 val asset = requireNotNull(zip.getEntry("assets/" + path + name))
                 require(asset.size > 0)
                 if (name == "chapters.js") {
@@ -139,7 +140,7 @@ tasks.matching { it.name == "assembleRelease" }.configureEach {
                 }
             }
         }
-        println("Verified Academy reader and chapters 01-70 in release APK")
+        println("Verified Academy reader and chapters 01-70 in release APK including interactive lab")
     }
 }
 
