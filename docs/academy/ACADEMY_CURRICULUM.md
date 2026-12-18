@@ -117,7 +117,7 @@ Gunakan tiket simulasi dari Bab 44–46. Angka yang sebelumnya disediakan kini h
 | 49 · [TP berbasis liquidity](bab/49-tp-berbasis-liquidity.md) | Memilih TP1 dan TP2 bila tersedia | Urutkan level yang belum diambil. Uji kasus tanpa target kedua | Apakah jaraknya memadai? |
 | 50 · [RR setelah biaya](bab/50-rr-setelah-biaya.md) | Menghitung risiko dan imbalan net | Masukkan spread, slippage dan komisi. Bandingkan hasil sebelum dan sesudah biaya | Berapa ukuran posisi? |
 | 51 · [Position sizing](bab/51-position-sizing.md) | Mengaitkan risiko uang dengan jarak SL dan spesifikasi kontrak | Geser SL dengan anggaran simulasi tetap. Periksa pembulatan volume | Berapa yang bisa ditutup sebagian? |
-| 52 · Partial close | Membedakan TP1 tunggal dan TP1 dengan runner | Bagi volume simulasi dan uji batas minimum volume broker | Bagaimana melindungi sisa posisi? |
+| 52 · [Partial close](bab/52-partial-close.md) | Membedakan TP1 tunggal dan TP1 dengan runner | Bagi volume simulasi dan uji batas minimum volume broker | Bagaimana melindungi sisa posisi? |
 | 53 · Break even dan biaya | Menghitung BE sesuai arah | Geser SL BUY dan SELL sampai estimasi hasil bersih sisa posisi nol | Kapan SL boleh maju lagi? |
 | 54 · Structural trailing stop | Memindahkan SL sesudah swing baru dan BOS | Tandai HL atau LH setelah TP1, lalu tunggu close BOS dan uji larangan melonggarkan SL | Bagaimana jika batas harian tercapai? |
 | 55 · Batas kerugian harian | Membaca status risiko dari jurnal | Bandingkan dua hari simulasi dan putuskan apakah peluang baru boleh diproses | Bisakah semuanya dirangkai? |
