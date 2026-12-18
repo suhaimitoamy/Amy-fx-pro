@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–65 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–66 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 5 |
+| Kerangka saja | 4 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 63 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 64 |
 | Naskah baru diterapkan di aplikasi | 58 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -27,7 +27,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | 6 · Konfirmasi M5 | 38–46 | 38–46 selesai diperiksa, audit naskah selesai |
 | 7 · Risiko dan posisi | 47–55 | 47–55 selesai diperiksa, audit naskah selesai |
 | 8 · Full trading model | 56–63 | 56–63 selesai diperiksa, audit naskah selesai |
-| 9 · Psikologi dan evaluasi | 64–70 | 64–65 selesai diperiksa, 66–70 berupa kerangka |
+| 9 · Psikologi dan evaluasi | 64–70 | 64–66 selesai diperiksa, 67–70 berupa kerangka |
 
 ## Bab 01 · Disetujui
 
@@ -632,9 +632,15 @@ Bab 01–58 disertakan dalam APK dari naskah yang sama. Tampilan Belajar, Prakti
 
 **Pemeriksaan** — Bandingkan risiko 16 dan 32,50 USD, target yang sudah terambil dan pesan berisi rasio keliru. Bedakan motif, tindakan dan kesalahan hitung.
 
+## Bab 66 · Selesai diperiksa
+
+**Naskah** — [Siapa yang menentukan ukuran transaksi kedua?](bab/66-revenge-trading-dan-overtrading.md)
+
+**Pemeriksaan** — Uji urutan jurnal, volume gabungan 0,09, peningkatan risiko menjadi 47 USD dan status LOCKED di net −5. Pisahkan bukti eksekusi dari dugaan motif.
+
 ## Urutan kerja
 
-1. Bab 66 membedah sesi sesudah rugi K.
+1. Bab 67 membandingkan revisi berbasis bukti dengan perubahan setelah kejadian.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 70. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Uji di Android untuk posisi baca, tabel, kuis, catatan, akses arsip dan progres lokal. Saat menambah bab, perbarui batas pengemasan dan pembaca.
