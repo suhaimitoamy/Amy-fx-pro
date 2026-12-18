@@ -498,7 +498,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Acuan** — Mapping pro.499, poolsFor dan planEntry.
 
-**Pemeriksaan** — Dengan high M5 utuh, TP1 2.499,80 mendahului PDH dan tidak ada entry layak. Uji daftar terpisah P, harga duplikat, urutan SELL dan ketiadaan target utama kedua. Lima bukti dan lima soal.
+**Pemeriksaan** — Dengan high M5 utuh, TP1 2.499,80 mendahului PDH dan tidak ada entry layak. Hitung ulang RR retest 1,65 ÷ 3,37 dan koreksi tampilan menjadi 0,49. Uji daftar terpisah P, harga duplikat, urutan SELL dan ketiadaan target utama kedua. Lima bukti dan lima soal.
 
 ## Urutan kerja
 

@@ -72,7 +72,7 @@ Buka angka simulator dengan biaya 0,35. Pertahankan SL 2.494,78.
 |---|---:|
 | Close 2.498,20 | 0,33 |
 | Tengah body 2.497,20 | 0,81 |
-| Retest 2.497,80 | 0,52 |
+| Retest 2.497,80 | 0,49 |
 
 Ketiganya kurang dari 1,5. Candle kanan untuk FVG belum tersedia. Apa yang akan kamu tulis pada pukul 15.35?
 
