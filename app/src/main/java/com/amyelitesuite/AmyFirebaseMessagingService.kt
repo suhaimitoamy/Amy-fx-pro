@@ -29,61 +29,13 @@ class AmyFirebaseMessagingService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         super.onMessageReceived(message)
         when (message.data["notification_type"]?.lowercase()) {
-            "market_context" -> handleMarketContext(message)
+            "market_context" -> return
+            "mapping_m5" -> runCatching {
+                GoldWatchService.setup(this, org.json.JSONObject(message.data["mapping"] ?: return))
+            }
             "scalper" -> return // The retired setup channel must never surface as a new idea.
             else -> handleNewsMessage(message)
         }
-    }
-
-    private fun handleMarketContext(message: RemoteMessage) {
-        val data = message.data
-        val eventKey = data["event_key"].orEmpty()
-        if (eventKey.isBlank()) return
-        val title = data["title"].orEmpty().ifBlank { "Konteks Gold · Amy FX Pro" }
-        val body = data["body"].orEmpty().ifBlank { "Kondisi pasar Gold berubah. Buka Mapping untuk melihat konfirmasi M5 dan strukturnya." }
-        val suppliedTarget = data["target_url"].orEmpty()
-        val targetUrl = if (suppliedTarget.startsWith("https://appassets.androidplatform.net/assets/apps/mapping/"))
-            suppliedTarget else "https://appassets.androidplatform.net/assets/apps/mapping/index.html#context"
-        showNotification(
-            channelId = AmyFxApplication.MARKET_CONTEXT_CHANNEL_ID,
-            channelName = "Amy FX Market Context",
-            channelDescription = "Perubahan struktur dan area penting Gold XAU/USD",
-            title = title,
-            body = body,
-            gateKey = "market_context|$eventKey",
-            requestSeed = eventKey,
-            targetUrl = targetUrl,
-            route = "Mapping",
-            lightColor = Color.rgb(139, 185, 255),
-            category = NotificationCompat.CATEGORY_MESSAGE
-        )
-    }
-
-    private fun handleScalperMessage(message: RemoteMessage) {
-        val data = message.data
-        val setupId = data["setup_id"].orEmpty()
-        val status = data["status"].orEmpty()
-        val title = message.notification?.title ?: data["title"] ?: "[SIMULASI] Amy FX Scalper"
-        val body = message.notification?.body ?: data["body"] ?: "Lifecycle sinyal scalping diperbarui."
-        val suppliedTarget = data["target_url"].orEmpty()
-        val targetUrl = when {
-            suppliedTarget.startsWith("https://appassets.androidplatform.net/assets/apps/mapping/") -> suppliedTarget
-            setupId.isNotBlank() -> "https://appassets.androidplatform.net/assets/apps/mapping/index.html#scalper=${Uri.encode(setupId)}"
-            else -> "https://appassets.androidplatform.net/assets/apps/mapping/index.html#scalper"
-        }
-        showNotification(
-            channelId = AmyFxApplication.SCALPER_CHANNEL_ID,
-            channelName = "Amy FX Scalper Signals",
-            channelDescription = "Sinyal simulasi 10 driver BT6/BT6.1 + AMD dari Amy FX Preview",
-            title = title,
-            body = body,
-            gateKey = "scalper|$setupId|$status",
-            requestSeed = "$setupId|$status",
-            targetUrl = targetUrl,
-            route = "Mapping",
-            lightColor = Color.rgb(212, 175, 55),
-            category = NotificationCompat.CATEGORY_ALARM
-        )
     }
 
     private fun handleNewsMessage(message: RemoteMessage) {

@@ -32,13 +32,13 @@ class PriceAlertSyncWorker(
         .build()
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
-        if (!PriceAlertNativeEvaluator.hasActiveAlerts(applicationContext)) {
+        if (GoldWatchService.paused(applicationContext) || !PriceAlertNativeEvaluator.hasActiveAlerts(applicationContext)) {
             return@withContext Result.success()
         }
 
         val nowMs = System.currentTimeMillis()
         if (!AmyFxNotificationGate.isGoldMarketOpen(nowMs) || !SessionClock.isGoldMarketOpen()) {
-            scheduleNext(applicationContext, delaySeconds = 900L)
+            scheduleNext(applicationContext, delaySeconds = 900L, chain = true)
             return@withContext Result.success()
         }
 
@@ -53,7 +53,8 @@ class PriceAlertSyncWorker(
                     val payload = JSONObject(response.body?.string().orEmpty())
                     val values = payload.optJSONArray("values")
                     if (values != null && values.length() > 0) {
-                        // values[0] is newest bar; evaluate oldest->newest in the small 3-bar slice
+                        if (payload.optBoolean("staleFallback")) return@withContext Result.success()
+                        // values[0] is newest bar; evaluate oldest->newest in the 15-minute slice
                         for (idx in (values.length() - 1) downTo 0) {
                             val bar = values.optJSONObject(idx) ?: continue
                             if (bar.optBoolean("amyfxSyntheticCurrent", false) || bar.optBoolean("synthetic", false)) {
@@ -63,13 +64,15 @@ class PriceAlertSyncWorker(
                             val high = bar.optString("high").toDoubleOrNull() ?: close
                             val low = bar.optString("low").toDoubleOrNull() ?: close
                             val openMs = parseIsoUtcMillis(bar.optString("datetime"))
+                            if (openMs <= 0L || nowMs - openMs !in 0L..900_000L) continue
                             PriceAlertNativeEvaluator.evaluate(
                                 context = applicationContext,
                                 currentPrice = close,
                                 windowHigh = high,
                                 windowLow = low,
                                 windowFromMs = openMs,
-                                nowMs = nowMs
+                                nowMs = nowMs,
+                                sampleMs = minOf(nowMs, openMs + 59999L)
                             )
                         }
                     }
@@ -79,7 +82,7 @@ class PriceAlertSyncWorker(
             android.util.Log.w("AmyFX-PriceAlertWorker", "Background price alert check failed", error)
         } finally {
             if (PriceAlertNativeEvaluator.hasActiveAlerts(applicationContext)) {
-                scheduleNext(applicationContext, delaySeconds = 60L)
+                scheduleNext(applicationContext, delaySeconds = 60L, chain = true)
             }
         }
 
@@ -103,9 +106,9 @@ class PriceAlertSyncWorker(
 
     companion object {
         const val UNIQUE_WORK_NAME = "amy_fx_price_alert_monitor"
-        private const val PRICE_URL = "https://amy-fx.vercel.app/api/twelvedata?symbol=XAU/USD&interval=1min&outputsize=3"
+        private const val PRICE_URL = "https://amy-fx.vercel.app/api/twelvedata?symbol=XAU/USD&interval=1min&outputsize=15"
 
-        fun scheduleNext(context: Context, delaySeconds: Long = 60L) {
+        fun scheduleNext(context: Context, delaySeconds: Long = 60L, chain: Boolean = false) {
             if (!PriceAlertNativeEvaluator.hasActiveAlerts(context)) return
             val request = OneTimeWorkRequestBuilder<PriceAlertSyncWorker>()
                 .setInitialDelay(delaySeconds.coerceAtLeast(15L), TimeUnit.SECONDS)
@@ -118,7 +121,7 @@ class PriceAlertSyncWorker(
 
             WorkManager.getInstance(context).enqueueUniqueWork(
                 UNIQUE_WORK_NAME,
-                ExistingWorkPolicy.REPLACE,
+                if (chain) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.KEEP,
                 request
             )
         }

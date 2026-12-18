@@ -38,9 +38,24 @@ object PriceAlertNativeEvaluator {
             "[]"
         }
         synchronized(lock) {
-            appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .edit()
-                .putString(KEY_ALERTS_JSON, safeJson)
+            val prefs = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val incoming = JSONArray(safeJson)
+            val old = JSONArray(getAlertsJson(appContext))
+            val byId = (0 until old.length()).mapNotNull { old.optJSONObject(it) }.associateBy { it.optString("id") }
+            for (i in 0 until incoming.length()) {
+                val item = incoming.optJSONObject(i) ?: continue
+                val prev = byId[item.optString("id")] ?: continue
+                if (prev.optLong("createdAt") != item.optLong("createdAt")) continue
+                if (prev.optString("status") == "TRIGGERED") incoming.put(i, prev)
+                else if (prev.has("sampleAt")) item.put("sampleAt", prev.optLong("sampleAt"))
+            }
+            fun activeKeys(items: JSONArray) = (0 until items.length()).mapNotNull {
+                val row = items.optJSONObject(it) ?: return@mapNotNull null
+                if (row.optString("status") == "ACTIVE") row.optString("id") + ":" + row.optLong("createdAt") else null
+            }
+            if (activeKeys(old) != activeKeys(incoming)) GoldWatchService.refresh()
+            prefs.edit()
+                .putString(KEY_ALERTS_JSON, incoming.toString())
                 .commit()
         }
         if (hasActiveAlerts(appContext)) {
@@ -81,9 +96,12 @@ object PriceAlertNativeEvaluator {
         windowHigh: Double = 0.0,
         windowLow: Double = 0.0,
         windowFromMs: Long = 0L,
-        nowMs: Long = System.currentTimeMillis()
+        nowMs: Long = System.currentTimeMillis(),
+        directId: String? = null,
+        directCreated: Long = 0L,
+        sampleMs: Long = nowMs
     ): Boolean {
-        if (!currentPrice.isFinite() || currentPrice <= 0.0) return false
+        if (GoldWatchService.paused(context) || !currentPrice.isFinite() || currentPrice <= 0.0) return false
         if (!AmyFxNotificationGate.isGoldMarketOpen(nowMs)) return false
 
         val appContext = context.applicationContext
@@ -108,6 +126,10 @@ object PriceAlertNativeEvaluator {
 
                 val direction = alert.optString("direction", "CROSS_ABOVE")
                 val createdAt = alert.optLong("createdAt", 0L)
+                if (directId != null && (alert.optString("id") != directId || createdAt != directCreated)) continue
+                if (sampleMs < createdAt || (directId == null && sampleMs < alert.optLong("sampleAt")) || sampleMs > nowMs + 5000L) continue
+                alert.put("sampleAt", maxOf(sampleMs,alert.optLong("sampleAt")))
+                changed = true
                 val lastChecked = alert.optDouble("lastCheckedPrice", 0.0)
                 val createdPrice = alert.optDouble("createdPrice", 0.0)
                 val prev = when {
@@ -128,7 +150,7 @@ object PriceAlertNativeEvaluator {
                     currentPrice
                 }
 
-                val isTriggered = when (direction) {
+                val isTriggered = directId != null || when (direction) {
                     "CROSS_BELOW" -> prev > target && checkLow <= target
                     else -> prev < target && checkHigh >= target
                 }
@@ -180,12 +202,12 @@ object PriceAlertNativeEvaluator {
             isIctSweep -> "${note.substringBefore("(").trim()}: XAU/USD $$priceStr"
             isPoi -> "${note.substringBefore("(").trim()}: XAU/USD $$priceStr"
             note.isNotBlank() && note != "Alarm Target Harga" -> "$note: XAU/USD $$priceStr"
-            else -> "🔔 Alarm Harga: XAU/USD Menyentuh $priceStr"
+            else -> "🔔 Alarm XAU/USD · $targetStr"
         }
         val body = when {
             isIctSweep -> "Level Likuiditas $targetStr telah tersapu (Sweep)! Pantau reaksi konfirmasi di chart."
             isPoi -> "Harga menyentuh area POI $$targetStr. Cek konfirmasi entry."
-            else -> "Target harga $targetStr telah tercapai! Pantau aksi harga di chart."
+            else -> "Target $targetStr tersentuh. Harga terpantau $priceStr. Ketuk untuk membuka Mapping."
         }
 
         createAlarmChannel(context)
@@ -217,7 +239,7 @@ object PriceAlertNativeEvaluator {
             .build()
 
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val notifId = 90000 + Math.abs(alertId.hashCode() % 9000)
+        val notifId = ("price:" + alertId).hashCode()
         manager.notify(notifId, notification)
     }
 

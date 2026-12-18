@@ -363,6 +363,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        GoldWatchService.ensure(this, resume = true)
         if (::webView.isInitialized) {
             webView.onResume()
             webView.post {
@@ -405,6 +406,7 @@ class MainActivity : Activity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == NOTIFICATION_REQUEST_CODE) {
+            GoldWatchService.ensure(this)
             updatePermissionGate()
         }
     }
@@ -1286,6 +1288,25 @@ class MainActivity : Activity() {
                 .put("bsl", bsl)
                 .put("ssl", ssl)
                 .toString()
+        }
+
+        @JavascriptInterface
+        fun syncMappingWatch(cost: Double, blocked: Boolean) {
+            if (!cost.isFinite() || cost < 0) return
+            mContext.getSharedPreferences("gold_watch", Context.MODE_PRIVATE).edit()
+                .putBoolean("blocked", blocked).putString("cost", cost.toString()).apply()
+        }
+
+        @JavascriptInterface
+        fun notifyMappingSetup(raw: String) {
+            if (raw.length <= 16384) runCatching {
+                GoldWatchService.setup(mContext, org.json.JSONObject(raw))
+            }
+        }
+
+        @JavascriptInterface
+        fun triggerPriceAlarm(id: String, createdAt: Long, price: Double) {
+            PriceAlertNativeEvaluator.evaluate(mContext, price, directId = id, directCreated = createdAt)
         }
 
         @JavascriptInterface

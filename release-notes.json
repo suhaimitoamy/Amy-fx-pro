@@ -1,4 +1,8 @@
 {
+  "2.0.0-pro.503": [
+    "Pemantauan setup Mapping M5 dan alarm harga XAU/USD saat aplikasi ditutup. Buka aplikasi setelah update dan izinkan notifikasi.",
+    "Ketuk notifikasi untuk membuka Mapping. Pemantauan membutuhkan internet dan bisa dijeda lewat notifikasi status hingga aplikasi dibuka kembali."
+  ],
   "2.0.0-pro.502": [
     "Amy FX Academy kini memuat 70 bab dalam 9 level dan 350 soal dengan pembahasan.",
     "Buka Praktik untuk latihan chart XAU/USD offline, keputusan per candle, simulator posisi dan Blind Mapping. Progres merekomendasikan latihan berdasarkan kesalahanmu."

@@ -7,6 +7,19 @@ import { analyzeAdaptivePlaybook, ADAPTIVE_TRAIL_MODES } from '../app/src/main/a
 import { createIndicatorReader } from '../app/src/main/assets/apps/mapping/js/ict-workspace/mapping-inputs.js';
 
 let cachePayload = null;
+let watchInputs = null;
+
+function sendWatch(req,res,payload,inputs) {
+  const cost=Number(req.query?.cost ?? 0.35);
+  if (!Number.isFinite(cost) || cost<0 || !inputs) return res.status(400).end();
+  const {fresh,degraded,session}=payload.context;
+  const map=analyzeLiquidityMap({...inputs,cost,nowMs:Date.now()});
+  const liquidityMap={decision:map.decision,bias:map.bias,cost,range:map.range,
+    pending:map.decision.code==='WAIT_RETRACEMENT'?map.plan:null,
+    executionPlan:map.decision.confirmed?map.executionPlan:null};
+  res.setHeader('Cache-Control','private, no-store');
+  return res.status(200).json({ok:true,context:{fresh,degraded,session,liquidityMap}});
+}
 let cacheTime = 0;
 const CACHE_TTL_MS = 60000; // 1-minute in-memory cache (twelvedata route already caches candles)
 
@@ -175,7 +188,9 @@ export default async function handler(req, res) {
   }
 
   const now = Date.now();
+  const watching=req.query?.mode==='watch';
   if (cachePayload && (now - cacheTime < CACHE_TTL_MS)) {
+    if (watching) return sendWatch(req,res,cachePayload,watchInputs);
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=120');
     res.status(200).json(cachePayload);
@@ -354,8 +369,11 @@ export default async function handler(req, res) {
       }
     };
 
+    watchInputs={...inputs,ngM15,livePrice:liveTickPrice,newsStatus:context.news?.status,
+      degraded:degraded || !context.fresh || !calRes};
     cachePayload = payload;
     cacheTime = now;
+    if (watching) return sendWatch(req,res,payload,watchInputs);
 
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=120');

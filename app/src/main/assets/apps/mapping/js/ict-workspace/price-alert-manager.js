@@ -777,7 +777,7 @@ export function syncNativeTriggeredAlerts() {
     let changed = false;
     const merged = localList.map(local => {
       const nat = nativeMap.get(local?.id);
-      if (nat && local.status === 'ACTIVE' && nat.status === 'TRIGGERED') {
+      if (nat && nat.createdAt === local.createdAt && local.status === 'ACTIVE' && nat.status === 'TRIGGERED') {
         changed = true;
         return {
           ...local,
@@ -929,6 +929,7 @@ export function resetAlert(id, options = {}) {
 
   const curPrice = parsePrice(options.currentPrice) || getCurrentLivePrice();
   alert.status = 'ACTIVE';
+  alert.createdAt = Date.now();
   alert.triggeredAt = null;
   alert.createdPrice = Math.round(curPrice * 100) / 100;
   alert.lastCheckedPrice = Math.round(curPrice * 100) / 100;
@@ -954,6 +955,7 @@ export function updateAlertPrice(id, nextPrice, options = {}) {
   const curPrice = parsePrice(options.currentPrice) || getCurrentLivePrice();
   alert.targetPrice = Math.round(target * 100) / 100;
   alert.status = 'ACTIVE';
+  alert.createdAt = Date.now();
   alert.triggeredAt = null;
   alert.lastCheckedPrice = Math.round(curPrice * 100) / 100;
   if (options.direction && ['CROSS_ABOVE', 'CROSS_BELOW'].includes(options.direction)) {
@@ -1257,6 +1259,7 @@ export function setPreviousPrice(price) {
 
 /* ── Real-Time Price Crossing Engine ── */
 export function checkPrice(newPrice) {
+  syncNativeTriggeredAlerts();
   const current = parsePrice(newPrice);
   if (!current) return false;
 
@@ -1298,7 +1301,8 @@ export function checkPrice(newPrice) {
       alert.triggeredAt = Date.now();
       triggeredAlerts.push(alert);
       hasChange = true;
-      notifyTriggeredAlert(alert, current);
+      if (typeof window === 'undefined' || !window.Android?.triggerPriceAlarm) notifyTriggeredAlert(alert, current);
+      else window.Android.triggerPriceAlarm(alert.id, Number(alert.createdAt || 0), current);
     }
   }
 

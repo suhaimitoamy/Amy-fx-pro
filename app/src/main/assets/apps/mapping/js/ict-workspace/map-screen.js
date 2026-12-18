@@ -164,6 +164,9 @@ export function renderMap(input,manual,newsNote){
   const s=analyzeLiquidityMap({...input,cost:tradingCost(),pending:store.pending});
   const {decision:d,regime:r,executionPlan:ep}=s;
   const pos=store.position;
+  const native=globalThis.window?.Android;
+  const blocked=!!pos || ['LOCKED','HARD_STOP'].includes(input.dailyGuard);
+  native?.syncMappingWatch?.(tradingCost(),blocked);
   const finished=store.log.find(x=>['MISSED','INVALIDATED'].includes(x.code) && x.uid===d.id+'-'+x.code+'-');
   const consumed=store.log.some(x=>x.uid===d.id+'-RUNNING-');
   if(finished){
@@ -179,8 +182,11 @@ export function renderMap(input,manual,newsNote){
   if(d.fresh && JSON.stringify(store.pending)!==JSON.stringify(s.plan)){
     store.pending=s.plan;save();
   }
+  const routed=typeof native?.notifyMappingSetup==='function' && ['WAIT_RETRACEMENT','ENTRY_READY'].includes(d.code);
+  if(routed && !blocked && !finished && !consumed)
+    native.notifyMappingSetup(JSON.stringify({decision:d,executionPlan:ep,cost:tradingCost()}));
   if(!pos && ['IN_POI','WAIT_MSS','CONFIRMED','WAIT_RETRACEMENT','ENTRY_READY','INVALIDATED','MISSED'].includes(d.code))
-    log(d.id,d.code,(ep.side||'')+' · '+d.reason,now,['IN_POI','WAIT_RETRACEMENT','ENTRY_READY'].includes(d.code));
+    log(d.id,d.code,(ep.side||'')+' · '+d.reason,now,!routed && ['IN_POI','WAIT_RETRACEMENT','ENTRY_READY'].includes(d.code));
   current=s;
   s.position=pos;
   const exit=!pos && !s.plan && d.fresh && store.lastExit?.time>=d.tf.M5.end &&

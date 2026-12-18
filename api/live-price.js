@@ -2,6 +2,7 @@
 // Uses a single upstream WebSocket connection shared across concurrent SSE clients
 // so Twelve Data Basic 8's 1-connection limit is never violated and the API key
 // never leaves the server.
+import { watchPrices } from '../lib/gold-watch.mjs';
 import { getDefaultLivePriceWsHub } from '../lib/live-price-ws-hub.mjs';
 import { getTwelveDataKeys } from '../lib/twelvedata-key-pool.mjs';
 
@@ -14,7 +15,10 @@ export default async function handler(req, res) {
   res.setHeader('CDN-Cache-Control', 'no-store');
   res.setHeader('Vercel-CDN-Cache-Control', 'no-store');
   if (req.method === 'OPTIONS') return res.status(204).end();
-  if (req.method !== 'GET') return res.status(405).end();
+  const watch = req.method === 'POST' && req.url?.split('?')[1] === 'mode=watch';
+  if (watch && (!Array.isArray(req.body?.alarms) || req.body.alarms.length>128 ||
+      JSON.stringify(req.body).length>32768)) return res.status(400).end();
+  if (!watch && req.method !== 'GET') return res.status(405).end();
 
   const keys = getTwelveDataKeys();
   const hub = getDefaultLivePriceWsHub();
@@ -91,7 +95,7 @@ export default async function handler(req, res) {
     }
 
     res.on?.('close', finish);
-    req.on?.('close', finish);
-    unsubscribe = hub.subscribe(writePayload);
+    if (!watch) req.on?.('close', finish);
+    unsubscribe = hub.subscribe(watch ? watchPrices(req.body,writePayload) : writePayload);
   });
 }

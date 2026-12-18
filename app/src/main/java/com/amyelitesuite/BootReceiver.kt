@@ -7,7 +7,7 @@ import android.util.Log
 
 /**
  * Keeps the retired local Mapping scanner disabled after boot or app update.
- * Backend push remains the only notification source.
+ * Restore the user-visible watch and background checks.
  */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
@@ -30,6 +30,8 @@ class BootReceiver : BroadcastReceiver() {
             .apply()
 
         Log.d("AmyFX", "Legacy local Mapping scanner remains disabled")
+
+        if (action != Intent.ACTION_LOCKED_BOOT_COMPLETED) GoldWatchService.ensure(context)
 
         // Re-arm daily learning reminder alarm and next candle sync
         try {
