@@ -137,7 +137,7 @@ Gabungkan Level 1–7 dalam satu sesi XAU/USD. Kurangi penanda secara bertahap. 
 | 60 · [Trading plan lengkap](bab/60-trading-plan-lengkap.md) | Menyusun rencana yang bisa dibatalkan | Isi metode entry, SL, target, biaya, lot dan aturan pengelolaan sebelum membuka hasil | Kondisi apa yang memblokirnya? |
 | 61 · [Berita dan no trade](bab/61-berita-dan-no-trade.md) | Memeriksa sesi, berita, kesehatan data dan batas risiko | Bandingkan setup serupa dengan status kalender berbeda. Pakai skenario berlabel bila riwayat berita tidak tersedia | Apakah bisa mandiri? |
 | 62 · [Mapping chart kosong](bab/62-mapping-chart-kosong.md) | Menyusun analisis tanpa overlay | Kunci jawaban lalu buka perbandingan dengan Mapping pada waktu identik | Bisakah diulangi pada kasus asing? |
-| 63 · Ujian praktik mandiri | Menjalankan proses tanpa bantuan | Kerjakan blind test BUY, SELL dan tanpa transaksi. Catat setiap keputusan sebelum melihat hasil | Bagaimana menilai proses? |
+| 63 · [Ujian praktik mandiri](bab/63-ujian-praktik-mandiri.md) | Menjalankan proses tanpa bantuan | Kerjakan blind test BUY, SELL dan tanpa transaksi. Catat setiap keputusan sebelum melihat hasil | Bagaimana menilai proses? |
 
 **Uji level.** Nilai urutan analisis dan kepatuhan. Keberhasilan transaksi tidak menghapus kesalahan prosedur.
 
