@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–13 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–14 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 57 |
+| Kerangka saja | 56 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 11 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 12 |
 | Naskah baru diterapkan di aplikasi | 0 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -20,7 +20,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | Level | Bab | Status |
 |---|---|---|
 | 1 · Fondasi trading | 01–06 | 01–02 disetujui, 03–06 selesai diperiksa, audit naskah selesai |
-| 2 · Market structure | 07–14 | 07–13 selesai diperiksa, 14 berupa kerangka |
+| 2 · Market structure | 07–14 | 07–14 selesai diperiksa, menunggu audit naskah |
 | 3 · Liquidity | 15–23 | Kerangka |
 | 4 · Dealing range dan OTE | 24–29 | Kerangka |
 | 5 · Point of Interest | 30–37 | Kerangka |
@@ -154,9 +154,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Pemeriksaan** — Dua rekaman P dan Q dengan open sambung, Q yang kembali hanya lewat wick, close tepat pada garis, latihan turun dan lima soal. Jendela satu candle berikutnya hanya untuk evaluasi latihan. Pada rekaman kedua BOS P dipertahankan dan dibedakan dari MSS di R.
 
+## Bab 14 · Selesai diperiksa
+
+**Naskah** — [Empat chart, satu jam di dinding](bab/14-h4-h1-m15-dan-m5.md)
+
+**Acuan** — Mapping pro.499, completeH4, aggregateBarsByPeriod, structure dan marketBias. Kompetensi terkait `multi-timeframe-h1-m15-m5`.
+
+**Pemeriksaan** — Kelompok G–R, satu harga dengan dua jam konfirmasi, empat layar, kartu H1 yang hilang, koreksi M15 dan konflik arah. Uji peta terpisah memakai sepuluh M5, empat jeda dan sepuluh bukti. Arah minor pada keempat jeda cocok dengan mesin. Lima soal teori dinilai sendiri.
+
 ## Urutan kerja
 
-1. Bab 14 susun P–R menjadi M15, sejajarkan H4, H1, M15 dan M5. Akhiri dengan uji Level 2 sebelum audit.
+1. Audit Level 2 sebelum Bab 15. Bawa kedua garis mayor 2.487 dan 2.478 dari ujian ke pembahasan liquidity.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 14. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.
