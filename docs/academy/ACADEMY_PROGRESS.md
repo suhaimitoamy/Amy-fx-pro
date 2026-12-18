@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–15 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–16 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 55 |
+| Kerangka saja | 54 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 13 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 14 |
 | Naskah baru diterapkan di aplikasi | 0 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -21,7 +21,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 |---|---|---|
 | 1 · Fondasi trading | 01–06 | 01–02 disetujui, 03–06 selesai diperiksa, audit naskah selesai |
 | 2 · Market structure | 07–14 | 07–14 selesai diperiksa, audit naskah selesai |
-| 3 · Liquidity | 15–23 | 15 selesai diperiksa, 16–23 berupa kerangka |
+| 3 · Liquidity | 15–23 | 15–16 selesai diperiksa, 17–23 berupa kerangka |
 | 4 · Dealing range dan OTE | 24–29 | Kerangka |
 | 5 · Point of Interest | 30–37 | Kerangka |
 | 6 · Konfirmasi M5 | 38–46 | Kerangka |
@@ -184,9 +184,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Pemeriksaan** — Dua nota pembelian, jarak 0,50 dan 0,80 pada ujian Level 2, perubahan satu low menjadi sentuhan tepat, suntingan kasus 11.30 dan lima soal. Titik 2.478 hilang dari kandidat lama pada salinan yang menyentuhnya. Jumlah dan niat pemilik order tidak disimpulkan dari OHLC.
 
+## Bab 16 · Selesai diperiksa
+
+**Naskah** — [Mengapa di atas puncak tertulis “buy”?](bab/16-bsl-dan-ssl.md)
+
+**Acuan** — Mapping pro.499, poolsFor, kompetensi `bsl-dan-ssl-liquidity`. Penutupan posisi dibedakan dari pembukaan tiket baru.
+
+**Pemeriksaan** — Tujuh swing M5 pada 09.50 menyisakan BSL 2.486,80 dan 2.487,00 serta SSL 2.478,00. Jarak, status titik asal, sisi transaksi, lima bagian praktik dan lima soal diperiksa. Dalam kasus mandiri dua dasar setara menghasilkan satu harga acuan.
+
 ## Urutan kerja
 
-1. Bab 16 gunakan layar asli 09.50. Bandingkan dua batas mayor dengan puncak minor 2.486,80 yang lebih dekat. Pisahkan nama sisi dan keputusan entry.
+1. Bab 17 buka kembali B dan D di 2.503,00. Uji D satu point lebih tinggi dan satu point lebih rendah, lalu bandingkan dengan pasangan high.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 23. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.
