@@ -84,7 +84,9 @@ Boleh kamu coret tulisan “P ditutup di atas L”? Kalau tidak, kalimat apa yan
 
 | 16.20 | 16.25 |
 |---|---|
-| P ditutup 0,15 di atas L. BOS naik tercatat. | Q ditutup 0,90 di bawah L. Harga gagal bertahan di atas garis pada penutupan berikutnya. |
+| P tutup 0,15 di atas L | Q tutup 0,90 di bawah L |
+
+BOS naik tercatat di P. Pada penutupan berikutnya harga gagal bertahan di atas garis.
 
 Kita baru bisa menambahkan bagian kedua setelah Q selesai. Kalau saya tadi mengirim pesan bahwa pukul 16.20 ada BOS, pesan itu sesuai bukti yang saya punya. Sekarang saya perlu mengabarkan apa yang berubah.
 

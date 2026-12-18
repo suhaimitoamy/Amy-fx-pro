@@ -20,7 +20,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | Level | Bab | Status |
 |---|---|---|
 | 1 · Fondasi trading | 01–06 | 01–02 disetujui, 03–06 selesai diperiksa, audit naskah selesai |
-| 2 · Market structure | 07–14 | 07–14 selesai diperiksa, menunggu audit naskah |
+| 2 · Market structure | 07–14 | 07–14 selesai diperiksa, audit naskah selesai |
 | 3 · Liquidity | 15–23 | Kerangka |
 | 4 · Dealing range dan OTE | 24–29 | Kerangka |
 | 5 · Point of Interest | 30–37 | Kerangka |
@@ -162,9 +162,23 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Pemeriksaan** — Kelompok G–R, satu harga dengan dua jam konfirmasi, empat layar, kartu H1 yang hilang, koreksi M15 dan konflik arah. Uji peta terpisah memakai sepuluh M5, empat jeda dan sepuluh bukti. Arah minor pada keempat jeda cocok dengan mesin. Lima soal teori dinilai sendiri.
 
+## Audit Level 2 · 18 Desember 2026
+
+**Cakupan** — Delapan bab, 40 soal teori, 116 pembahasan dan catatan lipat, tugas gambar dan empat jeda ujian. Tautan internal, indeks kurikulum, tabel, pilihan jawaban dan pembahasan diperiksa. Istilah minor, mayor, arah, bias dan waktu bukti tetap dibedakan.
+
+| Rangkaian | Hasil pemeriksaan |
+|---|---|
+| 07 → 08 | Pada A–R, swings menemukan high minor B, E, H, L, P dan low minor D, G, J, N. E diketahui mayor setelah I pada 15.45. J setelah O pada 16.15. Cabang setara dan candle berujung ganda terpisah. |
+| 09 → 10 | Dua kesalahan jurnal merupakan latihan yang dikoreksi di pembahasan. Pada 16.05 hubungan terakhir HH dan LL, pada 16.15 HH dan HL. Arah mesin dan bias utama tidak disimpulkan hanya dari dua pasangan. |
+| 11 → 12 | Peristiwa struktur berurutan di E, J, L, P dan R. Cabang P pendek kehilangan BOS di L tetapi tetap menghasilkan MSS turun di R. Syarat HL yang menghasilkan HH diuji terpisah dari label struktur. |
+| 13 → 14 | Catatan 16.20 tetap terbaca setelah Q. P–R digabung menjadi M15 dengan O 2.452,80, H 2.453,70, L 2.449,85, C 2.450,05. Konfirmasi ganda M15 15.45 tersedia pada 16.15. H4 dengan slot H1 hilang ditolak oleh completeH4. |
+| Ujian → 15 | Sepuluh M5 diperiksa pada empat potongan. Arah turun, turun, naik, turun. Dua MSS di 2.486 dan 2.479 terjadi tanpa menyentuh lagi ekstrem mayor 2.487 dan 2.478. Sepuluh bukti praktik terpisah dari nilai teori. |
+
+**Koreksi dan batas audit** — Pembukaan Bab 12 dibedakan dari Bab 08. Tabel jurnal Bab 13 dipendekkan untuk layar sempit. Uji perangkat, penyembunyian jawaban otomatis dan pemulihan progres menunggu implementasi. Audit ini hanya menyangkut naskah dan data simulasi.
+
 ## Urutan kerja
 
-1. Audit Level 2 sebelum Bab 15. Bawa kedua garis mayor 2.487 dan 2.478 dari ujian ke pembahasan liquidity.
+1. Bab 15 mulai dari ujian pada 09.50, harga terakhir 2.478,80. Bedakan dua garis mayor yang masih tersedia dari dugaan order.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
-3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 14. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
+3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 23. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.

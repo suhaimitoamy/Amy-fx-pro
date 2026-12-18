@@ -4,11 +4,11 @@
 
 > Simulasi XAU/USD M5, 16 Desember 2026, WITA. Gunakan P di layar kanan [Bab 11](11-break-of-structure.md). Tutup salinan dengan tiga candle yang terus naik. Kali ini kita mengikuti perjalanan harga kembali ke bawah.
 
-## Saya mau meminjam penghapusmu
+## Dari dasar mana harga berhasil melewati L?
 
 Coba lihat gambar yang kamu buat di akhir bab sebelumnya. Ada garis dari puncak L sampai P. Di bawahnya ada garis mendatar dari N yang ujung kanannya masih terbuka.
 
-Saya hapus dulu semua tulisan BOS, HH dan HL. Garisnya saya biarkan. Jam di layar menunjukkan 16.20.
+Coba matikan tulisan BOS, HH dan HL tanpa menyembunyikan kedua garis itu. Jam di layar menunjukkan 16.20.
 
 | Titik | Harga | Yang sudah kita lihat |
 |---|---:|---|
