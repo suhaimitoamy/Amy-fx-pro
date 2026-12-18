@@ -23,7 +23,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | 2 · Market structure | 07–14 | 07–14 selesai diperiksa, audit naskah selesai |
 | 3 · Liquidity | 15–23 | 15–23 selesai diperiksa, audit naskah selesai |
 | 4 · Dealing range dan OTE | 24–29 | 24–29 selesai diperiksa, audit naskah selesai |
-| 5 · Point of Interest | 30–37 | 30–37 selesai diperiksa, menunggu audit naskah |
+| 5 · Point of Interest | 30–37 | 30–37 selesai diperiksa, audit naskah selesai |
 | 6 · Konfirmasi M5 | 38–46 | Kerangka |
 | 7 · Risiko dan posisi | 47–55 | Kerangka |
 | 8 · Full trading model | 56–63 | Kerangka |
@@ -388,9 +388,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Pemeriksaan** — Lima kandidat membentuk dua irisan tambahan. Uji empat prioritas, jarak sama, waktu pembentukan dan hilangnya penyusun. Ujian menyisakan POI gabungan, lalu OB tunggal, kemudian daftar kosong. Sepuluh bukti praktik dan lima soal.
 
+## Audit Level 5 · 18 Desember 2026
+
+**Kesinambungan.** Dari tiga candle di Bab 30, pembaca beralih ke asal OB, umur masing-masing zona, irisan, OTE, arah dan pemilihan akhir. Garis waktu 14.30–14.45 memisahkan pembentukan OB dan FVG. Cabang turun Bab 36 berawal dari salinan pukul 15.00. Ujian Bab 37 memakai peta lain dan mengunci data sebelum pembaruan.
+
+**Uji pembeda.** Cocokkan hasil ekstraksi M15 dan penyaringan M5. Sentuhan beruntun tetap satu kunjungan sampai harga keluar. Kembali setelah keluar menyingkirkan zona M15, pengisian penuh dapat menghapusnya lebih awal. Irisan dua zona memerlukan lebar positif. Kontak OTE di 2.482,40 masih dihitung, pergeseran ke 2.482,41 mengubah peringkat. Uji empat prioritas, jarak dan waktu seri, POI versus reaksi, serta penghapusan K yang menyisakan J sebelum J juga habis.
+
+**Bacaan dan penilaian.** Delapan bab, 40 soal dengan tiga pilihan, 119 bagian lipat termasuk catatan produksi. Periksa kunci, urutan buka bukti, tabel, tautan dan paragraf panjang berulang. Tabel terlebar 56 karakter sumber per baris, tampilan perangkat masih perlu diuji. Sepuluh bukti akhir menguji pilihan berikut alasannya dan kemampuan melepaskan zona. Tidak ada nilai entry untuk ketepatan memilih lokasi.
+
 ## Urutan kerja
 
-1. Audit Level 5 sebelum Bab 38. Bawa peta awal 15.00 ke cabang baru dengan harga 2.502,00 dan POI BUY 2.495,00–2.496,00.
+1. Bab 38 membandingkan jarak dan sentuhan pada cabang baru peta pukul 15.00.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
-3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 37. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
+3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 46. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.
