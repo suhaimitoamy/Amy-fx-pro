@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–50 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–51 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 20 |
+| Kerangka saja | 19 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 48 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 49 |
 | Naskah baru diterapkan di aplikasi | 0 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -25,7 +25,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | 4 · Dealing range dan OTE | 24–29 | 24–29 selesai diperiksa, audit naskah selesai |
 | 5 · Point of Interest | 30–37 | 30–37 selesai diperiksa, audit naskah selesai |
 | 6 · Konfirmasi M5 | 38–46 | 38–46 selesai diperiksa, audit naskah selesai |
-| 7 · Risiko dan posisi | 47–55 | 47–50 selesai diperiksa, 51–55 berupa kerangka |
+| 7 · Risiko dan posisi | 47–55 | 47–51 selesai diperiksa, 52–55 berupa kerangka |
 | 8 · Full trading model | 56–63 | Kerangka |
 | 9 · Psikologi dan evaluasi | 64–70 | Kerangka |
 
@@ -508,9 +508,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Pemeriksaan** — Uji target 2.404,00 dan 2.403,80, biaya 0,40 dan 0,41 serta SELL 0,36 dan 0,45. Periksa arah dan biaya yang sudah tercakup. Lima baris praktik dan lima soal.
 
+## Bab 51 · Selesai diperiksa
+
+**Naskah** — [Uji satu langkah di atas 0,10 lot](bab/51-position-sizing.md)
+
+**Acuan** — Risiko per unit Mapping pro.499, spesifikasi simulasi Bab 03 dan dokumentasi MQL5 tentang ukuran kontrak, langkah volume dan mata uang hasil.
+
+**Pemeriksaan** — Bandingkan 0,10 dengan 0,11 lot dan 0,20 dengan 0,22 di dua kontrak. Uji SL lebih jauh, rasio yang gagal dan minimum di atas anggaran. Lima bukti dan lima soal.
+
 ## Urutan kerja
 
-1. Bab 51 mengubah risiko per troy ounce menjadi ukuran posisi simulasi.
+1. Bab 52 membandingkan partial 0,10 dan 0,09 lot serta tiket tanpa TP2.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 55. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.
