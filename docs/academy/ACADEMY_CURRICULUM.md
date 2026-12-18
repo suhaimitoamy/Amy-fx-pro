@@ -151,7 +151,7 @@ Gunakan catatan keputusan Bab 63. Sembunyikan hasil ketika pertama kali menilai 
 | 65 · [FOMO dan chasing](bab/65-fomo-dan-chasing.md) | Mengenali perubahan rencana karena takut ketinggalan | Bandingkan harga rencana dengan harga setelah dorongan panjang | Apa yang berubah sesudah rugi? |
 | 66 · [Revenge trading dan overtrading](bab/66-revenge-trading-dan-overtrading.md) | Menemukan pola pelanggaran setelah transaksi | Urutkan waktu, ukuran posisi dan alasan entry pada satu sesi | Aturan apa yang seharusnya menghentikan sesi? |
 | 67 · [Disiplin terhadap rencana](bab/67-disiplin-terhadap-rencana.md) | Membedakan revisi berbasis bukti dari alasan setelah kejadian | Cocokkan tindakan dengan rencana yang dikunci dan waktu informasi baru | Apa yang perlu dicatat? |
-| 68 · Jurnal trading | Merekam bukti yang dapat ditinjau ulang | Lengkapi satu jurnal dari tiket, chart dan riwayat partial | Bagaimana meringkas beberapa catatan? |
+| 68 · [Jurnal trading](bab/68-jurnal-trading.md) | Merekam bukti yang dapat ditinjau ulang | Lengkapi satu jurnal dari tiket, chart dan riwayat partial | Bagaimana meringkas beberapa catatan? |
 | 69 · Win rate, expectancy dan drawdown | Membaca hasil dalam R dan penurunan dari puncak | Hitung dua rangkaian dengan win rate sama tetapi distribusi hasil berbeda | Apakah pola bertahan di sampel lebih luas? |
 | 70 · Evaluasi 100 sampel | Menyusun evaluasi tanpa memilih hanya kasus yang menarik | Tetapkan aturan sampel sebelum mulai. Pisahkan transaksi selesai, keputusan menunggu dan data tidak lengkap | Pilih kompetensi yang perlu dilatih ulang |
 
