@@ -2007,3 +2007,7 @@ Pro382 release verification completed: source 11239e1de1b42d6677cbd074619c636507
   3. Pengecualian ketat (`isMappingChartTarget`) untuk Chart Gold di `apps/mapping/` agar gestur sumbu harga kanan dan pinch-zoom tidak pernah tersentuh.
   4. Hook opsional ke native Android WebView (`window.Android?.setPullToRefreshEnabled?.(bool)`) untuk kompatibilitas penuh saat build APK berikutnya.
 - **Amy Live UX**: Ditambahkan mode orb ringkas otomatis (`.amy-orb-compact`) saat pengguna menggulir naik membaca jawaban panjang di layar penuh serta *smart auto-scroll* agar aliran teks tidak menarik layar kembali ke bawah saat pengguna sedang membaca bagian atas.
+
+## 18 Desember 2026 · Academy pro.501
+
+Gradle mengemas naskah docs/academy/bab 01–58 ke aset offline saat build, tanpa catatan peninjau. Pembaca berada di apps/academy/belajar/index.html. Gunakan kunci lokal amyfx.academy.liquidity.v1 terpisah agar riwayat lama tidak ditimpa. Tautan lesson dan arsip tetap menuju pembaca lama.

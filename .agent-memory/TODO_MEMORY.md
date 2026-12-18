@@ -283,3 +283,7 @@ Validasi lokal Pro382: seluruh 146 file regresi lulus; 21 kasus driver/lifecycle
 
 
 Pro382 release verification completed: source 11239e1de1b42d6677cbd074619c636507d762ab; signed Actions36792997261 and lint36792997230 succeeded. Public update.json enabled at2.0.0-pro.382/950382. Downloaded31,534,089-byte APK SHA25634f42b0f0e34995e7df9ff0a425e3e68b74ec59acfa531f08f0ea007d4b32b3f matches manifest/checksum; all11 changed assets match source.146 regression files pass. Production engine25/setup-reader11/preferences2 active; five engine files byte-identical to source and successful live run returns all6 driver evaluations. Browser360/390 light/dark, toggles, detail refresh, selected chart, offline and overflow checks pass. Replay240 M5 with synthetic calendar produced one Rapid candidate; not a profitability backtest. Earlier build/deployment-pending notes are resolved. Actual Android update receipt remains unobserved.
+
+## 18 Desember 2026 · Academy pro.501
+
+Editor menghentikan penulisan setelah Bab 58. Bab 59–70 menunggu arahan berikutnya. Periksa tampilan perangkat, penerimaan update, pemulihan progres, serta integrasi chart interaktif dengan mesin Mapping dan Candle Replay pada tahap berikut.
