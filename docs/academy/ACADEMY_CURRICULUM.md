@@ -64,7 +64,7 @@ Mulai dari swing mayor Bab 08 dan batas yang sebelumnya disediakan pada Bab 19�
 |---|---|---|---|
 | 24 · [Dealing range](bab/24-dealing-range.md) | Memilih pasangan batas mayor M15 | Tarik range dan tandai waktu saat kedua batas diketahui | Di bagian mana harga berada? |
 | 25 · [Premium, discount dan equilibrium](bab/25-premium-discount-dan-equilibrium.md) | Menghitung titik tengah dan membaca lokasi | Geser harga melintasi EQ, termasuk tepat di 50% | Impuls mana yang layak diukur? |
-| 26 · Impuls BOS atau MSS | Menghubungkan dorongan dengan struktur yang ditembus | Bandingkan dua dorongan dan pilih yang menghasilkan break relevan | Seberapa dalam retracement? |
+| 26 · [Impuls BOS atau MSS](bab/26-impuls-bos-atau-mss.md) | Menghubungkan dorongan dengan struktur yang ditembus | Bandingkan dua dorongan dan pilih yang menghasilkan break relevan | Seberapa dalam retracement? |
 | 27 · Fibonacci dan OTE | Membaca pita 61,8–78,6% | Ukur impuls naik dan turun yang titik awal serta akhirnya telah diberi tanda | Bagaimana jika anchor belum diberikan? |
 | 28 · Anchor OTE M15 | Memilih awal dan ujung impuls sendiri | Tarik Fibonacci pada chart tanpa label. Periksa arah dan hubungan dengan break | Kapan pengukuran tak berlaku? |
 | 29 · Perubahan dan invalidasi range | Membedakan perubahan impuls dari patahnya range | Uji wick, close keluar range dan pembatalan asal impuls secara terpisah | Zona mana yang tersisa? |

@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–25 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–26 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 45 |
+| Kerangka saja | 44 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 23 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 24 |
 | Naskah baru diterapkan di aplikasi | 0 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -22,7 +22,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | 1 · Fondasi trading | 01–06 | 01–02 disetujui, 03–06 selesai diperiksa, audit naskah selesai |
 | 2 · Market structure | 07–14 | 07–14 selesai diperiksa, audit naskah selesai |
 | 3 · Liquidity | 15–23 | 15–23 selesai diperiksa, audit naskah selesai |
-| 4 · Dealing range dan OTE | 24–29 | 24–25 selesai diperiksa, 26–29 berupa kerangka |
+| 4 · Dealing range dan OTE | 24–29 | 24–26 selesai diperiksa, 27–29 berupa kerangka |
 | 5 · Point of Interest | 30–37 | Kerangka |
 | 6 · Konfirmasi M5 | 38–46 | Kerangka |
 | 7 · Risiko dan posisi | 47–55 | Kerangka |
@@ -279,9 +279,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Pemeriksaan** — Lima posisi harga, tiga pasangan batas dan tujuh area diuji satu per satu. Tepi menyentuh EQ diterima, tepi melintas atau di luar kotak ditolak. Rentang selebar 19 menghasilkan EQ 2.396,50. Lima soal dan praktik terpisah.
 
+## Bab 26 · Selesai diperiksa
+
+**Naskah** — [Dua kenaikan yang sama jauh. Mana yang menghasilkan break?](bab/26-impuls-bos-atau-mss.md)
+
+**Acuan** — Mapping pro.499, structure dan activeOte M15.
+
+**Pemeriksaan** — Pada A, MSS 2.426 dengan asal 2.413 tersedia pukul 09.30. Ujung 2.427 lalu 2.429. Pada B kedua high sama tetapi close belum menembus acuan. Dua arah awal dalam latihan turun, pembaruan panjang 9,50 ke 11,80 dan lima soal diperiksa.
+
 ## Urutan kerja
 
-1. Bab 26 lanjutkan M15 setelah 09.00. Bandingkan penembusan high 2.426 dari low 2.413 dengan dorongan yang hanya melampaui lewat wick. Jangan mencampur kedua batas mayor dengan ujung impuls.
+1. Bab 27 pakai A pukul 09.45. Bedakan 50% impuls di 2.421 dari EQ rentang di 2.420. Hitung 61,8–78,6% pada dua arah dengan titik yang sudah diberikan.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 29. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.
