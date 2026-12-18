@@ -1,3 +1,6 @@
+import java.util.Base64
+import java.util.zip.ZipFile
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -24,7 +27,33 @@ val configuredUpdateManifestUrl = System.getenv("AMYFX_UPDATE_MANIFEST_URL")
     ?: "https://raw.githubusercontent.com/suhaimitoamy/Amy-fx-pro/main/update.json"
 val configuredTwelveDataApiKey = "" // Provider credential is server-only.
 
+val academySource = rootProject.file("docs/academy/bab")
+val academyAssets = layout.buildDirectory.dir("generated/academyAssets")
+val packageAcademy by tasks.registering {
+    val source = academySource
+    val destination = academyAssets
+    inputs.dir(source)
+    outputs.dir(destination)
+    doLast {
+        val chapters = (1..58).map { number ->
+            val prefix = number.toString().padStart(2, '0') + "-"
+            val file = source.listFiles()!!.single { it.name.startsWith(prefix) && it.extension == "md" }
+            val body = file.readText().replace("\r\n", "\n")
+            require(body.startsWith("# Bab " + prefix.take(2)) && body.contains("## Uji paham"))
+            val lesson = body.substringBeforeLast("<details>\n<summary>Catatan untuk")
+            require(lesson.length < body.length)
+            val encoded = Base64.getEncoder().encodeToString(lesson.toByteArray(Charsets.UTF_8))
+            "'" + encoded + "'"
+        }
+        val bundle = destination.get().file("apps/academy/belajar/chapters.js").asFile
+        bundle.parentFile.mkdirs()
+        bundle.writeText("window.academyChapters = [" + chapters.joinToString(",\n") + "];\n")
+    }
+}
+
+
 android {
+    sourceSets.getByName("main").assets.srcDir(academyAssets)
     namespace = "com.amyelitesuite"
     compileSdk = 35
 
@@ -32,8 +61,8 @@ android {
         applicationId = configuredApplicationId
         minSdk = 26
         targetSdk = 35
-        versionCode = (System.getenv("AMYFX_VERSION_CODE")?.toIntOrNull() ?: 950500)
-        versionName = System.getenv("AMYFX_VERSION_NAME") ?: "2.0.0-pro.500"
+        versionCode = (System.getenv("AMYFX_VERSION_CODE")?.toIntOrNull() ?: 950501)
+        versionName = System.getenv("AMYFX_VERSION_NAME") ?: "2.0.0-pro.501"
         manifestPlaceholders["appLabel"] = configuredAppLabel
         manifestPlaceholders["amyFxScheme"] = configuredUriScheme
         buildConfigField("String", "UPDATE_MANIFEST_URL", buildConfigString(configuredUpdateManifestUrl))
@@ -88,6 +117,29 @@ android {
     lint {
         abortOnError = false
         checkReleaseBuilds = false
+    }
+}
+
+tasks.named("preBuild") { dependsOn(packageAcademy) }
+
+val releaseOutput = layout.buildDirectory.dir("outputs/apk/release")
+tasks.matching { it.name == "assembleRelease" }.configureEach {
+    val folder = releaseOutput
+    val content = academyAssets
+    doLast {
+        val apk = folder.get().asFile.walkTopDown().first { it.extension == "apk" }
+        ZipFile(apk).use { zip ->
+            val path = "apps/academy/belajar/"
+            for (name in listOf("index.html", "reader.js", "reader.css", "chapters.js")) {
+                val asset = requireNotNull(zip.getEntry("assets/" + path + name))
+                require(asset.size > 0)
+                if (name == "chapters.js") {
+                    val expected = content.get().file(path + name).asFile.readBytes()
+                    check(zip.getInputStream(asset).use { it.readBytes() }.contentEquals(expected))
+                }
+            }
+        }
+        println("Verified Academy reader and chapters 01-58 in release APK")
     }
 }
 

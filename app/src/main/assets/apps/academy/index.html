@@ -2,6 +2,14 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
+  <script>
+    (() => {
+      const query = new URLSearchParams(location.search);
+      if (!query.has('legacy') && !query.has('lesson') && !['glossary', 'cheatsheet'].includes(query.get('view'))) {
+        location.replace('belajar/index.html' + location.hash);
+      }
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#090e18">
   <meta name="description" content="Amy FX Academy — Playbook Interaktif Trading Gold, ICT & Fundamental Makro XAU/USD (43 Bab Berurutan dengan Uji Paham 80%, Diagram Interaktif, dan Latihan Nyata).">
