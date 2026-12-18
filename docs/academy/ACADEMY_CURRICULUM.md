@@ -115,7 +115,7 @@ Gunakan tiket simulasi dari Bab 44–46. Angka yang sebelumnya disediakan kini h
 | 47 · [Structural Stop Loss](bab/47-structural-stop-loss.md) | Menentukan ekstrem asal skenario | Tarik garis pada titik yang membatalkan alasan entry | Berapa ruang tambahan? |
 | 48 · [ATR dan buffer SL](bab/48-atr-dan-buffer-sl.md) | Menghitung buffer atas dan bawah | Uji tiga nilai ATR yang mengenai batas minimum, rentang tengah dan maksimum | Apa target terdekat? |
 | 49 · [TP berbasis liquidity](bab/49-tp-berbasis-liquidity.md) | Memilih TP1 dan TP2 bila tersedia | Urutkan level yang belum diambil. Uji kasus tanpa target kedua | Apakah jaraknya memadai? |
-| 50 · RR setelah biaya | Menghitung risiko dan imbalan net | Masukkan spread, slippage dan komisi. Bandingkan hasil sebelum dan sesudah biaya | Berapa ukuran posisi? |
+| 50 · [RR setelah biaya](bab/50-rr-setelah-biaya.md) | Menghitung risiko dan imbalan net | Masukkan spread, slippage dan komisi. Bandingkan hasil sebelum dan sesudah biaya | Berapa ukuran posisi? |
 | 51 · Position sizing | Mengaitkan risiko uang dengan jarak SL dan spesifikasi kontrak | Geser SL dengan anggaran simulasi tetap. Periksa pembulatan volume | Berapa yang bisa ditutup sebagian? |
 | 52 · Partial close | Membedakan TP1 tunggal dan TP1 dengan runner | Bagi volume simulasi dan uji batas minimum volume broker | Bagaimana melindungi sisa posisi? |
 | 53 · Break even dan biaya | Menghitung BE sesuai arah | Geser SL BUY dan SELL sampai estimasi hasil bersih sisa posisi nol | Kapan SL boleh maju lagi? |
