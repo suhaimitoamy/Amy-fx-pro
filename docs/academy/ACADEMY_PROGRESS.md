@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–47 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–48 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 23 |
+| Kerangka saja | 22 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 45 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 46 |
 | Naskah baru diterapkan di aplikasi | 0 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -25,7 +25,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | 4 · Dealing range dan OTE | 24–29 | 24–29 selesai diperiksa, audit naskah selesai |
 | 5 · Point of Interest | 30–37 | 30–37 selesai diperiksa, audit naskah selesai |
 | 6 · Konfirmasi M5 | 38–46 | 38–46 selesai diperiksa, audit naskah selesai |
-| 7 · Risiko dan posisi | 47–55 | 47 selesai diperiksa, 48–55 berupa kerangka |
+| 7 · Risiko dan posisi | 47–55 | 47–48 selesai diperiksa, 49–55 berupa kerangka |
 | 8 · Full trading model | 56–63 | Kerangka |
 | 9 · Psikologi dan evaluasi | 64–70 | Kerangka |
 
@@ -484,9 +484,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Pemeriksaan** — Uji perubahan low 15.00 atau 15.30 secara terpisah. Asal berubah ke 2.495,19 dan pemicu tetap 2.497,80. Bedakan ekstrem dari batas POI dan SL. Lima tanda SELL dan lima soal.
 
+## Bab 48 · Selesai diperiksa
+
+**Naskah** — [Dari mana jarak 0,62 itu datang?](bab/48-atr-dan-buffer-sl.md)
+
+**Acuan** — Mapping pro.499, stopBuffer, money dan planEntry.
+
+**Pemeriksaan** — Uji 0,80, 3,26, 6,80 serta batas atas tepat. Dua ATR dari jalur Bab 47 menghasilkan SL 2.494,57 dan 2.494,52. Perbaikan arah SELL, lima bukti dan lima soal.
+
 ## Urutan kerja
 
-1. Bab 48 menghitung buffer pada dua sisi dan menguji batas.
+1. Bab 49 membuka ulang daftar target dan menguji high 2.499,80.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 55. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.
