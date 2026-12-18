@@ -317,14 +317,14 @@ Empat benar memenuhi sasaran teori. Nilai peta tetap terpisah. Coba jelaskan sat
 
 ## Kita masih perlu memilih area
 
-Kembali ke **14.45**, sebelum candle ujian terakhir. Kembalikan pula status pengukuran pada waktu itu. Kita punya pita turun 2.480,89–2.483,58 di sisi premium. Saya tandai dua area M15 dalam simulasi.
+Kembali ke **14.45**, sebelum candle ujian terakhir. Kembalikan pula status pengukuran pada waktu itu. Kita punya pita turun 2.480,89–2.483,58 di sisi premium. Saya letakkan dua kartu area M15 di samping gambar untuk percobaan baru. Kita meminjam skala harga dan pita tadi. Riwayat pembentukan tiap kartu akan kita periksa pada rekaman terpisah.
 
 - Area A membentang dari 2.481,20 sampai 2.482,40.
 - Area B membentang dari 2.485,00 sampai 2.486,00.
 
 Keduanya di premium. Salah satunya bertemu pita. Apakah itu sudah cukup untuk menyebutnya area yang layak diperhatikan?
 
-Di Bab 30 saya akan membuka riwayat pembentukan dan kunjungan harga. Kita mulai memeriksa apa yang membuat suatu area layak disebut *Point of Interest*.
+Di Bab 30 saya akan membuka tiga candle di sekitar masing-masing kartu. Kita periksa apakah ada celah harga yang disebut *Fair Value Gap*. Itu salah satu bentuk yang akan kita pelajari sebelum menilai area perhatian atau *Point of Interest*.
 
 ---
 

@@ -22,7 +22,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | 1 · Fondasi trading | 01–06 | 01–02 disetujui, 03–06 selesai diperiksa, audit naskah selesai |
 | 2 · Market structure | 07–14 | 07–14 selesai diperiksa, audit naskah selesai |
 | 3 · Liquidity | 15–23 | 15–23 selesai diperiksa, audit naskah selesai |
-| 4 · Dealing range dan OTE | 24–29 | 24–29 selesai diperiksa, menunggu audit naskah |
+| 4 · Dealing range dan OTE | 24–29 | 24–29 selesai diperiksa, audit naskah selesai |
 | 5 · Point of Interest | 30–37 | Kerangka |
 | 6 · Konfirmasi M5 | 38–46 | Kerangka |
 | 7 · Risiko dan posisi | 47–55 | Kerangka |
@@ -311,9 +311,22 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Pemeriksaan** — Lima akhir pada 10.45 dan dua pemeriksaan lanjutan membedakan syarat ketat tepi dari pembatalan tepat di asal. Uji peta M15 memberi 2.470–2.490, impuls turun 2.487 ke 2.471, pita 2.480,89–2.483,58 dan pembatalan di 2.487 tanpa close di luar. Sepuluh bukti praktik dan lima soal.
 
+## Audit Level 4 · 18 Desember 2026
+
+**Cakupan** — Enam naskah, 30 soal teori, 85 blok lipat, gambar rentang dan penggaris dua arah serta sepuluh bukti ujian. Periksa tautan, tabel, variasi soal, jam candle, presisi hitungan dan pengulangan menurut kesalahan. Batas visual dan pita dibedakan sepanjang rangkaian.
+
+| Rangkaian | Hasil pemeriksaan |
+|---|---|
+| 24 → 25 | Enam dan tujuh M15 belum menghasilkan pasangan. Pada candle kedelapan kedua batas tersedia pukul 09.00. EQ 2.420 dan posisi 60%. Tujuh kartu lokasi sesuai chooseZone. |
+| 26 → 27 | Kedua cabang mencapai high yang sama. Hanya A menghasilkan MSS naik di 2.426. Ujung berkembang dari 2.427 ke 2.429. Pengukuran naik, turun, dan contoh dengan pembulatan setengah point cocok dengan activeOte. |
+| 28 → 29 | Low baru 2.420 aktif pada 10.15 tanpa mengganti asal pengukuran lama. Pada 10.30 perbedaan dua close menghasilkan dua asal berbeda. Lima salinan 10.45 dan dua pembaruan 11.00 diperiksa terpisah. |
+| Ujian → 30 | Pasangan mayor 2.470–2.490 tersedia 14.00. MSS turun pada 14.30 dengan asal 2.487, ujung 2.471 pada 14.45. Close 15.00 membatalkan pengukuran tanpa mematahkan kotak. |
+
+**Koreksi dan batas audit** — Perjelas bahwa kedua kartu pembuka Level 5 meminjam skala dan pita pukul 14.45 tetapi mempunyai rekaman pembentuk tersendiri. Jangan menilai bentuk FVG dari data lain. Audit berupa pemeriksaan naskah dan fungsi perhitungan, tanpa implementasi atau pengujian perangkat.
+
 ## Urutan kerja
 
-1. Audit Level 4 sebelum Bab 30. Kembali ke 14.45 ujian untuk dua kartu area calon di premium. Pisahkan kartu ilustrasi dari hasil deteksi zona pada chart asli.
+1. Bab 30 buka rekaman tersendiri untuk kartu 2.481,20–2.482,40 dan 2.485,00–2.486,00. Periksa celah tiga candle M15, arah candle tengah dan waktu pembentukan.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
-3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 29. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
+3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 37. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.
