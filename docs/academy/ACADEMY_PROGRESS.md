@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–64 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–65 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 6 |
+| Kerangka saja | 5 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 62 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 63 |
 | Naskah baru diterapkan di aplikasi | 58 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -27,7 +27,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | 6 · Konfirmasi M5 | 38–46 | 38–46 selesai diperiksa, audit naskah selesai |
 | 7 · Risiko dan posisi | 47–55 | 47–55 selesai diperiksa, audit naskah selesai |
 | 8 · Full trading model | 56–63 | 56–63 selesai diperiksa, audit naskah selesai |
-| 9 · Psikologi dan evaluasi | 64–70 | 64 selesai diperiksa, 65–70 berupa kerangka |
+| 9 · Psikologi dan evaluasi | 64–70 | 64–65 selesai diperiksa, 66–70 berupa kerangka |
 
 ## Bab 01 · Disetujui
 
@@ -626,9 +626,15 @@ Bab 01–58 disertakan dalam APK dari naskah yang sama. Tampilan Belajar, Prakti
 
 **Pemeriksaan** — Pisahkan skor proses K, L dan M dari hasil. Uji asumsi OHLC ketika TP1 dan BE berada dalam rentang sama. Latihan dua keputusan dan lima soal.
 
+## Bab 65 · Selesai diperiksa
+
+**Naskah** — [Harga menjauh saat kamu baru selesai menghitung](bab/65-fomo-dan-chasing.md)
+
+**Pemeriksaan** — Bandingkan risiko 16 dan 32,50 USD, target yang sudah terambil dan pesan berisi rasio keliru. Bedakan motif, tindakan dan kesalahan hitung.
+
 ## Urutan kerja
 
-1. Bab 65 membedah keinginan mengejar harga yang menjauh.
+1. Bab 66 membedah sesi sesudah rugi K.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 70. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Uji di Android untuk posisi baca, tabel, kuis, catatan, akses arsip dan progres lokal. Saat menambah bab, perbarui batas pengemasan dan pembaca.
