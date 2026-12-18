@@ -130,7 +130,7 @@ Gabungkan Level 1–7 dalam satu sesi XAU/USD. Kurangi penanda secara bertahap. 
 
 | Bab | Kemampuan | Visual dan latihan | Jembatan |
 |---|---|---|---|
-| 56 · Top-down H4 dan H1 | Menetapkan bias atau menunda kesimpulan | Sinkronkan dua chart pada jam terakhir yang tersedia | Ke mana harga mungkin bergerak? |
+| 56 · [Top-down H4 dan H1](bab/56-top-down-h4-h1.md) | Menetapkan bias atau menunda kesimpulan | Sinkronkan dua chart pada jam terakhir yang tersedia | Ke mana harga mungkin bergerak? |
 | 57 · Dealing range dan DOL | Menentukan asal, lokasi dan kandidat tujuan | Gambar batas M15 serta daftar liquidity yang tersisa | Di mana menunggu? |
 | 58 · POI M15 | Memilih satu skenario prioritas | Gambar POI, zona reaksi dan invalidasi tanpa melihat jawaban Mapping | Apa syarat pemicu? |
 | 59 · Konfirmasi M5 | Mencatat urutan kejadian | Hentikan replay tepat pada bukti pertama yang memenuhi syarat atau terus menunggu | Bagaimana jika harga sudah menjauh? |
