@@ -25,7 +25,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | 4 · Dealing range dan OTE | 24–29 | 24–29 selesai diperiksa, audit naskah selesai |
 | 5 · Point of Interest | 30–37 | 30–37 selesai diperiksa, audit naskah selesai |
 | 6 · Konfirmasi M5 | 38–46 | 38–46 selesai diperiksa, audit naskah selesai |
-| 7 · Risiko dan posisi | 47–55 | 47–55 selesai diperiksa, menunggu audit naskah |
+| 7 · Risiko dan posisi | 47–55 | 47–55 selesai diperiksa, audit naskah selesai |
 | 8 · Full trading model | 56–63 | Kerangka |
 | 9 · Psikologi dan evaluasi | 64–70 | Kerangka |
 
@@ -548,9 +548,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Pemeriksaan** — Uji jumlah rugi terpisah dari rugi net, peringatan 70%, waktu WITA dan label hasil. Ujian SELL mengikuti perubahan SL hingga hasil 27,70 USD dan penguncian saat net masih positif. Sepuluh bukti dan lima soal.
 
+## Audit Level 7 · 18 Desember 2026
+
+**Kesinambungan dan risiko.** Uji asal dari dua rentang pengamatan, tiga keadaan buffer dan perubahan waktu ekstrem. Cocokkan tiket P dengan daftar liquidity saat swing M5 diaktifkan. TP1 2.499,80 membuat rasio gagal. RR retest telah diperbaiki menjadi 0,49. Pada tiket baru biaya 0,35 menghasilkan risiko per unit 2,35. Periksa langkah volume, batas uang dan kasus pembagian yang tak bisa dieksekusi tepat separuh.
+
+**Pengelolaan.** Pada BUY, 0,10 lot menjadi 0,05, BE 2.400,35 dan trailing 2.402,24 sesudah BOS pukul 15.00. Pada ujian SELL, SL 2.532,00 menjadi 2.529,65 lalu 2.527,76. Dalam dua simulasi terpisah diperoleh hasil per bagian 18,25 dan 9,45 USD, total 27,70 atas risiko 23,50. Bedakan harga keluar saat gap, status pemantauan, label jurnal dan hasil uang. Uji pengaman dengan dua rugi diselingi kemenangan serta ambang uang 28 dan 40 USD pada konfigurasi latihan.
+
+**Penilaian dan bacaan.** Sembilan bab, 45 soal dengan tiga pilihan dan kunci, 97 bagian lipat termasuk catatan teknis. Periksa 19 tujuan tautan internal, susunan tabel hingga 55 karakter sumber per baris dan pengulangan paragraf panjang. Sepuluh bukti ujian menilai tiket hingga keputusan berhenti. Pengujian layar, penyimpanan dan eksekusi aplikasi belum dilakukan.
+
 ## Urutan kerja
 
-1. Audit Level 7 sebelum Bab 56 tentang sinkronisasi H4 dan H1.
+1. Bab 56 menyelaraskan H4 dan H1 pada satu titik berhenti WITA.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
-3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 55. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
+3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 63. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.
