@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–16 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–17 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 54 |
+| Kerangka saja | 53 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 14 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 15 |
 | Naskah baru diterapkan di aplikasi | 0 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -21,7 +21,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 |---|---|---|
 | 1 · Fondasi trading | 01–06 | 01–02 disetujui, 03–06 selesai diperiksa, audit naskah selesai |
 | 2 · Market structure | 07–14 | 07–14 selesai diperiksa, audit naskah selesai |
-| 3 · Liquidity | 15–23 | 15–16 selesai diperiksa, 17–23 berupa kerangka |
+| 3 · Liquidity | 15–23 | 15–17 selesai diperiksa, 18–23 berupa kerangka |
 | 4 · Dealing range dan OTE | 24–29 | Kerangka |
 | 5 · Point of Interest | 30–37 | Kerangka |
 | 6 · Konfirmasi M5 | 38–46 | Kerangka |
@@ -192,9 +192,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Pemeriksaan** — Tujuh swing M5 pada 09.50 menyisakan BSL 2.486,80 dan 2.487,00 serta SSL 2.478,00. Jarak, status titik asal, sisi transaksi, lima bagian praktik dan lima soal diperiksa. Dalam kasus mandiri dua dasar setara menghasilkan satu harga acuan.
 
+## Bab 17 · Selesai diperiksa
+
+**Naskah** — [Dua titik sejajar. Berapa garis yang kamu simpan?](bab/17-equal-high-dan-equal-low.md)
+
+**Acuan** — Mapping pro.499, swings, money dan poolsFor. Label kelompok setara dinilai per timeframe.
+
+**Pemeriksaan** — Jeda 13.45, 13.50 dan 13.55 menghasilkan satu, nol lalu satu kandidat bawah. D satu point lebih tinggi menyisakan dua SSL, satu point lebih rendah menyisakan satu SSL. HH dan EQH diperiksa dengan pembanding berbeda. Uji dua jeda dan lima soal.
+
 ## Urutan kerja
 
-1. Bab 17 buka kembali B dan D di 2.503,00. Uji D satu point lebih tinggi dan satu point lebih rendah, lalu bandingkan dengan pasangan high.
+1. Bab 18 periksa sumber waktu periode pada Mapping sebelum menamai PDH, PDL, Asia High dan Asia Low. Pisahkan batas berkembang, selesai dan terambil.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 23. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.
