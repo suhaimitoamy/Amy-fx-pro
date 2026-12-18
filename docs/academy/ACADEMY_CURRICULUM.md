@@ -67,7 +67,7 @@ Mulai dari swing mayor Bab 08 dan batas yang sebelumnya disediakan pada Bab 19�
 | 26 · [Impuls BOS atau MSS](bab/26-impuls-bos-atau-mss.md) | Menghubungkan dorongan dengan struktur yang ditembus | Bandingkan dua dorongan dan pilih yang menghasilkan break relevan | Seberapa dalam retracement? |
 | 27 · [Fibonacci dan OTE](bab/27-fibonacci-dan-ote.md) | Membaca pita 61,8–78,6% | Ukur impuls naik dan turun yang titik awal serta akhirnya telah diberi tanda | Bagaimana jika anchor belum diberikan? |
 | 28 · [Anchor OTE M15](bab/28-anchor-ote-m15.md) | Memilih awal dan ujung impuls sendiri | Tarik Fibonacci pada chart tanpa label. Periksa arah dan hubungan dengan break | Kapan pengukuran tak berlaku? |
-| 29 · Perubahan dan invalidasi range | Membedakan perubahan impuls dari patahnya range | Uji wick, close keluar range dan pembatalan asal impuls secara terpisah | Zona mana yang tersisa? |
+| 29 · [Perubahan dan invalidasi range](bab/29-perubahan-dan-invalidasi-range.md) | Membedakan perubahan impuls dari patahnya range | Uji wick, close keluar range dan pembatalan asal impuls secara terpisah | Zona mana yang tersisa? |
 
 **Uji level.** Gambar range dan OTE dari chart yang sama. Jelaskan mengapa keduanya dapat memakai pasangan titik berbeda.
 

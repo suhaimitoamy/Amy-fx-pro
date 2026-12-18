@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–28 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–29 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 42 |
+| Kerangka saja | 41 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 26 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 27 |
 | Naskah baru diterapkan di aplikasi | 0 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -22,7 +22,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | 1 · Fondasi trading | 01–06 | 01–02 disetujui, 03–06 selesai diperiksa, audit naskah selesai |
 | 2 · Market structure | 07–14 | 07–14 selesai diperiksa, audit naskah selesai |
 | 3 · Liquidity | 15–23 | 15–23 selesai diperiksa, audit naskah selesai |
-| 4 · Dealing range dan OTE | 24–29 | 24–28 selesai diperiksa, 29 berupa kerangka |
+| 4 · Dealing range dan OTE | 24–29 | 24–29 selesai diperiksa, menunggu audit naskah |
 | 5 · Point of Interest | 30–37 | Kerangka |
 | 6 · Konfirmasi M5 | 38–46 | Kerangka |
 | 7 · Risiko dan posisi | 47–55 | Kerangka |
@@ -303,9 +303,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Pemeriksaan** — High sama di 2.429,60. Close 2.428,90 memperpanjang pengukuran lama dan close 2.429,20 memberi BOS baru dari 2.420. Pita baru di premium dipertahankan. Praktik turun, orientasi, waktu dan lima soal diperiksa.
 
+## Bab 29 · Selesai diperiksa
+
+**Naskah** — [Kotaknya masih utuh. Mengapa pitanya hilang?](bab/29-perubahan-dan-invalidasi-range.md)
+
+**Acuan** — Mapping pro.499, dealingRange, activeOte dan chooseZone.
+
+**Pemeriksaan** — Lima akhir pada 10.45 dan dua pemeriksaan lanjutan membedakan syarat ketat tepi dari pembatalan tepat di asal. Uji peta M15 memberi 2.470–2.490, impuls turun 2.487 ke 2.471, pita 2.480,89–2.483,58 dan pembatalan di 2.487 tanpa close di luar. Sepuluh bukti praktik dan lima soal.
+
 ## Urutan kerja
 
-1. Bab 29 gunakan salinan II. Pisahkan batas mayor 2.410–2.430 dan asal 2.420. Uji close setara, wick dan rentang patah, kemudian audit Level 4.
+1. Audit Level 4 sebelum Bab 30. Kembali ke 14.45 ujian untuk dua kartu area calon di premium. Pisahkan kartu ilustrasi dari hasil deteksi zona pada chart asli.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 29. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.
