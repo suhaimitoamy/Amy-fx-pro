@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–23 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–24 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 47 |
+| Kerangka saja | 46 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 21 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 22 |
 | Naskah baru diterapkan di aplikasi | 0 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -22,7 +22,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | 1 · Fondasi trading | 01–06 | 01–02 disetujui, 03–06 selesai diperiksa, audit naskah selesai |
 | 2 · Market structure | 07–14 | 07–14 selesai diperiksa, audit naskah selesai |
 | 3 · Liquidity | 15–23 | 15–23 selesai diperiksa, audit naskah selesai |
-| 4 · Dealing range dan OTE | 24–29 | Kerangka |
+| 4 · Dealing range dan OTE | 24–29 | 24 selesai diperiksa, 25–29 berupa kerangka |
 | 5 · Point of Interest | 30–37 | Kerangka |
 | 6 · Konfirmasi M5 | 38–46 | Kerangka |
 | 7 · Risiko dan posisi | 47–55 | Kerangka |
@@ -263,9 +263,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Koreksi dan batas audit** — Judul kolom tabel sesi dipendekkan. Setelah pemeriksaan lintas kasus, waktu peta A dipindahkan ke 13.30–13.50 dan ujian ke 15.00–15.10 WITA agar batas Asia sudah lengkap saat statusnya diuji. Perincian riwayat kedua low ditambahkan pada catatan ujian agar uji nama EQL tidak kehilangan bukti sentuhan pertama. Status kandidat dibaca dari kasus terkurasi. Tidak ada klaim pengujian antarmuka atau kelayakan transaksi.
 
+## Bab 24 · Selesai diperiksa
+
+**Naskah** — [Kapan dua garis ini boleh dipakai bersama?](bab/24-dealing-range.md)
+
+**Acuan** — Mapping pro.499, swings dan dealingRange pada M15. Kompetensi `internal-external-dealing-range`.
+
+**Pemeriksaan** — Tiga potongan riwayat memberi dua keadaan tanpa pasangan lalu rentang 2.410–2.430 pada 09.00 dengan asal 07.45. Periksa pergantian satu sisi, kesetaraan dan kasus dasar lebih dahulu, lima tugas praktik dan lima soal.
+
 ## Urutan kerja
 
-1. Bab 24 mulai dari batas 2.410 dan 2.430 pada ujian Level 3. Tampilkan riwayat M15 yang cukup untuk memilih titik mayor dan menentukan kapan pasangan siap digunakan.
+1. Bab 25 mulai dari 2.422 dalam rentang 2.410–2.430. Uji sisi, harga tepat di tengah dan seluruh lebar area terhadap EQ.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 29. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.

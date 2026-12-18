@@ -62,7 +62,7 @@ Mulai dari swing mayor Bab 08 dan batas yang sebelumnya disediakan pada Bab 19�
 
 | Bab | Kemampuan | Visual dan latihan | Jembatan |
 |---|---|---|---|
-| 24 · Dealing range | Memilih pasangan batas mayor M15 | Tarik range dan tandai waktu saat kedua batas diketahui | Di bagian mana harga berada? |
+| 24 · [Dealing range](bab/24-dealing-range.md) | Memilih pasangan batas mayor M15 | Tarik range dan tandai waktu saat kedua batas diketahui | Di bagian mana harga berada? |
 | 25 · Premium, discount dan equilibrium | Menghitung titik tengah dan membaca lokasi | Geser harga melintasi EQ, termasuk tepat di 50% | Impuls mana yang layak diukur? |
 | 26 · Impuls BOS atau MSS | Menghubungkan dorongan dengan struktur yang ditembus | Bandingkan dua dorongan dan pilih yang menghasilkan break relevan | Seberapa dalam retracement? |
 | 27 · Fibonacci dan OTE | Membaca pita 61,8–78,6% | Ukur impuls naik dan turun yang titik awal serta akhirnya telah diberi tanda | Bagaimana jika anchor belum diberikan? |
