@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–38 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–39 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 32 |
+| Kerangka saja | 31 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 36 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 37 |
 | Naskah baru diterapkan di aplikasi | 0 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -24,7 +24,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | 3 · Liquidity | 15–23 | 15–23 selesai diperiksa, audit naskah selesai |
 | 4 · Dealing range dan OTE | 24–29 | 24–29 selesai diperiksa, audit naskah selesai |
 | 5 · Point of Interest | 30–37 | 30–37 selesai diperiksa, audit naskah selesai |
-| 6 · Konfirmasi M5 | 38–46 | 38 selesai diperiksa, 39–46 berupa kerangka |
+| 6 · Konfirmasi M5 | 38–46 | 38–39 selesai diperiksa, 40–46 berupa kerangka |
 | 7 · Risiko dan posisi | 47–55 | Kerangka |
 | 8 · Full trading model | 56–63 | Kerangka |
 | 9 · Psikologi dan evaluasi | 64–70 | Kerangka |
@@ -404,9 +404,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Pemeriksaan** — Pisahkan jalur penggaris ATR dari tiga M5 utama. Jarak 0,10, kontak tepat tepi, candle tertutup di luar dan dua high SELL berselisih 0,01. Lima bukti dan lima soal.
 
+## Bab 39 · Selesai diperiksa
+
+**Naskah** — [Di bawah wick tertulis 15.10. Kapan kamu tahu?](bab/39-reaksi-di-poi.md)
+
+**Acuan** — Mapping pro.499, since, tapTime dan firstTap.
+
+**Pemeriksaan** — Empat M5 identik memberi penanda 15.10 atau 15.15 sesuai waktu aktif. Uji tepi inklusif, wick lebih dalam, riwayat SELL dan waktu keputusan. Lima bukti dan lima soal.
+
 ## Urutan kerja
 
-1. Bab 39 menggeser waktu aktif range terhadap candle 15.10.
+1. Bab 40 memeriksa sapuan di bawah 2.495,60.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 46. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.

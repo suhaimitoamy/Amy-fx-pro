@@ -95,7 +95,7 @@ Gunakan POI M15 dari Level 5. Biaya dan RR net sudah ditampilkan oleh simulator.
 | Bab | Kemampuan | Visual dan latihan | Jembatan |
 |---|---|---|---|
 | 38 · [POI dan sinyal entry](bab/38-poi-dan-sinyal-entry.md) | Memisahkan rencana dari kesiapan | Bandingkan chart sebelum dan sesudah harga mendekati POI | Sudah terjadi sentuhan? |
-| 39 · Reaksi di POI | Mengenali sentuhan pertama yang bisa dibuktikan | Geser M5 satu candle per langkah. Catat kapan zona mulai berlaku | Apakah ada sapuan? |
+| 39 · [Reaksi di POI](bab/39-reaksi-di-poi.md) | Mengenali sentuhan pertama yang bisa dibuktikan | Geser M5 satu candle per langkah. Catat kapan zona mulai berlaku | Apakah ada sapuan? |
 | 40 · Sweep di dalam POI | Membaca sweep sebagai bukti tambahan | Bandingkan dua kasus dengan dan tanpa sweep | Swing mana yang relevan? |
 | 41 · Swing minor untuk MSS | Menelusuri LH yang menghasilkan LL atau HL yang menghasilkan HH | Pilih satu dari tiga garis pemicu dan jelaskan mengapa dua lainnya ditolak | Seberapa kuat patahannya? |
 | 42 · Displacement | Memeriksa body terhadap ATR, proporsi dan lokasi close | Buka penggaris candle. Cari syarat yang gagal pada dua candle yang mirip | Apakah candle sudah selesai? |
