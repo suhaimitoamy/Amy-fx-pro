@@ -1,23 +1,19 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.499/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.500/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Mapping kini terbagi menjadi Market, Analisis, dan Riwayat. POI searah tren dan zona reaksi ditampilkan terpisah.",
-    "Konfirmasi M5 memakai candle tertutup, MSS, displacement, dan risiko setelah biaya. Tersedia panduan retracement, TP parsial, BE, dan trailing manual.",
-    "Candle Replay memakai logika Mapping terbaru dan mempertahankan posisi layar saat diputar."
+    "Pembaruan versi Amy FX Pro. Naskah Academy baru sampai Bab 58 masih dalam tahap penyusunan dan belum diterapkan di aplikasi."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.499/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.500/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950499,
-  "latest_version_name": "2.0.0-pro.499",
+  "latest_version_code": 950500,
+  "latest_version_name": "2.0.0-pro.500",
   "mandatory": false,
-  "releaseDate": "2026-12-17",
+  "releaseDate": "2026-12-18",
   "release_notes": [
-    "Mapping kini terbagi menjadi Market, Analisis, dan Riwayat. POI searah tren dan zona reaksi ditampilkan terpisah.",
-    "Konfirmasi M5 memakai candle tertutup, MSS, displacement, dan risiko setelah biaya. Tersedia panduan retracement, TP parsial, BE, dan trailing manual.",
-    "Candle Replay memakai logika Mapping terbaru dan mempertahankan posisi layar saat diputar."
+    "Pembaruan versi Amy FX Pro. Naskah Academy baru sampai Bab 58 masih dalam tahap penyusunan dan belum diterapkan di aplikasi."
   ],
-  "version": "2.0.0-pro.499",
-  "versionCode": 950499,
-  "sha256": "ae73d420a453619a3e33265110dce42b9e8a7de99be2f92b0c7e900039162368"
+  "version": "2.0.0-pro.500",
+  "versionCode": 950500,
+  "sha256": "73712cbe7d6fe088590ce364419b20c0b6a83b35254fc3000b909ac5e4a5bd04"
 }
