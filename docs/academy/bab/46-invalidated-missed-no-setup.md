@@ -102,7 +102,7 @@ Kalau data terputus, kalender belum terverifikasi atau batas risiko harian aktif
 
 Siapkan catatan dengan empat kolom kecil untuk waktu, bukti baru, keputusan dan alasan. Jangan mengubah jawaban sebelumnya ketika membuka langkah berikutnya. Rekaman ini terpisah dari tiket P.
 
-**Awal pukul 19.15.** Bias SELL. Range diketahui 19.00. POI SELL 2.560,00–2.561,50 tersedia mulai 19.15. Sebuah wick di 19.10–19.15 sempat mencapai 2.560,10. Area tetap layak. Semua pengaman lolos, data lengkap dan tidak ada rencana terdahulu. Bolehkah wick ini menjadi sentuhan pertama untuk peta tersebut?
+**Awal pukul 19.15.** Bias SELL. Range diketahui 19.00. POI SELL 2.560,00–2.561,50 tersedia mulai 19.15. M5 pukul 19.10–19.15 memiliki high 2.560,10 dan low 2.557,80. Area tetap layak. Semua pengaman lolos, data lengkap dan tidak ada rencana terdahulu. Bolehkah wick ini menjadi sentuhan pertama untuk peta tersebut?
 
 <details>
 <summary>Jeda pukul 19.30</summary>

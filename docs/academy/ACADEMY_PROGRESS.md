@@ -24,7 +24,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | 3 · Liquidity | 15–23 | 15–23 selesai diperiksa, audit naskah selesai |
 | 4 · Dealing range dan OTE | 24–29 | 24–29 selesai diperiksa, audit naskah selesai |
 | 5 · Point of Interest | 30–37 | 30–37 selesai diperiksa, audit naskah selesai |
-| 6 · Konfirmasi M5 | 38–46 | 38–46 selesai diperiksa, menunggu audit naskah |
+| 6 · Konfirmasi M5 | 38–46 | 38–46 selesai diperiksa, audit naskah selesai |
 | 7 · Risiko dan posisi | 47–55 | Kerangka |
 | 8 · Full trading model | 56–63 | Kerangka |
 | 9 · Psikologi dan evaluasi | 64–70 | Kerangka |
@@ -468,9 +468,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Pemeriksaan** — Cabang tunggu, target sebelum kontak dan perubahan dasar tiket dibandingkan dengan peta tanpa tiket. Uji pivot SELL dan rasio tengah body 1,6667 setelah koreksi hitungan. Sepuluh bukti ujian tanpa transaksi dan lima soal.
 
+## Audit Level 6 · 18 Desember 2026
+
+**Alur dan waktu.** Sembilan bab membawa kotak gabungan Level 5 ke dua waktu yang dibedakan sepanjang replay, yaitu jam buka candle dan jam bukti tersedia. Uji ulang kontak tepat di tepi, pergeseran awal pemeriksaan, dua close berbeda sesudah LL yang sama, lalu LL yang hilang. Penanda sweep dapat berubah tanpa membatalkan konfirmasi. Ketika kontak pertama baru muncul pada M5 uji, konfirmasi gagal.
+
+**Angka dan keputusan.** Uji fungsi Mapping dengan riwayat M5 berurutan. Jalur BUY memberi LH 2.497,80, asal 2.495,40, ATR 2,07883 dan SL 2.494,78. Bandingkan kegagalan lokasi close dan proporsi. Periksa terpisah target simulasi P dan Q, harga terkini, pergantian acuan dari body ke FVG setelah 15.40 serta empat hasil pemeriksaan tiket. Pisahkan contoh limit historis dari pemeriksaan harga di layar. Pada ujian SELL, tambahkan low M5 19.10 agar pembaca bisa memeriksa sendiri mengapa 19.15 tidak menjadi pivot. Uji ulang memberi HL 2.558,20, body besar, tengah 2.559,10 dan MISSED tanpa transaksi.
+
+**Mutu naskah.** Periksa 45 soal, pilihan dan kunci, 115 bagian lipat termasuk catatan, tautan dan tabel hingga 54 karakter sumber per baris. Tidak ditemukan paragraf narasi panjang yang identik pada pemeriksaan baris. Sepuluh bukti akhir menilai keputusan sebelum hasil terbuka. Teks menandai periode simulasi dan kasus alternatif. Navigasi, penyimpanan hasil dan keterbacaan perangkat masih menunggu implementasi.
+
 ## Urutan kerja
 
-1. Audit Level 6 sebelum Bab 47 tentang ekstrem asal tiket P.
+1. Bab 47 mencari ekstrem asal pada tiket P sebelum menghitung buffer.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
-3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 46. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
+3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 55. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.
