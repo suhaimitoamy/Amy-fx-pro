@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–34 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–35 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 36 |
+| Kerangka saja | 35 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 32 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 33 |
 | Naskah baru diterapkan di aplikasi | 0 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -23,7 +23,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | 2 · Market structure | 07–14 | 07–14 selesai diperiksa, audit naskah selesai |
 | 3 · Liquidity | 15–23 | 15–23 selesai diperiksa, audit naskah selesai |
 | 4 · Dealing range dan OTE | 24–29 | 24–29 selesai diperiksa, audit naskah selesai |
-| 5 · Point of Interest | 30–37 | 30–34 selesai diperiksa, 35–37 berupa kerangka |
+| 5 · Point of Interest | 30–37 | 30–35 selesai diperiksa, 36–37 berupa kerangka |
 | 6 · Konfirmasi M5 | 38–46 | Kerangka |
 | 7 · Risiko dan posisi | 47–55 | Kerangka |
 | 8 · Full trading model | 56–63 | Kerangka |
@@ -364,9 +364,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Pemeriksaan** — Seluruh, sebagian, tepat satu harga, terpisah satu point dan tanpa pita. Titik tengah dan jarak kandidat tidak dipotong. Tiga salinan BUY, perubahan peringkat pada SELL dan lima soal diperiksa.
 
+## Bab 35 · Selesai diperiksa
+
+**Naskah** — [Kotak paling dekat belum tentu yang kita tunggu](bab/35-poi-sesuai-bias.md)
+
+**Acuan** — Mapping pro.499, marketBias, selectAreas dan fokus POI.
+
+**Pemeriksaan** — Empat bias pada dua area yang sama, perpindahan fokus Range dari SELL ke BUY, daftar searah kosong serta kasus empat kandidat. Jarak 0,90 dan 6,30 dibedakan dari peran. Lima soal teori dan praktik diperiksa.
+
 ## Urutan kerja
 
-1. Bab 35 tampilkan kartu A disertai kandidat BUY di discount. Pertahankan semua harga saat mengganti bias. Tunjukkan peran POI, reaksi dan pengamatan.
+1. Bab 36 kembali ke salinan bullish 15.00. Ikuti reaksi SELL dan pullback M15. Bedakan perubahan lokal dari perubahan struktur mayor atau gugurnya area.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 37. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.

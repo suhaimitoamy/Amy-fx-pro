@@ -82,7 +82,7 @@ Bawa bias, area harga dan impuls dari Level 2–4. Akhiri level ini dengan area 
 | 32 · [Siklus hidup zona](bab/32-siklus-hidup-zona.md) | Mengenali fresh, tested, mitigated dan invalidated | Putar kunjungan pertama, pengisian penuh dan kunjungan ulang | Bagaimana jika dua zona beririsan? |
 | 33 · [Konfluensi OB dan FVG](bab/33-konfluensi-ob-dan-fvg.md) | Menandai bagian yang benar-benar bertumpuk | Gambar irisan dua rectangle. Bandingkan dengan dua batas yang hanya bersentuhan | Di mana letak OTE? |
 | 34 · [Konfluensi dengan OTE](bab/34-konfluensi-dengan-ote.md) | Memeriksa apakah kandidat beririsan dengan OTE | Aktifkan pita Fibonacci setelah pengguna menandai kandidat | Bagaimana jika zonanya berlawanan arah? |
-| 35 · POI sesuai bias | Menyaring kandidat dengan arah dan lokasi | Bandingkan chart bullish, bearish, range dan netral | Apa kegunaan area lawan? |
+| 35 · [POI sesuai bias](bab/35-poi-sesuai-bias.md) | Menyaring kandidat dengan arah dan lokasi | Bandingkan chart bullish, bearish, range dan netral | Apa kegunaan area lawan? |
 | 36 · Reaction Zone dan pullback | Membedakan area reaksi dari peluang entry | Tandai area oranye pada tren naik lalu amati pullback tanpa membalik bias otomatis | Mana yang diprioritaskan? |
 | 37 · POI prioritas | Memilih kandidat utama atau menyatakan tidak ada | Urutkan lima kandidat berdasarkan validitas, konfluensi, jarak dan waktu | Apa yang harus terjadi setelah harga tiba? |
 
