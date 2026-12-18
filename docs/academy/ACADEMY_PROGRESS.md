@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–29 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–30 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 41 |
+| Kerangka saja | 40 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 27 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 28 |
 | Naskah baru diterapkan di aplikasi | 0 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -23,7 +23,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | 2 · Market structure | 07–14 | 07–14 selesai diperiksa, audit naskah selesai |
 | 3 · Liquidity | 15–23 | 15–23 selesai diperiksa, audit naskah selesai |
 | 4 · Dealing range dan OTE | 24–29 | 24–29 selesai diperiksa, audit naskah selesai |
-| 5 · Point of Interest | 30–37 | Kerangka |
+| 5 · Point of Interest | 30–37 | 30 selesai diperiksa, 31–37 berupa kerangka |
 | 6 · Konfirmasi M5 | 38–46 | Kerangka |
 | 7 · Risiko dan posisi | 47–55 | Kerangka |
 | 8 · Full trading model | 56–63 | Kerangka |
@@ -324,9 +324,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Koreksi dan batas audit** — Perjelas bahwa kedua kartu pembuka Level 5 meminjam skala dan pita pukul 14.45 tetapi mempunyai rekaman pembentuk tersendiri. Jangan menilai bentuk FVG dari data lain. Audit berupa pemeriksaan naskah dan fungsi perhitungan, tanpa implementasi atau pengujian perangkat.
 
+## Bab 30 · Selesai diperiksa
+
+**Naskah** — [Coba sembunyikan candle tengah](bab/30-fair-value-gap.md)
+
+**Acuan** — Mapping pro.499, extractZones pada tiga M15 berurutan.
+
+**Pemeriksaan** — Kartu A menghasilkan FVG SELL 2.481,20–2.482,40. Sumbu B bertumpuk 0,30. Pemeriksaan celah nol, candle akhir berubah, data hilang, pola BUY, tiga jendela J–N dan lima soal. Pola lama yang sudah terisi dipisahkan dari daftar akhir.
+
 ## Urutan kerja
 
-1. Bab 30 buka rekaman tersendiri untuk kartu 2.481,20–2.482,40 dan 2.485,00–2.486,00. Periksa celah tiga candle M15, arah candle tengah dan waktu pembentukan.
+1. Bab 31 lengkapi rekaman A sebelum 14.00, cari candle berlawanan yang terkait dengan penembusan 2.479 dan periksa waktu terbentuknya masing-masing area.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 37. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.
