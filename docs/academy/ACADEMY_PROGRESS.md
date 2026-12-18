@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–39 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–40 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 31 |
+| Kerangka saja | 30 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 37 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 38 |
 | Naskah baru diterapkan di aplikasi | 0 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -24,7 +24,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | 3 · Liquidity | 15–23 | 15–23 selesai diperiksa, audit naskah selesai |
 | 4 · Dealing range dan OTE | 24–29 | 24–29 selesai diperiksa, audit naskah selesai |
 | 5 · Point of Interest | 30–37 | 30–37 selesai diperiksa, audit naskah selesai |
-| 6 · Konfirmasi M5 | 38–46 | 38–39 selesai diperiksa, 40–46 berupa kerangka |
+| 6 · Konfirmasi M5 | 38–46 | 38–40 selesai diperiksa, 41–46 berupa kerangka |
 | 7 · Risiko dan posisi | 47–55 | Kerangka |
 | 8 · Full trading model | 56–63 | Kerangka |
 | 9 · Psikologi dan evaluasi | 64–70 | Kerangka |
@@ -412,9 +412,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Pemeriksaan** — Empat M5 identik memberi penanda 15.10 atau 15.15 sesuai waktu aktif. Uji tepi inklusif, wick lebih dalam, riwayat SELL dan waktu keputusan. Lima bukti dan lima soal.
 
+## Bab 40 · Selesai diperiksa
+
+**Naskah** — [Dua low di harga yang sama, cerita penutupannya berbeda](bab/40-sweep-di-dalam-poi.md)
+
+**Acuan** — Mapping pro.499, swept, confirmed dan penyaring zona.
+
+**Pemeriksaan** — Dua jalur diuji dengan confirmation. Penutupan berbeda pada low yang sama memberi tanda sapuan berbeda dan keduanya bisa lolos konfirmasi berikutnya. Empat kartu SELL, satu keputusan dan lima soal.
+
 ## Urutan kerja
 
-1. Bab 40 memeriksa sapuan di bawah 2.495,60.
+1. Bab 41 memilih high pemicu pada versi A pukul 15.30.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 46. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.
