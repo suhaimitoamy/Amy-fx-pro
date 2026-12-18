@@ -1,19 +1,21 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.500/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.501/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Pembaruan versi Amy FX Pro. Naskah Academy baru sampai Bab 58 masih dalam tahap penyusunan dan belum diterapkan di aplikasi."
+    "Amy FX Academy kini memuat Bab 01–58 di tab Belajar, Praktik dan Progres.",
+    "Tersedia 290 soal dengan pembahasan, pencarian bab, penanda dan catatan latihan. Materi pendalaman dan riwayat sebelumnya tersedia di Arsip lama."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.500/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.501/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950500,
-  "latest_version_name": "2.0.0-pro.500",
+  "latest_version_code": 950501,
+  "latest_version_name": "2.0.0-pro.501",
   "mandatory": false,
   "releaseDate": "2026-12-18",
   "release_notes": [
-    "Pembaruan versi Amy FX Pro. Naskah Academy baru sampai Bab 58 masih dalam tahap penyusunan dan belum diterapkan di aplikasi."
+    "Amy FX Academy kini memuat Bab 01–58 di tab Belajar, Praktik dan Progres.",
+    "Tersedia 290 soal dengan pembahasan, pencarian bab, penanda dan catatan latihan. Materi pendalaman dan riwayat sebelumnya tersedia di Arsip lama."
   ],
-  "version": "2.0.0-pro.500",
-  "versionCode": 950500,
-  "sha256": "73712cbe7d6fe088590ce364419b20c0b6a83b35254fc3000b909ac5e4a5bd04"
+  "version": "2.0.0-pro.501",
+  "versionCode": 950501,
+  "sha256": "5708306264317cbcccc21882ca0797203aa04a0f736e11b2e3dc7eee5204f0fa"
 }
