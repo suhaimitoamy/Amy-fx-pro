@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–58 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–59 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 12 |
+| Kerangka saja | 11 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 56 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 57 |
 | Naskah baru diterapkan di aplikasi | 58 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -26,7 +26,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | 5 · Point of Interest | 30–37 | 30–37 selesai diperiksa, audit naskah selesai |
 | 6 · Konfirmasi M5 | 38–46 | 38–46 selesai diperiksa, audit naskah selesai |
 | 7 · Risiko dan posisi | 47–55 | 47–55 selesai diperiksa, audit naskah selesai |
-| 8 · Full trading model | 56–63 | 56–58 selesai diperiksa, 59–63 berupa kerangka |
+| 8 · Full trading model | 56–63 | 56–59 selesai diperiksa, 60–63 berupa kerangka |
 | 9 · Psikologi dan evaluasi | 64–70 | Kerangka |
 
 ## Bab 01 · Disetujui
@@ -584,9 +584,15 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 Bab 01–58 disertakan dalam APK dari naskah yang sama. Tampilan Belajar, Praktik dan Progres menyediakan pencarian, penanda, pemulihan bacaan, latihan dengan catatan mandiri dan 290 soal pilihan ganda dengan pembahasan. Progres baru tersimpan lokal terpisah. Pendalaman dan progres lama tersedia melalui Arsip lama. Uji lokal memeriksa hasil konversi semua bab dan soal. Verifikasi Android fisik belum dilakukan. Simulasi chart interaktif baru dan migrasi kompetensi lama belum diterapkan.
 
+## Bab 59 · Selesai diperiksa
+
+**Naskah** — [Hentikan replay saat bukti terakhir tiba](bab/59-konfirmasi-m5.md)
+
+**Pemeriksaan** — Replay enam M5 menghasilkan sentuhan 17.25, LH 2.416,40, asal 2.415,50 dan konfirmasi 17.45. Uji perubahan high dan lima kunci teori.
+
 ## Urutan kerja
 
-1. Berhenti di Bab 58 sesuai arahan editor. Setelah dilanjutkan, Bab 59 menjalankan replay M5 dari 17.15.
+1. Bab 60 menghitung kelayakan harga 2.417,00.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 63. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Uji di Android untuk posisi baca, tabel, kuis, catatan, akses arsip dan progres lokal. Saat menambah bab, perbarui batas pengemasan dan pembaca.
