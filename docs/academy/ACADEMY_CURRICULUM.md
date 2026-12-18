@@ -98,7 +98,7 @@ Gunakan POI M15 dari Level 5. Biaya dan RR net sudah ditampilkan oleh simulator.
 | 39 · [Reaksi di POI](bab/39-reaksi-di-poi.md) | Mengenali sentuhan pertama yang bisa dibuktikan | Geser M5 satu candle per langkah. Catat kapan zona mulai berlaku | Apakah ada sapuan? |
 | 40 · [Sweep di dalam POI](bab/40-sweep-di-dalam-poi.md) | Membaca sweep sebagai bukti tambahan | Bandingkan dua kasus dengan dan tanpa sweep | Swing mana yang relevan? |
 | 41 · [Swing minor untuk MSS](bab/41-swing-minor-untuk-mss.md) | Menelusuri LH yang menghasilkan LL atau HL yang menghasilkan HH | Pilih satu dari tiga garis pemicu dan jelaskan mengapa dua lainnya ditolak | Seberapa kuat patahannya? |
-| 42 · Displacement | Memeriksa body terhadap ATR, proporsi dan lokasi close | Buka penggaris candle. Cari syarat yang gagal pada dua candle yang mirip | Apakah candle sudah selesai? |
+| 42 · [Displacement](bab/42-displacement.md) | Memeriksa body terhadap ATR, proporsi dan lokasi close | Buka penggaris candle. Cari syarat yang gagal pada dua candle yang mirip | Apakah candle sudah selesai? |
 | 43 · Konfirmasi close M5 | Menunggu bukti lengkap secara berurutan | Bandingkan tampilan sebelum tutup, sesudah tutup dan kasus sentuhan pertama bersamaan dengan break | Masih layak di harga sekarang? |
 | 44 · Direct entry | Mengenali kondisi entry langsung | Baca harga, jarak, biaya dan RR yang disediakan. Tolak kasus yang sudah terlalu jauh | Kapan menunggu harga kembali? |
 | 45 · Retracement entry | Memilih area kembali yang tersedia saat itu | Bandingkan FVG M5 yang sudah terbentuk, 50% body dan retest MSS | Kapan berhenti menunggu? |

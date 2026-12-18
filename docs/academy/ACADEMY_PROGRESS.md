@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–41 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–42 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 29 |
+| Kerangka saja | 28 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 39 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 40 |
 | Naskah baru diterapkan di aplikasi | 0 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -24,7 +24,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | 3 · Liquidity | 15–23 | 15–23 selesai diperiksa, audit naskah selesai |
 | 4 · Dealing range dan OTE | 24–29 | 24–29 selesai diperiksa, audit naskah selesai |
 | 5 · Point of Interest | 30–37 | 30–37 selesai diperiksa, audit naskah selesai |
-| 6 · Konfirmasi M5 | 38–46 | 38–41 selesai diperiksa, 42–46 berupa kerangka |
+| 6 · Konfirmasi M5 | 38–46 | 38–42 selesai diperiksa, 43–46 berupa kerangka |
 | 7 · Risiko dan posisi | 47–55 | Kerangka |
 | 8 · Full trading model | 56–63 | Kerangka |
 | 9 · Psikologi dan evaluasi | 64–70 | Kerangka |
@@ -428,9 +428,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Pemeriksaan** — Verifikasi pivot BUY dan SELL dengan tetangga kiri dan kanan. Koreksi low tetangga SELL sebelum simpan agar HL 2.538,20 sah. Bandingkan LL tanpa sapuan dengan low sama dan pisahkan candle uji. Lima bukti gambar dan lima soal.
 
+## Bab 42 · Selesai diperiksa
+
+**Naskah** — [Dua candle menutup di harga yang sama](bab/42-displacement.md)
+
+**Acuan** — Mapping pro.499, computeAtrSeries dan displacement.
+
+**Pemeriksaan** — ATR sebelum break 2,07883. Perubahan high menggagalkan lokasi close dan perubahan low menggagalkan proporsi. Uji sisi SELL dengan tiga low, ambang inklusif dan batas besar yang ketat. Lima bukti dan lima soal.
+
 ## Urutan kerja
 
-1. Bab 42 mengukur dua candle dengan close sama di 2.498,20.
+1. Bab 43 membuka menit terakhir dan memeriksa urutan bukti.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 46. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.
