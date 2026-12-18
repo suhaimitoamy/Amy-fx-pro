@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–22 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–23 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 48 |
+| Kerangka saja | 47 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 20 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 21 |
 | Naskah baru diterapkan di aplikasi | 0 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -21,7 +21,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 |---|---|---|
 | 1 · Fondasi trading | 01–06 | 01–02 disetujui, 03–06 selesai diperiksa, audit naskah selesai |
 | 2 · Market structure | 07–14 | 07–14 selesai diperiksa, audit naskah selesai |
-| 3 · Liquidity | 15–23 | 15–22 selesai diperiksa, 23 berupa kerangka |
+| 3 · Liquidity | 15–23 | 15–23 selesai diperiksa, menunggu audit naskah |
 | 4 · Dealing range dan OTE | 24–29 | Kerangka |
 | 5 · Point of Interest | 30–37 | Kerangka |
 | 6 · Konfirmasi M5 | 38–46 | Kerangka |
@@ -240,9 +240,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Pemeriksaan** — Empat jarak pada 10.45, tiga bias, dua high dengan close identik pada 10.50, sisi kosong dibanding daftar kosong, kasus EQL menuju Asia Low dan lima soal. Uji M5 setelah M15 terakhir mengubah kandidat pertama sesuai status Asia High.
 
+## Bab 23 · Selesai diperiksa
+
+**Naskah** — [Ceritakan perjalanan harga tanpa membuka halaman terakhir](bab/23-liquidity-to-liquidity.md)
+
+**Acuan** — Mapping pro.499, status liquidity, batas mayor dan DOL. Ujian membatasi tugas pada pemetaan.
+
+**Pemeriksaan** — IRL menuju ERL, ERL menuju IRL dan cabang gagal dari keadaan 14.05. Tiga jeda ujian, sepuluh bukti praktik dan lima soal teori. Pilihan awal tetap dinilai sesuai data yang tersedia meskipun jalur akhir berbeda.
+
 ## Urutan kerja
 
-1. Bab 23 susun dua jalur berlawanan dan satu kegagalan, lalu uji pengambilan serta perubahan tujuan tanpa data masa depan. Audit Level 3 sebelum Bab 24.
+1. Audit Level 3 sebelum Bab 24. Pertahankan dua harga ujian 2.410 dan 2.430 untuk latihan memilih batas mayor M15.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 23. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.

@@ -52,7 +52,7 @@ Gunakan swing terkonfirmasi dari Level 2. Tugas terbatas pada pemetaan level dan
 | 20 · [External Range Liquidity](bab/20-external-range-liquidity.md) | Mengenali ERL pada dua batas range | Bandingkan posisi level saat batas acuan diganti | Apa yang terjadi saat level diambil? |
 | 21 · [Sweep dan run](bab/21-sweep-dan-run.md) | Membaca reaksi serta kelanjutan setelah level dilewati | Putar dua skenario dari titik yang sama. Tandai kapan buktinya mencukupi | Level mana yang masih tersedia? |
 | 22 · [Draw on Liquidity](bab/22-draw-on-liquidity.md) | Menyusun hipotesis tujuan harga | Coret level yang sudah terambil, urutkan kandidat searah dan sebutkan syarat pembatalan | Bagaimana tujuan berubah? |
-| 23 · Liquidity to liquidity | Menceritakan perjalanan antartujuan | Buka replay bertahap dari IRL menuju ERL dan sebaliknya, termasuk jalur yang gagal | Bagaimana memilih range sendiri? |
+| 23 · [Liquidity to liquidity](bab/23-liquidity-to-liquidity.md) | Menceritakan perjalanan antartujuan | Buka replay bertahap dari IRL menuju ERL dan sebaliknya, termasuk jalur yang gagal | Bagaimana memilih range sendiri? |
 
 **Uji level.** Bedakan level internal, eksternal, terambil, dan masih tersedia. Jelaskan alasan perubahan tujuan tanpa memakai candle masa depan.
 
