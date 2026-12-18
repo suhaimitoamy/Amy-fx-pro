@@ -17,6 +17,7 @@ class AmyFxApplication : android.app.Application() {
         super.onCreate()
 
         createNotificationChannels()
+        ProUpdateWorker.schedule(this)
 
         // FCM adalah jalur utama untuk news dan sinyal shadow ketika aplikasi ditutup.
         // Registrasi otomatis diulang ketika versi aplikasi berubah.

@@ -6,7 +6,7 @@
     || 'https://raw.githubusercontent.com/suhaimitoamy/Amy-fx-pro/main/update.json';
   const CHECK_INTERVAL_MS = 15 * 60 * 1000;
   const RESUME_DELAY_MS = 900;
-  const RESUME_COOLDOWN = 10 * 60 * 1000;
+  const RESUME_COOLDOWN = 15 * 1000;
 
   let lastCheckAt = 0;
   let hiddenAt = 0;
@@ -140,6 +140,10 @@
   };
 
   function announceNativeUpdate(latestCode, latestName) {
+    if (typeof window.Android?.announceProUpdate === 'function') {
+      window.Android.announceProUpdate(latestCode, String(latestName));
+      return;
+    }
     const key = 'amy_fx_update_notified_' + latestCode;
     try {
       if (localStorage.getItem(key) === '1') return;
@@ -324,12 +328,26 @@
 
     checkingPromise = (async () => {
       try {
-        const res = await fetch(`${UPDATE_URL}?_=${now}`, {
-          cache: 'no-store'
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-        const data = await res.json();
+        let data;
+        for (const url of [UPDATE_URL + '?_=' + now,
+          'https://api.github.com/repos/suhaimitoamy/Amy-fx-pro/contents/update.json?ref=main']) {
+          const abort = new AbortController();
+          const timer = setTimeout(() => abort.abort(), 12000);
+          try {
+            const res = await fetch(url, {cache:'no-store', signal:abort.signal,
+              headers: {Accept:'application/vnd.github.raw+json'}});
+            if (!res.ok) continue;
+            const item = await res.json();
+            if (Number(item.latest_version_code ?? item.versionCode) > 0) {
+              data = item;
+              break;
+            }
+          } catch (_) {
+            continue;
+          } finally { clearTimeout(timer); }
+        }
+        if (!data) throw new Error('Manifest tidak tersedia');
+        if (data.enabled === false) return { status: 'disabled' };
         const latestCode = Number(data.latest_version_code ?? data.versionCode ?? 0);
         const latestName = data.latest_version_name ?? data.version ?? latestCode;
         const forceUpdate = Boolean(data.force_update ?? data.mandatory);
@@ -359,6 +377,10 @@
 
   function scheduleCheck() {
     if (!hasNativeUpdater()) return;
+    if (new URLSearchParams(window.location.search).has('checkUpdate')) {
+      checkUpdate({force:true,announce:true});
+      return;
+    }
     if ('requestIdleCallback' in window) {
       window.requestIdleCallback(() => checkUpdate(), { timeout: 5000 });
     } else {
@@ -393,6 +415,10 @@
       setTimeout(() => checkUpdate({ force: false }), RESUME_DELAY_MS);
     }
   });
+
+  if (hasNativeUpdater()) setInterval(() => {
+    if (!document.hidden) checkUpdate({ force: false });
+  }, CHECK_INTERVAL_MS);
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', scheduleCheck, { once: true });

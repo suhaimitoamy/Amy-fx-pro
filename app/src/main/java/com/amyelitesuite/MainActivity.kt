@@ -1291,6 +1291,10 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun announceProUpdate(code: Int, name: String): Boolean =
+            ProUpdateWorker.announce(mContext, code, name)
+
+        @JavascriptInterface
         fun syncMappingWatch(cost: Double, blocked: Boolean) {
             if (!cost.isFinite() || cost < 0) return
             mContext.getSharedPreferences("gold_watch", Context.MODE_PRIVATE).edit()
