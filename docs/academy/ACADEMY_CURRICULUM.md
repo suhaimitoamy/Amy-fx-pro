@@ -78,7 +78,7 @@ Bawa bias, area harga dan impuls dari Level 2–4. Akhiri level ini dengan area 
 | Bab | Kemampuan | Visual dan latihan | Jembatan |
 |---|---|---|---|
 | 30 · [Fair Value Gap](bab/30-fair-value-gap.md) | Menentukan batas FVG | Gambar celah dari wick candle pertama dan ketiga. Uji contoh tanpa celah | Dari mana dorongannya berawal? |
-| 31 · Order Block | Memilih candle asal yang relevan | Telusuri break kembali ke candle berlawanan dan tandai batas harganya | Apakah zona masih berlaku? |
+| 31 · [Order Block](bab/31-order-block.md) | Memilih candle asal yang relevan | Telusuri break kembali ke candle berlawanan dan tandai batas harganya | Apakah zona masih berlaku? |
 | 32 · Siklus hidup zona | Mengenali fresh, tested, mitigated dan invalidated | Putar kunjungan pertama, pengisian penuh dan kunjungan ulang | Bagaimana jika dua zona beririsan? |
 | 33 · Konfluensi OB dan FVG | Menandai bagian yang benar-benar bertumpuk | Gambar irisan dua rectangle. Bandingkan dengan dua batas yang hanya bersentuhan | Di mana letak OTE? |
 | 34 · Konfluensi dengan OTE | Memeriksa apakah kandidat beririsan dengan OTE | Aktifkan pita Fibonacci setelah pengguna menandai kandidat | Bagaimana jika zonanya berlawanan arah? |
