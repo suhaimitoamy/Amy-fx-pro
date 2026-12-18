@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–31 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–32 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 39 |
+| Kerangka saja | 38 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 29 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 30 |
 | Naskah baru diterapkan di aplikasi | 0 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -23,7 +23,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | 2 · Market structure | 07–14 | 07–14 selesai diperiksa, audit naskah selesai |
 | 3 · Liquidity | 15–23 | 15–23 selesai diperiksa, audit naskah selesai |
 | 4 · Dealing range dan OTE | 24–29 | 24–29 selesai diperiksa, audit naskah selesai |
-| 5 · Point of Interest | 30–37 | 30–31 selesai diperiksa, 32–37 berupa kerangka |
+| 5 · Point of Interest | 30–37 | 30–32 selesai diperiksa, 33–37 berupa kerangka |
 | 6 · Konfirmasi M5 | 38–46 | Kerangka |
 | 7 · Risiko dan posisi | 47–55 | Kerangka |
 | 8 · Full trading model | 56–63 | Kerangka |
@@ -340,9 +340,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Pemeriksaan** — Rekaman A menghasilkan OB SELL pada 14.30 dan FVG pada 14.45. Tiga close BUY diuji terhadap high kandidat. Hanya 2.443,90 melewati 2.443,80. Latihan mandiri memisahkan candle netral, batas struktur dan tepi kotak. Lima soal diperiksa.
 
+## Bab 32 · Selesai diperiksa
+
+**Naskah** — [Tiga candle menyentuh kotak. Berapa kunjungan?](bab/32-siklus-hidup-zona.md)
+
+**Acuan** — Mapping pro.499, pengelompokan kunjungan M15 pada extractZones dan penyaring pengisian M5 pada analyzeLiquidityMap.
+
+**Pemeriksaan** — Dua penghitung dari 14.45 sampai 15.45, cabang kunjungan terpisah, tiga kedalaman termasuk tepat di tepi jauh, contoh BUY dan lima soal. Nama status merupakan bahasa latihan. Penyaringan akhir memakai keluaran mesin.
+
 ## Urutan kerja
 
-1. Bab 32 mulai di 14.45. Periksa umur OB dan FVG secara terpisah, kunjungan beruntun, keluar penuh, kunjungan ulang dan pengisian ujung jauh.
+1. Bab 33 kembalikan kartu A pada 15.00. Gambar irisan dua area yang masih berlaku, uji batas bersentuhan dan bedakan umur kedua penyusunnya.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 37. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.
