@@ -135,7 +135,7 @@ Gabungkan Level 1–7 dalam satu sesi XAU/USD. Kurangi penanda secara bertahap. 
 | 58 · [POI M15](bab/58-poi-m15.md) | Memilih satu skenario prioritas | Gambar POI, zona reaksi dan invalidasi tanpa melihat jawaban Mapping | Apa syarat pemicu? |
 | 59 · [Konfirmasi M5](bab/59-konfirmasi-m5.md) | Mencatat urutan kejadian | Hentikan replay tepat pada bukti pertama yang memenuhi syarat atau terus menunggu | Bagaimana jika harga sudah menjauh? |
 | 60 · [Trading plan lengkap](bab/60-trading-plan-lengkap.md) | Menyusun rencana yang bisa dibatalkan | Isi metode entry, SL, target, biaya, lot dan aturan pengelolaan sebelum membuka hasil | Kondisi apa yang memblokirnya? |
-| 61 · Berita dan no trade | Memeriksa sesi, berita, kesehatan data dan batas risiko | Bandingkan setup serupa dengan status kalender berbeda. Pakai skenario berlabel bila riwayat berita tidak tersedia | Apakah bisa mandiri? |
+| 61 · [Berita dan no trade](bab/61-berita-dan-no-trade.md) | Memeriksa sesi, berita, kesehatan data dan batas risiko | Bandingkan setup serupa dengan status kalender berbeda. Pakai skenario berlabel bila riwayat berita tidak tersedia | Apakah bisa mandiri? |
 | 62 · Mapping chart kosong | Menyusun analisis tanpa overlay | Kunci jawaban lalu buka perbandingan dengan Mapping pada waktu identik | Bisakah diulangi pada kasus asing? |
 | 63 · Ujian praktik mandiri | Menjalankan proses tanpa bantuan | Kerjakan blind test BUY, SELL dan tanpa transaksi. Catat setiap keputusan sebelum melihat hasil | Bagaimana menilai proses? |
 
