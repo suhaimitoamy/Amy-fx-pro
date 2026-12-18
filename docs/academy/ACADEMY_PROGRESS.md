@@ -683,3 +683,7 @@ Tab Praktik, latihan bab dan Progres membuka halaman latihan chart lokal. Delapa
 Chart memanggil modul Mapping dan Replay untuk agregasi, struktur, POI, OTE, target, konfirmasi, retracement dan pengelolaan posisi. Hanya candle tertutup yang masuk ke tiap langkah. Blind Mapping menunda pembahasan sampai keputusan terakhir. Latihan adaptif memprioritaskan keterampilan dengan koreksi tersisa terbanyak, dua jawaban benar untuk satu kesalahan. Nilai berada di amyfx.academy.chart.v1 dan terpisah dari kuis, penanda serta catatan lama.
 
 Lima uji Node lulus untuk materi, navigasi, soal, perhitungan, penyimpanan dan antarmuka simulasi. Build release memeriksa keberadaan tiga berkas lab selain pembaca dan isi 70 bab. Uji pada perangkat fisik dan migrasi kompetensi lama masih terbuka.
+
+## Rilis pro.502 terverifikasi · 18 Desember 2026
+
+[Build 332](https://github.com/suhaimitoamy/Amy-fx-pro/actions/runs/50267544557) dan pemeriksaan statis berhasil. APK bertanda tangan berisi pembaca, Bab 01–70 dan tiga berkas latihan chart. Unduhan APK lolos verifikasi. Metadata update aktif untuk 950502 dan SHA-256 cocok dengan hasil build. Tampilan, sentuhan dan penerimaan notifikasi pada HP fisik belum diuji.
