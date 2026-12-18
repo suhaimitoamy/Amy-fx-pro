@@ -141,7 +141,7 @@ Kita bisa melaporkan perjalanan **ERL ke IRL** pertama sudah terjadi. Perjalanan
 
 ## Rekaman ketiga · Pilihan pertama tidak tercapai
 
-Kembali ke rekaman pertama tepat **14.05**. Pakai lagi high 2.510,95. Laiknya memutar ulang latihan, kembalikan semua status ke keadaan pada waktu itu. Jangan bawa informasi dari 14.10 dan 14.15 jalur pertama.
+Kembali ke rekaman pertama tepat **14.05**. Pakai lagi high 2.510,95. Kembalikan setiap garis ke statusnya pada waktu itu. Jangan bawa informasi dari 14.10 dan 14.15 jalur pertama.
 
 Di cabang ini, dua M5 berikutnya berbeda.
 
@@ -178,7 +178,7 @@ M5 baru saja mencapai high 2.430,40 dari dalam rentang dan ditutup di 2.427,00. 
 | PDH | 2.435,00 | Tersedia |
 | High mayor acuan | 2.430,00 | Tersedia |
 | Low M5 | 2.425,50 | Terambil |
-| Dua low M5 setara | 2.423,00 | Kandidat terbaru tersedia |
+| Dua low M5 setara | 2.423,00 | Low kedua masih tersedia |
 | Asia Low | 2.419,00 | Tersedia |
 | Low mayor acuan | 2.410,00 | Tersedia |
 | PDL | 2.405,00 | Tersedia |
@@ -325,6 +325,8 @@ Di Bab 24 kita akan kembali ke cara memilih swing mayor dari Bab 08. Kali ini ka
 Gunakan [aturan Academy](../ACADEMY_TRADING_RULES.md), [struktur dan kandidat](../../../app/src/main/assets/apps/mapping/js/ict-workspace/map-structure.js) dan [pemilihan DOL](../../../app/src/main/assets/apps/mapping/js/ict-workspace/liquidity-map.js). Setiap daftar merupakan input terkurasi untuk soal pemetaan, tanpa mengklaim kelengkapan semua timeframe untuk eksekusi. Jangan menambahkan kandidat dari candle masa depan.
 
 Simpan kondisi 14.05 sebelum membuka cabang. Rekaman kedua independen. Rekaman ketiga memulihkan keadaan pertama sampai 14.05. Saat memeriksa dua garis dalam satu M5, jangan memberikan kesempatan keputusan intrabar yang tidak tersedia pada replay. Pada ujian, masukkan status Asia Low setelah bukti M5 terbaru dan jangan membaca close M15 sebelum waktunya.
+
+Untuk mereproduksi EQL ujian, sertakan candle asal kedua low beserta penanda swing. Misalnya low 2.423,00 pada 10.05 dan 10.15 dengan low tetangga lebih tinggi, tanpa kunjungan ulang setelah titik kedua sampai M5 yang berakhir 11.05. Pertahankan riwayat saat memajukan jeda agar deteksi sentuhan acuan pertama dan penamaan EQL tetap konsisten.
 
 Dalam Blind Mapping Challenge tampilkan satu jeda tiap layar, simpan jawaban lama, tahan seluruh pembahasan hingga ketiga jeda selesai. Pisahkan salah lokasi, salah status, salah sisi, salah waktu dan salah hitung. Ulangi selektif melalui Bab 15–18 untuk sumber dan kesetaraan, Bab 19–20 untuk letak, Bab 21–22 untuk reaksi dan prioritas. Tidak ada nilai hasil transaksi.
 

@@ -21,7 +21,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 |---|---|---|
 | 1 · Fondasi trading | 01–06 | 01–02 disetujui, 03–06 selesai diperiksa, audit naskah selesai |
 | 2 · Market structure | 07–14 | 07–14 selesai diperiksa, audit naskah selesai |
-| 3 · Liquidity | 15–23 | 15–23 selesai diperiksa, menunggu audit naskah |
+| 3 · Liquidity | 15–23 | 15–23 selesai diperiksa, audit naskah selesai |
 | 4 · Dealing range dan OTE | 24–29 | Kerangka |
 | 5 · Point of Interest | 30–37 | Kerangka |
 | 6 · Konfirmasi M5 | 38–46 | Kerangka |
@@ -248,9 +248,24 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Pemeriksaan** — IRL menuju ERL, ERL menuju IRL dan cabang gagal dari keadaan 14.05. Tiga jeda ujian, sepuluh bukti praktik dan lima soal teori. Pilihan awal tetap dinilai sesuai data yang tersedia meskipun jalur akhir berbeda.
 
+## Audit Level 3 · 18 Desember 2026
+
+**Cakupan** — Sembilan naskah, 45 soal teori, 127 blok lipat dan ujian tiga jeda. Tabel, pilihan jawaban, pembahasan, tautan dan kelanjutan dari Level 2 diperiksa. Daftar level, bukti sentuhan, pilihan tujuan dan hasil sesudahnya dinilai pada waktunya masing-masing.
+
+| Rangkaian | Hasil pemeriksaan |
+|---|---|
+| 15 → 16 | Dari ujian M5 pukul 09.50 tersisa high 2.486,80 dan 2.487 serta low 2.478. Perubahan low terakhir menjadi 2.478 menghapus kandidat lama. Tidak ada kesimpulan jumlah order. |
+| 16 → 17 | Lima swing A–E dan tiga jeda B–D cocok. Satu point lebih tinggi, sama dan lebih rendah menyisakan masing-masing dua SSL, satu EQL dan satu SSL. |
+| 17 → 18 | Ekstrem periode tidak memerlukan swing. Indikator lokal Juli memasukkan 08.00–12.00 WITA, Desember 09.00–13.00. Dua pembaruan sesudah sesi mengubah status tanpa memindahkan batas. |
+| 19 → 20 | Lokasi, nama dan ketersediaan dipisah. Batas A 2.460–2.480 dan B 2.454–2.476 merupakan kasus independen. Sentuhan ERL lama diperiksa terpisah dari close M15 di luar. |
+| 21 → 22 | Pulihkan A pada 10.45. Batas bawah sudah terambil, Asia High masih tersedia. Perbedaan high 2.472,40 dan 2.471,90 pada close identik memberi dua kandidat atas berbeda. Sweep panel diperiksa terpisah dari deskripsi gerak. |
+| Ujian → 24 | PoolsFor pada data uji dengan riwayat kedua low menghasilkan IRL · EQL M5 2.423, Asia Low 2.419 dan ERL Low 2.410. Belum ada hasil M15 yang berakhir 11.15 pada jeda 11.10. |
+
+**Koreksi dan batas audit** — Pendekkan judul kolom tabel sesi. Perjelas riwayat kedua low pada catatan ujian agar uji nama EQL tidak kehilangan bukti sentuhan pertama. Status kandidat dibaca dari kasus terkurasi. Tidak ada klaim pengujian antarmuka atau kelayakan transaksi.
+
 ## Urutan kerja
 
-1. Audit Level 3 sebelum Bab 24. Pertahankan dua harga ujian 2.410 dan 2.430 untuk latihan memilih batas mayor M15.
+1. Bab 24 mulai dari batas 2.410 dan 2.430 pada ujian Level 3. Tampilkan riwayat M15 yang cukup untuk memilih titik mayor dan menentukan kapan pasangan siap digunakan.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
-3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 23. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
+3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 29. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.

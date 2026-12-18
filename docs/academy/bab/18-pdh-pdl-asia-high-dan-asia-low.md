@@ -85,7 +85,7 @@ Di [Bab 06](06-timeframe-sesi-dan-xauusd.md) kita sempat melihat label Transisi 
 
 Perhitungan lokal batas Asia mengikuti interval pukul **20.00 sampai 00.00 waktu New York**. Jam di WITA yang bersesuaian bergantung pada tanggal. Perhatikan dua hari contoh yang sudah kita gunakan.
 
-| Tanggal WITA | Jendela hitung high dan low Asia | Label Asia Killzone pada layar |
+| Tanggal WITA | Hitungan Asia | Label Asia Killzone |
 |---|---|---|
 | 15 Juli 2026 | 08.00–12.00 | 09.00–12.00 |
 | 16 Desember 2026 | 09.00–13.00 | 09.00–13.00 |
