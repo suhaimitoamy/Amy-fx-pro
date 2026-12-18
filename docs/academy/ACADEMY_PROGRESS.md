@@ -26,7 +26,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | 5 · Point of Interest | 30–37 | 30–37 selesai diperiksa, audit naskah selesai |
 | 6 · Konfirmasi M5 | 38–46 | 38–46 selesai diperiksa, audit naskah selesai |
 | 7 · Risiko dan posisi | 47–55 | 47–55 selesai diperiksa, audit naskah selesai |
-| 8 · Full trading model | 56–63 | 56–63 selesai diperiksa, menunggu audit naskah |
+| 8 · Full trading model | 56–63 | 56–63 selesai diperiksa, audit naskah selesai |
 | 9 · Psikologi dan evaluasi | 64–70 | Kerangka |
 
 ## Bab 01 · Disetujui
@@ -614,9 +614,15 @@ Bab 01–58 disertakan dalam APK dari naskah yang sama. Tampilan Belajar, Prakti
 
 **Pemeriksaan** — Tiga kasus baru, masing-masing lima bagian. K dan L tepat di ambang 0,7 ATR. M tetap tanpa entry ketika kunci berita diangkat. Nilai proses dipisahkan dari hasil.
 
+## Audit Level 8 · 18 Desember 2026
+
+**Rekaman bersama.** Periksa jam H4 dan H1 pada 17.15, range M15 sejak 16.30, gabungan diketahui 16.45 dan DOL di 2.420,50. Pisahkan jalur yang menyentuh tujuan dari jalur utama. Uji enam M5 dengan fungsi Mapping. Kontak terbukti 17.25, pemicu 2.416,40, konfirmasi 17.45, ATR sekitar 1,07588. Harga 2.417,00 mengubah DIRECT menjadi WAIT_RETRACEMENT dengan acuan 2.416,35. Kunci berita dan data diuji sebelum menerima keputusan.
+
+**Kemandirian.** Bab 62 menghapus bantuan secara bertahap. Ujian K, L dan M memisahkan dua rencana sah dari alasan menunggu berlapis. Periksa RR 1,766 dan 1,553, pengelolaan satu atau dua target, serta kontak pertama bersamaan dengan break. Tidak ada hasil masa depan dalam kunci. Periksa 40 soal, 91 bagian lipat, tabel, 13 tujuan tautan dan pengulangan paragraf panjang. Penerapan bab tambahan dan pengujian di perangkat dicatat terpisah.
+
 ## Urutan kerja
 
-1. Audit Level 8 sebelum Bab 64.
+1. Bab 64 membuka hasil sesudah nilai proses K, L dan M dikunci.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
-3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 63. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
+3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 70. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Uji di Android untuk posisi baca, tabel, kuis, catatan, akses arsip dan progres lokal. Saat menambah bab, perbarui batas pengemasan dan pembaca.
