@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–21 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–22 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 49 |
+| Kerangka saja | 48 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 19 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 20 |
 | Naskah baru diterapkan di aplikasi | 0 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -21,7 +21,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 |---|---|---|
 | 1 · Fondasi trading | 01–06 | 01–02 disetujui, 03–06 selesai diperiksa, audit naskah selesai |
 | 2 · Market structure | 07–14 | 07–14 selesai diperiksa, audit naskah selesai |
-| 3 · Liquidity | 15–23 | 15–21 selesai diperiksa, 22–23 berupa kerangka |
+| 3 · Liquidity | 15–23 | 15–22 selesai diperiksa, 23 berupa kerangka |
 | 4 · Dealing range dan OTE | 24–29 | Kerangka |
 | 5 · Point of Interest | 30–37 | Kerangka |
 | 6 · Konfirmasi M5 | 38–46 | Kerangka |
@@ -232,9 +232,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Pemeriksaan** — Tiga cabang dari low pertama 2.459,80, dua akhir lama dan kelanjutan baru sampai 2.457,80. Dibedakan sentuhan, close tepat di garis, reaksi dan kelanjutan. Latihan sisi atas, lima soal dan batas penilaian label mesin diperiksa.
 
+## Bab 22 · Selesai diperiksa
+
+**Naskah** — [Tujuan terdekat dari arah mana?](bab/22-draw-on-liquidity.md)
+
+**Acuan** — Mapping pro.499, poolsFor dan pemilihan sisi serta DOL di analyzeLiquidityMap.
+
+**Pemeriksaan** — Empat jarak pada 10.45, tiga bias, dua high dengan close identik pada 10.50, sisi kosong dibanding daftar kosong, kasus EQL menuju Asia Low dan lima soal. Uji M5 setelah M15 terakhir mengubah kandidat pertama sesuai status Asia High.
+
 ## Urutan kerja
 
-1. Bab 22 lanjutkan A asli pada 10.45, harga 2.462,30. Bekukan daftar kandidat lalu bandingkan DOL dua skenario dan kondisi tanpa arah.
+1. Bab 23 susun dua jalur berlawanan dan satu kegagalan, lalu uji pengambilan serta perubahan tujuan tanpa data masa depan. Audit Level 3 sebelum Bab 24.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 23. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.
