@@ -44,7 +44,7 @@ Gunakan swing terkonfirmasi dari Level 2. Tugas terbatas pada pemetaan level dan
 
 | Bab | Kemampuan | Visual dan latihan | Jembatan |
 |---|---|---|---|
-| 15 · Dasar liquidity | Memisahkan level teramati dari dugaan lokasi order | Tandai ekstrem yang terlihat dan jelaskan informasi yang tidak tersedia dari OHLC | Sisi mana yang sedang diamati? |
+| 15 · [Dasar liquidity](bab/15-dasar-liquidity.md) | Memisahkan level teramati dari dugaan lokasi order | Tandai ekstrem yang terlihat dan jelaskan informasi yang tidak tersedia dari OHLC | Sisi mana yang sedang diamati? |
 | 16 · BSL dan SSL | Membedakan liquidity di atas high dan di bawah low | Pasang label pada dua ekstrem tanpa memilih arah entry | Bagaimana jika beberapa titik sejajar? |
 | 17 · Equal High dan Equal Low | Mengenali kelompok ekstrem yang setara | Bandingkan pasangan harga pada presisi simbol yang sama | Level apa yang berasal dari waktu tertentu? |
 | 18 · PDH, PDL, Asia High dan Asia Low | Menentukan batas berdasarkan periode selesai | Tandai hari sebelumnya dan sesi Asia, pisahkan level yang masih berkembang | Mana yang berada di dalam batas acuan? |

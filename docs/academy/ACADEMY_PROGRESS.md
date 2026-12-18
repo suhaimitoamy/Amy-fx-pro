@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–14 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–15 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 56 |
+| Kerangka saja | 55 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 12 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 13 |
 | Naskah baru diterapkan di aplikasi | 0 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -21,7 +21,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 |---|---|---|
 | 1 · Fondasi trading | 01–06 | 01–02 disetujui, 03–06 selesai diperiksa, audit naskah selesai |
 | 2 · Market structure | 07–14 | 07–14 selesai diperiksa, audit naskah selesai |
-| 3 · Liquidity | 15–23 | Kerangka |
+| 3 · Liquidity | 15–23 | 15 selesai diperiksa, 16–23 berupa kerangka |
 | 4 · Dealing range dan OTE | 24–29 | Kerangka |
 | 5 · Point of Interest | 30–37 | Kerangka |
 | 6 · Konfirmasi M5 | 38–46 | Kerangka |
@@ -176,9 +176,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Koreksi dan batas audit** — Pembukaan Bab 12 dibedakan dari Bab 08. Tabel jurnal Bab 13 dipendekkan untuk layar sempit. Uji perangkat, penyembunyian jawaban otomatis dan pemulihan progres menunggu implementasi. Audit ini hanya menyangkut naskah dan data simulasi.
 
+## Bab 15 · Selesai diperiksa
+
+**Naskah** — [Apa yang sebenarnya terlihat di bawah garis itu?](bab/15-dasar-liquidity.md)
+
+**Acuan** — Mapping pro.499, poolsFor dan kompetensi `bsl-dan-ssl-liquidity`. Referensi konsep umum dipisahkan dari aturan simulasi.
+
+**Pemeriksaan** — Dua nota pembelian, jarak 0,50 dan 0,80 pada ujian Level 2, perubahan satu low menjadi sentuhan tepat, suntingan kasus 11.30 dan lima soal. Titik 2.478 hilang dari kandidat lama pada salinan yang menyentuhnya. Jumlah dan niat pemilik order tidak disimpulkan dari OHLC.
+
 ## Urutan kerja
 
-1. Bab 15 mulai dari ujian pada 09.50, harga terakhir 2.478,80. Bedakan dua garis mayor yang masih tersedia dari dugaan order.
+1. Bab 16 gunakan layar asli 09.50. Bandingkan dua batas mayor dengan puncak minor 2.486,80 yang lebih dekat. Pisahkan nama sisi dan keputusan entry.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 23. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.
