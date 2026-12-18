@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–46 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–47 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 24 |
+| Kerangka saja | 23 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 44 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 45 |
 | Naskah baru diterapkan di aplikasi | 0 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -25,7 +25,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | 4 · Dealing range dan OTE | 24–29 | 24–29 selesai diperiksa, audit naskah selesai |
 | 5 · Point of Interest | 30–37 | 30–37 selesai diperiksa, audit naskah selesai |
 | 6 · Konfirmasi M5 | 38–46 | 38–46 selesai diperiksa, audit naskah selesai |
-| 7 · Risiko dan posisi | 47–55 | Kerangka |
+| 7 · Risiko dan posisi | 47–55 | 47 selesai diperiksa, 48–55 berupa kerangka |
 | 8 · Full trading model | 56–63 | Kerangka |
 | 9 · Psikologi dan evaluasi | 64–70 | Kerangka |
 
@@ -476,9 +476,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Mutu naskah.** Periksa 45 soal, pilihan dan kunci, 115 bagian lipat termasuk catatan, tautan dan tabel hingga 54 karakter sumber per baris. Tidak ditemukan paragraf narasi panjang yang identik pada pemeriksaan baris. Sepuluh bukti akhir menilai keputusan sebelum hasil terbuka. Teks menandai periode simulasi dan kasus alternatif. Navigasi, penyimpanan hasil dan keterbacaan perangkat masih menunggu implementasi.
 
+## Bab 47 · Selesai diperiksa
+
+**Naskah** — [Kalau saya hapus angka SL, garis mana yang kamu pertahankan?](bab/47-structural-stop-loss.md)
+
+**Acuan** — Mapping pro.499, confirmation dan origin.
+
+**Pemeriksaan** — Uji perubahan low 15.00 atau 15.30 secara terpisah. Asal berubah ke 2.495,19 dan pemicu tetap 2.497,80. Bedakan ekstrem dari batas POI dan SL. Lima tanda SELL dan lima soal.
+
 ## Urutan kerja
 
-1. Bab 47 mencari ekstrem asal pada tiket P sebelum menghitung buffer.
+1. Bab 48 menghitung buffer pada dua sisi dan menguji batas.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 55. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.
