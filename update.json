@@ -1,21 +1,21 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.502/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.503/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Amy FX Academy kini memuat 70 bab dalam 9 level dan 350 soal dengan pembahasan.",
-    "Buka Praktik untuk latihan chart XAU/USD offline, keputusan per candle, simulator posisi dan Blind Mapping. Progres merekomendasikan latihan berdasarkan kesalahanmu."
+    "Pemantauan setup Mapping M5 dan alarm harga XAU/USD saat aplikasi ditutup. Buka aplikasi setelah update dan izinkan notifikasi.",
+    "Ketuk notifikasi untuk membuka Mapping. Pemantauan membutuhkan internet dan bisa dijeda lewat notifikasi status hingga aplikasi dibuka kembali."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.502/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.503/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950502,
-  "latest_version_name": "2.0.0-pro.502",
+  "latest_version_code": 950503,
+  "latest_version_name": "2.0.0-pro.503",
   "mandatory": false,
   "releaseDate": "2026-12-18",
   "release_notes": [
-    "Amy FX Academy kini memuat 70 bab dalam 9 level dan 350 soal dengan pembahasan.",
-    "Buka Praktik untuk latihan chart XAU/USD offline, keputusan per candle, simulator posisi dan Blind Mapping. Progres merekomendasikan latihan berdasarkan kesalahanmu."
+    "Pemantauan setup Mapping M5 dan alarm harga XAU/USD saat aplikasi ditutup. Buka aplikasi setelah update dan izinkan notifikasi.",
+    "Ketuk notifikasi untuk membuka Mapping. Pemantauan membutuhkan internet dan bisa dijeda lewat notifikasi status hingga aplikasi dibuka kembali."
   ],
-  "version": "2.0.0-pro.502",
-  "versionCode": 950502,
-  "sha256": "ad3966a3b3cf394004172c2f9e1822a879855c27bca9822f9db50d16178c861d"
+  "version": "2.0.0-pro.503",
+  "versionCode": 950503,
+  "sha256": "3340dd5ba1717ed16ca5a794c54c097394596778472387d7de00272b73c413ac"
 }
