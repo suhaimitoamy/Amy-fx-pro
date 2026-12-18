@@ -1,21 +1,21 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.501/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.502/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Amy FX Academy kini memuat Bab 01–58 di tab Belajar, Praktik dan Progres.",
-    "Tersedia 290 soal dengan pembahasan, pencarian bab, penanda dan catatan latihan. Materi pendalaman dan riwayat sebelumnya tersedia di Arsip lama."
+    "Amy FX Academy kini memuat 70 bab dalam 9 level dan 350 soal dengan pembahasan.",
+    "Buka Praktik untuk latihan chart XAU/USD offline, keputusan per candle, simulator posisi dan Blind Mapping. Progres merekomendasikan latihan berdasarkan kesalahanmu."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.501/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.502/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950501,
-  "latest_version_name": "2.0.0-pro.501",
+  "latest_version_code": 950502,
+  "latest_version_name": "2.0.0-pro.502",
   "mandatory": false,
   "releaseDate": "2026-12-18",
   "release_notes": [
-    "Amy FX Academy kini memuat Bab 01–58 di tab Belajar, Praktik dan Progres.",
-    "Tersedia 290 soal dengan pembahasan, pencarian bab, penanda dan catatan latihan. Materi pendalaman dan riwayat sebelumnya tersedia di Arsip lama."
+    "Amy FX Academy kini memuat 70 bab dalam 9 level dan 350 soal dengan pembahasan.",
+    "Buka Praktik untuk latihan chart XAU/USD offline, keputusan per candle, simulator posisi dan Blind Mapping. Progres merekomendasikan latihan berdasarkan kesalahanmu."
   ],
-  "version": "2.0.0-pro.501",
-  "versionCode": 950501,
-  "sha256": "5708306264317cbcccc21882ca0797203aa04a0f736e11b2e3dc7eee5204f0fa"
+  "version": "2.0.0-pro.502",
+  "versionCode": 950502,
+  "sha256": "ad3966a3b3cf394004172c2f9e1822a879855c27bca9822f9db50d16178c861d"
 }
