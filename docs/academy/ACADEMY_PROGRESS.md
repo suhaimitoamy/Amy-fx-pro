@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–19 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–20 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 51 |
+| Kerangka saja | 50 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 17 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 18 |
 | Naskah baru diterapkan di aplikasi | 0 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -21,7 +21,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 |---|---|---|
 | 1 · Fondasi trading | 01–06 | 01–02 disetujui, 03–06 selesai diperiksa, audit naskah selesai |
 | 2 · Market structure | 07–14 | 07–14 selesai diperiksa, audit naskah selesai |
-| 3 · Liquidity | 15–23 | 15–19 selesai diperiksa, 20–23 berupa kerangka |
+| 3 · Liquidity | 15–23 | 15–20 selesai diperiksa, 21–23 berupa kerangka |
 | 4 · Dealing range dan OTE | 24–29 | Kerangka |
 | 5 · Point of Interest | 30–37 | Kerangka |
 | 6 · Konfirmasi M5 | 38–46 | Kerangka |
@@ -216,9 +216,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Pemeriksaan** — Peta Desember pada 13.15, kartu di kedua tepi, empat lokasi internal menyisakan dua swing tersedia, perubahan ukuran layar dan tiga daftar mandiri. Nama level waktu tetap dipertahankan. Lima soal menguji letak, status dan sumber.
 
+## Bab 20 · Selesai diperiksa
+
+**Naskah** — [Ada tiga garis di bawah. Mana tepi rentangnya?](bab/20-external-range-liquidity.md)
+
+**Acuan** — Mapping pro.499, dealingRange dan poolsFor. Kompetensi `internal-external-dealing-range`.
+
+**Pemeriksaan** — Peta A dan B memakai riwayat batas berbeda. Sentuhan M5 pada 10.35 mengeluarkan tujuan bawah lama. Dua close M15 alternatif menghasilkan status rentang berbeda. Lima keputusan praktik dan lima soal memisahkan lokasi, status dan ketersediaan bukti.
+
 ## Urutan kerja
 
-1. Bab 20 pertahankan peta 2.460–2.480 dan harga 2.468. Bandingkan batas dengan PDL 2.457. Uji pasangan acuan alternatif secara terpisah.
+1. Bab 21 ulangi peta A dengan low 2.459,80. Bedakan bukti pengambilan, reaksi dan kelanjutan pada dua jalur. Periksa perbedaan label sweep dalam mesin.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 23. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.

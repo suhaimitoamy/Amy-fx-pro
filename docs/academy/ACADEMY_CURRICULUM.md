@@ -49,7 +49,7 @@ Gunakan swing terkonfirmasi dari Level 2. Tugas terbatas pada pemetaan level dan
 | 17 · [Equal High dan Equal Low](bab/17-equal-high-dan-equal-low.md) | Mengenali kelompok ekstrem yang setara | Bandingkan pasangan harga pada presisi simbol yang sama | Level apa yang berasal dari waktu tertentu? |
 | 18 · [PDH, PDL, Asia High dan Asia Low](bab/18-pdh-pdl-asia-high-dan-asia-low.md) | Menentukan batas berdasarkan periode selesai | Tandai hari sebelumnya dan sesi Asia, pisahkan level yang masih berkembang | Mana yang berada di dalam batas acuan? |
 | 19 · [Internal Range Liquidity](bab/19-internal-range-liquidity.md) | Membaca IRL dalam range yang sudah disediakan | Pilih level internal dari beberapa kandidat tanpa mengubah batas | Apa yang ada di tepinya? |
-| 20 · External Range Liquidity | Mengenali ERL pada dua batas range | Bandingkan posisi level saat batas acuan diganti | Apa yang terjadi saat level diambil? |
+| 20 · [External Range Liquidity](bab/20-external-range-liquidity.md) | Mengenali ERL pada dua batas range | Bandingkan posisi level saat batas acuan diganti | Apa yang terjadi saat level diambil? |
 | 21 · Sweep dan run | Membaca reaksi serta kelanjutan setelah level dilewati | Putar dua skenario dari titik yang sama. Tandai kapan buktinya mencukupi | Level mana yang masih tersedia? |
 | 22 · Draw on Liquidity | Menyusun hipotesis tujuan harga | Coret level yang sudah terambil, urutkan kandidat searah dan sebutkan syarat pembatalan | Bagaimana tujuan berubah? |
 | 23 · Liquidity to liquidity | Menceritakan perjalanan antartujuan | Buka replay bertahap dari IRL menuju ERL dan sebaliknya, termasuk jalur yang gagal | Bagaimana memilih range sendiri? |
