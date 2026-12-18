@@ -222,7 +222,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Acuan** — Mapping pro.499, dealingRange dan poolsFor. Kompetensi `internal-external-dealing-range`.
 
-**Pemeriksaan** — Peta A dan B memakai riwayat batas berbeda. Sentuhan M5 pada 10.35 mengeluarkan tujuan bawah lama. Dua close M15 alternatif menghasilkan status rentang berbeda. Lima keputusan praktik dan lima soal memisahkan lokasi, status dan ketersediaan bukti.
+**Pemeriksaan** — Peta A dan B memakai riwayat batas berbeda. Sentuhan M5 pada 13.35 mengeluarkan tujuan bawah lama. Dua close M15 alternatif menghasilkan status rentang berbeda. Lima keputusan praktik dan lima soal memisahkan lokasi, status dan ketersediaan bukti.
 
 ## Bab 21 · Selesai diperiksa
 
@@ -238,7 +238,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Acuan** — Mapping pro.499, poolsFor dan pemilihan sisi serta DOL di analyzeLiquidityMap.
 
-**Pemeriksaan** — Empat jarak pada 10.45, tiga bias, dua high dengan close identik pada 10.50, sisi kosong dibanding daftar kosong, kasus EQL menuju Asia Low dan lima soal. Uji M5 setelah M15 terakhir mengubah kandidat pertama sesuai status Asia High.
+**Pemeriksaan** — Empat jarak pada 13.45, tiga bias, dua high dengan close identik pada 13.50, sisi kosong dibanding daftar kosong, kasus EQL menuju Asia Low dan lima soal. Uji M5 setelah M15 terakhir mengubah kandidat pertama sesuai status Asia High.
 
 ## Bab 23 · Selesai diperiksa
 
@@ -258,10 +258,10 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | 16 → 17 | Lima swing A–E dan tiga jeda B–D cocok. Satu point lebih tinggi, sama dan lebih rendah menyisakan masing-masing dua SSL, satu EQL dan satu SSL. |
 | 17 → 18 | Ekstrem periode tidak memerlukan swing. Indikator lokal Juli memasukkan 08.00–12.00 WITA, Desember 09.00–13.00. Dua pembaruan sesudah sesi mengubah status tanpa memindahkan batas. |
 | 19 → 20 | Lokasi, nama dan ketersediaan dipisah. Batas A 2.460–2.480 dan B 2.454–2.476 merupakan kasus independen. Sentuhan ERL lama diperiksa terpisah dari close M15 di luar. |
-| 21 → 22 | Pulihkan A pada 10.45. Batas bawah sudah terambil, Asia High masih tersedia. Perbedaan high 2.472,40 dan 2.471,90 pada close identik memberi dua kandidat atas berbeda. Sweep panel diperiksa terpisah dari deskripsi gerak. |
-| Ujian → 24 | PoolsFor pada data uji dengan riwayat kedua low menghasilkan IRL · EQL M5 2.423, Asia Low 2.419 dan ERL Low 2.410. Belum ada hasil M15 yang berakhir 11.15 pada jeda 11.10. |
+| 21 → 22 | Pulihkan A pada 13.45. Batas bawah sudah terambil, Asia High masih tersedia. Perbedaan high 2.472,40 dan 2.471,90 pada close identik memberi dua kandidat atas berbeda. Sweep panel diperiksa terpisah dari deskripsi gerak. |
+| Ujian → 24 | PoolsFor pada data uji dengan riwayat kedua low menghasilkan IRL · EQL M5 2.423, Asia Low 2.419 dan ERL Low 2.410. Belum ada hasil M15 yang berakhir 15.15 pada jeda 15.10. |
 
-**Koreksi dan batas audit** — Pendekkan judul kolom tabel sesi. Perjelas riwayat kedua low pada catatan ujian agar uji nama EQL tidak kehilangan bukti sentuhan pertama. Status kandidat dibaca dari kasus terkurasi. Tidak ada klaim pengujian antarmuka atau kelayakan transaksi.
+**Koreksi dan batas audit** — Judul kolom tabel sesi dipendekkan. Setelah pemeriksaan lintas kasus, waktu peta A dipindahkan ke 13.30–13.50 dan ujian ke 15.00–15.10 WITA agar batas Asia sudah lengkap saat statusnya diuji. Perincian riwayat kedua low ditambahkan pada catatan ujian agar uji nama EQL tidak kehilangan bukti sentuhan pertama. Status kandidat dibaca dari kasus terkurasi. Tidak ada klaim pengujian antarmuka atau kelayakan transaksi.
 
 ## Urutan kerja
 

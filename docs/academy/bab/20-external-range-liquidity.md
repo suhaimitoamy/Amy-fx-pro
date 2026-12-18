@@ -2,7 +2,7 @@
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 3 · Liquidity · External Range Liquidity
 
-> Gunakan peta praktik [Bab 19](19-internal-range-liquidity.md) pada 10.30 WITA. Simulasi XAU/USD, harga 2.468,00. Kedua batas mayor M15 sudah diberikan dan belum terambil. Sembunyikan arsiran agar kita bisa menguji letak garisnya.
+> Gunakan peta praktik [Bab 19](19-internal-range-liquidity.md) pada 13.30 WITA. Simulasi XAU/USD, harga 2.468,00. Kedua batas mayor M15 sudah diberikan dan belum terambil. Sembunyikan arsiran agar kita bisa menguji letak garisnya.
 
 ## Pasang dua pegangan saja
 
@@ -89,7 +89,7 @@ Perhatikan bahwa saya memberi kamu **dua riwayat**. Kalau di chart A kamu ingin 
 
 ## Bisakah tepinya tetap ada tetapi tujuannya sudah terambil?
 
-Kita tutup peta B. Kembali ke A pada 10.30. Tempelkan dua keterangan berbeda di 2.460,00.
+Kita tutup peta B. Kembali ke A pada 13.30. Tempelkan dua keterangan berbeda di 2.460,00.
 
 - “Low mayor yang membatasi rentang saat ini.”
 - “Kandidat bawah yang belum disentuh kembali.”
@@ -98,9 +98,9 @@ Kita akan memeriksa apakah kedua keterangan itu selalu berubah bersamaan. Di awa
 
 | Mulai | Open | High | Low | Close |
 |---|---:|---:|---:|---:|
-| 10.30 | 2.468,00 | 2.468,40 | 2.459,80 | 2.461,10 |
+| 13.30 | 2.468,00 | 2.468,40 | 2.459,80 | 2.461,10 |
 
-Jam menunjukkan **10.35**. M15 mulai 10.30 belum selesai. Harga terendah sudah 0,20 di bawah garis. Kalau kamu hanya boleh melepas satu dari dua keterangan tadi, mana yang kamu lepas?
+Jam menunjukkan **13.35**. M15 mulai 13.30 belum selesai. Harga terendah sudah 0,20 di bawah garis. Kalau kamu hanya boleh melepas satu dari dua keterangan tadi, mana yang kamu lepas?
 
 <details>
 <summary>Bandingkan catatan M5 dan M15</summary>
@@ -115,7 +115,7 @@ Low M5 2.459,80 juga belum bisa langsung menggantikan low mayor M15. Coba ingat 
 
 Sekarang saya berikan dua akhir untuk M15 tersebut. Di keduanya tidak ada pasangan mayor baru. Low keseluruhan M15 tetap 2.459,80.
 
-| Akhir 10.45 | Close M15 |
+| Akhir 13.45 | Close M15 |
 |---|---:|
 | I | 2.462,30 |
 | II | 2.459,90 |
@@ -125,7 +125,7 @@ Tentukan apakah batas bawah lama sudah terambil pada masing-masing akhir. Setela
 <details>
 <summary>Periksa apa yang sama dan apa yang berubah</summary>
 
-**Keduanya** sudah mencapai tepi bawah. Mengembalikan harga ke dalam tidak menghapus sentuhan pada 10.35.
+**Keduanya** sudah mencapai tepi bawah. Mengembalikan harga ke dalam tidak menghapus sentuhan pada 13.35.
 
 **I.** Close M15 berada 2,30 di atas batas bawah dan masih di bawah batas atas. Rentang tidak ditandai patah oleh close terakhir. Garis bawah tetap berguna sebagai batas, meskipun tujuan lama sudah terambil.
 
@@ -242,7 +242,7 @@ Periksa lima keputusan praktik dan lima jawaban teori secara terpisah. Bila belu
 
 ## Satu ujung sumbu, dua kemungkinan perjalanan
 
-Kembali ke peta A. Mundurkan waktu sampai 10.30. Kali ini saya hanya beri tahu bahwa selama M5 berikutnya harga mencapai 2.459,80. Saya sembunyikan close dan semua candle setelahnya.
+Kembali ke peta A. Mundurkan waktu sampai 13.30. Kali ini saya hanya beri tahu bahwa selama M5 berikutnya harga mencapai 2.459,80. Saya sembunyikan close dan semua candle setelahnya.
 
 Kamu sudah tahu apa yang terjadi pada tujuan bawah. Apakah kamu juga sudah tahu harga akan segera kembali ke dalam atau terus berjalan di bawah? Di Bab 21 kita buka kedua rekaman dari ujung sumbu yang sama.
 
@@ -251,7 +251,7 @@ Kamu sudah tahu apa yang terjadi pada tujuan bawah. Apakah kamu juga sudah tahu 
 <details>
 <summary>Catatan untuk perancang latihan dan pemeriksa materi</summary>
 
-Sediakan pegangan batas yang bisa dipilih dengan harga atau ketukan. Peta B adalah kasus pembanding dengan riwayat mayor independen. Saat mengulang peta A, pulihkan posisi awal berikut status seluruh kandidat. Perlakukan kedua akhir 10.45 sebagai alternatif, jangan menyambungkannya menjadi satu seri.
+Sediakan pegangan batas yang bisa dipilih dengan harga atau ketukan. Peta B adalah kasus pembanding dengan riwayat mayor independen. Saat mengulang peta A, pulihkan posisi awal berikut status seluruh kandidat. Perlakukan kedua akhir 13.45 sebagai alternatif, jangan menyambungkannya menjadi satu seri.
 
 Gunakan [dealingRange dan poolsFor](../../../app/src/main/assets/apps/mapping/js/ict-workspace/map-structure.js) dengan M15 yang sudah ditutup dan M5 yang tersedia. Status terambil pada tepi, penutupan M15 di luar dan perubahan pasangan mayor merupakan pemeriksaan terpisah. Periksa [aturan Academy](../ACADEMY_TRADING_RULES.md). Tidak diperlukan penilaian pembentukan range mandiri hingga Level 4.
 

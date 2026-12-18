@@ -2,7 +2,7 @@
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 3 · Liquidity · Sweep dan run
 
-> Putar ulang peta A dari [Bab 20](20-external-range-liquidity.md). XAU/USD simulasi, pukul 10.30 WITA. Batas M15 ada di 2.460,00 dan 2.480,00. Kali ini kita memberi nama pada perjalanan yang bisa diamati setelah harga mencapai sebuah garis.
+> Putar ulang peta A dari [Bab 20](20-external-range-liquidity.md). XAU/USD simulasi, pukul 13.30 WITA. Batas M15 ada di 2.460,00 dan 2.480,00. Kali ini kita memberi nama pada perjalanan yang bisa diamati setelah harga mencapai sebuah garis.
 
 ## Jeda pertama · Berita yang sama untuk dua orang
 
@@ -25,11 +25,11 @@ Kalau saya menulis “pasti berbalik” sekarang, saya sedang mengisi bagian yan
 
 </details>
 
-## Jeda kedua · Pukul 10.35
+## Jeda kedua · Pukul 13.35
 
 Kali ini kamu mengirim dua rekaman. Open, high dan low sama. Hanya harga akhir M5 pertama yang berbeda.
 
-| M5 mulai 10.30 | A | B |
+| M5 mulai 13.30 | A | B |
 |---|---:|---:|
 | Open | 2.468,00 | 2.468,00 |
 | High | 2.468,40 | 2.468,40 |
@@ -63,23 +63,23 @@ Coba ikuti rekaman B lebih dahulu. Mulai dari close 2.459,90.
 
 | Mulai | High | Low | Close |
 |---|---:|---:|---:|
-| 10.35 | 2.460,30 | 2.458,70 | 2.459,10 |
-| 10.40 | 2.459,60 | 2.457,40 | 2.457,80 |
+| 13.35 | 2.460,30 | 2.458,70 | 2.459,10 |
+| 13.40 | 2.459,60 | 2.457,40 | 2.457,80 |
 
-Di candle pertama tabel ada high 2.460,30. Kalau kamu menonton waktu harga sempat kembali ke sana, kamu mungkin sudah mengira perjalanan turun berakhir. Sekarang letakkan tiga close sejak pukul 10.35 di bawah garis lama. Berapa jarak masing-masing?
+Di candle pertama tabel ada high 2.460,30. Kalau kamu menonton waktu harga sempat kembali ke sana, kamu mungkin sudah mengira perjalanan turun berakhir. Sekarang letakkan tiga close sejak pukul 13.35 di bawah garis lama. Berapa jarak masing-masing?
 
 <details>
 <summary>Ikuti tiga close dan tiga low</summary>
 
 | Waktu diketahui | Close di bawah 2.460,00 | Low |
 |---|---:|---:|
-| 10.35 | 0,10 | 2.459,80 |
-| 10.40 | 0,90 | 2.458,70 |
-| 10.45 | 2,20 | 2.457,40 |
+| 13.35 | 0,10 | 2.459,80 |
+| 13.40 | 0,90 | 2.458,70 |
+| 13.45 | 2,20 | 2.457,40 |
 
 Close bergerak makin jauh ke bawah dan low juga terus turun. Inilah contoh perjalanan yang kita sebut **run** melewati sisi bawah. Ada kunjungan singkat kembali ke atas garis pada M5 kedua. Ketika candle itu selesai, harga kembali ditutup di bawah.
 
-Pada 10.45 M15 juga selesai di 2.457,80. Terhadap rentang lama, close itu berada di luar. PDL 2.457,00 masih belum tersentuh. Bahkan low terendah masih 0,40 di atasnya.
+Pada 13.45 M15 juga selesai di 2.457,80. Terhadap rentang lama, close itu berada di luar. PDL 2.457,00 masih belum tersentuh. Bahkan low terendah masih 0,40 di atasnya.
 
 </details>
 
@@ -87,10 +87,10 @@ Sekarang kembali ke A dengan close awal 2.461,10. Buka dua candle berikutnya.
 
 | Mulai | High | Low | Close |
 |---|---:|---:|---:|
-| 10.35 | 2.462,10 | 2.460,40 | 2.461,70 |
-| 10.40 | 2.463,00 | 2.461,20 | 2.462,30 |
+| 13.35 | 2.462,10 | 2.460,40 | 2.461,70 |
+| 13.40 | 2.463,00 | 2.461,20 | 2.462,30 |
 
-Apa yang bisa kamu tambahkan tentang reaksi di A pada 10.45? Apakah sisi bawah otomatis kembali tersedia? Apakah kita sudah punya bukti harga mencapai 2.480,00?
+Apa yang bisa kamu tambahkan tentang reaksi di A pada 13.45? Apakah sisi bawah otomatis kembali tersedia? Apakah kita sudah punya bukti harga mencapai 2.480,00?
 
 <details>
 <summary>Buka jurnal A</summary>
@@ -105,19 +105,19 @@ Letakkan dua jurnal berdampingan. Pada keduanya kamu mencoret tujuan bawah lama.
 
 ## Bagaimana kalau sempat kembali, kemudian turun lagi?
 
-Saya simpan A sampai 10.35. Jadi low 2.459,80 dan close 2.461,10 tetap ada. Kali ini saya ganti dua M5 sesudahnya.
+Saya simpan A sampai 13.35. Jadi low 2.459,80 dan close 2.461,10 tetap ada. Kali ini saya ganti dua M5 sesudahnya.
 
 | Mulai | Low | Close |
 |---|---:|---:|
-| 10.35 | 2.459,85 | 2.459,95 |
-| 10.40 | 2.459,80 | 2.459,90 |
+| 13.35 | 2.459,85 | 2.459,95 |
+| 13.40 | 2.459,80 | 2.459,90 |
 
 Coba beri satu keterangan di bawah M5 pertama dan satu keterangan di bawah M15 yang membungkus ketiganya. Adakah alasan kamu harus menghapus keterangan M5 pertama supaya keduanya seragam?
 
 <details>
 <summary>Periksa akhir II dari bab sebelumnya</summary>
 
-M5 pertama tetap melewati dasar dan ditutup kembali di atas 2.460,00. Itulah reaksi pada 10.35. Dua M5 selanjutnya ditutup di bawahnya. Pada 10.45 M15 berakhir di 2.459,90, di luar batas.
+M5 pertama tetap melewati dasar dan ditutup kembali di atas 2.460,00. Itulah reaksi pada 13.35. Dua M5 selanjutnya ditutup di bawahnya. Pada 13.45 M15 berakhir di 2.459,90, di luar batas.
 
 Saya menulis “reaksi awal kembali ke dalam tidak bertahan sampai penutupan M15”. Potongan ini belum memperlihatkan rangkaian low yang terus turun seperti B. Kita tidak perlu memaksa setiap gambar masuk salah satu dari dua contoh yang paling jelas.
 
@@ -208,7 +208,7 @@ Kalau kamu memberi kedua jalur label sweep hanya karena sama-sama lewat 0,60, tu
 
 </details>
 
-**3.** Pada 10.35 di B baru ada satu close di luar. Apa yang masih dibutuhkan untuk menunjukkan kelanjutan seperti contoh B lengkap?
+**3.** Pada 13.35 di B baru ada satu close di luar. Apa yang masih dibutuhkan untuk menunjukkan kelanjutan seperti contoh B lengkap?
 
 - **A.** Ekstrem dan close sesudahnya yang bergerak lebih jauh.
 - **B.** Nama pemilik order.
@@ -251,7 +251,7 @@ Nilai lima bagian praktik dan teori masing-masing. Kalau kurang dari empat benar
 
 ## Setelah garis dicoret
 
-Simpan rekaman A asli pada 10.45. Harga terakhir 2.462,30. Tujuan 2.465,20 dan 2.460,00 yang kita lihat pada awal latihan sudah terambil. Di atas ada Asia High 2.472,00, high M5 2.474,60 dan tepi 2.480,00. Di bawah ada PDL 2.457,00.
+Simpan rekaman A asli pada 13.45. Harga terakhir 2.462,30. Tujuan 2.465,20 dan 2.460,00 yang kita lihat pada awal latihan sudah terambil. Di atas ada Asia High 2.472,00, high M5 2.474,60 dan tepi 2.480,00. Di bawah ada PDL 2.457,00.
 
 Kalau seseorang hanya meminta “tujuan terdekat”, kamu mungkin langsung menghitung empat jarak. Di Bab 22 saya akan memberikan dua arah skenario untuk peta yang sama. Kita periksa mengapa pertanyaan tentang arah harus dijawab sebelum mengurutkan tujuan.
 
@@ -260,7 +260,7 @@ Kalau seseorang hanya meminta “tujuan terdekat”, kamu mungkin langsung mengh
 <details>
 <summary>Catatan untuk perancang latihan dan pemeriksa materi</summary>
 
-Pisahkan cabang A asli, B baru, dan A dengan akhir II. Cakupan harga awal dan status level sama. Pada 10.35, 10.40 dan 10.45 kunci catatan sebelum membuka langkah berikutnya. Dua candle lanjutan merupakan bukti ilustratif, tanpa membuat syarat jumlah candle baru di model.
+Pisahkan cabang A asli, B baru, dan A dengan akhir II. Cakupan harga awal dan status level sama. Pada 13.35, 13.40 dan 13.45 kunci catatan sebelum membuka langkah berikutnya. Dua candle lanjutan merupakan bukti ilustratif, tanpa membuat syarat jumlah candle baru di model.
 
 Gunakan [poolsFor dan dealingRange](../../../app/src/main/assets/apps/mapping/js/ict-workspace/map-structure.js) untuk status ERL dan rentang. Bedakan pemeriksaan swept di [confirmation](../../../app/src/main/assets/apps/mapping/js/ict-workspace/map-execution.js), keluaran [liquidityEvent](../../../app/src/main/assets/apps/mapping/js/ict-workspace/liquidity-map.js) dan ambang minKeySweepDepth pada [level waktu](../../../app/src/main/assets/apps/mapping/js/ict-workspace/nextgen-indicators.js). Jangan memberikan label mesin sintetis pada potongan OHLC yang hanya menguji bentuk.
 

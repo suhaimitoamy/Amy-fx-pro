@@ -160,7 +160,7 @@ Kalau pasangan batas belum tersedia, jangan mengganti salah satunya dengan tepi 
 
 ## Latihan mandiri · Buku catatan tanpa arsiran
 
-Pada 10.30 WITA, harga XAU/USD simulasi 2.468,00. Rentang yang diberikan 2.460,00 sampai 2.480,00. Ada dua baris untuk batas dan lima baris lain. Status sudah disediakan. Semua kandidat swing dalam tabel memiliki harga berbeda dan tidak berimpit dengan level waktu.
+Pada simulasi terpisah pukul 13.30 WITA, periode Asia sudah selesai. Harga XAU/USD simulasi 2.468,00. Rentang yang diberikan 2.460,00 sampai 2.480,00. Ada dua baris untuk batas dan lima baris lain. Status sudah disediakan. Semua kandidat swing dalam tabel memiliki harga berbeda dan tidak berimpit dengan level waktu.
 
 | Asal | Harga | Status |
 |---|---:|---|

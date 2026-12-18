@@ -167,9 +167,9 @@ Kalau kamu memilih 2.511,00 pada 14.00, jawabanmu sama benarnya pada kedua jalur
 
 ## Ujian Level 3 · Tiga kali berhenti, satu peta
 
-Siapkan lembar kosong. Tutup semua pembahasan sampai kamu selesai menulis ketiga baris. Kita pindah ke riwayat baru, XAU/USD M5. Semua jam menunjukkan waktu **bukti tersedia**. Batas mayor M15 pada awal ujian **2.410,00 dan 2.430,00**. H4 dan H1 bearish. Arah itu bertahan sepanjang ujian.
+Siapkan lembar kosong. Tutup semua pembahasan sampai kamu selesai menulis ketiga baris. Kita pindah ke riwayat baru, XAU/USD M5 pada 16 Desember 2026. Periode Asia selesai pada 13.00. Semua jam menunjukkan waktu **bukti tersedia**. Batas mayor M15 pada awal ujian **2.410,00 dan 2.430,00**. H4 dan H1 bearish. Arah itu bertahan sepanjang ujian.
 
-### Jeda 1 · 11.00
+### Jeda 1 · 15.00
 
 M5 baru saja mencapai high 2.430,40 dari dalam rentang dan ditutup di 2.427,00. Batas atas belum pernah dicapai kembali sebelum candle itu. Low candle terakhir 2.426,20. Ini daftar garis sebelum memperbarui kejadian tadi.
 
@@ -186,7 +186,7 @@ M5 baru saja mencapai high 2.430,40 dari dalam rentang dan ditutup di 2.427,00. 
 Tandai kedua tepi, harga di luar dan harga di dalam. Perbarui garis atas. Tuliskan tujuan searah pertama, nama khususnya dan jaraknya. Jangan menghapus kandidat yang sekadar terletak jauh.
 
 <details>
-<summary>Buka jeda 2 · 11.05 setelah menyimpan pilihan</summary>
+<summary>Buka jeda 2 · 15.05 setelah menyimpan pilihan</summary>
 
 M5 ini memiliki high 2.427,60, low **2.423,00**, close 2.424,20. Tidak ada kandidat baru.
 
@@ -195,26 +195,26 @@ Apakah tujuan pertama sudah terambil? Apakah ada bukti harga melewatinya sampai 
 </details>
 
 <details>
-<summary>Buka jeda 3 · 11.10 setelah menyimpan pilihan kedua</summary>
+<summary>Buka jeda 3 · 15.10 setelah menyimpan pilihan kedua</summary>
 
 Candle berikut memiliki high 2.424,80, low **2.418,40** dan close **2.420,10**. Daftar terbaru menandai Asia Low sudah terambil. Belum ada perubahan pasangan mayor atau kandidat baru.
 
-Pilih tujuan searah berikutnya. Apakah harga sudah mencapainya? Sebutkan apakah close M15 kelompok 11.00–11.15 sudah bisa dipakai. Akhiri dengan satu kalimat tentang bukti yang belum tersedia.
+Pilih tujuan searah berikutnya. Apakah harga sudah mencapainya? Sebutkan apakah close M15 kelompok 15.00–15.15 sudah bisa dipakai. Akhiri dengan satu kalimat tentang bukti yang belum tersedia.
 
 </details>
 
 <details>
 <summary>Buka peta pemeriksa setelah tiga jawaban dikunci</summary>
 
-**Pada 11.00**, kedua tepi 2.410,00 dan 2.430,00. PDH dan PDL berada di luar. Low 2.425,50, kelompok 2.423,00 dan Asia Low 2.419,00 berada di dalam. Garis 2.425,50 sudah terambil sebelumnya.
+**Pada 15.00**, kedua tepi 2.410,00 dan 2.430,00. PDH dan PDL berada di luar. Low 2.425,50, kelompok 2.423,00 dan Asia Low 2.419,00 berada di dalam. Garis 2.425,50 sudah terambil sebelumnya.
 
 High baru sudah melewati ERL High dan close kembali ke dalam. Tujuan bawah terdekat yang masih tersedia adalah **IRL · EQL M5 di 2.423,00**. Jarak 4,00. PDL lebih jauh daripada tepi bawah. Kita belum punya alasan untuk melompati kandidat internal.
 
-**Pada 11.05**, low tepat menyamai EQL. Garis itu terambil tanpa bukti harga melampaui ke bawah. Tujuan baru **Asia Low di 2.419,00**, jarak 5,20 dari 2.424,20. Namanya tetap Asia Low meskipun lokasinya internal.
+**Pada 15.05**, low tepat menyamai EQL. Garis itu terambil tanpa bukti harga melampaui ke bawah. Tujuan baru **Asia Low di 2.419,00**, jarak 5,20 dari 2.424,20. Namanya tetap Asia Low meskipun lokasinya internal.
 
-**Pada 11.10**, low melewati Asia Low sebesar 0,60 dan close kembali di atasnya. Dengan arah yang diberikan, tujuan berikutnya **ERL Low 2.410,00**, jarak 10,10 dari harga penutupan. Low 2.418,40 masih 8,40 di atas tepi. PDL masih lebih jauh.
+**Pada 15.10**, low melewati Asia Low sebesar 0,60 dan close kembali di atasnya. Dengan arah yang diberikan, tujuan berikutnya **ERL Low 2.410,00**, jarak 10,10 dari harga penutupan. Low 2.418,40 masih 8,40 di atas tepi. PDL masih lebih jauh.
 
-M15 baru akan selesai pada 11.15. Kita tidak tahu harga tutupnya dan belum punya bukti tujuan berikutnya akan tercapai. Tidak ada penilaian entry.
+M15 baru akan selesai pada 15.15. Kita tidak tahu harga tutupnya dan belum punya bukti tujuan berikutnya akan tercapai. Tidak ada penilaian entry.
 
 </details>
 
@@ -229,9 +229,9 @@ Beri satu poin untuk tiap baris yang benar pada waktunya.
 | Tiga lokasi internal, termasuk riwayat 2.425,50 | 1 |
 | Pengambilan tepi atas dan reaksi kembali | 1 |
 | Pemilihan EQL dengan jarak 4,00 tanpa memakai low lama | 1 |
-| Sentuhan tepat pada 11.05 dibedakan dari gerak melewati garis | 1 |
+| Sentuhan tepat pada 15.05 dibedakan dari gerak melewati garis | 1 |
 | Asia Low tetap bernama demikian dan jarak barunya 5,20 | 1 |
-| Pada 11.10 Asia Low terambil meski close kembali di atas | 1 |
+| Pada 15.10 Asia Low terambil meski close kembali di atas | 1 |
 | ERL Low dipilih sebelum PDL | 1 |
 | Jarak dari close 10,10 dibedakan dari sisa jarak saat low 8,40 | 1 |
 | Menahan hasil M15 dan hasil perjalanan yang belum terlihat | 1 |
@@ -326,7 +326,7 @@ Gunakan [aturan Academy](../ACADEMY_TRADING_RULES.md), [struktur dan kandidat](.
 
 Simpan kondisi 14.05 sebelum membuka cabang. Rekaman kedua independen. Rekaman ketiga memulihkan keadaan pertama sampai 14.05. Saat memeriksa dua garis dalam satu M5, jangan memberikan kesempatan keputusan intrabar yang tidak tersedia pada replay. Pada ujian, masukkan status Asia Low setelah bukti M5 terbaru dan jangan membaca close M15 sebelum waktunya.
 
-Untuk mereproduksi EQL ujian, sertakan candle asal kedua low beserta penanda swing. Misalnya low 2.423,00 pada 10.05 dan 10.15 dengan low tetangga lebih tinggi, tanpa kunjungan ulang setelah titik kedua sampai M5 yang berakhir 11.05. Pertahankan riwayat saat memajukan jeda agar deteksi sentuhan acuan pertama dan penamaan EQL tetap konsisten.
+Untuk mereproduksi EQL ujian, sertakan candle asal kedua low beserta penanda swing. Misalnya low 2.423,00 pada 14.35 dan 14.45 dengan low tetangga lebih tinggi, tanpa kunjungan ulang setelah titik kedua sampai M5 yang berakhir 15.05. Pertahankan riwayat saat memajukan jeda agar deteksi sentuhan acuan pertama dan penamaan EQL tetap konsisten.
 
 Dalam Blind Mapping Challenge tampilkan satu jeda tiap layar, simpan jawaban lama, tahan seluruh pembahasan hingga ketiga jeda selesai. Pisahkan salah lokasi, salah status, salah sisi, salah waktu dan salah hitung. Ulangi selektif melalui Bab 15–18 untuk sumber dan kesetaraan, Bab 19–20 untuk letak, Bab 21–22 untuk reaksi dan prioritas. Tidak ada nilai hasil transaksi.
 
