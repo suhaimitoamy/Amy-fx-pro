@@ -1,15 +1,15 @@
 # Progres penulisan Amy FX Academy
 
-**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–56 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
+**18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–57 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
-| Kerangka saja | 14 |
+| Kerangka saja | 13 |
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
-| Naskah selesai diperiksa tanpa tinjauan editor | 54 |
+| Naskah selesai diperiksa tanpa tinjauan editor | 55 |
 | Naskah baru diterapkan di aplikasi | 0 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
@@ -26,7 +26,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | 5 · Point of Interest | 30–37 | 30–37 selesai diperiksa, audit naskah selesai |
 | 6 · Konfirmasi M5 | 38–46 | 38–46 selesai diperiksa, audit naskah selesai |
 | 7 · Risiko dan posisi | 47–55 | 47–55 selesai diperiksa, audit naskah selesai |
-| 8 · Full trading model | 56–63 | 56 selesai diperiksa, 57–63 berupa kerangka |
+| 8 · Full trading model | 56–63 | 56–57 selesai diperiksa, 58–63 berupa kerangka |
 | 9 · Psikologi dan evaluasi | 64–70 | Kerangka |
 
 ## Bab 01 · Disetujui
@@ -564,9 +564,17 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 
 **Pemeriksaan** — Jam 17.15 memakai H4 sampai 16.00 dan H1 sampai 17.00. Periksa slot hilang, konflik, range dan perubahan setelah 22.00. Lima bukti dan lima soal.
 
+## Bab 57 · Selesai diperiksa
+
+**Naskah** — [Tujuan di atas, mengapa kita melihat ke bawah?](bab/57-dealing-range-dan-dol.md)
+
+**Acuan** — Mapping pro.499, dealingRange, poolsFor dan DOL.
+
+**Pemeriksaan** — EQ 2.420,00, jam aktif 16.30 dan DOL 2.420,50. Cabang terpisah menghapus tujuan setelah wick. Uji SELL di 75%, lima bukti dan lima soal.
+
 ## Urutan kerja
 
-1. Bab 57 menempatkan harga 2.420,00 di range M15 dan memilih tujuan.
+1. Bab 58 memilih POI sebelum tujuan pertama disamai pada jalur alternatif.
 2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
 3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 63. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
 4. Saat implementasi aplikasi dimulai, uji navigasi Belajar, Praktik dan Progres, pemulihan posisi baca, penyimpanan jawaban, dan keterkaitan dengan progres lama. Saat ini contoh langkah dan pembahasan lipat hanya terdapat pada dokumen.
