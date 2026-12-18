@@ -10,12 +10,12 @@
 | Draf dalam peninjauan | 0 |
 | Naskah disetujui editor | 2 |
 | Naskah selesai diperiksa tanpa tinjauan editor | 68 |
-| Naskah baru diterapkan di aplikasi | 58 |
+| Naskah diterapkan di kode aplikasi | 70 |
 | Naskah baru terverifikasi di perangkat | 0 |
 
 Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak berubah.
 
-## Antrean editorial
+## Status per level
 
 | Level | Bab | Status |
 |---|---|---|
@@ -27,7 +27,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | 6 · Konfirmasi M5 | 38–46 | 38–46 selesai diperiksa, audit naskah selesai |
 | 7 · Risiko dan posisi | 47–55 | 47–55 selesai diperiksa, audit naskah selesai |
 | 8 · Full trading model | 56–63 | 56–63 selesai diperiksa, audit naskah selesai |
-| 9 · Psikologi dan evaluasi | 64–70 | 64–70 selesai diperiksa, menunggu audit naskah |
+| 9 · Psikologi dan evaluasi | 64–70 | 64–70 selesai diperiksa, audit naskah selesai |
 
 ## Bab 01 · Disetujui
 
@@ -662,9 +662,16 @@ Bab 01–58 disertakan dalam APK dari naskah yang sama. Tampilan Belajar, Prakti
 
 **Pemeriksaan** — Audit hitungan 100 jendela bernomor, 60 transaksi selesai, 34 keputusan tanpa entry dan enam rekaman tidak lengkap. Periksa puncak 32, lembah 54, tiga pelanggaran dan sepuluh bukti akhir.
 
-## Urutan kerja
+## Audit Level 9 · 18 Desember 2026
 
-1. Audit Level 9 dan terapkan Bab 59–70 pada pembaca aplikasi.
-2. Tulis satu bab secara individual, periksa narasi, hitungan, latihan dan kesinambungan, lalu perbarui progres. Lanjutkan langsung ke bab berikutnya tanpa laporan per bab atau menunggu arahan baru. Pisahkan penyelesaian naskah dari penerapan dan pengujian aplikasi.
-3. Audit setiap level sebelum melanjutkan ke level berikutnya. Audit selanjutnya setelah Bab 70. Periksa istilah, pengulangan, beban baca di HP, contoh yang berlanjut, validitas penilaian dan kemampuan akhir.
-4. Uji di Android untuk posisi baca, tabel, kuis, catatan, akses arsip dan progres lokal. Saat menambah bab, perbarui batas pengemasan dan pembaca.
+**Kualitas keputusan.** Cocokkan K, L dan M dengan akhir yang dibuka terpisah. Pendalaman memakai contoh tanpa transaksi, perubahan harga dan ukuran, waktu revisi, serta satu identitas posisi untuk beberapa pengisian. Uji ulang rasio pada pesan Sari dan bedakan kesalahan hitung dari dugaan motif. Nilai kepatuhan tidak dipindahkan berdasarkan laba.
+
+**Perhitungan.** Periksa deret R dalam urutan waktu dan hitung kembali seluruh simbol Bab 70. Dari 100 jendela, 24 menang, 30 rugi, enam impas, 34 tanpa entry dan enam tidak lengkap. Hasil atas 60 transaksi selesai adalah +6R, rata-rata +0,10R dan drawdown maksimum 4,5R dari puncak 32 ke lembah 54. Bandingkan pelanggaran 24, 54 dan 76 sebelum dan sesudah hasil terlihat.
+
+**Bacaan dan penilaian.** Tujuh bab memuat 35 soal, 75 bagian lipat termasuk catatan dan 13 tujuan tautan internal. Periksa tabel, pembahasan, pengulangan paragraf panjang dan kesinambungan hingga kembali ke Bab 01. Penilaian akhir memerlukan satu kekuatan, satu kesalahan berulang, bukti dan latihan ulang.
+
+## Integrasi 70 bab · 18 Desember 2026
+
+Seluruh naskah selesai dan kesembilan level sudah diaudit. Pengemasan Android mencakup Bab 01–70. Pembaca menggunakan jumlah bab dari paket untuk navigasi, tautan dan progres. Kunci penyimpanan lama dipertahankan. Uji Node terhadap pembaca dengan simulasi DOM memeriksa 70 bab, 350 kunci, 1.050 pilihan, jalur Bab 58 ke 59 sampai 70 serta pemulihan catatan Bab 58.
+
+Perubahan ini berada di kode sumber. APK pro.501 tetap berisi 58 bab. Build 70 bab, verifikasi Android fisik, pengembangan chart interaktif baru dan migrasi kompetensi belum dilakukan. Jalur pendalaman serta arsip lama tetap tersedia.

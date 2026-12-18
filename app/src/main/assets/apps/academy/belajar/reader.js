@@ -9,7 +9,7 @@
   const inline = text => esc(text)
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_,label,href) => {
       const id = href.match(/^(?:\.\/)?(\d\d)-/);
-      return id && +id[1]<=58 ? '<a href="#bab/'+Number(id[1])+'">'+label+'</a>' : label;
+      return id && +id[1]<=book.length ? '<a href="#bab/'+Number(id[1])+'">'+label+'</a>' : label;
     })
     .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>').replace(/`([^`]+)`/g,'<code>$1</code>');
   function renderText(text) {
@@ -63,8 +63,8 @@
     const items=book.filter(c=>status(c.n).read).length;
     const passed=book.filter(c=>status(c.n).score>=4).length;
     const mode=drill?'latihan':'bab';
-    main.innerHTML='<div class="tag">XAU/USD · 58 dari 70 bab tersedia</div><h1>'+ (progress?'Progres saya':drill?'Latihan per bab':'Belajar bersama Amy')+'</h1>'+
-      (progress?'<div class="card"><strong>'+items+' bab sudah dibaca</strong><progress max="58" value="'+items+'"></progress><p>'+passed+' kuis mencapai 4/5 atau lebih.</p><small>Nilai kuis dan catatan praktik disimpan di perangkat ini. Riwayat kurikulum sebelumnya tetap di arsip.</small></div><h2>Penanda dan latihan ulang</h2>'+
+    main.innerHTML='<div class="tag">XAU/USD · '+book.length+' bab · '+levels.length+' level</div><h1>'+ (progress?'Progres saya':drill?'Latihan per bab':'Belajar bersama Amy')+'</h1>'+
+      (progress?'<div class="card"><strong>'+items+' bab sudah dibaca</strong><progress max="'+book.length+'" value="'+items+'"></progress><p>'+passed+' kuis mencapai 4/5 atau lebih.</p><small>Nilai kuis dan catatan praktik disimpan di perangkat ini. Riwayat kurikulum sebelumnya tetap di arsip.</small></div><h2>Penanda dan latihan ulang</h2>'+
       (book.filter(c=>status(c.n).mark||status(c.n).score<4).map(c=>line(c,status(c.n).score<4?'latihan':'bab')).join('')||'<p class="dim">Belum ada bab ditandai atau kuis yang perlu diulang.</p>'):
       '<div class="card"><div class="tag">Level '+(last.level+1)+' · Bab '+pad(last.n)+'</div><h2>'+esc(last.title)+'</h2>'+link(mode+'/'+last.n,drill?'Mulai latihan':status(last.n).visited?'Lanjutkan membaca':'Mulai belajar',true)+'</div>')+
       '<input type="search" placeholder="Cari nomor, judul, atau topik" aria-label="Cari bab"><section></section>'+
@@ -75,7 +75,7 @@
         const rows=group.filter(c=>(pad(c.n)+' '+c.title+' '+title+' '+c.lesson).toLowerCase().includes(q));
         const a=i?ends[i-1]+1:1;
         if(q&&!rows.length)return '';
-        return '<details '+(q||i===last.level?'open':'')+'><summary>'+(i+1)+' · '+title+'<small>Bab '+pad(a)+'–'+ends[i]+' · '+group.filter(c=>status(c.n).read).length+' dibaca</small></summary>'+rows.map(c=>line(c,mode)).join('')+(!q&&ends[i]>58?'<p class="dim">Bab '+Math.max(a,59)+'–'+ends[i]+' belum tersedia.</p>':'')+'</details>';
+        return '<details '+(q||i===last.level?'open':'')+'><summary>'+(i+1)+' · '+title+'<small>Bab '+pad(a)+'–'+ends[i]+' · '+group.filter(c=>status(c.n).read).length+' dibaca</small></summary>'+rows.map(c=>line(c,mode)).join('')+'</details>';
       }).join('')||'<p>Bab tidak ditemukan.</p>';
     }
     list('');main.querySelector('input').oninput=e=>list(e.target.value.trim().toLowerCase());
@@ -120,7 +120,7 @@
     main.innerHTML='<div class="row">'+link(drill?'praktik':'belajar','‹ Daftar bab')+'<button id="mark"></button></div><div class="tag">Bab '+pad(c.n)+' · '+levels[c.level]+'</div><h1>'+esc(c.title)+'</h1>'+
       '<article>'+renderText(drill?c.practice:c.lesson)+'</article>'+
       (drill?'<label>Jawaban praktik<textarea rows="4" placeholder="Catat keputusan dan bukti sebelum membuka pembahasan."></textarea></label><small>Catatan tersimpan di perangkat. Nilai praktik secara mandiri sesuai pembahasan.</small><section id="quiz"></section>':'<button id="done"></button>')+
-      '<div class="row">'+(drill?link('bab/'+c.n,'Kembali ke materi'):link('latihan/'+c.n,'Praktik dan kuis',true))+(c.n<58?link('bab/'+(c.n+1),'Bab '+pad(c.n+1)+' →'):link('progres','Lihat progres'))+'</div>';
+      '<div class="row">'+(drill?link('bab/'+c.n,'Kembali ke materi'):link('latihan/'+c.n,'Praktik dan kuis',true))+(c.n<book.length?link('bab/'+(c.n+1),'Bab '+pad(c.n+1)+' →'):link('progres','Lihat progres'))+'</div>';
     const toggle=(id,k,on,off)=>{const b=main.querySelector(id);function paint(){b.textContent=t[k]?on:off;b.setAttribute('aria-pressed',!!t[k])}paint();b.onclick=()=>{t[k]=!t[k];paint();save()}};
     toggle('#mark','mark','★ Ditandai','☆ Tandai');
     if(drill){
