@@ -101,7 +101,7 @@ Gunakan POI M15 dari Level 5. Biaya dan RR net sudah ditampilkan oleh simulator.
 | 42 · [Displacement](bab/42-displacement.md) | Memeriksa body terhadap ATR, proporsi dan lokasi close | Buka penggaris candle. Cari syarat yang gagal pada dua candle yang mirip | Apakah candle sudah selesai? |
 | 43 · [Konfirmasi close M5](bab/43-konfirmasi-close-m5.md) | Menunggu bukti lengkap secara berurutan | Bandingkan tampilan sebelum tutup, sesudah tutup dan kasus sentuhan pertama bersamaan dengan break | Masih layak di harga sekarang? |
 | 44 · [Direct entry](bab/44-direct-entry.md) | Mengenali kondisi entry langsung | Baca harga, jarak, biaya dan RR yang disediakan. Tolak kasus yang sudah terlalu jauh | Kapan menunggu harga kembali? |
-| 45 · Retracement entry | Memilih area kembali yang tersedia saat itu | Bandingkan FVG M5 yang sudah terbentuk, 50% body dan retest MSS | Kapan berhenti menunggu? |
+| 45 · [Retracement entry](bab/45-retracement-entry.md) | Memilih area kembali yang tersedia saat itu | Bandingkan FVG M5 yang sudah terbentuk, 50% body dan retest MSS | Kapan berhenti menunggu? |
 | 46 · Invalidated, missed dan no setup | Menghentikan skenario dengan alasan yang tepat | Putar tiga akhir berbeda, termasuk TP1 tercapai sebelum entry | Bagaimana menentukan risiko sejak awal? |
 
 **Uji level.** Beri keputusan pada setiap jeda replay dan tunjukkan bukti pada saat itu. Sertakan satu kasus tanpa transaksi.
