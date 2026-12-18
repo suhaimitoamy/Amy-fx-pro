@@ -1,4 +1,7 @@
 {
+  "2.0.0-pro.500": [
+    "Pembaruan versi Amy FX Pro. Naskah Academy baru sampai Bab 58 masih dalam tahap penyusunan dan belum diterapkan di aplikasi."
+  ],
   "2.0.0-pro.499": [
     "Mapping kini terbagi menjadi Market, Analisis, dan Riwayat. POI searah tren dan zona reaksi ditampilkan terpisah.",
     "Konfirmasi M5 memakai candle tertutup, MSS, displacement, dan risiko setelah biaya. Tersedia panduan retracement, TP parsial, BE, dan trailing manual.",
