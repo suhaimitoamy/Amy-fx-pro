@@ -1,170 +1,68 @@
-# Bab 17 · Equal Highs dan Equal Lows (EQH & EQL)
+# Bab 17 · Equal Highs (EQH) dan Equal Lows (EQL)
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 3 · Liquidity · Equal High dan Equal Low
 
-## 1. Dua puncak, dua pertanyaan
-Pada tampilan satu hari, dua puncak XAU/USD tampak sejajar. Setelah diperbesar, high pertama 2.431,20 dan kedua 2.431,24. **Equal highs** menggambarkan kelompok puncak pada area serupa. Presisi yang kamu gunakan menentukan apakah keduanya dapat dikelompokkan.
+## 1. Pengertian EQH dan EQL
+Dalam analisis teknikal konvensional, dua atau lebih puncak yang sejajar sering disebut *double top* atau *triple top*, sedangkan dasar yang sejajar disebut *double bottom* atau *triple bottom* dan dianggap sebagai *support/resistance* yang semakin kuat setiap kali memantulkan harga.
 
-## 2. Uji batas sebelum melihat hasil
-Untuk latihan ini saja, kelompokkan selisih maksimal 0,05. Pasangan tadi lolos dengan jarak 0,04. Ubah puncak kedua menjadi 2.431,26 dan ulangi. Sekarang jaraknya 0,06. Jangan mengubah toleransi setelah melihat pantulan.
+Dalam pendekatan likuiditas ICT pada XAU/USD, pola tersebut dipandang sebaliknya: semakin sering harga memantul di area harga yang hampir sama, semakin banyak pula *stop loss* trader ritel yang menumpuk tepat di luar level tersebut. Kumpulan dua atau lebih *swing* terkonfirmasi pada harga setara membentuk kolam likuiditas:
+- **Equal Highs (EQH):** Dua atau lebih *swing high* terkonfirmasi yang sejajar, berfungsi sebagai magnet **Buy-Side Liquidity (BSL)** di sisi atas.
+- **Equal Lows (EQL):** Dua atau lebih *swing low* terkonfirmasi yang sejajar, berfungsi sebagai magnet **Sell-Side Liquidity (SSL)** di sisi bawah.
 
-Pada **equal lows**, ukur selisih kedua low dengan cara yang sama. Pastikan masing-masing titik memang swing tersendiri. Dua candle bertetangga dengan high identik gagal memenuhi syarat high tengah yang lebih tinggi secara ketat.
+Di pasar emas riil, trader diskresioner juga mengenal istilah *relatively equal highs/lows* ketika selisih kedua ekstrem sangat tipis (misalnya `2.503,00` dan `2.503,05`). Namun untuk standar pemetaan presisi dua desimal pada mesin struktur, kesetaraan harga diuji secara tepat (*exact match*) agar status kandidat tidak ambigu pada layar kecil.
 
-## 3. Dua titik sejajar. Berapa garis yang kamu simpan?
+## 2. Syarat Pembentukan: Dua Swing Sah yang Tidak Bertetangga
+Aturan *three-candle swing* tetap berlaku sebelum dua titik dapat dibandingkan sebagai EQH atau EQL. Perhatikan data M5 XAU/USD berikut:
 
-> Lanjutkan praktik terakhir [Bab 16](16-bsl-dan-ssl.md). Simulasi Bid XAU/USD M5, WITA. Harga ditampilkan sampai dua angka di belakang koma. Kita akan memeriksa selisih satu point, yaitu 0,01 dalam contoh ini.
+| Waktu Mulai | Label | Low |
+|---|---|---:|
+| 13.25 | A | 2.505,50 |
+| 13.30 | B | 2.503,00 |
+| 13.35 | — | 2.504,50 |
+| 13.40 | C | 2.505,00 |
+| 13.45 | D | 2.503,00 |
+| 13.50 | E | 2.504,20 |
+| 13.55 | — | 2.505,00 |
 
-## 4. Kecilkan chart sampai kedua ujungnya bertemu
+- Titik **B** (`2.503,00`) sah sebagai *swing low* karena lebih rendah daripada `2.505,50` (kiri) dan `2.504,50` (kanan).
+- Titik **D** (`2.503,00`) juga sah karena lebih rendah daripada `2.505,00` (kiri) dan `2.504,20` (kanan).
 
-Kamu melihat dasar B dan D di bagian bawah layar. Dari jauh, satu garis mendatar seperti menyentuh keduanya. Saya bisa mengirim tiga gambar yang terlihat hampir sama di HP. Saya beri kamu angkanya satu per satu nanti.
+Keduanya boleh membentuk pasangan **EQL** karena tidak bertetangga langsung. Apabila dua *low* `2.503,00` muncul pada dua candle berurutan, keduanya gagal memenuhi syarat perbandingan ketat terhadap tetangga dan bukan pasangan *swing* yang sah.
 
-Untuk sekarang, kita pakai gambar asli. Saya buka kembali candle di antara titik yang kemarin kita beri huruf supaya kamu bisa memeriksa asal keduanya.
+## 3. Kronologi Kemunculan dan Jeda Status Kandidat EQL
+Ketika harga membentuk dasar kedua pada harga yang sama, terjadi jeda waktu sebelum label EQL aktif kembali di peta. Pemisahan antara **riwayat swing** dan **kandidat aktif yang belum tersentuh** menjelaskan proses ini:
 
-| Mulai | Low |
-|---|---:|
-| 13.25 · A | 2.505,50 |
-| 13.30 · B | 2.503,00 |
-| 13.35 | 2.504,50 |
-| 13.40 · C | 2.505,00 |
-| 13.45 · D | 2.503,00 |
-| 13.50 · E | 2.504,20 |
-| 13.55 | 2.505,00 |
+| Waktu Pengamatan | Peristiwa | Riwayat Swing | Kandidat Aktif |
+|---|---|---|---|
+| **13.45** (sebelum D) | B sudah terkonfirmasi sejak `13.40`, belum tersentuh | B (`2.503,00`) | 1 garis **SSL** dari B di `2.503,00` |
+| **13.50** (D baru selesai) | *Low* D tepat `2.503,00`, tetapi candle kanan E belum selesai | B (`2.503,00`) | **Kosong sementara** (B sudah disentuh D, D belum sah) |
+| **13.55** (E selesai) | *Low* E `2.504,20` > D; D resmi terkonfirmasi dan cocok dengan B | B dan D | 1 garis **EQL** aktif di `2.503,00` (acuan D) |
 
-Ada dua angka 2.503,00. Kalau kamu ingat Bab 07, mungkin muncul keberatan yang masuk akal.
+Poin krusialnya adalah B tidak diaktifkan kembali. B berperan sebagai **bukti historis kesetaraan harga**, sedangkan D berperan sebagai **titik acuan aktif terbaru**.
 
-“Katanya kalau low sama, titik tengah gagal menjadi swing. Kenapa sekarang keduanya boleh ditandai?”
+## 4. Uji Presisi Selisih Satu Point (`0,01`)
+Tiga skenario berikut membandingkan *low* **D** terhadap *low* **B** (`2.503,00`) pada pukul `14.00` dengan presisi dua desimal:
 
-Saya ingin kamu menutup bagian tabel mulai 13.40. Periksa tiga baris yang tersisa. Setelah itu geser penutupnya sehingga kamu hanya melihat 13.40, 13.45 dan 13.50. Apakah dalam masing-masing kelompok ada angka yang sama dengan low tengah?
+| Skenario | Low D | Hubungan terhadap B | Garis Aktif yang Tersimpan |
+|---|---:|---|---|
+| **I** | `2.503,01` | Lebih tinggi `0,01`; B belum tersentuh | **2 garis SSL terpisah** (`2.503,01` dan `2.503,00`) |
+| **II** | `2.503,00` | Tepat menyamai B; B tersentuh, D baru sah | **1 garis EQL** di `2.503,00` (riwayat 2 titik) |
+| **III** | `2.502,99` | Lebih rendah `0,01`; B dilewati | **1 garis SSL** di `2.502,99` (tanpa pasangan) |
 
-<details>
-<summary>Periksa dua kelompok secara terpisah</summary>
+Ketiga gambar tersebut mungkin tampak berhimpitan apabila grafik diperkecil di layar ponsel. Oleh sebab itu, verifikasi kesetaraan selalu mengacu pada angka harga eksak dan daftar level, bukan ketebalan garis visual.
 
-B lebih rendah dari 2.505,50 dan 2.504,50. D lebih rendah dari 2.505,00 dan 2.504,20. Kedua titik lolos pemeriksaan minor masing-masing.
+## 5. Peran EQH/EQL dalam Konteks Pasar dan Perbedaan dengan Label Struktur
+Dalam praktiknya pada XAU/USD, EQH dan EQL dapat menjalankan dua peran berbeda bergantung pada bias *timeframe* tinggi dan posisi harga di dalam *dealing range*:
+1. **Sebagai *Reversal* (Titik Sapuan untuk Entry):** Pasar sengaja membentuk EQL sedikit di atas *Order Block* *bullish* untuk memancing pembeli awal (*engineered liquidity*). Setelah EQL disapu disertai *displacement* ke atas, *Order Block* di bawahnya baru terisi sebelum reli dimulai.
+2. **Sebagai Target (*Draw on Liquidity*):** Dalam tren naik sehat di mana posisi beli sudah terpasang di zona *discount*, EQH di zona *premium* bertindak sebagai magnet tujuan penutupan posisi (*take profit*).
 
-B dan D tidak bertetangga langsung. Kita baru membandingkan **dua swing yang sudah sah** setelah memeriksa masing-masing terhadap candle di kiri dan kanan.
+EQH dan EQL **bukan sinyal masuk instan** dan tidak selalu berakhir sebagai pembalikan arah (*sweep*); pada tren kuat, keduanya kerap langsung ditembus sebagai titik persinggahan menuju likuiditas yang lebih jauh.
 
-Kalau dua angka 2.503,00 itu berada pada dua candle berurutan, masing-masing akan punya satu tetangga yang sama rendah. Keduanya gagal menjadi low minor dengan aturan ketat tersebut.
+Perlu diperhatikan pula bahwa label **struktur berurutan** (HH/HL/LH/LL) dan label **likuiditas** (EQH/EQL) menjawab pertanyaan yang berbeda. Jika pada satu *timeframe* yang sama terdapat puncak `F` (`2.531,40`), `G` (`2.530,90`), dan `H` (`2.531,40`):
+- Dibandingkan pendahulu langsung (`G`), `H` berlabel **HH** karena lebih tinggi `0,50`.
+- Dibandingkan riwayat puncak setara pada *timeframe* yang sama (`F`), `H` berlabel **EQH** di `2.531,40`.
 
-</details>
-
-Dua swing low pada harga yang sama ini kita sebut **Equal Lows (EQL)**. Di sisi atas, dua swing high pada harga yang sama disebut **Equal Highs (EQH)**. Keduanya masih berada dalam kelompok sisi yang sudah kamu pelajari. EQL di sisi bawah, EQH di sisi atas.
-
-Sekarang ada persoalan yang lebih menarik. Untuk membentuk dua dasar sama rendah, harga perlu kembali ke harga dasar pertama. Padahal begitu harga kembali ke sana, kita menyisihkan dasar pertama dari daftar yang belum tersentuh. Dari mana garis EQL muncul?
-
-## 5. Matikan satu candle, lalu hidupkan kembali
-
-Mari kita putar dari 13.45 sampai 13.55. Pada setiap jeda saya ingin kamu menjaga dua daftar. Di kiri ada **riwayat swing**. Di kanan ada **kandidat yang masih tersedia**. Sembunyikan semua penanda selain dasar di sekitar 2.503,00.
-
-### 13.45 · Sebelum D dimulai
-
-B sudah dikonfirmasi pada 13.40. Sesudah B, harga belum mencapai 2.503,00 lagi. Dengan harga saat ini di atasnya, apa isi kedua daftar?
-
-<details>
-<summary>Buka dua daftar pada 13.45</summary>
-
-Riwayat punya B. Kandidat punya satu SSL dari B di 2.503,00. Kita belum punya pasangan low setara.
-
-</details>
-
-### 13.50 · D baru selesai
-
-Low D tepat 2.503,00. Candle E baru dimulai. Coba lakukan pemeriksaan dalam urutan ini. Apakah B telah dicapai kembali? Apakah D sudah punya tetangga kanan yang selesai?
-
-<details>
-<summary>Perhatikan jeda ketika garis kandidat menghilang</summary>
-
-B sudah disentuh oleh D. Ia tetap ada dalam riwayat, tetapi keluar dari kandidat yang belum tersentuh.
-
-D belum bisa masuk sebagai swing baru. E masih berjalan. Jadi pada potongan candle tertutup ini **belum ada kandidat swing aktif di 2.503,00**. Kamu boleh mempertahankan garis riwayat dengan bentuk berbeda.
-
-Jika kamu sudah memasang label EQL aktif, coba bayangkan E nanti turun sampai 2.502,60. Apakah D masih lebih rendah daripada kedua tetangganya?
-
-</details>
-
-### 13.55 · E selesai
-
-Low E 2.504,20. Kita masih berada di atas 2.503,00. Periksa lagi isi dua daftar.
-
-<details>
-<summary>Temukan asal garis yang kembali muncul</summary>
-
-D sekarang menjadi swing low. Ketika mencari low terkonfirmasi terdahulu yang sama harga, kita menemukan B. D belum dicapai kembali setelah terbentuk.
-
-Riwayat menyimpan B dan D. Kandidat punya **satu EQL M5 di 2.503,00**, dengan D sebagai titik terbaru yang masih memenuhi syarat.
-
-Kita tidak mengaktifkan B kembali. B memberi bukti kesetaraan, D memberi acuan yang sekarang dipantau.
-
-</details>
-
-Buka 13.55–14.00. Low 2.505,00 dan close 2.507,20. Hasilnya masih sama. Sekarang coba gambar dua lingkaran kecil di B dan D, tetapi hanya satu garis harga ke kanan. Kalau kamu harus menjelaskan gambar itu kepada teman, sebutkan kapan lingkaran kedua baru boleh diisi.
-
-## 6. Tiga gambar yang tadi saya janjikan
-
-Saya pertahankan seluruh data kecuali low D. Semua salinan berhenti pukul 14.00. B tetap 2.503,00 dan kedua tetangga D tetap lebih tinggi dari ketiga pilihan ini.
-
-| Salinan | Low D |
-|---|---:|
-| I | 2.503,01 |
-| II | 2.503,00 |
-| III | 2.502,99 |
-
-Untuk setiap gambar, jawab dulu apakah D masih menjadi swing. Sesudah itu periksa apakah D telah mencapai B. Terakhir, sebutkan berapa garis yang masih kamu simpan dan nama masing-masing.
-
-<details>
-<summary>Perbesar angka di salinan I</summary>
-
-D tetap swing. Ia lebih tinggi satu point dari B. Low D belum mencapai B, sehingga B masih tersedia. D juga belum disentuh lagi.
-
-Ada **dua SSL** dengan dua harga berbeda. Dari harga 2.507,20, garis 2.503,01 lebih dekat. Di sebelah bawahnya ada 2.503,00. Jarak kedua garis hanya satu point. Kalau sulit mengetuknya di HP, pilih lewat daftar harga.
-
-</details>
-
-<details>
-<summary>Perbesar angka di salinan II</summary>
-
-D menyamai B. Ini cerita yang baru saja kita ikuti. Setelah D terkonfirmasi, satu garis aktif bernama **EQL** ada di 2.503,00. Dua titik asal terlihat dalam riwayat.
-
-</details>
-
-<details>
-<summary>Perbesar angka di salinan III</summary>
-
-D turun satu point melewati B. B sudah dilewati. D sendiri terkonfirmasi dan belum disentuh lagi.
-
-Sekarang ada **satu SSL di 2.502,99**. Jumlah garisnya sama dengan salinan II tetapi alasannya berbeda. Tidak ada low sebelumnya yang sama dengan 2.502,99 dalam data ini.
-
-</details>
-
-Kamu bisa memperbesar chart sampai memenuhi layar dan menyusutkannya lagi. Selama data harganya sama, hasil tiga pemeriksaan tadi tidak berubah. Untuk contoh dua desimal ini kita mengikuti presisi yang dibandingkan Mapping. Kita tidak memasang toleransi sebesar ketebalan garis gambar.
-
-## 7. Sekarang cari pasangan di atas
-
-Pada rekaman M5 lain, saya sudah memberi tanda pada tiga puncak terkonfirmasi. Di antara puncak-puncak ini ada candle dengan high lebih rendah. Tidak ada high lain yang menyentuh 2.531,40 selain yang ditunjukkan.
-
-| Swing high | Harga |
-|---|---:|
-| F · 10.05 | 2.531,40 |
-| G · 10.20 | 2.530,90 |
-| H · 10.35 | 2.531,40 |
-
-Sekarang 10.50. High tertinggi sesudah H adalah 2.531,10 dan harga terakhir 2.529,70.
-
-Kalau kamu hanya membandingkan H dengan G seperti saat memberi label relatif di Bab 09, apa yang kamu tulis? Kalau kamu mencari apakah H pernah punya pasangan pada harga yang sama di riwayat M5, puncak mana yang kamu temukan?
-
-<details>
-<summary>Pasang dua keterangan pada H</summary>
-
-Terhadap G, H lebih tinggi 0,50. Untuk hubungan dua puncak berurutan kita menulis **HH**.
-
-Untuk mencari kesetaraan harga, Mapping juga bisa melihat puncak yang lebih awal. H sama tinggi dengan F. Di daftar liquidity kita punya **EQH M5 di 2.531,40**.
-
-F dan G sudah dicapai lagi oleh H. H belum tersentuh setelah terbentuk. Di sini ada satu garis harga aktif dari ketiga puncak tadi.
-
-</details>
-
-Kalau kamu sempat menghapus HH karena melihat tulisan EQH, perhatikan pembandingnya. Pertanyaan pertama menunjuk puncak tepat sebelumnya, pertanyaan kedua mencari harga setara dalam riwayat swing sejenis pada timeframe yang sama.
-
-Sekarang bayangkan F hanya diketahui sebagai swing di M15 dan daftar M5 tidak punya high lain di 2.531,40 sebelum H. Dua garis lintas timeframe bisa berimpit di layar. Itu belum cukup untuk memberi nama EQH pada daftar M5. Periksa pasangan di daftar yang sedang kamu nilai.
+Kedua label dapat hadir bersamaan secara konsisten. Namun dua garis yang tampak berimpit dari **dua *timeframe* berbeda** (misalnya satu *high* M15 dan satu *high* M5) tidak otomatis membentuk EQH pada daftar M5 kecuali kedua titik berasal dari *timeframe* yang sama.
 
 ## Praktik mandiri · Rekaman yang berhenti dua kali
 

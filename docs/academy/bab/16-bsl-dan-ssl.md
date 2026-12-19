@@ -1,168 +1,74 @@
-# Bab 16 · Buy-Side dan Sell-Side Liquidity (BSL & SSL)
+# Bab 16 · Buy-Side Liquidity (BSL) dan Sell-Side Liquidity (SSL)
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 3 · Liquidity · BSL dan SSL
 
-## 1. Mengapa stop penjual disebut buy-side?
-Coba tutup posisi SELL di simulator. Untuk keluar kamu harus membeli kembali. Jika batas kerugianmu berada di atas swing high, order yang mungkin aktif di sana berarah beli. Itulah cara mengingat **Buy-Side Liquidity (BSL)**. Balik posisinya untuk memahami **Sell-Side Liquidity (SSL)** di bawah swing low.
+## 1. Pengertian BSL dan SSL
+Dalam pemetaan likuiditas XAU/USD, area tempat *resting orders* diperkirakan menumpuk dibagi menjadi dua sisi utama berdasarkan jenis transaksi yang berpotensi terpicu:
 
-## 2. Membaca dua sisi dari tengah rentang
-XAU/USD berada di 2.410 dengan puncak 2.416 dan dasar 2.403. Tulis BSL sedikit di atas garis atas dan SSL sedikit di bawah garis bawah. Geser harga ke 2.415,90. Label tidak berpindah. Jarak ke puncak tinggal 0,10 tetapi arah perjalanan berikutnya masih terbuka.
+- **Buy-Side Liquidity (BSL):** Kandidat area order **beli** yang berada **di atas** *swing high*, puncak sesi, atau batas atas rentang harga. Istilah "buy" tidak berarti trader harus langsung membeli di harga tersebut, melainkan merujuk pada sisi transaksi yang terpicu apabila level itu ditembus ke atas.
+- **Sell-Side Liquidity (SSL):** Kandidat area order **jual** yang berada **di bawah** *swing low*, dasar sesi, atau batas bawah rentang harga.
 
-Jika kamu membaca BSL sebagai instruksi BUY, coba sebutkan siapa yang membeli di sana. Salah satu kemungkinan justru penjual yang sedang keluar dengan rugi.
+Secara keseluruhan, pergerakan harga pasar emas cenderung berpindah bolak-balik di antara dua sisi tersebut—dari BSL menuju SSL, lalu kembali menuju BSL—seperti aliran ayunan (*ping-pong*) antara dua kolam lawan transaksi.
 
-## 3. Mengapa di atas puncak tertulis “buy”?
+## 2. Mekanisme Penutupan Posisi di Balik Label BSL dan SSL
+Untuk memahami mengapa puncak membawa label *buy* dan dasar membawa label *sell*, perhatikan jenis transaksi yang dibutuhkan untuk menutup posisi yang sudah terbuka:
 
-> Buka peta asli [Bab 15](15-dasar-liquidity.md) pada 09.50 WITA. XAU/USD M5 simulasi. Harga terakhir 2.478,80 dan low candle terakhir 2.478,50. Kita hanya menampilkan lapisan swing M5.
+| Jenis Posisi Awal | Lokasi *Stop Loss* yang Diamati | Transaksi Penutupan yang Diperlukan | Label Likuiditas |
+|---|---|---|---|
+| **SELL** | Di atas *swing high* (mis. `2.487,00`) | **BUY** (membeli kembali untuk menutup posisi jual) | **BSL** (di atas harga) |
+| **BUY** | Di bawah *swing low* (mis. `2.478,00`) | **SELL** (menjual untuk menutup posisi beli) | **SSL** (di bawah harga) |
 
-## 4. Pindahkan perhatianmu dari garis ke orang yang memegang posisi
+Di samping penutupan posisi (*stop loss*), sisi yang sama juga dapat menampung *pending order* masuk baru:
+- Di area **BSL** (di atas puncak `2.487,00`), selain pemegang SELL yang menutup posisi, dapat terdapat order *buy stop* milik trader *breakout* maupun pihak institusi yang bersedia menjual ke dalam lonjakan permintaan beli tersebut.
+- Di area **SSL** (di bawah dasar `2.478,00`), selain pemegang BUY yang menutup posisi, dapat terdapat order *sell stop* milik trader *breakout* maupun pihak institusi yang bersedia membeli ke dalam tekanan jual tersebut.
 
-Kamu melihat angka 2.487,00 di puncak. Saya minta kamu menempelkan kata “beli” di sisi atas puncak itu. Kamu ragu.
+Dari grafik harga saja, porsi antara order penutupan dan order pembukaan posisi baru tidak dapat dipisahkan. Label BSL dan SSL berfungsi semata-mata untuk menamai sisi transaksi yang berpotensi aktif di ekstrem struktur.
 
-“Kalau saya memasang tulisan beli di atas, nanti saya malah ingatnya harus beli waktu harga sudah naik sampai sana.”
+## 3. Penempatan Garis Acuan BSL dan SSL
+Penandaan BSL dan SSL pada grafik XAU/USD wajib menggunakan harga ekstrem yang dapat diverifikasi secara objektif, bukan offset perkiraan yang tidak seragam:
+- **BSL:** Garis diletakkan tepat pada harga ***high*** *swing* (contoh: `2.487,00`), dengan keterangan BSL di sisi **atas** garis.
+- **SSL:** Garis diletakkan tepat pada harga ***low*** *swing* (contoh: `2.478,00`), dengan keterangan SSL di sisi **bawah** garis.
 
-Mari kita tinggalkan dulu tulisan itu di pinggir layar. Saya ingin kamu membuka satu tiket simulasi lama. Tertulis **SELL 0,01 lot**. Kamu mau menutup seluruh posisi. Berapa banyak posisi yang seharusnya masih terbuka setelah selesai?
+Menambahkan jarak acak seperti `0,01` atau `0,50` di luar ekstrem menghasilkan acuan yang berbeda-beda antar pengamat. Pemisahan pernyataan juga harus jelas: "acuan BSL diletakkan di `2.487,00`" adalah fakta pemetaan, sedangkan "seluruh *stop loss* pasar dipasang tepat di `2.487,00`" adalah klaim yang tidak dapat dibuktikan dari OHLC.
 
-Nol. Sekarang coba bayangkan kamu justru menambah transaksi jual seukuran itu ke posisi yang sama. Apakah jumlah yang kamu jual akan kembali menjadi nol?
+## 4. Memilah Kandidat BSL dan SSL yang Masih Aktif
+Tidak semua *swing* masa lalu masih berlaku sebagai tujuan likuiditas. Setiap *swing* yang sudah terkonfirmasi harus diperiksa terhadap seluruh harga ekstrem sejenis yang terbentuk **sesudahnya** hingga waktu pengamatan.
 
-<details>
-<summary>Periksa tindakan yang diperlukan untuk keluar</summary>
+### Pemeriksaan Sisi Atas (BSL) pada XAU/USD M5 (Pukul 09.50 WITA)
+Harga terakhir berada di **`2.478,80`**.
 
-Untuk menutup posisi jual, kamu perlu membeli kembali jumlah yang sesuai. Perintah menutup SELL pada tiket mengarahkan transaksi ke sisi beli.
+| High Asal | Harga | High Tertinggi Sesudahnya (s.d. 09.50) | Status Kandidat |
+|---|---:|---:|---|
+| 09.05 | 2.485,00 | 2.487,00 | Terambil (sudah dilewati) |
+| 09.15 | 2.487,00 | 2.486,80 | **Aktif (BSL)** |
+| 09.25 | 2.486,00 | 2.486,80 | Terambil (sudah dilewati) |
+| 09.40 | 2.486,80 | 2.486,60 | **Aktif (BSL)** |
 
-Kita membayangkan tindakan menutup posisi yang sudah ada. Gunakan fungsi penutupan posisi saat berlatih di platform. Membuka tiket lain dengan arah berlawanan bisa menghasilkan posisi terpisah, bergantung pada pengaturan akun.
+Walaupun puncak `09.05` (`2.485,00`) paling dekat secara angka, puncak tersebut sudah dilewati oleh `09.15`. Demikian pula puncak `09.25` (`2.486,00`) sudah dilewati oleh sumbu (*wick*) candle `09.35` (`2.486,40`) meskipun belum ada *close* di atasnya. Untuk status **likuiditas**, sentuhan sumbu sudah cukup untuk mengeluarkan level lama dari daftar kandidat aktif.
 
-</details>
+### Pemeriksaan Sisi Bawah (SSL) pada XAU/USD M5 (Pukul 09.50 WITA)
 
-Sekarang saya berikan alasan orang tadi memperhatikan puncak. Dalam rencana simulasinya, kalau harga naik melampaui 2.487,00, alasan dia mempertahankan SELL sudah tidak berlaku. Dia mempertimbangkan perintah stop untuk keluar di sisi atas.
+| Low Asal | Harga | Low Terendah Sesudahnya (s.d. 09.50) | Status Kandidat |
+|---|---:|---:|---|
+| 09.10 | 2.480,00 | 2.478,00 | Terambil (sudah dilewati) |
+| 09.20 | 2.478,00 | 2.478,50 | **Aktif (SSL)** |
+| 09.30 | 2.479,00 | 2.478,50 | Terambil (sudah dilewati) |
 
-Posisi awalnya SELL. Kalau perintah keluar itu terpicu, **sisi transaksi apa** yang dibutuhkan?
+Candle `09.45` memiliki *low* `2.478,50` yang lebih dekat ke harga sekarang, namun belum masuk ke daftar SSL aktif karena pada pukul `09.50` candle kanan untuk mengonfirmasi *swing low* tiga candle belum selesai terbentuk.
 
-Coba jawab dengan satu kata sebelum menempelkan label.
+### Peta Gabungan Pukul 09.50 WITA
 
-## 5. Balik dua kartu ini
+| Harga | Keterangan | Jarak dari `2.478,80` |
+|---:|---|---:|
+| 2.487,00 | BSL M5 · 09.15 (mayor) | `8,20` ke atas |
+| 2.486,80 | BSL M5 · 09.40 (minor) | `8,00` ke atas |
+| **2.478,80** | **Harga saat pengamatan** | — |
+| 2.478,00 | SSL M5 · 09.20 (mayor) | `0,80` ke bawah |
 
-| Kartu | Posisi semula | Letak yang diamati untuk keluar |
-|---|---|---|
-| Atas | SELL | Di atas high 2.487,00 |
-| Bawah | BUY | Di bawah low 2.478,00 |
+## 5. Sifat Netral Pemetaan terhadap Bias Trader
+Label BSL dan SSL bersifat objektif dan **tidak bergantung pada rencana transaksi pengamat**. Baik trader yang mencari skenario naik, skenario turun, maupun pengamat yang memilih menunggu karena ketidakselarasan *timeframe* tinggi tetap memberi label **BSL** pada `2.486,80` dan **SSL** pada `2.478,00`.
 
-Tulis transaksi yang diperlukan di belakang setiap kartu. Baca mulai dari posisi, lalu tindakannya, baru lokasinya.
-
-<details>
-<summary>Balik kartu atas</summary>
-
-Pemegang SELL perlu **membeli** untuk menutup posisi. Orang lain mungkin juga sedang mempertimbangkan pembelian baru jika harga melewati puncak.
-
-Dalam bahasa yang digunakan Academy, sisi di atas swing high ini kita tandai sebagai **Buy-Side Liquidity (BSL)**. Kalau melihat BSL, ingat kemungkinan adanya aktivitas order beli di sisi atas.
-
-</details>
-
-<details>
-<summary>Balik kartu bawah</summary>
-
-Pemegang BUY perlu **menjual** untuk menutup posisi. Orang lain mungkin mempertimbangkan penjualan baru saat harga melewati dasar.
-
-Sisi di bawah swing low kita tandai sebagai **Sell-Side Liquidity (SSL)**. Di sini kita membicarakan kemungkinan aktivitas order jual di sisi bawah.
-
-</details>
-
-Sekarang baca kartu dalam urutan terbalik. Saya tunjuk BSL. Dapatkah kamu memastikan semua orang yang memperhatikan sisi itu sebelumnya punya posisi SELL?
-
-Kita baru saja menemukan dua alasan berbeda untuk melakukan pembelian. Ada orang yang menutup posisi jual. Ada yang ingin memulai pembelian. Bisa juga ada pihak yang bersedia menjual di sana. Dari garis itu kita tidak bisa memisahkan jumlah masing-masing. Label memberi kita cara menyebut sisi yang sedang dipetakan.
-
-## 6. Tempel label di mana persisnya?
-
-Kalau saya berkata “di atas 2.487,00”, kamu mungkin ingin menggeser garis ke 2.487,01. Temanmu menggesernya lagi ke 2.487,50.
-
-Dari mana kedua jarak tambahan itu berasal?
-
-Kita punya data bahwa ujung high ada di **2.487,00**. Kita belum diberi daftar harga pemicu order siapa pun. Maka garis acuan tetap di harga ekstrem. Kita letakkan tulisan BSL di sisi atasnya agar mudah dibaca. Untuk SSL, garis tetap di harga low dan tulisan di sisi bawahnya.
-
-| Yang dilihat | Garis acuan | Posisi label |
-|---|---:|---|
-| High 09.15 | 2.487,00 | BSL di atas |
-| Low 09.20 | 2.478,00 | SSL di bawah |
-
-Di sinilah dua kalimat yang terdengar hampir sama perlu kamu pisahkan. “Mapping memakai 2.487,00 sebagai acuan BSL” bisa kita periksa dari peta. “Semua stop beli dipasang tepat di 2.487,00” tidak bisa kita pastikan.
-
-Ingat latihan sentuhan di bab lalu. Ketika high berikutnya menyamai garis, kita memperbarui status acuan lama menurut aturan peta. Pertanyaan tentang order riil yang terpicu pada suatu akun memerlukan bukti lain.
-
-## 7. Buka kembali tanda minor
-
-Di akhir Level 2 kita sengaja menyisakan dua garis mayor. Saya hidupkan lagi semua swing minor yang sudah diketahui pada 09.50.
-
-Jangan langsung memasang label di semua titik. Mari kita periksa apakah harga sudah kembali mencapai masing-masing ekstrem **sesudah candle asalnya**. Kita lihat puncak dahulu.
-
-| High asal | Harga | High tertinggi sesudahnya sampai 09.50 |
-|---|---:|---:|
-| 09.05 | 2.485,00 | 2.487,00 |
-| 09.15 | 2.487,00 | 2.486,80 |
-| 09.25 | 2.486,00 | 2.486,80 |
-| 09.40 | 2.486,80 | 2.486,60 |
-
-Tutup kolom harga paling kanan. Pilih puncak yang paling dekat di atas harga sekarang, 2.478,80. Setelah itu buka lagi kolom kanan dan ulangi pilihanmu hanya dari puncak yang masih tersedia.
-
-<details>
-<summary>Periksa mengapa jawaban pertama bisa berubah</summary>
-
-Jika hanya melihat angka, 2.485,00 paling dekat. Tetapi sesudah 09.05 harga sudah mencapai 2.487,00. Puncak 2.485,00 sudah dilewati.
-
-Puncak 2.486,00 juga sudah dilewati. Bahkan sebelum ada close di atasnya, candle 09.35 sudah mencapai 2.486,40. Untuk status liquidity, ujung itu sudah cukup.
-
-Dua puncak tersisa adalah **2.486,80** dan **2.487,00**. Yang pertama berjarak 8,00 dari harga sekarang, yang kedua 8,20. Tempelkan BSL pada keduanya. Puncak minor 09.40 lebih dekat walaupun puncak 09.15 punya tanda mayor.
-
-</details>
-
-Sekarang matikan semua label atas. Kita lakukan pemeriksaan yang sama untuk sisi bawah. Saat memeriksa dasar, kolom terakhir perlu berisi harga **terendah** sesudah titik tersebut.
-
-| Low asal | Harga | Low terendah sesudahnya sampai 09.50 |
-|---|---:|---:|
-| 09.10 | 2.480,00 | 2.478,00 |
-| 09.20 | 2.478,00 | 2.478,50 |
-| 09.30 | 2.479,00 | 2.478,50 |
-
-Bagaimana dengan low terakhir 2.478,50? Ia paling dekat di bawah harga sekarang. Kenapa belum masuk tabel?
-
-<details>
-<summary>Tambahkan sisi bawah</summary>
-
-Low 09.10 dan 09.30 sudah dilewati. **2.478,00** masih berada di bawah harga dan belum tercapai kembali. Letakkan SSL di sana.
-
-Low 2.478,50 berasal dari candle 09.45 yang baru selesai. Untuk mengonfirmasinya sebagai swing minor kita memerlukan candle di kanan. Pada 09.50 kita belum memilikinya.
-
-Kalau kamu mengingat bahwa 2.478,50 pernah muncul di Bab 15, ingatanmu tepat. Waktu itu kita menggunakannya untuk mengukur seberapa dekat harga sempat mendekati garis lama. Untuk memasangnya sebagai garis swing baru, pekerjaannya berbeda.
-
-</details>
-
-Aktifkan kembali kedua lapisan. Ini peta yang seharusnya terlihat dari atas ke bawah.
-
-| Harga | Tanda |
-|---:|---|
-| 2.487,00 | BSL M5 · 09.15 |
-| 2.486,80 | BSL M5 · 09.40 |
-| 2.478,80 | Harga saat pengamatan |
-| 2.478,00 | SSL M5 · 09.20 |
-
-Saya ingin kamu memeriksa satu kebiasaan yang sering muncul ketika melihat gambar seperti ini. Di atas ada dua garis. Di bawah ada satu dan jauh lebih dekat. Mana yang akan dicapai lebih dahulu?
-
-Kalau kamu menjawab “bawah lebih dekat”, itu bisa dibuktikan. Kalau kamu menjawab “atas punya dua kandidat”, itu juga bisa dihitung. Kita belum mendapat urutan perjalanan harga dari kedua fakta tersebut.
-
-## 8. Peta yang sama, tiga pemilik jurnal
-
-Saya beri tiga orang peta tadi. Yang pertama sedang mempelajari skenario naik. Yang kedua mempelajari skenario turun. Yang ketiga hanya mengamati karena dua timeframe besarnya belum selaras.
-
-Masing-masing diminta menulis nama sisi di atas 2.486,80. Apakah orang kedua harus mengganti tulisan itu menjadi SSL karena ia mempelajari penurunan?
-
-<details>
-<summary>Bandingkan tiga lembar jurnal</summary>
-
-Ketiganya tetap menulis **BSL**. Titik acuannya high dan sisi yang ditandai di atasnya. Mengubah rencana pengamat tidak menggeser puncak.
-
-Di bawah 2.478,00 ketiganya menulis SSL. Bahkan orang yang tidak sedang merencanakan transaksi bisa menyelesaikan seluruh tugas pemetaan ini.
-
-</details>
-
-Kalau tanganmu otomatis ingin menekan BUY saat melihat BSL, coba bacakan “saya sedang menunjuk sisi atas dari puncak ini”. Kalimat itu selesai tanpa satu pun keputusan membuka posisi.
+Jarak yang lebih dekat menuju suatu level (misalnya SSL `0,80` vs BSL `8,00`) merupakan fakta pengukuran, bukan jaminan bahwa level terdekat pasti dicapai terlebih dahulu atau memiliki jumlah order lebih besar. Penentuan arah dan urutan target memerlukan konteks *dealing range*, *market structure*, serta bias *timeframe* tinggi yang dibahas pada bab-bab selanjutnya.
 
 ## Praktik mandiri · Tiga label hilang dari chart
 
