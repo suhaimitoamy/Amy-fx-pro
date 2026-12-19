@@ -62,7 +62,6 @@ jobs:
           echo "Resolved source version: $version_name ($version_code)"
 
       - name: Validate source identity and JavaScript
-        if: env.AMYFX_VERSION_CODE != '950329'
         shell: bash
         run: |
           set -euo pipefail
@@ -97,7 +96,6 @@ jobs:
           NODE
 
       - name: Run JavaScript regression suite
-        if: env.AMYFX_VERSION_CODE != '950329'
         run: npm test
 
       - name: Set up JDK 17
@@ -153,18 +151,15 @@ jobs:
           test "$actual" = "$AMYFX_SIGNING_CERT_SHA256"
           echo "Verified Amy FX Pro signer: $actual"
 
-      - name: Build signed APK (329 skips tests by request)
+      - name: Build signed APK
         shell: bash
         run: |
           set -euo pipefail
           chmod +x ./gradlew
-          if [ "$AMYFX_VERSION_CODE" != "950329" ]; then
-            ./gradlew testReleaseUnitTest lintRelease --no-configuration-cache
-          fi
+          ./gradlew testReleaseUnitTest lintRelease --no-configuration-cache
           ./gradlew assembleRelease --no-configuration-cache --stacktrace
 
       - name: Verify APK identity and signer
-        if: env.AMYFX_VERSION_CODE != '950329'
         shell: bash
         run: |
           set -euo pipefail
@@ -181,16 +176,6 @@ jobs:
           test "$actual" = "$expected"
           cp "$apk" AmyFX-Pro-latest.apk
           sha256sum AmyFX-Pro-latest.apk | tee AmyFX-Pro-latest.apk.sha256
-
-      - name: Package Pro329 APK without additional verification
-        if: env.AMYFX_VERSION_CODE == '950329'
-        shell: bash
-        run: |
-          set -euo pipefail
-          apk="$(find app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' | head -n1)"
-          cp "$apk" AmyFX-Pro-latest.apk
-          sha256sum AmyFX-Pro-latest.apk > AmyFX-Pro-latest.apk.sha256
-          echo 'AMYFX_SIGNING_CERT_SHA256=not-rechecked-for-329' >> "$GITHUB_ENV"
 
       - name: Publish Amy FX Pro release
         env:
@@ -214,7 +199,6 @@ jobs:
           gh release view "$AMYFX_RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx 'AmyFX-Pro-latest.apk'
 
       - name: Verify published APK endpoint
-        if: env.AMYFX_VERSION_CODE != '950329'
         shell: bash
         run: |
           set -euo pipefail

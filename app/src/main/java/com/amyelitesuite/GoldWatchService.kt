@@ -29,7 +29,7 @@ class GoldWatchService : Service() {
     override fun onBind(intent: Intent?) = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == "pause" || paused(this) || !allowed(this) || FcmDeviceRegistrar.isServerPushReady(this)) {
+        if (intent?.action == "pause" || paused(this) || !allowed(this) || !open() || FcmDeviceRegistrar.isServerPushReady(this)) {
             if (intent?.action == "pause") prefs(this).edit().putBoolean("paused",true).apply()
             stopSelf()
             return START_NOT_STICKY
@@ -164,7 +164,10 @@ class GoldWatchService : Service() {
                 DriverSetupSyncWorker.scheduleNextCandleSync(c)
                 PriceAlertSyncWorker.scheduleNext(c)
             }
-            if (!allowed(c) || paused(c)) return
+            if (!allowed(c) || paused(c) || !open()) {
+                if (!open()) runCatching { c.stopService(Intent(c, GoldWatchService::class.java)) }
+                return
+            }
             try {
                 ContextCompat.startForegroundService(c,Intent(c,GoldWatchService::class.java))
             } catch (_: IllegalStateException) {

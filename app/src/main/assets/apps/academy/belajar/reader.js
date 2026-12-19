@@ -53,33 +53,67 @@
   const save=()=>{try{localStorage.setItem(key,JSON.stringify(state))}catch{document.querySelector('footer').textContent='Penyimpanan tidak tersedia. Progres hanya berlaku selama halaman ini terbuka.'}};
   const status=n=>state.chapters[n]||{};
   const link=(href,text,primary=false)=>'<a class="btn '+(primary?'primary':'')+'" href="#'+href+'">'+text+'</a>';
+  function badge(text, cls){return '<span class="badge '+cls+'">'+text+'</span>'}
   function line(c,mode){
     const t=status(c.n);
-    const meta=[t.read?'Sudah dibaca':'',t.note?'Ada catatan':'',t.score!=null?'Kuis '+t.score+'/5':'',t.mark?'Ditandai':''].filter(Boolean).join(' · ');
-    return '<a class="lesson" href="#'+mode+'/'+c.n+'"><b>'+pad(c.n)+'</b><span>'+esc(c.title)+(meta?'<small>'+meta+'</small>':'')+'</span></a>';
+    const badges=[];
+    if(t.read) badges.push(badge('Dibaca','badge-mint'));
+    if(t.score!=null) badges.push(badge('Kuis '+t.score+'/5',t.score>=4?'badge-mint':'badge-danger'));
+    if(t.mark) badges.push(badge('Ditandai','badge-gold'));
+    if(t.note) badges.push(badge('Catatan',''));
+    return '<a class="lesson" href="#'+mode+'/'+c.n+'"><b>'+pad(c.n)+'</b><span><span class="lesson-title">'+esc(c.title)+'</span>'+(badges.length?'<span class="lesson-badges">'+badges.join('')+'</span>':'')+'</span></a>';
+  }
+  function hero(tab, items, passed, last){
+    const drill=tab==='praktik', progress=tab==='progres';
+    const pct=Math.round((items/book.length)*100);
+    const heading=progress?'Progres saya':drill?'Latihan per bab':'Belajar bersama Amy';
+    const subtitle=progress?'Pantau penguasaan materi, skor kuis, dan bab yang perlu diulang.':drill?'Uji pemahamanmu per bab dengan catatan mandiri dan simulasi chart offline.':'Playbook XAU/USD terstruktur dari fondasi harga hingga eksekusi ICT & evaluasi.';
+    return '<div class="academy-hero">'+
+      '<div class="tag">XAU/USD · '+book.length+' bab · '+levels.length+' level</div>'+
+      '<h1>'+heading+'</h1>'+
+      '<p class="hero-sub">'+subtitle+'</p>'+
+      '<progress max="'+book.length+'" value="'+items+'"></progress>'+
+      '<div class="hero-stats">'+
+        '<div class="stat-chip"><strong>'+items+'/'+book.length+'</strong><span>Bab dibaca ('+pct+'%)</span></div>'+
+        '<div class="stat-chip"><strong>'+passed+'</strong><span>Kuis lulus ≥4/5</span></div>'+
+        '<div class="stat-chip"><strong>L'+(last.level+1)+'</strong><span>Bab aktif '+pad(last.n)+'</span></div>'+
+      '</div>'+
+    '</div>';
   }
   function home(tab){
     const last=book[state.last-1], drill=tab==='praktik', progress=tab==='progres';
     const items=book.filter(c=>status(c.n).read).length;
     const passed=book.filter(c=>status(c.n).score>=4).length;
     const mode=drill?'latihan':'bab';
-    main.innerHTML='<div class="tag">XAU/USD · '+book.length+' bab · '+levels.length+' level</div><h1>'+ (progress?'Progres saya':drill?'Latihan per bab':'Belajar bersama Amy')+'</h1>'+
-      (progress||drill?'<div class="card"><div class="tag">XAU/USD · Simulasi offline</div><h2>Latihan chart interaktif</h2><p>Petakan struktur, uji keputusan M5 dan kelola posisi. Lihat keterampilan yang perlu kamu ulang berdasarkan kesalahanmu.</p><a class="btn primary" href="lab/index.html">'+(progress?'Progres latihan chart':'Buka latihan chart')+'</a></div>':'')+
-      (progress?'<div class="card"><strong>'+items+' bab sudah dibaca</strong><progress max="'+book.length+'" value="'+items+'"></progress><p>'+passed+' kuis mencapai 4/5 atau lebih.</p><small>Nilai kuis dan catatan praktik disimpan di perangkat ini. Riwayat kurikulum sebelumnya tetap di arsip.</small></div><h2>Penanda dan latihan ulang</h2>'+
+    main.innerHTML=hero(tab, items, passed, last)+
+      (progress||drill?'<div class="card card-lab"><div class="tag">XAU/USD · Simulasi offline</div><h2>Latihan chart interaktif</h2><p>Petakan struktur, uji keputusan M5 dan kelola posisi. Lihat keterampilan yang perlu kamu ulang berdasarkan kesalahanmu.</p><a class="btn primary" href="lab/index.html">'+(progress?'Progres latihan chart':'Buka latihan chart')+'</a></div>':'')+
+      (progress?'<div class="card card-continue"><strong>'+items+' bab sudah dibaca</strong><progress max="'+book.length+'" value="'+items+'"></progress><p>'+passed+' kuis mencapai 4/5 atau lebih.</p><small>Nilai kuis dan catatan praktik disimpan di perangkat ini. Riwayat kurikulum sebelumnya tetap di arsip.</small></div><h2>Penanda dan latihan ulang</h2>'+
       (book.filter(c=>status(c.n).mark||status(c.n).score<4).map(c=>line(c,status(c.n).score<4?'latihan':'bab')).join('')||'<p class="dim">Belum ada bab ditandai atau kuis yang perlu diulang.</p>'):
-      '<div class="card"><div class="tag">Level '+(last.level+1)+' · Bab '+pad(last.n)+'</div><h2>'+esc(last.title)+'</h2>'+link(mode+'/'+last.n,drill?'Mulai latihan':status(last.n).visited?'Lanjutkan membaca':'Mulai belajar',true)+'</div>')+
+      '<div class="card card-continue"><div class="tag">Level '+(last.level+1)+' · Bab '+pad(last.n)+'</div><h2>'+esc(last.title)+'</h2>'+link(mode+'/'+last.n,drill?'Mulai latihan':status(last.n).visited?'Lanjutkan membaca':'Mulai belajar',true)+'</div>')+
       '<input type="search" placeholder="Cari nomor, judul, atau topik" aria-label="Cari bab"><section></section>'+
-      '<h2>Pendalaman dan arsip</h2><a href="../index.html?legacy=1">Advanced ICT, Fundamental Makro dan progres lama →</a>';
+      '<h2>Pendalaman dan arsip</h2><a class="archive-link" href="../index.html?legacy=1">Advanced ICT, Fundamental Makro dan progres lama<span>→</span></a>';
     function list(q){
       main.querySelector('section').innerHTML=levels.map((title,i)=>{
         const group=book.filter(c=>c.level===i);
         const rows=group.filter(c=>(pad(c.n)+' '+c.title+' '+title+' '+c.lesson).toLowerCase().includes(q));
         const a=i?ends[i-1]+1:1;
         if(q&&!rows.length)return '';
-        return '<details '+(q||i===last.level?'open':'')+'><summary>'+(i+1)+' · '+title+'<small>Bab '+pad(a)+'–'+ends[i]+' · '+group.filter(c=>status(c.n).read).length+' dibaca</small></summary>'+rows.map(c=>line(c,mode)).join('')+'</details>';
-      }).join('')||'<p>Bab tidak ditemukan.</p>';
+        const readCount=group.filter(c=>status(c.n).read).length;
+        const pct=Math.round((readCount/group.length)*100);
+        return '<details class="level-card" '+(q||i===last.level?'open':'')+'><summary><span class="level-badge">L'+(i+1)+'</span><span class="level-head">'+title+'<small>Bab '+pad(a)+'–'+ends[i]+' · '+readCount+'/'+group.length+' dibaca</small><span class="level-bar"><i style="width:'+pct+'%"></i></span></span><span class="level-chev" aria-hidden="true">›</span></summary>'+rows.map(c=>line(c,mode)).join('')+'</details>';
+      }).join('')||'<p class="dim">Bab tidak ditemukan.</p>';
     }
-    list('');main.querySelector('input').oninput=e=>list(e.target.value.trim().toLowerCase());
+    list('');
+    let searchTimer;
+    main.querySelector('input').oninput=e=>{
+      const val=e.target.value.trim().toLowerCase();
+      if(typeof setTimeout==='function'){
+        clearTimeout(searchTimer);
+        searchTimer=setTimeout(()=>list(val),140);
+      } else {
+        list(val);
+      }
+    };
   }
   function quiz(c,t){
     const area=main.querySelector('#quiz');
@@ -122,7 +156,7 @@
       (drill?'<div class="row"><a class="btn" href="lab/index.html#'+(c.n<=8?'tap':c.n<=14?'structure':c.n<=23?'hunt':c.n<=29?'fib':c.n<=35?'zone':c.n<=51?'replay':c.n<=55?'manage':'blind')+'">Berlatih di chart simulasi</a></div>':'')+
       '<article>'+renderText(drill?c.practice:c.lesson)+'</article>'+
       (drill?'<label>Jawaban praktik<textarea rows="4" placeholder="Catat keputusan dan bukti sebelum membuka pembahasan."></textarea></label><small>Catatan tersimpan di perangkat. Nilai praktik secara mandiri sesuai pembahasan.</small><section id="quiz"></section>':'<button id="done"></button>')+
-      '<div class="row">'+(drill?link('bab/'+c.n,'Kembali ke materi'):link('latihan/'+c.n,'Praktik dan kuis',true))+(c.n<book.length?link('bab/'+(c.n+1),'Bab '+pad(c.n+1)+' →'):link('progres','Lihat progres'))+'</div>';
+      '<div class="row">'+(c.n>1?link('bab/'+(c.n-1),'← Bab '+pad(c.n-1)):'')+(drill?link('bab/'+c.n,'Kembali ke materi'):link('latihan/'+c.n,'Praktik dan kuis',true))+(c.n<book.length?link('bab/'+(c.n+1),'Bab '+pad(c.n+1)+' →'):link('progres','Lihat progres'))+'</div>';
     const toggle=(id,k,on,off)=>{const b=main.querySelector(id);function paint(){b.textContent=t[k]?on:off;b.setAttribute('aria-pressed',!!t[k])}paint();b.onclick=()=>{t[k]=!t[k];paint();save()}};
     toggle('#mark','mark','★ Ditandai','☆ Tandai');
     if(drill){

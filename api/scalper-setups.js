@@ -239,7 +239,9 @@ function extractActivePoiList(context, m15Candles, m5Candles) {
         for (const z of m5Vis.ob.slice(-8)) addZone(z, 'M5');
       }
     }
-  } catch (_) {}
+  } catch (err) {
+    console.warn('[scalper-setups] Failed to collect context zones:', err?.message || err);
+  }
 
   return list;
 }
