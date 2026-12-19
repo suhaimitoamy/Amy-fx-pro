@@ -2,170 +2,170 @@
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 9 · Psikologi dan evaluasi · Probabilitas dan ketidakpastian
 
-## 1. Memisahkan keputusan dari hasil
-Ambil dua salinan grafik yang sama sampai pukul 16.00 WITA. Pada salinan A, candle berikutnya mencapai TP1. Pada salinan B, harga turun ke SL. Seandainya informasi sebelum pukul 16.00 identik, penilaian terhadap keputusan awal seharusnya juga identik.
+## 1. Memisahkan Kualitas Keputusan dari Hasil Akhir
 
-## 2. Empat kemungkinan dalam jurnal
-Buat dua kolom terpisah untuk kepatuhan dan hasil.
+Ambil dua salinan grafik yang identik sampai pukul `16.00` WITA. Pada salinan A, candle berikutnya langsung menyentuh TP1. Pada salinan B, harga berbalik menyentuh SL. Karena seluruh informasi yang tersedia sebelum pukul `16.00` sama persis, **penilaian terhadap kualitas keputusan awal wajib identik**.
 
+Di dalam jurnal, kepatuhan terhadap rencana dan hasil uang harus dicatat pada dua kolom terpisah sehingga membentuk empat kemungkinan evaluasi:
 
+| Kepatuhan proses | Hasil untung | Hasil rugi |
+|---|---|---|
+| **Patuh aturan** | Kemenangan berkualitas (ulangi proses) | Kerugian wajar (biaya probabilitas) |
+| **Melanggar aturan** | Kemenangan berbahaya (*bad reward*) | Pelanggaran merugikan (wajib koreksi) |
 
-## 3. Mau mengubah jawaban setelah melihat hasil?
+## 2. Mengapa Data Statistik Tidak Menjamin Satu Transaksi Tunggal
 
-> Simulasi XAU/USD, WITA. Ambil tiga baris K, L dan M dari [Bab 63](63-ujian-praktik-mandiri.md). Kalau kamu belum mengisinya, berhenti sebentar di sana. Latihan ini membutuhkan jawaban sebelum hasil diketahui.
+Data historis memperlihatkan bahwa konsep likuiditas dan konfirmasi bekerja secara probabilistik, bukan pasti:
 
-Saya akan memperlihatkan akhir tiga rekaman. Sebelum membukanya, salin nilai prosesmu di tempat yang tidak perlu kamu hapus. Di sebelahnya sisakan ruang untuk menulis hasil dalam uang.
+- Dalam pengujian *ICT Bootcamp* pada aset likuid, sekitar **80%** hari berjalan mengambil *high* atau *low* hari sebelumnya (`~84%` mingguan, `~86%` bulanan).
+- Pengujian mekanis 5 tahun (~3.200 transaksi dengan target `2:1 R:R`) menunjukkan pembelian buta di area *pullback* hanya menghasilkan *win rate* **`33%`** (impas sebelum biaya), sedangkan penambahan **model *trigger* (sweep → MSB → displacement → FVG)** meningkatkannya menjadi **`42%`** (`+26R` per 100 transaksi sebelum filter tambahan).
 
-Coba perhatikan reaksi pertamamu nanti. Saat sebuah keputusan yang kamu tolak ternyata diikuti gerakan panjang, apakah kamu mendadak merasa seharusnya tadi ada satu alasan lagi untuk masuk?
+Angka-angka tersebut berlaku pada **sampel besar**. Satu kekalahan tunggal tidak membuktikan sistem gagal, sebagaimana satu kemenangan pelanggaran tidak membuktikan kebiasaan buruk itu menguntungkan.
 
-## 4. Dua keputusan yang akan kita bandingkan
+## 3. Membandingkan Kepatuhan K dan M Sebelum Membuka Hasil
 
-Pada K, seorang peserta menunggu kontak dan konfirmasi, memeriksa biaya lalu mengambil BUY 2.460,00 dengan SL 2.458,00, TP1 tunggal 2.464,50 dan volume 0,10 lot. Risiko model 23,50 USD.
+> Simulasi XAU/USD, WITA. Gunakan tiga lembar K, L, dan M yang sudah dikunci pada [Bab 63](63-ujian-praktik-mandiri.md).
 
-Pada M, peserta lain mengambil BUY 2.389,70 meskipun kalender belum terverifikasi dan kontak pertama baru terjadi pada candle break. Ia menulis target 2.395,00. Kita tidak memiliki tiket risiko lengkap untuk tindakannya.
-
-Kepada siapa kamu akan memberi nilai lebih tinggi untuk **kepatuhan**? Tulis dulu dua fakta yang membuatmu memilih. Baru buka hasilnya.
+- **Pada K:** keputusan menunggu kontak dan konfirmasi, memeriksa biaya, lalu membuka BUY `2.460,00`, SL `2.458,00`, TP1 tunggal `2.464,50`, volume `0,10` lot (risiko `23,50 USD`).
+- **Pada M:** peserta hipotetis langsung mengambil BUY `2.389,70` walaupun kalender masih `UNVERIFIED`, kontak pertama baru terjadi pada candle *break*, dan tidak ada tiket risiko lengkap.
 
 <details>
 <summary>Akhir K · Selasa 14.40</summary>
 
-M5 berikut membuka di 2.460,00, high 2.460,40, low 2.457,80 dan close 2.458,30. Target tidak tercapai. Simulasi menyelesaikan BUY pada SL 2.458,00. Sepuluh troy ounce × kerugian 2,35 memberi **−23,50 USD atau −1R**.
+Candle M5 berikut membuka `2.460,00`, *high* `2.460,40`, *low* `2.457,80`, dan *close* `2.458,30`. Target tidak tercapai. Simulasi menutup BUY di SL `2.458,00`: `10 × (−2,35) =` **`−23,50 USD` (`−1R`)**.
 
-Buka kembali catatan sebelum transaksi. Adakah syarat yang ternyata sudah gagal pada 14.35? Jika satu-satunya alasanmu adalah low 14.40, tuliskan jam kedua angka itu berdampingan.
+Hasil negatif pada pukul `14.40` tidak mengubah fakta bahwa seluruh syarat pukul `14.35` sudah terpenuhi.
 
 </details>
 
 <details>
 <summary>Akhir M · Kamis 17.10</summary>
 
-Sesudah 16.50, harga bergerak naik dan akhirnya mencapai 2.395,00. Tangkapan layar akhir terlihat meyakinkan. Pada jalur yang mematuhi aturan, tidak ada transaksi dari sinyal 16.50. Pada jalur peserta yang melanggar, kita hanya mengetahui arah harga dan target yang kemudian tercapai. Tanpa riwayat eksekusi dan risiko lengkap kita tidak bisa mengesahkan laba dalam R.
-
-Coba tunjukkan bagian wick pada 17.10 yang membuat kalender 16.50 tiba-tiba terverifikasi. Tidak ada. Demikian pula jam kontak pertama tidak berubah.
+Harga bergerak naik dan menyentuh `2.395,00`. Pada jalur yang patuh aturan, tidak ada transaksi dari sinyal `16.50`. Pergerakan harga pada pukul `17.10` tidak pernah mengubah fakta bahwa kalender pukul `16.50` berstatus `UNVERIFIED` dan kontak pertama belum lengkap. Tanpa tiket risiko yang sah, pergerakan tersebut tidak boleh dicatat sebagai laba dalam satuan R.
 
 </details>
 
-## 5. Apa arti peluang di satu kejadian?
+## 4. Arti Rasio Imbal Hasil dan Batas Frekuensi Sampel
 
-Di K, rasio sekitar 1,77R menjelaskan ukuran hasil potensial dibanding risiko jika harga mencapai sasaran sesuai asumsi. Rasio itu tidak mengatakan peluang menang 77% atau bahwa satu kekalahan harus segera dibayar dengan kemenangan.
+Rasio `1,77R` pada rekaman K menggambarkan perbandingan potensi laba terhadap risiko bila target tercapai—bukan menyatakan peluang menang `77%` atau kewajiban bahwa kerugian kali ini akan langsung dibalas kemenangan berikutnya.
 
-Bayangkan sepuluh kartu hasil latihan. Enam bertuliskan menang dan empat rugi. Sebelum satu kartu dipilih secara acak dengan peluang sama, peluang mengambil kartu menang adalah enam dari sepuluh. Kamu tetap bisa mengambil kartu rugi pada pilihan pertama.
+Analogi sederhana: sebuah kantong berisi enam kartu menang dan empat kartu rugi. Sebelum kartu pertama ditarik secara acak, frekuensi kartu menang adalah `60%`, tetapi tarikan pertama tetap sangat mungkin berupa kartu rugi. Kesalahan eksekusi (seperti entry sebelum *close*) dapat langsung dikoreksi dari satu catatan, sedangkan penilaian terhadap kinerja strategi membutuhkan sampel yang cukup dan sebanding.
 
-Sekarang kembalikan perhatian ke chart. Kita bahkan belum tahu komposisi kartu untuk semua kondisi pasar yang akan datang. Kalau enam dari sepuluh contoh lama menang, kita baru punya frekuensi pada sepuluh contoh itu. Kualitas data, cara memilih kasus dan aturan yang dipakai perlu diperiksa. Satu hasil tidak bisa menyelesaikan semua pertanyaan tadi.
-
-Ada kesalahan yang bisa diperbaiki segera tanpa menunggu seratus transaksi. Kalau catatan menyebut entry sebelum close, jamnya bisa diperiksa sekarang. Untuk menilai pola hasil dari keputusan yang sesuai, kita perlu mengumpulkan contoh yang sebanding. Pisahkan dua jenis pekerjaan ini.
-
-## 6. Buka rekaman yang tersisa
+## 5. Membuka Rekaman L (Rabu `20.40–20.55`)
 
 <details>
 <summary>L · Rabu 20.40 sampai 20.55</summary>
 
-SELL L terisi 2.530,00. M5 pertama memiliki high 2.530,20 dan low 2.525,90. TP1 2.526,00 tercapai, setengah ditutup. Seorang peserta menulis, “Saya membiarkan sisanya berjalan sampai 20.55 karena sesudah candle pertama tidak ada lagi high yang mencapai BE 2.529,65.” Perhatikan kembali high candle pertama sebelum menerima cerita ini.
+SELL L terisi di `2.530,00`. Candle M5 pertama memiliki *high* **`2.530,20`** dan *low* `2.525,90`. TP1 `2.526,00` tercapai sehingga setengah posisi ditutup. Seorang peserta menulis: *“Sisa posisi dibiarkan sampai 20.55 karena sesudah candle pertama tidak ada high yang mencapai BE 2.529,65.”*
 
 </details>
 
 <details>
-<summary>Periksa apakah OHLC mendukung cerita itu</summary>
+<summary>Periksa apakah OHLC mendukung cerita tersebut</summary>
 
-High 2.530,20 pada candle pertama sudah di atas BE SELL. Dari empat harga kita tidak tahu apakah high terjadi sebelum atau sesudah TP1. Open berada di atas TP2. Sesuai asumsi replay konservatif, ketika TP1 tercapai dan rentang juga mengenai BE baru, sisa selesai pada BE pada candle itu. Jangan membiarkan sisa berjalan hanya karena kita ingin membaca hasil pukul 20.55.
+*High* `2.530,20` pada candle pertama sudah berada di atas BE SELL (`2.529,65`). Dari data empat harga OHLC tanpa urutan *tick*, tidak diketahui apakah *high* terjadi sebelum atau sesudah TP1. Sesuai asumsi *replay* konservatif, sisa posisi diselesaikan pada BE di candle tersebut.
 
-Bagian pertama menghasilkan 5 × 3,65 = 18,25 USD. Sisa pada BE model memberi nol. Total **+18,25 USD atau sekitar +0,78R**. Catat asumsi urutan. Jika tersedia riwayat pengisian nyata, simpan sebagai bukti terpisah.
+Hasil bagian pertama: `5 × 3,65 = 18,25 USD`. Sisa pada BE model: `0,00`. Total akhir: **`+18,25 USD` (`≈ +0,78R`)**. Asumsi urutan dan keterbatasan OHLC wajib ditulis di jurnal.
 
 </details>
 
-## Praktik · periksa dua catatan tanpa nama
+## Praktik · Menilai Dua Catatan Tanpa Nama
 
-Catatan P memakai semua syarat yang tersedia dan tetap pada risiko 1R. Catatan Q memindahkan SL lebih jauh setelah harga mendekat tanpa mengurangi posisi. Keduanya simulasi baru. Tulis nilai proses P dan Q sebelum membuka hasil.
+Catatan **P** mematuhi seluruh syarat dan menjaga risiko `1R`. Catatan **Q** melebarkan SL setelah harga mendekati batas tanpa mengurangi posisi. Keduanya merupakan simulasi baru.
 
 <details>
 <summary>Buka hasil yang berlawanan</summary>
 
-P berakhir −1R. Q pulih dan keluar +0,4R terhadap risiko awal. Tulis satu hal yang boleh dipertahankan dari P, satu hal yang harus diperbaiki dari Q dan satu kesimpulan yang belum bisa dibuat dari dua contoh ini.
+- **P** berakhir **`−1R`**.
+- **Q** pulih dan keluar **`+0,4R`** terhadap risiko awal.
 
 </details>
 
 <details>
 <summary>Nilai lima bukti</summary>
 
-1. P patuh berdasarkan bukti yang disediakan.
-2. Q melanggar batas yang sudah dikunci.
-3. Pertahankan pemeriksaan sebelum entry dan risiko awal P. Simpan rugi pada kolom hasil.
-4. Pada Q simpan keuntungan yang terjadi sekaligus tandai pelebaran SL. Latih keputusan saat harga mendekati batas.
-5. Dua hasil ini belum menetapkan peluang menang sistem atau membuktikan bahwa pelebaran SL menguntungkan.
+1. P patuh berdasarkan bukti sebelum entry.
+2. Q melanggar batas risiko yang sudah dikunci.
+3. Pertahankan pemeriksaan pra-entry dan disiplin risiko P; simpan `−1R` pada kolom hasil.
+4. Pada Q, simpan `+0,4R` pada kolom hasil tetapi tandai pelebaran SL sebagai pelanggaran yang wajib diperbaiki.
+5. Dua sampel ini belum membuktikan peluang menang sistem ataupun membenarkan kebiasaan melebarkan SL.
 
-Target empat dari lima. Kalau kamu memberi Q nilai lebih tinggi setelah melihat hasil, tukar kedua angka hasil dan baca lagi uraian tindakannya. Nilai kepatuhan seharusnya tetap.
+Sasaran minimal empat dari lima bukti.
 
 </details>
 
 ## Uji paham Bab 64
 
-**1.** Apa yang dinyatakan oleh RR awal K?
+**1.** Apa yang dinyatakan oleh rasio RR awal pada rekaman K?
 
 - **A.** Persentase kemenangan.
-- **B.** Perbandingan potensi hasil dengan risiko.
-- **C.** Jumlah kemenangan berikut.
+- **B.** Perbandingan potensi hasil terhadap risiko.
+- **C.** Jumlah kemenangan berikutnya.
 
 <details>
 <summary>Periksa 1</summary>
 
-**B.** Ukuran hasil dan peluang terjadinya adalah dua besaran berbeda.
+**B.** Ukuran pembayaran dan probabilitas kejadian adalah dua besaran berbeda.
 
 </details>
 
-**2.** M kemudian mencapai sasaran. Bagaimana menilai keputusan menunggu sebelumnya?
+**2.** Rekaman M kemudian mencapai sasaran harga. Bagaimana menilai keputusan menunggu pukul `16.50`?
 
-- **A.** Tetap sesuai informasi saat itu.
+- **A.** Tetap tepat sesuai informasi yang tersedia saat itu.
 - **B.** Otomatis salah.
 - **C.** Dicatat sebagai transaksi menang.
 
 <details>
 <summary>Periksa 2</summary>
 
-**A.** Pengaman dan urutan waktu belum terpenuhi ketika keputusan dibuat.
+**A.** Pengaman kalender dan urutan waktu belum terpenuhi ketika keputusan diambil.
 
 </details>
 
-**3.** Apa yang boleh langsung diperiksa dari satu transaksi?
+**3.** Kesalahan apa yang dapat langsung diperiksa dari satu catatan transaksi tunggal?
 
 - **A.** Peluang menang sepanjang tahun.
-- **B.** Hasil seratus transaksi berikut.
-- **C.** Apakah entry mendahului penutupan yang diwajibkan.
+- **B.** Hasil seratus transaksi berikutnya.
+- **C.** Apakah entry mendahului penutupan candle yang diwajibkan.
 
 <details>
 <summary>Periksa 3</summary>
 
-**C.** Bandingkan dua waktu yang terekam.
+**C.** Ketepatan waktu dapat diverifikasi langsung dari dua catatan jam.
 
 </details>
 
-**4.** Satu M5 memuat dua batas tanpa urutan tick. Apa yang harus dicatat?
+**4.** Satu candle M5 menyentuh dua batas tanpa urutan *tick*. Hal apa yang wajib dicatat?
 
 - **A.** Urutan yang paling menguntungkan.
-- **B.** Asumsi replay dan keterbatasan bukti.
-- **C.** High selalu terjadi dahulu.
+- **B.** Asumsi *replay* dan keterbatasan bukti OHLC.
+- **C.** Anggapan bahwa *high* selalu terjadi lebih dahulu.
 
 <details>
 <summary>Periksa 4</summary>
 
-**B.** OHLC tidak menetapkan urutan lengkap.
+**B.** Data OHLC tidak merekam urutan detik demi detik.
 
 </details>
 
-**5.** Enam kemenangan dalam sepuluh transaksi menyatakan apa?
+**5.** Enam kemenangan dari sepuluh transaksi menyatakan...
 
-- **A.** Frekuensi dalam sampel itu.
-- **B.** Jaminan transaksi berikut.
-- **C.** Kewajiban menang setelah rugi.
+- **A.** Frekuensi di dalam sampel sepuluh transaksi tersebut.
+- **B.** Jaminan transaksi berikutnya.
+- **C.** Kewajiban menang sesudah satu kekalahan.
 
 <details>
 <summary>Periksa 5</summary>
 
-**A.** Kita perlu memeriksa bagaimana sampel dibentuk sebelum menarik kesimpulan lebih luas.
+**A.** Kesimpulan yang lebih luas menuntut sampel yang jauh lebih besar dan seragam.
 
 </details>
 
-Target teori empat dari lima. Simpan juga kalimat pertama yang muncul ketika M mencapai tujuan tanpa kita. Di Bab 65 kita akan memutar kembali bagian ketika harga baru mulai menjauh dan tanganmu masih bisa mengubah tiket.
+Catat nilai teori terpisah dengan sasaran minimal empat dari lima.
 
----
+## Melanjutkan ke Godaan Mengejar Harga
+
+Melihat rekaman M mencapai tujuan tanpa membawa posisi sering memunculkan dorongan untuk tidak melewatkan pergerakan berikutnya. Pada [Bab 65](65-fomo-dan-chasing.md), biaya nyata dari mengejar harga (**FOMO dan *chasing***) diukur secara tepat dengan angka.
 
 <details>
 <summary>Catatan untuk perancang latihan dan pemeriksa materi</summary>

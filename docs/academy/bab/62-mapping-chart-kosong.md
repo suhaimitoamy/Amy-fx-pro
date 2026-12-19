@@ -2,49 +2,49 @@
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 8 · Full trading model · Mapping chart kosong
 
-## 1. Urutan menggambar peta
-Mulai dengan waktu dan sumber data. Setelah arah H4/H1 diketahui, gambar batas mayor M15 dan EQ. Tambahkan likuiditas tersisa, lalu sisakan POI prioritas. Buka M5 untuk menandai kontak dan konfirmasi. Setiap garis perlu punya tugas yang dapat kamu sebutkan.
+## 1. Urutan Membangun Peta dan Daftar Periksa *Daily Bias*
 
-## 2. Uji dengan menghapus satu lapisan
-Sembunyikan kotak POI. Apakah arah besar masih bisa dijelaskan? Sembunyikan M5. Apakah kamu masih bisa menunjukkan lokasi pantau? Kini sembunyikan tanda waktu. Bagian mana dari keputusan yang kehilangan bukti?
+Peta pasar yang dapat diaudit selalu dibangun dari kerangka besar menuju rincian kecil (*top-down*):
 
-Peta yang bisa diperiksa menghubungkan setiap angka dengan sumber dan waktu. Simpan salinan sebelum membuka candle lanjutan agar kamu dapat mengulang pemeriksaan tanpa mengandalkan ingatan.
+1. **Waktu dan kesehatan data:** pastikan sesi terbuka, data segar, kalender aman, dan batas harian tidak terkunci.
+2. **Peta HTF (*Daily Bias*):** tandai *Draw on Liquidity* (DOL) utama, periksa arah pivot H4 dan H1 yang sudah tertutup, serta kenali posisi penutupan candle sebelumnya terhadap rentangnya.
+3. **Bingkai M15:** tarik *dealing range* dari *swing* mayor M15 yang sah beserta titik tengah keseimbangan (**EQ 50%**).
+4. **Likuiditas dan zona prioritas:** tandai level yang masih utuh (*unspent*) dan yang sudah terambil (*spent*), lalu saring zona **OB/FVG/OTE** sesuai bias.
+5. **Konfirmasi M5:** periksa kontak pertama setelah zona sah tersedia, lalu tunggu rangkaian konfirmasi struktur sebelum menilai tiket.
 
-## 3. Gambar dulu, baru nyalakan Mapping
+Pengujian sederhana untuk memeriksa kekuatan peta adalah menghapus satu lapisan: bila kotak POI disembunyikan, arah besar harus tetap dapat dijelaskan; bila penanda waktu disembunyikan, bukti kapan zona dan *range* sah terbentuk menjadi hilang.
 
-> Simulasi baru XAU/USD, Kamis 11.30 WITA. Sesudah [Bab 61](61-berita-dan-no-trade.md) kamu tetap boleh melihat jam, kesehatan data dan pengaman. Sesi terbuka, data lengkap, kalender latihan SAFE dan jurnal tidak terkunci.
+## 2. Membangun Peta dari Data Mentah (Kamis `11.30` WITA)
 
-Biasanya begitu chart terbuka, matamu langsung mencari kotak yang diberi warna. Hari ini kita akan melihat apakah kamu bisa menjelaskan dari mana kotak itu berasal ketika warnanya saya hilangkan.
+> Simulasi baru XAU/USD, Kamis `11.30` WITA. Sesi terbuka, data lengkap, kalender latihan `SAFE`, dan jurnal tidak terkunci.
 
-Ambil kertas atau gunakan kolom catatan praktik. Buat tiga bagian kecil untuk apa yang terlihat, keputusanmu dan bukti yang akan membatalkannya. Jangan hapus catatan pertama setelah melihat jawaban. Selisih antara gambar pertama dan gambar pemeriksa justru bagian terpenting latihan ini.
+Catat terlebih dahulu setiap temuan dalam tiga kolom terpisah: (1) bukti yang terlihat, (2) keputusan, dan (3) batas pembatalan. Simpan catatan awal sebelum membuka pembahasan agar selisih pertama dapat dilacak dengan tepat.
 
-## 4. Mulai dengan chart yang paling sepi
+## 3. Memeriksa Pasangan Pivot Mayor H4 dan H1
 
-Tanpa panah arah, kamu melihat pasangan pivot mayor berikut. Angka kiri lebih lama. Semua pivot sudah diketahui dan tidak ada break mayor yang mengubah arah sesudah pasangan terakhir.
+Semua pivot berikut sudah terkonfirmasi tanpa *break* mayor tambahan sesudah pasangan terakhir:
 
 | Seri | High | Low |
 |---|---|---|
-| H4 | 2.550 → 2.534 | 2.498 → 2.486 |
-| H1 | 2.532 → 2.524 | 2.502 → 2.496 |
+| H4 | `2.550 → 2.534` | `2.498 → 2.486` |
+| H1 | `2.532 → 2.524` | `2.502 → 2.496` |
 
-Pada pukul 11.30, H4 yang dibuka 08.00 masih berjalan. H1 berlabel 10.00 sudah selesai. Simpan dua waktu akhir seri yang sah dan satu arah. Sekarang tutupi tabel ini supaya kamu tidak memindahkan batas H4 langsung ke M15.
+Pada pukul `11.30`, candle H4 yang dibuka `08.00` masih berjalan (`08.00–12.00`), sedangkan candle H1 yang dibuka `10.00` sudah selesai pukul `11.00`.
 
-## 5. Gambar bingkai M15
+## 4. Bingkai M15 dan Level Likuiditas
 
-High mayor terakhir 2.520,00 diketahui 09.30. Low mayor terakhir 2.500,00 diketahui 10.00. Harga sekarang dan close terakhir 2.508,00. Ada empat garis yang belum diberi warna.
+*High* mayor M15 `2.520,00` diketahui pukul `09.30` dan *low* mayor `2.500,00` diketahui pukul `10.00`. Harga sekarang dan *close* terakhir berada di **`2.508,00`**.
 
 | Harga | Bukti pada 11.30 |
 |---|---|
-| 2.517,00 | High internal utuh |
-| 2.507,00 | Low yang disamai lagi pukul 11.20 |
-| 2.505,00 | Low minor M5 utuh |
+| 2.517,00 | *High* internal utuh |
+| 2.507,00 | *Low* yang disamai lagi pukul `11.20` |
+| 2.505,00 | *Low* minor M5 utuh |
 | 2.500,00 | Batas bawah utama utuh |
 
-Tentukan lokasi harga dalam persen dan satu tujuan. Jika kamu menggambar arah turun tetapi mencari SELL di bawah harga sekarang, buka bentangan garis dari low sampai high. Tandai di mana separuh atas dimulai.
+## 5. Mengkonstruksi FVG dan Irisan OB Secara Manual
 
-## 6. Bangun kotaknya dari harga
-
-M15 pukul 10.15, 10.30 dan 10.45 memuat tiga candle berurutan. Berikut bagian yang relevan dari riwayat lengkap.
+Tiga candle M15 berurutan tercatat sebagai berikut:
 
 | Buka | High | Low | Close |
 |---|---:|---:|---:|
@@ -52,127 +52,121 @@ M15 pukul 10.15, 10.30 dan 10.45 memuat tiga candle berurutan. Berikut bagian ya
 | 10.30 | 2.515,60 | 2.512,00 | 2.512,20 |
 | 10.45 | 2.513,00 | 2.508,40 | 2.509,00 |
 
-Di sebelah kiri potongan ini mesin struktur sudah memvalidasi satu OB SELL dari candle lebih awal dengan low 2.514,00 dan high 2.518,00. OB itu baru dikonfirmasi oleh break pada penutupan 10.45. Tidak ada pengisian penuh atau kunjungan kedua. OTE SELL yang tersedia 2.514,60–2.516,20. Ada OB BUY utuh di 2.501,00–2.503,00. Ini seluruh kandidat latihan.
+Mesin struktur memvalidasi satu **OB SELL** di **`2.514,00–2.518,00`** yang baru terkonfirmasi oleh *break* pada penutupan **`10.45`** tanpa pengisian penuh ataupun kunjungan kedua. **OTE SELL** berada di `2.514,60–2.516,20`, dan terdapat **OB BUY** utuh di `2.501,00–2.503,00`.
 
-Ambil low candle kiri dan high candle kanan. Gambarkan ruang kosongnya, lalu cari bagian yang juga dimiliki OB. Tulis kapan gabungan baru bisa diketahui. Kalau kamu menulis 10.45, lihat lagi apakah angka itu jam buka atau tutup candle kanan.
+## Praktik · Mengunci Sepuluh Tanda Sebelum Membuka Pembanding
 
-## Praktik · kunci sepuluh tanda sebelum membuka pembanding
-
-Sesudah 11.00 sampai 11.30, high tertinggi M5 adalah 2.512,90. ATR14 M5 pada 11.30 sebesar 1,50. Tidak ada rencana tertunda. Tutup seluruh pembahasan dan buat ulang peta dari catatanmu.
-
-Simpan waktu H4 dan H1, arah, batas dan EQ, persentase, tujuan, FVG, POI, waktunya, zona lawan dan keputusan. Sertakan batas yang akan menggugurkan gabungan. Beri garis bawah pada satu bagian yang paling kamu ragukan.
+Sesudah pukul `11.00` sampai `11.30`, *high* tertinggi M5 adalah **`2.512,90`** dan ATR14 M5 pada `11.30` sebesar **`1,50`**. Kuncilah kesepuluh tanda berikut: waktu H4/H1, arah bias, batas dan EQ, persentase harga, tujuan, FVG, POI prioritas, waktu ketersediaan, zona lawan/batas batal, serta keputusan akhir.
 
 <details>
 <summary>Nyalakan lapisan waktu dan struktur</summary>
 
-1. H4 terakhir berakhir **08.00**, H1 terakhir **11.00**. Pada 11.30 kelompok H4 08.00–12.00 belum lengkap.
-2. High dan low mayor kedua seri turun. Bias **SELL**.
-3. Range M15 2.500,00–2.520,00 tersedia 10.00. EQ 2.510,00.
-4. Harga 8,00 dari dasar pada rentang 20,00, yaitu **40%**. Harga ada di discount. Lokasi SELL yang kita tunggu berada lebih tinggi.
+1. H4 tertutup terakhir berakhir **`08.00`**, H1 berakhir **`11.00`** (kelompok H4 `08.00–12.00` belum selesai).
+2. *High* dan *low* mayor kedua seri sama-sama turun → bias **`SELL`**.
+3. *Dealing range* M15 **`2.500,00–2.520,00`** tersedia pukul `10.00`, dengan **EQ `2.510,00`**.
+4. Harga `2.508,00` berada `8,00` dari dasar rentang `20,00` (**`40%`**, zona *discount*). Lokasi SELL ideal berada lebih tinggi di zona *premium*.
 
 </details>
 
 <details>
-<summary>Nyalakan lapisan liquidity dan zona</summary>
+<summary>Nyalakan lapisan likuiditas dan zona</summary>
 
-5. Low 2.507,00 sudah diambil. Tujuan terdekat **2.505,00**. Batas 2.500,00 tetap terlihat lebih jauh.
-6. High kanan 2.513,00 lebih rendah daripada low kiri 2.515,00. FVG SELL membentang **2.513,00–2.515,00**.
-7. OB dan FVG berbagi **2.514,00–2.515,00**. Sebagian mengenai OTE. Pertahankan seluruh irisan.
-8. Candle kanan selesai 11.00. Saat itu OB sudah diketahui dan range tersedia. Mulai periksa kontak gabungan sejak 11.00.
-9. OB BUY di 2.501,00–2.503,00 diberi peran reaksi. Di atas, high mencapai 2.515,00 akan menghabiskan FVG sehingga gabungan harus dilepas dan OB dinilai ulang.
-
-</details>
-
-<details>
-<summary>Buka keputusan saat jam masih 11.30</summary>
-
-10. High sesudah pembentukan belum mencapai 2.514,00. Jarak harga sekarang 6,00, lebih dari ATR 1,50. **WATCH**, tunggu. Kita belum punya bukti kedatangan pada POI.
-
-Target delapan dari sepuluh. Jika kamu memilih entry sebelum kontak, perbaiki keputusan itu meski sembilan tanda lain tepat. Simpan dua versi catatan agar letak kesalahan bisa ditelusuri.
+5. *Low* `2.507,00` sudah terambil pukul `11.20`. Tujuan terdekat adalah **`2.505,00`**, sementara batas utama `2.500,00` berada lebih jauh.
+6. *High* candle kanan (`2.513,00`) lebih rendah dari *low* candle kiri (`2.515,00`). **FVG SELL** membentang pada **`2.513,00–2.515,00`**.
+7. Irisan OB (`2.514,00–2.518,00`) dan FVG (`2.513,00–2.515,00`) adalah **`2.514,00–2.515,00`** (sebagian menyentuh OTE; seluruh irisan dipertahankan).
+8. Candle kanan selesai pukul **`11.00`**, saat OB dan *range* sudah sah diketahui. Pemeriksaan kontak gabungan dimulai sejak `11.00`.
+9. OB BUY `2.501,00–2.503,00` diberi peran **zona reaksi**. Apabila *high* mencapai `2.515,00`, FVG habis terisi sehingga gabungan dilepas dan OB dinilai ulang.
 
 </details>
 
 <details>
-<summary>Jika gambarmu berbeda, temukan selisih pertama</summary>
+<summary>Buka keputusan pada pukul 11.30</summary>
 
-Misalnya kamu menggambar 2.513,00–2.515,00. Saya tidak akan meminta kamu mengulang H4 jika arahnya sudah benar. Ketuk 2.513,50. FVG ada di sana, OB belum. Ulangi hanya pekerjaan mencari irisan.
+10. *High* M5 sesudah `11.00` baru mencapai `2.512,90` (belum menyentuh `2.514,00`). Jarak harga saat ini `6,00`, lebih besar dari ATR `1,50`. Status keputusan: **`WATCH` (tunggu)**.
 
-Jika kamu menulis 2.507,00 sebagai tujuan, kembalikan waktu sampai sebelum 11.20. Periksa kapan garis itu seharusnya hilang. Membandingkan grafik sebelum 11.20 dengan jawaban 11.30 akan memberi kesan seolah mesin mengganti pilihannya tanpa alasan.
+Target minimal delapan dari sepuluh tanda. Jika sebelumnya memilih entry sebelum kontak, perbaiki keputusan tersebut meskipun sembilan tanda lain sudah benar.
 
-Sekarang uji ulang dengan mengubah satu masukan. Andaikan OB SELL baru dimulai di 2.515,00, ujung atas tetap 2.518,00. Kedua bentuk hanya bertemu pada satu harga. Tidak ada lebar untuk membentuk gabungan. Keduanya mengenai OTE, sehingga pada harga 2.508,00 FVG tunggal yang lebih dekat dipilih. Tepi pertama kini 2.513,00.
+</details>
+
+<details>
+<summary>Menguji variasi ketika OB SELL dimulai di 2.515,00</summary>
+
+Jika tepi bawah OB SELL digeser ke `2.515,00` (atas tetap `2.518,00`), OB dan FVG `2.513,00–2.515,00` hanya bertemu di **satu titik harga** tanpa lebar positif. Irisan gabungan tidak terbentuk. Karena keduanya sama-sama menyentuh OTE, pada harga `2.508,00` kandidat tunggal yang lebih dekat (**FVG `2.513,00–2.515,00`**) dipilih terlebih dahulu.
 
 </details>
 
 ## Uji paham Bab 62
 
-**1.** Mengapa catatan awal tetap disimpan setelah membuka pembanding?
+**1.** Mengapa catatan peta awal wajib disimpan sebelum membuka pembanding?
 
-- **A.** Agar bisa menemukan keputusan pertama yang berbeda.
-- **B.** Agar semua jawaban dinilai benar.
-- **C.** Agar jam penutupan bisa diganti.
+- **A.** Agar dapat melacak keputusan pertama yang berbeda.
+- **B.** Agar semua jawaban otomatis dinilai benar.
+- **C.** Agar jam penutupan candle dapat diubah.
 
 <details>
 <summary>Periksa 1</summary>
 
-**A.** Perbedaan pertama membantu menentukan bagian yang perlu dilatih.
+**A.** Perbedaan pertama menunjukkan bagian analisis yang paling perlu dilatih.
 
 </details>
 
-**2.** Pada 11.30 kapan H4 berjalan selesai dalam simulasi ini?
+**2.** Pada pukul `11.30`, kapan candle H4 yang sedang berjalan selesai?
 
-- **A.** 11.00.
-- **B.** 12.00.
-- **C.** 11.30.
+- **A.** `11.00`.
+- **B.** `12.00`.
+- **C.** `11.30`.
 
 <details>
 <summary>Periksa 2</summary>
 
-**B.** Kelompok dimulai pukul 08.00 dan memerlukan empat jam lengkap.
+**B.** Kelompok `08.00` membutuhkan empat jam lengkap hingga `12.00`.
 
 </details>
 
 **3.** Apa yang membentuk batas bawah gabungan SELL pada contoh utama?
 
-- **A.** Low range.
+- **A.** *Low* dari *dealing range*.
 - **B.** Batas bawah OTE.
-- **C.** Batas bawah OB yang lebih tinggi dari dasar FVG.
+- **C.** Batas bawah OB (`2.514,00`) yang lebih tinggi dari dasar FVG (`2.513,00`).
 
 <details>
 <summary>Periksa 3</summary>
 
-**C.** Pada 2.514,00 kedua bentuk mulai hadir bersama.
+**C.** Di titik `2.514,00` kedua bentuk zona mulai tumpang tindih.
 
 </details>
 
-**4.** Dua zona hanya bertemu pada satu harga. Bagaimana hasil uji gabungan?
+**4.** Dua zona hanya bersentuhan di satu titik harga. Bagaimana hasil uji gabungannya?
 
 - **A.** Tidak terbentuk irisan berlebar positif.
-- **B.** Otomatis prioritas pertama.
-- **C.** Selalu gunakan seluruh OB.
+- **B.** Otomatis menjadi prioritas pertama.
+- **C.** Seluruh area OB dipakai otomatis.
 
 <details>
 <summary>Periksa 4</summary>
 
-**A.** Masing-masing masih dapat diuji sebagai kandidat tunggal.
+**A.** Keduanya tetap dapat dievaluasi sebagai zona tunggal terpisah.
 
 </details>
 
-**5.** Apa syarat membandingkan dua peta secara adil?
+**5.** Apa syarat agar perbandingan dua peta grafik bersifat adil?
 
-- **A.** Warna identik.
-- **B.** Waktu berhenti dan masukan yang sama.
-- **C.** Hasil akhir sudah terlihat.
+- **A.** Warna garis yang identik.
+- **B.** Waktu berhenti dan masukan data yang sama.
+- **C.** Hasil akhir pergerakan harga sudah terlihat.
 
 <details>
 <summary>Periksa 5</summary>
 
-**B.** Satu candle tambahan dapat mengubah daftar yang masih tersedia.
+**B.** Tambahan satu candle saja dapat mengubah daftar level valid yang masih tersedia.
 
 </details>
 
-Target teori empat dari lima. Di Bab 63 saya tidak akan membagi jawaban menjadi lapisan. Kamu akan mengunci tiga keputusan pada tiga rekaman asing sebelum melihat satu pun hasil.
+Catat nilai teori terpisah dari praktik sepuluh tanda dengan sasaran minimal empat dari lima.
 
----
+## Melangkah ke Ujian Praktik Mandiri
+
+Pada [Bab 63](63-ujian-praktik-mandiri.md), tidak ada pembagian lapisan bantuan. Tiga rekaman baru (K, L, dan M) dikerjakan secara utuh untuk mengunci keputusan sebelum satu pun hasil masa depan dibuka.
 
 <details>
 <summary>Catatan untuk perancang latihan dan pemeriksa materi</summary>

@@ -2,131 +2,113 @@
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 9 · Psikologi dan evaluasi · FOMO dan chasing
 
-## 1. Di mana rasa tertinggal mulai mengubah keputusan?
-Harga baru saja meninggalkan area tunggu. Kamu takut kehilangan kesempatan dan mulai menghitung potensi hasil dari harga entry lama. **FOMO** menggambarkan rasa takut itu. **Chasing** dapat terlihat ketika kamu menerima harga baru meski syarat tiket sudah gagal.
+## 1. Membedakan Perasaan dari Tindakan Eksekusi
 
-## 2. Mengukur ongkos mengejar satu dolar
-Acuan BUY 2.400, SL 2.398, TP1 2.404 dan biaya 0,35. RR net awal sekitar 1,55. Ketika harga menjadi 2.401, hasil bersih yang tersisa 2,65 dan risiko net 3,35. Rasionya kini sekitar 0,79.
+Ketika harga meninggalkan area tunggu dengan cepat tanpa membawa posisi, sering muncul rasa takut tertinggal peluang yang disebut **Fear of Missing Out (FOMO)**. Perasaan ini wajar dialami. Kesalahan baru terjadi ketika perasaan tersebut berubah menjadi tindakan **chasing**—yakni menerima harga masuk baru di luar rencana sehingga syarat rasio, jarak, atau struktur tiket sudah gagal.
 
-Tutup bagian kanan replay. Catat keputusan berdasarkan angka kedua. Buka kembali grafik setelah jawaban tersimpan dan periksa apakah kamu tergoda mengubahnya ketika melihat target tercapai.
+Kerangka *ICT Bootcamp* mengingatkan dua jebakan yang memperkuat perilaku *chasing*:
 
-## 3. Harga menjauh saat kamu baru selesai menghitung
+- **Mentalitas lotre (*lottery brain*):** memperlakukan pasar seperti perburuan jackpot tunggal daripada bisnis berbasis probabilitas.
+- **Efek kasino (*sometimes the casino pays*):** ketika tindakan mengejar harga buruk sesekali berakhir profit, lonjakan dopamin memperkuat kebiasaan salah tersebut.
 
-> Simulasi XAU/USD, WITA. Bawa catatan tentang M dari [Bab 64](64-probabilitas-dan-ketidakpastian.md). Kita akan membandingkannya dengan tiket lain yang semula memiliki konfirmasi sah.
+## 2. Mengukur Ongkos Mengejar Satu Dolar
 
-Kamu baru saja melihat harga bergerak ke sasaran tanpa membawa posisimu. Sekarang ada gerakan kedua. Di kepala muncul kalimat, “Kalau kali ini saya menunggu lagi, nanti kejadian tadi terulang.”
+Pada tiket BUY XAU/USD dengan acuan `2.400,00`, SL `2.398,00`, TP1 `2.404,00`, dan biaya `0,35`, nilai RR net awal sekitar **`1,55`**. Apabila harga sudah naik menjadi **`2.401,00`**:
 
-Saya tidak akan menyuruh kamu menghilangkan pikiran itu. Saya ingin kamu menyelesaikan kalimat berikut dengan angka.
+- Hasil bersih tersisa menyusut menjadi `3,00 − 0,35 = 2,65`.
+- Risiko bersih membesar menjadi `3,00 + 0,35 = 3,35`.
+- Rasio turun tajam menjadi `2,65 ÷ 3,35 ≈` **`0,79`**.
 
-“Ketika saya mulai merasa terlambat, harga yang tertulis pada rencana saya … dan harga yang hendak saya pakai sekarang …”
+Menggeser harga masuk sejauh satu dolar saja langsung merusak keunggulan matematis transaksi.
 
-## 4. Tunjukkan di mana keputusan mulai berubah
+## 3. Saat Harga Menjauh Sebelum Rencana Tersentuh
 
-Pada M kita bahkan belum memiliki konfirmasi yang memenuhi urutan. Sekarang buka salinan tiket lain dari Bab 60. Semua pengaman lolos. Ada alasan teknikal untuk mengamati BUY. Tepat setelah 17.45, layar menunjukkan 2.417,00 sehingga kita menunggu kembali ke 2.416,35. SL 2.415,10 dan TP1 2.420,50. Biaya 0,35.
+> Simulasi XAU/USD, WITA. Melanjutkan konteks [Bab 64](64-probabilitas-dan-ketidakpastian.md) pada salinan tiket [Bab 60](60-trading-plan-lengkap.md).
 
-M5 berikut masih berjalan. Pada 17.47 harga bergerak ke 2.418,00 tanpa pernah kembali ke acuan. Kamu membuka formulir dan mulai mengganti angka 2.416,35 dengan 2.418,00.
-
-Berhenti di sini. Apa yang baru saja berubah di peta selain harga? Adakah informasi struktur baru yang sudah selesai? Adakah level pertama yang sudah gugur?
+Tepat pukul `17.45`, layar menampilkan `2.417,00`, sehingga tiket menunggu *retracement* ke **`2.416,35`**. SL berada di `2.415,10`, TP1 `2.420,50`, dan biaya `0,35`. Pada `17.47`, candle M5 yang masih berjalan bergerak naik ke **`2.418,00`** tanpa pernah kembali ke acuan.
 
 <details>
-<summary>Ukur apa yang hilang saat angka diganti</summary>
+<summary>Ukur apa yang hilang ketika harga 2.416,35 diganti menjadi 2.418,00</summary>
 
-| Harga BUY | Risiko net | Ruang net ke TP1 |
-|---|---:|---:|
-| 2.416,35 | 1,60 | 3,80 |
-| 2.418,00 | 3,25 | 2,15 |
+| Harga BUY | Risiko net | Ruang net ke TP1 | RR net |
+|---|---:|---:|---:|
+| 2.416,35 | 1,60 | 3,80 | 2,375 |
+| 2.418,00 | 3,25 | 2,15 | ≈ 0,66 |
 
-Harga baru berjarak 1,65 dari acuan kembali. Rasio turun dari 2,375 menjadi sekitar **0,66**. Sepuluh troy ounce yang semula memerlukan anggaran 16,00 USD kini memerlukan 32,50 USD.
-
-Belum ada kontak dengan harga rencana dan belum ada candle kanan selesai. Yang bertambah hanya keinginan untuk ikut bergerak. Batalkan perubahan formulir. Selama tiket masih berlaku, tunggu sesuai syarat.
+Harga baru berjarak `1,65` dari acuan kembali. Risiko uang untuk `10` troy ounce melonjak dari **`16,00 USD`** menjadi **`32,50 USD`**. Tidak ada struktur baru yang selesai dan level TP1 tidak berubah; satu-satunya hal yang bertambah hanyalah keinginan untuk ikut bergerak.
 
 </details>
 
-Rasa takut ketinggalan kesempatan sering disebut **fear of missing out**, disingkat FOMO. Dalam catatan ini kamu bisa mengaku merasakannya tanpa melakukan kesalahan eksekusi. Ketika kamu memindahkan harga masuk untuk menyusul gerakan sambil meninggalkan syarat rencana, tindakannya disebut **chasing**. Kita bisa memeriksa tindakan itu dari dua angka dan satu waktu.
+## 4. Mengapa Menurunkan Ukuran Lot Tidak Memperbaiki *Chasing*
 
-## 5. Mengapa menurunkan lot belum menyelesaikan masalah?
-
-Bayangkan kamu mengurangi volume menjadi 0,04 lot. Empat troy ounce × 3,25 = 13 USD. Sekarang angka uang kembali di bawah batas 16 USD. Apakah kamu boleh memakai harga 2.418,00?
+Apabila volume diturunkan menjadi `0,04` lot (`4` troy ounce × `3,25` = `13,00 USD`) agar kembali di bawah batas uang `16,00 USD`, apakah harga `2.418,00` menjadi layak?
 
 <details>
-<summary>Buka dua kolom yang tetap gagal</summary>
+<summary>Periksa dua syarat yang tetap gagal</summary>
 
-Harga belum kembali sesuai metode. RR tetap 2,15 ÷ 3,25. Jika mengalikan kedua sisi dengan empat, hasilnya 8,60 ÷ 13,00. Perbandingannya tetap sekitar 0,66.
-
-Bila kamu tergoda memindahkan target ke 2.430,00, ketuk 2.420,50. Level valid itu masih utuh. Menghilangkannya dari formulir tidak menghilangkannya dari chart.
+Tidak. Harga belum kembali sesuai metode, dan perbandingan hasil terhadap risiko tetap `8,60 ÷ 13,00 ≈` **`0,66`**. Menggeser TP1 ke `2.430,00` juga keliru karena level likuiditas valid `2.420,50` masih utuh di grafik.
 
 </details>
 
-Sekarang kita perlu membedakan tindakan tadi dari perubahan harga yang memang diperbolehkan. Kalau pada saat pertama memeriksa sinyal harga sedikit berbeda dari close tetapi masih lolos metode, jarak, rasio, risiko dan pengaman, perbedaan itu sendiri belum membuktikan chasing. Periksa aturan mana yang ditinggalkan sebelum memberi label.
+Perlu dibedakan pula antara *chasing* dan selisih kecil yang masih diizinkan. Apabila pada saat pemeriksaan pertama harga berbeda tipis dari *close* tetapi tetap lolos metode, toleransi jarak, rasio, risiko, dan pengaman, selisih tersebut bukan pelanggaran.
 
-## 6. Satu akhir yang membuatmu ingin mencoba lagi
+## 5. Kapan Status Menunggu Berakhir?
 
 <details>
-<summary>Majukan sampai 17.50</summary>
+<summary>Majukan ke penutupan 17.50</summary>
 
-M5 17.45–17.50 mencatat low 2.416,70, high 2.420,60 dan close 2.419,90. Selama interval ini tidak ada harga yang mencapai 2.416,35. Lima menit berikutnya harga turun persis ke 2.416,35.
-
-Kapan status menunggu berakhir? Apakah kamu boleh mengaktifkan lagi tiket yang sama begitu angka yang kamu tunggu akhirnya tampil?
+Candle M5 pukul `17.45–17.50` mencatat *low* `2.416,70`, *high* **`2.420,60`**, dan *close* `2.419,90`. Lima menit berikutnya harga turun kembali tepat ke `2.416,35`.
 
 </details>
 
 <details>
-<summary>Periksa alasan berhenti</summary>
+<summary>Periksa alasan berakhirnya tiket</summary>
 
-Pada 17.50 kita sudah bisa membuktikan TP1 dicapai lebih dahulu. Simpan **MISSED**, tidak ada pengisian. Pada 17.55 angka yang sama muncul dalam keadaan berbeda. Tujuan tiket lama sudah terambil. Kita perlu pemeriksaan baru.
+Pada pukul `17.50`, TP1 `2.420,50` sudah tercapai lebih dahulu sebelum harga menyentuh acuan masuk. Status tiket berakhir sebagai **`MISSED`** tanpa pengisian. Kembalinya harga ke `2.416,35` pada `17.55` terjadi dalam keadaan tujuan awal sudah terambil sehingga tiket lama tidak boleh diaktifkan kembali.
 
-Tulis “target dicapai sebelum entry” di catatan keputusan. Jangan menuliskan 38 USD sebagai uang yang hilang. Angka itu mengandaikan kamu terisi di harga yang tidak pernah tersedia selama tiket masih berlaku.
-
-</details>
-
-## Praktik · tiga pesan dari satu grup belajar
-
-Simulasi SELL baru. Close acuan 2.530,00, SL 2.532,00, TP1 2.526,00, biaya 0,35 dan toleransi direct 0,80. Dorongan biasa. Setiap pesan berasal dari salinan terpisah. Semua pengaman lolos dan volume telah disesuaikan dengan anggaran ketika diperlukan.
-
-- **Sari** memeriksa pertama kali di 2.529,80, memperoleh RR sekitar 1,55 dan memakai direct setelah seluruh pemeriksaan lolos.
-- **Rafi** sudah menunggu retracement ke 2.531,00. Ia melihat harga turun ke 2.528,60 tanpa kontak, lalu membuka SELL karena takut terlambat.
-- **Dina** ingin ikut di 2.528,60, membaca lagi tiketnya dan tetap menunggu. TP1 akhirnya tercapai sebelum kontak.
-
-Nilai tiga tindakan, tunjukkan satu hitungan yang membedakannya dan tulis satu kalimat yang akan kamu gunakan ketika berada di posisi Dina.
-
-<details>
-<summary>Cocokkan bukti tanpa menebak perasaan orang lain</summary>
-
-1. Selisih 0,20 Sari lolos jarak. Keputusan akhirnya masih bergantung pada pembagian di langkah empat.
-2. Rafi mengganti metode dan mengejar tanpa kontak.
-3. Dina mencatat kesempatan terlewat tanpa transaksi. Keinginan masuk sempat muncul dan tidak dijalankan.
-4. Pada 2.529,80 hasil net 3,45 dan risiko 2,55. Periksa pembagian ini sebelum menerima pesan Sari.
-5. Contoh kalimat untuk Dina, “Saya tunggu acuan selama tujuan masih utuh. Sesudah tujuan diambil, saya akhiri tiket ini.”
+Nilai `38,00 USD` tidak boleh dicatat sebagai kerugian atau “uang yang hilang” karena pengisian di `2.416,35` tidak pernah tersedia selama tiket berlaku.
 
 </details>
 
+## Praktik · Tiga Catatan dari Simulasi SELL
+
+Close acuan `2.530,00`, SL `2.532,00`, TP1 `2.526,00`, biaya `0,35`, toleransi *direct* `0,80`, dorongan biasa. Semua pengaman lolos:
+
+- **Sari** memeriksa pertama kali di `2.529,80`, menulis RR sekitar `1,55`, lalu memakai *direct*.
+- **Rafi** menunggu *retracement* ke `2.531,00`, melihat harga turun ke `2.528,60` tanpa kontak, lalu membuka SELL karena takut tertinggal.
+- **Dina** sempat ingin masuk di `2.528,60`, memeriksa ulang tiketnya, tetap menunggu, hingga TP1 tercapai sebelum kontak.
+
+Evaluasi ketiga tindakan dan tunjukkan satu perhitungan yang mengoreksi klaim pada pesan pertama.
+
 <details>
-<summary>Periksa angka yang ditulis Sari</summary>
+<summary>Cocokkan lima bukti</summary>
 
-3,45 ÷ 2,55 sekitar **1,35**. Jadi pernyataan bahwa semua pemeriksaan lolos tidak cocok dengan inputnya. Keputusan untuk pesan pertama adalah **tolak direct pada 2.529,80**. Kita punya bukti kesalahan hitung, tetapi tidak punya bukti bahwa Sari bertindak karena takut tertinggal.
+1. Selisih `0,20` milik Sari lolos toleransi jarak, tetapi hasil hitungnya wajib diverifikasi ulang.
+2. Rafi mengganti metode dan mengejar harga tanpa kontak (*chasing*).
+3. Dina mencatat `MISSED` tanpa pelanggaran; perasaan ingin masuk terpisah dari tindakan.
+4. Pada **`2.529,80`**, hasil bersih `3,45` dan risiko bersih `2,55` → **`3,45 ÷ 2,55 ≈ 1,35`** (gagal syarat `1,5`; klaim `1,55` pada pesan Sari keliru).
+5. Kalimat kendali yang tepat untuk posisi Dina: *“Selama tujuan masih utuh, tunggu acuan. Setelah tujuan tercapai, akhiri tiket.”*
 
-Ulangi dengan 2.529,98. Hasil 3,63 dan risiko 2,37 memberi sekitar 1,53. Selisih 0,02 memenuhi toleransi. Di sini harga yang berbeda dari close tetap bisa diterima jika syarat lain lengkap.
-
-Beri satu poin tiap bukti dengan keputusan Sari yang sudah dikoreksi. Sasaran empat dari lima. Jika kamu langsung percaya label “lolos”, ulangi pembagian sebelum menilai tindakan orangnya.
+Sebagai perbandingan, pada harga `2.529,98`, hasil `3,63 ÷ 2,37 ≈ 1,53` lolos toleransi dan rasio. Sasaran minimal empat dari lima poin.
 
 </details>
 
 ## Uji paham Bab 65
 
-**1.** Seseorang merasa takut ketinggalan lalu tetap mengikuti rencana. Apa yang terbukti?
+**1.** Seorang pelaku simulasi merasa takut tertinggal tetapi tetap mengikuti aturan rencana. Hal apa yang terbukti?
 
-- **A.** Ada perasaan tanpa pelanggaran eksekusi.
-- **B.** Pasti ada chasing.
-- **C.** Pasti ada transaksi.
+- **A.** Muncul perasaan tanpa pelanggaran eksekusi.
+- **B.** Pasti terjadi *chasing*.
+- **C.** Pasti ada transaksi baru.
 
 <details>
 <summary>Periksa 1</summary>
 
-**A.** Catat pikiran dan tindakan secara terpisah.
+**A.** Perasaan dan kepatuhan tindakan dinilai terpisah.
 
 </details>
 
-**2.** Mengurangi volume memperbaiki bagian mana pada contoh BUY 2.418,00?
+**2.** Mengecilkan volume lot pada contoh BUY `2.418,00` hanya memperbaiki...
 
 - **A.** Waktu kontak.
 - **B.** Jumlah uang yang berisiko.
@@ -135,52 +117,54 @@ Beri satu poin tiap bukti dengan keputusan Sari yang sudah dikoreksi. Sasaran em
 <details>
 <summary>Periksa 2</summary>
 
-**B.** Rasio per unit tetap.
+**B.** Rasio imbal hasil terhadap risiko per unit tetap `0,66`.
 
 </details>
 
-**3.** Apa yang mengakhiri tiket pada 17.50?
+**3.** Apa yang mengakhiri tiket tunggu pada pukul `17.50`?
 
 - **A.** Harga bergerak cepat.
-- **B.** Ada orang lain masuk.
-- **C.** TP1 tercapai sebelum entry.
+- **B.** Ada pihak lain yang masuk pasar.
+- **C.** TP1 tercapai sebelum harga menyentuh entry.
 
 <details>
 <summary>Periksa 3</summary>
 
-**C.** Tujuan awal sudah diambil.
+**C.** Tujuan utama tiket lama sudah terambil.
 
 </details>
 
-**4.** Bukti apa yang paling membantu memeriksa chasing?
+**4.** Bukti paling kuat untuk menguji dugaan *chasing* adalah...
 
-- **A.** Harga dan metode awal, perubahan yang dilakukan serta waktu bukti baru.
-- **B.** Hanya hasil uang.
-- **C.** Jumlah pesan yang diterima.
+- **A.** Harga serta metode awal, perubahan yang dibuat, dan waktu bukti baru.
+- **B.** Hanya hasil uang akhir.
+- **C.** Jumlah pesan yang masuk.
 
 <details>
 <summary>Periksa 4</summary>
 
-**A.** Bandingkan tindakan dengan syarat yang sudah dikunci.
+**A.** Bandingkan tindakan langsung terhadap syarat tiket yang sudah dikunci.
 
 </details>
 
-**5.** Sebuah rasio di pesan tidak cocok dengan input. Apa tindakan pertama?
+**5.** Apabila rasio pada sebuah laporan tidak cocok dengan data harga, langkah pertama yang tepat adalah...
 
-- **A.** Terima jika labelnya hijau.
-- **B.** Hitung ulang dengan harga dan biaya yang sama.
-- **C.** Simpulkan motif pengirim.
+- **A.** Menerima bila labelnya berwarna hijau.
+- **B.** Menghitung ulang menggunakan harga dan biaya yang sama.
+- **C.** Menyimpulkan motif penulis pesan.
 
 <details>
 <summary>Periksa 5</summary>
 
-**B.** Periksa fakta yang bisa diuji.
+**B.** Selalu periksa fakta hitungan yang dapat diuji.
 
 </details>
 
-Sasaran teori empat dari lima. Pada Bab 66 kita buka kembali transaksi rugi K. Kali ini kamu sudah kehilangan satu R dan ingin mendapatkannya kembali sebelum sesi selesai. Apa yang akan berubah di formulirmu?
+Catat nilai teori terpisah dari praktik tiga pesan dengan sasaran minimal empat dari lima.
 
----
+## Melangkah ke Risiko Balas Dendam Setelah Rugi
+
+Apabila dorongan FOMO muncul setelah melewatkan peluang, dorongan **revenge trading** dan **overtrading** justru sering muncul tepat setelah menelan kerugian. Analisis dan pagar strukturalnya dibahas pada [Bab 66](66-revenge-trading-dan-overtrading.md).
 
 <details>
 <summary>Catatan untuk perancang latihan dan pemeriksa materi</summary>

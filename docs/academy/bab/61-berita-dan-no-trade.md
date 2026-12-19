@@ -2,178 +2,155 @@
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 8 · Full trading model · Berita dan no trade
 
-## 1. Kapan analisis lengkap harus berhenti?
-Candle emas dapat memperlihatkan seluruh pola konfirmasi saat kalender belum terverifikasi. Dalam keadaan itu, pisahkan hasil pembacaan chart dari izin simulasi. Periksa sesi dan rollover, kelengkapan data, kalender beserta kunci berita, lalu batas harian.
+## 1. Tujuh Kondisi Diskualifikasi dan Empat Aturan Berita
 
-## 2. Menguji arti status REPLAY
-Bayangkan grafik historis berhenti lima menit sebelum sebuah pengumuman. Data candle tersedia, sementara riwayat kalender kosong. Label **REPLAY** menjelaskan cara grafik diputar. Kamu belum punya bukti bahwa jendela berita saat itu aman.
+Pada analisis pasar, keunggulan sistem (*edge*) berfungsi sebagai **penyaring transaksi buruk**, bukan sekadar pemberi sinyal masuk. Berdasarkan kerangka *Seven Disqualifiers*, transaksi wajib ditolak (**NO TRADE**) apabila **salah satu** dari tujuh kondisi berikut aktif:
 
-Catat alasan penundaan secara spesifik. Ketika data tersedia kembali, periksa ulang harga dan status peluang karena TP1 mungkin sudah tercapai selama menunggu.
+1. Tidak ada bias *high time frame* (HTF) yang jelas.
+2. Harga berada pada zona yang keliru (membeli di *premium* atau menjual di *discount*).
+3. Tidak ada target likuiditas bersih atau rasio imbal hasil terhadap risiko buruk.
+4. Model konfirmasi *entry* belum terpicu lengkap.
+5. Mengejar harga (*chasing*) yang sudah meninggalkan area rencana.
+6. Terdapat rilis berita berdampak tinggi (*high-impact news*) yang sedang berlangsung atau segera rilis.
+7. Kondisi pengambilan keputusan dipengaruhi emosi (*revenge trading*, FOMO, kelelahan).
 
-## 3. Chart yang sama, keputusan yang berbeda
+Prinsip dasarnya tegas: ***when in doubt, don't***. Apabila analisis mulai mencari pembenaran untuk meloloskan syarat yang meragukan, keputusan terbaik adalah mundur dari pasar.
 
-> Simulasi XAU/USD, Rabu 17.45 WITA. Semua label berita dan sesi dalam latihan ini rekaan. Ambil tiket [Bab 60](60-trading-plan-lengkap.md). Belum ada order atau posisi di broker.
+Untuk menghadapi rilis berita besar (seperti CPI, FOMC, atau NFP pada XAU/USD), pahami bahwa **berita bukanlah tujuan akhir, melainkan kendaraan** yang menggerakkan harga menuju kolam likuiditas (*whipsaw* / *Darth Maul candle*). Terapkan empat aturan pengamanan berikut:
 
-Temanmu membuka gambar yang kamu kirim. Dia melihat BUY, garis 2.416,35 dan tujuan pertama 2.420,50. Dia bertanya, “Kalau sampai di situ tinggal masuk, kan?”
+1. **Kenali kalender makroekonomi** dan ekspektasi pasar sebelum sesi dimulai.
+2. **Dilarang membuka entry baru 30–60 menit sebelum rilis berita berdampak tinggi** karena likuiditas menipis dan *spread* melebar.
+3. **Kelola posisi yang sudah terbuka** dengan salah satu dari tiga opsi: menahan (*ride it out* bila horizon HTF jauh), menutup lebih dulu (*flatten*), atau mengamankan sebagian (*partial close*).
+4. **Biarkan candle berita menutup** sebelum membaca ulang struktur dan memperdagangkan fase setelahnya (*trading the aftermath*).
 
-Coba buka gambar itu sekali lagi. Ada satu hal yang tidak bisa dijawab oleh wick setinggi apa pun. Apakah pada saat keputusan dibuat kita mempunyai informasi yang cukup untuk memproses entry?
+## 2. Menguji Status `REPLAY` dan `UNVERIFIED`
 
-## 4. Dua HP pada pukul 17.45
+> Simulasi XAU/USD, Rabu `17.45` WITA. Seluruh label berita dan sesi bersifat simulasi. Lanjutan tiket [Bab 60](60-trading-plan-lengkap.md).
 
-Kedua layar menerima harga 2.417,00 dan candle yang sama. Sesi terbuka, data lengkap, batas harian aman. Di kiri status kalender **SAFE**. Di kanan **UNVERIFIED**.
-
-Jangan menambahkan asumsi berita apa yang akan keluar. Tulis apa yang boleh dilakukan pada setiap layar dengan informasi yang tersedia.
+Dua layar menerima harga `2.417,00` dan candle identik. Sesi terbuka, data lengkap, batas harian aman. Pada layar kiri status kalender **`SAFE`**, sedangkan layar kanan berstatus **`UNVERIFIED`**.
 
 <details>
-<summary>Buka keputusan tanpa menggeser chart</summary>
+<summary>Buka keputusan tanpa menggeser grafik</summary>
 
-Di kiri kita boleh melanjutkan pemeriksaan. Harga langsung gagal RR, sehingga hasil pada tiket utama tetap **WAIT_RETRACEMENT**. Label SAFE tidak mengubah 1,40 menjadi 1,50.
-
-Di kanan kalender belum terverifikasi. Mapping memberi **NEWS_LOCK**. Jangan memproses entry baru. Tidak melihat daftar berita di layar belum membuktikan bahwa periode tersebut aman.
-
-Kalau kamu memilih BUY pada kedua layar karena analisisnya sama, perhatikan ada dua pekerjaan. Kita dapat menyimpan pengamatan teknikal yang sama, lalu mengambil keputusan berbeda sesuai keadaan data.
+- **Layar kiri (`SAFE`):** pemeriksaan berlanjut. Harga langsung `2.417,00` masih gagal RR, sehingga status tiket tetap **`WAIT_RETRACEMENT`**. Label `SAFE` tidak mengubah `1,40` menjadi `1,50`.
+- **Layar kanan (`UNVERIFIED`):** ketiadaan daftar berita di layar tidak membuktikan kondisi aman. Mapping menampilkan **`NEWS_LOCK`** dan melarang entry baru.
 
 </details>
 
-## 5. Bagaimana kalau saya membuka replay?
+Pada mode **REPLAY**, grafik historis dapat dijalankan untuk latihan teknikal meski arsip berita tidak tersedia. Catatan jurnal yang jujur harus berbunyi: *“Uji teknikal dengan status REPLAY; riwayat berita pada jam tersebut tidak tersedia.”* Kekosongan data tidak boleh disamakan dengan bukti keamanan.
 
-Di replay kamu mungkin melihat label **REPLAY** dan bisa menjalankan pengujian teknikal. Apa yang boleh kamu tulis pada kolom kalender historis jika rekaman berita asli tidak tersedia?
+## 3. Empat Pemeriksaan Sebelum Memperbesar Grafik
 
-<details>
-<summary>Bandingkan dua catatan jurnal</summary>
+Saat menjalankan sesi sendiri, empat gerbang pemeriksaan ini dijalankan sejak awal dan diperiksa ulang sebelum keputusan:
 
-“Kalender aman karena replay berjalan” memberi kesimpulan yang tidak pernah kita ukur.
+1. **Sesi:** hentikan rencana entry baru pada akhir pekan atau jeda *rollover* pergantian hari.
+2. **Data:** periksa harga terkini, kelengkapan seri, dan umur candle M5 tertutup terakhir.
+3. **Kalender:** bedakan status `SAFE` (terverifikasi aman), kunci berita aktif, dan `UNVERIFIED`.
+4. **Batas harian:** periksa jurnal hari WITA aktif; penguncian tidak dihapus oleh kualitas setup.
 
-Saya akan menulis, “Uji teknikal dengan status REPLAY. Riwayat berita pada jam tersebut tidak tersedia.” Kalau kita sengaja memberi label risiko berita untuk menguji keputusan, tulis bahwa itu skenario simulasi.
+## 4. Batas Umur Data 300 Detik pada M5
 
-Dengan cara ini kamu tetap bisa belajar membaca harga tanpa mengubah sebuah kekosongan data menjadi bukti keamanan.
+Misalkan M5 tertutup terakhir berakhir pukul `17.45`. Pada `17.49.59`, umur data adalah `299` detik (masih memenuhi syarat). Satu detik kemudian pada `17.50.00`, apabila candle M5 baru belum masuk, umur data menjadi tepat **`300` detik**. Mesin Mapping mensyaratkan umur **kurang dari `300` detik**, sehingga status berubah menjadi **`DATA_INVALID`** walaupun harga *tick* berjalan masih bergerak.
 
-</details>
+Setelah data baru masuk, peta wajib dihitung ulang karena harga atau status target bisa saja berubah selama masa tunggu.
 
-## 6. Empat pemeriksaan sebelum memperbesar chart
+## Praktik · Memilih Alasan Berhenti Pertama
 
-Pada bab sebelumnya saya membiarkan kamu menyelesaikan perhitungan dahulu supaya akibat pengaman terlihat. Saat menjalankan sesi sendiri, buka bagian ini sejak awal dan periksa lagi ketika akan mengambil keputusan.
-
-**Sesi.** Jika sesi ditutup pada akhir pekan atau sedang dalam jeda pergantian hari, hentikan rencana entry baru. Gunakan status sesi dari mesin. Jangan memaksakan jam tetap dari satu tangkapan layar sepanjang tahun.
-
-**Data.** Periksa harga terkini, kelengkapan seri dan waktu M5 terakhir yang diterima. Jam di sudut HP bisa terus bergerak meski chart berhenti menerima data.
-
-**Kalender.** Bedakan kalender terverifikasi aman, risiko berita yang sedang dikunci dan keadaan yang belum terverifikasi. Kita tidak perlu menebak arah emas dari judul sebuah berita untuk memutuskan menunggu.
-
-**Batas harian.** Buka jurnal pada hari WITA yang sesuai. Jika status mengunci, kualitas setup tidak menghapus kunci tersebut. Posisi yang sudah ada tetap perlu dipantau di broker.
-
-## 7. Lima menit sejak penutupan terakhir
-
-Kembali ke layar kiri. Jam menunjukkan 17.49.59 dan M5 tertutup terakhir berakhir 17.45. Harga baru tersedia, seri lain valid, pengaman lolos. Satu detik kemudian jam 17.50.00, tetapi candle baru belum masuk.
-
-Apakah angka harga berjalan yang berubah sudah cukup untuk memastikan data M5 terkini?
-
-<details>
-<summary>Hitung umur data dalam detik</summary>
-
-Pada 17.49.59 umur M5 tertutup 299 detik. Syarat umur khusus keputusan Mapping masih terpenuhi. Pada 17.50.00 umur menjadi 300 detik. Mesin mensyaratkan umur **kurang dari 300 detik**. Tanpa M5 baru, status menjadi DATA_INVALID pada simulasi ini.
-
-Ketika candle baru benar-benar tersedia, hitung ulang peta dan periksa apa yang sudah terjadi selama lima menit itu. Mungkin harga mengenai acuan, mungkin target tercapai, mungkin konteks berubah. Jangan mencatat pengisian dari informasi yang tidak kamu miliki.
-
-</details>
-
-Perhatikan mengapa kita tidak otomatis kembali ke tiket lama begitu penghalang hilang. Waktu terus berjalan selama layar terkunci. Izin untuk memeriksa lagi dan kelayakan rencana lama adalah dua jawaban yang berbeda.
-
-## Praktik · pilih alasan berhenti yang pertama
-
-Setiap kartu memakai peta yang sama dan dimulai dari awal. Riwayat M5 sudah ada. Semua kondisi yang tidak disebutkan dianggap lolos. Pilih status utama dan tindakanmu, lalu tulis informasi apa yang harus berubah sebelum pemeriksaan baru.
+Seluruh kartu memakai peta yang sama dengan riwayat M5 tersedia. Kondisi yang tidak disebutkan dianggap lolos. Tentukan status utama dan tindakan pada setiap kartu:
 
 | Kartu | Kondisi |
 |---|---|
-| A | Rollover, kalender belum terverifikasi |
+| A | *Rollover*, kalender `UNVERIFIED` |
 | B | Sesi terbuka, data terlambat, kalender terkunci |
 | C | Data baik, risiko berita aktif, jurnal terkunci |
-| D | Kalender aman, jurnal LOCKED |
-| E | Semua lolos, harga 2.417,00 seperti tiket awal |
+| D | Kalender aman, jurnal `LOCKED` |
+| E | Semua lolos, harga `2.417,00` seperti tiket awal |
 
 <details>
 <summary>Cocokkan urutan yang ditampilkan Mapping</summary>
 
-1. A memberi NO_SETUP karena sesi sedang jeda. Sesudah sesi terbuka periksa juga kalender.
-2. B memberi DATA_INVALID. Tunggu data lengkap dan segar, lalu periksa kunci berita.
-3. C memberi NEWS_LOCK. Setelah kunci berita hilang, pengaman harian masih perlu diperiksa.
-4. D memberi DAILY_GUARD. Tidak ada entry baru selama penguncian.
-5. E memberi WAIT_RETRACEMENT. Harga belum memenuhi metode langsung. Acuan awal kembali 2.416,35.
+1. **A → `NO_SETUP`** karena sesi sedang jeda. Sesudah sesi dibuka kembali, kalender tetap harus diperiksa.
+2. **B → `DATA_INVALID`**. Tunggu data lengkap dan segar, lalu periksa kembali kunci berita.
+3. **C → `NEWS_LOCK`**. Setelah kunci berita selesai, pengaman harian tetap harus diperiksa.
+4. **D → `DAILY_GUARD`**. Tidak ada entry baru selama penguncian harian aktif.
+5. **E → `WAIT_RETRACEMENT`**. Harga langsung belum memenuhi syarat; acuan kembali tetap `2.416,35`.
 
-Satu poin untuk status dan tindakan yang sesuai pada setiap kartu. Target empat dari lima. Jika kamu membuka posisi ketika data atau pengaman memblokir, ulangi dengan menutup semua garis kecuali label status. Untuk kartu C, ubah hanya kalender ke SAFE. Perhatikan mengapa hasilnya berpindah ke D.
+Sasaran minimal empat dari lima kartu. Bila pada kartu C label kalender diubah menjadi `SAFE`, status utama otomatis bergeser ke `DAILY_GUARD` (kartu D).
 
 </details>
 
 ## Uji paham Bab 61
 
-**1.** Apa yang diketahui dari UNVERIFIED?
+**1.** Apa arti status kalender `UNVERIFIED`?
 
 - **A.** Tidak ada berita.
 - **B.** Berita pasti membuat harga turun.
-- **C.** Kalender belum terverifikasi.
+- **C.** Kalender belum terverifikasi sehingga entry baru ditahan.
 
 <details>
 <summary>Periksa 1</summary>
 
-**C.** Tahan keputusan entry baru tanpa membuat dugaan arah.
+**C.** Tahan keputusan entry baru tanpa menebak arah rilis berita.
 
 </details>
 
-**2.** Replay berjalan tanpa arsip berita. Apa catatan yang sesuai?
+**2.** Mode *replay* berjalan lancar tanpa arsip berita historis. Catatan yang tepat adalah...
 
 - **A.** Uji teknikal dengan riwayat berita tidak tersedia.
 - **B.** Kalender historis pasti aman.
-- **C.** Berita sudah masuk ke setiap wick.
+- **C.** Berita sudah tercermin pada setiap *wick*.
 
 <details>
 <summary>Periksa 2</summary>
 
-**A.** Kemampuan menjalankan simulasi tidak mengisi data yang hilang.
+**A.** Kemampuan memutar grafik historis tidak menggantikan data kalender yang hilang.
 
 </details>
 
-**3.** M5 terakhir berumur tepat 300 detik dan belum ada penutupan baru. Apa hasil syarat umur khusus?
+**3.** Candle M5 tertutup terakhir berumur tepat `300` detik tanpa candle baru. Apa hasil uji umur data?
 
-- **A.** Lolos hingga 301 detik.
-- **B.** Gagal.
-- **C.** Lolos bila candle sebelumnya bullish.
+- **A.** Lolos hingga `301` detik.
+- **B.** Gagal (`DATA_INVALID`).
+- **C.** Lolos bila candle sebelumnya *bullish*.
 
 <details>
 <summary>Periksa 3</summary>
 
-**B.** Batasnya kurang dari 300 detik.
+**B.** Batas segar model adalah kurang dari `300` detik.
 
 </details>
 
-**4.** Mengapa setelah satu penghalang hilang kita memeriksa ulang semuanya?
+**4.** Mengapa seluruh gerbang harus diperiksa ulang setelah satu penghalang hilang?
 
-- **A.** Penghalang lain atau perubahan harga masih mungkin ada.
-- **B.** Agar target bisa dipindahkan lebih jauh.
+- **A.** Penghalang lain atau perubahan harga masih mungkin terjadi selama menunggu.
+- **B.** Agar target dapat dipindahkan lebih jauh.
 - **C.** Supaya tiket lama otomatis terisi.
 
 <details>
 <summary>Periksa 4</summary>
 
-**A.** Status utama menunjukkan alasan pertama yang berlaku.
+**A.** Status utama hanya menampilkan penghalang pertama yang sedang aktif.
 
 </details>
 
-**5.** Apakah DAILY_GUARD membuktikan posisi di broker sudah ditutup?
+**5.** Apakah status `DAILY_GUARD` membuktikan posisi terbuka di broker sudah tertutup?
 
-- **A.** Ya, semua posisi.
-- **B.** Ya, jika laba.
-- **C.** Tidak, periksa status broker.
+- **A.** Ya, seluruh posisi.
+- **B.** Ya, jika sedang laba.
+- **C.** Tidak; posisi aktif tetap harus diperiksa pada platform broker.
 
 <details>
 <summary>Periksa 5</summary>
 
-**C.** Pengaman membatasi entry baru. Posisi aktif perlu diperiksa tersendiri.
+**C.** Pengaman harian hanya memblokir entry baru pada alur keputusan.
 
 </details>
 
-Sasaran teori empat dari lima. Simpan keputusan kartu terpisah. Di Bab 62 kita akan menyembunyikan seluruh penanda analisis. Jam, harga dan status pengaman tetap terlihat. Apa yang akan kamu gambar pertama kali?
+Catat nilai teori terpisah dari praktik kartu dengan sasaran minimal empat dari lima.
 
----
+## Menyiapkan Peta Tanpa Bantuan Warna
+
+Pada [Bab 62](62-mapping-chart-kosong.md), seluruh penanda otomatis pada grafik disembunyikan sementara jam, harga, dan status pengaman tetap tampil. Tujuannya adalah membangun peta lengkap secara mandiri langsung dari data harga mentah.
 
 <details>
 <summary>Catatan untuk perancang latihan dan pemeriksa materi</summary>
