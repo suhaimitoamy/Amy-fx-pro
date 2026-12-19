@@ -1,201 +1,40 @@
-# Bab 10 · Puncaknya naik. Bagaimana dengan dasarnya?
+# Bab 10 · Tiga Kondisi Pasar: Bullish, Bearish, dan Ranging
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 2 · Market structure · Bullish, bearish dan ranging
 
-> Gunakan chart XAU/USD simulasi M5 dari [Bab 09](09-hh-hl-lh-dan-ll.md), 16 Desember 2026. Semua jam dalam WITA. Hari ini kita akan membaca arah dari dua kelompok titik, lalu memeriksa kapan informasi itu cukup untuk menjawab pertanyaan yang diajukan.
-
-## Saya menerima dua potongan layar darimu
-
-Potongan pertama kamu kirim pukul 16.05. Saya bisa melihat dua puncak terakhir. Di ujung kanan kamu menulis, “Puncak sudah naik.”
-
-| High minor | Harga |
-|---|---:|
-| H | 2.452,85 |
-| L | 2.453,45 |
-
-Saya bisa memeriksa tulisanmu. Puncak L lebih tinggi 0,60 dari H. Kamu juga sudah menunggu M selesai, jadi HH di L memang sudah boleh digunakan.
-
-Di bawah gambar ada pesan kedua. “Berarti sekarang semuanya naik?”
-
-Saya minta kamu mengirim bagian bawah chart pada **waktu yang sama**. Kali ini jangan memajukan replay dulu.
-
-| Low minor | Harga |
-|---|---:|
-| G | 2.450,90 |
-| J | 2.449,80 |
-
-Coba hubungkan H ke L, lalu G ke J. Kalau kamu mengikuti dua garis itu dari kiri ke kanan, apakah jarimu bergerak ke arah yang sama?
-
-<details>
-<summary>Periksa kalimat yang bisa kita tulis pukul 16.05</summary>
-
-Garis puncak mengarah naik. Garis dasar mengarah turun. Dasar J lebih rendah 1,10 dari G. Jadi dua hubungan terakhir yang tersedia adalah **HH dan LL**.
-
-Kalimat pertamamu tetap benar. Puncak sudah naik. Untuk mengatakan bahwa kedua sisi struktur naik, kita masih kekurangan bukti dari dasar.
-
-Kalau kamu langsung menulis “range”, simpan jawaban itu dulu. Sebentar lagi kita akan melihat dua gambar yang sama-sama tidak memberikan arah seragam, tetapi batasnya berperilaku sangat berbeda.
-
-</details>
-
-Sekarang maju sepuluh menit. Di potongan kedua yang kamu kirim, puncak masih H dan L. Ada tambahan satu dasar, yaitu N di 2.450,15 yang terkonfirmasi setelah O selesai.
-
-Saya ingin kamu mengubah satu saja dari dua garis tadi. Garis mana yang perlu digeser?
-
-<details>
-<summary>Bandingkan keadaan pukul 16.05 dan 16.15</summary>
-
-| Waktu | Dua high terakhir | Dua low terakhir |
-|---|---|---|
-| 16.05 | H ke L · HH | G ke J · LL |
-| 16.15 | H ke L · HH | J ke N · HL |
-
-Kita lepaskan ujung kiri garis bawah dari G, pindahkan ke J, lalu sambungkan ke N. Dasar sekarang naik 0,35. Garis atas tidak perlu digeser sama sekali.
-
-Pada 16.15, pasangan terakhir menunjukkan **puncak lebih tinggi dan dasar lebih tinggi**. Kita bisa menyebut susunan minor terakhir ini bullish. Tetap sebutkan M5 dan waktu pengamatannya agar orang yang membaca catatanmu tahu persis apa yang kamu maksud.
-
-</details>
-
-## Mengapa saya mau melihat dasar ketika harga sedang naik?
-
-Coba ikuti dua perjalanan ini. Keduanya berangkat dari dasar 2.430,00, naik ke puncak 2.434,00, turun sebentar, lalu mencapai puncak baru 2.436,00. Saya sengaja menyembunyikan harga saat penurunan berakhir.
-
-Kalau yang saya kirim hanya dua puncak, kamu bisa membuktikan HH. Sekarang buka harga yang saya sembunyikan.
-
-| Urutan swing minor | Perjalanan A | Perjalanan B |
-|---|---:|---:|
-| Dasar pertama | 2.430,00 | 2.430,00 |
-| Puncak pertama | 2.434,00 | 2.434,00 |
-| Dasar berikutnya | 2.432,00 | 2.428,00 |
-| Puncak berikutnya | 2.436,00 | 2.436,00 |
-
-Anggap semua titik di tabel sudah terkonfirmasi. Perhatikan perjalanan B. Sebelum mencapai puncak yang lebih tinggi itu, harga sempat turun sampai di bawah dasar awal. Berapa banyak informasi yang hilang kalau kita hanya melihat puncak terakhir?
-
-Di A, saat harga turun, dasar baru tetap terbentuk 2,00 di atas dasar sebelumnya. Ketika harga kembali naik, puncak baru juga berada 2,00 lebih tinggi. Dua sisi sama-sama bergeser naik.
-
-Di B, ayunan terakhir mencakup harga **lebih rendah sekaligus lebih tinggi** daripada kedua batas sebelumnya. Jarak dari dasar pertama ke puncak pertama 4,00. Dari dasar kedua ke puncak kedua menjadi 8,00. Kalau kita menyebutnya “diam di tempat” hanya karena kedua garis tidak searah, kita melewatkan pelebaran itu.
-
-Itulah alasan saya meminta bagian bawah chart. Kita ingin tahu di mana koreksi berhenti, selain seberapa tinggi dorongan terakhir mencapai puncak.
-
-### Sekarang baca dari sisi yang turun
-
-Saya akan mengikuti harga dari sebuah puncak. Semua titik berikut berasal dari satu skala swing pada chart simulasi lain.
-
-| Urutan | Jenis | Harga |
-|---|---|---:|
-| 1 | High | 2.463,00 |
-| 2 | Low | 2.458,00 |
-| 3 | High | 2.461,50 |
-| 4 | Low | 2.456,00 |
-
-Di antara titik 2 dan 3 harga naik 3,50. Bayangkan kamu hanya menerima potongan layar yang menampilkan kenaikan itu. Kamu bisa melihat beberapa candle naik dan mengira arah sudah berbalik.
-
-Sekarang buka titik 1. Sampai di mana kenaikan tadi berakhir dibandingkan dengan puncak sebelumnya? Setelah itu, buka titik 4 dan periksa apa yang terjadi terhadap dasar lama.
-
-<details>
-<summary>Ikuti dua pasangan sejenis</summary>
-
-Puncak turun dari 2.463,00 ke 2.461,50. Kita punya **LH**. Dasar turun dari 2.458,00 ke 2.456,00. Kita punya **LL**. Keduanya bergerak turun. Susunan terakhir ini bearish.
-
-Kenaikan 3,50 dari titik 2 ke 3 benar-benar terjadi. Dalam rangkaian yang lebih lengkap, kenaikan itu membentuk puncak yang masih di bawah puncak sebelumnya.
-
-Coba tutup titik 4 lagi. Tanpa titik itu kamu baru bisa memastikan perubahan dua high. Kamu belum boleh memakai low 2.456,00 untuk menjelaskan keputusan saat titik 3 baru diketahui.
-
-</details>
-
-## Tiga potongan chart yang sering tertukar
-
-Saya sekarang berikan tiga potongan chart dengan skala harga yang sama. Di setiap potongan, harga bergerak bergantian dari high ke low lalu kembali ke high. Tabel sudah memisahkan puncak dari dasar supaya kamu bisa mengikuti satu sisi setiap kali.
-
-| Potongan | Tiga high berurutan | Tiga low berurutan |
-|---|---|---|
-| A | 2.453 → 2.455 → 2.457 | 2.448 → 2.446 → 2.444 |
-| B | 2.457 → 2.455 → 2.453 | 2.444 → 2.446 → 2.448 |
-| C | 2.455 → 2.455 → 2.455 | 2.445 → 2.445 → 2.445 |
-
-Angka di sini ditampilkan dalam dolar penuh per troy ounce. Kita sudah memeriksa bahwa harga yang sama di C memang setara pada presisi data, bukan sekadar terlihat sama setelah dibulatkan.
-
-Ambil garis mendatar di high dan low pertama masing-masing potongan. Di mana ujung-ujung berikutnya berada terhadap dua garis awal? Saya ingin kamu memberi tiga deskripsi berbeda.
-
-<details>
-<summary>Buka gambar dengan dua garis batas</summary>
-
-**A melebar.** Puncak makin tinggi dan dasar makin rendah. Jarak kedua sisi bergerak dari 5 ke 9 lalu 13. Kedua garis menjauh.
-
-**B menyempit.** Puncak makin rendah dan dasar makin tinggi. Jarak kedua sisi bergerak dari 13 ke 9 lalu 5. Kedua garis mendekat.
-
-**C berulang di antara batas yang sama.** Di sini kita bisa menggambar garis di 2.455 dan 2.445. Beberapa ayunan mencapai kembali kedua batas itu. Rentangnya tetap 10.
-
-Kalau kamu memberi ketiganya label yang sama karena tidak ada HH bersama HL atau LH bersama LL, coba ceritakan lagi perubahan lebar setiap potongan. Bagian itulah yang membedakan mereka.
-
-</details>
-
-Ketika kita mengatakan harga bergerak dalam rentang atau *ranging*, kita perlu bisa menunjukkan batas yang sedang kita bicarakan dan bagaimana harga bergerak di antaranya. Potongan C sengaja dibuat sangat jelas. Pada chart lain, pergerakan di dalam rentang tidak harus menyentuh kedua angka persis setiap kali.
-
-Sebaliknya, kalau saya hanya memberi kamu satu high dan satu low, tentu kamu bisa menarik dua garis. Tetapi dari satu perjalanan di antara dua titik itu kamu belum melihat harga bergerak bolak-balik. Terkadang jawaban paling akurat adalah “saya baru punya satu ayunan”.
-
-## Kenapa status di Mapping bisa berbeda dari tulisan saya?
-
-Saya akan meletakkan tiga pertanyaan berdampingan. Baca masing-masing sebelum menjawab. Ketiganya sering terdengar seperti satu pertanyaan tentang arah.
-
-1. Bagaimana hubungan **dua high dan dua low terakhir** di M5?
-2. Apa arah struktur yang sudah tercatat di M5 setelah memperhitungkan riwayat penembusan?
-3. Apa bias utama yang ditampilkan Mapping setelah membaca H4 dan H1?
-
-Kita sudah bisa menyelesaikan pertanyaan pertama. Untuk pertanyaan kedua, selama beberapa bab terakhir saya sengaja tidak membuka semua harga **close**. Dua garis swing saja belum menceritakan apakah sebuah candle pernah ditutup melewati batas struktur yang saat itu sudah diketahui.
-
-Saya buka satu contoh dari perjalanan A–O. Ini tambahan harga penutupan untuk simulasi yang sama.
-
-| Candle | Batas yang sudah diketahui | Close |
-|---|---:|---:|
-| J · 15.45 | Low G 2.450,90 | 2.450,70 |
-| L · 15.55 | High H 2.452,85 | 2.453,00 |
-
-Saat L selesai pada 16.00, harga sudah ditutup di atas high H. Kita belum bisa menyebut L sebagai puncak minor saat itu. Kita harus menunggu M selesai pada 16.05. Bahkan setelah L menjadi puncak, kita masih menunggu N untuk melihat HL terakhir pada 16.15.
-
-Coba pisahkan ketiga jam itu di kertasmu.
-
-| Jam | Bukti baru |
-|---|---|
-| 16.00 | Close L berada di atas high H |
-| 16.05 | L terkonfirmasi sebagai high minor dan mendapat HH |
-| 16.15 | N terkonfirmasi sebagai low minor dan mendapat HL |
-
-Pada rangkaian lengkap latihan ini, mesin sudah mencatat arah M5 bullish setelah penembusan di L. Pada 16.05 dua pasangan swing terakhir masih memperlihatkan HH dan LL. Jadi kalau kamu melihat dua hal itu bersamaan, periksa dahulu apa yang dihitung oleh masing-masing. Kita akan menelusuri penembusan searah dan berlawanan arah secara terpisah di Bab 11 dan 12.
-
-### Sekarang lihat dua baris di atas M5
-
-Untuk pertanyaan ketiga, saya pinjam ringkasan struktur mayor H4 dan H1 yang sudah dihitung Mapping. Kamu belum diminta menyusunnya sendiri. Kita hanya ingin tahu apakah M5 cukup untuk menyimpulkan bias utama.
-
-Di semua salinan ini hubungan terakhir M5 tetap HH dan HL. Data struktur dua timeframe yang lebih besar berubah.
-
-| Salinan | H4 | H1 |
-|---|---|---|
-| 1 | Bullish | Bullish |
-| 2 | Bearish | Bearish |
-| 3 | Bullish | Bearish |
-| 4 | Netral, kedua batas mayor ada | Netral, kedua batas mayor ada |
-| 5 | Netral, kedua batas mayor ada | Netral, low mayor belum ada |
-
-Sebelum membuka hasil, cari dua salinan yang sekilas sama bila kamu hanya membaca kata “netral”. Apa perbedaan bukti yang tersedia?
-
-<details>
-<summary>Periksa label bias utama Mapping</summary>
-
-**1 · Bullish.** Kedua struktur mayor naik. Model memprioritaskan pencarian skenario BUY.
-
-**2 · Bearish.** Kedua struktur mayor turun. Di sini kamu tetap bisa melihat kenaikan pada M5. Kita belum punya alasan untuk mengubah bias utama hanya karena melihat kenaikan itu.
-
-**3 · Netral.** H4 dan H1 berbeda arah. Konflik ini membawa kita ke observasi. Kita belum memperoleh bukti bahwa harga sedang berputar di antara dua batas tertentu.
-
-**4 · Range.** Arah kedua timeframe netral. Masing-masing sudah memiliki high mayor dan low mayor. Mapping bisa memberi label Range.
-
-**5 · Netral.** Arah keduanya memang netral tetapi satu batas masih hilang di H1. Bukti untuk label Range belum lengkap.
-
-</details>
-
-Itulah sebabnya saya sengaja menyebut potongan C tadi sebagai gambar harga yang bergerak di antara dua batas. Untuk menebak apa yang tertulis di bagian bias utama aplikasi, gambar lokal itu saja belum cukup. Kita perlu mengetahui status kedua struktur mayor.
-
-Label arah ini juga belum menjawab kapan boleh masuk. Kita belum memeriksa lokasi, syarat konfirmasi atau risiko. Di akhir latihan hari ini kamu boleh menutup chart setelah menuliskan keadaan yang bisa dibuktikan.
+## 1. Tiga Keadaan Dasar Harga
+Pada *timeframe* mana pun dan aset apa pun—termasuk **XAU/USD**—pergerakan harga hanya dapat berada dalam satu dari **tiga kondisi**:
+
+| Kondisi Pasar | Pola Struktur | Karakteristik Utama |
+| --- | --- | --- |
+| **Bullish (*Uptrend*)** | Membentuk **HH** dan **HL** berurutan | Dorongan naik lebih kuat dan lebih panjang daripada koreksi turun |
+| **Bearish (*Downtrend*)** | Membentuk **LH** dan **LL** berurutan | Dorongan turun lebih kuat dan lebih panjang daripada pantulan naik |
+| **Ranging (*Sideways*)** | Tidak ada HH/HL atau LH/LL yang jelas | Harga memantul bolak-balik di antara batas atas dan batas bawah |
+
+## 2. Mengukur Kejelasan Tren
+Kata kunci dalam membaca tren adalah **jelas secara visual**. Jika seorang trader harus menyipitkan mata atau memaksakan garis untuk menebak apakah grafik sedang naik atau turun, kemungkinan besar pasar sebenarnya sedang **ranging (sideways)**.
+
+Pada kondisi **ranging**, sering terlihat:
+- **Equal Highs (EQH):** Dua atau lebih puncak berhenti di kisaran harga yang hampir sama.
+- **Equal Lows (EQL):** Dua atau lebih lembah berhenti di kisaran harga yang hampir sama.
+- Pergerakan bolak-balik yang saling menumpang (*choppy*) tanpa arah kelanjutan yang tegas.
+
+## 3. Membedakan Kondisi Konsolidasi dari Pembalikan
+Dalam analisis *smart money*, pasar yang bergerak *sideways* dapat berupa salah satu dari tiga fase:
+- **Akumulasi:** Pengumpulan posisi beli di area bawah sebelum harga naik.
+- **Distribusi:** Pelepasan atau pengumpulan posisi jual di area atas sebelum harga turun.
+- **Konsolidasi jeda:** Istirahat sementara di tengah tren sebelum melanjutkan arah semula.
+
+Selama harga belum keluar secara tegas dari batas atas atau batas bawah *range*, arah terobosan berikutnya **belum bisa dipastikan**.
+
+## 4. Hubungan Kondisi Pasar dengan Strategi Entry
+| Kondisi Pasar pada XAU/USD | Pendekatan yang Lebih Sehat |
+| --- | --- |
+| **Bullish jelas** | Fokus mencari peluang **BUY** saat harga terkoreksi membentuk **HL** |
+| **Bearish jelas** | Fokus mencari peluang **SELL** saat harga memantul membentuk **LH** |
+| **Ranging / tidak jelas** | Tahan diri (*no trade*) atau tunggu sapuan batas atas/bawah dengan konfirmasi jelas |
+
+Memahami apakah pasar sedang **bullish, bearish, atau ranging** adalah langkah pertama sebelum mencari *Order Block*, *Fair Value Gap*, atau sinyal masuk apa pun.
 
 ## Praktik · Perbaiki judul tiga tangkapan layar
 

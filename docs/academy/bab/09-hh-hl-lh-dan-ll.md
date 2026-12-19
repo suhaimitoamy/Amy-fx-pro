@@ -1,192 +1,42 @@
-# Bab 09 · Lebih tinggi dari yang mana?
+# Bab 09 · Higher High, Higher Low, Lower High, dan Lower Low
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 2 · Market structure · HH, HL, LH dan LL
 
-> Pertahankan chart M5 XAU/USD simulasi dari [Bab 08](08-swing-minor-dan-mayor.md). Ujung kanan chart berhenti pada 16.15 WITA, 16 Desember 2026. Kita akan bekerja dengan titik yang sudah diketahui sampai saat itu.
-
-## Dua jawaban yang sama-sama masuk akal
-
-Saya tunjuk puncak H di 2.452,85. Kamu bilang, “Yang ini lebih tinggi.” Saya bilang, “Justru lebih rendah.”
-
-Sebelum kita memeriksa siapa yang keliru, coba lihat ke mana jari kita masing-masing menunjuk.
-
-| High minor | Letak | Harga |
-|---|---|---:|
-| B | 15.05 | 2.452,30 |
-| E | 15.20 | 2.453,20 |
-| H | 15.35 | 2.452,85 |
-
-Jari kamu ada di B. Jari saya ada di E.
-
-Coba kurangi harga H dengan harga B. H memang lebih tinggi 0,55. Sekarang bandingkan H dengan E. H lebih rendah 0,35. Kita tidak perlu mengubah satu pun harga untuk mendapatkan dua kesimpulan itu.
-
-Kalau pertanyaannya “apakah H masih di atas puncak awal B?”, perbandinganmu tepat. Tetapi saya sedang meminta kamu memberi label pada **perubahan dari satu puncak minor ke puncak minor berikutnya**. Untuk tugas itu, puncak mana yang berada tepat sebelum H?
-
-E. Karena itu kita akan menulis “H lebih rendah dari E” di chart. Huruf pendek yang sering kamu lihat di dekat puncak sebenarnya menyimpan kalimat seperti ini. Ada titik baru, ada pembanding, ada hubungan harga.
-
-## Tuliskan kata terakhir dulu
-
-Saya akan menyembunyikan kolom harga sebentar. Di layar hanya tersisa lingkaran di atas puncak dan di bawah dasar. Kalau saya menunjuk satu lingkaran di atas, kamu sudah bisa mengisi sebagian jawabannya meskipun belum melihat angka.
-
-Lingkaran itu menandai sebuah *high*. Kata terakhirnya pasti **High**. Sekarang kita buka harganya dan melihat apakah ia lebih tinggi (*higher*) atau lebih rendah (*lower*) dari high sebelumnya.
-
-Mari kita mulai dari B dan E.
-
-| Dari | Ke | Yang kamu lihat |
-|---|---|---|
-| B · 2.452,30 | E · 2.453,20 | Puncak berikutnya lebih tinggi |
-
-Bacakan dari kanan ke kiri dalam istilah chart. Puncak yang lebih tinggi disebut **Higher High (HH)**. Saya menaruh HH di E karena E adalah titik baru yang sedang dijelaskan. B dipakai sebagai pembanding.
-
-Sekarang geser satu langkah. E yang baru saja mendapat label menjadi pembanding untuk H. H masih sebuah puncak. Kali ini letaknya lebih rendah. Kita menyebut H **Lower High (LH)**.
-
-Lalu datang L di 2.453,45. Saya sengaja menamai candle dengan huruf L sejak bab sebelumnya. Apakah huruf itu memberitahumu bahwa titik tersebut adalah low?
-
-<details>
-<summary>Periksa kedua ujung yang mengapit candle L</summary>
-
-High K 2.452,65, high L 2.453,45 dan high M 2.453,05. Jadi L adalah nama candle yang memuat **Swing High**. Kita mengetahuinya saat M selesai pukul 16.05.
-
-Puncak minor tepat sebelumnya adalah H di 2.452,85. L lebih tinggi 0,60. Tulis **HH di L**.
-
-Kalau kamu membandingkan L dengan E, kamu kebetulan tetap mendapatkan HH. Coba hitung selisihnya. Kamu akan mendapat 0,25. Di latihan ini saya minta kamu menunjuk pembanding sebelum memilih label supaya kita bisa menemukan kesalahan yang tersembunyi di balik jawaban benar.
-
-</details>
-
-Susun kembali semua puncaknya. Tahan penamu sebentar di B.
-
-| High minor | Pembanding | Selisih harga | Label |
-|---|---|---:|---|
-| B | Belum terlihat | — | Acuan awal |
-| E | B | +0,90 | HH |
-| H | E | −0,35 | LH |
-| L | H | +0,60 | HH |
-
-Kenapa B belum mendapat HH atau LH? B sudah terbukti sebagai Swing High di antara A, B dan C. Untuk pertanyaan hari ini kita memerlukan satu **puncak minor lebih awal**. Dalam potongan yang kita punya, titik itu belum tersedia. Kita bisa mengakui B sebagai puncak sambil membiarkan label perbandingannya kosong.
-
-## Saya ingin kamu menjelaskan kata “lebih tinggi” pada sebuah dasar
-
-Sekarang redupkan seluruh puncak dan nyalakan penanda bawah. Kita hanya memerlukan dua angka pertama.
-
-| Low minor | Harga |
-|---|---:|
-| D · 15.15 | 2.450,35 |
-| G · 15.30 | 2.450,90 |
-
-Dari F ke G, harga sempat turun. Tetapi saat saya membandingkan G dengan D, saya mengatakan dasarnya naik. Bagaimana keduanya bisa benar?
-
-Ingat cara kita menemukan G. Low F berada di 2.451,65. Low G di 2.450,90. Low H di 2.451,60. G lebih rendah dari kedua candle di sampingnya. Itulah yang membuatnya menjadi sebuah **Low**.
-
-Sekarang tarik garis mendatar dari D di 2.450,35. Apakah ujung bawah G mencapai garis itu?
-
-G berhenti 0,55 di atasnya. Jadi dasar yang baru kita temukan lebih tinggi daripada dasar sebelumnya. Kita menyebutnya **Higher Low (HL)**.
-
-Coba lakukan sendiri untuk dua dasar berikutnya. Saya akan menutup kolom jawaban.
-
-| Dasar | Harga | Sudah terkonfirmasi sejak |
-|---|---:|---|
-| D | 2.450,35 | 15.25 |
-| G | 2.450,90 | 15.40 |
-| J | 2.449,80 | 15.55 |
-| N | 2.450,15 | 16.15 |
-
-Sebelum kamu menulis apa pun di N, saya ingin mengingatkan bahwa N masih lebih rendah daripada D. Apakah itu ada pengaruhnya terhadap label yang akan kamu pasang?
-
-<details>
-<summary>Geser pembanding dari D ke G, lalu ke J</summary>
-
-J lebih rendah dari G sebesar 1,10. Kita menyebut dasar yang lebih rendah **Lower Low (LL)**. Tulis LL di J.
-
-Sekarang jadikan J sebagai acuan. N lebih tinggi 0,35 daripada J. N mendapat **HL**.
-
-Kalau kamu menulis LL di N karena N ada di bawah D, coba letakkan jarimu di G dan J yang tadi dilewati. N memang belum kembali setinggi dasar D. Tetapi dari dasar terakhir J, kita sudah melihat dasar yang lebih tinggi.
-
-</details>
-
-Sekarang kamu bisa membaca keempat singkatan itu. Kalau suatu hari HL dan LH terasa tertukar, tutup dulu huruf pertama dan tunjuk letak titiknya.
-
-| Titik yang kamu tunjuk | Lebih tinggi dari sebelumnya | Lebih rendah dari sebelumnya |
-|---|---|---|
-| Di atas · High | Higher High · HH | Lower High · LH |
-| Di bawah · Low | Higher Low · HL | Lower Low · LL |
-
-Huruf terakhir memberi tahu kita apa yang dibandingkan. Huruf pertama menceritakan hasilnya.
-
-## Apakah kita perlu menunggu sampai titik mayor terbentuk?
-
-Saya ingin menguji bagian ini karena sekarang satu titik bisa punya beberapa keterangan. Ayo mundur ke **15.30**.
-
-Di layar sudah ada B dan E sebagai high minor. Kita belum punya H. Apa saja yang boleh kamu tulis di E saat itu?
-
-- Swing High minor.
-- HH dibandingkan dengan B.
-- Swing High mayor.
-
-Pilih semua yang punya bukti. Kamu boleh memilih lebih dari satu.
-
-<details>
-<summary>Buka kembali dua waktu konfirmasi E</summary>
-
-Dua keterangan pertama sudah tersedia. Pada 15.30, F selesai dan membuktikan E sebagai high minor. B sudah ada. Jadi kita juga bisa membandingkan kedua puncak itu saat itu juga.
-
-Untuk menyebut E sebagai mayor, kamu masih menunggu high minor di kanan. H baru terkonfirmasi pukul 15.45.
-
-Setelah 15.45, E tetap HH dalam urutan **minor** dan juga menjadi puncak **mayor**. Kalau kamu menyembunyikan semua minor lalu bertanya apakah E merupakan HH dalam daftar mayor, kita memerlukan puncak mayor sebelumnya. Di chart ini belum ada pembanding itu.
-
-</details>
-
-Mari uji dengan titik J. J menjadi LL terhadap G pukul 15.55. Pada 16.15, J mendapatkan tanda mayor. Apakah pada 16.15 kita boleh mengubah label J menjadi HL karena N sekarang lebih tinggi?
-
-Arah baca kita selalu dari titik lama ke titik baru. N yang lebih tinggi mendapat HL. Hubungan J dengan G tetap LL. Kalau kamu menggeser label ke belakang, riwayat yang kamu lihat ikut berubah setiap kali harga membuat titik baru.
-
-## Saya hapus jarak satu point
-
-Di sini saya gunakan salinan terpisah. Kita anggap satu point sama dengan 0,01. Di ketiga percobaan berikut, puncak sebelumnya 2.453,20. Puncak baru sudah lolos sebagai minor terhadap candle di sekitarnya. Yang saya ubah hanya harga puncak baru.
-
-| Percobaan | High sebelumnya | High baru |
-|---|---:|---:|
-| A | 2.453,20 | 2.453,21 |
-| B | 2.453,20 | 2.453,20 |
-| C | 2.453,20 | 2.453,19 |
-
-Kalau chart kamu diperkecil, ketiga pasangan itu mungkin tampak sejajar. Coba buka label harga dan periksa sampai digit terakhir yang tersedia.
-
-<details>
-<summary>Beri nama ketiga hubungan</summary>
-
-**A adalah HH.** Puncak baru satu point lebih tinggi. **B setara.** Kita catat high sama dan tidak memaksakan HH atau LH. **C adalah LH.** Puncak baru satu point lebih rendah.
-
-Untuk dua dasar, lakukan perbandingan yang sama. Dasar yang lebih tinggi mendapat HL, yang lebih rendah LL, dan dua harga sama dicatat setara.
-
-Di sini kita menggambarkan hubungan angka pada presisi data yang diberikan. Selisih satu point cukup untuk menyebut sebuah angka lebih tinggi. Itu saja belum menjelaskan seberapa penting perubahannya bagi arah pasar.
-
-</details>
-
-Ingat ketika dua high bertetangga yang sama membuat calon Swing High gagal di Bab 07? Di sini kita sudah mempunyai **dua swing yang masing-masing sah**. Di antara keduanya ada candle lain. Kesetaraan harga kedua puncak itu tidak membatalkan pemeriksaan lokal masing-masing.
-
-## Dua garis yang saling bersilangan di catatanmu
-
-Saya sekarang membuka dua daftar sekaligus, disusun menurut kapan informasinya tersedia. Ada dua kesalahan dalam catatan berikut. Satu ada di pembanding, satu lagi ada di jam. Cari keduanya sebelum membaca pembahasan.
-
-| Titik | Catatan yang saya tulis | Mulai dipakai |
-|---|---|---|
-| E | HH terhadap B | 15.30 |
-| G | HL terhadap D | 15.40 |
-| H | HH terhadap G | 15.45 |
-| J | LL terhadap G | 15.55 |
-| L | HH terhadap H | 16.05 |
-| N | HL terhadap J | 16.10 |
-
-<details>
-<summary>Perbaiki pilihan titik dan batas waktu</summary>
-
-H memang lebih tinggi dari G. Tetapi G adalah low. Untuk high H, kita perlu puncak sebelumnya, yaitu E. H di 2.452,85 lebih rendah dari E di 2.453,20. Koreksinya **LH terhadap E** pada 15.45.
-
-Label N benar. Waktunya terlalu cepat. N berlabel 16.05 dan selesai pukul 16.10. Kita baru mendapat bukti dari O sesudah O selesai pukul **16.15**.
-
-Kalau tadi kamu juga mencoret L karena belum mayor, buka lagi pertanyaannya. Yang sedang kita ikuti adalah daftar minor. L sudah boleh dibandingkan dengan H setelah M selesai pukul 16.05.
-
-</details>
+## 1. Pengertian Empat Label Struktur Pasar
+Setelah sebuah *Swing High* (SH) dan *Swing Low* (SL) terkonfirmasi, langkah berikutnya adalah **membandingkan setiap titik baru dengan titik sejenis sebelumnya**. Dari perbandingan inilah muncul empat singkatan utama dalam struktur pasar:
+
+| Singkatan | Kepanjangan | Arti Sederhana |
+| --- | --- | --- |
+| **HH** | *Higher High* | Puncak baru **lebih tinggi** dari puncak sebelumnya |
+| **HL** | *Higher Low* | Lembah baru **lebih tinggi** dari lembah sebelumnya |
+| **LH** | *Lower High* | Puncak baru **lebih rendah** dari puncak sebelumnya |
+| **LL** | *Lower Low* | Lembah baru **lebih rendah** dari lembah sebelumnya |
+
+Aturan membandingkannya selalu berpasangan:
+- **High** hanya dibandingkan dengan **High** sebelumnya (`HH` atau `LH`).
+- **Low** hanya dibandingkan dengan **Low** sebelumnya (`HL` atau `LL`).
+
+## 2. Mengapa Harus Membandingkan Titik yang Sejenis?
+Sebuah kesalahan pembacaan sering terjadi ketika trader membandingkan puncak baru dengan lembah sebelumnya. Jelas saja puncak baru selalu berada di atas lembah. Untuk mengetahui apakah kekuatan pembeli atau penjual sedang menguat atau melemah, perbandingan wajib dilakukan antara:
+- Seberapa jauh **puncak baru** mampu melampaui puncak lama.
+- Seberapa dalam **lembah baru** turun dibandingkan lembah lama.
+
+## 3. Contoh Pembacaan Urutan Harga pada XAU/USD
+Misalkan deretan *swing* yang sudah terkonfirmasi pada **XAU/USD H1** tercatat sebagai berikut:
+1. Low awal: **`2.420,00`**
+2. High awal: **`2.435,00`**
+3. Low berikutnya: **`2.426,00`** → dibanding `2.420,00`, lebih tinggi → **HL**
+4. High berikutnya: **`2.444,00`** → dibanding `2.435,00`, lebih tinggi → **HH**
+5. Low berikutnya: **`2.433,00`** → dibanding `2.426,00`, lebih tinggi → **HL**
+
+Rangkaian **HL → HH → HL** menunjukkan bahwa baik pembeli (yang mampu mengangkat puncak lebih tinggi) maupun pertahanan harga (yang menjaga lembah tetap naik) sedang didominasi arus naik.
+
+## 4. Memahami Kondisi Campuran
+Kadang di grafik muncul kondisi yang tidak seragam, misalnya:
+- Puncak baru lebih tinggi (**HH**), tetapi lembah baru malah lebih rendah (**LL**) → ini menandakan pelebaran rentang gerak (*expanding range*) atau sapuan dua arah, bukan tren yang bersih.
+- Puncak baru sejajar dengan puncak lama (*equal highs*) dan lembah sejajar (*equal lows*) → pasar sedang berkonsolidasi.
+
+Label `HH`, `HL`, `LH`, dan `LL` baru bermakna penuh ketika dibaca **berurutan** sebagai rangkaian, bukan satu titik yang berdiri sendiri.
 
 ## Latihan mandiri · Baca rekaman tanpa menggambar garis zigzag
 
