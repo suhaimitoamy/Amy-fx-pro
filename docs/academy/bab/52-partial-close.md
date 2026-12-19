@@ -2,48 +2,45 @@
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 7 · Risiko dan pengelolaan posisi · Partial close
 
-## 1. Berapa banyak yang masih terpapar risiko?
-Ketika tersedia TP1 dan TP2, simulasi menutup separuh volume di TP1. Separuh sisanya mengikuti aturan pengelolaan lanjutan. Jika TP1 menjadi satu-satunya sasaran, model menutup seluruh volume di sana.
+## 1. Pengelolaan Bertahap dan Tujuan Tunggal
 
-## 2. Menghitung hasil dari bobot volume
-Misalkan 10 ounce terbagi rata. Lima ounce pertama menghasilkan 3 USD bersih per ounce. Lima sisanya keluar dengan hasil bersih nol. Totalnya 15 USD, setara 1,50 USD per ounce dari ukuran awal.
+Dalam pengelolaan posisi, **partial close** adalah penutupan sebagian volume ketika harga mencapai target pertama (TP1) untuk mengunci keuntungan, menurunkan beban psikologis, dan mencegah posisi yang sudah menang berbalik menjadi rugi. Pada model Amy FX Pro:
 
-Di jurnal, simpan kedua harga keluar di bawah satu identitas transaksi. Menghitung masing-masing bagian sebagai transaksi penuh akan mengubah statistik kemenangan dan risiko.
+- Apabila **TP1 dan TP2** sama-sama tersedia pada tiket, simulasi menutup **50% volume** di TP1. Separuh sisanya (*runner*) dikelola menuju TP2 dengan aturan lanjutan.
+- Apabila **TP1 adalah tujuan tunggal** (kolom TP2 kosong), seluruh volume (**100%**) ditutup di TP1.
 
-## 3. Di TP1, berapa yang masih terbuka?
+Pada pendekatan referensi *ICT Bootcamp*, variasi porsi bertahap seperti `25%` atau `33,3%` sering dipakai di area likuiditas internal sebelum menyisakan sebagian kecil *runner*. Namun untuk disiplin pemula, aturan baku yang mekanis—baik tutup penuh di target tunggal maupun pembagian `50/50` pada model—lebih mudah dievaluasi secara konsisten.
 
-> Simulasi XAU/USD, WITA. Posisi BUY dari [Bab 51](51-position-sizing.md) sudah terbuka pada 14.10 di 2.400,00. Volume 0,10 lot, satu lot 100 troy ounce. Biaya 0,35 per troy ounce dan SL awal 2.398,00.
+## 2. Menghitung Hasil Berdasarkan Bobot Volume
 
-Saya letakkan dua HP berdampingan. Harga di keduanya sama. Volume sama. Pada pukul 14.30 keduanya menampilkan TP1 tersentuh. Di satu layar pemantauan selesai. Di layar sebelah masih ada setengah posisi.
+Misalkan posisi `10` troy ounce dibagi rata menjadi dua bagian. Lima troy ounce pertama keluar dengan laba bersih `3,00 USD` per troy ounce (`+15,00 USD`). Lima troy ounce sisanya keluar dengan hasil bersih `0,00 USD`. Total keuntungan gabungan adalah **`15,00 USD`**, setara **`1,50 USD`** per troy ounce dari ukuran awal.
 
-Kalau kamu ingin tahu kenapa, ke bagian mana kamu akan melihat lebih dulu?
+Di dalam jurnal transaksi, kedua harga keluar wajib dicatat di bawah **satu identitas transaksi**. Mencatat masing-masing bagian sebagai transaksi terpisah akan mendistorsi statistik *win rate* dan perhitungan risiko.
 
-Jangan buka candle sesudah 14.30. Kita bisa menjawabnya dari tiket yang sudah dibuat dua puluh menit lalu.
+## 3. Memeriksa Tiket Sebelum Harga Mencapai TP1
 
-## 4. Buka catatan sebelum entry
+> Simulasi XAU/USD, WITA. Posisi BUY dari [Bab 51](51-position-sizing.md) terbuka pukul `14.10` di `2.400,00`. Volume `0,10` lot (`100` troy ounce per lot), biaya `0,35` per troy ounce, dan SL awal `2.398,00`.
 
-| Bagian tiket | Kiri | Kanan |
+Dua kasus simulasi memiliki harga dan volume awal yang sama. Pada pukul `14.30`, TP1 `2.404,00` tersentuh di kedua layar, tetapi satu layar langsung selesai sedangkan layar lainnya masih menyisakan setengah posisi. Jawabannya sudah tercatat di tiket sejak sebelum posisi dibuka:
+
+| Bagian tiket | Layar kiri | Layar kanan |
 |---|---:|---:|
 | Volume awal | 0,10 | 0,10 |
 | TP1 | 2.404,00 | 2.404,00 |
 | TP2 | Kosong | 2.407,50 |
 
-Pada tiket kiri tidak ada level utama valid berikutnya. Pada tiket kanan ada. Kedua daftar ini berasal dari dua kasus simulasi terpisah. Sebelum melihat harga mencapai tujuan, tulis rencana untuk tiap layar. Berapa yang akan ditutup dan berapa yang akan tetap berada di pasar?
-
 <details>
-<summary>Geser penutup kolom TP2</summary>
+<summary>Buka rencana pembagian untuk kedua layar</summary>
 
-Di kiri, tujuan tunggal berarti kita menyelesaikan **100%** volume di TP1. Tutup 0,10 dan sisa nol.
+Pada layar **kiri**, TP1 menjadi tujuan tunggal sehingga model menutup **100%** volume (`0,10` lot ditutup, sisa `0`).
 
-Di kanan, ada tujuan lanjutan. Model menutup **50%** di TP1. Setengah dari 0,10 adalah 0,05. Masih ada 0,05 untuk dikelola. Bagian tersisa sering disebut runner. Menutup sebagian volume ini disebut **partial close**.
-
-Kalau kamu membagi keduanya, lihat lagi tiket kiri. Ke level utama mana sisa posisi itu seharusnya diarahkan? Kita tidak punya dasar untuk mengisi kolom tersebut.
+Pada layar **kanan**, terdapat target utama lanjutan (TP2 `2.407,50`). Model menutup **50%** volume di TP1 (`0,05` lot ditutup) dan menyisakan **`0,05` lot** sebagai *runner*.
 
 </details>
 
-## 5. Apa yang terjadi selama lima menit terakhir?
+## 4. Memastikan Bukti Sentuhan Target pada M5
 
-Kedua posisi masih utuh pada 14.25. Belum ada sentuhan SL maupun TP1. Buka satu candle.
+Pada pukul `14.25` kedua posisi masih utuh. Perhatikan candle M5 berikutnya:
 
 | M5 pukul 14.25–14.30 | Harga |
 |---|---:|
@@ -52,71 +49,59 @@ Kedua posisi masih utuh pada 14.25. Belum ada sentuhan SL maupun TP1. Buka satu 
 | Low | 2.403,10 |
 | Close | 2.403,80 |
 
-Perhatikan close yang kembali di bawah TP1. Kalau kita memakai aturan break MSS pada kejadian ini, kita akan menunggu harga menutup di atas garis. Apakah itu yang kita perlukan untuk mengetahui target sudah tercapai dalam simulasi?
+Meskipun *close* kembali turun di bawah `2.404,00`, aturan target tidak sama dengan aturan *break* struktur MSS.
 
 <details>
-<summary>Tampilkan high dan garis target saja</summary>
+<summary>Tampilkan pemeriksaan high dan garis target</summary>
 
-High 2.404,20 sudah melewati 2.404,00. Model menghitung sentuhan di harga target. Low jauh di atas SL awal dan batas perlindungan sisa yang akan kita hitung. Tidak ada pertentangan urutan pada candle ini.
-
-Pada replay M5 kita menyimpan kejadian ketika data lengkap tersedia pukul 14.30. Dari OHLC kita tidak mengetahui detik persis saat high terjadi. Model juga tidak memberi tambahan 0,20 kepada bagian yang ditutup hanya karena wick mencapai lebih jauh.
+Nilai *high* `2.404,20` sudah melampaui TP1 `2.404,00`, sementara *low* masih jauh di atas SL awal dan batas perlindungan sisa. Pada *replay* M5, sentuhan target dicatat ketika candle selesai pukul `14.30`. Model tidak menambahkan kelebihan `0,20` dari panjang *wick* ke dalam harga eksekusi target.
 
 </details>
 
-## 6. Berapa uang yang benar-benar sudah dicatat model?
+## 5. Nilai Uang yang Sudah Terealisasi dan Perbandingan terhadap 1R
 
-Kamu sudah menghitung hasil bersih di TP1 sebesar 3,65 per troy ounce. Sekarang tulis **jumlah yang ditutup** di sebelah angka itu. Jangan memakai jumlah awal untuk kedua layar.
+Hasil bersih di TP1 adalah `4,00 − 0,35 =` **`3,65 USD per troy ounce`**. Perhitungan uang wajib memakai **volume yang benar-benar ditutup**:
 
-- Kiri menutup 10 troy ounce. Hasil simulasi yang sudah direalisasikan 10 × 3,65 = **36,50 USD**.
-- Kanan menutup 5 troy ounce. Hasil yang sudah direalisasikan 5 × 3,65 = **18,25 USD**.
+- **Layar kiri:** `10` troy ounce × `3,65` = **`36,50 USD`** (`36,50 ÷ 23,50 ≈ 1,55R`).
+- **Layar kanan:** `5` troy ounce × `3,65` = **`18,25 USD`** (`18,25 ÷ 23,50 ≈ 0,78R`).
 
-Pada layar kanan ada lima troy ounce lain yang belum selesai. Nilainya dapat berubah. Kita belum berhak memasukkan hasil di TP2 ke kolom yang sudah direalisasikan. Kita juga tidak mengulang beban untuk seluruh sepuluh troy ounce ketika nanti menghitung hasil bagian terakhir. Setiap bagian membawa biaya per unitnya sendiri.
+Pada layar kanan, lima troy ounce sisanya masih berjalan sehingga belum boleh digabungkan sebagai laba terealisasi. Perhatikan pula bahwa penyebut perhitungan R tetap memakai **risiko awal seluruh posisi (`23,50 USD`)**. Membagi dua penyebut setelah *partial close* akan menggelembungkan hasil setengah posisi sehingga tampak seperti hasil satu posisi penuh.
 
-Coba bandingkan keduanya terhadap risiko awal 23,50 USD. Kita sebut satu kali risiko awal itu **1R**. Pada layar kiri 36,50 ÷ 23,50 ≈ 1,55R. Pada layar kanan baru 18,25 ÷ 23,50 ≈ 0,78R yang direalisasikan.
+## 6. Kendala Langkah Lot pada Pembagian Volume
 
-Mengapa pembaginya masih 23,50 padahal tinggal setengah posisi? Kita sedang menilai kontribusi setiap bagian terhadap satu keputusan awal. Kalau setelah menutup separuh kamu juga membagi dua penyebutnya, hasil separuh itu terlihat seperti hasil satu posisi penuh.
+Kembali ke tahap pemeriksaan **sebelum entry** pada simbol dengan volume minimum `0,01` lot dan langkah `0,01`. Volume `0,09` lot memenuhi batas risiko uang, tetapi setengahnya adalah **`0,045` lot**.
 
-## 7. Coba masukkan 0,045
-
-Sekarang geser waktu kembali ke pemeriksaan **sebelum** entry. Simbol latihan menerima volume minimum 0,01 lot dengan langkah 0,01. Posisi 0,09 masih mungkin memenuhi batas risiko, tetapi coba bagi dua.
-
-| Usulan tutup | Sisa | Apa yang perlu diperiksa? |
+| Usulan tutup | Sisa | Status langkah 0,01 |
 |---|---:|---|
-| 0,045 | 0,045 | Apakah ada langkah ini? |
-| 0,04 | 0,05 | Apakah keduanya sama? |
-| 0,05 | 0,04 | Apakah keduanya sama? |
+| 0,045 | 0,045 | Tidak tersedia di platform |
+| 0,04 | 0,05 | Tersedia, tetapi proporsi bukan 50/50 |
+| 0,05 | 0,04 | Tersedia, tetapi proporsi bukan 50/50 |
 
 <details>
-<summary>Coba tekan tambah dari 0,04</summary>
+<summary>Solusi batas lot sebelum entry dibuka</summary>
 
-Setelah 0,04 langsung 0,05. Setengah persis 0,045 tidak tersedia. Dua pembagian lain memakai angka yang tersedia tetapi proporsinya berubah. Jangan mencatat salah satunya sebagai pelaksanaan 50% yang tepat.
+Setelah `0,04` lot, langkah berikutnya langsung `0,05` lot. Bila `0,09` adalah batas atas risiko, menurunkan ukuran ke **`0,08` lot** memungkinkan pembagian tepat `0,04` dan `0,04` dengan risiko awal `8 × 2,35 = 18,80 USD`. Ukuran tidak boleh dinaikkan ke `0,10` apabila melampaui anggaran risiko.
 
-Dalam simulasi berbasis pecahan, mesin bisa mencatat separuh tanpa mengetahui langkah lot broker. Sebelum mengandalkan pembagian itu pada tiket, periksa volume yang bisa ditutup **dan** volume yang bisa tersisa.
-
-Bila 0,09 adalah batas atas latihan, 0,08 dapat dibagi menjadi 0,04 dan 0,04. Uji kembali seluruh syarat termasuk risiko, yang di kartu awal menjadi 8 × 2,35 = 18,80 USD. Jangan menaikkan ke 0,10 jika itu melampaui batas. Jika tidak ada pembagian yang memenuhi, tandai keterbatasannya sebelum membuka posisi.
+Perhatikan pula kasus terkecil: volume `0,01` lot sah untuk dibuka, tetapi separuhnya (`0,005`) berada di bawah batas minimum sehingga tidak dapat dipecah di broker.
 
 </details>
 
-Perhatikan contoh paling kecil. Volume 0,01 memenuhi minimum untuk satu posisi. Separuhnya 0,005 berada di bawah minimum latihan. Lolos pada saat membuka belum tentu cukup untuk menjalankan rencana pengelolaan.
+## Praktik · Mengoreksi Catatan *Partial Close* SELL
 
-## Praktik · periksa catatan temanmu
+Simulasi SELL `0,12` lot (`100` troy ounce per lot), minimum dan langkah **`0,02` lot**. Harga masuk `2.530,00`, TP1 `2.526,00`, TP2 `2.521,00`, dan biaya `0,35` per troy ounce. Candle M5 mencatat *low* `2.525,90` dan *close* `2.526,40` tanpa menyentuh SL.
 
-Simulasi SELL 0,12 lot dengan kontrak 100 troy ounce per lot. Minimum dan langkah 0,02 lot. TP1 2.526,00, TP2 2.521,00. Posisi sudah terbuka di 2.530,00. Biaya 0,35 per troy ounce. M5 berikut mencatat low 2.525,90 dan close 2.526,40. SL awal dan SL perlindungan sisa tidak tersentuh.
-
-Catatan temanmu berbunyi, “Masih menunggu close di bawah TP1. Kalau sudah tutup, saya masukkan hasil 43,80 USD, lalu saya sisakan 0,06.”
-
-Perbaiki bukti sentuhan, volume tutup, kelayakan sisa, hasil yang sudah terealisasi dan jawaban bila TP2 memang kosong sejak awal.
+Sebuah catatan berbunyi: *“Masih menunggu close di bawah TP1. Kalau sudah tutup, hasil dimasukkan 43,80 USD dan sisa 0,06 lot.”* Perbaiki bukti sentuhan, volume tutup, kelayakan sisa, hasil terealisasi, serta skenario bila TP2 kosong sejak awal.
 
 <details>
-<summary>Tinjau lima bagian catatan</summary>
+<summary>Tinjau lima bagian koreksi</summary>
 
-1. Low sudah mencapai TP1. Dalam model kita tidak menunggu close melewatinya.
-2. Karena ada TP2, tutup 0,06 lot di TP1.
-3. Sisa 0,06 memenuhi minimum dan merupakan tiga langkah 0,02. Bagian yang ditutup juga sah.
-4. Enam troy ounce × 3,65 = **21,90 USD** direalisasikan. Hasil sisa belum diketahui.
-5. Tanpa TP2, seluruh 0,12 selesai di TP1 dan model mencatat 43,80 USD. Tidak ada runner.
+1. *Low* `2.525,90` sudah mencapai TP1 `2.526,00`; simulasi tidak menunggu *close* menembus target.
+2. Karena TP2 tersedia, volume yang ditutup di TP1 adalah **`0,06` lot** (50%).
+3. Sisa `0,06` lot memenuhi batas minimum dan merupakan kelipatan langkah `0,02`.
+4. Hasil yang baru terealisasi adalah `6` troy ounce × `3,65` = **`21,90 USD`**; hasil sisa belum diketahui.
+5. Tanpa TP2, seluruh `0,12` lot selesai di TP1 dengan hasil **`43,80 USD`** dan tidak ada *runner*.
 
-Target empat dari lima. Kalau jumlah uangmu dua kali lebih besar, tulis dulu berapa troy ounce yang benar-benar keluar. Kalau salah pada langkah, ulangi dengan posisi 0,10 dan langkah 0,02. Separuhnya 0,05 tidak tersedia.
+Target minimal empat dari lima poin.
 
 </details>
 
@@ -125,17 +110,17 @@ Target empat dari lima. Kalau jumlah uangmu dua kali lebih besar, tulis dulu ber
 **1.** Informasi apa yang menentukan apakah model menyisakan posisi sesudah TP1?
 
 - **A.** Warna candle.
-- **B.** Jarak wick sesudah TP1.
+- **B.** Jarak *wick* sesudah TP1.
 - **C.** Ketersediaan TP2 yang valid pada tiket.
 
 <details>
 <summary>Periksa 1</summary>
 
-**C.** Tujuan tunggal menyelesaikan seluruh posisi.
+**C.** Tujuan tunggal menyelesaikan seluruh posisi pada TP1.
 
 </details>
 
-**2.** Kontrak 100 troy ounce per lot, bagian ditutup 0,04 lot. Berapa unit yang direalisasikan?
+**2.** Kontrak `100` troy ounce per lot dengan bagian ditutup `0,04` lot mewakili berapa unit emas?
 
 - **A.** Empat troy ounce.
 - **B.** Empat puluh troy ounce.
@@ -144,56 +129,54 @@ Target empat dari lima. Kalau jumlah uangmu dua kali lebih besar, tulis dulu ber
 <details>
 <summary>Periksa 2</summary>
 
-**A.** Kalikan 0,04 dengan 100.
+**A.** `0,04 × 100 = 4` troy ounce.
 
 </details>
 
-**3.** Mengapa 0,09 sulit dibagi rata pada langkah 0,01?
+**3.** Mengapa volume `0,09` lot sulit dibagi rata pada langkah `0,01`?
 
 - **A.** Terlalu besar untuk semua akun.
-- **B.** Setengahnya berada di antara dua langkah sah.
-- **C.** Harus dipindah ke TP2.
+- **B.** Setengahnya (`0,045`) berada di antara dua langkah sah.
+- **C.** Harus dipindahkan ke TP2.
 
 <details>
 <summary>Periksa 3</summary>
 
-**B.** Angka 0,045 tidak tersedia.
+**B.** Platform hanya menerima kelipatan langkah `0,01`.
 
 </details>
 
-**4.** Apa penyebut saat menghitung kontribusi partial terhadap hasil transaksi dalam R?
+**4.** Penyebut yang benar saat menghitung kontribusi *partial close* dalam satuan R adalah...
 
 - **A.** Risiko awal seluruh posisi.
 - **B.** Nilai target kedua.
-- **C.** Saldo sesudah partial.
+- **C.** Saldo sesudah *partial*.
 
 <details>
 <summary>Periksa 4</summary>
 
-**A.** Gunakan dasar yang sama untuk setiap bagian transaksi.
+**A.** Seluruh bagian dari satu transaksi dinilai terhadap risiko awal keputusan yang sama.
 
 </details>
 
-**5.** Panduan Mapping mencatat TP1. Bagaimana mengetahui berapa lot yang sungguh masih terbuka di broker?
+**5.** Panduan Mapping sudah mencatat TP1 tercapai. Bagaimana memastikan sisa lot aktual di broker?
 
-- **A.** Anggap selalu setengah.
-- **B.** Tunggu TP2.
-- **C.** Periksa catatan eksekusi dan posisi broker.
+- **A.** Menganggap selalu tepat setengah.
+- **B.** Menunggu TP2 tersentuh.
+- **C.** Memeriksa catatan eksekusi dan posisi terbuka pada platform broker.
 
 <details>
 <summary>Periksa 5</summary>
 
-**C.** Panduan pengelolaan dan pengisian broker harus dibedakan.
+**C.** Simulasi panduan dan eksekusi riil broker wajib dibedakan.
 
 </details>
 
-Catat teori dan praktik terpisah dengan sasaran empat dari lima masing-masing.
+Catat nilai teori terpisah dari praktik dengan sasaran minimal empat dari lima masing-masing.
 
-## Sisakan layar kanan
+## Melindungi Sisa Posisi pada Layar Kanan
 
-Pukul 14.30 pada layar kanan, model sudah mencatat partial dan menyesuaikan SL untuk sisa 0,05 lot. Saya sembunyikan angka SL barunya. Kalau kamu menulis tepat 2.400,00 dan harga kembali ke sana, siapa yang menanggung biaya 0,35 untuk tiap troy ounce tersisa? Di Bab 53 kita hitung selisihnya.
-
----
+Pukul `14.30` pada layar kanan, model mencatat *partial close* dan memindahkan SL untuk sisa `0,05` lot. Apabila SL dipindahkan tepat ke harga masuk `2.400,00` lalu harga berbalik menyentuhnya, biaya `0,35` per troy ounce tetap harus ditanggung. Perhitungan titik impas sesudah biaya dibahas pada [Bab 53](53-break-even-dan-biaya.md).
 
 <details>
 <summary>Catatan untuk perancang latihan dan pemeriksa materi</summary>

@@ -2,25 +2,27 @@
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 7 · Risiko dan pengelolaan posisi · Structural trailing stop
 
-## 1. Kapan stop boleh mengikuti struktur?
-Setelah TP1 pada posisi BUY, tunggu higher low baru yang sudah terkonfirmasi. Tandai high di antara kedua low. Tunggu close BOS di atas high itu sebelum menghitung SL baru di bawah HL dengan buffer. Untuk SELL, ikuti lower high lalu BOS turun.
+## 1. Kapan Stop Loss Boleh Mengikuti Struktur?
 
-## 2. Uji apakah usulan memperketat proteksi
-SL BUY saat ini 2.412,35. HL baru 2.413,20 dan buffer 0,60 memberi usulan 2.412,60. Sesudah BOS sah, usulan ini menaikkan stop sebesar 0,25. Dengan buffer 1,00 usulan menjadi 2.412,20, sehingga stop lama dipertahankan.
+Setelah **partial close** di TP1, sisa posisi (*runner*) hanya boleh menggeser Stop Loss ke arah yang menguntungkan (**searah posisi**, tidak pernah melebar melawan posisi). Agar pergeseran bersifat objektif dan tidak reaktif terhadap setiap gejolak kecil, **structural trailing stop** mensyaratkan rangkaian bukti berikut:
 
-Dalam simulasi, catat kapan usulan sah. Perubahan posisi di broker tetap dilakukan oleh pengguna.
+- **Untuk BUY:** tunggu *Higher Low* (HL) baru yang sudah terkonfirmasi, tandai *swing high* di antara kedua *low*, lalu tunggu penutupan (*close*) **Break of Structure (BOS)** di atas *high* tersebut sebelum memindahkan SL ke `HL − buffer`.
+- **Untuk SELL:** tunggu *Lower High* (LH) baru yang sudah terkonfirmasi, tandai *swing low* di antara kedua *high*, lalu tunggu *close* BOS di bawah *low* tersebut sebelum memindahkan SL ke `LH + buffer`.
 
-## 3. Low sudah naik. Kenapa SL masih diam?
+## 2. Menguji Apakah Usulan Benar-Benar Memperketat Proteksi
 
-> Simulasi XAU/USD, WITA. Kembali ke layar kanan [Bab 53](53-break-even-dan-biaya.md) tepat pukul 14.30. Kedua kemungkinan keluar di bab sebelumnya kita simpan terpisah. Sisa BUY 0,05 lot, SL 2.400,35 dan TP2 2.407,50.
+Misalkan SL BUY aktif berada di **`2.412,35`**. Terbentuk HL baru di `2.413,20` setelah BOS sah:
 
-Saya ingin kamu mengingat kapan terakhir kali kita menggeser SL. Saat TP1 tercapai, kita menutup separuh dan memindahkan SL sisa untuk memperhitungkan biaya. Sekarang harga mulai naik lagi. Kalau setiap kenaikan sedikit saja membuatmu ikut menaikkan SL, apa yang akan kamu gunakan untuk menentukan jaraknya?
+- Dengan buffer `0,60`, kandidat SL menjadi `2.413,20 − 0,60 =` **`2.412,60`** (naik `0,25`, diterima).
+- Dengan buffer `1,00`, kandidat SL menjadi `2.413,20 − 1,00 =` **`2.412,20`** (turun `0,15`, ditolak; SL lama dipertahankan).
 
-Coba tutupi angka laba berjalan. Kita akan menguji apakah pantulan dari sebuah low sudah mampu membawa harga melampaui puncak di depannya. Dari situ kita bisa menjelaskan mengapa SL berpindah pada satu waktu tertentu.
+Dalam simulasi, model mencatat kapan usulan sah. Pemindahan order SL pada akun riil tetap dijalankan dan diverifikasi di platform broker.
 
-## 4. Tarik garis tegak pukul 14.30
+## 3. Batas Mulai Pencarian Struktur Sejak `14.30`
 
-Ada banyak swing di sebelah kiri garis. Untuk tugas mencari struktur setelah partial, sembunyikan dulu semuanya. Mulai dengan M5 yang **dibuka** pukul 14.30. Candle sebelumnya memuat kejadian TP1. Kita belum bisa menganggap gerakan di dalamnya sebagai rangkaian baru setelah partial.
+> Simulasi XAU/USD, WITA. Lanjutkan layar kanan [Bab 53](53-break-even-dan-biaya.md) tepat pukul `14.30`. Sisa BUY `0,05` lot, SL aktif `2.400,35`, dan TP2 `2.407,50`.
+
+Pencarian struktur baru untuk *trailing* wajib dimulai pada candle M5 yang **dibuka pukul `14.30`** (setelah *partial close* tercatat). Gerakan sebelum pukul `14.30` tidak boleh dicampur sebagai rangkaian *trailing* baru.
 
 | Buka | High | Low | Close |
 |---|---:|---:|---:|
@@ -29,79 +31,73 @@ Ada banyak swing di sebelah kiri garis. Untuk tugas mencari struktur setelah par
 | 14.40 | 2.405,20 | 2.403,30 | 2.404,30 |
 | 14.45 | 2.404,50 | 2.402,80 | 2.403,30 |
 
-Berhenti pukul 14.50. Jari saya ada di low 2.402,80. Angkanya lebih tinggi 0,80 dari low 2.402,00. Bolehkah kita langsung menyebutnya higher low terkonfirmasi?
+Pada pukul `14.50`, *low* `2.402,80` lebih tinggi `0,80` dari *low* `2.402,00`. Apakah titik tersebut sudah sah disebut HL terkonfirmasi?
 
 <details>
-<summary>Buka tetangga kanan setelah menjawab</summary>
+<summary>Buka tetangga kanan pada 14.50–14.55</summary>
 
-Belum. Low 14.35 sudah diapit low yang lebih tinggi, tetapi low 14.45 baru memiliki tetangga kiri.
+Belum. Candle `14.45` baru memiliki tetangga kiri (`14.40`), belum memiliki tetangga kanan.
 
-Majukan sampai 14.55. M5 berlabel 14.50 mencatat high **2.405,40**, low **2.403,10** dan close **2.404,90**. Bandingkan low yang baru dengan 2.402,80. Sekarang coba tandai dua low dan satu high yang berada di antara keduanya.
+Majukan ke penutupan `14.55`: candle M5 yang dibuka pukul `14.50` mencatat *high* **`2.405,40`**, *low* **`2.403,10`**, dan *close* **`2.404,90`**. Barulah sekarang *low* `2.402,80` diapit dua *low* yang lebih tinggi (`2.403,30` dan `2.403,10`).
 
 </details>
 
-## 5. Puncaknya sudah dilewati, kok masih menunggu?
+## 4. Menunggu *Close* BOS Melewati Puncak Perantara
 
 <details>
-<summary>Tampilkan garis yang harus dipatahkan</summary>
+<summary>Tampilkan garis acuan yang harus dipatahkan</summary>
 
-Low pertama 2.402,00. Low kedua 2.402,80 sudah lebih rendah daripada kedua tetangganya, 2.403,30 dan 2.403,10. Dibanding low pertama, ia lebih tinggi. Kita punya **HL** yang sudah diketahui.
+*Low* pertama berada di `2.402,00`, *low* kedua (HL) di `2.402,80` yang sudah terkonfirmasi pukul `14.55`. *High* perantara di antara keduanya adalah **`2.405,20`** (candle `14.40`).
 
-High di antara dua low itu adalah **2.405,20** pada 14.40. High terbaru memang 0,20 di atasnya. Tetapi close masih 0,30 di bawah. Pertahankan SL **2.400,35**.
+Pada pukul `14.55`, *high* memang menyentuh `2.405,40`, tetapi ***close* `2.404,90` masih berada `0,30` di bawah `2.405,20`**. Karena syarat BOS menuntut penutupan candle, SL wajib dipertahankan di **`2.400,35`**.
 
 </details>
 
-Di sini kamu bisa melihat mengapa saya meminta kamu menyembunyikan angka laba. Saat melihat harga menyentuh 2.405,40, kamu mungkin ingin segera melindungi hasil tambahan. Kalau kamu menandai wick sebagai penembusan, keputusanmu akan berbeda dari keputusan yang memakai penutupan.
+Apabila *close* candle `14.50–14.55` diubah menjadi `2.405,30`, candle tersebut sekaligus menjadi konfirmasi tetangga kanan HL sehingga urutan "HL diketahui sebelum *break*" belum lengkap.
 
-Di model ini kita menunggu **Break of Structure** atau BOS lewat close di atas high perantara. HL harus sudah diketahui sebelum candle pemecah. Andaikan close 14.50–14.55 tadi diubah menjadi 2.405,30, pada candle itu pula kita baru mendapatkan tetangga kanan HL. Urutannya belum lengkap. Kita juga tidak bisa memakai close yang sudah lewat itu sebagai break baru lima menit kemudian.
-
-## 6. Buka M5 terakhir dari jalur asli
+## 5. Pergeseran SL Setelah Empat Bukti Lengkap (`15.00`)
 
 <details>
-<summary>Majukan ke 15.00</summary>
+<summary>Majukan ke penutupan 15.00</summary>
 
-Open 2.404,90, high 2.406,00, low 2.404,50 dan close 2.405,60. ATR14 M5 sebelum candle ini sekitar 1,88073. TP2 belum tercapai.
-
-Coba sebut harga acuan BOS, waktu ketika HL sudah diketahui, waktu penembusan dan lokasi SL baru. Ingat angka ATR tetap memakai riwayat lengkap, walaupun tadi kita menyembunyikan swing sebelum partial.
+Candle M5 pukul `14.55–15.00` mencatat *open* `2.404,90`, *high* `2.406,00`, *low* `2.404,50`, dan *close* **`2.405,60`**. Nilai ATR14 M5 sebelum candle ini sekitar **`1,88073`** (tetap dihitung dari riwayat lengkap).
 
 </details>
 
 <details>
-<summary>Geser SL hanya setelah empat bukti lengkap</summary>
+<summary>Geser SL setelah empat bukti terpenuhi</summary>
 
-HL sudah diketahui pukul 14.55. Pukul 15.00 close 2.405,60 melampaui high perantara 2.405,20. Tidak ada close sebelumnya yang sudah mematahkannya sejak titik tersebut.
+1. HL `2.402,80` sudah diketahui pukul `14.55`.
+2. Pukul `15.00`, *close* `2.405,60` menembus *high* perantara `2.405,20` untuk pertama kalinya.
+3. Buffer dihitung: `0,30 × 1,88073 ≈ 0,56422`, dibulatkan menjadi **`0,56`**.
+4. Kandidat SL baru: `2.402,80 − 0,56 =` **`2.402,24`** (lebih tinggi `1,89` dari SL lama `2.400,35` dan masih di bawah *close* `2.405,60`).
 
-Buffer 0,30 × 1,88073 ≈ 0,56422, menjadi **0,56**. Kurangi dari HL 2.402,80. Kandidat SL baru **2.402,24** berada di atas SL lama 2.400,35 dan di bawah close 2.405,60. Model memajukan SL sebesar 1,89.
-
-Sisa volume masih 0,05 lot. Menggeser SL tidak merealisasikan laba tambahan. Untuk transaksi riil, perubahan di broker tetap perlu dilakukan dan diperiksa oleh pengguna.
+Perlu dicatat bahwa candle BOS pada tahap *trailing* ini hanya memiliki *body* `0,70`. Syarat ambang *displacement* untuk entry awal tidak diberlakukan di sini karena tugas yang sedang dikerjakan adalah mengelola posisi berjalan. Pergeseran SL juga belum merealisasikan tambahan uang sampai harga benar-benar menutup sisa `0,05` lot.
 
 </details>
 
-Cara mengikuti struktur ini disebut **structural trailing stop**. Kita baru memajukan batas ketika ada rangkaian yang bisa diperiksa. Candle BOS pada contoh ini hanya bergerak 0,70 dari open ke close. Kalau kamu menolaknya karena gagal ambang displacement untuk entry awal, ingat tugas kita sekarang. Kita sedang mengelola posisi yang sudah berjalan. Pemeriksaan trailing memakai pivot, urutan, close BOS, buffer dan letak SL.
+## 6. Uji Larangan Mundur pada Dua Kartu
 
-## Uji larangan mundur
-
-Saya beri dua kartu pemeriksaan angka secara terpisah. Pada keduanya struktur BUY sudah lolos, close 2.405,60 dan SL yang berlaku 2.402,24.
+Pada kedua kartu BUY berikut, struktur BOS sudah sah, *close* `2.405,60`, dan SL aktif **`2.402,24`**:
 
 | Kartu | HL | Buffer |
 |---|---:|---:|
 | A | 2.403,10 | 1,10 |
 | B | 2.403,10 | 0,60 |
 
-Keduanya punya HL yang sama. Apakah keduanya menghasilkan kemajuan?
-
 <details>
 <summary>Bandingkan dengan SL yang sedang berlaku</summary>
 
-A menghasilkan 2.402,00. Kalau diterima, SL justru turun 0,24. Pertahankan 2.402,24. B menghasilkan 2.402,50, lebih tinggi 0,26 dan masih di bawah close. Kandidat B memenuhi pemeriksaan angka.
+- **Kartu A:** `2.403,10 − 1,10 = 2.402,00` (mundur `0,24` dari SL aktif → **ditolak**, pertahankan `2.402,24`).
+- **Kartu B:** `2.403,10 − 0,60 = 2.402,50` (maju `0,26` dan masih di bawah *close* → **diterima**).
 
-Ini alasan kita membandingkan **hasil sesudah buffer** dengan SL lama. Melihat HL naik saja belum menjamin perlindungan ikut membaik.
+Perbandingan wajib selalu memakai **hasil akhir sesudah buffer**, bukan sekadar membandingkan apakah HL baru terlihat lebih tinggi.
 
 </details>
 
-## Praktik SELL · pilih satu waktu perubahan
+## Praktik SELL · Menentukan Satu Waktu Perubahan SL
 
-Sisa SELL sesudah partial mulai dipantau pukul 14.30 pada rekaman lain. SL 2.529,65 dan TP2 2.521,00. Bacalah tabel dari atas. Berhenti setelah baris kelima sebelum membuka hasil akhir.
+Sisa SELL sesudah *partial close* mulai dipantau pukul `14.30`. SL aktif `2.529,65` dan TP2 `2.521,00`:
 
 | Buka | High | Low | Close |
 |---|---:|---:|---:|
@@ -111,83 +107,83 @@ Sisa SELL sesudah partial mulai dipantau pukul 14.30 pada rekaman lain. SL 2.529
 | 14.45 | 2.527,20 | 2.525,50 | 2.526,70 |
 | 14.50 | 2.526,90 | 2.524,60 | 2.525,10 |
 
-Pilih dua high, tandai low perantara dan tulis keputusan pada 14.55.
+Pilih dua *high*, *low* perantara, dan keputusan pukul `14.55`, lalu buka penutupan `15.00`.
 
 <details>
 <summary>Buka penutupan 15.00</summary>
 
-M5 terakhir mencatat high 2.525,50, low 2.524,00 dan close 2.524,40. ATR sebelum break sekitar 1,88073. Lengkapi waktu BOS dan SL yang bisa dipakai.
+Candle M5 terakhir mencatat *high* `2.525,50`, *low* `2.524,00`, dan *close* **`2.524,40`** dengan ATR sebelumnya sekitar `1,88073`.
 
 </details>
 
 <details>
-<summary>Cocokkan lima bagian gambar</summary>
+<summary>Cocokkan lima bagian bukti</summary>
 
-1. High 2.528,00 diikuti LH 2.527,20 yang sudah terkonfirmasi pada 14.55.
-2. Low di antaranya 2.524,80.
-3. Pada 14.55 low menyentuh 2.524,60 tetapi close 2.525,10 masih di atas garis. Pertahankan 2.529,65.
-4. Pada 15.00 close 2.524,40 memberi BOS turun.
-5. Tambah buffer 0,56 ke LH. SL 2.527,76 lebih rendah dari SL lama dan masih di atas close. Model memajukannya.
+1. *High* `2.528,00` diikuti LH **`2.527,20`** yang terkonfirmasi pukul `14.55`.
+2. *Low* perantara berada di **`2.524,80`**.
+3. Pada `14.55`, *low* menyentuh `2.524,60` tetapi *close* `2.525,10` masih di atas garis; pertahankan `2.529,65`.
+4. Pada `15.00`, *close* `2.524,40` mengonfirmasi BOS turun.
+5. Tambahkan buffer `0,56` ke LH: `2.527,20 + 0,56 =` **`2.527,76`** (lebih rendah dari SL lama `2.529,65` dan di atas *close* sehingga sah diterapkan).
 
-Target empat dari lima. Jika kamu mengubah SL pada 14.55, tutup kolom high dan low setelah menggambar struktur. Bandingkan hanya dua close terakhir dengan 2.524,80. Jika SL justru dilonggarkan, ulangi kartu A dan B dengan menuliskan arah perbaikannya dahulu.
+Sasaran minimal empat dari lima poin.
 
 </details>
 
 ## Uji paham Bab 54
 
-**1.** Dari mana pencarian pivot trailing dimulai?
+**1.** Dari mana pencarian pivot untuk *structural trailing stop* dimulai?
 
 - **A.** Dari awal minggu.
-- **B.** Dari M5 dengan waktu buka sejak partial tercatat.
-- **C.** Dari satu wick sebelum entry.
+- **B.** Dari candle M5 dengan waktu buka sejak *partial close* tercatat.
+- **C.** Dari satu *wick* sebelum entry.
 
 <details>
 <summary>Periksa 1</summary>
 
-**B.** Struktur baru untuk sisa posisi dibentuk sejak partial.
+**B.** Struktur baru untuk sisa posisi dihitung sejak *partial close*.
 
 </details>
 
-**2.** Apa yang harus ditembus pada close untuk trailing BUY setelah HL terkonfirmasi?
+**2.** Garis apa yang harus ditembus pada *close* untuk *trailing* BUY setelah HL terkonfirmasi?
 
-- **A.** Low awal.
+- **A.** *Low* awal.
 - **B.** Titik tengah POI.
-- **C.** Swing high di antara dua low tersebut.
+- **C.** *Swing high* di antara kedua *low* tersebut.
 
 <details>
 <summary>Periksa 2</summary>
 
-**C.** Kita memeriksa apakah pantulan mampu melampaui puncak perantara.
+**C.** Penembusan puncak perantara membuktikan kelanjutan dorongan naik.
 
 </details>
 
-**3.** HL baru diketahui pada candle yang sekaligus menutup di atas high. Apakah urutan lengkap?
+**3.** HL baru diketahui tepat pada candle yang sekaligus menutup di atas *high* perantara. Apakah urutannya sah?
 
-- **A.** Belum, HL perlu diketahui sebelumnya.
-- **B.** Ya jika wick panjang.
-- **C.** Ya jika volume kecil.
+- **A.** Belum, HL wajib diketahui sebelum candle BOS.
+- **B.** Ya apabila *wick*-nya panjang.
+- **C.** Ya apabila volume kecil.
 
 <details>
 <summary>Periksa 3</summary>
 
-**A.** Waktu konfirmasi pivot harus mendahului candle BOS.
+**A.** Waktu konfirmasi pivot harus mendahului candle penembus.
 
 </details>
 
-**4.** Kandidat SL SELL lebih tinggi daripada SL aktif. Apa tindakanmu?
+**4.** Kandidat SL SELL baru lebih tinggi daripada SL aktif. Apa tindakan yang benar?
 
 - **A.** Naikkan SL.
 - **B.** Pertahankan SL aktif.
-- **C.** Hilangkan SL.
+- **C.** Hapus SL.
 
 <details>
 <summary>Periksa 4</summary>
 
-**B.** Kandidat itu melonggarkan batas SELL.
+**B.** Menaikkan SL SELL berarti melonggarkan batas risiko.
 
 </details>
 
-**5.** SL sudah maju, tetapi sisa posisi belum keluar. Berapa tambahan hasil yang sudah direalisasikan karena pergeseran itu?
+**5.** SL sudah digeser maju tetapi sisa posisi belum keluar. Berapa tambahan laba yang sudah terealisasi?
 
 - **A.** Seluruh jarak ke TP2.
 - **B.** Setengah jarak ke SL.
@@ -196,17 +192,15 @@ Target empat dari lima. Jika kamu mengubah SL pada 14.55, tutup kolom high dan l
 <details>
 <summary>Periksa 5</summary>
 
-**C.** Belum ada volume tambahan yang ditutup.
+**C.** Pergeseran SL belum merealisasikan keuntungan sampai ada penutupan volume.
 
 </details>
 
-Sasaran teori empat dari lima, terpisah dari gambar SELL.
+Catat nilai teori terpisah dari praktik SELL dengan sasaran minimal empat dari lima.
 
-## Buka jurnal sebelum mencari tiket berikut
+## Menghubungkan Hasil Akhir ke Pengaman Harian
 
-Simpan posisi BUY dengan SL terakhir 2.402,24. Kalau nanti keluar melalui SL ini, bagaimana kamu mencatat hasilnya setelah partial? Apakah tulisan SL selalu berarti jumlah uangnya negatif? Di Bab 55 kita akan membandingkan hasil uang, label jurnal dan status batas harian.
-
----
+Simpan posisi BUY dengan SL terakhir **`2.402,24`**. Apabila pada candle berikutnya harga keluar melalui SL tersebut, apakah tulisan "SL tersentuh" otomatis berarti hasil transaksi bernilai negatif? Pembahasan penggabungan hasil *partial*, label jurnal, dan batas kerugian harian disajikan pada [Bab 55](55-batas-kerugian-harian.md).
 
 <details>
 <summary>Catatan untuk perancang latihan dan pemeriksa materi</summary>
