@@ -1,4 +1,9 @@
 {
+  "2.0.0-pro.509": [
+    "Mapping kini menampilkan arah market, Chart Gold, dan langkah berikutnya dalam satu layar. Peta Harga tetap tersedia di beranda.",
+    "Market Navigator memprioritaskan satu area M15 dan menunggu konfirmasi M5 serta retracement 50% dengan batas 15 menit.",
+    "Alarm, Candle Replay, dan Asisten Amy mengikuti keputusan Mapping yang baru."
+  ],
   "2.0.0-pro.508": [
     "Kurikulum penuh Amy FX Academy kini mencakup 78 bab dalam 10 level dengan 390 kunci kuis terverifikasi.",
     "Penyempurnaan materi bergaya buku teks XAU/USD untuk Bab 15–70 serta penambahan Level 10: Pendalaman dan sistem profesional (Bab 71–78) — Power of Three (AMD), Killzones & Time and Price, SMT Divergence, Liquidity Trap & Chart Pattern, Financial Runway & Scaling, Funded Account & Prop Firm, Rutinitas Harian Trader, dan Kerangka ICT Terpadu.",
