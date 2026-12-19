@@ -2,19 +2,17 @@
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 9 · Psikologi dan evaluasi · Jurnal trading
 
-## 1. Apa yang perlu tersimpan sebelum hasil diketahui?
-Bayangkan membuka kembali transaksi sebulan kemudian. Gambar akhir memperlihatkan harga sampai di target, tetapi tidak menunjukkan kapan POI dipilih. Simpan waktu WITA, versi aturan, status data, peta awal dan alasan keputusan sebelum membuka hasil. Beri identitas terpisah untuk replay dan transaksi riil.
+## 1. Mengapa Pengukuran Wajib Dimulai Sebelum Hasil Diketahui
 
-## 2. Menautkan kejadian dengan satu identitas
-Gunakan satu kode untuk satu posisi.
+Pada perjalanan perkembangan *trader* (*Fase 1 Donasi* ke *Fase 2 Uang Kuliah*), salah satu pembeda terbesar adalah keberadaan **pengukuran yang rapi**. Tanpa jurnal, mustahil mengetahui kebiasaan mana yang menghasilkan keunggulan dan bagian mana yang menyebabkan kebocoran modal. Bahkan ketika sudah konsisten (*Fase 3 Bisnis*), berhenti mengisi jurnal memicu rasa puas diri (*complacency*) sehingga celah kecil perlahan menggerogoti kinerja.
 
+Jurnal yang dapat direkonstruksi wajib menyimpan **waktu WITA, versi aturan, status data, peta awal, dan alasan keputusan** sebelum hasil akhir terbuka, serta memisahkan secara tegas catatan *replay* simulasi dari transaksi riil.
 
+## 2. Menyatukan Pengisian dengan Satu Identitas Posisi (`S-08`)
 
-## 3. Tiga bukti pengisian, berapa transaksi?
+> Simulasi XAU/USD, WITA. Melengkapi usulan B dan D dari [Bab 67](67-disiplin-terhadap-rencana.md) dengan jam dan riwayat pengisian baru (terpisah dari akhir L pada Bab 64).
 
-> Simulasi XAU/USD, WITA. Kita melengkapi usulan B dan D dari [Bab 67](67-disiplin-terhadap-rencana.md) dengan jam dan riwayat pengisian. Ini tiket latihan baru, terpisah dari akhir L pada Bab 64.
-
-Saya kirimkan tiga potongan riwayat tanpa catatan penjelas. Semuanya memakai identitas posisi **S-08**. Coba urutkan sebelum melihat pembahasan.
+Perhatikan tiga baris pengisian tanpa penjelasan yang sama-sama memakai identitas posisi **`S-08`**:
 
 | Jam | Tindakan | Lot | Harga |
 |---|---|---:|---:|
@@ -22,126 +20,111 @@ Saya kirimkan tiga potongan riwayat tanpa catatan penjelas. Semuanya memakai ide
 | 20.00 | SELL masuk | 0,10 | 2.530,00 |
 | 20.20 | BUY keluar | 0,05 | 2.526,00 |
 
-Kalau kamu hanya menghitung berapa kali kata BUY muncul, kamu bisa menyimpulkan ada dua gagasan BUY sesudah satu SELL. Sekarang tambahkan kolom kecil bernama **volume tersisa**. Mulai dengan nol. Berapa volume sesudah setiap baris jika diurutkan sesuai jam?
-
 <details>
-<summary>Susun transaksi berdasarkan identitas posisi</summary>
+<summary>Urutkan berdasarkan waktu dan lacak volume tersisa</summary>
 
-Pukul 20.00 terbuka SELL 0,10. Pukul 20.20 sebagian ditutup sehingga tersisa SELL 0,05. Pukul 20.55 sisa ditutup dan kembali nol. Tidak ada posisi BUY baru. Dua tindakan beli itu mengurangi eksposur SELL yang sama sesuai keterangan pengisian.
+1. Pukul `20.00`: terbuka **SELL `0,10`** (volume tersisa `0,10`).
+2. Pukul `20.20`: ditutup **`0,05`** (volume tersisa `0,05`).
+3. Pukul `20.55`: sisa **`0,05`** ditutup (volume tersisa **`0,00`**).
 
-Untuk evaluasi rencana ini kita memiliki satu transaksi selesai dengan dua bagian keluar. Simpan tiga bukti. Jangan menghapus rinciannya saat membuat satu baris ringkasan.
+Tidak ada posisi BUY baru; dua baris *BUY keluar* hanya mengurangi eksposur SELL yang sama. Seluruh rangkaian ini adalah **satu transaksi selesai** dengan dua bagian penutupan.
 
 </details>
 
-## 4. Rekonstruksi bagian yang hilang
+## 3. Mencatat Keputusan yang Tidak Mengubah Volume
 
-Dari tiga bukti tadi, bisakah kamu memastikan penutupan terakhir mengikuti trailing yang sah? Harga 2.527,76 memang terlihat cocok dengan bab sebelumnya. Kita tetap perlu menemukan dasar perubahan SL.
-
-Buka kartu rencana yang disimpan ketika keputusan dibuat. Ada catatan bertanda 20.00 dengan harga masuk 2.530,00, SL awal 2.532,00, TP1 2.526,00 dan TP2 2.521,00. Kontrak 100 troy ounce per lot. Biaya simulasi 0,35 per troy ounce. Pengaman lolos. Arah mayor SELL dan kontak POI sebelum break tercatat pada gambar awal.
-
-Sekarang susun riwayat perubahan. Beri tempat untuk bukti pengelolaan yang **tidak mengubah volume**.
+Riwayat rencana pukul `20.00`: SELL `2.530,00`, SL awal `2.532,00`, TP1 `2.526,00`, TP2 `2.521,00`, kontrak `100` troy ounce per lot, biaya `0,35` per troy ounce. Baris pengelolaan lengkap:
 
 | Waktu | Bukti | SL sesudahnya |
 |---|---|---:|
 | 20.00 | Tiket dibuka | 2.532,00 |
-| 20.20 | Partial di TP1 | 2.529,65 |
-| 20.45 | LH 2.527,20 dikenal | 2.529,65 |
-| 20.50 | Close BOS, buffer 0,56 | 2.527,76 |
+| 20.20 | *Partial* di TP1 | 2.529,65 |
+| 20.45 | LH `2.527,20` dikenal (belum BOS) | 2.529,65 |
+| 20.50 | *Close* BOS `2.524,40` melewati `2.524,80`, buffer `0,56` | 2.527,76 |
 
-Perhatikan 20.45. Kita menyimpan satu keputusan untuk **tidak menggeser** SL. Kalau kamu menghapus baris itu, pemeriksa masih bisa membaca harga akhir tetapi tidak bisa melihat dengan mudah bahwa kamu menunggu konfirmasi selanjutnya.
+Baris **`20.45`** tetap wajib disimpan meskipun tidak menggeser SL maupun volume; baris tersebut membuktikan disiplin menunggu konfirmasi sebelum bertindak.
 
-Bukti 20.50 menunjukkan low perantara 2.524,80 dan close 2.524,40. Di chart latihan tidak ada close lebih awal yang sudah mematahkan garis itu. Sekarang kita bisa mengecek mengapa 2.527,20 ditambah 0,56 dan kapan hasilnya mulai dipakai.
+## 4. Memisahkan Alasan Keluar dari Nilai Uang Bersih
 
-## 5. Pisahkan kejadian keluar dari nilai uang
-
-Hitung dahulu satu R. Jarak awal SELL ke SL 2,00, ditambah biaya 0,35. Sepuluh troy ounce membuat risiko **23,50 USD**. Simpan nilai ini di atas riwayat, agar kamu tidak menghitung ulang dengan SL terakhir.
+Risiko awal (**1R**) = `10 × (2,00 + 0,35) =` **`23,50 USD`**.
 
 <details>
 <summary>Hitung dua bagian tanpa menggandakan biaya</summary>
 
-Bagian pertama menempuh 4,00 per unit. Setelah dikurangi 0,35, lima troy ounce memberi 18,25 USD.
+- Bagian 1 (TP1): `5 × (4,00 − 0,35) =` **`18,25 USD`**.
+- Bagian 2 (SL *trailing*): `5 × (2.530,00 − 2.527,76 − 0,35) =` **`9,45 USD`**.
+- Total gabungan: **`+27,70 USD`** (`27,70 ÷ 23,50 ≈` **`+1,1787R`**).
 
-Bagian kedua menempuh 2.530,00 − 2.527,76 = 2,24. Setelah biaya, lima unit memberi 9,45 USD. Total 27,70 USD. Bagi dengan 23,50 untuk memperoleh sekitar **+1,1787R**.
-
-Di kolom alasan keluar terakhir tulis “SL setelah trailing”. Di kolom hasil uang tulis +27,70. Kalau kamu memakai laporan broker dengan harga aktual dan biaya yang sudah dibukukan, cocokkan komponen yang memang sudah tercakup sebelum menambahkan biaya lain.
+Di kolom alasan keluar terakhir tertulis *“SL setelah trailing”*, sedangkan hasil uang tetap **`+27,70 USD`**. Keduanya menjawab pertanyaan berbeda.
 
 </details>
 
-Coba kirimkan ringkasanmu kepada seseorang yang tidak melihat replay. Bisakah dia menjawab kapan kamu masuk, kenapa SL berubah, berapa volume yang tersisa, dan apakah angka itu hasil simulasi atau hasil transaksi riil? Kalau ada yang tidak bisa dijawab, itulah bukti yang perlu ditambahkan.
+## Praktik · Mengaudit Catatan Kedua (`B-12` dan `C-13`)
 
-## Praktik · periksa catatan kedua
+Kontrak dan biaya sama dengan `S-08`:
 
-Sebuah jurnal lain menyimpan empat baris untuk XAU/USD pada hari yang sama. Kontrak dan biaya sama dengan S-08.
+- `09.00` · Simulasi `B-12`: BUY `0,08` lot di `2.400,00`, SL awal `2.398,00`, TP1 `2.404,00`, TP2 `2.407,50`.
+- `09.30` · `B-12` ditutup `0,04` lot di TP1; SL sisa pindah ke `2.400,35`.
+- `09.45` · `B-12` ditutup `0,04` lot di `2.400,35`.
+- `10.15` · Pengamatan `C-13`: kalender `UNVERIFIED`, tidak ada entry.
 
-- 09.00 · Simulasi B-12. BUY 0,08 lot di 2.400,00. SL awal 2.398,00. TP1 2.404,00 dan TP2 2.407,50.
-- 09.30 · B-12 ditutup 0,04 lot di TP1. SL sisa pindah ke 2.400,35.
-- 09.45 · B-12 ditutup 0,04 lot di 2.400,35.
-- 10.15 · Pengamatan C-13. Kalender tidak terverifikasi, tidak ada entry.
-
-Tuliskan jumlah transaksi selesai, risiko awal B-12, hasil kedua bagian beserta total, hasil dalam R dan tempat menyimpan C-13.
+Tentukan jumlah transaksi selesai, 1R `B-12`, hasil kedua bagian beserta total, hasil dalam R, serta tempat penyimpanan `C-13`.
 
 <details>
 <summary>Periksa lima bagian jurnal</summary>
 
-1. Satu transaksi selesai, B-12. Volume 0,08 menjadi 0,04 lalu nol.
-2. Delapan unit × 2,35 = 18,80 USD untuk satu R.
-3. Empat unit × 3,65 = 14,60 USD pada bagian pertama. Sisa empat unit keluar di BE model sehingga memberi nol. Total +14,60 USD.
-4. 14,60 ÷ 18,80 ≈ +0,7766R. Keluar terakhir impas tidak membuat transaksi gabungan bernilai nol.
-5. C-13 masuk daftar keputusan tanpa transaksi dengan jam dan alasan NEWS_LOCK. Jangan menambah satu hasil 0R ke deret transaksi selesai.
+1. **Satu** transaksi selesai (`B-12`); volume `0,08 → 0,04 → 0,00`.
+2. **1R** `B-12` = `8 × 2,35 =` **`18,80 USD`**.
+3. Bagian 1: `4 × 3,65 =` **`14,60 USD`**. Sisa keluar di BE model = `0,00`. Total **`+14,60 USD`**.
+4. Hasil dalam R: `14,60 ÷ 18,80 ≈` **`+0,7766R`**.
+5. **`C-13`** dicatat di daftar keputusan tanpa transaksi dengan alasan `NEWS_LOCK`, bukan ditambahkan sebagai `0R` ke deret transaksi selesai.
 
-Target empat dari lima. Bila kamu memperoleh dua kemenangan, mulai dari identitas posisi. Bila kamu menulis hasil nol, buka kedua bukti keluar sekaligus.
-
-</details>
-
-<details>
-<summary>Uji ulang ketika satu bukti hilang</summary>
-
-Ambil kembali B-12, lalu tutupi baris 09.45. Yang dapat dibuktikan hanya penutupan sebagian dan perubahan SL. Kamu belum bisa memastikan hasil akhir dari tiket itu. Tandai status akhir belum terverifikasi dan cari bukti pengisian. Jangan mengisi sisa dengan nol hanya agar tabel lengkap.
+Target minimal empat dari lima poin. Apabila baris `09.45` ditutup, status akhir `B-12` menjadi *belum terverifikasi* dan tidak boleh diisi angka nol secara asumsi.
 
 </details>
 
 ## Uji paham Bab 68
 
-**1.** Mengapa kita menyimpan identitas posisi di setiap pengisian?
+**1.** Mengapa identitas posisi wajib dicantumkan pada setiap baris pengisian?
 
-- **A.** Agar semua tindakan SELL selalu dianggap rugi.
-- **B.** Agar bagian masuk dan keluar dapat disatukan secara tepat.
+- **A.** Agar seluruh tindakan SELL otomatis dianggap rugi.
+- **B.** Agar baris masuk dan beberapa baris keluar dapat disatukan ke satu transaksi.
 - **C.** Untuk menghapus waktu transaksi.
 
 <details>
 <summary>Periksa 1</summary>
 
-**B.** Satu rencana dapat mempunyai beberapa pengisian.
+**B.** Satu rencana dapat menghasilkan beberapa kali penutupan sebagian.
 
 </details>
 
-**2.** Apa fungsi catatan 20.45 pada S-08?
+**2.** Apa fungsi baris pukul `20.45` pada jurnal `S-08`?
 
-- **A.** Membuktikan HL sudah dikenal ketika SL masih dipertahankan.
+- **A.** Membuktikan LH sudah dikenal saat SL masih dipertahankan.
 - **B.** Menambah transaksi baru.
 - **C.** Mengganti harga masuk.
 
 <details>
 <summary>Periksa 2</summary>
 
-**A.** Waktu itu membantu kita memeriksa urutan tindakan.
+**A.** Catatan tersebut membuktikan ketepatan urutan sebelum BOS terjadi.
 
 </details>
 
-**3.** SL terakhir menutup transaksi dengan hasil bersih positif. Apa yang dicatat?
+**3.** SL terakhir menutup posisi dengan hasil bersih positif. Bagaimana pencatatannya?
 
-- **A.** Selalu −1R.
-- **B.** Hanya kata menang.
-- **C.** Alasan keluar dan hasil bersih di kolom terpisah.
+- **A.** Selalu ditulis `−1R`.
+- **B.** Hanya menulis kata menang.
+- **C.** Menyimpan alasan keluar dan hasil bersih di kolom terpisah.
 
 <details>
 <summary>Periksa 3</summary>
 
-**C.** Keduanya menyimpan jenis bukti yang berbeda.
+**C.** Alasan keluar dan nilai hasil adalah dua bukti berbeda.
 
 </details>
 
-**4.** Berapa kontribusi pengamatan tanpa entry ke jumlah transaksi selesai?
+**4.** Berapa kontribusi pengamatan tanpa entry terhadap jumlah transaksi selesai?
 
 - **A.** Nol.
 - **B.** Satu transaksi BE.
@@ -150,26 +133,28 @@ Ambil kembali B-12, lalu tutupi baris 09.45. Yang dapat dibuktikan hanya penutup
 <details>
 <summary>Periksa 4</summary>
 
-**A.** Pengamatan tetap berguna untuk audit keputusan.
+**A.** Pengamatan tetap berguna untuk audit keputusan, tetapi tidak masuk penyebut transaksi selesai.
 
 </details>
 
-**5.** Jika harga keluar sisa belum tersedia, apa yang kamu lakukan?
+**5.** Bila bukti harga keluar sisa belum tersedia, tindakan yang tepat adalah...
 
-- **A.** Pakai harga terbaik sesudahnya.
-- **B.** Tandai data belum lengkap dan cari bukti.
-- **C.** Selalu isi sesuai target.
+- **A.** Menggunakan harga terbaik berikutnya.
+- **B.** Menandai data belum lengkap dan mencari bukti pengisian.
+- **C.** Mengisi otomatis sesuai TP2.
 
 <details>
 <summary>Periksa 5</summary>
 
-**B.** Jangan membuat hasil selesai dari data sebagian.
+**B.** Data sebagian tidak boleh diubah menjadi hasil selesai rekaan.
 
 </details>
 
-Sasaran teori empat dari lima. Sekarang kamu bisa menyusun satu angka R dari beberapa pengisian. Di Bab 69 saya akan menyodorkan dua deret dengan jumlah menang sama. Sebelum melihat totalnya, coba pikirkan informasi apa yang hilang jika kamu hanya menyimpan kata menang atau kalah.
+Catat nilai teori dengan sasaran minimal empat dari lima.
 
----
+## Melangkah ke Tiga Angka Statistik Utama
+
+Setelah tiap posisi memiliki satu nilai R bersih yang utuh, [Bab 69](69-win-rate-expectancy-drawdown.md) membedah **win rate**, **expectancy**, dan **drawdown**—termasuk mengapa dua deret dengan jumlah kemenangan identik dapat menghasilkan keuntungan dan kerugian yang bertolak belakang.
 
 <details>
 <summary>Catatan untuk perancang latihan dan pemeriksa materi</summary>

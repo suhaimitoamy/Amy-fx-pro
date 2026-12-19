@@ -2,173 +2,162 @@
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 9 · Psikologi dan evaluasi · Revenge trading dan overtrading
 
-## 1. Apa yang berubah setelah transaksi rugi?
-**Revenge trading** muncul ketika keinginan mengembalikan kerugian mengambil alih alasan transaksi berikut. **Overtrading** terlihat saat keputusan melampaui peluang yang diizinkan rencana. Keduanya bisa bertemu, tetapi ada juga transaksi berlebihan sesudah menang atau saat sesi terasa sepi.
+## 1. Mengapa Overtrading Terjadi: Struktur Mengalahkan Tekad
 
-## 2. Percobaan dengan menyembunyikan saldo
-Salin rencana kedua ke lembar baru. Tutup nominal rugi pertama dan tampilkan hanya data pasar, risiko yang diizinkan dan status batas harian. Apakah alasan entry, ukuran dan target masih bisa dijelaskan?
+Perilaku **overtrading** jarang semata-mata disebabkan oleh kurangnya disiplin, melainkan oleh empat dorongan manusiawi yang sangat dapat diprediksi:
 
-Jika satu-satunya alasan memperbesar lot menghilang bersama angka rugi, kamu sudah menemukan keputusan yang perlu ditinjau. Periksa juga apakah ada bukti baru untuk entry ulang atau kamu sekadar memakai konfirmasi yang sama dua kali.
+1. **Duduk diam terasa tidak produktif:** berbeda dari pekerjaan lain yang bersifat linear, mengambil lebih banyak transaksi tidak otomatis menghasilkan lebih banyak laba.
+2. **Efek kasino (*sometimes the casino pays*):** sesekali setup buruk menghasilkan profit, memperkuat kebiasaan salah tersebut.
+3. **Bertransaksi berdasarkan angka PnL (*trading your PnL*):** dorongan mengambil transaksi tambahan ketika hari sedang merah atau datar demi kembali impas.
+4. **Terlalu banyak waktu menatap layar (*screen time* berlebih):** semakin lama menatap grafik di luar jendela sesi, semakin mudah muncul ilusi setup yang sebenarnya tidak ada.
 
-## 3. Siapa yang menentukan ukuran transaksi kedua?
+Sementara itu, **revenge trading** muncul ketika keinginan segera mengembalikan kerugian mengambil alih alasan pembukaan transaksi berikutnya. Untuk mengatasinya, bangun pagar struktural (**structure over willpower**): tetapkan **jendela sesi (*trading window*)**, batas maksimal jumlah transaksi (***hard cap***), pemutus arus harian (***circuit breaker***), serta fokus pada **proses di atas PnL**.
 
-> Simulasi XAU/USD, Selasa WITA. Kembali ke akhir K di [Bab 64](64-probabilitas-dan-ketidakpastian.md). Sesudah membahas takut tertinggal di [Bab 65](65-fomo-dan-chasing.md), kita akan memeriksa dorongan untuk segera mengembalikan kerugian.
+## 2. Percobaan Menyembunyikan Nominal Rugi
 
-Pukul 14.40 transaksi K selesai. Hasilnya −23,50 USD. Di kolom catatan kamu menulis, “Kalau saya bisa mendapat 23,50 lagi, hari ini kembali nol.”
+Untuk menguji apakah keputusan kedua bersifat objektif, salin rencana transaksi ke lembar baru dengan menutup nominal kerugian sebelumnya. Bila alasan arah, ukuran posisi, atau target ikut menghilang begitu angka rugi disembunyikan, artinya transaksi sebelumnya menjadi satu-satunya pemicu keputusan tersebut.
 
-Saya ingin kamu meletakkan kalimat itu di samping chart. Di bagian mana dari chart tertulis bahwa ada peluang senilai 23,50 USD yang harus tersedia sebelum sesi berakhir?
+## 3. Memeriksa Formulir Empat Menit Setelah Rugi
 
-Kita boleh mempunyai keinginan untuk kembali impas. Yang perlu kita periksa adalah kapan keinginan itu mulai menentukan arah, jam dan ukuran transaksi selanjutnya.
-
-## 4. Putar kembali empat menit
-
-Pengaman harian aktif dengan batas dua rugi, batas uang tidak diaktifkan pada kartu ini. K adalah rugi pertama. Catatan menunjukkan WARNING. Anggaran maksimum latihan tetap 23,50 USD per transaksi, tanpa mengesampingkan pembatas lain yang lebih ketat. Saat ini belum ada posisi.
+> Simulasi XAU/USD, Selasa WITA. Lanjutan akhir rekaman K di [Bab 64](64-probabilitas-dan-ketidakpastian.md). Pengaman harian aktif pada batas **dua kejadian rugi** (tanpa batas nominal tambahan). K adalah rugi pertama (`−23,50 USD`, status **`WARNING`**).
 
 | Waktu | Catatan layar |
 |---|---|
-| 14.40 | K keluar di SL |
+| 14.40 | K keluar di SL (`−23,50 USD`) |
 | 14.41 | Formulir SELL dibuka |
-| 14.42 | Volume berubah dari 0,10 ke 0,20 |
-| 14.43 | Pesan pribadi “sekali saja biar balik” |
-| 14.44 | M5 yang dibuka 14.40 masih berjalan |
-
-Coba tandai kejadian pertama yang mengubah **risiko yang direncanakan**. Bedakan membuka formulir, mengubah volume dan mengirim order. Kita belum mengatakan transaksi kedua benar-benar terjadi.
+| 14.42 | Volume diubah dari `0,10` ke `0,20` lot |
+| 14.43 | Catatan pribadi: *“sekali saja biar balik”* |
+| 14.44 | Candle M5 yang dibuka `14.40` masih berjalan |
 
 <details>
-<summary>Buka angka pada formulir pukul 14.42</summary>
+<summary>Buka perhitungan pada formulir pukul 14.42</summary>
 
-SELL yang diusulkan 2.457,50, SL 2.459,50, biaya 0,35. Pada kontrak latihan 100 troy ounce per lot, jarak net 2,35 memberi risiko 23,50 USD untuk 0,10 lot. Mengubah ke 0,20 lot menaikkan risiko rencana menjadi **47 USD**.
+SELL yang diusulkan berada di `2.457,50` dengan SL `2.459,50` dan biaya `0,35` (jarak bersih `2,35`). Pada kontrak `100` troy ounce per lot:
 
-Itu melampaui anggaran. Mengembalikan kolom ke 0,10 menyelesaikan satu masalah ukuran. Namun belum ada bias SELL baru yang terverifikasi, POI SELL yang diperiksa atau konfirmasi baru. Jadi keputusan saat ini tetap tanpa transaksi.
+- `0,10` lot berisiko **`23,50 USD`**.
+- `0,20` lot menaikkan risiko rencana menjadi **`47,00 USD`** (dua kali anggaran maksimum).
+
+Mengembalikan volume ke `0,10` hanya menyelesaikan masalah ukuran; belum ada bias SELL baru, POI SELL terverifikasi, maupun konfirmasi M5 yang selesai. Keputusan yang benar tetap tanpa transaksi.
 
 </details>
 
-Perilaku mengejar pemulihan kerugian dengan mengorbankan aturan sering disebut **revenge trading**. Pada rekaman ini kita punya kalimat yang menghubungkan keinginan mengembalikan uang dengan perubahan ukuran. Tanpa catatan seperti itu, kita masih bisa menandai pelanggaran anggaran. Kita tidak perlu mengarang motifnya.
+## 4. Bahaya Memecah Lot Kecil Tanpa Setup Sah
 
-## 5. Kalau lotnya justru kecil?
-
-Pada salinan lain, peserta membatalkan 0,20 lot lalu mengirim tiga SELL masing-masing 0,03 lot dalam satu menit. Tidak ada setup terpisah. Semua memakai jarak net 2,35 dan semuanya masih terbuka.
-
-Hitung risiko model gabungannya. Apakah jumlah yang lebih kecil dari anggaran otomatis membuktikan keputusan ini benar?
+Pada salinan terpisah, formulir `0,20` lot dibatalkan lalu diganti dengan tiga order SELL masing-masing **`0,03` lot** dalam satu menit tanpa setup terpisah (seluruhnya memakai jarak bersih `2,35`).
 
 <details>
-<summary>Tambahkan volume sebelum menghitung uang</summary>
+<summary>Hitung risiko gabungan dan evaluasi frekuensinya</summary>
 
-Total 0,09 lot atau sembilan troy ounce. Sembilan × 2,35 = 21,15 USD. Angkanya di bawah 23,50, tetapi ketiga transaksi tidak punya bukti entry yang diwajibkan.
-
-Kita perlu memeriksa frekuensi dan alasan tiap tindakan. **Overtrading** dalam latihan ini terlihat ketika transaksi diulang tanpa kesempatan yang memenuhi rencana. Banyaknya baris saja belum cukup untuk menilai. Satu entry serta dua penutupan sebagian dapat menghasilkan beberapa catatan eksekusi untuk satu gagasan.
+Total volume `0,09` lot (`9` troy ounce) × `2,35` = **`21,15 USD`**. Meskipun masih di bawah batas anggaran `23,50 USD`, ketiga posisi tersebut tidak memiliki bukti konfirmasi rencana (**overtrading**). Banyaknya baris eksekusi saja tidak cukup menjadi penentu—satu ide dengan dua *partial close* wajar memiliki beberapa baris pengisian, sedangkan tiga entry impulsif tanpa bukti jelas merupakan pelanggaran.
 
 </details>
 
-Sekarang perhatikan perbedaan dengan peserta yang mendapat tiga peluang berbeda pada tanggal berbeda. Masing-masing mempunyai peta, pemicu, pemeriksaan risiko dan status pengaman sendiri. Kalau saya hanya menunjukkan angka tiga, kamu belum bisa membedakan kedua rekaman.
+## 5. Tindakan Terstruktur Segera Sesudah Rugi
 
-## 6. Apa yang bisa kamu kerjakan segera setelah rugi?
+Tutup formulir kosong, catat jam keluar, harga *fill*, dan hasil transaksi K, lalu periksa penghitung pengaman harian. Sebelum mempertimbangkan arah baru, tulis kalimat pembanding:
 
-Kembalikan layar ke 14.40. Tutup formulir kosong. Tulis jam keluar, harga terisi dan hasil K. Buka kembali penghitung harian. Di sampingnya tulis satu kalimat yang akan tetap masuk akal walaupun hasil transaksi sebelumnya saya sembunyikan.
+- **Objektif:** *“Penilaian SELL memerlukan arah mayor yang mendukung, zona valid, dan konfirmasi struktur lengkap.”*
+- **Reaktif:** *“SELL sekarang karena BUY sebelumnya rugi.”*
 
-Contoh saya, “Untuk menilai SELL saya perlu bisa menunjukkan arah yang mendukung, area yang masih berlaku dan perubahan struktur yang sudah lengkap.”
+Waktu jeda beberapa menit tidak otomatis menciptakan validitas; hanya bukti struktur baru dan status pengaman yang mengizinkan pemeriksaan dilanjutkan.
 
-Bandingkan dengan “SELL sekarang karena BUY tadi rugi.” Hapus K dari cerita kedua. Tidak ada lagi alasan untuk mengambil keputusan. Itulah cara memeriksa apakah transaksi sebelumnya menjadi satu-satunya dasar tindakanmu.
+## Praktik · Mengurutkan Riwayat dan Menentukan Titik Berhenti
 
-Kita tidak menambahkan aturan tunggu sekian menit. Waktu yang berlalu tidak menciptakan validitas. Bukti baru dan keadaan pengaman yang menentukan apakah pemeriksaan boleh diteruskan.
-
-## Praktik · susun riwayat yang berantakan
-
-Simulasi hari lain. Batas dua rugi, tanpa batas uang tambahan. Semua hasil di bawah sudah tercatat di jurnal kecuali baris formulir. Urutkan berdasarkan jam, lalu tandai kapan proses entry baru harus berhenti.
+Simulasi hari lain dengan batas **dua kejadian rugi** (tanpa batas uang tambahan). Urutkan kejadian berdasarkan waktu, hitung *net* sebelum dan sesudah rugi kedua, lalu tentukan status pengaman serta perlakuan terhadap formulir pukul `11.25`:
 
 | Jam | Peristiwa |
 |---|---|
-| 11.25 | Formulir berikutnya diisi 0,02 lot |
-| 10.10 | WIN +12 USD |
-| 09.20 | LOSS −8 USD |
-| 11.20 | LOSS −9 USD |
-| 11.22 | Catatan “tinggal lima dolar lagi” |
-
-Tulis urutan, net sebelum transaksi terakhir ditutup, net sesudahnya, status pengaman dan cara mencatat formulir 11.25. Apakah kamu punya bukti order baru telah dijalankan?
+| 11.25 | Formulir berikutnya diisi `0,02` lot |
+| 10.10 | WIN `+12 USD` |
+| 09.20 | LOSS `−8 USD` |
+| 11.20 | LOSS `−9 USD` |
+| 11.22 | Catatan *“tinggal lima dolar lagi”* |
 
 <details>
 <summary>Periksa lima bagian riwayat</summary>
 
-1. 09.20, 10.10, 11.20, 11.22, lalu 11.25.
-2. Sebelum rugi kedua net sudah +4 USD, satu kejadian rugi masih tercatat.
-3. Sesudah rugi kedua net −5 USD.
-4. Tepat pukul 11.20 batas jumlah tercapai. Hentikan entry baru meskipun jumlah uang yang ingin dikembalikan terlihat kecil.
-5. Catat niat dan pengisian formulir, tanpa menambah transaksi sampai ada bukti pengisian. Tolak order baru saat terkunci.
+1. Urutan waktu: `09.20 → 10.10 → 11.20 → 11.22 → 11.25`.
+2. Sebelum rugi kedua: *net* **`+4 USD`**, jumlah rugi **`1/2`**.
+3. Sesudah rugi kedua: *net* **`−5 USD`**.
+4. Tepat pukul **`11.20`**, batas jumlah tercapai (**`LOCKED`**); hentikan seluruh entry baru.
+5. Formulir pukul `11.25` dicatat sebagai niat tanpa transaksi; menurunkan ukuran menjadi `0,01` lot tidak mengubah penghitung rugi.
 
-Target empat dari lima. Jika kamu mengizinkan 0,02, ubah angka itu menjadi 0,01. Apa yang berubah pada penghitung rugi? Tidak ada. Ulangi keputusan sampai jumlah uang dan izin entry kamu baca terpisah.
+Target minimal empat dari lima poin.
 
 </details>
 
 ## Uji paham Bab 66
 
-**1.** Apa bukti paling kuat bahwa perubahan risiko didorong oleh keinginan memulihkan K?
+**1.** Bukti paling kuat bahwa perubahan risiko dipicu keinginan memulihkan kerugian K adalah...
 
 - **A.** Warna candle.
 - **B.** Harga bergerak turun.
-- **C.** Catatan tujuan mengembalikan rugi bersama perubahan lot tanpa bukti baru.
+- **C.** Catatan tujuan mengembalikan kerugian yang disertai perubahan lot tanpa bukti baru.
 
 <details>
 <summary>Periksa 1</summary>
 
-**C.** Kita memiliki hubungan waktu, tindakan dan alasan yang tertulis.
+**C.** Terdapat keterkaitan langsung antara waktu, tindakan, dan alasan tertulis.
 
 </details>
 
-**2.** Risiko per troy ounce tetap. Volume menjadi dua kali lipat. Apa yang terjadi?
+**2.** Dengan risiko per troy ounce tetap, apa yang terjadi bila ukuran volume digandakan dua kali?
 
 - **A.** Risiko uang menjadi dua kali lipat.
 - **B.** RR otomatis membaik.
-- **C.** Risiko tetap.
+- **C.** Risiko tetap sama.
 
 <details>
 <summary>Periksa 2</summary>
 
-**A.** Eksposur unit ikut berlipat.
+**A.** Eksposur unit ikut berlipat ganda.
 
 </details>
 
-**3.** Apakah tiga baris pengisian pasti berarti tiga ide transaksi?
+**3.** Apakah tiga baris pengisian otomatis berarti tiga ide transaksi berbeda?
 
 - **A.** Selalu.
-- **B.** Belum tentu, periksa identitas posisi dan jenis tindakannya.
+- **B.** Belum tentu; identitas posisi dan jenis tindakannya harus diperiksa.
 - **C.** Selalu satu.
 
 <details>
 <summary>Periksa 3</summary>
 
-**B.** Sebagian bisa merupakan pengelolaan posisi yang sama.
+**B.** Beberapa baris bisa merupakan *partial close* dari satu transaksi.
 
 </details>
 
-**4.** Apa yang membuktikan perlu membuka SELL setelah BUY rugi?
+**4.** Bukti apa yang membenarkan pembukaan SELL sesudah posisi BUY rugi?
 
-- **A.** Besar kerugian.
-- **B.** Keinginan impas.
+- **A.** Besar kerugian sebelumnya.
+- **B.** Keinginan kembali impas.
 - **C.** Skenario SELL baru yang lolos seluruh pemeriksaan.
 
 <details>
 <summary>Periksa 4</summary>
 
-**C.** Hasil BUY sendiri tidak menghasilkan sinyal lawan.
+**C.** Hasil BUY tidak pernah menghasilkan sinyal SELL.
 
 </details>
 
-**5.** Saat terkunci, apakah lot kecil mengubah kelayakan entry baru?
+**5.** Ketika pengaman harian berstatus `LOCKED`, apakah lot kecil membuka izin entry baru?
 
 - **A.** Tidak.
-- **B.** Ya jika di bawah volume awal.
-- **C.** Ya setelah satu candle.
+- **B.** Ya bila di bawah volume awal.
+- **C.** Ya sesudah satu candle baru.
 
 <details>
 <summary>Periksa 5</summary>
 
-**A.** Status harus diperiksa secara terpisah.
+**A.** Status pengaman diperiksa terpisah dari ukuran volume.
 
 </details>
 
-Catat teori dengan sasaran empat dari lima. Di Bab 67 saya akan menunjukkan dua orang yang sama-sama memindahkan garis. Salah satunya justru mengikuti rencana. Bisakah kamu membedakannya sebelum melihat hasil?
+Catat nilai teori dengan sasaran minimal empat dari lima.
 
----
+## Melangkah ke Penilaian Disiplin Perubahan Rencana
+
+Pada [Bab 67](67-disiplin-terhadap-rencana.md), dua catatan yang sama-sama memindahkan garis harga dibandingkan. Salah satunya ternyata melanggar aturan, sedangkan yang lain justru **mengikuti rencana**. Kuncinya terletak pada riwayat waktu dan bukti perubahan.
 
 <details>
 <summary>Catatan untuk perancang latihan dan pemeriksa materi</summary>
