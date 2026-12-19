@@ -1,25 +1,23 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.504/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.505/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Push notifikasi mandiri Firebase Cloud Messaging (FCM) untuk setup BUY/SELL, konfirmasi M5 retracement, invalidasi, alarm harga, dan status posisi (TP1/partial close/BE/trailing/TP2/SL) menggunakan mesin Mapping terbaru.",
-    "Channel notifikasi Android terpisah (Setup Trading, Alarm Harga, Manajemen Posisi, Update) dengan suara, getar, heads-up, dan deep-link ke Mapping; Breaking News dan pengingat Academy tetap aktif.",
-    "Perbaikan pemeriksa update otomatis: ProUpdateWorker aktif di latar belakang, cek ulang saat aplikasi dibuka/resume dan boot, cadangan GitHub API, serta notifikasi update berprioritas tinggi.",
-    "GoldWatchService otomatis mundur tanpa notifikasi permanen begitu backend FCM Firebase diaktifkan di Vercel."
+    "Sinkronisasi cloud GitHub (github-cloud-sync.js) antara web dan Android kini mencakup priceAlerts, guidedPracticeMastery, dan readingHistory.",
+    "Peningkatan observabilitas error di jalur kritis API (scalper-setups, twelvedata, calendar) dan Mapping engine (sweep-acceptance) agar error tidak lagi gagal diam-diam.",
+    "Pembersihan cabang legacy 950329 pada workflow build-apk.yml agar pipeline rilis lebih rapi."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.504/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.505/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950504,
-  "latest_version_name": "2.0.0-pro.504",
+  "latest_version_code": 950505,
+  "latest_version_name": "2.0.0-pro.505",
   "mandatory": false,
-  "releaseDate": "2026-12-18",
+  "releaseDate": "2026-12-19",
   "release_notes": [
-    "Push notifikasi mandiri Firebase Cloud Messaging (FCM) untuk setup BUY/SELL, konfirmasi M5 retracement, invalidasi, alarm harga, dan status posisi (TP1/partial close/BE/trailing/TP2/SL) menggunakan mesin Mapping terbaru.",
-    "Channel notifikasi Android terpisah (Setup Trading, Alarm Harga, Manajemen Posisi, Update) dengan suara, getar, heads-up, dan deep-link ke Mapping; Breaking News dan pengingat Academy tetap aktif.",
-    "Perbaikan pemeriksa update otomatis: ProUpdateWorker aktif di latar belakang, cek ulang saat aplikasi dibuka/resume dan boot, cadangan GitHub API, serta notifikasi update berprioritas tinggi.",
-    "GoldWatchService otomatis mundur tanpa notifikasi permanen begitu backend FCM Firebase diaktifkan di Vercel."
+    "Sinkronisasi cloud GitHub (github-cloud-sync.js) antara web dan Android kini mencakup priceAlerts, guidedPracticeMastery, dan readingHistory.",
+    "Peningkatan observabilitas error di jalur kritis API (scalper-setups, twelvedata, calendar) dan Mapping engine (sweep-acceptance) agar error tidak lagi gagal diam-diam.",
+    "Pembersihan cabang legacy 950329 pada workflow build-apk.yml agar pipeline rilis lebih rapi."
   ],
-  "version": "2.0.0-pro.504",
-  "versionCode": 950504,
-  "sha256": "cd763ff981efc5989d76911c2b25bbea1cab68e6f31f7893845c1049efdd14dc"
+  "version": "2.0.0-pro.505",
+  "versionCode": 950505,
+  "sha256": "dd4907cba65509095ddc5ad74b1026f19023fd3f659b0a0d81a8484358cc2df2"
 }
