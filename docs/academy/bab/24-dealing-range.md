@@ -1,10 +1,20 @@
-# Bab 24 · Kapan dua garis ini boleh dipakai bersama?
+# Bab 24 · Dealing Range M15
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 4 · Dealing range dan OTE · Memilih batas M15
 
+## 1. Bagaimana memilih dua batas kerja?
+**Dealing range** membatasi bagian grafik yang dipakai untuk menilai lokasi harga. Di Mapping, buka M15 dan cari high mayor serta low mayor terakhir yang sudah terkonfirmasi. Tulis waktu keduanya diketahui. Tanggal ekstrem saja tidak cukup untuk merekonstruksi keputusan.
+
+## 2. Mengapa kotak di layar bisa menipu?
+Tarik rentang dari 2.380 sampai 2.420. Perbesar layar hingga hanya 2.390–2.410 yang tampak. Lebar kerja tetap 40 dolar per troy ounce. Mengukur ulang dari tepi layar akan mengubah persentase posisi harga setiap kali kamu melakukan zoom.
+
+Sebelum memakai kotak, bandingkan close M15 terakhir dengan kedua batas. Jika sudah keluar, tinjau kembali dasar pengukuran sebelum mencari zona.
+
+## 3. Kapan dua garis ini boleh dipakai bersama?
+
 > Ambil kembali dua angka ujian [Bab 23](23-liquidity-to-liquidity.md), 2.410,00 dan 2.430,00. Kita akan membangun pasangan itu pada simulasi M15 XAU/USD mulai pukul 07.00 WITA. Gunakan potongan ini sebagai latihan tersendiri. Riwayat sebelum 07.00 tidak disediakan.
 
-## Temukan dua ujungnya sebelum melihat jam
+## 4. Temukan dua ujungnya sebelum melihat jam
 
 Saya buka enam candle. Angka sengaja memakai dolar penuh supaya kamu leluasa mengikuti jamnya. Kita berhenti pada **08.30**.
 
@@ -43,7 +53,7 @@ Di sini letak kesulitan menggambar *dealing range* ketika chart sudah penuh. Mat
 
 Di Amy FX Pro, untuk membangun rentang ini kita mencari **high mayor terakhir dan low mayor terakhir yang sudah diketahui pada M15**. Kita periksa keduanya sendiri-sendiri. Pada potongan pertama belum ada pasangan yang bisa kita pakai.
 
-## Tambahkan satu candle · 08.45
+## 5. Tambahkan satu candle · 08.45
 
 M15 mulai 08.30 selesai dengan high **2.422** dan low **2.413**. Jangan menggambar kotak penuh dulu. Periksa high 08.15 dengan tetangganya.
 
@@ -79,7 +89,7 @@ Karena kedua kelanjutan masih mungkin pada 08.45, saya biarkan pegangan bawah re
 
 </details>
 
-## Tambahkan satu candle lagi · 09.00
+## 6. Tambahkan satu candle lagi · 09.00
 
 Kembali ke rekaman utama. M15 mulai 08.45 selesai dengan high 2.424, low **2.416**, close **2.422**. Periksa tiga angka ini.
 
@@ -104,7 +114,7 @@ Sekarang kita bisa memakai pasangan 2.410–2.430. Lebarnya 20,00.
 
 </details>
 
-## Kotak tampak mulai pukul 07.45
+## 7. Kotak tampak mulai pukul 07.45
 
 Saya buka chart selesai di 09.00. Kamu menarik tepi kiri kotak dari waktu ekstrem yang lebih awal, 07.45. Lalu saya minta kamu memundurkan replay ke 08.15.
 
@@ -128,7 +138,7 @@ Di gambar yang dibuka pada 09.00, kita bisa menelusuri asal kotak ke 07.45. Saat
 
 Kebiasaan mencatat dua jam ini akan kita pakai lagi ketika menilai sentuhan ke suatu area. Suatu harga bisa pernah dikunjungi sebelum kita memiliki rentang yang diperlukan untuk menilai lokasi. Kita tidak boleh mengubah kunjungan lama menjadi kesempatan yang saat itu belum bisa dikenali.
 
-## Pilih yang terbaru, meskipun ukurannya lebih kecil
+## 8. Pilih yang terbaru, meskipun ukurannya lebih kecil
 
 Saya ganti gambarnya. Di contoh baru kita mendapat riwayat mayor M15 yang sudah diverifikasi. Kolom kanan menunjukkan kapan masing-masing tanda sudah diketahui. Anggap tidak ada mayor lain.
 

@@ -1,10 +1,20 @@
-# Bab 29 · Kotaknya masih utuh. Mengapa pitanya hilang?
+# Bab 29 · Perubahan dan Invalidasi Range
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 4 · Dealing range dan OTE · Perubahan dan invalidasi
 
+## 1. Tiga perubahan yang perlu dipisahkan
+High baru dapat memperpanjang impuls. Swing mayor baru dapat mengubah batas kerja. Close melawan impuls yang mencapai titik asal membatalkan pengukuran OTE. Ketiganya menyangkut harga ekstrem, tetapi dampaknya pada peta berbeda.
+
+## 2. Apakah seluruh peta harus dihapus?
+Rentang mayor 2.380–2.440 membungkus impuls naik 2.400–2.430. Ketika M15 menutup tepat di 2.400, pengukuran impuls naik itu gugur. Close masih berada di dalam rentang mayor. Simpan kedua batas mayor selama buktinya masih berlaku.
+
+Pada ujian berikut, beri waktu pada setiap revisi. Coret hanya bagian yang kehilangan dasar agar kamu bisa menjelaskan mana yang tetap berlaku.
+
+## 3. Kotaknya masih utuh. Mengapa pitanya hilang?
+
 > Salinan II [Bab 28](28-anchor-ote-m15.md), Bid XAU/USD M15 simulasi. Pukul 10.30 WITA. Kita akan menilai satu pembaruan pada satu waktu. Gunakan dua penanda terpisah untuk status rentang dan status impuls naik.
 
-## Kalau saya hanya mengirim angka 2.420,00
+## 4. Kalau saya hanya mengirim angka 2.420,00
 
 Kamu menerima pesan, “Sudah sampai 2.420,00. Hapus saja?”
 
@@ -21,7 +31,7 @@ Kalau harga sampai ke 2.420,00, ia baru mencapai **tengah** kotak. Pada saat yan
 
 Saya akan memberikan tiga akhir dari satu candle. Kamu yang menentukan gambar mana yang masih bisa digunakan.
 
-## Percobaan pertama · Ujung bawah sama, tiga close berbeda
+## 5. Percobaan pertama · Ujung bawah sama, tiga close berbeda
 
 M15 mulai 10.30 dibuka di 2.429,20. High 2.429,80, low 2.419,70. Anggap pasangan mayor belum berganti. Kita menunggu sampai 10.45.
 
@@ -75,7 +85,7 @@ Harga saat tutup sudah lebih rendah dari seluruh pita. Itu menjelaskan lokasi ha
 
 </details>
 
-## Percobaan kedua · Sekarang yang diuji tepi atas
+## 6. Percobaan kedua · Sekarang yang diuji tepi atas
 
 Kembalikan jam ke 10.30 dan pulihkan salinan II. Jangan sambungkan percobaan ini ke A, B atau C. M15 baru punya open 2.429,20, high 2.430,80 dan low 2.426,00.
 
@@ -103,7 +113,7 @@ Pada E, meskipun angka pita masih bisa dihitung, kita tidak melanjutkan pemiliha
 
 Saya ingin kamu melihat lagi D dan B berdampingan. Di D, close sama dengan tepi rentang dan rentang belum patah. Di B, close sama dengan asal dan pengukuran batal. Satu kata “sama” menghasilkan dua jawaban karena dua syaratnya memang berlainan.
 
-## Apa yang terjadi kalau harga kemudian kembali?
+## 7. Apa yang terjadi kalau harga kemudian kembali?
 
 Kita sering melihat seseorang membuang semua garis setelah satu candle keluar. Orang lain membiarkannya begitu saja seolah tidak pernah terjadi apa pun. Mari kita urai berdasarkan data yang disimpan model.
 
@@ -131,7 +141,7 @@ Inilah perbedaan penting antara satu pemeriksaan yang memakai close terakhir dan
 
 </details>
 
-## Kalau arah awal turun, balik sisi pengujiannya
+## 8. Kalau arah awal turun, balik sisi pengujiannya
 
 Ambil latihan turun dari Bab 28. Asal 2.534,50, ujung 2.519,50. Belum ada peristiwa turun baru. Pilih mana di antara tiga close berikut yang masih mempertahankan impuls turun. Masing-masing berasal dari salinan berbeda dan semua close sebelumnya sejak break tetap di bawah asal.
 

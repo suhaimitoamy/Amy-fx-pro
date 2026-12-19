@@ -1,10 +1,20 @@
-# Bab 25 · Seberapa jauh dari tengah?
+# Bab 25 · Premium, Discount dan Equilibrium
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 4 · Dealing range dan OTE · Premium, discount dan equilibrium
 
+## 1. Membaca harga secara relatif
+Pada rentang 2.400–2.440, **equilibrium (EQ)** berada di 2.420. Harga 2.416 menempati 16 dari 40 dolar kenaikan, yaitu 40% dari bawah. Itulah sisi *discount*. Dengan batas atas baru 2.428 dan dasar sama, EQ menjadi 2.414. Harga identik kini berada di *premium*.
+
+## 2. Ketika zona menyentuh garis tengah
+Kembalikan EQ ke 2.420. Untuk kandidat BUY, uji ujung **tertinggi** zona. Kotak 2.417–2.420 masih muat. Kotak 2.417–2.421 melintasi tengah walaupun sebagian besarnya ada di bawah. Untuk SELL, periksa ujung terendah terhadap EQ.
+
+Coba tutup label harga terkini. Kamu masih bisa menilai letak seluruh kotak dari kedua ujungnya.
+
+## 3. Seberapa jauh dari tengah?
+
 > Simulasi XAU/USD M15 dari [Bab 24](24-dealing-range.md). Pukul 09.00 WITA, kedua batas 2.410,00 dan 2.430,00 sudah diketahui. Close terakhir 2.422,00. Kunci kedua pegangan kotak selama percobaan pertama.
 
-## Bagilah kotak itu tanpa melihat harga terakhir
+## 4. Bagilah kotak itu tanpa melihat harga terakhir
 
 Saya tutupi sementara angka 2.422,00. Coba tarik satu garis mendatar yang membuat jarak ke batas atas persis sama dengan jarak ke batas bawah.
 
@@ -43,7 +53,7 @@ Untuk menceritakan perjalanan, kita memerlukan urutan harga. Untuk menyatakan lo
 
 </details>
 
-## Geser satu titik, biarkan dua pegangan diam
+## 5. Geser satu titik, biarkan dua pegangan diam
 
 Saya beri kamu penggeser harga. Setiap baris di bawah adalah percobaan terpisah, bukan urutan candle. Gerakkan titik dari 2.422,00 ke setiap angka. Sebelum menghitung persentase, sebutkan letaknya dengan kata-katamu sendiri.
 
@@ -76,7 +86,7 @@ Untuk menghitung persentase, ambil selisih harga dengan batas bawah, bagi dengan
 
 Istilah discount mungkin mengingatkan kamu pada barang yang sedang diskon. Coba tahan dulu arti sehari-hari itu. Kita baru mengukur kedudukan harga terhadap dua ekstrem M15. Dari sini kita belum bisa menyimpulkan nilai wajar emas, apakah harga besok akan naik, atau apakah seseorang perlu membeli sekarang.
 
-## Apakah 2.422,00 selalu premium?
+## 6. Apakah 2.422,00 selalu premium?
 
 Kita pakai tiga potongan chart independen. Harga terakhir sama di ketiganya. Pasangan batas mayor yang diberikan berbeda.
 
@@ -103,7 +113,7 @@ Lebar ketiga kotak sama-sama 20,00. Yang bergeser adalah lokasi kedua batas. Jad
 
 Kembali ke A. Kita menahan kedua pegangan di sana karena itulah pasangan yang bisa dibuktikan dari Bab 24.
 
-## Sekarang gantikan titik dengan sepotong kertas
+## 7. Sekarang gantikan titik dengan sepotong kertas
 
 Sampai di sini kamu menggeser satu harga. Di Mapping kita juga akan menguji sebuah **area**. Bayangkan kamu memotong kertas berbentuk persegi panjang lalu menempelkannya di dalam kotak. Sisi bawah dan atas kertas punya harga sendiri.
 
@@ -162,7 +172,7 @@ Kalau kamu ingin memotong F tepat di 2.420,00 agar lolos, ingat bahwa kita sedan
 
 </details>
 
-## Harga sekarang dan lokasi area bisa berbeda
+## 8. Harga sekarang dan lokasi area bisa berbeda
 
 Kembalikan harga ke close 2.422,00. Pertahankan kertas A pada 2.416,00–2.419,00. Coba tulis dua keterangan untuk tangkapan layar ini.
 

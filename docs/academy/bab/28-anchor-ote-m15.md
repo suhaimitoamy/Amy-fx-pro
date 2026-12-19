@@ -1,10 +1,20 @@
-# Bab 28 · Kapan pegangan Fibonacci perlu dipindah?
+# Bab 28 · Anchor OTE pada M15
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 4 · Dealing range dan OTE · Anchor OTE M15
 
+## 1. Dua titik dengan tugas berbeda
+Titik asal menjawab “dari swing mana break ini berangkat?” Titik ujung menjawab “sejauh mana gerak itu sudah berjalan saat saya menilai?” Pada impuls naik, tahan swing low asal dan perbarui high yang sudah terlihat. Untuk impuls turun, tahan swing high dan ikuti low.
+
+## 2. Mengapa pita kemarin tampak bergeser?
+Simpan dua tangkapan layar. Pada foto pertama impuls naik dari 2.400 ke 2.420. Pada foto kedua high meluas ke 2.425. Batas retracement 61,8% berubah dari 2.407,64 ke 2.409,55.
+
+Gunakan hasil pertama untuk menilai keputusan pada foto pertama. Menempelkan pita terbaru pada seluruh riwayat bisa menciptakan pertemuan zona yang belum ada saat keputusan dibuat.
+
+## 3. Kapan pegangan Fibonacci perlu dipindah?
+
 > Buka gambar A dari [Bab 27](27-fibonacci-dan-ote.md). Simulasi XAU/USD M15, jam WITA. Matikan alat Fibonacci dan angka persentasenya. Sisakan candle, tanda swing serta garis penembusan yang sudah terbukti.
 
-## Saya berikan tiga gambar yang kelihatannya rapi
+## 4. Saya berikan tiga gambar yang kelihatannya rapi
 
 Tiga orang mengukur kenaikan yang sama pada 09.45. Semua memasang nol di sebelah atas. Semua memakai 61,8% dan 78,6%. Ketiganya juga bisa menghitung dengan benar.
 
@@ -41,7 +51,7 @@ C mengukur bagian yang menonjol di atas garis break. Kamu bisa menyebutkan jarak
 
 Sekarang nyalakan alat. Kamu seharusnya melihat pita 2.416,42–2.419,11. Kita sudah tahu cara menghitungnya. Saya ingin perhatianmu berpindah ke apa yang **membuat pegangan itu tetap atau berubah**.
 
-## Pukul 10.00 · Harga turun ke 2.420,00
+## 5. Pukul 10.00 · Harga turun ke 2.420,00
 
 Candle 09.45 selesai dengan high 2.428,50, low 2.420,00 dan close 2.422,00.
 
@@ -60,7 +70,7 @@ Jadi kedua pegangan tetap. Low tadi bahkan masih 0,89 di atas garis OTE terdekat
 
 </details>
 
-## Pukul 10.15 · Dasar baru sudah sah
+## 6. Pukul 10.15 · Dasar baru sudah sah
 
 M15 mulai 10.00 mempunyai high 2.428,00, low 2.421,00 dan close 2.427,00. Sekarang periksa tiga low berurutan.
 
@@ -85,7 +95,7 @@ Pertahankan pengukuran **2.413,00 ke 2.429,00**. Tandai 2.420,00 di lapisan swin
 
 Coba baca catatan itu sambil menutup semua candle di kanan 09.15. Kalau pegangan awal suatu peristiwa baru lahir sesudah peristiwanya, kamu akan segera melihat kejanggalannya.
 
-## Pukul 10.30 · Sekarang bandingkan dua penutupan
+## 7. Pukul 10.30 · Sekarang bandingkan dua penutupan
 
 High yang aktif saat ini 2.429,00. Low yang aktif 2.420,00. Arah M15 naik. Candle 10.15 dibuka di 2.427,00 dan mencapai low 2.426,00. Di kedua salinan high-nya sama, **2.429,60**.
 
@@ -122,7 +132,7 @@ Letakkan dua gambar itu berdampingan. Kedua high sama persis. Selisih close hany
 
 Ingat Bab 11 ketika kamu belajar bahwa sumbu saja belum menghasilkan BOS? Di salinan I, sumbu memang tidak menghasilkan BOS. Namun ia tetap menjadi bagian dari harga tertinggi sejak peristiwa lama. Jenis bukti yang kita butuhkan tergantung pada tugas yang sedang dikerjakan.
 
-## Apakah pita baru pasti ada di discount?
+## 8. Apakah pita baru pasti ada di discount?
 
 Pilih salinan II. Batas mayor terakhir masih 2.410,00 dan 2.430,00. EQ di 2.420,00. Pita impuls baru 2.422,05–2.423,67.
 
@@ -139,7 +149,7 @@ Nanti saat memeriksa kandidat area, kita akan membedakan area yang memiliki iris
 
 </details>
 
-## Kalau ada beberapa break di daftar
+## 9. Kalau ada beberapa break di daftar
 
 Di layar riwayat sering ada peristiwa naik dan turun yang berselang-seling. Kalau kamu sedang mencari pengukuran arah turun, mulai dari ujung kanan. Cari peristiwa **turun** terbaru yang membawa informasi asal. Periksa apakah pengukuran itu masih berlaku. Untuk arah naik, lakukan pada daftar searahnya.
 

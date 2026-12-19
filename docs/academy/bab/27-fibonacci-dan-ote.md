@@ -1,10 +1,20 @@
-# Bab 27 · Harga sudah mengembalikan berapa bagian?
+# Bab 27 · Fibonacci dan Optimal Trade Entry (OTE)
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 4 · Dealing range dan OTE · Fibonacci dan OTE
 
+## 1. Dari mana persentase retracement dihitung?
+Setelah XAU/USD naik dari 2.400 ke 2.420, harga kembali ke 2.415. Jarak yang dikembalikan 5 dari 20 dolar, jadi *retracement* mencapai 25%. Di ujung impuls nilainya 0%, di titik asal 100%.
+
+## 2. Menghitung pita 61,8%–78,6%
+Pada kenaikan itu, kurangi 2.420 dengan 20 × 0,618 dan 20 × 0,786. Hasilnya **2.404,28–2.407,64** setelah diurutkan. Untuk penurunan dari 2.420 ke 2.400, tambahkan kedua jarak ke 2.400 sehingga hasilnya **2.412,36–2.415,72**.
+
+Angka 70,2% tepat di tengah dua batas tersebut. Mapping menilai irisan pita OTE dengan OB atau FVG. Menunggu satu angka tertentu akan mengubah aturan latihan.
+
+## 3. Harga sudah mengembalikan berapa bagian?
+
 > Gunakan gambar A pukul 09.45 WITA dari [Bab 26](26-impuls-bos-atau-mss.md). XAU/USD M15 simulasi. Kedua ujung pengukuran sudah saya pasang di 2.413,00 dan 2.429,00. Hari ini kita memeriksa apa yang terjadi di antara kedua ujung itu.
 
-## Dua garis bertuliskan 50%
+## 4. Dua garis bertuliskan 50%
 
 Kamu mengirim gambar kotak besar. Di tengah ada garis 2.420,00. Lalu kamu menyalakan alat Fibonacci pada dorongan naik terakhir. Muncul satu garis lagi bertuliskan 50%, kali ini di 2.421,00.
 
@@ -32,7 +42,7 @@ Tahan harga percobaan di 2.421,00. Berdasarkan rentang besar ia berada 11,00 dar
 
 Satu angka memberi dua persentase karena pertanyaan dan penggarisnya berbeda. Simpan kata **dari bawah** untuk posisi di kotak, dan kata **mundur dari ujung** untuk kedalaman koreksi yang akan kita ukur.
 
-## Temukan nolnya dulu
+## 5. Temukan nolnya dulu
 
 Saya sembunyikan semua garis alat kecuali 0% dan 100%. Coba letakkan titik harga tepat di 2.429,00, ujung kenaikan. Berapa bagian kenaikan yang sudah dikembalikan saat harga masih tepat di ujung itu?
 
@@ -52,7 +62,7 @@ Perhatikan kolom paling kiri dan paling kanan. Ketika harga turun, persentase ke
 
 Kamu bisa memakai alat dengan tampilan berbeda sepanjang kamu tahu bagian mana yang diukur. Untuk memeriksa hasil di Academy, kita akan menyebut persentasenya sebagai jarak yang sudah dikembalikan dari ujung gerakan.
 
-## Buka dua garis di antara 50% dan 100%
+## 6. Buka dua garis di antara 50% dan 100%
 
 Sekarang kita nyalakan hanya **61,8%** dan **78,6%** pada alat Fibonacci. Dalam model Amy FX Pro, pita di antaranya disebut **Optimal Trade Entry (OTE)**. Namanya memang mengandung kata *entry*. Untuk pekerjaan kita hari ini, fungsinya menandai bagian dari dorongan M15 yang akan dibandingkan dengan lokasi area lain.
 
@@ -94,7 +104,7 @@ Kalau kamu membacanya dari ujung kenaikan, urutannya 2.419,11 lalu 2.416,42. Kal
 
 Kembalikan titik percobaan ke 2.417,00. Ia berada di antara kedua harga dan hitungan awal kita memberi 75%. Sekarang kita punya cara memeriksa alat tanpa perlu menghafal letak garis di layar.
 
-## Ada harga di discount yang belum masuk OTE
+## 7. Ada harga di discount yang belum masuk OTE
 
 Kembalikan garis EQ rentang besar di 2.420,00. Ambil tiga stiker harga ini dan tempelkan di chart.
 
@@ -119,7 +129,7 @@ Di B, jarak dari 2.429 ke 2.418 adalah 11,00. Kedalamannya 11 ÷ 16 × 100 = 68,
 
 Apakah harga 2.415,00 sendirian membuat pengukuran otomatis batal? Kita tahu ia sudah melewati pita. Untuk membatalkan pengukuran menurut aturan asal impuls, kita perlu memeriksa close terhadap asal 2.413,00. Kita akan memisahkan dua pertanyaan ini di Bab 29.
 
-## Balik penggaris untuk dorongan turun
+## 8. Balik penggaris untuk dorongan turun
 
 Masih ingat praktik yang berakhir pukul 11.30? High asal 2.452,00, low terjauh sejak BOS turun 2.440,20. Panjangnya 11,80.
 

@@ -1,10 +1,20 @@
-# Bab 26 · Dua kenaikan yang sama jauh. Mana yang menghasilkan break?
+# Bab 26 · Impuls Pembentuk BOS atau MSS
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 4 · Dealing range dan OTE · Impuls BOS atau MSS
 
+## 1. Mengapa Fibonacci perlu menunggu break?
+Grafik M15 dapat memuat beberapa dorongan naik berurutan. Kita perlu memilih kaki gerak yang punya akibat struktural. Tandai swing yang diuji, lalu cari candle yang **menutup melewatinya**. Break searah struktur mendukung BOS. Perubahan melalui swing lawan yang relevan dapat membentuk MSS.
+
+## 2. Menelusuri impuls dari kanan ke kiri
+Puncak acuan 2.432. Dorongan pertama membuat high 2.433 tetapi close 2.431. Dorongan berikutnya menutup di 2.434. Mulailah dari close kedua, telusuri kembali swing asal kenaikan, lalu tandai ujung yang sudah terlihat.
+
+Jika kamu memilih candle paling panjang dahulu, kamu bisa berakhir mengukur lonjakan yang gagal mematahkan apa pun. Pada impuls turun, gunakan dasar yang ditembus dan swing high asal penurunan.
+
+## 3. Dua kenaikan yang sama jauh. Mana yang menghasilkan break?
+
 > Kita lanjutkan dari [Bab 25](25-premium-discount-dan-equilibrium.md). Bid XAU/USD M15 simulasi. Pukul 09.00 WITA, garis mayor 2.410,00 dan 2.430,00 sudah diketahui. EQ 2.420,00. Sisakan ruang di sebelah kanan untuk tiga candle baru.
 
-## Jangan ambil Fibonacci dulu
+## 4. Jangan ambil Fibonacci dulu
 
 Kamu memperlihatkan dua gambar. Keduanya punya tanda di dasar 2.413,00. Keduanya memperlihatkan perjalanan naik sampai 2.429,00. Kamu ingin mengukur seberapa dalam harga bisa mundur dari kenaikan 16,00 itu.
 
@@ -31,7 +41,7 @@ Sebuah kenaikan sampai 2.429,00 bisa melewati garis pertama tanpa menyentuh gari
 
 Di sisi bawah ada low mayor 2.410,00 dan low minor terbaru **2.413,00** di 08.30. Saya ingin kamu mempertahankan keempat tanda itu. Kita akan menggunakannya untuk pekerjaan yang berbeda.
 
-## Pukul 09.15 · Kenaikannya sudah terlihat
+## 5. Pukul 09.15 · Kenaikannya sudah terlihat
 
 Candle 09.00 baru selesai. Open 2.422,00, high 2.425,00, low 2.419,00 dan close 2.424,00. Kedua gambar masih identik.
 
@@ -50,7 +60,7 @@ Dalam pembahasan ini, saya memakai kata **impuls** untuk dorongan harga yang aka
 
 Kriteria kekuatan candle untuk eksekusi M5 punya tempat sendiri. Sekarang kita masih di M15. Jangan memindahkan syarat eksekusi M5 ke pertanyaan tentang ada atau tidaknya break struktur ini.
 
-## Pukul 09.30 · Buka kolom yang saya lipat
+## 6. Pukul 09.30 · Buka kolom yang saya lipat
 
 Kedua candle 09.15 dibuka di 2.424,00, sama-sama turun sampai 2.421,00 dan mencapai high 2.427,00. Urutan high dan low di dalam candle tidak diberikan. Saya sembunyikan close sebentar.
 
@@ -99,7 +109,7 @@ Ini perubahan struktur M15. Kita tidak menyimpulkan bahwa seluruh rangkaian konf
 
 </details>
 
-## Tarik tiga garis pada gambar A
+## 7. Tarik tiga garis pada gambar A
 
 Saya minta kamu memakai tiga bentuk berbeda. Garis pertama mendatar dari puncak yang ditembus. Garis kedua menghubungkan asal dorongan dengan ujung tertinggi yang sudah tersedia. Garis ketiga berupa dua batas kotak besar.
 
@@ -122,7 +132,7 @@ Pada 09.30 baru ada high 2.427,00 sejak candle penembus. Panjang sementara 14,00
 
 Mungkin tadi kamu menarik dari 2.410,00. Itu memang dasar yang membentuk tepi kotak. Coba bandingkan dengan 2.413,00. Di antara kedua dasar itu muncul high 2.426,00, lalu dari dasar yang lebih baru harga bergerak menuju penembusan. Dengan memakai 2.410,00 kamu ikut mengukur bagian yang mendahului asal impuls yang tersimpan untuk peristiwa ini.
 
-## Pukul 09.45 · Kedua gambar akhirnya mencapai 2.429,00
+## 8. Pukul 09.45 · Kedua gambar akhirnya mencapai 2.429,00
 
 M15 mulai 09.30 selesai. Open masing-masing mengikuti close sebelumnya.
 
@@ -147,7 +157,7 @@ Keduanya memiliki selisih ekstrem 16,00. Hanya A menyediakan peristiwa naik yang
 
 Apakah kita harus menunggu 2.429,00 menjadi swing high dulu? Untuk memberi tanda puncak terkonfirmasi, ya. Untuk mencatat high tertinggi yang sudah terlihat sejak break, kita bisa memakai ujung candle tertutup tadi. Kalau high berikutnya lebih tinggi lagi, pengukuran bisa berubah. Itulah sebabnya saya meminta kamu menulis jam di samping garis.
 
-## Kalau arahnya sudah turun dan terus turun?
+## 9. Kalau arahnya sudah turun dan terus turun?
 
 Di chart lain, struktur M15 sudah bearish. Low aktif 2.480,00, high minor lawan yang tersedia saat pengujian 2.489,00. Close sebelumnya 2.481,40. Candle berikutnya mencapai low 2.478,50 lalu ditutup di 2.479,20.
 
