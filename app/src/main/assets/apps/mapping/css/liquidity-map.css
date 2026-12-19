@@ -25,7 +25,7 @@ body.amyfx-module--ict #gold-chart-workspace:not(.is-fullscreen) #chart{
 #lm-levels{flex:1;min-width:150px;font-size:13px}
 #lm-order,.lm-analysis details,.lm-analysis h3:not(:first-child){border-top:1px solid var(--ck-border-subtle);margin-top:12px;padding-top:10px}
 #lm-prices{white-space:pre-line;font:600 13px/1.7 var(--ck-mono);margin:6px 0}
-#app :is(.lm-market,.lm-analysis) :is(button,input){border-radius:9px;border:1px solid var(--ck-border-subtle);min-height:40px;padding:7px 10px;font-size:13px;font-weight:600;background:var(--ck-surface-inset);color:inherit}
+#app :is(.lm-market,.lm-analysis) :is(button,input){border-radius:9px;border:1px solid var(--ck-border-subtle);min-height:42px;padding:7px 10px;font-size:13px;font-weight:600;background:var(--ck-surface-inset);color:inherit}
 #app :is(.lm-market,.lm-analysis) button:is(:active,.is-active,[type="submit"]){color:var(--ck-gold);border-color:var(--ck-gold-border);background:var(--ck-gold-bg)}
 .lm-market form,.lm-analysis form{align-items:flex-end;margin-block:10px}
 :is(.lm-market,.lm-analysis) label{font-size:12px;flex:1 1 80px}
