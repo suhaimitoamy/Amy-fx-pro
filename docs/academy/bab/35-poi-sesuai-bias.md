@@ -1,168 +1,37 @@
-# Bab 35 · Pemilihan POI Sesuai Bias
+# Bab 35 · POI Sesuai Bias dan Peran Area
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 5 · Point of Interest · POI sesuai bias
 
-## 1. Siapa yang menentukan arah?
-H4 dan H1 memberi konteks dari struktur mayor. Saat keduanya bullish, cari OB atau FVG bullish di discount M15. Saat keduanya bearish, cari pasangan sebaliknya di premium. Kotak yang berlawanan arah masih dapat membantu menjelaskan lokasi reaksi.
+## 1. Jarak Terdekat Tidak Menentukan Peran Area
+Pada simulasi XAU/USD pukul **`15.00` WITA** (rentang mayor M15 `2.470,00–2.490,00`, EQ `2.480,00`, harga terakhir **`2.480,30`**), terdapat dua kandidat yang sama-sama lolos uji bentuk, lokasi, dan riwayat:
 
-## 2. Satu grafik dengan tiga keputusan
-Biarkan kotak bawah dan atas tetap di tempatnya.
+| Kartu | Deskripsi Area | Harga | Jarak dari `2.480,30` |
+|---|---|---|---:|
+| **Atas (SELL)** | OB + FVG + OTE | `2.481,20–2.482,40` | **`0,90`** |
+| **Bawah (BUY)** | OB tunggal | `2.472,00–2.474,00` | `6,30` |
 
+Apabila hanya menilai jarak dan jumlah konfluensi, kartu atas tampak lebih unggul. Namun **sebelum menetapkan peran area**, analis wajib memeriksa **bias *timeframe* utama (H4 dan H1)**.
 
+## 2. Membedakan *POI* dan *Reaction Zone*
+Pada aplikasi Mapping Amy FX Pro, setiap kandidat valid menerima peran berdasarkan keselarasan dengan bias:
+- **POI (*Point of Interest*):** area utama yang searah dengan bias aktif untuk dipantau menuju peluang konfirmasi *entry*.
+- **Reaction Zone (*Zona Reaksi*):** area **berlawanan arah** dengan bias utama tempat analis mengamati kemungkinan pantulan korektif, bukan sinyal otomatis untuk melawan tren.
+- **WATCH (*Pengamatan*):** peran netral ketika H4 dan H1 berkonflik sehingga belum ada sisi transaksi utama yang diprioritaskan.
 
-## 3. Kotak paling dekat belum tentu yang kita tunggu
+## 3. Matriks Peran Area pada Empat Kondisi Bias
+Dengan mempertahankan harga dan geometri kedua kotak tetap identik pada **`2.480,30`**:
 
-> Ambil kembali kartu A dari [Bab 34](34-konfluensi-dengan-ote.md). XAU/USD simulasi, 15.00 WITA. Untuk percobaan ini saya tambahkan satu kandidat BUY yang sudah diverifikasi pada riwayat lebih awal. Kedua batas mayor M15 tetap 2.470,00 dan 2.490,00.
-
-## 4. Saya hampir tahu kotak mana yang akan kamu pilih
-
-Di atas ada gabungan OB dan FVG yang mengenai OTE. Di bawah ada satu OB tanpa irisan OTE. Harga terakhir 2.480,30.
-
-| Kartu | Area terpilih pada sisinya | Harga |
-|---|---|---|
-| Atas | OB + FVG SELL dengan OTE | 2.481,20–2.482,40 |
-| Bawah | OB BUY | 2.472,00–2.474,00 |
-
-Keduanya masih memenuhi syarat kunjungan. Saya minta kamu mengukur jarak dari harga terakhir ke tepi terdekat masing-masing kotak. Lalu letakkan satu tanda bintang pada area yang mempunyai lebih banyak acuan bertemu.
-
-Sampai di sini, satu kartu unggul dalam dua hal. Mana yang kamu pilih?
-
-<details>
-<summary>Buka dua hasil yang bisa diukur dari M15</summary>
-
-Harga tinggal naik 0,90 untuk mencapai tepi bawah area SELL. Untuk mencapai tepi atas area BUY, harga perlu turun 6,30.
-
-Kotak atas lebih dekat. Ia juga mempertemukan tiga acuan yang sudah kamu periksa satu per satu. Jadi dua tanda tadi ada di atas.
-
-Sekarang perhatikan sudut layar yang masih saya tutupi. Kita belum melihat struktur H4 dan H1.
-
-</details>
-
-Saya buka penutupnya. H4 bullish. H1 bullish.
-
-Coba tahan jarimu di kotak atas. Kalau saya bertanya “apa area terdekat?”, jawabanmu tetap benar. Sekarang saya bertanya “area mana yang akan kita pantau untuk rencana searah bias utama?”. Apakah kamu masih menunjuk tempat yang sama?
-
-## 5. Beri tugas pada setiap area
-
-Kita punya dua kartu kecil bertuliskan **POI** dan **Reaction Zone**. POI adalah area perhatian yang akan kita periksa lebih lanjut untuk skenario yang diizinkan model. Reaction Zone adalah area lawan tempat kita memperhatikan kemungkinan reaksi terhadap perjalanan harga.
-
-Sebelum memindahkan kartu, periksa garis tengah 2.480,00. Seluruh OB BUY ada di bawahnya. Seluruh gabungan SELL ada di atasnya. Keduanya berada dalam rentang. Tidak ada alasan menghapus salah satunya karena salah lokasi.
-
-Sekarang baca bias dua timeframe utama dan tempatkan kedua kartu.
-
-<details>
-<summary>Periksa peta bullish</summary>
-
-**POI BUY di 2.472,00–2.474,00.** H4 dan H1 naik. Kalau nanti harga kembali ke area ini, kita akan memeriksa apakah ada bukti yang mendukung kelanjutan naik.
-
-**Reaction Zone SELL di 2.481,20–2.482,40.** Ini area yang lebih dekat tadi. Kita tetap memperhatikannya karena harga yang sedang bergerak naik bisa bereaksi di sana.
-
-Kalau kamu sempat memilih SELL sebagai POI utama, kamu sudah benar menilai bentuk dan jarak. Langkah yang terlewat adalah memeriksa untuk sisi mana kita sedang menyiapkan skenario.
-
-</details>
-
-Bayangkan orang yang bertugas memilih area BUY sedang memegang daftar khusus BUY. Sebagus apa pun susunan area SELL, ia tidak masuk daftar itu. Model mencari kandidat terbaik di masing-masing sisi dahulu. Sesudah itu, bias menentukan peran area yang tersisa.
-
-Karena itulah kita bisa melihat area reaksi lebih dekat dari POI utama. Urutan jarak di layar masih benar, dan tujuan kita memantau masing-masing area berbeda.
-
-## 6. Ganti satu lapisan, jangan geser kedua kotak
-
-Saya buat tiga salinan lagi. Ini perbandingan empat keadaan dengan masukan area yang sengaja dipertahankan sama. Kita tidak sedang menyatakan empat perubahan itu terjadi berurutan dalam satu menit.
-
-### Salinan kedua · Kedua struktur mayor turun
-
-Harga tetap 2.480,30. H4 bearish, H1 bearish. Ada yang perlu kamu ganti pada high dan low candle pembentuk OB?
-
-<details>
-<summary>Tukar peran tanpa mengubah gambar</summary>
-
-Gabungan atas sekarang menjadi **POI SELL**. OB bawah menjadi **area reaksi BUY**.
-
-Kita tidak perlu menggambar ulang sumbu, FVG atau pita Fibonacci. Informasi yang berubah adalah arah utama yang dipakai untuk menilai peran.
-
-Jarak ke POI sekarang 0,90. Apakah harga sudah menyentuhnya pada saat harga terakhir itu? Angka 2.480,30 berada di bawah kotak. Untuk tahu apakah harga sempat masuk lebih awal kita perlu riwayat, yang memang sudah kita periksa di Bab 32.
-
-</details>
-
-### Salinan ketiga · H4 naik, H1 turun
-
-Kedua area masih tersedia. Saya lepaskan sementara kartu POI dan Reaction Zone, lalu memberikan dua kartu lain bertuliskan **WATCH**. Apa yang membuat kedua kartu baru ini lebih cocok?
-
-<details>
-<summary>Periksa konflik dua timeframe</summary>
-
-H4 dan H1 tidak searah. Bias utama Netral. Mapping bisa mempertahankan kedua area sebagai pengamatan, dengan peran WATCH. Dalam keadaan ini belum ada POI aktif yang dipilih untuk sisi transaksi.
-
-Kalau kamu ingin membiarkan kotak atas sebagai POI karena jaraknya dekat, lihat kembali sumber konflik. Apakah kedekatan ke 2.481,20 mengubah arah mayor H1 atau H4? Belum.
-
-</details>
-
-Di sini saya ingin kamu membedakan dua tulisan yang bisa mirip. Sebuah area berperan WATCH karena bias netral. Pada situasi lain, panel keputusan juga bisa meminta kita menunggu ketika POI searah sudah ada tetapi harga masih jauh. Untuk mengetahui penyebabnya, baca keterangan arah dan peran areanya. Satu kata pada panel belum menceritakan seluruh keadaan.
-
-### Salinan keempat · Bias Range
-
-Kali ini kedua arah mayor netral dan masing-masing mempunyai high serta low mayor. Mapping mengenali Range. Kembalikan kedua kartu dengan harga yang sama seperti tadi.
-
-Pada layar ini kita boleh memantau kedua sisi sesuai lokasi. Tetapi kalau aplikasi sedang meminta satu fokus utama, area mana yang lebih dekat dari 2.480,30?
-
-<details>
-<summary>Bedakan dua POI yang tersedia dan satu yang sedang menjadi fokus</summary>
-
-OB di bawah mendapat peran POI BUY. Gabungan di atas mendapat peran POI SELL. Dari dua kandidat terpilih ini, fokus saat ini berada di sisi SELL karena jarak 0,90 lebih kecil daripada 6,30.
-
-Arah fokus itu tidak berasal dari tebakan bahwa H4 baru saja berubah bearish. Bias yang tersedia tetap Range.
-
-</details>
-
-Sekarang saya geser harga percobaan ke 2.475,00 pada salinan lain. Semua status kandidat dipertahankan. Kita sedang membandingkan lokasi, tanpa menambahkan riwayat candle baru.
-
-<details>
-<summary>Ukur ulang dari 2.475,00</summary>
-
-Kotak bawah tinggal 1,00. Kotak atas berjarak 6,20. Dalam kondisi Range, fokus berpindah ke POI BUY.
-
-Kalau kita melakukan percobaan harga yang sama pada salinan bearish, POI tetap SELL selama bias dan status kandidat itu bertahan. Yang menjadi dekat kali ini adalah area reaksi BUY.
-
-</details>
-
-## 7. Satu gambar untuk memeriksa keempat jawaban
-
-Kembalikan harga 2.480,30. Gunakan tabel ini sebagai pemeriksaan setelah kamu mencoba sendiri.
-
-| Bias | Area bawah BUY | Area atas SELL | Fokus POI |
+| Kondisi Bias (H4 & H1) | Area Bawah BUY (`2.472–2.474`) | Area Atas SELL (`2.481,20–2.482,40`) | Fokus POI Utama |
 |---|---|---|---|
-| Bullish | POI | Reaksi | Bawah |
-| Bearish | Reaksi | POI | Atas |
-| Netral | Pengamatan | Pengamatan | Belum ada |
-| Range | POI | POI | Atas, lebih dekat |
+| **Bullish** (H4 & H1 naik) | **POI BUY** | *Reaction Zone* SELL | **Bawah** (`6,30`) |
+| **Bearish** (H4 & H1 turun) | *Reaction Zone* BUY | **POI SELL** | **Atas** (`0,90`) |
+| **Netral** (H4 ≠ H1) | *WATCH* | *WATCH* | **Belum ada** |
+| **Range** (keduanya netral + batas mayor sah) | **POI BUY** | **POI SELL** | **Atas** (terdekat, `0,90`) |
 
-Kalau kamu ingin mengingat hanya satu bagian, bandingkan dua baris terakhir. Di Netral, dua area yang tampak bagus bisa tetap berada dalam pengamatan. Di Range, kedua sisi punya peran POI dan kita masih perlu membaca lokasinya.
+Pada kondisi **Range**, kedua sisi sama-sama berstatus POI dan fokus utama berpindah ke sisi yang jaraknya paling dekat. Jika harga percobaan digeser ke **`2.475,00`**, maka jarak ke kotak bawah menjadi `1,00` dan ke kotak atas `6,20`, sehingga fokus Range berpindah ke **POI BUY**.
 
-## 8. Kalau kartu yang kita butuhkan hilang
-
-Saya kembalikan keadaan bullish. Pada riwayat alternatif, OB BUY sudah mengalami kunjungan kedua. Tidak ada kandidat BUY lain. Area SELL di atas masih lolos.
-
-Kamu hanya punya satu kotak di layar. Bolehkah kamu memberinya kartu POI karena tinggal itu satu-satunya pilihan?
-
-<details>
-<summary>Buka hasil ketika daftar BUY kosong</summary>
-
-Kita tetap punya area reaksi SELL. Daftar BUY kosong sehingga **tidak ada POI searah yang layak dipilih** pada pembaruan ini.
-
-Ini informasi yang berguna. Kita tahu mengapa belum ada area utama yang bisa diteruskan ke latihan konfirmasi. Memindahkan kartu POI ke SELL akan mengganti arah rencana tanpa perubahan pada struktur mayor.
-
-</details>
-
-Ulangi dengan penyebab lain. Anggap OB BUY masih fresh, tetapi batasnya 2.478,00–2.480,10. Seluruh rentang besar masih sama. Apa satu angka yang membuatnya tersisih?
-
-<details>
-<summary>Periksa tepi yang melewati tengah</summary>
-
-Tepi atas 2.480,10 menyeberang 0,10 ke premium. Kartu BUY itu gagal lokasi. Walaupun H4 dan H1 searah naik, kita belum punya pengganti yang layak.
-
-Di contoh pertama masalahnya riwayat kunjungan. Di contoh kedua masalahnya lokasi. Menulis alasan yang tepat membuat kamu tahu bagian mana yang perlu diperiksa lagi.
-
-</details>
+## 4. Penanganan Daftar POI Searah yang Kosong
+Pada kondisi **Bullish**, apabila kandidat BUY satu-satunya gugur (baik karena **kunjungan M15 kedua** maupun karena tepi atasnya **melewati EQ**, misalnya `2.478,00–2.480,10`), maka **daftar POI utama dibiarkan kosong**. Analis dilarang mengalihkan label POI ke area SELL yang tersisa hanya karena itulah satu-satunya kotak yang tampak di layar.
 
 ## Praktik mandiri · Empat kartu dan satu area yang dekat sekali
 

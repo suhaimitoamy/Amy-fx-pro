@@ -2,180 +2,37 @@
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 5 · Point of Interest · Reaction Zone dan pullback
 
-## 1. Mengapa harga turun saat bias masih naik?
-Bayangkan XAU/USD naik dari 2.405 ke area bearish 2.428–2.431. Di sana kenaikan tertahan dan harga turun ke 2.422. Area atas menjelaskan **lokasi reaksi**. Perjalanan turun dari sana menggambarkan **pullback** selama struktur naik yang menjadi acuan tetap berlaku.
+## 1. Membedakan Warna Candle dari Gerak Penolakan di Area Reaksi
+Pada simulasi XAU/USD pukul **`15.00` WITA** (bias H4 dan H1 *bullish*, rentang `2.470,00–2.490,00`, EQ `2.480,00`), candle M15 **`14.45`** dibuka di `2.477,00`, *low* `2.476,40`, ***high* `2.481,60`** (masuk `0,40` ke *Reaction Zone* SELL `2.481,20–2.482,40`), dan ***close* `2.480,30`**.
 
-## 2. Menguji dua penafsiran
-Seorang pembaca melihat tiga candle merah M5 dan langsung mengganti arah peta. Pembaca kedua membuka H1 dan H4 untuk memeriksa swing mayor. Siapa yang punya bukti sesuai skala pertanyaannya?
+Perbandingan dua pengukuran pada candle yang sama:
+- **Open ke Close:** naik **`+3,30`** (badan candle tetap berwarna *bullish*).
+- **High ke Close:** turun **`-1,30`** dari area reaksi ke bawah tepi dekat (`0,90` di bawah `2.481,20`).
 
-Pakai M5 untuk merinci gerakan di dalam koreksi. Nilai perubahan bias menggunakan struktur mayor yang telah tutup. Jika H1 berbalik sementara H4 masih naik, catat konflik dahulu.
+Dengan demikian, penolakan harga dari zona reaksi dapat terjadi meskipun badan candle M15 tetap hijau.
 
-## 3. Harga turun dari area oranye. Apa yang berubah?
+## 2. Definisi *Pullback* dalam Hierarki Multi-*Timeframe*
+Dalam Mapping Amy FX Pro, kondisi ***pullback*** terjadi apabila **struktur minor M15 berlawanan arah dengan bias tren H4 dan H1**:
+- **H4 dan H1:** *bullish* (bias utama naik).
+- **Struktur M15:** *bearish* (koreksi turun lokal menuju area *discount*).
+- **POI BUY:** `2.472,00–2.474,00` (jarak `6,30` di bawah `2.480,30`).
 
-> Buka salinan bullish pukul 15.00 dari [Bab 35](35-poi-sesuai-bias.md). Simulasi XAU/USD, WITA. Kita akan mengikuti cabang baru dari titik ini. Jangan membawa candle sesudah 15.00 dari cabang Bab 32.
+Satu gerak turun `1,30` atau satu candle merah saja belum cukup membuktikan struktur *pullback*; arah pembanding H4/H1 wajib tetap disertakan.
 
-## 4. Kalau saya memotong bagian atas layar
+## 3. Mengikuti Koreksi M15 Menuju POI BUY (`15.15–15.45`)
+Dua garis acuan terpisah dipantau: *low* minor M15 (`2.476,00`, terkonfirmasi `15.00`) dan tepi atas OB BUY (`2.474,00`).
 
-Di HP pertama saya tunjukkan hanya dua angka. Harga sempat mencapai 2.481,60 lalu M15 berakhir di 2.480,30. Ada sebuah area oranye pada 2.481,20–2.482,40. Di sampingnya tertulis **Zona reaksi**.
+| Jam Tutup M15 | *High* / *Low* / *Close* | Kejadian Penting | Status POI BUY (`2.472–2.474`) |
+|---|---|---|---|
+| **15.15** | `2.480,50` / `2.477,00` / `2.478,00` | Di bawah zona reaksi (`-0,70`); masih di atas `2.476,00` | Belum tersentuh (sisa `3,00` dari *low*) |
+| **15.30** | `2.479,00` / `2.474,20` / `2.475,40` | **BOS turun M15** (`close` `0,60` di bawah `2.476,00`) | **Belum tersentuh** (`low` masih `0,20` di atas `2.474,00`) |
+| **15.45** | `2.477,80` / **`2.473,50`** / `2.475,00` | *Low* masuk **`0,50`** ke dalam OB BUY lalu *close* di luar | **Tersentuh** (perlu periksa M5 pada Level 6) |
 
-Di HP kedua saya tampilkan candle yang sama secara lengkap.
+Perhatikan bahwa OB SELL baru yang terbentuk dari candle `14.45` (`2.476,40–2.481,60`) **gagal** menjadi *Reaction Zone* SELL karena sebagian besar kotaknya berada di bawah EQ `2.480,00`.
 
-| M15 mulai 14.45 | Harga |
-|---|---:|
-| Open | 2.477,00 |
-| High | 2.481,60 |
-| Low | 2.476,40 |
-| Close | 2.480,30 |
-
-Coba beri tahu saya, candle ini naik atau turun? Lalu berapa besar gerak dari high ke close?
-
-<details>
-<summary>Ukur dari dua titik awal</summary>
-
-Dari open ke close, candle naik 3,30. Dari high ke close, harga turun 1,30. High masuk 0,40 ke area oranye, lalu harga berakhir 0,90 di bawah tepi dekat.
-
-Jadi kamu bisa melaporkan ada gerak turun dari area itu walaupun body M15 masih naik. Menyebut candle ini “candle turun” berdasarkan dua angka di HP pertama akan menghilangkan informasi tentang harga bukanya.
-
-</details>
-
-Sekarang saya buka kembali bagian atas layar. Struktur mayor H4 dan H1 masih bullish. Struktur minor M15 yang tercatat turun. Di bawah harga ada OB BUY **2.472,00–2.474,00** yang masih tersedia. Rentang mayor M15 tetap 2.470,00–2.490,00.
-
-Dari informasi ini, apakah kamu memasang tanda perhatian untuk SELL di area oranye, atau mempertahankan rencana memeriksa BUY bila harga kembali ke bawah?
-
-## 5. Warna memberi tahu kita apa yang perlu diamati
-
-Di latihan ini area oranye menandai zona yang berlawanan dengan bias. Kalau warna di HP kurang jelas, baca tulisan **Zona reaksi** dan sisi SELL. Kita sudah memeriksa kenapa area itu ada. Ada OB dan FVG yang bertumpuk, dan ketika harga masuk kita melihat harga kembali ke bawah.
-
-Kegunaan informasi ini terlihat kalau kamu sedang mengikuti perjalanan naik. Sebelum melihat gambar lengkap, kamu mungkin hanya memperhatikan tujuan yang lebih tinggi. Ternyata di tengah perjalanan ada tempat yang bisa memunculkan gerakan berlawanan. Kita bisa menandai tempatnya dan mengamati apakah reaksi berlanjut, berhenti, atau justru ditembus.
-
-Ketika struktur M15 berlawanan arah dengan bias tren H4 dan H1, Mapping menyebut situasi itu **pullback**, koreksi terhadap arah utama. Coba lihat tiga baris ini.
-
-| Lapisan | Keadaan pukul 15.00 |
-|---|---|
-| H4 dan H1 | Keduanya naik |
-| Struktur M15 | Turun |
-| Area BUY | Di bawah harga, jarak 6,30 |
-
-Sekarang tutupi baris M15. Bisakah kamu menyebut bias utama? Buka lagi M15 dan tutupi H4 serta H1. Bisakah kamu memastikan penurunan M15 itu koreksi terhadap **tren naik**?
-
-<details>
-<summary>Periksa informasi yang hilang</summary>
-
-H4 dan H1 sudah cukup untuk membaca bias utama pada kasus ini. M15 yang turun memberi kita hubungan berlawanan terhadap bias tersebut.
-
-Kalau kita hanya punya M15 turun, kita belum tahu arah utamanya. M15 yang sama bisa juga sedang searah dengan H4 dan H1 bearish pada kasus lain. Untuk menyebut sebuah koreksi terhadap arah tertentu, kita perlu arah pembandingnya.
-
-</details>
-
-Lihat juga bagaimana kita sampai pada label pullback. Tadi ada gerak turun 1,30 dari high. Sendirian, angka itu belum memberi arah struktur M15. Kita sudah memiliki hasil pembacaan struktur dari rangkaian candle sebelumnya. Warna satu body juga tidak bisa menggantikannya.
-
-## 6. Ikuti koreksi tanpa memindahkan kartu bias
-
-Saya pasang dua garis, satu di 2.476,00 dari low M15 pukul 14.30 dan satu lagi di 2.474,00 dari tepi atas OB BUY. Jangan mengganti garis pertama dengan garis kedua. Kita akan membutuhkan keduanya.
-
-### Pukul 15.15 · Harga menjauh dari oranye
-
-Candle mulai 15.00 punya high 2.480,50, low 2.477,00 dan close 2.478,00. Belum ada pembaruan arah mayor.
-
-Saya ingin kamu memeriksa dua hal. Apakah candle baru kembali menyentuh area oranye? Apakah dasar 2.476,00 yang tadi kita tandai sudah punya bukti minor?
-
-<details>
-<summary>Buka dua pemeriksaan yang berbeda</summary>
-
-High 2.480,50 kurang 0,70 dari tepi area oranye di 2.481,20. Seluruh M15 berada di bawah area tersebut.
-
-Low 14.30 di 2.476,00 sudah dikonfirmasi oleh candle 14.45 yang low-nya 2.476,40. Di kirinya ada low 14.15 di 2.477,50. Jadi dasar itu sudah diketahui pada **15.00**.
-
-Low terbaru 2.477,00 masih di atas dasar. Kita belum melihat close melewatinya. Ke tepi BUY 2.474,00, low terbaru masih kurang 3,00.
-
-</details>
-
-### Pukul 15.30 · Ada BOS turun
-
-M15 mulai 15.15 punya high 2.479,00, low **2.474,20** dan close **2.475,40**. Close sebelumnya 2.478,00. Di H4 dan H1 belum ada perubahan arah mayor.
-
-Kamu menerima dua pesan.
-
-- “Low M15 tadi sudah pecah.”
-- “Kalau begitu harga sudah sampai di POI BUY.”
-
-Saya ingin kamu menjawab masing-masing dengan satu selisih harga.
-
-<details>
-<summary>Bandingkan dua garis yang kita simpan</summary>
-
-Close 2.475,40 berada **0,60 di bawah** 2.476,00. Arah M15 sebelumnya turun, jadi ini BOS turun pada M15.
-
-Low 2.474,20 masih **0,20 di atas** 2.474,00. Harga mendekat tetapi belum menyentuh OB BUY. Jarak saat close masih 1,40.
-
-Kita bisa menerima pesan pertama dan mengoreksi pesan kedua. Bias utama masih bullish. Penembusan M15 tadi memperlihatkan kelanjutan penurunan lokal di dalam konteks itu.
-
-</details>
-
-Kalau kamu memeriksa semua bentuk, ada detail menarik dari break ini. Candle naik terakhir yang dipakai adalah 14.45. Rentangnya 2.476,40–2.481,60. Coba letakkan seluruh kotak itu terhadap EQ 2.480,00. Mengapa kita tidak langsung menjadikannya area reaksi SELL baru?
-
-<details>
-<summary>Periksa lokasi sebelum mengganti kotak</summary>
-
-Close penembus 2.475,40 sudah di bawah low 2.476,40. Kita bisa mengenali bentuk OB SELL. Tetapi sebagian besar kotaknya ada di bawah EQ. Ia melintasi garis tengah dan gagal syarat lokasi SELL.
-
-Kita mempertahankan perbedaan antara bentuk yang muncul di chart dan area yang layak ditampilkan untuk skenario. Jangan memotong bagian bawah OB supaya ia lolos.
-
-</details>
-
-### Pukul 15.45 · Harga akhirnya masuk
-
-M15 mulai 15.30 memiliki high 2.477,80, low 2.473,50 dan close 2.475,00. Anggap OB BUY sudah berlaku sejak sebelum rangkaian ini dan belum pernah didatangi. Tidak ada pengisian sampai 2.472,00. Arah mayor tetap.
-
-Apakah sekarang ada bukti harga pernah masuk? Apakah harga saat tutup berada di dalam? Kalau saya hanya memberimu M15 ini, bisakah kamu menyebut M5 pertama yang menyentuhnya?
-
-<details>
-<summary>Simpan tiga jawaban secara terpisah</summary>
-
-Low masuk 0,50 melewati tepi atas OB BUY. Jadi sekarang ada bukti kunjungan. Harga ditutup 1,00 di atas 2.474,00, sudah di luar.
-
-Dari satu M15 kita belum tahu M5 mana yang lebih dahulu menyentuh. Kita juga belum punya urutan perubahan struktur dan dorongan M5 yang dibutuhkan untuk menilai konfirmasi.
-
-Saya simpan catatan “koreksi mencapai POI BUY, perlu memeriksa M5”. Kita akan membuka layar kecil itu di Level 6.
-
-</details>
-
-## 7. Kalau harga justru terus naik dari area oranye?
-
-Putar kembali ke 15.00. Salinan baru ini tidak memakai tiga candle penurunan tadi. M5 berikutnya selesai pada 15.05 dengan high **2.482,60** dan close 2.482,10. Ingat, area oranye tadi berasal dari dua pembentuk.
-
-| Pembentuk SELL | Tepi jauh |
-|---|---:|
-| FVG | 2.482,40 |
-| OB | 2.485,80 |
-
-Apa yang perlu kamu hapus? Apakah hilangnya satu kotak membatalkan bias bullish atau menghapus POI BUY di bawah?
-
-<details>
-<summary>Lepaskan hanya yang sudah kehilangan syarat</summary>
-
-High 2.482,60 sudah mengisi penuh FVG. Gabungan OB + FVG tidak lagi tersedia. OB asal belum diisi penuh dan dalam salinan ini belum ada kunjungan M15 kedua. Jika tidak ada pengganti lain yang lebih diprioritaskan, OB tunggal itu bisa tersisa sebagai area reaksi.
-
-POI BUY di bawah tidak ikut gugur. Tidak ada perubahan struktur mayor dalam data yang diberikan.
-
-Jika sesudahnya high mencapai 2.485,80, OB itu pun terisi penuh. Saat tidak ada kandidat SELL pengganti, layar bisa kehilangan area oranye sementara POI BUY tetap ada.
-
-</details>
-
-## 8. Kapan kita perlu membuka ulang arah utama?
-
-Misalkan pada pembaruan H1 yang sudah selesai kita benar-benar menerima perubahan **struktur mayor H1** menjadi bearish. H4 masih bullish. Kedua area pada salinan ini masih memenuhi syarat lokasi dan riwayat.
-
-Sekarang alasan untuk memeriksa peran kedua kotak datang dari lapisan yang menentukan bias. Apakah kita otomatis mendapat POI SELL?
-
-<details>
-<summary>Susun ulang lapisan</summary>
-
-H4 dan H1 berlawanan. Bias Netral. Kedua area menjadi pengamatan. Belum ada POI SELL aktif dari kesepakatan arah mayor.
-
-Kalau pada pembaruan lain H4 dan H1 sama-sama bearish, barulah sisi SELL diprioritaskan pada kondisi tren tersebut. Kita tetap perlu memeriksa ulang apakah area yang hendak dipakai masih tersedia saat itu.
-
-</details>
+## 4. Skenario Alternatif: Zona Reaksi Ditembus Naik atau Bias Berubah
+- **Jika *high* M5 `15.05` mencapai `2.482,60`:** FVG SELL (`2.481,20–2.482,40`) terisi penuh sehingga gabungan OB + FVG gugur; OB SELL asal (`2.480,60–2.485,80`) masih tersisa sampai tepi jauhnya tersentuh. **POI BUY di bawah tetap aktif** selama struktur mayor tidak berubah.
+- **Jika struktur mayor H1 berubah *bearish*** sementara H4 masih *bullish*: bias menjadi **Netral** dan kedua area kembali berstatus **WATCH** (pengamatan), bukan otomatis berganti menjadi POI SELL.
 
 ## Praktik mandiri · Baca dari arah sebaliknya
 

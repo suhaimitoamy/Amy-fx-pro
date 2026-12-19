@@ -1,170 +1,42 @@
-# Bab 37 · Urutan Prioritas POI M15
+# Bab 37 · Prioritas Pemilihan POI
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 5 · Point of Interest · POI prioritas
 
-## 1. Menyaring sebelum memberi peringkat
-Coret zona yang salah arah, melintasi EQ, berada di luar range atau sudah habis. Pada kandidat tersisa, urutkan dari **irisan OB dan FVG yang mengenai OTE**, **OB atau FVG dengan OTE**, **irisan OB dan FVG**, lalu **zona tunggal**.
-
-## 2. Mengadili hasil seri
-Misalkan A adalah FVG tunggal berjarak 0,50 dari harga. B dan C sama-sama OB dengan OTE berjarak 1,40 dan 1,10. Dahulukan C karena peringkatnya sama dengan B dan jaraknya lebih dekat. A belum menang meskipun paling dekat.
-
-Jika B dan C juga sama jauh, periksa mana yang terbentuk lebih baru. Simpan alasan pencoretan dan alasan pemeringkatan secara terpisah agar keputusan ujian bisa diperiksa ulang.
-
-## 3. Lima kartu di meja, satu POI di layar
-
-> Di [Bab 36](36-reaction-zone-dan-pullback.md) kita menunggu satu OB BUY. Sekarang buka simulasi pemilihan kandidat XAU/USD pada 11.15 WITA. Saya memberikan hasil pemeriksaan bentuk dan riwayat M15. Tugasmu menentukan mana yang didahulukan sebelum memeriksa konfirmasi M5.
-
-## 4. Kotak mana yang pertama kali dicapai kalau harga turun?
-
-H4 dan H1 bullish. Rentang mayor M15 2.470,00–2.490,00 masih utuh. Harga terakhir 2.480,30. Kelima kartu di bawah berisi area BUY yang belum gugur. Untuk memudahkanmu membayangkan gerak dari atas, saya sengaja menyusun tepi atasnya dari yang paling dekat.
-
-| Kartu | Bentuk | Harga | Terbentuk |
-|---|---|---|---|
-| C | FVG | 2.478,00–2.479,00 | 11.00 |
-| E | FVG | 2.476,00–2.477,50 | 10.45 |
-| D | OB | 2.475,00–2.476,50 | 10.30 |
-| B | FVG | 2.472,00–2.474,00 | 10.15 |
-| A | OB | 2.471,00–2.473,00 | 10.00 |
-
-Kalau kamu menggeser penggaris mendatar dari harga sekarang perlahan ke bawah, kartu mana yang akan tersentuh lebih dulu? Berapa jaraknya? Mana yang paling baru terbentuk?
-
-<details>
-<summary>Periksa dua keunggulan kartu teratas</summary>
-
-C punya tepi atas 2.479,00. Dari 2.480,30 jaraknya hanya **1,30**. C juga paling baru, pukul 11.00.
-
-Kalau tugasnya memilih kartu terbaru atau mengukur tepi terdekat, kamu sudah bisa berhenti. Kita masih perlu memeriksa apakah ada harga yang dimiliki lebih dari satu acuan.
-
-</details>
-
-Perhatikan urutan pekerjaan kita nanti. Kalau kamu langsung mengurutkan berdasarkan jarak, C bisa terus bertahan di atas daftar meskipun kamu belum membuka lapisan lain. Untuk menguji apakah urutan itu benar, saya akan meminta kamu membuat dua kartu tambahan sendiri.
-
-## 5. Bentuk pasangan sebelum melihat Fibonacci
-
-Pastikan dulu semua kartu ada dalam rentang dan seluruhnya di sisi discount. EQ di 2.480,00. Tidak ada ujung yang melintasinya. Status riwayat tadi juga sudah tersedia. Pisahkan OB di satu sisi meja dan FVG di sisi lain.
-
-Kamu punya dua OB dan tiga FVG. Ambil A. Geser melewati B, C dan E satu per satu. Lakukan lagi untuk D. Simpan hanya area bersama yang lebarnya positif.
-
-<details>
-<summary>Buka kedua kartu tambahan</summary>
-
-| Pasangan | Bagian bersama | Diketahui |
-|---|---|---|
-| A + B | 2.472,00–2.473,00 | 10.15 |
-| D + E | 2.476,00–2.476,50 | 10.45 |
-
-A berhenti di 2.473,00 sehingga tidak mencapai E atau C. D mulai di 2.475,00, sudah di atas B, dan berakhir sebelum C dimulai. Jadi hanya ada dua pasangan yang bisa digambar.
-
-Biarkan kelima kartu asal di meja. Sekarang ada **tujuh pilihan untuk dibandingkan**. Sebuah area tunggal bisa saja mengenai pita di bagian yang tidak masuk irisan. Kalau kamu membuang kartu asal sesudah membuat gabungan, kemungkinan itu akan hilang.
-
-</details>
-
-## 6. Nyalakan pita BUY di 2.472,80–2.474,60
-
-Tandai semua kartu yang punya setidaknya satu harga bersama pita. Untuk setiap tanda, sebutkan contoh harga yang membuktikannya.
-
-<details>
-<summary>Satu angka bisa membuktikan tiga pertemuan</summary>
-
-Di **2.472,90** kamu berada di dalam A, B dan A + B sekaligus. Angka itu juga di dalam pita. Jadi ketiga kartu tersebut mengenai OTE.
-
-D baru dimulai pada 2.475,00. Pita sudah berakhir pada 2.474,60. D, E, D + E dan C tidak mengenai pita.
-
-Coba cek sekali lagi pasangan A + B. Bagian yang mengenai pita hanya dari 2.472,80 sampai 2.473,00. Kita tetap menyimpan keseluruhan kotak A + B dari 2.472,00 sampai 2.473,00.
-
-</details>
-
-Sekarang kita punya semua informasi untuk membaca urutan yang dipakai Mapping. Saya membaginya menjadi empat kelompok supaya kamu bisa mengerjakan hal yang sama di layar kecil.
-
-| Prioritas | Yang dicari | Kartu kita |
-|---|---|---|
-| 1 | OB + FVG yang mengenai OTE | A + B |
-| 2 | OB atau FVG tunggal yang mengenai OTE | A, B |
-| 3 | OB + FVG tanpa pertemuan dengan OTE | D + E |
-| 4 | Area tunggal lainnya | C, D, E |
-
-Perhatikan posisi B dan D + E. B hanya FVG tetapi bertemu pita. D + E menggabungkan dua bentuk tanpa pertemuan dengan pita. Model mendahulukan B. Jadi sekadar menghitung ada berapa istilah di belakang nama kotak belum memberi urutan yang benar.
-
-Ini urutan pemilihan dalam sistem Amy FX Pro. Angka peringkat tidak menyatakan peluang untung atau berapa kali harga akan bereaksi.
-
-## 7. Baru sekarang ambil penggaris jarak
-
-Pada kelompok pertama hanya ada satu pilihan. Begitu juga kelompok ketiga. Saya ingin kamu mengukur jarak pada dua kelompok yang masih punya lebih dari satu kartu.
-
-Harga 2.480,30 ada di atas semuanya. Untuk masuk ke sebuah kotak dari atas, kamu akan bertemu high kotak itu lebih dahulu. Coba ukur B dan A, kemudian C, D dan E.
-
-<details>
-<summary>Susun tujuh pilihan dari prioritas pertama</summary>
-
-| Urutan | Kartu | Kelompok | Jarak |
-|---|---|---:|---:|
-| 1 | A + B | 1 | 7,30 |
-| 2 | B | 2 | 6,30 |
-| 3 | A | 2 | 7,30 |
-| 4 | D + E | 3 | 3,80 |
-| 5 | C | 4 | 1,30 |
-| 6 | E | 4 | 2,80 |
-| 7 | D | 4 | 3,80 |
-
-Di antara lima kartu tunggal, urutannya B, A, C, E, D. Setelah menambahkan hasil irisan, pilihan utama menjadi **A + B di 2.472,00–2.473,00**.
-
-Kalau kamu memilih D + E lebih dahulu karena jaraknya lebih pendek, lihat kolom kelompok. Jarak dipakai ketika dua pilihan berada di kelompok prioritas yang sama.
-
-</details>
-
-Mari periksa satu salah paham. Kalau harga turun dan mencapai C lebih dahulu, apakah urutan kita tadi salah?
-
-Kamu sudah memprediksi dengan tepat bahwa penggaris dari atas akan menyentuh C lebih dahulu. Namun tujuan pengurutan ini menentukan area yang diprioritaskan untuk dipantau pada saat pemeriksaan. Urutan harga yang dilalui dan urutan prioritas punya kegunaan berbeda. Begitu harga bergerak, status kandidat juga bisa berubah. Kita akan menghitung ulang dari informasi terbaru.
-
-## 8. Ketika jarak tidak bisa memisahkan dua kartu
-
-Saya ganti ke dua FVG BUY pada rekaman tersendiri. Keduanya masih tersedia dan tidak mengenai OTE. Tidak ada OB yang bisa dipasangkan. Harga 2.480,30 dan EQ 2.480,00 tetap.
-
-| Kartu | Harga | Terbentuk |
-|---|---|---|
-| P | 2.475,00–2.477,00 | 09.30 |
-| Q | 2.476,00–2.477,00 | 10.45 |
-
-Kamu mengukur dari titik tengah masing-masing lalu memilih Q karena titik tengahnya lebih dekat. Temanmu juga memilih Q, tetapi ia bilang kedua jaraknya sama. Siapa yang bisa membuktikan alasannya memakai aturan model?
-
-<details>
-<summary>Sentuh tepi pertama dari atas</summary>
-
-Kedua tepi atas sama di 2.477,00. Jarak dari harga ke masing-masing kotak **3,30**. Karena peringkat dan jaraknya sama, kita pilih yang lebih baru terbentuk, yaitu Q pada 10.45.
-
-Kamu dapat memperoleh pilihan yang benar dengan alasan yang keliru. Untuk memeriksanya, bayangkan waktu pembentukan P dan Q ditukar. Titik tengah tetap sama tetapi pilihan model kini P.
-
-</details>
-
-Kalau harga sudah di dalam area, jaraknya ke area nol. Kita tidak perlu menghitung berapa jauh harga dari pusatnya. Bila beberapa kandidat punya peringkat sama dan sama-sama memuat harga itu, periksa lagi kapan masing-masing terbentuk.
-
-## 9. Jangan hanya menghapus baris pertama
-
-Kembali ke tujuh pilihan tadi. Pada satu salinan, A sudah kehilangan kelayakan karena kunjungan kedua. Anggap status B dan yang lain masih berlaku pada input perbandingan. Pada salinan lain, A dan B keduanya gugur. Ini latihan mengubah status masukan secara terpisah.
-
-Sebelum melihat jawaban, coret **semua baris** yang membutuhkan kartu yang gugur. Apa pilihan utama pada masing-masing salinan?
-
-<details>
-<summary>Periksa pilihan yang ikut hilang</summary>
-
-Bila A gugur, baris A dan A + B sama-sama hilang. B tetap mengenai OTE dan menjadi pilihan utama pada 2.472,00–2.474,00.
-
-Bila A dan B gugur, habis seluruh kelompok pertama dan kedua. D + E di 2.476,00–2.476,50 maju sebagai prioritas tertinggi yang tersedia.
-
-Kalau sesudah itu yang tersisa hanya C dan D, keduanya tunggal tanpa OTE. C lebih dekat dan dipilih. Bila tidak ada kandidat BUY yang lolos, simpan keadaan tanpa POI BUY.
-
-</details>
-
-Kita perlu mengulang pemeriksaan dari kartu pembentuk ketika ada perubahan. Misalnya, pita OTE bisa hilang sementara A dan B masih ada. Dalam keadaan itu A + B dan D + E sama-sama menjadi pasangan tanpa OTE. Mana yang didahulukan sekarang?
-
-<details>
-<summary>Matikan pengukuran aktif pada salinan lain</summary>
-
-Jarak D + E 3,80. Jarak A + B 7,30. Dengan peringkat yang kini sama, D + E didahulukan.
-
-Pastikan pengukuran memang tidak tersedia. Menyembunyikan garis Fibonacci lewat pengaturan tampilan saja tidak mengubah hasil mesin.
-
-</details>
+## 1. Memisahkan Jarak Terdekat dari Urutan Prioritas Model
+Pada simulasi XAU/USD pukul **`11.15` WITA** (H4 dan H1 *bullish*, rentang M15 `2.470,00–2.490,00`, EQ `2.480,00`, harga terakhir **`2.480,30`**), terdapat lima area BUY yang lolos uji bentuk, lokasi *discount*, dan riwayat:
+
+| Kartu | Bentuk | Batas Harga | Terbentuk | Jarak dari `2.480,30` |
+|---|---|---|---|---:|
+| C | FVG | `2.478,00–2.479,00` | `11.00` | **`1,30`** (terdekat & terbaru) |
+| E | FVG | `2.476,00–2.477,50` | `10.45` | `2,80` |
+| D | OB | `2.475,00–2.476,50` | `10.30` | `3,80` |
+| B | FVG | `2.472,00–2.474,00` | `10.15` | `6,30` |
+| A | OB | `2.471,00–2.473,00` | `10.00` | `7,30` |
+
+## 2. Membentuk Pasangan Irisan dan Menguji Pita OTE
+Sebelum mengurutkan jarak, bentuk seluruh irisan OB + FVG searah yang berlebar positif, lalu pertahankan kartu asal di daftar:
+- **A + B:** `2.472,00–2.473,00` (terbentuk `10.15`).
+- **D + E:** `2.476,00–2.476,50` (terbentuk `10.45`).
+
+Ketika pita OTE BUY **`2.472,80–2.474,60`** diaktifkan, harga bukti **`2.472,90`** berada di dalam **A**, **B**, dan **A + B** sekaligus. Kandidat D, E, D + E, dan C berada di atas `2.474,60` sehingga tidak mengenai pita OTE.
+
+## 3. Empat Kelompok Prioritas Mapping Amy FX Pro
+Model menyusun tujuh kandidat ke dalam empat tingkat prioritas (di dalam kelompok yang sama, pemenang ditentukan oleh **jarak terdekat ke harga saat ini**, lalu **waktu terbentuk paling baru**):
+
+| Prioritas | Kriteria Kelompok | Kartu dalam Contoh |
+|---:|---|---|
+| **1** | **OB + FVG** yang mengenai **OTE** | **A + B** (`2.472,00–2.473,00`, jarak `7,30`) |
+| **2** | **OB atau FVG tunggal** yang mengenai **OTE** | B (`6,30`), A (`7,30`) |
+| **3** | **OB + FVG** tanpa OTE | D + E (`3,80`) |
+| **4** | **Area tunggal** tanpa OTE | C (`1,30`), E (`2,80`), D (`3,80`) |
+
+Hasil akhirnya menempatkan **A + B (`2.472,00–2.473,00`)** sebagai POI utama meskipun jaraknya paling jauh. Jarak hanya menjadi penentu **di dalam kelompok prioritas yang sama** (contoh: bila dua FVG sama-sama berada di Kelompok 4 dengan tepi atas identik `2.477,00` dan jarak `3,30`, pemenangnya adalah yang paling baru terbentuk).
+
+## 4. Pembaruan Berantai Saat Pembentuk atau Pita OTE Gugur
+Perubahan status pada satu pembentuk langsung mencabut seluruh kandidat turunannya:
+- **Jika A gugur** (kunjungan ke-2): A dan **A + B** sama-sama keluar; **B** (Kelompok 2) naik menjadi POI utama.
+- **Jika A dan B gugur:** Kelompok 1 dan 2 habis; **D + E** (Kelompok 3) naik menjadi POI utama.
+- **Jika pita OTE hilang** sementara A dan B masih aktif: A + B dan D + E sama-sama turun ke Kelompok 3; **D + E** unggul karena jaraknya lebih pendek (`3,80` vs `7,30`).
 
 ## Ujian Level 5 · Apa yang masih pantas dipantau?
 
