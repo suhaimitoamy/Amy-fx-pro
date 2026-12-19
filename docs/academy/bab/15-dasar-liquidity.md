@@ -1,10 +1,20 @@
-# Bab 15 · Apa yang sebenarnya terlihat di bawah garis itu?
+# Bab 15 · Dasar Liquidity pada XAU/USD
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 3 · Liquidity · Dasar liquidity
 
+## 1. Apa yang diukur oleh likuiditas?
+Dua pedagang ingin membeli emas pada harga yang sama. Yang pertama cukup membeli satu unit. Yang kedua membutuhkan seratus. Kalau hanya ada tiga unit yang ditawarkan pada harga terbaik, keduanya menghadapi kondisi eksekusi yang berbeda meski layar menunjukkan angka yang sama. **Likuiditas** menyangkut seberapa mudah suatu ukuran transaksi dapat dilaksanakan dengan perubahan harga yang kecil.
+
+## 2. Mengapa kita menandai high dan low?
+Bayangkan penjual yang membatasi kerugian di atas puncak kemarin dan pembeli yang menunggu penembusan puncak itu. Alasan mereka berbeda, tetapi keduanya bisa memicu pembelian di sisi yang sama. Dalam pembacaan ICT, lokasi seperti ini disebut *liquidity pool*.
+
+Pada grafik emas, pisahkan tiga catatan. **Terlihat** berarti harga pernah mencapai suatu ekstrem. **Diduga** berarti order mungkin terkumpul di sekitarnya. **Belum diketahui** mencakup ukuran order, pemiliknya dan respons harga ketika kembali. Bahkan candle dengan ekor panjang tidak mengisi dua kolom terakhir.
+
+## 3. Apa yang sebenarnya terlihat di bawah garis itu?
+
 > Buka peta terakhir [Bab 14](14-h4-h1-m15-dan-m5.md). Bid XAU/USD simulasi, M5, pukul 09.50 WITA. Jangan buka candle 09.50. Kita akan membaca ulang gambar yang sama dengan pertanyaan berbeda.
 
-## Saya ingin kamu mengetuk angka 2.478,00
+## 4. Saya ingin kamu mengetuk angka 2.478,00
 
 Kamu mungkin langsung menyentuh ujung bawah candle pukul 09.20. Kalau layarmu sempit, gunakan daftar ini untuk memeriksanya.
 
@@ -37,7 +47,7 @@ Menambah jumlah garis di chart yang sama tidak akan membuka daftar order.
 
 Coba baca lagi kalimat di akhir Level 2. “Banyak order menunggu di bawah 2.478,00.” Ada bagian yang bisa kita simpan, ada bagian yang harus kita ubah, dan ada bagian yang harus kita lepaskan. Di akhir bab ini kamu akan menulis ulang kalimat itu sendiri.
 
-## Satu harga di layar, dua jumlah yang berbeda
+## 5. Satu harga di layar, dua jumlah yang berbeda
 
 Kita tinggalkan chart sebentar. Bayangkan saya minta kamu membeli dua unit barang dari beberapa penjual. Ini simulasi sederhana untuk memahami apa yang terjadi ketika jumlah yang kita inginkan bertemu dengan jumlah yang tersedia.
 
@@ -72,7 +82,7 @@ Pada contoh tadi saya sengaja membuka jumlah di tiap baris. Sekarang hapus kedua
 
 Itu persis bagian yang ingin saya bawa kembali ke chart. Tabel barang tadi membantu kita memahami mengapa jumlah penting. Kita tidak menerima tabel semacam itu ketika yang dibuka hanya empat harga sebuah candle XAU/USD.
 
-## Mengapa kita tetap menandai high dan low?
+## 6. Mengapa kita tetap menandai high dan low?
 
 Mungkin sekarang kamu berpikir, “Kalau kita tidak bisa melihat order, buat apa menarik garis di sini?”
 
@@ -97,7 +107,7 @@ Ketika Mapping menandai lokasi liquidity, kita memakai titik harga yang bisa dit
 
 Ada satu perbedaan yang perlu kamu ingat. Dalam contoh barang, jumlah yang tersedia di harga tertentu sudah saya berikan. Pada gambar struktur, kita hanya menandai tempat yang mungkin diperhatikan. Garis yang terlihat jelas tidak memberi kita ukuran likuiditas aktual. Begitu juga order stop yang mungkin terpicu, kita belum tahu jumlah yang tersedia untuk memenuhi order itu.
 
-## Coba tulis ulang pesan tadi
+## 7. Coba tulis ulang pesan tadi
 
 Saya akan menambahkan harga penutupan terakhir. Saat 09.50, Bid baru saja ditutup di **2.478,80**. Low candle itu 2.478,50.
 
@@ -116,7 +126,7 @@ Kalau kamu memakai kata “banyak”, coba sebutkan satuan dan sumber angkanya. 
 
 </details>
 
-## Dua jarak dari satu candle
+## 8. Dua jarak dari satu candle
 
 Saya beri kamu dua tombol pada gambar yang sama. Tombol pertama meletakkan penggaris dari close terakhir. Tombol kedua meletakkannya dari low terakhir.
 

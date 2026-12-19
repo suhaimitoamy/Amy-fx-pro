@@ -1,10 +1,20 @@
-# Bab 20 · Ada tiga garis di bawah. Mana tepi rentangnya?
+# Bab 20 · External Range Liquidity (ERL)
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 3 · Liquidity · External Range Liquidity
 
+## 1. Membedakan tepi dan sisi luarnya
+Bayangkan high mayor XAU/USD 2.455 dan low mayor 2.425. Garis atas memberi acuan untuk mencari BSL di sisi luar, sedangkan garis bawah memberi acuan SSL. Keduanya membingkai **External Range Liquidity** dalam peta kerja ini.
+
+## 2. Apa yang berubah jika ekor melewati batas?
+High mencapai 2.455,60 lalu candle menutup di 2.454,70. Tandai bahwa harga sudah melampaui high lama. Selanjutnya periksa close terhadap batas mayor. Catatan kunjungan berubah meski candle kembali ke dalam.
+
+Saat menyusun daftar tujuan, coret sasaran atas yang sudah terambil. Saat mengaudit struktur, simpan garis lamanya agar lokasi penutupan masih bisa dibandingkan.
+
+## 3. Ada tiga garis di bawah. Mana tepi rentangnya?
+
 > Gunakan peta praktik [Bab 19](19-internal-range-liquidity.md) pada 13.30 WITA. Simulasi XAU/USD, harga 2.468,00. Kedua batas mayor M15 sudah diberikan dan belum terambil. Sembunyikan arsiran agar kita bisa menguji letak garisnya.
 
-## Pasang dua pegangan saja
+## 4. Pasang dua pegangan saja
 
 Saya beri kamu dua pegangan yang bisa diseret, satu di atas dan satu di bawah. Tugas pertama adalah mengembalikan arsiran rentang 2.460,00 sampai 2.480,00. Jangan hapus garis lain dulu.
 
@@ -42,7 +52,7 @@ Mungkin kata *external* membuat kamu ingin mencari harga sejauh mungkin di luar 
 
 Kita masih bisa memantau PDL di luar rentang. Namanya memberi tahu kita dari periode mana harga itu berasal. Letaknya lebih rendah daripada batas M15 yang sedang dipakai.
 
-## Kembalikan arsiran dari ingatan
+## 5. Kembalikan arsiran dari ingatan
 
 Saya tutup kolom asal. Kamu hanya melihat harga 2.460,00, 2.465,20 dan 2.457,00. Lalu saya beri tahu bahwa ketiganya masih tersedia dan harga sekarang 2.468,00.
 
@@ -57,7 +67,7 @@ Pada peta awal saya memberi kamu keterangan itu. Ketika saya menghapusnya, angka
 
 </details>
 
-## Pindahkan batas acuannya, pertahankan harga yang diamati
+## 6. Pindahkan batas acuannya, pertahankan harga yang diamati
 
 Sekarang saya letakkan dua peta latihan terpisah. Keduanya mempunyai garis horizontal di 2.460,00 dan harga terakhir 2.468,00. Riwayat swing M15 di masing-masing peta berbeda. Kedua pasangan mayor sudah ditetapkan sebelum latihan dimulai.
 
@@ -87,7 +97,7 @@ Batas luar peta B sendiri ada di **2.454,00** dan **2.476,00**. Harga yang sedan
 
 Perhatikan bahwa saya memberi kamu **dua riwayat**. Kalau di chart A kamu ingin membuat 2.457,00 terlihat internal lalu sengaja menurunkan batas ke 2.454,00, dari mana bukti untuk garis baru itu? Selama belum ada perubahan yang bisa kita tunjukkan pada struktur mayor, simpan pasangan yang sudah diketahui.
 
-## Bisakah tepinya tetap ada tetapi tujuannya sudah terambil?
+## 7. Bisakah tepinya tetap ada tetapi tujuannya sudah terambil?
 
 Kita tutup peta B. Kembali ke A pada 13.30. Tempelkan dua keterangan berbeda di 2.460,00.
 

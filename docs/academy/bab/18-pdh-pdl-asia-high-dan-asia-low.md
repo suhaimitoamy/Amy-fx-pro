@@ -1,10 +1,20 @@
-# Bab 18 · Lima belas menit yang mengubah garis Asia
+# Bab 18 · PDH, PDL, Asia High dan Asia Low
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 3 · Liquidity · PDH, PDL, Asia High dan Asia Low
 
+## 1. Jam mana yang mengikat sebuah ekstrem?
+**Previous Day High (PDH)** dan **Previous Day Low (PDL)** mengambil ekstrem hari perdagangan yang telah selesai. **Asia High** dan **Asia Low** mengikuti jendela sesi yang dipilih. Tuliskan zona waktu, awal dan akhir pengamatan sebelum membandingkan dua grafik broker.
+
+## 2. Mengaudit catatan sesi
+Misalkan latihan memakai interval 08.00 hingga sebelum 13.00 WITA. Pada M15, candle 12.45 menyumbang data ketika selesai pukul 13.00. Candle yang dibuka pukul 13.00 berada di luar sampel. Jika pukul 11.00 hilang, beri tanda data kurang lengkap.
+
+High sesi yang sama dengan PDH cukup digambar sekali dengan dua label. Kesamaan angka memberi dua asal waktu, tanpa memberi tahu berapa banyak order yang tersedia.
+
+## 3. Lima belas menit yang mengubah garis Asia
+
 > Di [Bab 17](17-equal-high-dan-equal-low.md) kita menunggu candle kanan untuk mengonfirmasi swing. Sekarang siapkan jam di samping chart. Simulasi Bid XAU/USD M15, Rabu 16 Desember 2026. Semua waktu pada layar latihan dalam WITA.
 
-## Pukul 12.45 · Boleh saya menyimpan garisnya sekarang?
+## 4. Pukul 12.45 · Boleh saya menyimpan garisnya sekarang?
 
 Seorang teman harus meninggalkan layar. Dia minta kamu menyimpan harga tertinggi dan terendah sesi Asia agar nanti dia bisa melihat apakah salah satu batasnya sudah dilewati.
 
@@ -33,7 +43,7 @@ Kalau jawabanmu 2.516,80 dan 2.493,00, kamu berhasil menemukan ekstrem seluruh t
 
 Kamu boleh menyimpan catatan sementara itu. Yang penting, ketika dibuka kembali nanti, temanmu tahu masih ada lima belas menit yang belum tercakup. Mari kita lihat mengapa satu kata “sementara” tadi penting.
 
-## Pukul 13.00 · Satu ujung berpindah
+## 5. Pukul 13.00 · Satu ujung berpindah
 
 Candle 12.45 baru selesai. High **2.514,50**, low **2.501,20**, close **2.505,00**.
 
@@ -56,7 +66,7 @@ Kita sudah memegang seluruh periode 09.00 sampai 13.00. Untuk menghitung high pe
 
 Simpan kedua pertanyaan itu. Sebentar lagi kamu akan melihat satu titik yang berhasil menjadi batas Asia walaupun gagal menjadi swing.
 
-## Pukul 13.15 · Harga membuat high lebih tinggi lagi
+## 6. Pukul 13.15 · Harga membuat high lebih tinggi lagi
 
 Candle 13.00–13.15 memiliki high **2.516,00**, low **2.502,00**, close **2.515,00**.
 
@@ -79,7 +89,7 @@ Coba bandingkan dua gerakan yang sama-sama menaikkan high. Dari 12.45 sampai 13.
 
 Kalau kamu telanjur mengunci 2.512,40 pada 12.45, perjalanan candle terakhir akan terlihat seperti pengambilan batas Asia. Padahal saat itu batasnya sendiri masih tumbuh.
 
-## Mengapa pada bulan Juli saya harus mulai lebih awal?
+## 7. Mengapa pada bulan Juli saya harus mulai lebih awal?
 
 Di [Bab 06](06-timeframe-sesi-dan-xauusd.md) kita sempat melihat label Transisi Pra-Asia selama pukul 08.00. Kalau kamu menghafal tulisan di layar itu, ada satu jebakan saat menghitung ekstrem.
 
@@ -105,7 +115,7 @@ Saat berpindah tanggal di replay, pastikan kamu memakai periode dari data tangga
 
 </details>
 
-## Dua garis lain sudah ada sebelum Asia dimulai
+## 8. Dua garis lain sudah ada sebelum Asia dimulai
 
 Kita kembali ke 16 Desember. Sebelum latihan tadi dimulai, Mapping menerima dua baris harian. Saya hilangkan tanggal kalender pada nama baris agar kamu membaca status dan jam penutupannya.
 
@@ -129,7 +139,7 @@ Dalam contoh ini, waktu pergantian hari trading lokal model mengikuti 17.00 New 
 
 Lalu bagaimana jika kalender baru berganti hari tetapi tidak ada baris harian baru yang selesai? Cari hari trading selesai terakhir yang benar-benar tersedia dalam data. Periksa kelengkapannya. Kalau ada data yang seharusnya tersedia tetapi hilang, catat kekosongan itu. Kita tidak bisa mengarang high dan low untuk mengisi tanggal kosong.
 
-## Tumpuk keempat garis
+## 9. Tumpuk keempat garis
 
 Bekukan waktu pada 13.15. Seluruh data sejak hari trading baru dimulai dalam simulasi ini memiliki high tertinggi 2.516,80 dan low terendah 2.493,00. Tidak ada sentuhan terhadap dua ekstrem hari sebelumnya.
 

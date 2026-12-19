@@ -1,10 +1,20 @@
-# Bab 21 · Harga sudah lewat. Kapan kita tahu ia kembali?
+# Bab 21 · Liquidity Sweep dan Liquidity Run
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 3 · Liquidity · Sweep dan run
 
+## 1. Dua rekaman dengan high identik
+Kedua rekaman XAU/USD melewati puncak 2.460 hingga 2.461. Pada rekaman A, harga menutup di 2.459,40. Pada B, harga menutup di 2.460,80. Jika kamu hanya mencatat high, kedua peristiwa terlihat sama.
+
+## 2. Menguji apakah harga bertahan di luar
+A memperlihatkan pengambilan sisi atas lalu kembali ke dalam, ciri **sweep**. Pada B, buka satu candle lagi. Jika harga tetap di luar dan memperluas high, bukti untuk **run** menguat. Jika segera kembali, catat kegagalan bertahan beserta waktunya.
+
+Untuk sisi bawah, balik seluruh perbandingan. Sapu low lalu close di atasnya tetap memerlukan pemeriksaan struktur M5 sebelum kamu menyebut ada perubahan arah.
+
+## 3. Harga sudah lewat. Kapan kita tahu ia kembali?
+
 > Putar ulang peta A dari [Bab 20](20-external-range-liquidity.md). XAU/USD simulasi, pukul 13.30 WITA. Batas M15 ada di 2.460,00 dan 2.480,00. Kali ini kita memberi nama pada perjalanan yang bisa diamati setelah harga mencapai sebuah garis.
 
-## Jeda pertama · Berita yang sama untuk dua orang
+## 4. Jeda pertama · Berita yang sama untuk dua orang
 
 Kamu sedang melihat chart di HP. Saya hanya menerima pesanmu. “Tadi dari 2.468,00 sudah turun, sekarang sempat menyentuh 2.459,80.”
 
@@ -25,7 +35,7 @@ Kalau saya menulis “pasti berbalik” sekarang, saya sedang mengisi bagian yan
 
 </details>
 
-## Jeda kedua · Pukul 13.35
+## 5. Jeda kedua · Pukul 13.35
 
 Kali ini kamu mengirim dua rekaman. Open, high dan low sama. Hanya harga akhir M5 pertama yang berbeda.
 
@@ -55,7 +65,7 @@ Coba perhatikan satu hal yang mungkin mengganggu. Candle A turun dari 2.468,00 k
 
 Bandingkan close dengan dua titik berbeda. Dari open ke close, harga turun. Dari low ke close, harga naik 1,30 dan kembali melewati garis. Kedua pernyataan itu bisa benar bersamaan. Kalau kamu hanya melihat warna candle, kamu kehilangan letak reaksinya terhadap garis.
 
-## Jeda ketiga · Apakah perjalanan berlanjut?
+## 6. Jeda ketiga · Apakah perjalanan berlanjut?
 
 Sebelum membuka data tambahan, kita sepakati pertanyaan latihan. Saya ingin melihat apakah dua M5 berikutnya ditutup makin jauh di sisi luar sambil mencetak ekstrem lebih jauh. Dengan begitu kita bisa menunjukkan kelanjutan secara konkret. Dua candle ini adalah panjang potongan yang saya berikan untuk latihan.
 
@@ -103,7 +113,7 @@ Tujuan bawah lama sudah terambil. Harga belum mencapai batas atas dan kita belum
 
 Letakkan dua jurnal berdampingan. Pada keduanya kamu mencoret tujuan bawah lama. Yang berbeda adalah reaksi berikutnya. Kamu bisa menyelesaikan tugas pertama dengan melihat ekstrem. Tugas kedua memerlukan letak close dan, ketika menilai kelanjutan, perjalanan setelah close itu.
 
-## Bagaimana kalau sempat kembali, kemudian turun lagi?
+## 7. Bagaimana kalau sempat kembali, kemudian turun lagi?
 
 Saya simpan A sampai 13.35. Jadi low 2.459,80 dan close 2.461,10 tetap ada. Kali ini saya ganti dua M5 sesudahnya.
 
@@ -125,7 +135,7 @@ Saya menulis “reaksi awal kembali ke dalam tidak bertahan sampai penutupan M15
 
 Kalau sekarang saya hanya mengirim M15 akhirnya, kamu akan melihat close di luar. Kamu perlu membuka M5 untuk menemukan bukti reaksi awal. Ini alasan bagus untuk menyertakan timeframe dan jam ketika mencatat sweep.
 
-## Mengapa kadang aplikasi tidak menampilkan tulisan Sweep M5?
+## 8. Mengapa kadang aplikasi tidak menampilkan tulisan Sweep M5?
 
 Mari periksa empat situasi dekat 2.460,00. Untuk tiap baris, bayangkan harga datang dari atas dan level masih tersedia sebelum candle dimulai.
 

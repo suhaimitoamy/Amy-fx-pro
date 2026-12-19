@@ -1,10 +1,20 @@
-# Bab 19 · Sama-sama di bawah harga, mana yang di dalam?
+# Bab 19 · Internal Range Liquidity (IRL)
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 3 · Liquidity · Internal Range Liquidity
 
+## 1. Apa arti kata internal?
+Letakkan dua jari pada batas mayor 2.400 dan 2.440. Di antaranya ada lembah 2.412 dan puncak 2.429. Keduanya berada di bagian dalam rentang. Dalam latihan Mapping, **IRL** menjelaskan letak acuan likuiditas terhadap pasangan batas yang dipakai.
+
+## 2. Satu puncak dalam dua rentang
+Perbesar gelombang 2.412–2.429. Puncak 2.429 kini terlihat di ujung layar. Apakah statusnya berubah? Pembesaran layar tidak mengganti acuan mayor. Jika soal meminta pembacaan rentang kecil secara terpisah, barulah 2.429 berperan sebagai batas atas rentang kecil.
+
+Cantumkan pasangan batas di samping label IRL. Dengan begitu orang lain bisa menguji klasifikasimu meski skala grafiknya berbeda.
+
+## 3. Sama-sama di bawah harga, mana yang di dalam?
+
 > Buka peta Desember dari [Bab 18](18-pdh-pdl-asia-high-dan-asia-low.md). Simulasi XAU/USD pada 16 Desember 2026 pukul 13.15 WITA. Kita sudah mendapat dua batas mayor M15 di 2.490,00 dan 2.518,00. Pertahankan keduanya sepanjang latihan pertama.
 
-## Letakkan jari di harga terakhir
+## 4. Letakkan jari di harga terakhir
 
 Harga terakhir 2.515,00. Saya ingin kamu menurunkan jari sampai bertemu Asia Low di 2.495,60. Setelah itu lanjutkan sampai PDL di 2.480,00.
 
@@ -37,7 +47,7 @@ Garis yang tadi harus kamu lewati di antara Asia Low dan PDL adalah **2.490,00**
 
 Sekarang tutupi label “Harga sekarang”. Bisakah kamu tetap menjawab mana yang terletak di dalam? Kalau bisa, berarti kamu sudah menemukan dua angka yang benar-benar diperlukan untuk menjawab pertanyaan tentang lokasi.
 
-## Kita sedang memakai dua patokan berbeda
+## 5. Kita sedang memakai dua patokan berbeda
 
 Waktu kamu berkata “di bawah”, saya perlu tahu di bawah apa. Pada pertanyaan pertama, patokannya harga terakhir. Waktu kamu berkata “di dalam”, saya perlu tahu apa batas bawah dan atasnya. Pada pertanyaan kedua, patokannya sepasang ekstrem mayor M15.
 
@@ -77,7 +87,7 @@ Sekarang ulangi di sisi atas. Angka 2.517,99 masih di dalam, 2.518,00 tepat di t
 
 </details>
 
-## Mengapa di aplikasi masih tertulis Asia Low?
+## 6. Mengapa di aplikasi masih tertulis Asia Low?
 
 Temanmu sudah menyelesaikan latihan pertama. Ia menunjukkan layar dan berkata, “Saya tadi memilih Asia Low sebagai titik di dalam. Kok tulisannya tidak berubah menjadi IRL?”
 
@@ -91,7 +101,7 @@ Mapping mempertahankan nama khusus level waktu. Saat kamu diminta menunjukkan lo
 
 Buka daftar swing dari contoh baru di bawah ini supaya kita bisa melihat perbedaannya tanpa ada harga yang berimpit.
 
-## Pilih empat titik sebelum memeriksa riwayat
+## 7. Pilih empat titik sebelum memeriksa riwayat
 
 Di simulasi kedua, waktu dibekukan pada 15.00 WITA. Batas mayor M15 ada di **2.430,00 dan 2.450,00**. Harga terakhir **2.441,00**. Semua titik berikut sudah menjadi swing minor M5. Tidak ada pasangan setara atau level waktu dengan harga yang sama.
 
@@ -141,7 +151,7 @@ Jika kamu tadi langsung memilih E dan F karena keduanya paling dekat dengan 2.44
 
 Tutup angka 2.441,00 lagi. Sekarang kamu bisa menyebutkan mana titik yang berada di dalam dan mana yang telah dicapai. Untuk menyebutkan jarak dari harga terakhir, barulah angka yang kita tutupi itu diperlukan.
 
-## Satu kesalahan ketika memperbesar chart
+## 8. Satu kesalahan ketika memperbesar chart
 
 Coba perbesar gambar sampai layar hanya menampilkan harga dari 2.435,00 sampai 2.449,00. D di 2.434,00 menghilang dari layar. C di 2.447,00 masih terlihat.
 

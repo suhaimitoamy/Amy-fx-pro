@@ -1,10 +1,20 @@
-# Bab 16 · Mengapa di atas puncak tertulis “buy”?
+# Bab 16 · Buy-Side dan Sell-Side Liquidity (BSL & SSL)
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 3 · Liquidity · BSL dan SSL
 
+## 1. Mengapa stop penjual disebut buy-side?
+Coba tutup posisi SELL di simulator. Untuk keluar kamu harus membeli kembali. Jika batas kerugianmu berada di atas swing high, order yang mungkin aktif di sana berarah beli. Itulah cara mengingat **Buy-Side Liquidity (BSL)**. Balik posisinya untuk memahami **Sell-Side Liquidity (SSL)** di bawah swing low.
+
+## 2. Membaca dua sisi dari tengah rentang
+XAU/USD berada di 2.410 dengan puncak 2.416 dan dasar 2.403. Tulis BSL sedikit di atas garis atas dan SSL sedikit di bawah garis bawah. Geser harga ke 2.415,90. Label tidak berpindah. Jarak ke puncak tinggal 0,10 tetapi arah perjalanan berikutnya masih terbuka.
+
+Jika kamu membaca BSL sebagai instruksi BUY, coba sebutkan siapa yang membeli di sana. Salah satu kemungkinan justru penjual yang sedang keluar dengan rugi.
+
+## 3. Mengapa di atas puncak tertulis “buy”?
+
 > Buka peta asli [Bab 15](15-dasar-liquidity.md) pada 09.50 WITA. XAU/USD M5 simulasi. Harga terakhir 2.478,80 dan low candle terakhir 2.478,50. Kita hanya menampilkan lapisan swing M5.
 
-## Pindahkan perhatianmu dari garis ke orang yang memegang posisi
+## 4. Pindahkan perhatianmu dari garis ke orang yang memegang posisi
 
 Kamu melihat angka 2.487,00 di puncak. Saya minta kamu menempelkan kata “beli” di sisi atas puncak itu. Kamu ragu.
 
@@ -29,7 +39,7 @@ Posisi awalnya SELL. Kalau perintah keluar itu terpicu, **sisi transaksi apa** y
 
 Coba jawab dengan satu kata sebelum menempelkan label.
 
-## Balik dua kartu ini
+## 5. Balik dua kartu ini
 
 | Kartu | Posisi semula | Letak yang diamati untuk keluar |
 |---|---|---|
@@ -60,7 +70,7 @@ Sekarang baca kartu dalam urutan terbalik. Saya tunjuk BSL. Dapatkah kamu memast
 
 Kita baru saja menemukan dua alasan berbeda untuk melakukan pembelian. Ada orang yang menutup posisi jual. Ada yang ingin memulai pembelian. Bisa juga ada pihak yang bersedia menjual di sana. Dari garis itu kita tidak bisa memisahkan jumlah masing-masing. Label memberi kita cara menyebut sisi yang sedang dipetakan.
 
-## Tempel label di mana persisnya?
+## 6. Tempel label di mana persisnya?
 
 Kalau saya berkata “di atas 2.487,00”, kamu mungkin ingin menggeser garis ke 2.487,01. Temanmu menggesernya lagi ke 2.487,50.
 
@@ -77,7 +87,7 @@ Di sinilah dua kalimat yang terdengar hampir sama perlu kamu pisahkan. “Mappin
 
 Ingat latihan sentuhan di bab lalu. Ketika high berikutnya menyamai garis, kita memperbarui status acuan lama menurut aturan peta. Pertanyaan tentang order riil yang terpicu pada suatu akun memerlukan bukti lain.
 
-## Buka kembali tanda minor
+## 7. Buka kembali tanda minor
 
 Di akhir Level 2 kita sengaja menyisakan dua garis mayor. Saya hidupkan lagi semua swing minor yang sudah diketahui pada 09.50.
 
@@ -137,7 +147,7 @@ Saya ingin kamu memeriksa satu kebiasaan yang sering muncul ketika melihat gamba
 
 Kalau kamu menjawab “bawah lebih dekat”, itu bisa dibuktikan. Kalau kamu menjawab “atas punya dua kandidat”, itu juga bisa dihitung. Kita belum mendapat urutan perjalanan harga dari kedua fakta tersebut.
 
-## Peta yang sama, tiga pemilik jurnal
+## 8. Peta yang sama, tiga pemilik jurnal
 
 Saya beri tiga orang peta tadi. Yang pertama sedang mempelajari skenario naik. Yang kedua mempelajari skenario turun. Yang ketiga hanya mengamati karena dua timeframe besarnya belum selaras.
 

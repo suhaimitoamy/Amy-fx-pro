@@ -1,10 +1,20 @@
-# Bab 23 · Ceritakan perjalanan harga tanpa membuka halaman terakhir
+# Bab 23 · Liquidity to Liquidity (L2L)
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 3 · Liquidity · Liquidity to Liquidity
 
+## 1. Membaca perjalanan dari asal ke tujuan
+Satu panah panjang sering menyembunyikan bagian terpenting dari perjalanan emas. Misalnya harga menyapu low 2.402, kembali ke dalam rentang, lalu bergerak menuju high internal 2.414. Di luar sana masih ada puncak mayor 2.422. **L2L** menghubungkan peristiwa yang sudah terjadi dengan tujuan yang masih tersedia.
+
+## 2. Buat catatan sebelum memutar replay
+Bagi kertas menjadi tiga kolom.
+
+
+
+## 3. Ceritakan perjalanan harga tanpa membuka halaman terakhir
+
 > Di [Bab 22](22-draw-on-liquidity.md) kamu memperbarui satu tujuan. Hari ini kamu memegang tombol replay. Seluruh kasus adalah simulasi Bid XAU/USD, jam WITA. Kita memakai rentang mayor M15 yang sudah diketahui dan mengamati perjalanan lewat M5.
 
-## Mari mulai dari kalimat yang terdengar meyakinkan
+## 4. Mari mulai dari kalimat yang terdengar meyakinkan
 
 “Dari bawah harga mengambil liquidity, lalu naik sampai ke atas.”
 
@@ -20,7 +30,7 @@ Kamu boleh memperbarui bagian kanan di baris berikutnya. Biarkan semua baris lam
 
 Dalam latihan ini, *liquidity to liquidity* berarti kita menelusuri perjalanan dari acuan yang sudah diuji menuju kandidat berikutnya. Ada perjalanan yang mencapai beberapa garis, ada yang berakhir tanpa mencapai garis pilihan. Kita akan menyimpan keduanya.
 
-## Rekaman pertama · Mulai dari dalam
+## 5. Rekaman pertama · Mulai dari dalam
 
 Pukul 14.00. Batas mayor M15 ada di **2.500,00 dan 2.520,00**. H4 dan H1 sama-sama bullish. M5 terakhir baru ditutup di 2.506,50. Ini daftar level untuk tugas kita. Tidak ada kandidat lain yang perlu ditambahkan selama potongan pertama.
 
@@ -101,7 +111,7 @@ Dari daftar yang diberikan tidak tersisa tujuan atas. Biarkan pilihan berikutnya
 
 Coba baca ulang catatanmu. Kalau di baris 14.00 tertulis “tujuan pertama 2.520,00”, mungkin hasil akhirnya terlihat mendukung pilihanmu. Tetapi kamu melewatkan dua kandidat sah yang lebih dekat. Bagian yang kita nilai adalah cara kamu memilih saat data baru sampai pukul 14.00.
 
-## Rekaman kedua · Mulai dari tepi
+## 6. Rekaman kedua · Mulai dari tepi
 
 Saya pertahankan dua angka batas, 2.500,00 dan 2.520,00, supaya kamu bisa membandingkan letaknya. Ini riwayat berbeda. H4 dan H1 bearish. Tepat sebelum pukul 16.00 harga datang dari dalam, mencapai 2.520,60 lalu M5 ditutup di 2.518,00.
 
@@ -139,7 +149,7 @@ Kita bisa melaporkan perjalanan **ERL ke IRL** pertama sudah terjadi. Perjalanan
 
 </details>
 
-## Rekaman ketiga · Pilihan pertama tidak tercapai
+## 7. Rekaman ketiga · Pilihan pertama tidak tercapai
 
 Kembali ke rekaman pertama tepat **14.05**. Pakai lagi high 2.510,95. Kembalikan setiap garis ke statusnya pada waktu itu. Jangan bawa informasi dari 14.10 dan 14.15 jalur pertama.
 

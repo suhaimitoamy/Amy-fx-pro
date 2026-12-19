@@ -1,10 +1,20 @@
-# Bab 22 · Tujuan terdekat dari arah mana?
+# Bab 22 · Draw on Liquidity (DOL)
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 3 · Liquidity · Draw on Liquidity
 
+## 1. Menyusun hipotesis tujuan
+**Draw on Liquidity** menjawab pertanyaan tentang sasaran perjalanan yang sedang diamati. Mulai dengan arah H4 dan H1. Tuliskan level yang masih tersedia di sisi tujuan, lalu singkirkan yang sudah dilewati. Jika kedua timeframe bertentangan, pertahankan daftar sebagai observasi.
+
+## 2. Kapan hipotesis perlu direvisi?
+Di atas harga 2.430 ada high intraday 2.434 dan PDH 2.441. Seorang pembaca langsung menunjuk PDH. Tanyakan apa yang terjadi pada 2.434. Jika masih utuh, peta harus memperlihatkan hambatan itu. Jika sudah tersapu, simpan waktu pengambilannya.
+
+Kalimat yang bisa diperiksa berbunyi “Selama bias naik bertahan, saya mengamati 2.434 dahulu.” Dengan begitu, perubahan bias dan tercapainya tujuan menghasilkan dua alasan revisi yang berbeda.
+
+## 3. Tujuan terdekat dari arah mana?
+
 > Rekaman A asli dari [Bab 21](21-sweep-dan-run.md). XAU/USD simulasi, 13.45 WITA. Harga terakhir 2.462,30. Gunakan daftar pilihan yang diberikan. Kita belum menilai kelayakan transaksi.
 
-## Saya lupa mengirim satu bagian pertanyaan
+## 4. Saya lupa mengirim satu bagian pertanyaan
 
 Saya mengirim tangkapan layar dengan empat garis yang masih tersedia. Pesan saya pendek, “Tolong pilih tujuan yang paling dekat.”
 
@@ -45,7 +55,7 @@ Dalam Mapping, kandidat tujuan yang sedang diprioritaskan itu disebut **Draw on 
 
 Coba hapus bagian awal kalimat itu. Kalau tinggal “harga menuju 2.472,00”, informasi apa saja yang hilang?
 
-## Tiga orang menerima gambar yang sama
+## 5. Tiga orang menerima gambar yang sama
 
 Saya beri tiga orang data ekstrem yang sama dan tiga ringkasan struktur yang berbeda. Ini salinan latihan terpisah. Jangan menyambungkan ketiganya menjadi satu riwayat.
 
@@ -74,7 +84,7 @@ Coba perhatikan salinan B. PDL berada di bawah batas rentang 2.460,00. Kita bisa
 
 Kita baru punya jawaban untuk pertanyaan “tujuan mana yang sedang diperhatikan?”. Kita belum menunjukkan lokasi rencana, konfirmasi, harga masuk atau risiko. Menyebut DOL tidak menyelesaikan pertanyaan-pertanyaan itu.
 
-## Tiga garis yang tampak lebih menarik
+## 6. Tiga garis yang tampak lebih menarik
 
 Saya kembalikan lapisan riwayat dari peta A. Di antara harga sekarang dan Asia High muncul dua angka yang tadi tidak kita masukkan.
 
@@ -102,7 +112,7 @@ Saya ingin kamu menjelaskan kepada masing-masing temanmu pemeriksaan mana yang t
 
 Kalau kamu merasa garis yang jauh lebih menarik karena memberi ruang gerak lebih besar, simpan pikiran itu sampai Level 7. Nanti kita akan memeriksa apa yang dilakukan ketika ruang ke tujuan terdekat ternyata tidak memadai. Untuk saat ini, jangan mengubah urutan tujuan demi membuat sebuah rencana terlihat lebih bagus.
 
-## Pukul 13.50 · Garis pertama sudah dilewati
+## 7. Pukul 13.50 · Garis pertama sudah dilewati
 
 Kita ikuti salinan A saja. Sisi yang dinilai masih naik. Saya buka satu candle M5.
 

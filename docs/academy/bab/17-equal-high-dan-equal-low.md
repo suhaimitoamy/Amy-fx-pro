@@ -1,10 +1,20 @@
-# Bab 17 · Dua titik sejajar. Berapa garis yang kamu simpan?
+# Bab 17 · Equal Highs dan Equal Lows (EQH & EQL)
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 3 · Liquidity · Equal High dan Equal Low
 
+## 1. Dua puncak, dua pertanyaan
+Pada tampilan satu hari, dua puncak XAU/USD tampak sejajar. Setelah diperbesar, high pertama 2.431,20 dan kedua 2.431,24. **Equal highs** menggambarkan kelompok puncak pada area serupa. Presisi yang kamu gunakan menentukan apakah keduanya dapat dikelompokkan.
+
+## 2. Uji batas sebelum melihat hasil
+Untuk latihan ini saja, kelompokkan selisih maksimal 0,05. Pasangan tadi lolos dengan jarak 0,04. Ubah puncak kedua menjadi 2.431,26 dan ulangi. Sekarang jaraknya 0,06. Jangan mengubah toleransi setelah melihat pantulan.
+
+Pada **equal lows**, ukur selisih kedua low dengan cara yang sama. Pastikan masing-masing titik memang swing tersendiri. Dua candle bertetangga dengan high identik gagal memenuhi syarat high tengah yang lebih tinggi secara ketat.
+
+## 3. Dua titik sejajar. Berapa garis yang kamu simpan?
+
 > Lanjutkan praktik terakhir [Bab 16](16-bsl-dan-ssl.md). Simulasi Bid XAU/USD M5, WITA. Harga ditampilkan sampai dua angka di belakang koma. Kita akan memeriksa selisih satu point, yaitu 0,01 dalam contoh ini.
 
-## Kecilkan chart sampai kedua ujungnya bertemu
+## 4. Kecilkan chart sampai kedua ujungnya bertemu
 
 Kamu melihat dasar B dan D di bagian bawah layar. Dari jauh, satu garis mendatar seperti menyentuh keduanya. Saya bisa mengirim tiga gambar yang terlihat hampir sama di HP. Saya beri kamu angkanya satu per satu nanti.
 
@@ -41,7 +51,7 @@ Dua swing low pada harga yang sama ini kita sebut **Equal Lows (EQL)**. Di sisi 
 
 Sekarang ada persoalan yang lebih menarik. Untuk membentuk dua dasar sama rendah, harga perlu kembali ke harga dasar pertama. Padahal begitu harga kembali ke sana, kita menyisihkan dasar pertama dari daftar yang belum tersentuh. Dari mana garis EQL muncul?
 
-## Matikan satu candle, lalu hidupkan kembali
+## 5. Matikan satu candle, lalu hidupkan kembali
 
 Mari kita putar dari 13.45 sampai 13.55. Pada setiap jeda saya ingin kamu menjaga dua daftar. Di kiri ada **riwayat swing**. Di kanan ada **kandidat yang masih tersedia**. Sembunyikan semua penanda selain dasar di sekitar 2.503,00.
 
@@ -88,7 +98,7 @@ Kita tidak mengaktifkan B kembali. B memberi bukti kesetaraan, D memberi acuan y
 
 Buka 13.55–14.00. Low 2.505,00 dan close 2.507,20. Hasilnya masih sama. Sekarang coba gambar dua lingkaran kecil di B dan D, tetapi hanya satu garis harga ke kanan. Kalau kamu harus menjelaskan gambar itu kepada teman, sebutkan kapan lingkaran kedua baru boleh diisi.
 
-## Tiga gambar yang tadi saya janjikan
+## 6. Tiga gambar yang tadi saya janjikan
 
 Saya pertahankan seluruh data kecuali low D. Semua salinan berhenti pukul 14.00. B tetap 2.503,00 dan kedua tetangga D tetap lebih tinggi dari ketiga pilihan ini.
 
@@ -127,7 +137,7 @@ Sekarang ada **satu SSL di 2.502,99**. Jumlah garisnya sama dengan salinan II te
 
 Kamu bisa memperbesar chart sampai memenuhi layar dan menyusutkannya lagi. Selama data harganya sama, hasil tiga pemeriksaan tadi tidak berubah. Untuk contoh dua desimal ini kita mengikuti presisi yang dibandingkan Mapping. Kita tidak memasang toleransi sebesar ketebalan garis gambar.
 
-## Sekarang cari pasangan di atas
+## 7. Sekarang cari pasangan di atas
 
 Pada rekaman M5 lain, saya sudah memberi tanda pada tiga puncak terkonfirmasi. Di antara puncak-puncak ini ada candle dengan high lebih rendah. Tidak ada high lain yang menyentuh 2.531,40 selain yang ditunjukkan.
 
