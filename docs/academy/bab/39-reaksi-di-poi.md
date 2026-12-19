@@ -1,6 +1,16 @@
-# Bab 39 · Di bawah wick tertulis 15.10. Kapan kamu tahu?
+# Bab 39 · Reaksi Harga di POI
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 6 · Konfirmasi entry M5 · Reaksi di POI
+
+## 1. Mendeskripsikan respons tanpa menebak
+Dua candle menyentuh zona BUY 2.405–2.408. Keduanya membuat low 2.406. Yang pertama menutup di 2.406,20, yang kedua di 2.409. Kamu bisa mengukur jarak pemulihan masing-masing sebesar 0,20 dan 3,00 dari low. Deskripsi ini lebih mudah diuji daripada kesan “banyak pembeli”.
+
+## 2. Periksa apa yang berhasil dilewati
+Letakkan lower high minor relevan di 2.410. Bahkan close kedua masih di bawahnya. Kamu punya bukti harga keluar dari kotak, sementara perubahan struktur masih menunggu.
+
+Saat memutar ulang, tutup sisi kanan grafik dan tuliskan low, close serta swing acuan. Tiga angka itu cukup untuk membedakan pemulihan harga dari pematahan swing.
+
+## 3. Di bawah wick tertulis 15.10. Kapan kamu tahu?
 
 > Simulasi XAU/USD, WITA. Gunakan kembali POI BUY 2.495,00–2.496,00 dari [Bab 38](38-poi-dan-sinyal-entry.md). Semua jam di kolom pertama menunjukkan pembukaan candle.
 
@@ -8,7 +18,7 @@ Saya beri kamu dua potongan kertas. Di kertas pertama tulis jam yang akan kamu k
 
 Kalau jawabanmu berbeda lima menit, pertahankan keduanya. Kita akan membutuhkan dua waktu itu untuk pekerjaan yang berbeda.
 
-## Mulai dari sisi kiri layar
+## 4. Mulai dari sisi kiri layar
 
 Coba gambar kotak tadi terus ke kiri. Mungkin ada beberapa wick yang tampak masuk ke dalamnya. Saat semua candle sudah terbuka, garis yang kamu tarik sekarang bisa membuat area itu seolah sudah tersedia sejak tadi pagi.
 
@@ -30,7 +40,7 @@ Kalau kamu menandai 14.45 karena range muncul dulu, coba tunjukkan apa yang memb
 
 </details>
 
-## Berjalan lima menit sekali
+## 5. Berjalan lima menit sekali
 
 Pasang garis tegak di 15.00. Tinggalkan garis mendatar di 2.496,00 dan 2.495,00. M5 baru boleh masuk daftar setelah selesai. Kita hanya menggunakan peta yang masih berlaku.
 
@@ -67,7 +77,7 @@ Jika kamu memilih 15.15 untuk keduanya, pada 15.15 candle yang berlabel demikian
 
 Perhatikan apa yang bisa kita ceritakan dengan aman. Harga sempat sampai ke batas dan menutup 0,80 di atasnya. Close juga lebih rendah daripada pembukaan 2.499,30. Tiga fakta itu bisa muncul bersamaan. Kita bisa mengukur jarak dari low ke close tanpa menyebutnya pembalikan tren.
 
-## Seberapa jauh harus masuk?
+## 6. Seberapa jauh harus masuk?
 
 <details>
 <summary>Majukan ke 15.20</summary>
@@ -89,7 +99,7 @@ Kalau kamu mengganti penanda pertama setiap kali ada low baru, nanti kamu bisa s
 
 Ingat dua pekerjaan yang kita lakukan pada dua skala. Di Level 5 kita memakai riwayat M15 untuk memeriksa kelayakan zona, termasuk apakah harga sudah keluar dan kembali. Di sini beberapa M5 bisa mengenai area dalam satu kunjungan. Menghitung dua wick M5 sebagai dua kunjungan M15 akan menghapus area terlalu cepat. Pengisian penuh oleh M5 tetap perlu diperiksa.
 
-## Chart sama, jawaban berbeda
+## 7. Chart sama, jawaban berbeda
 
 Sekarang saya ganti satu kartu informasi. POI masih diketahui sejak 15.00. Pada salinan peta ini range yang kita gunakan baru tersedia **15.15**. Anggap zona tetap layak. Keempat candle tadi persis sama.
 

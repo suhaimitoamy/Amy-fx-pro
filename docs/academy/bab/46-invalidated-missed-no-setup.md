@@ -1,6 +1,16 @@
-# Bab 46 · Kapan saya berhenti menunggu?
+# Bab 46 · Invalidated, Missed dan No Setup
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 6 · Konfirmasi entry M5 · Invalidated, missed dan no setup
+
+## 1. Membedakan tiga alasan tanpa entry
+**No setup** berarti syarat pembentukan peluang belum lengkap. **Invalidated** berarti rencana yang semula punya dasar kehilangan syaratnya. **Missed** menunjukkan kesempatan sudah berlalu, misalnya TP1 tersentuh sebelum harga kembali ke entry tunggu.
+
+## 2. Baca jurnal dari kiri ke kanan
+Tiga baris jurnal sama-sama berakhir tanpa posisi. Pada A, tidak ada close yang mematahkan swing. Pada B, sesudah konfirmasi bias utama berubah sebelum fill. Pada C, harga mencapai TP1 lebih dahulu. Beri label A, B dan C sebelum memeriksa hasil pasar berikutnya.
+
+Jika dua batas terlewati dalam candle yang sama, simpan keterbatasan urutannya. Penilaian harus dapat diulang dari bukti yang tersedia saat itu.
+
+## 3. Kapan saya berhenti menunggu?
 
 > Simulasi XAU/USD, WITA. Buka tiket P [Bab 45](45-retracement-entry.md) pada 15.40. Kita meninjau keputusan Mapping sebelum membuka posisi. Tidak ada order di broker. Semua cabang dimulai dari salinan yang sama.
 
@@ -8,7 +18,7 @@ Saya hapus tombol BUY dan SELL sebentar. Sebagai gantinya saya taruh dua pilihan
 
 Keduanya bisa membuat kamu tidak membuka posisi sekarang. Tetapi lima menit lagi, ketika harga kembali ke garis yang kamu gambar, keputusan tadi akan menentukan apakah kamu masih punya alasan untuk memeriksanya.
 
-## Baca apa yang sedang kita tunggu
+## 4. Baca apa yang sedang kita tunggu
 
 | Tiket P · 15.40 | Harga |
 |---|---:|
@@ -22,7 +32,7 @@ Konfirmasi M5 pukul 15.35 sah. FVG M5 baru tersedia pukul 15.40. Belum ada konta
 
 Catat pertanyaanmu dengan menyebut harga. “Apakah 2.497,40 masih layak ditunggu sebelum skenario batal atau tujuan pertama tercapai?” Kalimat ini mengandung dua alasan berhenti yang bisa kita periksa.
 
-## Akhir pertama · belum sampai
+## 5. Akhir pertama · belum sampai
 
 <details>
 <summary>Majukan ke 15.45 pada jalur satu</summary>
@@ -42,7 +52,7 @@ RR yang sudah cukup di 2.498,00 bisa membuatmu ingin mengganti metode. Kita suda
 
 </details>
 
-## Akhir kedua · tujuan sudah dicapai
+## 6. Akhir kedua · tujuan sudah dicapai
 
 <details>
 <summary>Kembali ke 15.40 lalu buka jalur dua</summary>
@@ -64,7 +74,7 @@ Tidak ada posisi yang menghasilkan laba atau rugi pada jalur ini. Jangan masukka
 
 </details>
 
-## Akhir ketiga · dasar rencana berubah
+## 7. Akhir ketiga · dasar rencana berubah
 
 Kembali lagi ke 15.40. M5 berikutnya sama persis dengan jalur pertama. Hanya kali ini setelah pembaruan struktur, H4 dan H1 memberi bias SELL pada saat pemeriksaan. Apakah tiket BUY tetap ada karena harganya belum menyentuh SL?
 
@@ -81,7 +91,7 @@ Ada dua batas lain di kartu yang sering tertukar. Kalau harga saat diperiksa sud
 
 Jangan memindahkan logika ini begitu saja ke posisi yang sudah berjalan. Jika kamu memang punya order yang sudah terpasang atau transaksi aktif, periksa bukti pengisian dan statusnya. Hilangnya rencana dari layar tidak membatalkan order di broker.
 
-## Kalau tak ada tiket sejak awal
+## 8. Kalau tak ada tiket sejak awal
 
 Sekarang bersihkan layar dari semua rencana lama. Sesi terbuka, data baik, kalender aman, batas risiko belum tercapai. H4 dan H1 searah BUY, range valid, tetapi semua kandidat BUY sudah terisi penuh. Yang tertinggal hanya sebuah zona reaksi SELL.
 

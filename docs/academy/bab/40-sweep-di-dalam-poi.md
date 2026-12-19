@@ -1,6 +1,16 @@
-# Bab 40 · Dua low di harga yang sama, cerita penutupannya berbeda
+# Bab 40 · Sweep di Dalam POI
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 6 · Konfirmasi entry M5 · Sweep di dalam POI
+
+## 1. Dua garis yang sering tertukar
+Zona BUY membentang dari 2.400 hingga 2.405. Di dalamnya terdapat low minor 2.403. Harga turun ke 2.402 lalu kembali menutup di 2.404. Yang tersapu adalah low minor. Dasar zona 2.400 belum tersentuh.
+
+## 2. Menguji urutan dengan satu candle
+Tambahkan high 2.408 pada candle tadi. Bisakah kamu membuktikan bahwa harga mencapai high sesudah menyapu low? Urutan high dan low tidak tersedia dalam satu bar OHLC.
+
+Cari bukti sentuhan pada candle terdahulu sebelum menilai candle konfirmasi. Sweep memperkaya konteks. Tetap periksa close melewati swing yang relevan dan mutu dorongannya.
+
+## 3. Dua low di harga yang sama, cerita penutupannya berbeda
 
 > Simulasi XAU/USD, WITA. Buka jalur pertama [Bab 39](39-reaksi-di-poi.md). POI BUY 2.495,00–2.496,00 aktif sejak 15.00. Sentuhan M5 pertama sudah terbukti pukul 15.15.
 
@@ -8,7 +18,7 @@ Coba turunkan ujung jarimu dari 2.495,60 ke 2.495,40. Berapa jauh kita bergerak?
 
 Hanya 0,20. Selama gerakan kecil itu kita tetap berada di dalam kotak. Meskipun demikian, harga sudah bisa melewati sebuah low. Jadi kalau saya mengatakan “tadi batasnya dilewati”, kamu perlu tahu dulu garis mana yang saya maksud.
 
-## Satu kotak, satu garis di dalamnya
+## 4. Satu kotak, satu garis di dalamnya
 
 Pukul 15.20 kita baru punya low 2.495,60 dari candle berlabel 15.15. Saya ingin kamu membuktikan dulu kedudukan low ini. Buka satu M5 di kanannya dan lihat tiga low berurutan.
 
@@ -22,7 +32,7 @@ Pada **15.25**, candle kanan sudah selesai. Titik tengah lebih rendah daripada k
 
 Candle 15.20 juga membawa harga ke high 2.497,80 dan tutup di 2.496,50. Kita akan memeriksa peran high tersebut secara khusus sesudah bab ini. Untuk sementara saya yang memilihkan garis low yang akan dibandingkan dengan dorongan turun sesudahnya.
 
-## Hentikan sebelum angka terakhir muncul
+## 5. Hentikan sebelum angka terakhir muncul
 
 Pada M5 berikutnya harga membuka di 2.496,50. High mencapai 2.496,90, low 2.495,40. Saya sembunyikan close.
 
@@ -41,7 +51,7 @@ Jika kamu tadi menjawab ya untuk pertanyaan terakhir, simpan jawaban itu sebenta
 
 </details>
 
-## Putar dua akhir pada skala yang sama
+## 6. Putar dua akhir pada skala yang sama
 
 Kedua versi berhenti pukul 15.30. Pembukaan, high dan low persis sama. Yang saya geser hanya harga penutupannya.
 
@@ -65,7 +75,7 @@ Kalau kamu menganggap B sah karena wick sudah masuk, bandingkan lagi dengan Bab 
 
 Ketuk 2.495,40 pada A. Lalu ketuk 2.495,60. Mana yang berasal dari candle lama? Mana yang baru kita ketahui sekarang? Menukar urutan keduanya bisa membuat kamu menarik garis setelah melihat hasil, lalu menyebut setiap pantulan sebagai sapuan.
 
-## Apa yang boleh kita lakukan dengan catatan itu?
+## 7. Apa yang boleh kita lakukan dengan catatan itu?
 
 Pada akhir A kita punya tambahan informasi. Di bawah low lama sempat ada harga yang diperdagangkan, lalu M5 berakhir kembali di atasnya. Dari data itu kita tidak bisa menghitung berapa stop yang terkena atau memastikan siapa yang membeli. Kita juga belum tahu apakah dorongan turun sudah kehilangan kemampuan membuat low berikutnya.
 
@@ -96,7 +106,7 @@ Konfirmasi di kedua jalur ini masih menyisakan pemeriksaan kelayakan harga dan t
 
 </details>
 
-## Balik arah pengamatan
+## 8. Balik arah pengamatan
 
 Di sisi SELL kita menguji apakah high melewati swing high lama lalu candle itu menutup kembali **di bawah** garis. Coba arahkan perhatian ke ujung atas candle lebih dulu. Kalau masih terbayang contoh BUY, baca harga dari bawah ke atas sampai melewati garis, kemudian cari letak close.
 

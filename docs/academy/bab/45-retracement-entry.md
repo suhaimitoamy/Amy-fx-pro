@@ -1,6 +1,16 @@
-# Bab 45 · Garis yang belum boleh kamu gambar
+# Bab 45 · Retracement Entry setelah Displacement
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 6 · Konfirmasi entry M5 · Retracement entry
+
+## 1. Menentukan harga tunggu
+Setelah dorongan besar, catat tiga acuan yang mungkin tersedia. Periksa titik tengah FVG M5 yang sudah sah, 50% body displacement dan retest level MSS. Untuk setiap harga, uji arah retracement, posisi terhadap SL dan RR net ke TP1.
+
+## 2. Mengapa waktu pembentukan FVG penting?
+Candle break membuka di 2.410 dan menutup di 2.414. Titik tengah body 2.412 sudah bisa dihitung ketika candle selesai. Jika candle itu menjadi candle kedua FVG, kamu masih memerlukan candle ketiga untuk menentukan celah.
+
+Andaikan candle ketiga melewati calon titik tengah FVG lalu menutup jauh di atasnya. Sentuhan tadi mendahului pengesahan celah. Jangan membukukan fill berdasarkan informasi yang baru muncul pada close.
+
+## 3. Garis yang belum boleh kamu gambar
 
 > Simulasi XAU/USD, WITA. Buka tiket P dari [Bab 44](44-direct-entry.md) saat harga 2.498,25. Jalur langsung gagal pada RR net. Belum ada posisi. Data, sesi, arah, batas harian dan peta tetap memenuhi syarat.
 
@@ -10,7 +20,7 @@ Sekarang geser chart itu lima menit ke kiri. Satu dari tiga candle pembentuk cel
 
 Itu persoalan utama saat kita berlatih **retracement entry**, menunggu harga kembali sesudah dorongan. Kita harus bisa menyebut harga yang kita tunggu **pada waktu kita memutuskan untuk menunggu**.
 
-## Isi kartu pada 15.35
+## 4. Isi kartu pada 15.35
 
 Candle penembus sudah selesai. Kita punya empat informasi untuk mencari harga kembali.
 
@@ -45,7 +55,7 @@ Garis retest lebih dekat dengan harga sekarang. Kedekatan itu tidak memindahkann
 
 Pada SELL, harga kembali yang dicari berada **di atas** close dorongan turun dan masih di bawah SL. Kedua sisi memerlukan target pada arah yang sesuai serta RR net yang cukup. Kita tidak memakai level sama persis dengan close sebagai harga kembali.
 
-## Tutup satu M5 lagi
+## 5. Tutup satu M5 lagi
 
 <details>
 <summary>Buka 15.35–15.40 saja</summary>
@@ -82,7 +92,7 @@ Pertahankan baris pertama. Kalau kamu menggantinya lalu menghapus waktu perubaha
 
 Perhatikan pula RR titik tengah body lebih tinggi daripada RR titik tengah FVG. Mapping memakai prioritas kandidat yang memenuhi syarat. Ia tidak mengurutkan ulang semuanya berdasarkan rasio terbesar.
 
-## Harga datang setelah garis diketahui
+## 6. Harga datang setelah garis diketahui
 
 <details>
 <summary>Majukan sampai 15.45</summary>
@@ -104,7 +114,7 @@ Kalau kamu mencatat harga 2.497,40, tulis juga apa arti angka itu. Dalam simulas
 
 Ada perbedaan kecil yang mudah luput. Sebelum bukti kontak itu ada, harga BUY yang masih di atas acuan tidak otomatis siap hanya karena sudah dekat. Jarak dan RR menguji kelayakan harga. Kita tetap menunggu kedatangan pada jalur retracement.
 
-## Bagaimana kalau tadi harga sudah sampai?
+## 7. Bagaimana kalau tadi harga sudah sampai?
 
 Putar ulang dari **15.35**, saat acuan masih 2.497,20. Kali ini M5 berikutnya mencatat low 2.497,20 dan tutup 2.497,25. High tetap 2.498,60. SL dan TP1 aman.
 

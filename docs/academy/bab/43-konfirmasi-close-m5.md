@@ -1,6 +1,16 @@
-# Bab 43 · Masih ada satu menit
+# Bab 43 · Konfirmasi pada Close M5
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 6 · Konfirmasi entry M5 · Konfirmasi close M5
+
+## 1. Kapan sebuah bukti tersedia?
+Candle berlabel 15.20 WITA mewakili lima menit yang dimulai pukul 15.20. Jika harga melewati LH 2.424 pada 15.23, statusnya masih sementara. Pada 15.25 periksa harga penutupan dan hitung ulang seluruh ukuran displacement dari OHLC akhir.
+
+## 2. Uji batas tepat di garis
+Bandingkan close 2.423,99, 2.424,00 dan 2.424,01. Hanya angka terakhir yang **melewati** LH. Selisih satu sen itu menjawab syarat posisi close saja. Body, wick dan riwayat sentuhan tetap diperiksa.
+
+Beri dua penanda waktu pada jurnal, satu untuk candle pemicu dan satu untuk saat keputusan dapat dibuat.
+
+## 3. Masih ada satu menit
 
 > Simulasi XAU/USD, WITA. Siapkan dua akhir dari [Bab 42](42-displacement.md). Di sini kamu memegang tombol jeda. Waktu di atas layar menunjukkan saat kamu mengambil keputusan.
 
@@ -10,7 +20,7 @@ Pukul 15.34 ada yang mengirim tangkapan layar kepadamu. Harga 2.498,20. Garis ya
 
 Saya ingin kamu membalas dengan menyebut **harga penutupan M5 terakhir yang sudah selesai**. Jangan buru-buru menyalin angka di sisi kanan chart.
 
-## Bekukan jam di 15.34
+## 4. Bekukan jam di 15.34
 
 | Data | M5 terakhir selesai | M5 berjalan |
 |---|---:|---:|
@@ -31,7 +41,7 @@ Kalau kamu memakai 2.498,20, kamu memang membaca harga terkini dengan benar. Cuk
 
 </details>
 
-## Satu menit dalam tiga rekaman
+## 5. Satu menit dalam tiga rekaman
 
 Di semua rekaman, POI aktif sejak 15.00. Wick M5 berlabel 15.10 sudah menyentuh, diketahui pukul 15.15. LH 2.497,80 sudah menghasilkan penurunan ke 2.495,40 di bawah 2.495,60. Semua itu tersedia sebelum M5 uji dibuka. Riwayat lengkap dan sambung.
 
@@ -73,7 +83,7 @@ Ada jebakan sesudah akhir kedua. Misalnya lima menit kemudian muncul candle yang
 
 Ukur kembali dua close terhadap 2.497,80. Close sebelumnya sudah di atas garis. Candle baru tidak lagi menyeberang dari sisi asal. Kita harus mencari rangkaian yang memenuhi syarat pada waktunya. Menunggu saja tidak membuat break lama mendapatkan kekuatan dari candle lain.
 
-## Satu perubahan yang tak tampak pada candle
+## 6. Satu perubahan yang tak tampak pada candle
 
 Saya ambil akhir pertama, lalu menyalin semua harga ke layar lain. Pada layar kedua, range yang dipakai baru diketahui pukul **15.30**. Anggap zona masih layak dan tersedia saat itu. Pindahkan garis tegak awal pemeriksaan ke 15.30.
 
@@ -92,7 +102,7 @@ Sekarang bandingkan dengan layar pertama. Di sana candle penembus **juga** menye
 
 Karena kita bisa menunjuk candle lain yang lebih awal. Larangan menggunakan satu candle untuk dua bukti pertama sering disalahartikan menjadi “candle break sama sekali tidak boleh menyentuh POI”. Coba hapus wick 15.10 dengan pikiranmu. Masih ada kontak pada 15.15 dan 15.25 di jalur pertama. Satu bukti terdahulu yang sah sudah cukup untuk bagian urutan.
 
-## Rekaman SELL tanpa bantuan garis naik
+## 7. Rekaman SELL tanpa bantuan garis naik
 
 Simulasi baru. POI SELL tetap layak. Garis HL relevan 2.538,20 sudah diketahui dan telah menghasilkan HH sebelum M5 uji. Kontak sah terbukti 20.15. Close pada 20.30 adalah 2.540,20. ATR sebelumnya 2,00. Semua data pendukung lengkap.
 

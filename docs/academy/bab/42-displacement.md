@@ -1,6 +1,16 @@
-# Bab 42 · Dua candle menutup di harga yang sama
+# Bab 42 · Displacement pada Candle Break
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 6 · Konfirmasi entry M5 · Displacement
+
+## 1. Tiga ukuran untuk satu dorongan
+**Displacement** dinilai pada candle M5 yang mematahkan swing. Gunakan ATR14 M5 sebelumnya untuk membandingkan ukuran body. Kemudian ukur proporsi body terhadap high–low dan wick yang tersisa di ujung arah gerak. Untuk BUY ukur high dikurangi close, untuk SELL ukur close dikurangi low.
+
+## 2. Bedah candle bullish XAU/USD
+Open 2.410, high 2.412, low 2.409,50 dan close 2.411,60. ATR sebelumnya 2,00.
+
+
+
+## 3. Dua candle menutup di harga yang sama
 
 > Simulasi XAU/USD, WITA. Garis BUY 2.497,80 sudah dipilih di [Bab 41](41-swing-minor-untuk-mss.md). Kita membandingkan beberapa kemungkinan untuk M5 15.30–15.35.
 
@@ -19,7 +29,7 @@ Buka ujung jarimu.
 
 Kalau kamu memilih B karena harga sempat naik lebih tinggi, tunjukkan juga berapa banyak dari kenaikan itu yang masih tersisa di akhir lima menit. Kita akan mengukur keduanya.
 
-## Seberapa besar perubahan dari open ke close?
+## 4. Seberapa besar perubahan dari open ke close?
 
 Kita sedang menguji BUY. Ukur ke atas dari open ke close. Pada A dan B hasilnya 2,00. Jika arah yang dicari SELL, kita ukur dari open ke close ke bawah. Candle yang turun jauh tidak memenuhi tugas dorongan BUY hanya karena body terlihat panjang.
 
@@ -49,7 +59,7 @@ Berhenti di sini. Memasukkan candle 15.30–15.35 akan membuat benda yang sedang
 
 Pada pemeriksaan pertama, body searah minimal **0,7 kali ATR sebelumnya**. Ambang kita sekitar 1,45518. Kedua body 2,00 lolos. Anggap untuk sebentar ATR sebelumnya 3,00. Body yang sama akan kurang 0,10 dari syarat 2,10. Sekarang kamu tahu mengapa hanya menyimpan foto satu candle tanpa konteks gerak sebelumnya belum cukup.
 
-## Berapa bagian perjalanan yang menjadi body?
+## 5. Berapa bagian perjalanan yang menjadi body?
 
 Geser penggaris dari low sampai high. A membentang 2,50, B membentang 3,00. Kita ingin melihat seberapa banyak rentang yang ditempati perpindahan dari open ke close.
 
@@ -60,7 +70,7 @@ Ambang Mapping **minimal 60%**. Keduanya masih lolos. Di sini muncul pertanyaan 
 
 Bayangkan kamu memindahkan sisa 1,00 pada B seluruhnya ke bawah open, sehingga high sama dengan close. Body dan rentangnya masih sama. Sekarang harga berakhir di titik tertinggi. Pada gambar B yang asli, harga berakhir cukup jauh dari titik itu. Perbedaan ini hilang kalau kedua wick hanya dijumlahkan.
 
-## Di mana candle berakhir?
+## 6. Di mana candle berakhir?
 
 Untuk BUY, bentangkan penggaris dari close sampai **high**. Sisa di ujung atas boleh sebesar **25% dari seluruh rentang** atau kurang.
 

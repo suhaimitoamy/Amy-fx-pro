@@ -1,6 +1,16 @@
-# Bab 44 · Lima sen sesudah konfirmasi
+# Bab 44 · Direct Entry dan Batas Jarak
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 6 · Konfirmasi entry M5 · Direct entry
+
+## 1. Seberapa jauh harga boleh bergerak?
+Sesudah konfirmasi yang sah, model memeriksa apakah harga sekarang masih cukup dekat dengan acuan. Batas jarak adalah setengah dari nilai yang lebih kecil antara ATR dan jarak acuan ke SL. Body di atas 1,2 kali ATR tergolong besar dan mengarahkan pemeriksaan ke retracement.
+
+## 2. Dua harga di sekitar ambang
+Acuan BUY 2.410, SL 2.408,50 dan ATR 2,00. Jarak maksimum 0,75. Harga 2.410,70 masih lolos uji jarak. Harga 2.410,80 sudah terlalu jauh.
+
+Pada harga pertama, hitung ulang risiko dan ruang ke TP1 dari harga yang benar-benar diuji. Direct entry tetap memerlukan RR net minimal 1,5 serta seluruh syarat kesiapan lainnya.
+
+## 3. Lima sen sesudah konfirmasi
 
 > Simulasi XAU/USD, WITA. Kita memakai candle akhir pertama [Bab 43](43-konfirmasi-close-m5.md) sebagai masukan uji. Daftar target setiap tiket disediakan terpisah untuk menguji keputusan entry. Semua perbandingan harga dilakukan sebelum ada M5 berikutnya yang selesai.
 
@@ -8,7 +18,7 @@ Pukul 15.35. Kamu sudah menunggu harga datang, menemukan garis yang tepat dan me
 
 Saya mau kamu menyimpan kedua angka itu. Seandainya kita menulis 2.498,20 saja di jurnal, padahal keputusan baru dibuat saat 2.498,25 tersedia, apa yang akan hilang dari catatan kita?
 
-## Dua harga di satu tiket
+## 4. Dua harga di satu tiket
 
 Pada **direct entry**, harga penutupan candle konfirmasi menjadi acuan untuk memeriksa kemungkinan masuk langsung. Kita perlu memeriksa lagi harga yang benar-benar tersedia. Dalam simulasi ini belum ada posisi, semua pengaman lolos, bias dan zona tetap berlaku.
 
@@ -35,7 +45,7 @@ Kalau body sudah tergolong besar, kita akan langsung memeriksa kemungkinan harga
 
 </details>
 
-## Berapa jauh kita boleh bergeser?
+## 5. Berapa jauh kita boleh bergeser?
 
 Taruh ujung penggaris di 2.498,20. Ada dua ukuran yang perlu kamu lihat di sampingnya.
 
@@ -55,7 +65,7 @@ Setengah dari 1,60 adalah 0,80. Jika kamu mendapat 2,00, kamu sudah membagi dua 
 
 </details>
 
-## Jarak lolos. Baca baris berikutnya
+## 6. Jarak lolos. Baca baris berikutnya
 
 Di tiket P, perubahan lima sen jelas masih dekat. Sekarang buka dua baris yang tadi belum saya tampilkan.
 
@@ -79,7 +89,7 @@ Jangan menggeser TP1 agar hasil pembagian terlihat bagus. Kita menilai kesempata
 
 Kalau harga masih 2.498,20 saat diperiksa, tiket P memenuhi kedua syarat dan hasilnya **ENTRY_READY**. Dalam latihan artinya rencana lolos pada harga itu. Mapping tidak membuktikan order telah dikirim atau terisi di broker. Catatan harga rencana dan harga eksekusi tetap dua hal terpisah.
 
-## Sekarang biarkan RR lolos
+## 7. Sekarang biarkan RR lolos
 
 Saya beri kamu pasar simulasi lain dengan masukan konfirmasi yang sama. Pada tiket Q, daftar liquidity yang disediakan memiliki target terdekat 2.508,50. Tiket P tidak diubah. Kita ingin mengisolasi pemeriksaan jarak.
 

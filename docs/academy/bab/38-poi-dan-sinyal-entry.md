@@ -1,6 +1,16 @@
-# Bab 38 · Harga sudah sampai. Apa yang sebenarnya sudah siap?
+# Bab 38 · POI dan Sinyal Entry
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 6 · Konfirmasi entry M5 · POI dan sinyal entry
+
+## 1. Apa yang sudah diketahui saat kotak muncul?
+**Point of Interest** memberi lokasi untuk mengamati perilaku harga. Misalkan kotak BUY 2.408–2.411 sudah sah pukul 14.00 WITA. Saat harga masih 2.416, kamu sudah dapat menulis batas kotak dan alasan pemilihannya. Kolom waktu sentuhan dan konfirmasi masih kosong.
+
+## 2. Pisahkan tiga peristiwa
+Harga masuk ke 2.410,80 pukul 14.07. Itu memberi waktu kunjungan. M5 berikutnya perlu menunjukkan perubahan struktur melalui close dan displacement yang memenuhi syarat. Sesudah itu barulah harga entry, invalidasi, target dan biaya dapat diuji bersama.
+
+Dengan urutan ini, POI tetap berguna sepanjang masa tunggu meski belum ada sinyal transaksi.
+
+## 3. Harga sudah sampai. Apa yang sebenarnya sudah siap?
 
 > Kita buka kembali peta pukul 15.00 dari [Bab 37](37-poi-prioritas.md). Tiga pembaruan ujian disimpan di jalur lama. Semua harga di sini simulasi XAU/USD, waktu WITA.
 
@@ -10,7 +20,7 @@ Saya ingin kamu melengkapi satu kalimat sebelum kita menyalakan replay.
 
 Simpan jawaban pertamamu. Kalau kamu menulis “BUY”, sebentar lagi saya akan meminta kamu menunjukkan satu hal di chart yang membuatmu memilih kata itu.
 
-## Baca lagi tulisan di atas kotak
+## 4. Baca lagi tulisan di atas kotak
 
 Besarkan M15. Di atas irisan J dan K tertulis **POI BUY**. Kamu sendiri yang memilihnya setelah memeriksa arah H4 dan H1, lokasi di discount, riwayat kedua zona dan pertemuan dengan OTE.
 
@@ -22,7 +32,7 @@ Belum ada satu pun candle di sebelah kanan. Padahal tulisan BUY sudah ada. Itu c
 
 Kita pertahankan kotak 2.495,00–2.496,00. Di M5 kamu akan melihat lebih banyak candle di antara dua tanda waktu yang sama. Jangan menggambar ulang kotak supaya pas dengan bentuk M5.
 
-## Enam dolar dari mana?
+## 5. Enam dolar dari mana?
 
 Harga awal 2.502,00. Garis tengah kotak di 2.495,50. Kalau saya minta jarak sampai **pertama kali** harga bisa mengenai kotak dari atas, apakah kamu mengukur 6,50?
 
@@ -51,7 +61,7 @@ Kalau kamu baru memilih baris terakhir, kamu sudah membandingkan angka yang bena
 
 Lepaskan tiga cuplikan penggaris tadi. Kita putar jalur cerita dari 15.00 dengan rekaman yang akan dipakai lagi di bab berikutnya.
 
-## Sepuluh sen yang menentukan kalimatmu
+## 6. Sepuluh sen yang menentukan kalimatmu
 
 Dua M5 pertama selesai. Low masing-masing 2.498,20 dan 2.498,40. Harga terakhir 2.499,30. ATR kini sekitar 2,08. Pada M5 ketiga harga berbalik turun dan layar menunjukkan **2.496,10**. Itulah harga terendah sejauh ini pada candle berjalan.
 
@@ -75,7 +85,7 @@ Kedua catatan itu benar. Harga yang sedang bergerak membuat kita berada di POI, 
 
 Bayangkan saya mematikan angka harga berjalan dan hanya menyisakan dua M5 yang selesai. Dari dua candle itu saja, bisakah kamu membuktikan sentuhan? Itulah alasan kita menyimpan waktu pengamatan bersama jawaban.
 
-## Ketika harga justru keluar lagi
+## 7. Ketika harga justru keluar lagi
 
 <details>
 <summary>Buka penutupan pukul 15.15</summary>
@@ -99,7 +109,7 @@ Saya akan menulis, “Ketika harga sampai, saya cek M5 yang memuat sentuhan itu.
 
 Masih ada pekerjaan sesudah itu. Kita perlu menguji kekuatan candle yang menembus struktur, harga yang tersedia, risiko dan ruang menuju target. Nanti kamu bahkan akan melihat keadaan ketika perubahan struktur sudah sah tetapi harga entry belum layak. Di sepanjang latihan ini kita belum membuka posisi.
 
-## Dua layar dengan harga akhir yang sama
+## 8. Dua layar dengan harga akhir yang sama
 
 Simulasi baru. Kali ini POI **SELL 2.520,00–2.521,50** sudah aktif sejak 19.00. Harga datang dari bawah. Kedua layar berhenti pukul 19.05, tepat setelah satu M5 selesai, dengan harga terakhir 2.519,60. ATR masing-masing 1,40. Syarat umum lolos, zona tetap berlaku, belum ada rencana atau konfirmasi.
 

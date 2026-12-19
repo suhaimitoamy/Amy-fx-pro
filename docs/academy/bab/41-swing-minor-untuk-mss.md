@@ -1,6 +1,16 @@
-# Bab 41 · Garis mana yang harus ditembus?
+# Bab 41 · Swing Minor untuk MSS M5
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 6 · Konfirmasi entry M5 · Swing minor untuk MSS
+
+## 1. Puncak mana yang menghasilkan dasar baru?
+Pada koreksi turun, tandai lower low terbaru lalu telusuri kenaikan kecil yang mendahului penurunannya. Cari **lower high minor** yang mengantar harga sampai mencetak lower low itu. Puncak kecil yang muncul sesudahnya belum tentu mengambil alih tugas tersebut.
+
+## 2. Membandingkan dua kandidat
+Dari LH 2.418 harga turun melewati low 2.413 ke 2.410. Pantulan berikut membentuk high 2.415, tetapi penurunannya hanya mencapai 2.411. Close 2.416 melewati puncak kecil, sementara 2.418 masih bertahan.
+
+Untuk skenario SELL, mulai dari higher high dan telusuri higher low pembentuknya. Pastikan swing sudah punya tetangga kanan yang selesai sebelum dipakai.
+
+## 3. Garis mana yang harus ditembus?
 
 > Simulasi XAU/USD, WITA. Versi A [Bab 40](40-sweep-di-dalam-poi.md) berhenti pukul 15.30. POI BUY 2.495,00–2.496,00 masih berlaku. Semua jam di tabel adalah jam buka M5.
 
@@ -16,7 +26,7 @@ Harga terakhir 2.496,20. Ada tiga angka yang bisa kamu ketuk.
 
 Simpan pilihan awal. Saya akan menyembunyikan kolom jarak. Kita ingin tahu apa yang terjadi **setelah** setiap high terbentuk, jadi kita perlu melihat low juga.
 
-## Cari asal dorongan terakhir
+## 4. Cari asal dorongan terakhir
 
 | Buka | High | Low | Close |
 |---|---:|---:|---:|
@@ -53,7 +63,7 @@ Coba ceritakan urutannya dengan jarimu. Sentuh 2.499,80, turun ke 2.495,60, naik
 
 Apa yang berubah jika kemudian harga bisa ditutup di atas 2.497,80? Puncak pantulan terakhir yang masih diikuti low lebih rendah sudah dilampaui pada penutupan. Di situlah kita menguji perubahan struktur minor ke atas, Market Structure Shift atau MSS. Perubahan kecil di M5 ini juga tidak otomatis mengganti bias H4 dan H1.
 
-## Kembalikan tiga garis
+## 5. Kembalikan tiga garis
 
 - **C** paling dekat. Itu high dari candle yang baru selesai. Pada titik berhenti ini belum ada tetangga kanan. Lagi pula, low 2.495,40 berada pada candle C sendiri. Kita tidak mempunyai rangkaian turun sesudah C yang bisa kita tunjuk sebelum candle uji.
 - **A** memang swing. Ia memberi pembanding untuk mengenali LH berikutnya. Menunggu A berarti kamu melewatkan peran puncak yang lebih baru dan sudah memenuhi rangkaian.
@@ -61,7 +71,7 @@ Apa yang berubah jika kemudian harga bisa ditutup di atas 2.497,80? Puncak pantu
 
 Kalau jawaban awalmu C, kamu mungkin terbiasa mencari high terakhir supaya bisa mengenali pergerakan sedini mungkin. Perhatikan berapa banyak informasi yang harus kamu abaikan untuk menggunakan C. Coba jauhkan chart sedikit sampai dua puncak sebelumnya terlihat bersama.
 
-## Saya naikkan low terakhir dua puluh sen
+## 6. Saya naikkan low terakhir dua puluh sen
 
 Jangan ubah satu pun high atau close. Geser low candle 15.25 dari 2.495,40 ke **2.495,60**. Apakah B masih sebuah LH? Apakah B sudah memenuhi tugas yang kita cari?
 
@@ -78,7 +88,7 @@ Bagaimana bila low lebih rendah itu baru dibuat oleh candle yang sekaligus ingin
 
 Ada satu alasan lain untuk menolak garis lama. Kalau sesudah LH sudah terjadi close di atasnya, kamu tidak bisa menunggu beberapa candle lalu memakai penembusan yang sama seolah baru terjadi. Saat menelusuri mundur, periksa kandidat terbaru dulu, lalu kandidat yang lebih lama bila perlu. Masing-masing harus lolos dengan riwayatnya sendiri.
 
-## Kamu yang menggambar pada sisi SELL
+## 7. Kamu yang menggambar pada sisi SELL
 
 Gunakan potongan lain. POI SELL 2.540,50–2.541,50 masih layak, kontak sudah tercatat. Harga bergerak naik menuju area itu. Kita ingin tahu di bawah low mana sebuah close akan menantang rangkaian naik.
 
