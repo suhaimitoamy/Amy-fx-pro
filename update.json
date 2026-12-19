@@ -1,23 +1,23 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.507/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.508/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Guard akhir pekan pada GoldWatchService agar notifikasi pemantauan XAU/USD tidak muncul saat pasar tutup.",
-    "Penyegaran Academy: penyelarasan tema lab gelap, sinkronisasi metadata 70 bab, penghapusan label draft bab 01–02, dan diagram SVG ringan untuk Level 2–5.",
-    "Peningkatan UI/UX mobile di Mapping, Market Intel (heatmap), dan Journal: target sentuh minimum 42px, batas ukuran label lebih terbaca, dan kontras kartu yang lebih bersih."
+    "Kurikulum penuh Amy FX Academy kini mencakup 78 bab dalam 10 level dengan 390 kunci kuis terverifikasi.",
+    "Penyempurnaan materi bergaya buku teks XAU/USD untuk Bab 15–70 serta penambahan Level 10: Pendalaman dan sistem profesional (Bab 71–78) — Power of Three (AMD), Killzones & Time and Price, SMT Divergence, Liquidity Trap & Chart Pattern, Financial Runway & Scaling, Funded Account & Prop Firm, Rutinitas Harian Trader, dan Kerangka ICT Terpadu.",
+    "Pembaruan reader.js dan pengemasan packageAcademy (78 bab) agar seluruh bab dan kuis termuat utuh secara offline."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.507/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.508/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950507,
-  "latest_version_name": "2.0.0-pro.507",
+  "latest_version_code": 950508,
+  "latest_version_name": "2.0.0-pro.508",
   "mandatory": false,
   "releaseDate": "2026-12-19",
   "release_notes": [
-    "Guard akhir pekan pada GoldWatchService agar notifikasi pemantauan XAU/USD tidak muncul saat pasar tutup.",
-    "Penyegaran Academy: penyelarasan tema lab gelap, sinkronisasi metadata 70 bab, penghapusan label draft bab 01–02, dan diagram SVG ringan untuk Level 2–5.",
-    "Peningkatan UI/UX mobile di Mapping, Market Intel (heatmap), dan Journal: target sentuh minimum 42px, batas ukuran label lebih terbaca, dan kontras kartu yang lebih bersih."
+    "Kurikulum penuh Amy FX Academy kini mencakup 78 bab dalam 10 level dengan 390 kunci kuis terverifikasi.",
+    "Penyempurnaan materi bergaya buku teks XAU/USD untuk Bab 15–70 serta penambahan Level 10: Pendalaman dan sistem profesional (Bab 71–78) — Power of Three (AMD), Killzones & Time and Price, SMT Divergence, Liquidity Trap & Chart Pattern, Financial Runway & Scaling, Funded Account & Prop Firm, Rutinitas Harian Trader, dan Kerangka ICT Terpadu.",
+    "Pembaruan reader.js dan pengemasan packageAcademy (78 bab) agar seluruh bab dan kuis termuat utuh secara offline."
   ],
-  "version": "2.0.0-pro.507",
-  "versionCode": 950507,
-  "sha256": "14cd81fd8071a0c15c3f07f119e28405c7d008583ceb434fb90579a77996ae0a"
+  "version": "2.0.0-pro.508",
+  "versionCode": 950508,
+  "sha256": "f780c10bae336ef7035563cc142044fe237a2dcfe3737fe9f1a73d608cae32b7"
 }
