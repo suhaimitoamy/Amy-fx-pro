@@ -1,112 +1,26 @@
-# Bab 46 · Invalidated, Missed dan No Setup
+# Bab 46 · Status Invalidated, Missed, dan No Setup
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 6 · Konfirmasi entry M5 · Invalidated, missed dan no setup
 
-## 1. Membedakan tiga alasan tanpa entry
-**No setup** berarti syarat pembentukan peluang belum lengkap. **Invalidated** berarti rencana yang semula punya dasar kehilangan syaratnya. **Missed** menunjukkan kesempatan sudah berlalu, misalnya TP1 tersentuh sebelum harga kembali ke entry tunggu.
+## 1. Dua Pilihan Disiplin Saat Tiket Masih Menunggu
+Pada Tiket P pukul **`15.40` WITA** (harga `2.498,30`, acuan tunggu BUY **`2.497,40`**, tepi jauh POI **`2.495,00`**, SL rencana `2.494,78`, TP1 **`2.504,30`**), pengelolaan tiket yang belum terisi hanya memiliki dua opsi: **pertahankan tiket** atau **akhiri tiket**.
 
-## 2. Baca jurnal dari kiri ke kanan
-Tiga baris jurnal sama-sama berakhir tanpa posisi. Pada A, tidak ada close yang mematahkan swing. Pada B, sesudah konfirmasi bias utama berubah sebelum fill. Pada C, harga mencapai TP1 lebih dahulu. Beri label A, B dan C sebelum memeriksa hasil pasar berikutnya.
+## 2. Tiga Akhir Berbeda dari Salinan Data yang Sama
 
-Jika dua batas terlewati dalam candle yang sama, simpan keterbatasan urutannya. Penilaian harus dapat diulang dari bukti yang tersedia saat itu.
+| Jalur | Peristiwa M5 (`15.40–15.45`) | Status Akhir | Alasan Teknis |
+|---|---|---|---|
+| **Akhir 1** | *High* `2.501,00`, *low* `2.497,50` (kurang `0,10`), *close* `2.498,00` | **`WAIT_RETRACEMENT`** | Belum tersentuh, belum batal, target belum tercapai |
+| **Akhir 2** | *High* **`2.504,30`** (TP1), *low* `2.498,00` | **`MISSED`** | Tujuan pertama tercapai tanpa menyentuh `2.497,40`; tiket diakhiri |
+| **Akhir 3** | H4 & H1 berbalik menjadi **SELL** (atau *range* pecah) | **`INVALIDATED`** | Dasar struktur/lokasi gugur meski harga belum menyentuh SL |
 
-## 3. Kapan saya berhenti menunggu?
+Pada Akhir 2 (`MISSED`), apabila pukul `15.50` harga turun kembali ke `2.497,40`, acuan lama **tidak boleh dihidupkan kembali** karena likuiditas tujuannya sudah terambil. Pada Akhir 3 (`INVALIDATED`), status tersebut berlaku untuk rencana yang belum terisi; tidak ada kerugian SL yang dicatat dan tidak berarti izin otomatis membuka posisi SELL.
 
-> Simulasi XAU/USD, WITA. Buka tiket P [Bab 45](45-retracement-entry.md) pada 15.40. Kita meninjau keputusan Mapping sebelum membuka posisi. Tidak ada order di broker. Semua cabang dimulai dari salinan yang sama.
+Selain itu, jika harga menyentuh tepi jauh POI (**`2.495,00`**), tiket yang bergantung pada zona tersebut gugur meskipun masih tersisa `0,22` menuju SL `2.494,78`.
 
-Saya hapus tombol BUY dan SELL sebentar. Sebagai gantinya saya taruh dua pilihan di bawah chart. **Pertahankan tiket** atau **akhiri tiket**.
-
-Keduanya bisa membuat kamu tidak membuka posisi sekarang. Tetapi lima menit lagi, ketika harga kembali ke garis yang kamu gambar, keputusan tadi akan menentukan apakah kamu masih punya alasan untuk memeriksanya.
-
-## 4. Baca apa yang sedang kita tunggu
-
-| Tiket P · 15.40 | Harga |
-|---|---:|
-| Harga sekarang | 2.498,30 |
-| Retracement BUY | 2.497,40 |
-| Tepi jauh POI | 2.495,00 |
-| SL rencana | 2.494,78 |
-| TP1 terdekat | 2.504,30 |
-
-Konfirmasi M5 pukul 15.35 sah. FVG M5 baru tersedia pukul 15.40. Belum ada kontak dengan harga pilihan setelah itu. Bias, range dan biaya sama. Seluruh pengaman lolos.
-
-Catat pertanyaanmu dengan menyebut harga. “Apakah 2.497,40 masih layak ditunggu sebelum skenario batal atau tujuan pertama tercapai?” Kalimat ini mengandung dua alasan berhenti yang bisa kita periksa.
-
-## 5. Akhir pertama · belum sampai
-
-<details>
-<summary>Majukan ke 15.45 pada jalur satu</summary>
-
-M5 membuka di 2.498,30, high 2.501,00, low 2.497,50, close 2.498,00. Harga terkini sama dengan close. Semua informasi lain tetap.
-
-Jarak saat ini ke acuan 0,60 dan RR net sekitar 1,67. Apakah kita menunggu, mengakhiri tiket atau sudah bisa membuka posisi simulasi?
-
-</details>
-
-<details>
-<summary>Periksa low sebelum membaca rasio</summary>
-
-Low masih kurang 0,10 untuk mencapai acuan dari atas. Sekarang pun harga berada di atasnya. Target belum dicapai dan dasar skenario masih berlaku. Pilih **pertahankan tiket**, status WAIT_RETRACEMENT.
-
-RR yang sudah cukup di 2.498,00 bisa membuatmu ingin mengganti metode. Kita sudah berada pada jalur kembali dengan acuan yang ditetapkan. Kedekatan harga belum membuktikan kontak.
-
-</details>
-
-## 6. Akhir kedua · tujuan sudah dicapai
-
-<details>
-<summary>Kembali ke 15.40 lalu buka jalur dua</summary>
-
-Open 2.498,30, high **2.504,30**, low 2.498,00, close 2.503,00. Tidak ada harga yang mencapai acuan BUY selama M5 ini.
-
-Simpan keputusan pada 15.45. Sesudah itu bayangkan harga kembali tepat ke 2.497,40 pada 15.50. Apakah jawabanmu berubah?
-
-</details>
-
-<details>
-<summary>Bandingkan urutan tujuan dan kedatangan</summary>
-
-High telah mencapai TP1 tepat di batasnya. Sepanjang candle, low tetap lebih tinggi dari 2.497,40. Kita bisa memastikan tujuan pertama sudah dicapai tanpa kontak dengan acuan entry. Pilih **akhiri tiket**. Kesempatan terlewat, **MISSED**.
-
-Pukul 15.50 harga menarik perhatian karena menyentuh angka yang sebelumnya kita tunggu. Tetapi liquidity yang menjadi tujuan tiket lama sudah dicapai. Hapus acuan lama dari daftar tunggu. Kalau nanti muncul peluang baru, ia memerlukan dasar dan waktunya sendiri.
-
-Tidak ada posisi yang menghasilkan laba atau rugi pada jalur ini. Jangan masukkan jarak menuju TP1 sebagai keuntungan simulasi.
-
-</details>
-
-## 7. Akhir ketiga · dasar rencana berubah
-
-Kembali lagi ke 15.40. M5 berikutnya sama persis dengan jalur pertama. Hanya kali ini setelah pembaruan struktur, H4 dan H1 memberi bias SELL pada saat pemeriksaan. Apakah tiket BUY tetap ada karena harganya belum menyentuh SL?
-
-<details>
-<summary>Buka hasil pemeriksaan ulang</summary>
-
-Pilih **akhiri tiket**. Arah baru tidak mendukung tiket BUY. Status **INVALIDATED** berarti syarat untuk mempertahankan rencana itu sudah gugur. Kita belum membuka posisi, jadi tidak ada kerugian SL yang perlu dicatat. Perubahan arah juga belum memberi konfirmasi entry SELL.
-
-Coba ulangi tanpa mengubah bias. Ganti hanya keadaan range menjadi pecah. Hasil untuk tiket lama sama. Kita kehilangan dasar yang dipakai saat memilih lokasinya.
-
-</details>
-
-Ada dua batas lain di kartu yang sering tertukar. Kalau harga saat diperiksa sudah mencapai 2.495,00, skenario yang bergantung pada POI tersebut gugur meskipun masih ada 0,22 ke SL. SL 2.494,78 adalah bagian dari rancangan risiko posisi. Tepi jauh zona dipakai juga untuk memeriksa apakah rencana yang belum dibuka masih berlaku.
-
-Jangan memindahkan logika ini begitu saja ke posisi yang sudah berjalan. Jika kamu memang punya order yang sudah terpasang atau transaksi aktif, periksa bukti pengisian dan statusnya. Hilangnya rencana dari layar tidak membatalkan order di broker.
-
-## 8. Kalau tak ada tiket sejak awal
-
-Sekarang bersihkan layar dari semua rencana lama. Sesi terbuka, data baik, kalender aman, batas risiko belum tercapai. H4 dan H1 searah BUY, range valid, tetapi semua kandidat BUY sudah terisi penuh. Yang tertinggal hanya sebuah zona reaksi SELL.
-
-Tombol mana yang kamu pilih kali ini?
-
-<details>
-<summary>Tambahkan pilihan ketiga</summary>
-
-Tidak ada tiket untuk dipertahankan atau diakhiri. Tulis **NO_SETUP**, belum ada susunan yang sesuai. Kita bisa mengamati peta baru tanpa mengarang waktu pembatalan entry yang belum pernah direncanakan.
-
-Bandingkan dengan keadaan ketika POI masih ada, konfirmasi M5 sudah sah, tetapi tidak ada target valid atau tak satu pun kandidat harga memenuhi RR. Pada keadaan itu Mapping dapat menampilkan **CONFIRMED** tanpa rencana yang siap. Hormati alasan yang tersedia pada layar. Keduanya berakhir tanpa entry, tetapi bukti yang sudah terbentuk berbeda.
-
-</details>
-
-Kalau data terputus, kalender belum terverifikasi atau batas risiko harian aktif, tulis penghalang yang benar-benar tampil. Kita akan memeriksa pengaman itu secara khusus nanti. Menulis NO_SETUP untuk setiap keadaan tanpa transaksi akan membuat catatan latihan sulit digunakan.
+## 3. Membedakan `NO_SETUP`, `CONFIRMED` Tanpa Tiket, dan Penghalang Sistem
+- **`NO_SETUP`:** seluruh pengaman lolos, tetapi memang tidak ada susunan POI searah yang valid sejak awal (misalnya semua kandidat BUY sudah terisi penuh).
+- **`CONFIRMED` tanpa rencana siap:** konfirmasi M5 sah, tetapi tidak ada target valid atau tidak ada harga kandidat yang lolos RR minimum.
+- **Penghalang sistem/risiko:** apabila data terputus, berita berdampak tinggi belum diverifikasi, atau batas rugi harian aktif, catat **nama penghalang spesifiknya**—bukan `NO_SETUP`.
 
 ## Ujian Level 6 · jalankan satu rekaman SELL
 
@@ -126,7 +40,6 @@ Siapkan catatan dengan empat kolom kecil untuk waktu, bukti baru, keputusan dan 
 Tentukan jam buka M5 pertama yang bisa dipakai sebagai kontak dan jam buktinya tersedia. Beri tanda pada high yang sudah diapit dua tetangga.
 
 </details>
-
 <details>
 <summary>Jeda pukul 19.40</summary>
 

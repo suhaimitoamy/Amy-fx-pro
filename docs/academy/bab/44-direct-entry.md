@@ -1,113 +1,37 @@
-# Bab 44 · Direct Entry dan Batas Jarak
+# Bab 44 · Direct Entry dan Toleransi Jarak
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 6 · Konfirmasi entry M5 · Direct entry
 
-## 1. Seberapa jauh harga boleh bergerak?
-Sesudah konfirmasi yang sah, model memeriksa apakah harga sekarang masih cukup dekat dengan acuan. Batas jarak adalah setengah dari nilai yang lebih kecil antara ATR dan jarak acuan ke SL. Body di atas 1,2 kali ATR tergolong besar dan mengarahkan pemeriksaan ke retracement.
+## 1. Dua Harga pada Satu Tiket Konfirmasi
+Pada ***direct entry***, harga penutupan candle konfirmasi M5 (`15.35`, *close* **`2.498,20`**) menjadi acuan awal, tetapi kelayakan masuk wajib diuji ulang pada **harga yang benar-benar tersedia saat keputusan dibuat** (contoh: **`2.498,25`**).
 
-## 2. Dua harga di sekitar ambang
-Acuan BUY 2.410, SL 2.408,50 dan ATR 2,00. Jarak maksimum 0,75. Harga 2.410,70 masih lolos uji jarak. Harga 2.410,80 sudah terlalu jauh.
+Data simulasi Tiket P (BUY):
+- **Close acuan:** `2.498,20` | **ATR14 sebelum *break*:** `2,07883…` | **Body searah:** `2,00` (bukan dorongan besar `< 2,49460`).
+- **Stop Loss (SL):** `2.494,78` | **Target terdekat (TP1):** `2.504,30` | **Biaya per troy ounce:** `0,35`.
+- **RR net pada harga acuan:** **`1,5252`** (memenuhi syarat minimum `1,5`).
 
-Pada harga pertama, hitung ulang risiko dan ruang ke TP1 dari harga yang benar-benar diuji. Direct entry tetap memerlukan RR net minimal 1,5 serta seluruh syarat kesiapan lainnya.
+Jika *body* sudah tergolong **dorongan besar (`> 1,2 × ATR14`)**, jalur *direct* langsung dilewati untuk mencari *retracement*.
 
-## 3. Lima sen sesudah konfirmasi
+## 2. Menghitung Toleransi Jarak Pergeseran
+Batas pergeseran harga yang diizinkan dari *close* acuan adalah **separuh nilai terkecil** antara `ATR14` dan jarak acuan ke SL:
+$$	ext{Toleransi} = \frac{\min(	ext{ATR14},\ |	ext{Close Acuan} - 	ext{SL}|)}{2}$$
 
-> Simulasi XAU/USD, WITA. Kita memakai candle akhir pertama [Bab 43](43-konfirmasi-close-m5.md) sebagai masukan uji. Daftar target setiap tiket disediakan terpisah untuk menguji keputusan entry. Semua perbandingan harga dilakukan sebelum ada M5 berikutnya yang selesai.
+Pada Tiket P:
+- `ATR14` ≈ `2,07883`
+- Jarak ke SL = `2.498,20 − 2.494,78 = 3,42`
+- Nilai terkecil = `2,07883` → toleransi = **`1,039416`** (inklusif tepat di batas).
 
-Pukul 15.35. Kamu sudah menunggu harga datang, menemukan garis yang tepat dan membiarkan candle selesai. Akhirnya close tercatat 2.498,20. Ketika kamu selesai membaca angkanya, harga di sebelah kanan sudah 2.498,25.
+## 3. Uji RR Net vs Uji Jarak (Tiket P dan Tiket Q)
+Pergeseran kecil sebesar `0,05` pada Tiket P langsung mengubah dua sisi perhitungan sekaligus karena SL dan TP1 diam:
 
-Saya mau kamu menyimpan kedua angka itu. Seandainya kita menulis 2.498,20 saja di jurnal, padahal keputusan baru dibuat saat 2.498,25 tersedia, apa yang akan hilang dari catatan kita?
+| Harga BUY | Risiko Net | Hasil Net ke TP1 | RR Net | Keputusan |
+|---|---:|---:|---:|---|
+| **`2.498,20`** | `3,77` | `5,75` | **`1,5252`** | **`ENTRY_READY`** (jarak & RR lolos) |
+| **`2.498,25`** | `3,82` | `5,70` | **`1,4921`** | **Tolak *direct*** → `WAIT_RETRACEMENT` (`2.497,20`) |
 
-## 4. Dua harga di satu tiket
-
-Pada **direct entry**, harga penutupan candle konfirmasi menjadi acuan untuk memeriksa kemungkinan masuk langsung. Kita perlu memeriksa lagi harga yang benar-benar tersedia. Dalam simulasi ini belum ada posisi, semua pengaman lolos, bias dan zona tetap berlaku.
-
-| Tiket P · BUY | Data simulasi |
-|---|---:|
-| Close acuan | 2.498,20 |
-| ATR sebelum break | 2,07883… |
-| Body searah | 2,00 |
-| Stop Loss (SL) | 2.494,78 |
-| Target terdekat (TP1) | 2.504,30 |
-| Biaya per troy ounce | 0,35 |
-| RR net pada acuan | 1,5252 |
-
-SL menunjukkan batas risiko pada tiket. TP1 tujuan pertama. Kolom **RR net** membandingkan potensi hasil yang tersisa menuju TP1 dengan risiko ke SL setelah memperhitungkan biaya. Angka 1,5252 berarti potensi hasil bersih sekitar 1,53 kali risiko model. Di Level 7 kamu yang akan menghitungnya. Sekarang saya sediakan angka pada setiap harga agar perhatianmu ada pada keputusan.
-
-Apakah kita boleh memeriksa jalur langsung di harga acuan?
-
-<details>
-<summary>Baca dua syarat pada saat close</summary>
-
-Dorongan 2,00 memenuhi syarat dan masih di bawah batas besar sekitar 2,49460. RR net 1,5252 memenuhi minimum 1,5. Jadi metode awal pada tiket ini **DIRECT**.
-
-Kalau body sudah tergolong besar, kita akan langsung memeriksa kemungkinan harga kembali. Candle kuat bisa membawa harga jauh dari tempat asal dorongan. Kita tidak memberi kelonggaran jarak hanya karena gambarnya tampak meyakinkan.
-
-</details>
-
-## 5. Berapa jauh kita boleh bergeser?
-
-Taruh ujung penggaris di 2.498,20. Ada dua ukuran yang perlu kamu lihat di sampingnya.
-
-1. ATR sebelum break sekitar 2,07883.
-2. Jarak dari acuan ke SL adalah 2.498,20 dikurangi 2.494,78, yaitu 3,42.
-
-Ambil yang **lebih kecil**, lalu bagi dua. Toleransinya sekitar **1,039416**. Kita membandingkan selisih mutlak antara harga terkini dan acuan dengan batas itu. Tepat pada batas masih termasuk dekat.
-
-Kenapa ada dua ukuran? Kalau gerak lima menit sedang lebar sedangkan ruang dari acuan ke SL sempit, memakai ATR sendirian bisa mengizinkan pergeseran yang besar dibanding risiko awal. Kalau SL jauh, menggunakan jarak SL sendirian bisa mengabaikan ukuran gerak M5. Pembatas yang lebih kecil berlaku pada tiket tersebut.
-
-Coba uji tanpa chart. Andaikan ATR 4,00 dan jarak ke SL 1,60. Berapa toleransinya?
-
-<details>
-<summary>Periksa ukuran yang membatasi</summary>
-
-Setengah dari 1,60 adalah 0,80. Jika kamu mendapat 2,00, kamu sudah membagi dua tetapi belum memilih ukuran yang lebih kecil.
-
-</details>
-
-## 6. Jarak lolos. Baca baris berikutnya
-
-Di tiket P, perubahan lima sen jelas masih dekat. Sekarang buka dua baris yang tadi belum saya tampilkan.
-
-| Harga BUY | Risiko net | Hasil net ke TP1 | RR net |
-|---|---:|---:|---:|
-| 2.498,20 | 3,77 | 5,75 | 1,5252 |
-| 2.498,25 | 3,82 | 5,70 | 1,4921 |
-
-Letakkan satu jari di SL, satu lagi di TP1. Keduanya diam. Saat kamu menaikkan harga BUY, jarak ke SL bertambah dan ruang ke tujuan berkurang. Itu sebabnya satu perubahan kecil memengaruhi dua kolom sekaligus.
-
-Pilih keputusan pada harga kedua. Langsung siap, tunggu harga kembali, atau ganti TP1 dengan target yang lebih jauh?
-
-<details>
-<summary>Buka keputusan pada 2.498,25</summary>
-
-Jarak lolos tetapi RR net sudah kurang dari 1,5. **Tolak jalur langsung di harga ini.** Ada kandidat kembali yang masih layak di 2.497,20. Status tiket menjadi WAIT_RETRACEMENT. Kita akan memeriksa asal angka itu di Bab 45.
-
-Jangan menggeser TP1 agar hasil pembagian terlihat bagus. Kita menilai kesempatan yang tersedia di depan target valid terdekat. Mengubah target akan menjawab pertanyaan tentang tiket lain.
-
-</details>
-
-Kalau harga masih 2.498,20 saat diperiksa, tiket P memenuhi kedua syarat dan hasilnya **ENTRY_READY**. Dalam latihan artinya rencana lolos pada harga itu. Mapping tidak membuktikan order telah dikirim atau terisi di broker. Catatan harga rencana dan harga eksekusi tetap dua hal terpisah.
-
-## 7. Sekarang biarkan RR lolos
-
-Saya beri kamu pasar simulasi lain dengan masukan konfirmasi yang sama. Pada tiket Q, daftar liquidity yang disediakan memiliki target terdekat 2.508,50. Tiket P tidak diubah. Kita ingin mengisolasi pemeriksaan jarak.
-
-| Harga Q | Selisih | RR net |
-|---|---:|---:|
-| 2.499,23 | 1,03 | 1,8583 |
-| 2.499,24 | 1,04 | 1,8524 |
-
-Keduanya memenuhi 1,5. Kalau di layar batas ditulis 1,04 setelah pembulatan, mungkin kamu akan menerima keduanya. Buka angka yang dipakai dalam hitungan, 1,039416… Mana yang masih memenuhi?
-
-<details>
-<summary>Perbesar selisih satu sen</summary>
-
-Selisih 1,03 masih dekat. Selisih 1,04 sudah melewati batas sebenarnya. Baris pertama siap, baris kedua perlu menunggu kandidat kembali yang layak.
-
-Coba ucapkan perbedaannya dengan tiket P. Pada P yang menggagalkan jalur langsung adalah RR terkini. Pada Q baris kedua yang gagal adalah jarak. Kalau kita hanya menyimpan kata “tunggu”, besok kamu tidak tahu bagian mana yang perlu dilatih.
-
-</details>
+Sementara itu, pada **Tiket Q** (TP1 lebih jauh `2.508,50` sehingga RR net lolos di kedua harga), penentuan diputuskan oleh presisi jarak terhadap batas sebenarnya **`1,039416`**:
+- **`2.499,23`** (selisih `1,03`, RR `1,8583`): **Lolos (*ready*).**
+- **`2.499,24`** (selisih `1,04`, RR `1,8524`): **Gagal jarak** → tunggu kandidat *retracement*.
 
 ## Praktik mandiri · harga SELL bergerak turun
 
