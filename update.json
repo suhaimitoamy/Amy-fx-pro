@@ -1,15 +1,15 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.506/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.507/AmyFX-Pro-latest.apk",
   "changelog": [
     "Guard akhir pekan pada GoldWatchService agar notifikasi pemantauan XAU/USD tidak muncul saat pasar tutup.",
     "Penyegaran Academy: penyelarasan tema lab gelap, sinkronisasi metadata 70 bab, penghapusan label draft bab 01–02, dan diagram SVG ringan untuk Level 2–5.",
     "Peningkatan UI/UX mobile di Mapping, Market Intel (heatmap), dan Journal: target sentuh minimum 42px, batas ukuran label lebih terbaca, dan kontras kartu yang lebih bersih."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.506/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.507/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950506,
-  "latest_version_name": "2.0.0-pro.506",
+  "latest_version_code": 950507,
+  "latest_version_name": "2.0.0-pro.507",
   "mandatory": false,
   "releaseDate": "2026-12-19",
   "release_notes": [
@@ -17,7 +17,7 @@
     "Penyegaran Academy: penyelarasan tema lab gelap, sinkronisasi metadata 70 bab, penghapusan label draft bab 01–02, dan diagram SVG ringan untuk Level 2–5.",
     "Peningkatan UI/UX mobile di Mapping, Market Intel (heatmap), dan Journal: target sentuh minimum 42px, batas ukuran label lebih terbaca, dan kontras kartu yang lebih bersih."
   ],
-  "version": "2.0.0-pro.506",
-  "versionCode": 950506,
-  "sha256": "9226058feed9838d8dd18824f2048517ad150b12c83ee22905a1086b04306259"
+  "version": "2.0.0-pro.507",
+  "versionCode": 950507,
+  "sha256": "14cd81fd8071a0c15c3f07f119e28405c7d008583ceb434fb90579a77996ae0a"
 }
