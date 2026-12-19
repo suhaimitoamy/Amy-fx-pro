@@ -1,264 +1,56 @@
-# Bab 03 · Sama-sama dapat 5 pip. Kenapa hasilnya beda?
+# Bab 03 · Lot, Leverage, Margin, Balance, dan Equity
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 1 · Fondasi trading · Lot, leverage, margin, balance dan equity
 
-> Kita memakai dua akun simulasi XAU/USD dalam USD. Semua harga rekaan dan waktu dalam WITA. Harga beli dan jual sudah memperhitungkan spread. Kita kesampingkan komisi, biaya inap dan selisih eksekusi agar bisa mengikuti perubahan akun satu per satu.
+## 1. Pengertian Lot dan Nilai Kontrak XAU/USD
+**Lot** adalah satuan ukuran volume transaksi pada trading. Pada mayoritas broker XAU/USD, ukuran **1,00 lot standar** setara dengan **100 troy ounce emas**.
 
-## Kita buka hasil transaksi
+Artinya, untuk setiap perubahan harga emas sebesar **$1,00** (10 pip atau 100 point):
 
-Ini dua transaksi yang kita tinggalkan di akhir [Bab 02](02-bid-ask-spread-pip-dan-point.md). Saya sudah membuka hasilnya di baris terakhir. Coba perhatikan baris mana yang pertama kali membuat catatan kita berbeda.
+| Ukuran Lot | Jumlah Emas | Perubahan Nilai per $1,00 | Perubahan Nilai per 1 Pip ($0,10) |
+| --- | --- | --- | --- |
+| **1,00 lot** (Standar) | 100 oz | **$100,00** | $10,00 |
+| **0,10 lot** (Mini) | 10 oz | **$10,00** | $1,00 |
+| **0,01 lot** (Mikro) | 1 oz | **$1,00** | $0,10 |
 
-| Catatan BUY | HP kamu | HP saya |
-|---|---:|---:|
-| Beli pukul 09.10 | 2.415,20 | 2.415,20 |
-| Jual kembali pukul 09.14 | 2.415,70 | 2.415,70 |
-| Selisih | +5 pip | +5 pip |
-| Volume | 0,01 lot | 0,10 lot |
-| Hasil | **+0,50 USD** | **+5,00 USD** |
+Inilah sebabnya dua trader yang sama-sama menangkap kenaikan harga emas sebesar **0,50 (5 pip)** bisa memperoleh hasil uang yang sangat berbeda: trader dengan **0,01 lot** mendapat **$0,50**, sedangkan trader dengan **0,10 lot** mendapat **$5,00**.
 
-Kalau saya menutupi dua baris terakhir dan hanya memperlihatkan chart, bisakah kamu membedakan transaksi kita?
+## 2. Pengertian Leverage dan Margin
+Harga 1 troy ounce emas berada di kisaran ribuan dolar. Tanpa fasilitas daya ungkit, membuka 1,00 lot (100 oz) pada harga **2.400,00** akan membutuhkan modal penuh sebesar **$240.000**.
 
-Bahkan kalau kamu tahu persis kapan kita masuk dan keluar, kamu masih akan melihat perjalanan harga yang sama. Di Bab 01, temanmu mengira kalau emas turun dua dolar, posisi SELL miliknya pasti menghasilkan dua dolar. Sekarang kita punya informasi yang waktu itu belum dia berikan. Kita tahu ukuran posisinya.
+- **Leverage** adalah fasilitas daya ungkit dari broker (misalnya `1:100` atau `1:500`) yang memungkinkan trader membuka posisi besar menggunakan jaminan modal yang lebih kecil.
+- **Margin** adalah **uang jaminan** yang sementara dikunci oleh broker dari saldo akun selama posisi terbuka.
 
-Mari kita cari tahu bagaimana angka **0,01** di HP kamu akhirnya menjadi **0,50 dolar**.
+Rumus sederhana margin:
 
-## Satu lot mewakili berapa banyak emas?
+`Margin = (Jumlah Lot × Ukuran Kontrak × Harga) ÷ Leverage`
 
-Di Bab 02 kita membuka *Properties* untuk memeriksa jumlah angka di belakang koma. Sekarang buka lagi rincian simbol yang sama. Kali ini cari tulisan **Contract size** atau ukuran kontrak.
+Contoh pada XAU/USD harga **2.400,00**, ukuran kontrak **100 oz**, volume **0,01 lot**, dan leverage **1:100**:
+`Margin = (0,01 × 100 × 2.400,00) ÷ 100 = $24,00`
 
-Di simulator Amy FX Pro, kita memakai ukuran kontrak berikut.
+**Penting:** Leverage **tidak mengubah besar untung atau rugi per pip**. Nilai untung/rugi sepenuhnya ditentukan oleh **ukuran lot** dan **jarak pergerakan harga**. Leverage tinggi hanya memperkecil jumlah margin yang dikunci, namun berbahaya jika disalahgunakan untuk membuka lot terlalu besar.
 
-> XAU/USD · 1,00 lot mewakili 100 troy ounce emas.
+## 3. Balance, Equity, Free Margin, dan Margin Level
+Di jendela *Trade* MT5 terdapat empat indikator kondisi akun yang saling berkaitan:
 
-*Lot* adalah satuan untuk menyatakan ukuran posisi. Ukuran kontrak memberi tahu kita berapa banyak unit yang diwakili satu lot. Ingat kontrak selisih harga dari Bab 01? Kita memakai jumlah emas itu untuk menghitung pengaruh perubahan harga pada akun. Kita tidak menerima emas batangan.
+| Istilah | Pengertian |
+| --- | --- |
+| **Balance** | Saldo akun dari transaksi yang **sudah ditutup** (*realized*). Tidak ikut naik-turun selama posisi masih berjalan. |
+| **Equity** | Nilai akun **saat ini secara nyata**: `Balance + Profit/Loss Berjalan`. |
+| **Free Margin** | Sisa dana yang masih bebas untuk menahan kerugian atau membuka posisi baru: `Equity − Margin`. |
+| **Margin Level** | Rasio ketahanan akun dalam persen: `(Equity ÷ Margin) × 100%`. |
 
-Coba baca 0,01 lot sebagai seperseratus lot. Kalau satu lot penuh mewakili 100 troy ounce, berapa banyak yang diwakili seperseratusnya?
+Ketika posisi sedang rugi berjalan (*floating minus*), angka **Equity** dan **Free Margin** akan terus turun meskipun **Balance** masih terlihat utuh. Jika **Margin Level** turun melewati batas *Stop Out* broker (biasanya 20%–50%), broker akan menutup posisi secara paksa untuk mencegah saldo menjadi negatif.
 
-**0,01 × 100 = 1 troy ounce.**
+## 4. Contoh Hubungan Lot, Jarak Harga, dan Risiko
+Misalkan sebuah akun memiliki **Balance $1.000** dengan risiko maksimal **1% per transaksi ($10,00)**:
+- Jika jarak *Stop Loss* adalah **$2,00** (20 pip):
+  - Memakai **0,10 lot** → kerugian = `0,10 × 100 × $2,00 = $20,00` (terlalu besar, 2% akun).
+  - Memakai **0,05 lot** → kerugian = `0,05 × 100 × $2,00 = $10,00` (tepat **1%** akun).
+- Jika jarak *Stop Loss* melebar menjadi **$5,00** (50 pip):
+  - Untuk tetap merisikokan **$10,00**, ukuran lot harus diperkecil menjadi **0,02 lot** (`0,02 × 100 × $5,00 = $10,00`).
 
-Sekarang giliran HP saya. 0,10 lot itu sepersepuluh lot. Sepersepuluh dari 100 berarti **10 troy ounce**.
-
-Kita sudah tahu harga naik dari 2.415,20 ke 2.415,70. Selisihnya 0,50 USD untuk **setiap** troy ounce. Kata “setiap” itu yang tadi belum kita pakai.
-
-- Posisi kamu mewakili 1 troy ounce. Kamu mendapat 1 × 0,50 = **0,50 USD**.
-- Posisi saya mewakili 10 troy ounce. Saya mendapat 10 × 0,50 = **5,00 USD**.
-
-Kamu bisa mulai dari pip juga. Dalam pelajaran kita, 1 pip emas berarti perubahan harga 0,10 USD per troy ounce. Pada volume kamu, setiap pip mengubah hasil sebesar 0,10 USD. Pada volume saya, setiap pip mengubah hasil sebesar 1,00 USD.
-
-Sekarang coba jawab tanpa melihat kolom hasil. Kalau saya mengecilkan volume saya menjadi **0,02 lot**, lalu mengulang transaksi yang sama, berapa hasil saya untuk 5 pip tadi?
-
-<details>
-<summary>Periksa dari jumlah emas yang diwakili</summary>
-
-0,02 lot mewakili 2 troy ounce. Setiap pip mengubah hasil sebesar 2 × 0,10 = 0,20 USD. Lima pip menghasilkan **1,00 USD**.
-
-Kalau jawabanmu 0,20 USD, kamu sudah menemukan nilai satu pip untuk posisi itu. Masih ada empat pip lagi yang belum ikut kamu hitung.
-
-</details>
-
-Saya ingin kamu menyimpan satu kebiasaan dari sini. Saat melihat angka lot di tangkapan layar orang lain, cari juga ukuran kontraknya. Kita bisa menghitung cepat tadi karena kedua akun memakai spesifikasi yang sama. Kalau spesifikasinya belum diketahui, angka lot saja belum cukup.
-
-## Kita putar ulang empat menit itu
-
-Tadi kita langsung membuka hasil akhirnya. Sekarang saya ingin memperlihatkan apa yang terjadi pada uang di akun saya **sebelum** transaksi selesai.
-
-Kita pakai HP saya saja. Volume tetap 0,10 lot. Saldo awal 1.000,00 USD. Hanya ada satu posisi dan tidak ada setoran atau penarikan selama latihan. Saya tambahkan satu titik pengamatan di tengah perjalanan tadi.
-
-Pukul 09.10 saya membeli di Ask 2.415,20. Saat itu Bid masih 2.415,00. Coba ingat lagi, kalau langsung saya tutup, angka mana yang saya dapat?
-
-Saya akan menjual kembali di 2.415,00. Selisihnya −0,20 per troy ounce. Karena posisi saya mewakili 10 troy ounce, layar langsung menunjukkan **−2,00 USD**.
-
-Sekarang lihat bagian akun di bawah posisi itu.
-
-| Pukul 09.10 · Sesaat setelah BUY | USD |
-|---|---:|
-| Balance | 1.000,00 |
-| Hasil posisi terbuka | −2,00 |
-| Equity | 998,00 |
-
-“Kalau tadi sudah minus dua dolar, kenapa saldo saya masih seribu?”
-
-Coba bayangkan kamu menekan tombol tutup tepat saat itu. Dengan asumsi harga tidak berubah, berapa yang akan tersisa di akun?
-
-998,00 USD. Kamu baru saja membaca arti *equity* dari layar itu.
-
-**Balance** menunjukkan saldo yang sudah dibukukan. Selama BUY kita masih terbuka, hasilnya masih bisa berubah. Angka yang bergerak itu disebut *floating profit/loss*, yaitu laba atau rugi berjalan.
-
-**Equity** menunjukkan nilai akun saat ini setelah memperhitungkan hasil yang masih berjalan. Dalam simulasi kita, cukup tambahkan hasil berjalan beserta tandanya ke balance.
-
-Saya majukan waktunya dua menit. Bid sekarang **2.414,70**. Jangan tutup posisinya dulu.
-
-Coba isi sendiri tiga baris tadi. Mulailah dari harga yang saya bayar saat membeli. Kalau kamu memilih 2.415,00 sebagai titik awal, lihat lagi sisi harga yang kita pakai untuk membuka BUY.
-
-<details>
-<summary>Lihat akun pukul 09.12</summary>
-
-Harga jual sekarang 2.414,70. Harga beli tadi 2.415,20. Selisihnya −0,50 per troy ounce, sehingga hasil berjalan saya −0,50 × 10 = **−5,00 USD**.
-
-| Pukul 09.12 · BUY masih terbuka | USD |
-|---|---:|
-| Balance | 1.000,00 |
-| Hasil posisi terbuka | −5,00 |
-| Equity | 995,00 |
-
-Kalau kamu mendapat 993,00, coba ceritakan dari mana angka itu datang. Mungkin kamu mulai dari 998,00 lalu mengurangi 5,00 lagi.
-
-Perhatikan bahwa −5,00 adalah seluruh selisih sejak saya membeli. Dua dolar yang terlihat pukul 09.10 sudah termasuk di dalamnya. Dari 09.10 ke 09.12, nilai akun saya berkurang lagi sebesar tiga dolar.
-
-</details>
-
-## Tepat sebelum dan sesudah saya menutup posisi
-
-Pukul 09.14 Bid mencapai 2.415,70. Kita sudah tahu hasilnya dari tabel pertama. Sekarang saya ingin kamu memperhatikan sesuatu yang lebih kecil. Saya akan menghentikan layar tepat sebelum saya menutup BUY, lalu sekali lagi sesudahnya. Harga tetap sama.
-
-| Tepat sebelum ditutup | USD |
-|---|---:|
-| Balance | 1.000,00 |
-| Hasil posisi terbuka | +5,00 |
-| Equity | 1.005,00 |
-
-Kalau keuntungan lima dolar itu sekarang masuk ke balance, apakah equity ikut naik lagi menjadi 1.010,00?
-
-<details>
-<summary>Tutup BUY dan bandingkan kedua layar</summary>
-
-| USD | Sebelum | Sesudah |
-|---|---:|---:|
-| Balance | 1.000,00 | 1.005,00 |
-| Hasil posisi terbuka | +5,00 | 0,00 |
-| Equity | 1.005,00 | 1.005,00 |
-
-Ikuti lima dolarnya. Sebelum ditutup, kamu menemukannya di hasil berjalan. Sesudah ditutup, kamu menemukannya di balance. Kalau kamu menambahkannya lagi ke equity, keuntungan yang sama akan tercatat dua kali.
-
-Sekarang mundur ke pukul 09.12. Kalau saya menutup posisi saat rugi lima dolar, balance saya menjadi **995,00 USD**. Hasil berjalan kembali nol dan equity tetap 995,00 USD. Pada jalur itu posisi saya sudah selesai. Kenaikan pukul 09.14 tidak lagi mengubah akun saya.
-
-</details>
-
-Kita bisa melihat harga pukul 09.14 karena ini pemutaran ulang. Saat berada di pukul 09.12, kamu belum tahu apa yang akan terjadi dua menit kemudian. Dari angka 995,00 kita bisa menjelaskan kondisi akun saat itu. Angka tersebut tidak memberi tahu kita apakah harga akan kembali naik.
-
-## Bagaimana saldo seribu dolar bisa membuka posisi sebesar itu?
-
-Sekarang coba periksa lagi ukuran posisi saya. Tadi saya membeli di 2.415,20 dan posisi saya mewakili 10 troy ounce. Kalau saya kalikan keduanya, hasilnya **24.152,00 USD**. Coba bandingkan dengan saldo awal saya.
-
-Dari mana datangnya dua puluh empat ribu dolar itu?
-
-Kamu tidak akan menemukannya di riwayat setoran. Angka itu adalah nilai emas yang menjadi dasar perhitungan kontrak saya saat masuk. Untuk membuka posisi dalam model ini, sebagian dana akun dipakai sebagai jaminan. Di layar akun, jaminan yang sedang digunakan itu disebut **margin**.
-
-Sekarang saya buka satu pengaturan yang tadi belum kita perlukan. *Leverage* akun simulasi saya **1:100**. Untuk kontrak latihan ini, setiap 100 USD nilai posisi membutuhkan 1 USD jaminan. Jadi berapa bagian dari dana akun yang digunakan?
-
-24.152,00 ÷ 100 = **241,52 USD**.
-
-Mari kembali ke layar pukul 09.12, saat BUY saya masih rugi lima dolar. Saya buka dua baris lagi.
-
-| Pukul 09.12 · BUY 0,10 lot | USD |
-|---|---:|
-| Balance | 1.000,00 |
-| Hasil posisi terbuka | −5,00 |
-| Equity | 995,00 |
-| Margin | 241,52 |
-| Free Margin | 753,48 |
-
-Coba tunjuk angka yang menunjukkan berapa kerugian saya saat itu. Kalau kamu menunjuk 241,52, lihat apa yang terjadi ketika saya menutup posisi di Bid 2.414,70.
-
-<details>
-<summary>Tutup posisi di 2.414,70 dan perhatikan jaminannya</summary>
-
-| USD | Sebelum | Sesudah |
-|---|---:|---:|
-| Balance | 1.000,00 | 995,00 |
-| Equity | 995,00 | 995,00 |
-| Margin | 241,52 | 0,00 |
-| Free Margin | 753,48 | 995,00 |
-
-Posisi sudah ditutup. Jaminan untuk posisi itu tidak diperlukan lagi. Yang mengurangi saldo saya hanya kerugian 5,00 USD.
-
-*Free margin* adalah bagian equity yang masih tersedia setelah memperhitungkan margin yang digunakan. Saat posisi terbuka tadi, 995,00 − 241,52 = **753,48 USD**. Ketika seluruh jaminan dilepas, free margin kembali sama dengan equity karena tidak ada posisi atau pesanan lain.
-
-Kalau kamu mengurangi margin langsung dari balance dan mendapat 758,48, lihat lagi lima dolar yang masih mengambang sebelum posisi ditutup. Itu sebabnya kita mulai dari equity.
-
-</details>
-
-Margin juga tidak menetapkan batas kerugian posisi. Kalau harga terus bergerak melawan BUY, kerugian bisa melebihi jaminan posisi tersebut. Pada akun riil, broker bisa menutup posisi secara otomatis ketika kondisi margin akun mencapai batas yang ditetapkan. Kita tidak menggunakan satu angka batas untuk semua broker.
-
-## Kita ubah satu angka setiap kali
-
-Saya kembalikan simulator ke pukul 09.12, sebelum posisi ditutup. Kita buat beberapa salinan transaksi dari awal. Di semua salinan, harga beli 2.415,20 dan Bid sekarang 2.414,70. Saldo awal tetap 1.000,00 USD.
-
-### Percobaan pertama · Ubah volume
-
-Biarkan leverage di 1:100. Geser volume dari 0,01 ke 0,10 lot. Menurut kamu, baris mana yang ikut membesar sepuluh kali lipat? Apakah balance ikut berubah?
-
-<details>
-<summary>Bandingkan ukuran posisi pada harga yang sama</summary>
-
-| Akun simulasi | 0,01 lot | 0,10 lot |
-|---|---:|---:|
-| Jumlah troy ounce | 1 | 10 |
-| Selisih harga | −5 pip | −5 pip |
-| Hasil berjalan (USD) | −0,50 | −5,00 |
-| Balance (USD) | 1.000,00 | 1.000,00 |
-| Equity (USD) | 999,50 | 995,00 |
-| Margin (USD) | 24,15 | 241,52 |
-| Free Margin (USD) | 975,35 | 753,48 |
-
-Posisi kedua mewakili sepuluh kali lebih banyak emas. Nilai uang per pip dan besarnya kerugian ikut menjadi sepuluh kali lipat. Jaminan juga mengikuti ukuran posisi. Di layar, nilai uang dibulatkan sampai dua angka di belakang koma.
-
-Di awal bab kita melihat volume besar memperbesar keuntungan. Di sini volume yang sama memperbesar kerugian, padahal jaraknya tetap lima pip.
-
-</details>
-
-### Percobaan kedua · Kunci volume, ubah leverage
-
-Pertahankan 0,10 lot. Kita bandingkan dua akun simulasi dengan leverage 1:100 dan 1:500. Sebelum membuka tabel, coba pilih apa yang menurutmu terjadi pada kerugian lima dolar tadi.
-
-- Kerugian menjadi 25 dolar.
-- Kerugian tetap 5 dolar.
-- Kerugian mengecil menjadi 1 dolar.
-
-<details>
-<summary>Periksa jumlah emas yang masih diwakili posisi kita</summary>
-
-| Akun simulasi | 1:100 | 1:500 |
-|---|---:|---:|
-| Volume | 0,10 lot | 0,10 lot |
-| Jumlah troy ounce | 10 | 10 |
-| Hasil berjalan (USD) | −5,00 | −5,00 |
-| Equity (USD) | 995,00 | 995,00 |
-| Margin (USD) | 241,52 | 48,30 |
-| Free Margin (USD) | 753,48 | 946,70 |
-
-Saat menghitung kerugian tadi, kita mengalikan 0,50 dengan 10 troy ounce. Coba tunjuk bagian mana dari perkalian itu yang berubah ketika kita mengganti leverage.
-
-Tidak ada. Kita masih memegang posisi dengan ukuran yang sama. Kerugian tetap **5,00 USD**.
-
-Angka 500 baru kita pakai ketika menghitung jaminan. Nilai posisi saat masuk 24.152,00 USD. Dibagi 500, hasilnya 48,304 USD, ditampilkan sebagai **48,30 USD**. Karena lebih sedikit dana yang digunakan sebagai jaminan, free margin bertambah. Equity kedua akun tetap sama.
-
-</details>
-
-“Kalau begitu, kenapa orang bilang leverage tinggi bisa berbahaya?”
-
-Saya ingin kamu melihat dua tiket berikut. Perhatikan apa yang bisa dilakukan seseorang ketika kebutuhan jaminannya mengecil.
-
-| Tiket | A | B |
-|---|---:|---:|
-| Leverage | 1:100 | 1:500 |
-| Volume | 0,02 lot | 0,10 lot |
-| Margin | 48,30 USD | 48,30 USD |
-
-Kedua tiket memakai harga yang sama seperti tadi. Kalau kamu hanya melihat jaminannya, kedua posisi tampak sama besar. Sekarang tutup baris margin dengan jari. Dari dua baris yang tersisa, mana yang kamu perlukan untuk menghitung dampak penurunan lima pip?
-
-<details>
-<summary>Buka hasil tiket A dan B</summary>
-
-Tiket A mewakili 2 troy ounce. Turun 0,50 per troy ounce berarti **rugi 1,00 USD**.
-
-Tiket B mewakili 10 troy ounce. Turun 0,50 per troy ounce berarti **rugi 5,00 USD**.
-
-Dengan jaminan yang sama, akun B bisa membuka posisi lima kali lebih besar dalam simulasi ini. Begitu kita menggunakan kelonggaran itu untuk memperbesar volume, setiap pip ikut membawa dampak yang lebih besar ke akun.
-
-</details>
-
-Sekarang kamu tahu kenapa saya tidak memakai angka free margin untuk memutuskan berapa lot yang layak dibuka. Angka itu menjelaskan dana yang masih tersedia untuk jaminan. Berapa kerugian yang sanggup kita tanggung adalah pertanyaan tersendiri. Kita akan menghitung ukuran posisi berdasarkan batas risiko ketika sudah belajar menentukan di mana sebuah rencana harus dibatalkan.
+Jadi, **ukuran lot tidak boleh selalu tetap**, melainkan disesuaikan dengan jarak *Stop Loss* agar nilai risiko uang tetap terkendali.
 
 ## Ada yang keliru di layar ini
 

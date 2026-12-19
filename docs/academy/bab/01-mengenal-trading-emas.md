@@ -1,155 +1,53 @@
-# Bab 01 · Angka emas naik. Siapa yang untung?
+# Bab 01 · Mengenal Trading Emas (XAU/USD)
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 1 · Fondasi trading
 
-> Kita akan mencoba dua posisi di simulator XAU/USD. Semua harga dalam cerita ini rekaan. Kamu tidak perlu membuka akun atau menyetor uang.
+## 1. Pengertian XAU/USD
+Dalam dunia perdagangan keuangan, emas diperdagangkan menggunakan simbol **XAU/USD**. Simbol ini menunjukkan harga **1 troy ounce emas** (sekitar 31,1035 gram) yang dinyatakan dalam **Dolar Amerika Serikat (USD)**.
 
-## Dua layar di meja yang sama
+Jika layar grafik menampilkan angka **2.400,00**, artinya harga 1 troy ounce emas saat itu bernilai **$2.400,00**. Ketika angka naik menjadi **2.403,00**, nilai emas terhadap Dolar AS naik sebesar **$3,00 per troy ounce**.
 
-Bayangkan kita sedang duduk berdampingan. Di depan kita ada dua HP. Keduanya menampilkan grafik emas yang persis sama.
+Trading emas **tidak sama dengan menyimpan emas batangan di brankas**. Pada kontrak CFD atau Forex di MetaTrader 5 (MT5), trader memperdagangkan **selisih perubahan harga** tanpa menerima fisik logamnya.
 
-Di HP kamu, harga bergerak dari **2.400,00** ke **2.403,00**. Di HP saya juga begitu.
+## 2. Dua Arah Posisi: BUY dan SELL
+Keunggulan utama trading XAU/USD adalah peluang keuntungan tersedia baik saat harga naik maupun saat harga turun:
 
-Kamu menoleh dan bilang, “Emasnya naik tiga dolar.”
+| Arah Posisi | Kondisi Untung | Kondisi Rugi | Istilah Umum |
+| --- | --- | --- | --- |
+| **BUY** | Harga penutupan lebih **tinggi** dari harga masuk | Harga penutupan lebih **rendah** dari harga masuk | *Long* |
+| **SELL** | Harga penutupan lebih **rendah** dari harga masuk | Harga penutupan lebih **tinggi** dari harga masuk | *Short* |
 
-Saya setuju.
+Kenaikan harga emas tidak otomatis berarti semua trader untung. Trader yang membuka posisi **BUY** akan memperoleh keuntungan saat harga naik, sedangkan trader yang membuka posisi **SELL** justru mengalami kerugian pada pergerakan yang sama.
 
-Lalu saya tanya, “Kalau posisi kita ditutup sekarang, siapa yang untung?”
+## 3. Membedakan Harga Masuk, Harga Keluar, dan Harga Saat Ini
+Setiap transaksi selalu terdiri dari dua titik harga yang membentuk hasil akhir:
+1. **Harga Masuk (*Open Price*):** Harga ketika posisi pertama kali dibuka.
+2. **Harga Saat Ini (*Current Price*):** Harga yang bergerak di layar selama posisi masih berjalan (*floating*).
+3. **Harga Keluar (*Close Price*):** Harga ketika posisi ditutup, baik secara manual maupun karena menyentuh *Stop Loss* (SL) atau *Take Profit* (TP).
 
-Coba jawab dulu sebelum membuka catatan transaksi.
+Hasil transaksi **baru menjadi nyata (*realized*)** setelah posisi ditutup. Sebelum ditutup, angka untung atau rugi yang terlihat di layar masih dapat berubah sewaktu-waktu mengikuti pergerakan pasar.
 
-- Kita berdua untung karena harga naik.
-- Yang lebih dulu membuka posisi pasti untung.
-- Saya mau lihat dulu posisi yang kita buka.
+## 4. Faktor yang Menggerakkan Harga XAU/USD
+Sebagai aset lindung nilai global sekaligus pasangan terhadap Dolar AS, XAU/USD dipengaruhi oleh beberapa pendorong utama:
+- **Kekuatan Dolar AS (DXY):** Karena emas dihargai dalam USD, pelemahan Dolar AS umumnya mendorong harga XAU/USD naik, sedangkan penguatan Dolar AS cenderung menekannya turun.
+- **Suku Bunga & Kebijakan The Fed:** Kenaikan suku bunga membuat imbal hasil obligasi AS lebih menarik dibandingkan emas yang tidak menghasilkan bunga.
+- **Data Ekonomi Penting:** Rilis inflasi (CPI), ketenagakerjaan (NFP), dan pernyataan bank sentral (FOMC) sering memicu lonjakan volatilitas tajam pada XAU/USD.
+- **Ketegangan Geopolitik:** Saat ketidakpastian global meningkat, pelaku pasar cenderung memindahkan dana ke emas sebagai aset aman (*safe haven*).
 
-<details>
-<summary>Buka catatan transaksi di kedua HP</summary>
+## 5. Contoh Perubahan Nilai Posisi pada XAU/USD
+Perhatikan dua skenario berbeda pada pergerakan harga yang sama, yaitu dari **2.400,00** ke **2.403,00**:
+- **Posisi BUY dibuka di 2.400,00 lalu ditutup di 2.403,00:** Selisih harga = `2.403,00 − 2.400,00 = +3,00` per troy ounce (**untung**, sebelum biaya *spread* atau komisi).
+- **Posisi SELL dibuka di 2.400,00 lalu ditutup di 2.403,00:** Selisih harga = `2.400,00 − 2.403,00 = −3,00` per troy ounce (**rugi**, ditambah biaya *spread* atau komisi).
 
-| Catatan simulator | HP kamu | HP saya |
-|---|---:|---:|
-| Posisi | BUY | SELL |
-| Harga buka | 2.400,00 | 2.400,00 |
-| Harga tutup | 2.403,00 | 2.403,00 |
+Semakin besar ukuran kontrak (lot) yang dibuka, semakin besar pula nilai uang yang dihasilkan atau hilang dari setiap pergerakan harga **$1,00**.
 
-Kalau kamu memilih jawaban ketiga, itulah informasi yang tadi saya sembunyikan. Kita masuk pada harga yang sama, bahkan pada waktu yang sama. Coba lihat satu baris yang berbeda.
+## 6. Peran Grafik dan Rencana Sebelum Membuka Posisi
+Sebelum menekan tombol BUY atau SELL di platform trading, arah transaksi harus selalu didasarkan pada alasan yang jelas, bukan sekadar menebak:
+- Tentukan **arah utama** pergerakan harga dari grafik.
+- Tentukan **batas kerugian maksimal (*Stop Loss*)** jika harga bergerak berlawanan.
+- Tentukan **target keuntungan (*Take Profit*)** secara realistis.
 
-Kamu membuka BUY. Saya membuka SELL. Dengan harga buka dan tutup di atas, sebelum biaya, hasilmu positif dan hasil saya negatif.
-
-</details>
-
-Kenapa saya bisa memilih SELL? Kalau kamu pernah membeli emas di toko, mungkin kamu berpikir, “Saya harus punya emas dulu, dong, baru bisa menjualnya?”
-
-Pertanyaan itu penting. Mari kita lihat apa yang sebenarnya ada di layar HP tadi.
-
-## Saat kamu membaca XAU/USD
-
-Kalau pernah menukar rupiah ke dolar, kamu sudah mengenal pertukaran mata uang. Istilah *foreign exchange* atau Forex merujuk pada pertukaran semacam itu. Di platform trading kamu mungkin melihat EUR/USD dan XAU/USD berdampingan. EUR adalah euro, sedangkan XAU mewakili emas. Itu sebabnya kita perlu membaca simbolnya sebelum menyimpulkan apa yang sedang diperdagangkan.
-
-Pernah memperhatikan papan harga di toko emas? Di sana biasanya ada dua keterangan yang kamu perlukan sebelum menilai sebuah angka. Harganya dalam mata uang apa, dan untuk berat berapa?
-
-Hal yang sama perlu kamu perhatikan di chart.
-
-**USD** adalah dolar Amerika Serikat. Dalam contoh harga emas ini, angka yang kamu lihat menunjukkan berapa dolar AS untuk satu *troy ounce* emas. Itu satuan berat yang digunakan di pasar logam mulia.
-
-Coba baca lagi angka pertama di layar kita.
-
-> XAU/USD　2.400,00
-
-Kalau saya minta kamu membacanya keras-keras, kamu bisa bilang, “Harga acuannya dua ribu empat ratus dolar AS per troy ounce.”
-
-Sekarang saya tutup bagian saldo di layar kamu. Dari angka 2.400,00 tadi, bisakah kamu tahu berapa uang yang ada di akunmu?
-
-Belum. Kita baru membaca **harga satu unit emas**. Besar kecilnya posisi yang kamu buka juga belum terlihat. Simpan dulu perbedaan ini. Nanti kita akan menggunakannya untuk memeriksa sebuah tangkapan layar yang kelihatannya meyakinkan.
-
-## Bagaimana saya bisa membuka SELL tanpa memiliki emas?
-
-Di toko, kamu bisa pulang membawa emas. Di simulator kita, produk yang dicontohkan adalah kontrak selisih harga atau *contract for difference* (CFD) atas emas.
-
-Ketika kamu membuka kontrak ini, tidak ada emas batangan yang berpindah ke tanganmu. Hasil kontraknya mengikuti selisih harga saat kamu membuka dan menutup posisi, arah yang kamu pilih, serta ukuran posisinya. Biaya transaksi ikut memengaruhi hasil akhir.
-
-Itulah mengapa saya bisa membuka posisi SELL meskipun saya tidak memiliki emas fisik.
-
-Mari kembali ke dua HP tadi. Kali ini saya ingin kamu membacanya dari sisi saya.
-
-Saya membuka SELL pada 2.400,00. Agar pergerakan harga menguntungkan posisi saya sebelum biaya, saya perlu menutupnya pada harga **lebih rendah** dari 2.400,00.
-
-Sayangnya, tadi kita menutup posisi di 2.403,00. Harga justru bergerak tiga dolar per troy ounce melawan posisi saya.
-
-Sekarang coba ubah satu hal saja. Harga bukanya tetap. Arah kita juga tetap. Kita ganti harga tutupnya.
-
-<details>
-<summary>Putar ulang sampai harga tutup 2.397,00. Sebelum dibuka, pilih HP mana yang hasilnya positif.</summary>
-
-Kali ini posisi SELL saya yang diuntungkan. Dari 2.400,00 ke 2.397,00, harga turun tiga dolar per troy ounce. Posisi BUY kamu mengalami pergerakan yang merugikan dengan jarak yang sama.
-
-Kalau tadi kamu masih memilih BUY, coba tutup kolom hasil dan baca kedua angka dari kiri ke kanan. Mana yang lebih besar, harga saat masuk atau saat keluar? Setelah itu baru periksa arah posisinya.
-
-</details>
-
-Kita sengaja memakai harga transaksi yang sudah ditentukan dan mengabaikan biaya sejenak supaya kamu bisa melihat pengaruh arah dengan jelas. Dalam transaksi riil, CFD memiliki risiko tinggi. Penggunaan leverage dapat memperbesar kerugian. Di bab ini kita cukup menggunakan simulasi.
-
-## Siapa yang menerima transaksi kita?
-
-Coba lihat lagi kedua HP itu. Di layar ada nama aplikasi, nama perusahaan, dan nomor akun. Ketiganya punya fungsi yang berbeda.
-
-Misalnya kamu menggunakan MetaTrader 5 atau MT5. Di sana kamu bisa melihat chart, memilih akun, dan mengirim instruksi transaksi. Itulah yang kita sebut **platform**.
-
-Perusahaan yang menyediakan akun trading serta menetapkan ketentuan produk dan pelaksanaan order disebut **broker**. Di akun yang terhubung, kamu bisa memeriksa posisi yang terbuka dan melihat riwayat transaksi.
-
-Sekarang bayangkan kamu membuka Mapping di Amy FX Pro. Sebuah area BUY muncul. Setelah itu kamu membuka daftar posisi di akun demo MT5. Daftarnya kosong.
-
-Apakah aplikasinya bermasalah?
-
-<details>
-<summary>Periksa apa yang sudah terjadi</summary>
-
-Kamu baru melihat area yang dipantau di Mapping. Belum ada instruksi yang kamu kirim ke broker. Wajar kalau daftar posisi masih kosong.
-
-Bahkan ketika kamu menekan **Pantau posisi** di Amy FX Pro, yang aktif adalah pemantauan di aplikasi. Untuk memastikan ada transaksi yang benar-benar terlaksana, periksa catatan eksekusi di akun broker yang sesuai.
-
-</details>
-
-Satu hal lagi sebelum kita meninggalkan layar akun. Ingat tangkapan layar yang saya janjikan tadi?
-
-## Saldo siapa yang lebih besar?
-
-Dua teman mengirimkan gambar layar akun kepada kamu. Saya salin bagian yang terlihat.
-
-| Akun A | Akun B |
-|---:|---:|
-| 5.000,00 | 80,00 |
-
-Kelihatannya mudah. Angka di kiri jauh lebih besar.
-
-Tapi saya sengaja memotong beberapa huruf di sebelah angka itu. Coba buka gambar lengkapnya.
-
-<details>
-<summary>Tampilkan satuan saldo</summary>
-
-| Akun A | Akun B |
-|---:|---:|
-| 5.000,00 USC | 80,00 USD |
-
-Dalam contoh akun ini, USC berarti sen dolar AS. Seratus USC setara dengan satu USD. Jadi 5.000 USC setara dengan 50 USD.
-
-Setelah satuannya disamakan, **akun B menampilkan nilai yang lebih besar**. Selisihnya 30 USD.
-
-</details>
-
-Sekarang saya beri kamu satu informasi terakhir. Di sudut atas akun B tertulis **Demo**.
-
-Kalau temanmu bertanya apakah ia bisa menarik 80 dolar dari saldo latihan itu, apa jawabanmu?
-
-Dana di akun demo bersifat virtual. Kamu bisa berlatih membuka dan menutup posisi, lalu melihat hasilnya di layar. Saldo latihan itu tidak bisa kamu tarik sebagai uang riil.
-
-Perhatikan bagaimana kesimpulan kita berubah dua kali. Pertama ketika satuannya terlihat. Kedua ketika jenis dananya diketahui.
-
-Itulah alasan saya membiasakan diri membaca dua hal sebelum melihat besar saldo.
-
-1. **Dananya virtual atau riil?** Cari penanda Demo atau Real pada akun yang sedang aktif.
-2. **Satuannya apa?** Periksa mata uang akun serta spesifikasi produk. Pada akun Cent tertentu saldo ditampilkan dalam sen. Nama Standard dan Cent serta ukuran kontraknya bisa berbeda antarbroker.
-
-Kalau akun Cent memakai uang riil, kerugiannya juga riil. Kamu tidak punya kewajiban berpindah dari Demo ke Cent lalu ke Standard untuk melanjutkan Academy. Semua latihan di sini bisa kamu selesaikan dengan simulasi.
+Dengan memisahkan antara arah pergerakan grafik dan posisi yang dibuka, pembacaan untung-rugi menjadi objektif dan terukur.
 
 ## Sekarang giliranmu membaca layar
 
