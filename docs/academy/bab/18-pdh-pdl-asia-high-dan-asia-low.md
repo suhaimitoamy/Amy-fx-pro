@@ -1,166 +1,62 @@
-# Bab 18 · PDH, PDL, Asia High dan Asia Low
+# Bab 18 · PDH, PDL, Asia High, dan Asia Low
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 3 · Liquidity · PDH, PDL, Asia High dan Asia Low
 
-## 1. Jam mana yang mengikat sebuah ekstrem?
-**Previous Day High (PDH)** dan **Previous Day Low (PDL)** mengambil ekstrem hari perdagangan yang telah selesai. **Asia High** dan **Asia Low** mengikuti jendela sesi yang dipilih. Tuliskan zona waktu, awal dan akhir pengamatan sebelum membandingkan dua grafik broker.
+## 1. Likuiditas Berbasis Periode Waktu
+Berbeda dari *swing high* dan *swing low* yang memerlukan konfirmasi tiga candle (tetangga kiri dan kanan), **likuiditas berbasis waktu** ditentukan oleh rentang jam tertentu. Begitu sebuah periode selesai, harga tertinggi dan terendahnya langsung terkunci sebagai acuan pasar—bahkan apabila titik ekstrem tersebut terjadi pada candle terakhir periode tanpa memiliki tetangga kanan yang lebih rendah atau lebih tinggi.
 
-## 2. Mengaudit catatan sesi
-Misalkan latihan memakai interval 08.00 hingga sebelum 13.00 WITA. Pada M15, candle 12.45 menyumbang data ketika selesai pukul 13.00. Candle yang dibuka pukul 13.00 berada di luar sampel. Jika pukul 11.00 hilang, beri tanda data kurang lengkap.
+Pada instrumen XAU/USD, empat level waktu utama yang rutin dipetakan adalah:
+- **PDH (*Previous Day High*):** Harga tertinggi hari perdagangan sebelumnya yang sudah selesai.
+- **PDL (*Previous Day Low*):** Harga terendah hari perdagangan sebelumnya yang sudah selesai.
+- **Asia High:** Harga tertinggi selama jendela sesi Asia yang sudah selesai.
+- **Asia Low:** Harga terendah selama jendela sesi Asia yang sudah selesai.
 
-High sesi yang sama dengan PDH cukup digambar sekali dengan dua label. Kesamaan angka memberi dua asal waktu, tanpa memberi tahu berapa banyak order yang tersedia.
+## 2. Pengukuran Jendela Sesi Asia dan Pengaruh *Daylight Saving Time* (DST)
+Perhitungan batas sesi Asia pada model lokal Amy FX Pro mengikuti interval waktu **`20.00` sampai `00.00` waktu New York**. Karena Indonesia (WITA, UTC+8) tidak menerapkan perubahan jam musim panas/dingin (*Daylight Saving Time*), padanan jam Asia dalam WITA bergeser satu jam mengikuti musim di New York:
 
-## 3. Lima belas menit yang mengubah garis Asia
+| Contoh Tanggal (WITA) | Musim New York | Jendela Perhitungan Asia (WITA) | Label Asia Killzone di Layar |
+|---|---|---|---|
+| **15 Juli 2026** | Musim Panas (EDT, UTC-4) | **08.00–12.00 WITA** | 09.00–12.00 WITA |
+| **16 Desember 2026** | Musim Dingin (EST, UTC-5) | **09.00–13.00 WITA** | 09.00–13.00 WITA |
 
-> Di [Bab 17](17-equal-high-dan-equal-low.md) kita menunggu candle kanan untuk mengonfirmasi swing. Sekarang siapkan jam di samping chart. Simulasi Bid XAU/USD M15, Rabu 16 Desember 2026. Semua waktu pada layar latihan dalam WITA.
+Pada bulan Juli, label di layar selama pukul `08.00–09.00` WITA masih menampilkan *Transisi Pra-Asia*, tetapi perhitungan ekstrem Asia **sudah dimulai sejak pukul `08.00` WITA**. Memulai penandaan pada pukul `09.00` WITA karena menunggu label layar berubah akan menghilangkan empat candle M15 pertama beserta potensi ekstrem sesi yang sebenarnya.
 
-## 4. Pukul 12.45 · Boleh saya menyimpan garisnya sekarang?
+Sebaliknya, candle berlabel waktu mulai **`08.45`** pada contoh Desember (`08.45–09.00` WITA) sudah **selesai** tepat ketika periode Asia Desember dimulai pukul `09.00`, sehingga tidak boleh dimasukkan ke dalam perhitungan ekstrem sesi tersebut.
 
-Seorang teman harus meninggalkan layar. Dia minta kamu menyimpan harga tertinggi dan terendah sesi Asia agar nanti dia bisa melihat apakah salah satu batasnya sudah dilewati.
+## 3. Membedakan Status Sementara, Penguncian, dan Status Pasca-Sesi
+Kesalahan paling sering dalam pemetaan sesi Asia terjadi akibat tidak memisahkan batas periode yang masih berkembang dari garis yang sudah terkunci. Perhatikan urutan tiga waktu pada contoh M15 XAU/USD Rabu, 16 Desember 2026 (`09.00–13.00` WITA):
 
-Dia mengirim potongan berikut. Setiap baris merangkum candle M15 yang **sudah selesai** dalam interval tersebut. Data lengkap sampai 12.45. Harga terakhir 2.505,00.
+| Waktu Pengamatan | Kejadian Candle M15 | Status Asia High | Status Asia Low | Keterangan Peta |
+|---|---|---|---|---|
+| **12.45 WITA** | Data selesai s.d. `12.45`; *high* `2.512,40`, *low* `2.495,60` | `2.512,40` (**sementara**) | `2.495,60` (**sementara**) | Tersisa 1 candle M15 (`12.45–13.00`); **belum terkunci** |
+| **13.00 WITA** | Candle `12.45–13.00` selesai (*high* `2.514,50`, *low* `2.501,20`) | **`2.514,50` (terkunci)** | **`2.495,60` (terkunci)** | Periode lengkap; lebar sesi akhir `18,90` (sebelumnya `16,80`) |
+| **13.15 WITA** | Candle `13.00–13.15` (*high* `2.516,00`, *close* `2.515,00`) | Tetap `2.514,50` (**terambil**) | Tetap `2.495,60` (**tersedia**) | Terjadi di luar sesi; mengubah **status**, bukan nilai batas |
 
-| Periode | High | Low |
-|---|---:|---:|
-| 08.45–09.00 | 2.516,80 | 2.493,00 |
-| 09.00–10.00 | 2.510,20 | 2.499,00 |
-| 10.00–11.00 | 2.512,40 | 2.497,80 |
-| 11.00–12.00 | 2.511,90 | 2.495,60 |
-| 12.00–12.45 | 2.512,20 | 2.498,00 |
+Perbandingan dua pergerakan harga tersebut memperjelas batas waktu:
+- Pukul `12.45` hingga `13.00`: harga tertinggi baru mengubah **nilai batas periode**.
+- Pukul `13.00` hingga `13.15`: harga tertinggi baru mengubah **status ketersediaan garis yang sudah selesai**. Walaupun candle `12.45` gagal menjadi *swing high* minor (karena candle `13.00` lebih tinggi), nilai `2.514,50` tetap sah sebagai Asia High.
 
-Sebelum mengambil angka terbesar dan terkecil, coba tanya dulu, “Mulai jam berapa saya harus menghitung? Sampai jam berapa?”
+## 4. Aturan Penentuan PDH dan PDL Berbasis Penutupan New York
+**Previous Day High (PDH)** dan **Previous Day Low (PDL)** diambil dari baris candle harian (D1) **terakhir yang sudah selesai**, mengikuti pergantian hari perdagangan pukul **`17.00` waktu New York**:
+- Pada contoh musim dingin (16 Desember 2026): pergantian hari terjadi pukul **`06.00` WITA**.
+- Pada contoh musim panas (15 Juli 2026): pergantian hari terjadi pukul **`05.00` WITA**.
 
-Untuk tanggal Desember ini, jendela perhitungan Asia pada model kita dimulai **09.00** dan berakhir **13.00**. Tunjuk baris pertama yang boleh kamu masukkan. Hitung batas atas dan bawah sampai sekarang. Beri keterangan yang menjelaskan apakah pekerjaanmu sudah selesai.
+Pengambilan titik tertinggi dan terendah sejak pukul `00.00` WITA bukan PDH/PDL yang sah menurut acuan sesi global XAU/USD, melainkan interval waktu yang berbeda. Baris harian yang masih berjalan pada hari perdagangan saat ini tidak boleh digabungkan untuk mengubah nilai PDH atau PDL. Jika pada suatu tanggal tidak tersedia baris harian baru yang selesai, pemetaan menggunakan hari perdagangan selesai terakhir yang lengkap dan mencatat kekosongan data apabila ada.
 
-<details>
-<summary>Lihat catatan yang bisa dikirim pada 12.45</summary>
+## 5. Menggabungkan Keempat Garis Waktu dalam Satu Peta
+Pada simulasi 16 Desember 2026 pukul `13.15` WITA (harga terakhir **`2.515,00`**), seluruh level waktu diurutkan dari harga tertinggi ke terendah beserta statusnya:
 
-Saya mulai dari 09.00. Angka terbesar sejak saat itu 2.512,40. Angka terkecil 2.495,60. Saya tulis “Asia sementara sampai 12.45, tersisa satu M15”.
+| Harga | Asal Level | Status Kandidat pada `13.15` |
+|---:|---|---|
+| 2.520,00 | PDH (baris D1 selesai) | **Tersedia** |
+| **2.515,00** | **Harga terakhir** | — |
+| 2.514,50 | Asia High (`09.00–13.00`) | **Terambil** oleh candle `13.00` (disimpan sebagai riwayat) |
+| 2.495,60 | Asia Low (`09.00–13.00`) | **Tersedia** |
+| 2.480,00 | PDL (baris D1 selesai) | **Tersedia** |
 
-Kalau jawabanmu 2.516,80 dan 2.493,00, kamu berhasil menemukan ekstrem seluruh tabel. Sekarang tutup baris pertama. Candle itu **selesai** pada waktu kita baru mulai menghitung. Tidak ada bagian dari candle 08.45–09.00 yang perlu kita masukkan.
+Angka `2.516,80` yang muncul pada pukul `08.45` (sebelum sesi Asia dimulai) tidak dihitung sebagai bukti penyapuan Asia High pasca-sesi. Meskipun posisi Asia High (`2.514,50`) saat ini berada di bawah harga terakhir, penamaannya tetap dipertahankan agar asal level tetap jelas ketika harga berpindah sisi.
 
-</details>
-
-Kamu boleh menyimpan catatan sementara itu. Yang penting, ketika dibuka kembali nanti, temanmu tahu masih ada lima belas menit yang belum tercakup. Mari kita lihat mengapa satu kata “sementara” tadi penting.
-
-## 5. Pukul 13.00 · Satu ujung berpindah
-
-Candle 12.45 baru selesai. High **2.514,50**, low **2.501,20**, close **2.505,00**.
-
-Saya beri kamu dua pegangan pada gambar. Satu untuk garis atas dan satu untuk garis bawah. Pegangan mana yang perlu digeser? Kalau kamu memilih keduanya, periksa lagi apa yang sebenarnya berubah.
-
-<details>
-<summary>Kunci batas periode</summary>
-
-High terbaru melampaui 2.512,40 sebesar **2,10**. Geser batas atas ke **2.514,50**. Low terbaru masih lebih tinggi dari 2.495,60. Biarkan garis bawah di **2.495,60**.
-
-Periode kini lengkap. Kita menyebut ekstrem tertinggi selama periode itu **Asia High** dan ekstrem terendahnya **Asia Low**. Lebar akhir 18,90. Sebelumnya lebar sementara 16,80.
-
-Harga tutup 2.505,00 sama seperti saat pengamatan 12.45. Kalau kamu hanya menyimpan harga terakhir, perubahan batas atas ini akan terlewat.
-
-</details>
-
-Sekarang kembali ke pertanyaan akhir Bab 17. Puncak tertinggi tadi berasal dari candle terakhir sesi. Apakah kita perlu menunggu candle 13.00 selesai untuk mencatat Asia High?
-
-Kita sudah memegang seluruh periode 09.00 sampai 13.00. Untuk menghitung high periode itu, bukti sudah lengkap. Untuk menilai apakah candle 12.45 juga menjadi swing high minor, kita masih memerlukan tetangga kanan.
-
-Simpan kedua pertanyaan itu. Sebentar lagi kamu akan melihat satu titik yang berhasil menjadi batas Asia walaupun gagal menjadi swing.
-
-## 6. Pukul 13.15 · Harga membuat high lebih tinggi lagi
-
-Candle 13.00–13.15 memiliki high **2.516,00**, low **2.502,00**, close **2.515,00**.
-
-Sekarang kamu mendapat tiga permintaan. Perbarui high Asia, periksa apakah candle 12.45 menjadi swing high, dan periksa apakah batas atas Asia masih tersedia sebagai tujuan yang belum dicapai sesudah sesi.
-
-Sebelum menggeser garis ke 2.516,00, lihat lagi label waktu candle itu.
-
-<details>
-<summary>Baca tiga hasil yang berbeda</summary>
-
-**Harga batas.** Asia High tetap 2.514,50. Candle 13.00 mulai tepat ketika jendela tadi berakhir. Harga 2.516,00 datang di luar periode.
-
-**Bentuk swing.** High 12.45 gagal menjadi puncak minor karena tetangga kanan lebih tinggi. Kita tetap punya Asia High yang sah di sana.
-
-**Status sesudah sesi.** Harga sudah melewati batas atas 1,50 dan ditutup 0,50 di atasnya. Pada contoh ini mesin menandai Asia High sudah terambil. Asia Low tetap tersedia. Kita bisa menyimpan kedua harga di jurnal sambil mencoret satu dari daftar tujuan yang masih tersedia.
-
-</details>
-
-Coba bandingkan dua gerakan yang sama-sama menaikkan high. Dari 12.45 sampai 13.00, high baru mengubah **nilai periode**. Dari 13.00 sampai 13.15, high baru mengubah **status garis yang sudah selesai**. Jam yang memisahkan keduanya tepat pukul 13.00.
-
-Kalau kamu telanjur mengunci 2.512,40 pada 12.45, perjalanan candle terakhir akan terlihat seperti pengambilan batas Asia. Padahal saat itu batasnya sendiri masih tumbuh.
-
-## 7. Mengapa pada bulan Juli saya harus mulai lebih awal?
-
-Di [Bab 06](06-timeframe-sesi-dan-xauusd.md) kita sempat melihat label Transisi Pra-Asia selama pukul 08.00. Kalau kamu menghafal tulisan di layar itu, ada satu jebakan saat menghitung ekstrem.
-
-Perhitungan lokal batas Asia mengikuti interval pukul **20.00 sampai 00.00 waktu New York**. Jam di WITA yang bersesuaian bergantung pada tanggal. Perhatikan dua hari contoh yang sudah kita gunakan.
-
-| Tanggal WITA | Hitungan Asia | Label Asia Killzone |
-|---|---|---|
-| 15 Juli 2026 | 08.00–12.00 | 09.00–12.00 |
-| 16 Desember 2026 | 09.00–13.00 | 09.00–13.00 |
-
-Pada Juli, saat pukul 08.00 WITA, jam di New York menunjukkan 20.00 pada hari sebelumnya. Pada Desember, pukul 20.00 New York bertepatan dengan 09.00 WITA hari berikutnya.
-
-Label sesi di layar punya urutan pemeriksaan sendiri. Pada contoh Juli, Transisi Pra-Asia tampil terlebih dahulu selama jam 08.00. Sementara itu, perhitungan ekstrem Asia sudah memasukkan candle mulai 08.00.
-
-Coba gunakan satu high yang sama, 2.516,80 pada candle 08.45. Di hari contoh yang mana ia ikut diperhitungkan?
-
-<details>
-<summary>Periksa berdasarkan jam mulai</summary>
-
-Pada 15 Juli candle 08.45 masuk jendela 08.00–12.00. Pada 16 Desember candle tersebut berada sebelum 09.00. Angkanya sama, kedudukannya terhadap jendela berbeda.
-
-Saat berpindah tanggal di replay, pastikan kamu memakai periode dari data tanggal itu. Kalau kita memulai hitungan Juli pada 09.00 hanya karena menunggu label layar berubah, kita membuang empat M15 pertama.
-
-</details>
-
-## 8. Dua garis lain sudah ada sebelum Asia dimulai
-
-Kita kembali ke 16 Desember. Sebelum latihan tadi dimulai, Mapping menerima dua baris harian. Saya hilangkan tanggal kalender pada nama baris agar kamu membaca status dan jam penutupannya.
-
-| Baris harian simulasi | High | Low |
-|---|---:|---:|
-| Selesai 16 Desember 06.00 WITA | 2.520,00 | 2.480,00 |
-| Masih berjalan pada 13.15 WITA | 2.516,80 | 2.493,00 |
-
-Temanmu sekarang meminta **high dan low hari trading sebelumnya**. Apakah kamu memakai baris yang selesai pagi tadi, atau mengambil high dan low sejak tengah malam WITA?
-
-<details>
-<summary>Buka dua nama yang sering muncul di Mapping</summary>
-
-Dari baris harian terakhir yang sudah selesai, kita memperoleh **Previous Day High (PDH)** di 2.520,00 dan **Previous Day Low (PDL)** di 2.480,00.
-
-Baris yang masih berjalan menyimpan ekstrem hari trading saat ini. Perubahannya belum mengganti PDH dan PDL. Menggambar dari 00.00 WITA akan membentuk interval lain.
-
-</details>
-
-Dalam contoh ini, waktu pergantian hari trading lokal model mengikuti 17.00 New York, yaitu 06.00 WITA pada tanggal Desember tadi. Pada tanggal Juli contoh kita, padanannya 05.00 WITA. Kalau data harian tertutup tersedia, gunakan waktu dan nilai dari baris yang dipakai Mapping. Hindari memaksakan jam contoh ke semua penyedia.
-
-Lalu bagaimana jika kalender baru berganti hari tetapi tidak ada baris harian baru yang selesai? Cari hari trading selesai terakhir yang benar-benar tersedia dalam data. Periksa kelengkapannya. Kalau ada data yang seharusnya tersedia tetapi hilang, catat kekosongan itu. Kita tidak bisa mengarang high dan low untuk mengisi tanggal kosong.
-
-## 9. Tumpuk keempat garis
-
-Bekukan waktu pada 13.15. Seluruh data sejak hari trading baru dimulai dalam simulasi ini memiliki high tertinggi 2.516,80 dan low terendah 2.493,00. Tidak ada sentuhan terhadap dua ekstrem hari sebelumnya.
-
-Coba letakkan empat garis dan harga terakhir 2.515,00 dalam satu urutan dari tertinggi ke terendah. Tandai garis yang boleh tinggal di gambar sebagai riwayat tetapi sudah keluar dari kandidat yang tersedia.
-
-<details>
-<summary>Tampilkan peta pukul 13.15</summary>
-
-| Harga | Asal dan status |
-|---:|---|
-| 2.520,00 | PDH · tersedia |
-| 2.515,00 | Harga terakhir |
-| 2.514,50 | Asia High · terambil sesudah sesi |
-| 2.495,60 | Asia Low · tersedia |
-| 2.480,00 | PDL · tersedia |
-
-Angka 2.516,80 berada di atas Asia High dan terjadi pada 08.45. Kita tidak menjadikannya bukti kunjungan **sesudah** sesi. Bukti itu datang dari candle 13.00.
-
-Walaupun Asia High kini berada di bawah harga terakhir, namanya tetap mengacu pada ekstrem atas periode Asia. Simpan sumber garis agar kamu bisa menjelaskan asalnya ketika harga berpindah sisi.
-
-</details>
+Dalam siklus harian **Power of Three (AMD)** pada XAU/USD, rentang Asia (*Asian Range*) sering berperan sebagai fase konsolidasi atau akumulasi awal sebelum sesi London maupun New York menyapu Asia High atau Asia Low sebagai manipulasi dan melanjutkan distribusi menuju PDH atau PDL.
 
 ## Praktik mandiri · Rekaman Juli
 

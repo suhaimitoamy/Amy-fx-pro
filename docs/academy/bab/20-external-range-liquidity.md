@@ -2,148 +2,58 @@
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 3 · Liquidity · External Range Liquidity
 
-## 1. Membedakan tepi dan sisi luarnya
-Bayangkan high mayor XAU/USD 2.455 dan low mayor 2.425. Garis atas memberi acuan untuk mencari BSL di sisi luar, sedangkan garis bawah memberi acuan SSL. Keduanya membingkai **External Range Liquidity** dalam peta kerja ini.
+## 1. Pengertian External Range Liquidity (ERL)
+Dalam pemetaan *dealing range* XAU/USD, **External Range Liquidity (ERL)** merujuk pada likuiditas yang berada di batas luar rentang aktif yang sedang digunakan:
+- **ERL High:** sisi *Buy-Side Liquidity* (BSL) pada *swing high* mayor yang menjadi batas atas rentang.
+- **ERL Low:** sisi *Sell-Side Liquidity* (SSL) pada *swing low* mayor yang menjadi batas bawah rentang.
 
-## 2. Apa yang berubah jika ekor melewati batas?
-High mencapai 2.455,60 lalu candle menutup di 2.454,70. Tandai bahwa harga sudah melampaui high lama. Selanjutnya periksa close terhadap batas mayor. Catatan kunjungan berubah meski candle kembali ke dalam.
+Pada contoh XAU/USD pukul `13.30` WITA dengan harga **`2.468,00`** dan batas mayor M15 **`2.460,00–2.480,00`** (lebar rentang **`20,00`**):
 
-Saat menyusun daftar tujuan, coret sasaran atas yang sudah terambil. Saat mengaudit struktur, simpan garis lamanya agar lokasi penutupan masih bisa dibandingkan.
+| Harga | Asal Level | Peran terhadap Rentang | Jarak dari `2.468,00` |
+|---:|---|---|---:|
+| **2.480,00** | High mayor M15 | **ERL High (tepi atas)** | `12,00` ke atas |
+| 2.474,60 | High minor M5 | Internal (IRL · BSL) | `6,60` ke atas |
+| 2.472,00 | Asia High | Internal (level waktu) | `4,00` ke atas |
+| 2.468,00 | Harga sekarang | — | — |
+| 2.465,20 | Low minor M5 | Internal (IRL · SSL) | `2,80` ke bawah |
+| **2.460,00** | Low mayor M15 | **ERL Low (tepi bawah)** | `8,00` ke bawah |
+| 2.457,00 | PDL | **Di luar rentang** (level waktu) | `11,00` ke bawah |
 
-## 3. Ada tiga garis di bawah. Mana tepi rentangnya?
+Walaupun **PDL** (`2.457,00`) merupakan garis paling bawah di layar, garis yang mengakhiri bagian dalam rentang tetap **`2.460,00`**. Memindahkan pegangan bawah ke PDL mengubah lebar rentang dari `20,00` menjadi `23,00` dan mencampuradukkan dua kerangka acuan yang berbeda.
 
-> Gunakan peta praktik [Bab 19](19-internal-range-liquidity.md) pada 13.30 WITA. Simulasi XAU/USD, harga 2.468,00. Kedua batas mayor M15 sudah diberikan dan belum terambil. Sembunyikan arsiran agar kita bisa menguji letak garisnya.
+## 2. Peran ERL dalam Siklus Pasar (IRL ke ERL)
+Dalam kerangka *dealing range* ICT, harga cenderung bergerak dalam siklus berulang antara bagian dalam dan bagian luar rentang:
+- **ERL sebagai target (*draw*):** setelah harga memantul atau mengonfirmasi reaksi di area *Internal Range Liquidity* (seperti FVG atau OB di zona *discount*/*premium*), target utama pergerakan berada di **ERL sisi berlawanan** (ERL High pada bias *bullish*, ERL Low pada bias *bearish*).
+- **ERL sebagai pemicu pembalikan atau reset:** ketika harga mencapai batas ERL, hanya dua kemungkinan yang terjadi—**ekspansi dengan *displacement*** yang mereset rentang baru, atau **sapuan tanpa *displacement* (*sweep*/SFP)** yang mengarahkan harga kembali ke dalam rentang menuju IRL.
 
-## 4. Pasang dua pegangan saja
+## 3. Ketergantungan Lokasi terhadap Pasangan Batas Acuan
+Status sebuah harga sebagai tepi, internal, atau eksternal sepenuhnya bergantung pada riwayat mayor yang membentuk rentang aktif. Bandingkan dua peta independen pada harga terakhir **`2.468,00`**:
 
-Saya beri kamu dua pegangan yang bisa diseret, satu di atas dan satu di bawah. Tugas pertama adalah mengembalikan arsiran rentang 2.460,00 sampai 2.480,00. Jangan hapus garis lain dulu.
-
-| Harga | Asal |
-|---:|---|
-| 2.480,00 | High mayor M15 acuan |
-| 2.474,60 | High minor M5 |
-| 2.472,00 | Asia High |
-| 2.470,00 | High M5 yang sudah terambil |
-| 2.468,00 | Harga sekarang |
-| 2.465,20 | Low minor M5 |
-| 2.460,00 | Low mayor M15 acuan |
-| 2.457,00 | PDL |
-
-Kalau saya hanya meminta garis paling bawah di layar, kamu akan memilih 2.457,00. Kalau saya meminta low tersedia paling dekat dari harga sekarang, kamu bisa memilih 2.465,20.
-
-Sekarang saya ingin kamu menyeret pegangan bawah ke harga yang **mengakhiri bagian dalam rentang**. Berapa jarak dari harga sekarang sampai ke pegangan itu? Berapa jarak lagi dari sana ke PDL?
-
-<details>
-<summary>Letakkan penggaris di tiga tempat</summary>
-
-Dari 2.468,00 kita turun 2,80 untuk mencapai low minor di 2.465,20. Di situ masih ada ruang 5,20 sampai batas bawah.
-
-Pegangan bawah berada di **2.460,00**, berjarak 8,00 dari harga sekarang. Kalau kita lanjutkan lagi 3,00 ke bawah, barulah sampai di PDL 2.457,00.
-
-Pegangan atas berada di **2.480,00**, berjarak 12,00 dari harga sekarang. Kedua pegangan membatasi rentang selebar 20,00.
-
-Kalau kamu memasang pegangan di PDL, ukur kembali lebarnya. Kamu sekarang punya rentang 23,00. Tanpa sadar kamu telah mengganti soal.
-
-</details>
-
-Di Mapping, kedua ujung mayor yang membatasi rentang itu menjadi acuan **External Range Liquidity (ERL)**. Pada peta tadi kita bisa menandai **ERL High** di 2.480,00 dan **ERL Low** di 2.460,00.
-
-Mungkin kata *external* membuat kamu ingin mencari harga sejauh mungkin di luar gambar. Coba ingat kartu BSL dan SSL. Garis kita diletakkan di ekstrem yang bisa diukur. Sisi yang kita perhatikan ada di atas high atau di bawah low. Demikian juga di sini, untuk menandai sisi luar dari rentang, kita perlu tahu di mana tepinya.
-
-Kita masih bisa memantau PDL di luar rentang. Namanya memberi tahu kita dari periode mana harga itu berasal. Letaknya lebih rendah daripada batas M15 yang sedang dipakai.
-
-## 5. Kembalikan arsiran dari ingatan
-
-Saya tutup kolom asal. Kamu hanya melihat harga 2.460,00, 2.465,20 dan 2.457,00. Lalu saya beri tahu bahwa ketiganya masih tersedia dan harga sekarang 2.468,00.
-
-Apakah kamu bisa membuktikan dari keempat angka itu saja bahwa 2.460,00 adalah low mayor terakhir M15?
-
-<details>
-<summary>Periksa informasi yang tadi saya sembunyikan</summary>
-
-Kamu bisa menyusun urutan harganya. Kamu juga bisa mengukur jaraknya. Untuk menyebut mana low mayor M15 yang dipakai, kita perlu riwayat pembentukan swing atau keterangan batas yang sudah diverifikasi.
-
-Pada peta awal saya memberi kamu keterangan itu. Ketika saya menghapusnya, angka yang berada di tengah tiga pilihan tidak otomatis menjadi tepi. Di Bab 24 nanti kamu akan membangun kembali bukti tersebut dari chart.
-
-</details>
-
-## 6. Pindahkan batas acuannya, pertahankan harga yang diamati
-
-Sekarang saya letakkan dua peta latihan terpisah. Keduanya mempunyai garis horizontal di 2.460,00 dan harga terakhir 2.468,00. Riwayat swing M15 di masing-masing peta berbeda. Kedua pasangan mayor sudah ditetapkan sebelum latihan dimulai.
-
-| Peta | Low mayor acuan | High mayor acuan |
-|---|---:|---:|
-| A | 2.460,00 | 2.480,00 |
-| B | 2.454,00 | 2.476,00 |
-
-Di B, angka 2.460,00 adalah low minor M5 yang masih tersedia. PDL tetap 2.457,00 dan masih tersedia. Untuk saat ini kita hanya membahas posisi tiga harga, yaitu 2.460,00, 2.457,00 dan 2.480,00.
-
-Buat dua gambar kecil. Di setiap gambar, arsir bagian antara kedua batas. Tunjuk satu harga yang berpindah dari tepi ke bagian dalam, satu dari luar ke dalam, dan satu dari tepi ke luar.
-
-<details>
-<summary>Tumpuk dua gambar dengan skala harga yang sama</summary>
-
-| Harga | Peta A | Peta B |
+| Harga | Peta A (`2.460,00–2.480,00`) | Peta B (`2.454,00–2.476,00`) |
 |---:|---|---|
-| 2.460,00 | Tepi bawah | Di dalam |
-| 2.457,00 | Di luar, bawah | Di dalam |
-| 2.480,00 | Tepi atas | Di luar, atas |
+| `2.460,00` | **Tepi bawah (ERL Low)** | **Di dalam** (`IRL · SSL M5`, `+6,00` dari tepi bawah) |
+| `2.457,00` (PDL) | **Di luar bawah** | **Di dalam** (`+3,00` dari tepi bawah) |
+| `2.480,00` | **Tepi atas (ERL High)** | **Di luar atas** |
 
-Di B, 2.460,00 berada 6,00 di atas batas bawah. Sebagai low minor M5 yang belum terambil di bawah harga, ia bisa diberi label IRL · SSL M5. PDL berada 3,00 di atas batas bawah dan tetap memakai nama waktunya.
+Harga tidak perlu bergerak satu *point* pun agar deskripsi lokasinya berubah apabila pasangan batas mayor acuan berubah. Oleh karena itu, batas rentang tidak boleh digeser secara arbitrer hanya untuk memasukkan level waktu seperti PDL ke bagian dalam.
 
-Batas luar peta B sendiri ada di **2.454,00** dan **2.476,00**. Harga yang sedang kita amati tidak perlu bergerak satu point pun agar deskripsi lokasi berbeda ketika pasangan acuannya berbeda.
+## 4. Memisahkan Dua Keterangan pada Garis ERL
+Setiap garis batas ERL menyimpan **dua informasi independen** yang tidak selalu berubah bersamaan:
+1. **Peran struktural:** "low mayor yang membatasi rentang saat ini."
+2. **Status ketersediaan:** "kandidat tujuan yang belum tersentuh kembali."
 
-</details>
+Perhatikan skenario XAU/USD pukul `13.35` WITA ketika M5 bergerak dari `2.468,00` menyentuh *low* **`2.459,80`** (`0,20` di bawah ERL Low `2.460,00`) sementara candle M15 masih berjalan:
+- **Status ketersediaan** langsung diperbarui menjadi **sudah terambil** (termasuk `2.465,20` yang dilewati dalam perjalanan turun).
+- **Peran struktural** tetap bertahan karena *close* M15 terakhir masih di `2.468,00` dan belum terbentuk pasangan mayor M15 baru.
 
-Perhatikan bahwa saya memberi kamu **dua riwayat**. Kalau di chart A kamu ingin membuat 2.457,00 terlihat internal lalu sengaja menurunkan batas ke 2.454,00, dari mana bukti untuk garis baru itu? Selama belum ada perubahan yang bisa kita tunjukkan pada struktur mayor, simpan pasangan yang sudah diketahui.
+Ketika candle M15 tersebut selesai pada pukul `13.45` WITA dengan *low* tetap `2.459,80`, dua hasil penutupan menghasilkan interpretasi berbeda:
 
-## 7. Bisakah tepinya tetap ada tetapi tujuannya sudah terambil?
+| Skenario Penutupan `13.45` | Close M15 | Status Sentuhan ERL Low | Status Rentang |
+|---|---:|---|---|
+| **Akhir I** | `2.462,30` | Terambil | **Masih utuh** (*close* kembali di dalam rentang) |
+| **Akhir II** | `2.459,90` | Terambil | **Patah** (*close* `0,10` di luar batas bawah; belum ada batas baru) |
 
-Kita tutup peta B. Kembali ke A pada 13.30. Tempelkan dua keterangan berbeda di 2.460,00.
-
-- “Low mayor yang membatasi rentang saat ini.”
-- “Kandidat bawah yang belum disentuh kembali.”
-
-Kita akan memeriksa apakah kedua keterangan itu selalu berubah bersamaan. Di awal latihan, close M15 terakhir 2.468,00. Belum ada pasangan mayor baru. Buka M5 berikutnya.
-
-| Mulai | Open | High | Low | Close |
-|---|---:|---:|---:|---:|
-| 13.30 | 2.468,00 | 2.468,40 | 2.459,80 | 2.461,10 |
-
-Jam menunjukkan **13.35**. M15 mulai 13.30 belum selesai. Harga terendah sudah 0,20 di bawah garis. Kalau kamu hanya boleh melepas satu dari dua keterangan tadi, mana yang kamu lepas?
-
-<details>
-<summary>Bandingkan catatan M5 dan M15</summary>
-
-Saya lepas keterangan kedua. Low M5 telah mencapai dan melewati 2.460,00. Titik itu sudah tidak tersedia sebagai tujuan yang belum terambil. Dalam perjalanan itu 2.465,20 juga sudah dilewati.
-
-Keterangan pertama masih bisa kita pertahankan. Kita belum menerima pasangan batas mayor M15 baru. Close M15 terakhir yang selesai masih 2.468,00. Kita belum punya penutupan M15 di bawah batas.
-
-Low M5 2.459,80 juga belum bisa langsung menggantikan low mayor M15. Coba ingat berapa tahap pembuktian yang dibutuhkan untuk menyebut satu titik mayor.
-
-</details>
-
-Sekarang saya berikan dua akhir untuk M15 tersebut. Di keduanya tidak ada pasangan mayor baru. Low keseluruhan M15 tetap 2.459,80.
-
-| Akhir 13.45 | Close M15 |
-|---|---:|
-| I | 2.462,30 |
-| II | 2.459,90 |
-
-Tentukan apakah batas bawah lama sudah terambil pada masing-masing akhir. Setelah itu periksa apakah close terakhir berada di luar rentang. Pisahkan kedua jawaban.
-
-<details>
-<summary>Periksa apa yang sama dan apa yang berubah</summary>
-
-**Keduanya** sudah mencapai tepi bawah. Mengembalikan harga ke dalam tidak menghapus sentuhan pada 13.35.
-
-**I.** Close M15 berada 2,30 di atas batas bawah dan masih di bawah batas atas. Rentang tidak ditandai patah oleh close terakhir. Garis bawah tetap berguna sebagai batas, meskipun tujuan lama sudah terambil.
-
-**II.** Close M15 berada 0,10 di bawah batas bawah. Pada saat pemeriksaan ini Mapping menandai rentang patah. Kita tidak langsung menarik batas baru ke low 2.459,80. Pembentukan dan perubahan rentang akan kita periksa di Level 4.
-
-</details>
-
-Kalau kamu terbiasa menghapus semua garis saat harga mencapainya, coba perhatikan akhir I. Bagaimana kamu bisa menjelaskan harga sudah kembali ke dalam kalau kedua tepinya ikut hilang? Simpan garis riwayat dengan tanda status yang berbeda dari kandidat yang masih tersedia.
+Menyimpan garis riwayat ERL dengan penanda status terambil sangat penting agar analis tetap dapat menilai apakah harga kembali ke dalam rentang atau ditutup di luarnya.
 
 ## Praktik mandiri · Periksa gambar seorang teman
 
