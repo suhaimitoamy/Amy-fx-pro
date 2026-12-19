@@ -1,4 +1,9 @@
 {
+  "2.0.0-pro.508": [
+    "Kurikulum penuh Amy FX Academy kini mencakup 78 bab dalam 10 level dengan 390 kunci kuis terverifikasi.",
+    "Penyempurnaan materi bergaya buku teks XAU/USD untuk Bab 15–70 serta penambahan Level 10: Pendalaman dan sistem profesional (Bab 71–78) — Power of Three (AMD), Killzones & Time and Price, SMT Divergence, Liquidity Trap & Chart Pattern, Financial Runway & Scaling, Funded Account & Prop Firm, Rutinitas Harian Trader, dan Kerangka ICT Terpadu.",
+    "Pembaruan reader.js dan pengemasan packageAcademy (78 bab) agar seluruh bab dan kuis termuat utuh secara offline."
+  ],
   "2.0.0-pro.506": [
     "Guard akhir pekan pada GoldWatchService agar notifikasi pemantauan XAU/USD tidak muncul saat pasar tutup.",
     "Penyegaran Academy: penyelarasan tema lab gelap, sinkronisasi metadata 70 bab, penghapusan label draft bab 01–02, dan diagram SVG ringan untuk Level 2–5.",
