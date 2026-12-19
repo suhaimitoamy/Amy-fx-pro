@@ -1,6 +1,16 @@
-# Bab 64 · Mau mengubah jawaban setelah melihat hasil?
+# Bab 64 · Probabilitas dan Ketidakpastian
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 9 · Psikologi dan evaluasi · Probabilitas dan ketidakpastian
+
+## 1. Memisahkan keputusan dari hasil
+Ambil dua salinan grafik yang sama sampai pukul 16.00 WITA. Pada salinan A, candle berikutnya mencapai TP1. Pada salinan B, harga turun ke SL. Seandainya informasi sebelum pukul 16.00 identik, penilaian terhadap keputusan awal seharusnya juga identik.
+
+## 2. Empat kemungkinan dalam jurnal
+Buat dua kolom terpisah untuk kepatuhan dan hasil.
+
+
+
+## 3. Mau mengubah jawaban setelah melihat hasil?
 
 > Simulasi XAU/USD, WITA. Ambil tiga baris K, L dan M dari [Bab 63](63-ujian-praktik-mandiri.md). Kalau kamu belum mengisinya, berhenti sebentar di sana. Latihan ini membutuhkan jawaban sebelum hasil diketahui.
 
@@ -8,7 +18,7 @@ Saya akan memperlihatkan akhir tiga rekaman. Sebelum membukanya, salin nilai pro
 
 Coba perhatikan reaksi pertamamu nanti. Saat sebuah keputusan yang kamu tolak ternyata diikuti gerakan panjang, apakah kamu mendadak merasa seharusnya tadi ada satu alasan lagi untuk masuk?
 
-## Dua keputusan yang akan kita bandingkan
+## 4. Dua keputusan yang akan kita bandingkan
 
 Pada K, seorang peserta menunggu kontak dan konfirmasi, memeriksa biaya lalu mengambil BUY 2.460,00 dengan SL 2.458,00, TP1 tunggal 2.464,50 dan volume 0,10 lot. Risiko model 23,50 USD.
 
@@ -34,7 +44,7 @@ Coba tunjukkan bagian wick pada 17.10 yang membuat kalender 16.50 tiba-tiba terv
 
 </details>
 
-## Apa arti peluang di satu kejadian?
+## 5. Apa arti peluang di satu kejadian?
 
 Di K, rasio sekitar 1,77R menjelaskan ukuran hasil potensial dibanding risiko jika harga mencapai sasaran sesuai asumsi. Rasio itu tidak mengatakan peluang menang 77% atau bahwa satu kekalahan harus segera dibayar dengan kemenangan.
 
@@ -44,7 +54,7 @@ Sekarang kembalikan perhatian ke chart. Kita bahkan belum tahu komposisi kartu u
 
 Ada kesalahan yang bisa diperbaiki segera tanpa menunggu seratus transaksi. Kalau catatan menyebut entry sebelum close, jamnya bisa diperiksa sekarang. Untuk menilai pola hasil dari keputusan yang sesuai, kita perlu mengumpulkan contoh yang sebanding. Pisahkan dua jenis pekerjaan ini.
 
-## Buka rekaman yang tersisa
+## 6. Buka rekaman yang tersisa
 
 <details>
 <summary>L · Rabu 20.40 sampai 20.55</summary>

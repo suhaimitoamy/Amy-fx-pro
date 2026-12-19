@@ -1,6 +1,16 @@
-# Bab 68 · Tiga bukti pengisian, berapa transaksi?
+# Bab 68 · Jurnal Trading yang Bisa Direkonstruksi
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 9 · Psikologi dan evaluasi · Jurnal trading
+
+## 1. Apa yang perlu tersimpan sebelum hasil diketahui?
+Bayangkan membuka kembali transaksi sebulan kemudian. Gambar akhir memperlihatkan harga sampai di target, tetapi tidak menunjukkan kapan POI dipilih. Simpan waktu WITA, versi aturan, status data, peta awal dan alasan keputusan sebelum membuka hasil. Beri identitas terpisah untuk replay dan transaksi riil.
+
+## 2. Menautkan kejadian dengan satu identitas
+Gunakan satu kode untuk satu posisi.
+
+
+
+## 3. Tiga bukti pengisian, berapa transaksi?
 
 > Simulasi XAU/USD, WITA. Kita melengkapi usulan B dan D dari [Bab 67](67-disiplin-terhadap-rencana.md) dengan jam dan riwayat pengisian. Ini tiket latihan baru, terpisah dari akhir L pada Bab 64.
 
@@ -23,7 +33,7 @@ Untuk evaluasi rencana ini kita memiliki satu transaksi selesai dengan dua bagia
 
 </details>
 
-## Rekonstruksi bagian yang hilang
+## 4. Rekonstruksi bagian yang hilang
 
 Dari tiga bukti tadi, bisakah kamu memastikan penutupan terakhir mengikuti trailing yang sah? Harga 2.527,76 memang terlihat cocok dengan bab sebelumnya. Kita tetap perlu menemukan dasar perubahan SL.
 
@@ -42,7 +52,7 @@ Perhatikan 20.45. Kita menyimpan satu keputusan untuk **tidak menggeser** SL. Ka
 
 Bukti 20.50 menunjukkan low perantara 2.524,80 dan close 2.524,40. Di chart latihan tidak ada close lebih awal yang sudah mematahkan garis itu. Sekarang kita bisa mengecek mengapa 2.527,20 ditambah 0,56 dan kapan hasilnya mulai dipakai.
 
-## Pisahkan kejadian keluar dari nilai uang
+## 5. Pisahkan kejadian keluar dari nilai uang
 
 Hitung dahulu satu R. Jarak awal SELL ke SL 2,00, ditambah biaya 0,35. Sepuluh troy ounce membuat risiko **23,50 USD**. Simpan nilai ini di atas riwayat, agar kamu tidak menghitung ulang dengan SL terakhir.
 

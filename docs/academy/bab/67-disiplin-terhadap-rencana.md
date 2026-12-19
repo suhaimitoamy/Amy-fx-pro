@@ -1,6 +1,16 @@
-# Bab 67 · Garis yang bergeser dan jam yang hilang
+# Bab 67 · Disiplin terhadap Trading Plan
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 9 · Psikologi dan evaluasi · Disiplin terhadap rencana
+
+## 1. Membuat aturan yang dapat diperiksa
+“Saya akan lebih sabar” sulit dinilai dari riwayat candle. Ubah menjadi komitmen yang bisa diuji, misalnya “Saya menunggu M5 selesai dan mencatat close terhadap swing sebelum menilai entry.” Kini waktu keputusan dan waktu penutupan dapat dibandingkan.
+
+## 2. Kapan perubahan rencana tetap disiplin?
+Tiket awal mengizinkan entry langsung hanya selama jarak dan RR net memenuhi batas. Ketika harga menjauh, berpindah ke jalur retracement yang sudah ditetapkan berarti mengikuti rencana. Menghapus batas RR saat itu juga berarti mengganti aturan di tengah pengamatan.
+
+Simpan usulan perubahan di lembar evaluasi terpisah. Beri tanggal mulai pada versi berikutnya agar hasil dua perangkat aturan tetap bisa dipisahkan.
+
+## 3. Garis yang bergeser dan jam yang hilang
 
 > Simulasi XAU/USD, WITA. Sesudah membedakan niat dan tindakan di [Bab 66](66-revenge-trading-dan-overtrading.md), kita akan menilai dua perubahan pada peta BUY yang sama.
 
@@ -10,7 +20,7 @@ Saya hapus jam ketika masing-masing garis itu digambar. Bisakah kamu memastikan 
 
 Kali ini bukti terpenting ada di riwayat perubahan, jauh sebelum kita melihat bagaimana harga berakhir.
 
-## Buka aturan yang sudah ditulis
+## 4. Buka aturan yang sudah ditulis
 
 Kita pinjam tiket P dari Bab 45. Pada 15.35 belum ada posisi. Arah, range dan pengaman mendukung. SL 2.494,78, TP1 2.504,30 dan biaya 0,35. Harga langsung sudah gagal pemeriksaan rasio saat layar menunjukkan 2.498,25.
 
@@ -18,7 +28,7 @@ Peserta menulis, “Saya tunggu 50% body di 2.497,20. Ketika M5 berikut selesai,
 
 Coba garis bawahi kata **ketika** dan **kalau**. Di sana ada izin untuk mengubah rencana beserta syaratnya. Kita belum tahu berapa low candle kanan.
 
-## Dua catatan perubahan
+## 5. Dua catatan perubahan
 
 | Waktu | Catatan N |
 |---|---|
@@ -49,7 +59,7 @@ R benar-benar mengubah garis. Justru mempertahankan metode lama tanpa memeriksa 
 
 </details>
 
-## Satu perubahan kecil yang menyingkap masalah
+## 6. Satu perubahan kecil yang menyingkap masalah
 
 Kembalikan waktu ke 15.38 dan biarkan kedua peserta bertindak persis seperti sebelumnya. Kali ini low turun lagi ke **2.497,30** sebelum candle kanan selesai. Acuan body lama belum tersentuh. High dan tujuan tetap aman.
 

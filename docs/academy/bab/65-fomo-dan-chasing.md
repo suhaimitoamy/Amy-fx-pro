@@ -1,6 +1,16 @@
-# Bab 65 · Harga menjauh saat kamu baru selesai menghitung
+# Bab 65 · FOMO dan Chasing
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 9 · Psikologi dan evaluasi · FOMO dan chasing
+
+## 1. Di mana rasa tertinggal mulai mengubah keputusan?
+Harga baru saja meninggalkan area tunggu. Kamu takut kehilangan kesempatan dan mulai menghitung potensi hasil dari harga entry lama. **FOMO** menggambarkan rasa takut itu. **Chasing** dapat terlihat ketika kamu menerima harga baru meski syarat tiket sudah gagal.
+
+## 2. Mengukur ongkos mengejar satu dolar
+Acuan BUY 2.400, SL 2.398, TP1 2.404 dan biaya 0,35. RR net awal sekitar 1,55. Ketika harga menjadi 2.401, hasil bersih yang tersisa 2,65 dan risiko net 3,35. Rasionya kini sekitar 0,79.
+
+Tutup bagian kanan replay. Catat keputusan berdasarkan angka kedua. Buka kembali grafik setelah jawaban tersimpan dan periksa apakah kamu tergoda mengubahnya ketika melihat target tercapai.
+
+## 3. Harga menjauh saat kamu baru selesai menghitung
 
 > Simulasi XAU/USD, WITA. Bawa catatan tentang M dari [Bab 64](64-probabilitas-dan-ketidakpastian.md). Kita akan membandingkannya dengan tiket lain yang semula memiliki konfirmasi sah.
 
@@ -10,7 +20,7 @@ Saya tidak akan menyuruh kamu menghilangkan pikiran itu. Saya ingin kamu menyele
 
 “Ketika saya mulai merasa terlambat, harga yang tertulis pada rencana saya … dan harga yang hendak saya pakai sekarang …”
 
-## Tunjukkan di mana keputusan mulai berubah
+## 4. Tunjukkan di mana keputusan mulai berubah
 
 Pada M kita bahkan belum memiliki konfirmasi yang memenuhi urutan. Sekarang buka salinan tiket lain dari Bab 60. Semua pengaman lolos. Ada alasan teknikal untuk mengamati BUY. Tepat setelah 17.45, layar menunjukkan 2.417,00 sehingga kita menunggu kembali ke 2.416,35. SL 2.415,10 dan TP1 2.420,50. Biaya 0,35.
 
@@ -34,7 +44,7 @@ Belum ada kontak dengan harga rencana dan belum ada candle kanan selesai. Yang b
 
 Rasa takut ketinggalan kesempatan sering disebut **fear of missing out**, disingkat FOMO. Dalam catatan ini kamu bisa mengaku merasakannya tanpa melakukan kesalahan eksekusi. Ketika kamu memindahkan harga masuk untuk menyusul gerakan sambil meninggalkan syarat rencana, tindakannya disebut **chasing**. Kita bisa memeriksa tindakan itu dari dua angka dan satu waktu.
 
-## Mengapa menurunkan lot belum menyelesaikan masalah?
+## 5. Mengapa menurunkan lot belum menyelesaikan masalah?
 
 Bayangkan kamu mengurangi volume menjadi 0,04 lot. Empat troy ounce × 3,25 = 13 USD. Sekarang angka uang kembali di bawah batas 16 USD. Apakah kamu boleh memakai harga 2.418,00?
 
@@ -49,7 +59,7 @@ Bila kamu tergoda memindahkan target ke 2.430,00, ketuk 2.420,50. Level valid it
 
 Sekarang kita perlu membedakan tindakan tadi dari perubahan harga yang memang diperbolehkan. Kalau pada saat pertama memeriksa sinyal harga sedikit berbeda dari close tetapi masih lolos metode, jarak, rasio, risiko dan pengaman, perbedaan itu sendiri belum membuktikan chasing. Periksa aturan mana yang ditinggalkan sebelum memberi label.
 
-## Satu akhir yang membuatmu ingin mencoba lagi
+## 6. Satu akhir yang membuatmu ingin mencoba lagi
 
 <details>
 <summary>Majukan sampai 17.50</summary>

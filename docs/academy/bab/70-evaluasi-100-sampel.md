@@ -1,6 +1,16 @@
-# Bab 70 · Seratus keputusan yang tidak kamu pilih setelah melihat hasil
+# Bab 70 · Evaluasi 100 Sampel XAU/USD
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 9 · Psikologi dan evaluasi · Evaluasi 100 sampel
+
+## 1. Apa yang dihitung sebagai satu sampel?
+Satu jendela pengamatan memberi satu kesempatan untuk mengambil keputusan. Sebagian berakhir tanpa transaksi. Sebagian menghasilkan posisi dengan beberapa kali penutupan. Sebelum mengumpulkan data, tentukan urutan hari, jam pengamatan, versi aturan dan perlakuan terhadap data yang hilang.
+
+## 2. Memilih penyebut yang tepat
+Sebagai pemanasan, bayangkan 10 jendela lengkap. Enam berakhir tanpa transaksi dan empat menghasilkan posisi selesai. Tiga dari empat posisi untung. Win rate transaksi adalah 3 ÷ 4 atau 75%. Jika sembilan keputusan mematuhi aturan, kepatuhannya 9 ÷ 10 atau 90%.
+
+Kedua persentase itu menjawab pertanyaan berbeda. Saat beralih ke seratus jendela, simpan penyebut di samping setiap hasil. Pisahkan temuan tentang proses dari hasil simulasi dan batasi kesimpulan pada sampel yang benar-benar diperiksa.
+
+## 3. Seratus keputusan yang tidak kamu pilih setelah melihat hasil
 
 > Evaluasi simulasi XAU/USD. Gunakan definisi hasil bersih, satu R dan drawdown tertutup dari [Bab 69](69-win-rate-expectancy-drawdown.md). Semua data di sini dibuat untuk latihan membaca jurnal.
 
@@ -10,7 +20,7 @@ Kalau kamu ingin belajar seperti apa sebuah kemenangan terlihat, layar pertama p
 
 Kita akan menggunakan layar kedua. Sebelum melihat hasil, saya ingin kamu menulis satu kalimat tentang **apa yang dihitung sebagai satu sampel**.
 
-## Kunci aturan ketika lembar masih kosong
+## 4. Kunci aturan ketika lembar masih kosong
 
 Untuk ujian ini, satu sampel adalah satu jendela pengamatan yang sudah ditetapkan sebelumnya. Ambil seratus hari sesi simulasi berurutan dari titik mulai yang sudah dikunci. Setiap hari mulai mengamati pukul 15.00 WITA sampai 18.00. Nilai rencana pertama yang memenuhi pemeriksaan dalam jendela itu. Bila tidak ada, simpan keputusan tanpa transaksi. Batas waktu ini khusus untuk menyusun latihan.
 
@@ -29,7 +39,7 @@ Pada ujian ini penyebut untuk menilai kelengkapan data adalah seratus jendela. P
 
 </details>
 
-## Baca tindakan ketika hasilnya masih tertutup
+## 5. Baca tindakan ketika hasilnya masih tertutup
 
 Di bawah ini catatan pemeriksa untuk beberapa jendela. Seluruh jam WITA. Jangan menebak kemenangan dari kepatuhan atau menebak pelanggaran dari kerugian.
 

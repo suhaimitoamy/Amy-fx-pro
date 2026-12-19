@@ -1,6 +1,16 @@
-# Bab 66 · Siapa yang menentukan ukuran transaksi kedua?
+# Bab 66 · Revenge Trading dan Overtrading
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 9 · Psikologi dan evaluasi · Revenge trading dan overtrading
+
+## 1. Apa yang berubah setelah transaksi rugi?
+**Revenge trading** muncul ketika keinginan mengembalikan kerugian mengambil alih alasan transaksi berikut. **Overtrading** terlihat saat keputusan melampaui peluang yang diizinkan rencana. Keduanya bisa bertemu, tetapi ada juga transaksi berlebihan sesudah menang atau saat sesi terasa sepi.
+
+## 2. Percobaan dengan menyembunyikan saldo
+Salin rencana kedua ke lembar baru. Tutup nominal rugi pertama dan tampilkan hanya data pasar, risiko yang diizinkan dan status batas harian. Apakah alasan entry, ukuran dan target masih bisa dijelaskan?
+
+Jika satu-satunya alasan memperbesar lot menghilang bersama angka rugi, kamu sudah menemukan keputusan yang perlu ditinjau. Periksa juga apakah ada bukti baru untuk entry ulang atau kamu sekadar memakai konfirmasi yang sama dua kali.
+
+## 3. Siapa yang menentukan ukuran transaksi kedua?
 
 > Simulasi XAU/USD, Selasa WITA. Kembali ke akhir K di [Bab 64](64-probabilitas-dan-ketidakpastian.md). Sesudah membahas takut tertinggal di [Bab 65](65-fomo-dan-chasing.md), kita akan memeriksa dorongan untuk segera mengembalikan kerugian.
 
@@ -10,7 +20,7 @@ Saya ingin kamu meletakkan kalimat itu di samping chart. Di bagian mana dari cha
 
 Kita boleh mempunyai keinginan untuk kembali impas. Yang perlu kita periksa adalah kapan keinginan itu mulai menentukan arah, jam dan ukuran transaksi selanjutnya.
 
-## Putar kembali empat menit
+## 4. Putar kembali empat menit
 
 Pengaman harian aktif dengan batas dua rugi, batas uang tidak diaktifkan pada kartu ini. K adalah rugi pertama. Catatan menunjukkan WARNING. Anggaran maksimum latihan tetap 23,50 USD per transaksi, tanpa mengesampingkan pembatas lain yang lebih ketat. Saat ini belum ada posisi.
 
@@ -35,7 +45,7 @@ Itu melampaui anggaran. Mengembalikan kolom ke 0,10 menyelesaikan satu masalah u
 
 Perilaku mengejar pemulihan kerugian dengan mengorbankan aturan sering disebut **revenge trading**. Pada rekaman ini kita punya kalimat yang menghubungkan keinginan mengembalikan uang dengan perubahan ukuran. Tanpa catatan seperti itu, kita masih bisa menandai pelanggaran anggaran. Kita tidak perlu mengarang motifnya.
 
-## Kalau lotnya justru kecil?
+## 5. Kalau lotnya justru kecil?
 
 Pada salinan lain, peserta membatalkan 0,20 lot lalu mengirim tiga SELL masing-masing 0,03 lot dalam satu menit. Tidak ada setup terpisah. Semua memakai jarak net 2,35 dan semuanya masih terbuka.
 
@@ -52,7 +62,7 @@ Kita perlu memeriksa frekuensi dan alasan tiap tindakan. **Overtrading** dalam l
 
 Sekarang perhatikan perbedaan dengan peserta yang mendapat tiga peluang berbeda pada tanggal berbeda. Masing-masing mempunyai peta, pemicu, pemeriksaan risiko dan status pengaman sendiri. Kalau saya hanya menunjukkan angka tiga, kamu belum bisa membedakan kedua rekaman.
 
-## Apa yang bisa kamu kerjakan segera setelah rugi?
+## 6. Apa yang bisa kamu kerjakan segera setelah rugi?
 
 Kembalikan layar ke 14.40. Tutup formulir kosong. Tulis jam keluar, harga terisi dan hasil K. Buka kembali penghitung harian. Di sampingnya tulis satu kalimat yang akan tetap masuk akal walaupun hasil transaksi sebelumnya saya sembunyikan.
 

@@ -1,6 +1,16 @@
-# Bab 69 · Sama-sama menang empat kali
+# Bab 69 · Win Rate, Expectancy dan Drawdown
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 9 · Psikologi dan evaluasi · Win rate, expectancy dan drawdown
+
+## 1. Tiga pertanyaan tentang hasil
+**Win rate** mengukur porsi transaksi menang dari transaksi selesai menurut definisi sampel. **Expectancy** empiris adalah rata-rata hasil bersih per transaksi. **Drawdown** mengukur penurunan dari puncak kumulatif sebelumnya. Di latihan ini gunakan hasil tertutup dalam R, dengan 1R sebesar risiko awal setiap transaksi.
+
+## 2. Urutan mana yang paling berat?
+Deret A menghasilkan +2R, −1R, −1R, +2R. Deret B menghasilkan +2R, −1R, +2R, −1R. Keduanya menang 2 dari 4 kali dan berakhir di +2R, sehingga rata-ratanya +0,5R per transaksi.
+
+Mulai dari nol. A bergerak melalui 2, 1, 0, 2 sehingga penurunan terbesarnya 2R. B melalui 2, 1, 3, 2 dengan penurunan terbesar 1R. Mengurutkan jurnal dari hasil tertinggi ke terendah akan menghilangkan informasi ini.
+
+## 3. Sama-sama menang empat kali
 
 > Simulasi evaluasi XAU/USD. Seperti di [Bab 68](68-jurnal-trading.md), satu baris mewakili satu posisi selesai beserta semua bagiannya. Hasil sudah bersih dari biaya dan dinyatakan dalam kelipatan risiko awal masing-masing.
 
@@ -8,7 +18,7 @@ Ada dua ringkasan di layar saya. Keduanya berisi delapan transaksi dan empat kem
 
 Kalau kamu meminta nilai setiap transaksi, kita bisa mengerjakan tiga hal sekaligus. Kita bisa menghitung seberapa sering hasilnya positif, berapa rata-rata yang tersisa per transaksi dan seberapa jauh hasil kumulatif pernah turun dari puncaknya.
 
-## Buka kolom hasil
+## 4. Buka kolom hasil
 
 Urutan dari atas ke bawah mengikuti waktu penutupan. Kita mulai masing-masing deret dari 0R.
 
@@ -36,7 +46,7 @@ A berakhir **+2,5R**, B **−2R**. Persentase kemenangan menyimpan hitungan keja
 
 </details>
 
-## Berapa rata-rata untuk satu keputusan yang terisi?
+## 5. Berapa rata-rata untuk satu keputusan yang terisi?
 
 Bayangkan kita membagi total setiap deret merata ke delapan transaksi. A menghasilkan 2,5 ÷ 8 = **+0,3125R** per transaksi. B menghasilkan −2 ÷ 8 = **−0,25R**.
 
@@ -55,7 +65,7 @@ Bila ada hasil impas, pakai proporsi menang dan rugi masing-masing terhadap selu
 
 Kalau satu R bernilai 23,50 USD pada satu transaksi dan 16 USD pada transaksi lain, jangan mengalikan total R dengan salah satu angka itu untuk menebak total uang. Simpan perubahan uang masing-masing secara terpisah. Deret yang kita ukur sekarang adalah deret R.
 
-## Seberapa dalam turunnya?
+## 6. Seberapa dalam turunnya?
 
 Geser kertas dari atas ke bawah. Setiap selesai satu baris, catat jumlah R sejauh itu. Di kolom sebelahnya simpan nilai tertinggi yang **sudah pernah dicapai**, termasuk titik awal nol. Selisih puncak dengan nilai sekarang adalah kedalaman drawdown. Kita tulis sebagai angka positif.
 
@@ -82,7 +92,7 @@ Kita mengukur hasil kumulatif saat posisi selesai. Perjalanan harga selama posis
 
 </details>
 
-## Saya pindahkan empat kartu
+## 7. Saya pindahkan empat kartu
 
 Ambil angka A yang sama dan letakkan keempat pemenangnya dahulu. Urutan baru +2, +1,5, +1, +2, −1, −1, −1, −1.
 
