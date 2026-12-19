@@ -1,4 +1,9 @@
 {
+  "2.0.0-pro.506": [
+    "Guard akhir pekan pada GoldWatchService agar notifikasi pemantauan XAU/USD tidak muncul saat pasar tutup.",
+    "Penyegaran Academy: penyelarasan tema lab gelap, sinkronisasi metadata 70 bab, penghapusan label draft bab 01–02, dan diagram SVG ringan untuk Level 2–5.",
+    "Peningkatan UI/UX mobile di Mapping, Market Intel (heatmap), dan Journal: target sentuh minimum 42px, batas ukuran label lebih terbaca, dan kontras kartu yang lebih bersih."
+  ],
   "2.0.0-pro.505": [
     "Sinkronisasi cloud GitHub (github-cloud-sync.js) antara web dan Android kini mencakup priceAlerts, guidedPracticeMastery, dan readingHistory.",
     "Peningkatan observabilitas error di jalur kritis API (scalper-setups, twelvedata, calendar) dan Mapping engine (sweep-acceptance) agar error tidak lagi gagal diam-diam.",
