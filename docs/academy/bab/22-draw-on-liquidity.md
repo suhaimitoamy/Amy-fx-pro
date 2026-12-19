@@ -2,166 +2,56 @@
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 3 · Liquidity · Draw on Liquidity
 
-## 1. Menyusun hipotesis tujuan
-**Draw on Liquidity** menjawab pertanyaan tentang sasaran perjalanan yang sedang diamati. Mulai dengan arah H4 dan H1. Tuliskan level yang masih tersedia di sisi tujuan, lalu singkirkan yang sudah dilewati. Jika kedua timeframe bertentangan, pertahankan daftar sebagai observasi.
+## 1. Pengertian Draw on Liquidity (DOL)
+**Draw on Liquidity (DOL)** adalah kandidat tujuan likuiditas yang paling diprioritaskan berdasarkan **arah skenario aktif** dan **status ketersediaan level**.
 
-## 2. Kapan hipotesis perlu direvisi?
-Di atas harga 2.430 ada high intraday 2.434 dan PDH 2.441. Seorang pembaca langsung menunjuk PDH. Tanyakan apa yang terjadi pada 2.434. Jika masih utuh, peta harus memperlihatkan hambatan itu. Jika sudah tersapu, simpan waktu pengambilannya.
+Sebuah pertanyaan seperti "level mana yang paling dekat?" tidak dapat dijawab dengan benar tanpa menyebutkan arah. Pada contoh XAU/USD pukul `13.45` WITA dengan harga terakhir **`2.462,30`**:
 
-Kalimat yang bisa diperiksa berbunyi “Selama bias naik bertahan, saya mengamati 2.434 dahulu.” Dengan begitu, perubahan bias dan tercapainya tujuan menghasilkan dua alasan revisi yang berbeda.
+| Asal Level | Harga | Jarak dari `2.462,30` | Sisi |
+|---|---:|---:|---|
+| PDL | `2.457,00` | **`5,30`** | Bawah |
+| Asia High | `2.472,00` | **`9,70`** | Atas |
+| High M5 | `2.474,60` | `12,30` | Atas |
+| ERL High | `2.480,00` | `17,70` | Atas |
 
-## 3. Tujuan terdekat dari arah mana?
+Secara jarak mutlak, `2.457,00` memang paling dekat. Namun apabila skenario yang dinilai adalah **naik (BUY)**, kandidat bawah disisihkan sehingga **DOL terdekat yang tersedia di atas** adalah **Asia High (`2.472,00`)**.
 
-> Rekaman A asli dari [Bab 21](21-sweep-dan-run.md). XAU/USD simulasi, 13.45 WITA. Harga terakhir 2.462,30. Gunakan daftar pilihan yang diberikan. Kita belum menilai kelayakan transaksi.
+Penulisan DOL yang tepat selalu berbentuk **pernyataan bersyarat**, bukan ramalan mutlak:
+> "Selama bias aktif masih naik dan daftar kandidat belum berubah, tujuan terdekat yang tersedia di atas adalah Asia High `2.472,00`."
 
-## 4. Saya lupa mengirim satu bagian pertanyaan
+## 2. Pengaruh Bias H4 dan H1 terhadap Pemilihan Daftar DOL
+Tiga kombinasi struktur menghasilkan keputusan DOL yang berbeda pada harga `2.462,30` yang sama:
 
-Saya mengirim tangkapan layar dengan empat garis yang masih tersedia. Pesan saya pendek, “Tolong pilih tujuan yang paling dekat.”
+| Skenario | Bias H4 | Bias H1 | Status Arah | Pilihan DOL Utama |
+|---|---|---|---|---|
+| **A** | Bullish | Bullish | **BUY** | Daftar atas → **Asia High `2.472,00`** |
+| **B** | Bearish | Bearish | **SELL** | Daftar bawah → **PDL `2.457,00`** (ERL Low `2.460,00` sudah terambil) |
+| **C** | Bullish | Bearish | **Netral** | **Kosong** (tidak ada sisi utama yang diprioritaskan) |
 
-| Asal | Harga |
-|---|---:|
-| ERL High | 2.480,00 |
-| High M5 | 2.474,60 |
-| Asia High | 2.472,00 |
-| PDL | 2.457,00 |
+Pada kondisi **Bias Range**, sisi skenario dapat diturunkan dari area perhatian (*Point of Interest*) yang aktif. Apabila belum ada area terpilih, kolom DOL dibiarkan kosong. Selain itu, menetapkan DOL hanya menjawab pertanyaan **"ke mana tujuan harga yang diamati?"**—bukan izin langsung untuk membuka posisi tanpa lokasi *entry*, konfirmasi, *stop loss*, dan perhitungan *Risk-to-Reward*.
 
-Kamu menghitung sebentar dan membalas “2.457,00”.
+## 3. Kesalahan Seleksi Kandidat DOL
+Dalam membaca peta likuiditas, tiga kekeliruan seleksi harus dihindari:
+1. **Memakai ekstrem lawan yang sudah terlewati:** *Low* minor `2.465,20` yang telah ditembus ke bawah tidak otomatis berubah fungsi menjadi *high* target baru saat harga naik kembali melewatinya.
+2. **Memakai level yang sudah berstatus terambil:** *High* minor `2.470,00` yang telah disentuh sebelum `13.30` tidak kembali aktif hanya karena garis riwayatnya tetap ditampilkan.
+3. **Melompati kandidat terdekat demi target yang lebih jauh:** Batas mayor `2.480,00` memang lebih tegas secara visual, tetapi selama `2.472,00` masih aktif dan lebih dekat, urutan tujuan wajib dimulai dari kandidat terdekat yang sah.
 
-Saya kemudian menambahkan, “Oh ya, yang sedang saya periksa skenario naik.”
+## 4. Pembaruan DOL Seiring Pergerakan Harga
+Status DOL bersifat dinamis dan selalu terikat pada **waktu pengamatan**. Bandingkan dua rekaman candle M5 `13.45–13.50` yang keduanya berakhir pada *close* **`2.471,60`** (skenario naik):
 
-Apakah hitunganmu salah? Coba ukur jarak ke empat garis sebelum mengganti jawaban.
+| Rekaman M5 `13.45` | High | Close | Status Asia High `2.472,00` | DOL Aktif pada `13.50` |
+|---|---:|---:|---|---|
+| **Asli** | `2.472,40` | `2.471,60` | **Terambil** (lewat `0,40`) | Bergeser ke **High M5 `2.474,60`** (jarak `3,00`) |
+| **Pembanding** | `2.471,90` | `2.471,60` | **Masih tersedia** (kurang `0,10`) | Tetap **Asia High `2.472,00`** (jarak `0,40`) |
 
-<details>
-<summary>Urutkan dari jarak terkecil dahulu</summary>
+Kedua rekaman memiliki harga penutupan identik, namun menghasilkan DOL berbeda karena riwayat ekstrem di dalam candle berbeda. Keputusan lama (`2.472,00` pada `13.45`) tetap benar untuk datanya dan disimpan di jurnal sebagai riwayat.
 
-| Harga | Jarak dari 2.462,30 | Sisi |
-|---:|---:|---|
-| 2.457,00 | 5,30 | Bawah |
-| 2.472,00 | 9,70 | Atas |
-| 2.474,60 | 12,30 | Atas |
-| 2.480,00 | 17,70 | Atas |
+## 5. Penanganan Daftar Kosong
+Kolom DOL dapat bernilai kosong karena dua penyebab berbeda yang wajib dicatat secara eksplisit:
+- **Tidak ada sisi utama** (konflik H4 dan H1 → bias Netral).
+- **Sisi jelas, tetapi daftar kandidat searah sudah habis** (misalnya seluruh target bawah termasuk PDL sudah terambil dan belum terbentuk kandidat baru).
 
-Kamu benar menjawab pertanyaan yang saya kirim pertama. Jarak terkecil ada di bawah. Setelah arah ditambahkan, kita hanya membandingkan kandidat di atas. Di antara ketiganya, Asia High di **2.472,00** paling dekat.
-
-Yang saya lewatkan dalam pertanyaan tadi adalah arah skenarionya.
-
-</details>
-
-Sekarang kamu bisa melihat mengapa saya ingin menyimpan dua daftar sejak Level 3 dimulai. Kalau semua garis dijadikan satu urutan jarak, angka yang terpilih bisa berada di sisi yang berlawanan dengan gerakan yang sedang kita pelajari.
-
-Dalam Mapping, kandidat tujuan yang sedang diprioritaskan itu disebut **Draw on Liquidity (DOL)**. Saya ingin kamu membiasakan diri menyebutnya dalam kalimat bersyarat.
-
-> Selama skenario yang dinilai masih naik dan daftar ini belum berubah, tujuan terdekat yang tersedia di atas adalah Asia High 2.472,00.
-
-Coba hapus bagian awal kalimat itu. Kalau tinggal “harga menuju 2.472,00”, informasi apa saja yang hilang?
-
-## 5. Tiga orang menerima gambar yang sama
-
-Saya beri tiga orang data ekstrem yang sama dan tiga ringkasan struktur yang berbeda. Ini salinan latihan terpisah. Jangan menyambungkan ketiganya menjadi satu riwayat.
-
-| Salinan | H4 | H1 |
-|---|---|---|
-| A | Bullish | Bullish |
-| B | Bearish | Bearish |
-| C | Bullish | Bearish |
-
-Tanpa memindahkan harga 2.462,30, ambil satu kartu tujuan untuk setiap orang. Sediakan juga satu kartu kosong. Di salinan mana kamu menggunakannya?
-
-<details>
-<summary>Bandingkan hasil dengan bias model</summary>
-
-**A.** Arah BUY diprioritaskan. Buka daftar atas dan ambil Asia High 2.472,00.
-
-**B.** Arah SELL diprioritaskan. Buka daftar bawah dan ambil PDL 2.457,00. ERL Low 2.460,00 sudah dicapai sebelumnya sehingga tidak boleh disisipkan lagi.
-
-**C.** H4 dan H1 berlawanan. Bias Netral. Tidak ada sisi yang dipilih untuk satu DOL utama, jadi gunakan kartu kosong. Garis di chart masih bisa kita amati.
-
-</details>
-
-Ada keadaan lain dari Bab 10 yang mungkin kamu ingat, yaitu bias Range. Pada keadaan itu, model memeriksa apakah ada area perhatian terpilih yang memberi sisi skenario. Kalau ada, kita gunakan sisinya untuk memilih daftar. Kalau belum ada, jangan mengambil garis terdekat hanya supaya kolom DOL terisi. Cara memilih area itu kita pelajari di Level 5.
-
-Coba perhatikan salinan B. PDL berada di bawah batas rentang 2.460,00. Kita bisa menunjuk kandidat di luar ketika kandidat lama sudah terambil. Apakah itu berarti kita boleh begitu saja memulai SELL di 2.462,30?
-
-Kita baru punya jawaban untuk pertanyaan “tujuan mana yang sedang diperhatikan?”. Kita belum menunjukkan lokasi rencana, konfirmasi, harga masuk atau risiko. Menyebut DOL tidak menyelesaikan pertanyaan-pertanyaan itu.
-
-## 6. Tiga garis yang tampak lebih menarik
-
-Saya kembalikan lapisan riwayat dari peta A. Di antara harga sekarang dan Asia High muncul dua angka yang tadi tidak kita masukkan.
-
-| Harga | Mengapa garis ini ada di gambar? |
-|---:|---|
-| 2.465,20 | Low minor lama yang dilewati saat turun |
-| 2.470,00 | High minor yang sudah terambil sebelum 13.30 |
-
-Di atas Asia High ada pula garis 2.480,00. Garis ini lebih tebal karena menandai tepi mayor.
-
-Teman pertama memilih 2.465,20 karena sekarang sudah berada di atas harga. Teman kedua memilih 2.470,00 karena itu high terdekat yang terlihat. Teman ketiga melewati semua garis dan memilih 2.480,00 karena menurutnya batas mayor lebih penting.
-
-Saya ingin kamu menjelaskan kepada masing-masing temanmu pemeriksaan mana yang terlewat. Jangan memakai jawaban yang sama untuk ketiganya.
-
-<details>
-<summary>Periksa asal, riwayat dan prioritas</summary>
-
-**2.465,20.** Itu low lama yang telah dicapai dari atas. Ketika harga sekarang berada di bawahnya, low tadi tidak otomatis berubah menjadi high baru. Kalau nanti ada puncak baru di harga yang sama, kita perlu bukti pembentukannya sendiri.
-
-**2.470,00.** Asalnya memang high. Masalahnya, harga sudah mencapai high tersebut. Statusnya belum kembali menjadi kandidat baru hanya karena kita menghidupkan garis riwayat.
-
-**2.480,00.** Ini kandidat atas yang sah dalam contoh. Namun ada tujuan yang masih tersedia lebih dekat, mulai dari 2.472,00. Tebal garis atau besarnya jarak tidak membuat kita boleh melewati tujuan terdekat.
-
-</details>
-
-Kalau kamu merasa garis yang jauh lebih menarik karena memberi ruang gerak lebih besar, simpan pikiran itu sampai Level 7. Nanti kita akan memeriksa apa yang dilakukan ketika ruang ke tujuan terdekat ternyata tidak memadai. Untuk saat ini, jangan mengubah urutan tujuan demi membuat sebuah rencana terlihat lebih bagus.
-
-## 7. Pukul 13.50 · Garis pertama sudah dilewati
-
-Kita ikuti salinan A saja. Sisi yang dinilai masih naik. Saya buka satu candle M5.
-
-| Mulai | Open | High | Low | Close |
-|---|---:|---:|---:|---:|
-| 13.45 | 2.462,30 | 2.472,40 | 2.461,90 | 2.471,60 |
-
-Anggap tidak ada kandidat tambahan yang terkonfirmasi. Status Asia High pada daftar terbaru sudah terambil. Sekarang jam 13.50, close masih 0,40 di bawah garis lama.
-
-Kalau kamu mengukur ulang dari close, angka terdekat di atasnya terlihat sangat jelas. Apakah kamu akan mempertahankan Asia High sebagai tujuan yang masih belum terambil?
-
-<details>
-<summary>Pisahkan dua catatan waktu</summary>
-
-Pada **13.45**, pilihan 2.472,00 benar untuk data saat itu.
-
-Pada **13.50**, high sudah mencapai 2.472,40. Pergerakan ini melewati Asia High. Walaupun close kembali ke bawah, daftar terbaru sudah menyisihkannya. Dari dua kandidat atas yang tersisa, **2.474,60** lebih dekat, sejauh 3,00. ERL High 2.480,00 berjarak 8,40.
-
-Saya simpan pilihan lama di kolom riwayat dan menulis pilihan baru pada baris berikutnya. DOL sekarang berubah karena status salah satu level berubah.
-
-</details>
-
-Sekarang saya mundurkan chart dan ganti hanya high candle tadi menjadi **2.471,90**. Close tetap 2.471,60. Semua kandidat lain tetap dan tidak ada kunjungan ke 2.472,00.
-
-Apa jawabanmu sekarang?
-
-<details>
-<summary>Bandingkan dua rekaman dengan close identik</summary>
-
-Pada salinan ini harga tertinggi masih kurang 0,10 dari Asia High. Tujuan 2.472,00 masih tersedia. Jaraknya dari close 0,40.
-
-Kedua rekaman berakhir di angka yang sama. Untuk mengetahui apakah kandidat sempat diambil di antaranya, kamu perlu melihat riwayat dan status level.
-
-</details>
-
-### Bila daftar yang kamu butuhkan kosong
-
-Kita beralih sebentar ke salinan B yang arahnya turun. Anggap PDL 2.457,00 telah dilewati dan sudah tidak tersedia. Tidak ada kandidat lebih rendah dalam data yang diberikan. Di atas masih ada tiga.
-
-Kalau kamu tetap harus mengisi kolom DOL, apa yang kamu tulis?
-
-<details>
-<summary>Periksa alasan kolom bisa kosong</summary>
-
-Saya tulis “belum ada kandidat bawah yang tersedia”. Mengambil Asia High dari daftar atas akan mengganti arah tanpa alasan. Menambahkan harga bulat baru akan memasukkan level yang belum dibuktikan.
-
-Di salinan C tadi kolom kosong karena sisi belum terpilih. Di sini sisinya jelas tetapi daftar searah kosong. Catatanmu perlu menyebutkan penyebabnya agar orang lain tahu apa yang harus diperiksa ulang.
-
-</details>
+Ketiadaan kandidat bawah **bukan bukti bahwa harga akan segera naik**, dan tidak membenarkan penggunaan angka bulat acak untuk mengisi kolom target.
 
 ## Praktik mandiri · Kunci jawaban sebelum daftar berubah
 

@@ -1,179 +1,42 @@
-# Bab 23 · Liquidity to Liquidity (L2L)
+# Bab 23 · Liquidity to Liquidity (Siklus Perjalanan Harga)
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 3 · Liquidity · Liquidity to Liquidity
 
-## 1. Membaca perjalanan dari asal ke tujuan
-Satu panah panjang sering menyembunyikan bagian terpenting dari perjalanan emas. Misalnya harga menyapu low 2.402, kembali ke dalam rentang, lalu bergerak menuju high internal 2.414. Di luar sana masih ada puncak mayor 2.422. **L2L** menghubungkan peristiwa yang sudah terjadi dengan tujuan yang masih tersedia.
+## 1. Memahami Konsep *Liquidity to Liquidity*
+Dalam analisis XAU/USD berbasis ICT, pergerakan harga dipandang sebagai rangkaian perpindahan dari satu area likuiditas ke area likuiditas berikutnya (*liquidity to liquidity*). Agar narasi perjalanan tersebut dapat diuji tanpa bias melihat masa depan (*hindsight*), pencatatan setiap jeda waktu dibagi menjadi tiga kolom utama:
 
-## 2. Buat catatan sebelum memutar replay
-Bagi kertas menjadi tiga kolom.
-
-
-
-## 3. Ceritakan perjalanan harga tanpa membuka halaman terakhir
-
-> Di [Bab 22](22-draw-on-liquidity.md) kamu memperbarui satu tujuan. Hari ini kamu memegang tombol replay. Seluruh kasus adalah simulasi Bid XAU/USD, jam WITA. Kita memakai rentang mayor M15 yang sudah diketahui dan mengamati perjalanan lewat M5.
-
-## 4. Mari mulai dari kalimat yang terdengar meyakinkan
-
-“Dari bawah harga mengambil liquidity, lalu naik sampai ke atas.”
-
-Kalimat itu mudah sekali saya tulis kalau sudah melihat ujung kanan chart. Tetapi coba kamu jadi orang yang harus memeriksa pekerjaan saya. Bawah yang mana? Jam berapa saya tahu titik itu telah diambil? Apakah di antara dua ujung tadi ada level lain? Kalau harga berhenti di tengah, bagian mana dari kalimat saya yang masih benar?
-
-Saya serahkan jurnalnya kepadamu. Setiap kali saya menghentikan chart, isi tiga bagian kecil.
-
-| Sudah terjadi | Masih tersedia | Pilihan saat ini |
+| Sudah Terjadi | Masih Tersedia | Pilihan Saat Ini (DOL) |
 |---|---|---|
-| Harga dan waktu bukti | Garis yang belum terambil | Tujuan searah dan syaratnya |
-
-Kamu boleh memperbarui bagian kanan di baris berikutnya. Biarkan semua baris lama tetap utuh. Di akhir nanti, kita akan memeriksa apakah catatanmu bisa dibaca tanpa perlu melihat seluruh chart.
-
-Dalam latihan ini, *liquidity to liquidity* berarti kita menelusuri perjalanan dari acuan yang sudah diuji menuju kandidat berikutnya. Ada perjalanan yang mencapai beberapa garis, ada yang berakhir tanpa mencapai garis pilihan. Kita akan menyimpan keduanya.
-
-## 5. Rekaman pertama · Mulai dari dalam
-
-Pukul 14.00. Batas mayor M15 ada di **2.500,00 dan 2.520,00**. H4 dan H1 sama-sama bullish. M5 terakhir baru ditutup di 2.506,50. Ini daftar level untuk tugas kita. Tidak ada kandidat lain yang perlu ditambahkan selama potongan pertama.
-
-| Harga | Asal | Status saat 14.00 |
-|---:|---|---|
-| 2.520,00 | Batas atas | Tersedia |
-| 2.516,00 | High M15 | Tersedia |
-| 2.511,00 | High M5 | Tersedia |
-| 2.508,00 | High M5 lama | Sudah terambil |
-| 2.504,50 | EQL M5 | Baru terambil |
-| 2.500,00 | Batas bawah | Tersedia |
-
-M5 mulai 13.55 dibuka di 2.507,00. High 2.507,40 dan low 2.504,20. Close tadi 2.506,50.
-
-Tunjuk garis yang baru saja dilewati di bawah, lalu pilih tujuan di atas. Kalau kamu ingin langsung menarik panah sampai 2.520,00, berhenti dulu. Berapa garis yang akan kamu lewati sebelum mencapai tepi itu?
-
-<details>
-<summary>Tulis baris 14.00</summary>
-
-Low melampaui EQL 2.504,50 sebesar 0,30. Close sudah 2,00 di atas garis. Ada reaksi kembali ke atas dari titik **internal**. Tepi bawah 2.500,00 belum tercapai.
-
-Di atas, 2.508,00 sudah terambil sebelumnya. Dua garis yang masih tersedia sebelum tepi adalah 2.511,00 dan 2.516,00. Tujuan pertama **2.511,00**, jarak 4,50, selama sisi naik masih dipakai.
-
-Arah itu berasal dari ringkasan H4 dan H1 yang diberikan. Kalau saya menyembunyikan ringkasan tersebut, reaksi di EQL saja belum memberi kita bias utama.
-
-</details>
-
-### 14.05 · Kurang sedikit
-
-Candle 14.00–14.05 punya high 2.510,95, low 2.505,90 dan close 2.510,40. Anggap belum ada swing baru yang mengubah daftar.
-
-Apakah kamu akan mencoret 2.511,00 dan maju ke 2.516,00?
-
-<details>
-<summary>Periksa jarak yang tersisa</summary>
-
-High tinggal 0,05 di bawah garis. Saat close, jarak kembali menjadi 0,60. Kedekatan itu belum mengubah status. Simpan tujuan 2.511,00.
-
-Kalau pada gambar garis dan sumbu terlihat saling menempel, baca harga keduanya. Selisih yang hampir tidak kelihatan masih menentukan jawaban.
-
-</details>
-
-### 14.10 · Satu garis terlewati
-
-M5 berikutnya mencapai high 2.511,30, low 2.509,80 dan ditutup di 2.510,70.
-
-Temanmu melihat close masih di bawah 2.511,00. Ia mempertahankan tujuan lama. Kamu diberi kesempatan mengubah satu bagian jurnalnya. Apa yang akan kamu perbaiki?
-
-<details>
-<summary>Perbarui tanpa menghapus baris 14.05</summary>
-
-Pada 14.05 garis itu memang masih tersedia. Pada 14.10 high sudah melampauinya sebesar 0,30. Kita sudah mencapai kandidat pertama dari daftar.
-
-Close kembali di bawah garis. Itu memberi informasi tentang reaksi. Tujuan lama tetap terambil. Jika sisi naik bertahan, kandidat berikutnya **2.516,00**, jarak 5,30 dari close terbaru.
-
-Sekarang kita sudah bisa menceritakan satu perjalanan lengkap dari EQL internal ke high internal lain, meskipun harga belum mencapai tepi atas.
-
-</details>
-
-### 14.15 · Dua garis dalam lima menit
-
-Candle 14.10–14.15 dibuka di 2.510,70. Low 2.510,20, high **2.520,40**, close **2.519,20**. Tidak ada perubahan pasangan mayor. Daftar atas kita berakhir di 2.520,00.
-
-Saya ingin kamu menjawab tiga pertanyaan terpisah. Garis mana yang sudah dijangkau? Apakah M15 ditutup di luar batas atas? Apakah kamu bisa melaporkan jam dan detik tepat ketika tiap garis terambil?
-
-<details>
-<summary>Lengkapi jurnal pertama</summary>
-
-High sudah melampaui 2.516,00 dan 2.520,00. Mesin menyisihkan kedua tujuan. Kita sudah melihat perjalanan dari bagian dalam menuju tepi atas, **IRL ke ERL**.
-
-M15 mulai 14.00 ditutup pada 2.519,20, masih 0,80 di bawah batas atas. Tepi telah dicapai walaupun close M15 kembali ke dalam.
-
-Pada 14.15 kita bisa memastikan jangkauan dari M5 yang selesai. Data ini tidak memberi detik setiap sentuhan, jumlah transaksi, atau berapa kali harga bolak-balik. Jangan mengarang baris keputusan di antara dua pembaruan.
-
-Dari daftar yang diberikan tidak tersisa tujuan atas. Biarkan pilihan berikutnya kosong.
-
-</details>
-
-Coba baca ulang catatanmu. Kalau di baris 14.00 tertulis “tujuan pertama 2.520,00”, mungkin hasil akhirnya terlihat mendukung pilihanmu. Tetapi kamu melewatkan dua kandidat sah yang lebih dekat. Bagian yang kita nilai adalah cara kamu memilih saat data baru sampai pukul 14.00.
-
-## 6. Rekaman kedua · Mulai dari tepi
-
-Saya pertahankan dua angka batas, 2.500,00 dan 2.520,00, supaya kamu bisa membandingkan letaknya. Ini riwayat berbeda. H4 dan H1 bearish. Tepat sebelum pukul 16.00 harga datang dari dalam, mencapai 2.520,60 lalu M5 ditutup di 2.518,00.
-
-Di bawah harga, pada saat itu tersedia tiga garis.
-
-| Harga | Asal |
-|---:|---|
-| 2.514,50 | Low minor M5 |
-| 2.507,50 | Low minor M15 |
-| 2.500,00 | Batas bawah M15 |
-
-Coba buat satu kalimat yang dimulai dengan apa yang baru saja terjadi pada batas atas. Akhiri dengan tujuan yang bisa dibenarkan pada 16.00.
-
-<details>
-<summary>Bandingkan dengan awal rekaman pertama</summary>
-
-Tepi 2.520,00 telah dilewati sebesar 0,60 dan close kembali ke dalam. Dengan kedua struktur mayor turun, tujuan bawah terdekat dari daftar adalah **2.514,50**, jarak 3,50.
-
-Kali ini kita memulai dari ERL dan memperhatikan IRL. Dalam posisi harga yang sama, kamu akan memerlukan alasan lain kalau hendak langsung melewati kedua low internal dan memilih 2.500,00.
-
-</details>
-
-M5 berikutnya memiliki low **2.514,50** persis dan close 2.515,00. Berikutnya lagi low 2.510,00 dan close 2.511,00. Kedua high tetap di bawah batas atas. Hentikan rekaman pada **16.10**. Tidak ada kandidat bawah baru.
-
-Pada menit berapa kamu pertama kali boleh memperbarui tujuan? Saat rekaman berakhir, berapa jarak terdekat yang pernah dicapai terhadap 2.507,50?
-
-<details>
-<summary>Periksa garis mana yang boleh dicoret</summary>
-
-Saat M5 pertama selesai pukul 16.05, low tepat menyamai 2.514,50. Untuk status kandidat swing, ini cukup. Tujuan berikutnya menjadi 2.507,50.
-
-Sampai 16.10, low terendah 2.510,00 masih 2,50 di atas tujuan itu. Dari close 2.511,00 jaraknya 3,50.
-
-Kita bisa melaporkan perjalanan **ERL ke IRL** pertama sudah terjadi. Perjalanan berikutnya masih belum selesai. Kita tidak perlu menunggu harga sampai tepi seberang untuk mencatat apa yang sudah terbukti.
-
-</details>
-
-## 7. Rekaman ketiga · Pilihan pertama tidak tercapai
-
-Kembali ke rekaman pertama tepat **14.05**. Pakai lagi high 2.510,95. Kembalikan setiap garis ke statusnya pada waktu itu. Jangan bawa informasi dari 14.10 dan 14.15 jalur pertama.
-
-Di cabang ini, dua M5 berikutnya berbeda.
-
-| Jam tutup | High | Low | Close |
-|---|---:|---:|---:|
-| 14.10 | 2.510,80 | 2.505,00 | 2.505,60 |
-| 14.15 | 2.506,10 | 2.499,20 | 2.499,50 |
-
-Periksa tiga hal. Apakah kandidat pertama pernah tercapai? Di mana penutupan M15 terhadap batas? Bolehkah kita tetap menceritakan perjalanan naik dari rentang lama seolah tidak terjadi perubahan?
-
-<details>
-<summary>Bandingkan dua akhir dengan awal identik</summary>
-
-High tertinggi sejak 14.00 tetap 2.510,95. Syarat mencapai 2.511,00 kurang 0,05. Tujuan pertama **tidak tercapai** dalam potongan ini.
-
-Di sisi lain, harga melewati tepi bawah 2.500,00 dan M15 ditutup 0,50 di bawahnya. Pada saat ini rentang lama ditandai patah. Hentikan penggunaan rentang tersebut sebagai dasar rencana yang masih utuh dan periksa ulang konteks.
-
-Perhatikan dua status yang berbeda. High 2.511,00 belum terambil. Tetapi rencana yang bergantung pada keutuhan rentang lama tidak bisa diteruskan begitu saja. Bahkan jika daftar harga masih menunjukkan kandidat atas, itu belum membuktikan kesiapan rencana.
-
-</details>
-
-Kalau kamu memilih 2.511,00 pada 14.00, jawabanmu sama benarnya pada kedua jalur. Informasi yang membuat kita membedakan keduanya baru datang kemudian. Kita tidak akan memberi nilai tambahan karena seseorang menebak akhir pertama, atau mengurangi nilai karena pada jalur kedua harga berbalik.
+| Harga dan waktu bukti candle tertutup | Daftar garis yang belum terambil | Tujuan searah terdekat dan syaratnya |
+
+Baris lama selalu dibiarkan utuh sebagai arsip keputusan pada jam tersebut. Pembaruan ditambahkan pada baris baru ketika candle berikutnya selesai terbentuk.
+
+## 2. Alur Pertama: Perjalanan dari Dalam Menuju Tepi (*IRL → ERL*)
+Pada simulasi XAU/USD pukul `14.00` WITA dengan rentang mayor M15 **`2.500,00–2.520,00`**, bias H4 dan H1 *bullish*, dan *close* M5 terakhir di **`2.506,50`**:
+
+| Waktu Tutup | Kejadian Utama M5 | Status Level | DOL Aktif (Sisi Atas) |
+|---|---|---|---|
+| **14.00** | *Low* `2.504,20` menyapu EQL `2.504,50` lalu *close* `2.506,50` | EQL internal terambil; `2.508,00` sudah terambil sebelumnya | **`2.511,00`** (jarak `4,50`) |
+| **14.05** | *High* `2.510,95` (kurang `0,05` dari `2.511,00`), *close* `2.510,40` | `2.511,00` **masih tersedia** | Tetap **`2.511,00`** |
+| **14.10** | *High* `2.511,30` (+`0,30`), *close* `2.510,70` | `2.511,00` **terambil** meski *close* di bawahnya | **`2.516,00`** (jarak `5,30`) |
+| **14.15** | *High* `2.520,40`, *close* `2.519,20` (M15 kembali di dalam rentang) | `2.516,00` dan ERL High `2.520,00` **terambil** | Kosong (daftar atas habis) |
+
+Rangkaian tersebut mencatat perjalanan lengkap dari **IRL menuju ERL**. Dua hal penting terlihat:
+1. Selisih tipis `0,05` pada `14.05` belum cukup untuk mencoret level.
+2. Pada `14.15`, satu candle M5 menjangkau dua garis sekaligus tanpa menyediakan informasi detik persis masing-masing sentuhan.
+
+## 3. Alur Kedua: Perjalanan dari Tepi Menuju Dalam (*ERL → IRL*)
+Pada riwayat independen dengan batas sama (`2.500,00–2.520,00`), bias H4 dan H1 *bearish*:
+- **16.00:** Harga baru saja menyapu ERL High `2.520,00` (*high* `2.520,60`) dan M5 ditutup kembali di **`2.518,00`**. Di bawah tersedia `2.514,50` (M5), `2.507,50` (M15), dan `2.500,00` (ERL Low). Tujuan terdekat yang sah adalah **`2.514,50`** (jarak `3,50`).
+- **16.05:** *Low* M5 menyamai **`2.514,50`** persis dan ditutup di `2.515,00`. Sentuhan tepat sudah cukup untuk mencoret `2.514,50`; DOL berpindah ke **`2.507,50`**.
+- **16.10:** *Low* `2.510,00`, *close* `2.511,00`. Perjalanan **ERL → IRL pertama** sudah selesai, sedangkan jarak ke `2.507,50` masih `2,50` dari *low* (`3,50` dari *close*).
+
+## 4. Alur Ketiga: Tujuan Tidak Tercapai dan Rentang Patah
+Apabila dari keadaan `14.05` pada Alur Pertama (*high* `2.510,95`), dua candle M5 berikutnya justru turun hingga `14.15` (*low* `2.499,20`, *close* M15 **`2.499,50`** di bawah ERL Low `2.500,00`):
+- **High `2.511,00`** tetap berstatus **belum terambil** (kurang `0,05`).
+- **Rentang lama (`2.500,00–2.520,00`)** berstatus **patah** karena *close* M15 berakhir `0,50` di luar batas bawah.
+
+Peristiwa ini menegaskan bahwa pilihan DOL `2.511,00` pada pukul `14.00` tetap valid berdasarkan bukti saat itu. Kualitas analisis diukur dari ketepatan membaca data yang tersedia pada waktu keputusan, bukan dari tebakan hasil akhir.
 
 ## Ujian Level 3 · Tiga kali berhenti, satu peta
 

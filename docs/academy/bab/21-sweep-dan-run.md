@@ -2,157 +2,63 @@
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 3 · Liquidity · Sweep dan run
 
-## 1. Dua rekaman dengan high identik
-Kedua rekaman XAU/USD melewati puncak 2.460 hingga 2.461. Pada rekaman A, harga menutup di 2.459,40. Pada B, harga menutup di 2.460,80. Jika kamu hanya mencatat high, kedua peristiwa terlihat sama.
+## 1. Perbedaan Pengambilan Ekstrem dan Reaksi Penutupan
+Ketika harga emas (XAU/USD) melewati suatu batas likuiditas—baik *swing*, EQH/EQL, sesi, maupun tepi ERL—pengamatan harus dibagi menjadi dua tahap:
+1. **Pengambilan level (*taken*):** apakah harga ekstrem (*high*/*low*) telah menyentuh atau melewati garis?
+2. **Reaksi penutupan (*reaction*):** apakah *close* candle kembali masuk ke sisi asal atau justru bertahan di luar dan melanjutkan perjalanan?
 
-## 2. Menguji apakah harga bertahan di luar
-A memperlihatkan pengambilan sisi atas lalu kembali ke dalam, ciri **sweep**. Pada B, buka satu candle lagi. Jika harga tetap di luar dan memperluas high, bukti untuk **run** menguat. Jika segera kembali, catat kegagalan bertahan beserta waktunya.
+Hanya menerima informasi ekstrem (misalnya "harga menyentuh `2.459,80` di bawah ERL Low `2.460,00`") sudah cukup untuk mencoret level lama dari daftar kandidat yang belum tersentuh, tetapi **belum cukup** untuk menentukan apakah peristiwa tersebut adalah ***sweep*** atau ***run***.
 
-Untuk sisi bawah, balik seluruh perbandingan. Sapu low lalu close di atasnya tetap memerlukan pemeriksaan struktur M5 sebelum kamu menyebut ada perubahan arah.
+## 2. Dua Perilaku Pasca-Penembusan: *Sweep* vs *Run*
+Bandingkan dua cabang rekaman M5 XAU/USD yang memiliki *open*, *high*, dan *low* identik terhadap ERL Low **`2.460,00`**:
 
-## 3. Harga sudah lewat. Kapan kita tahu ia kembali?
-
-> Putar ulang peta A dari [Bab 20](20-external-range-liquidity.md). XAU/USD simulasi, pukul 13.30 WITA. Batas M15 ada di 2.460,00 dan 2.480,00. Kali ini kita memberi nama pada perjalanan yang bisa diamati setelah harga mencapai sebuah garis.
-
-## 4. Jeda pertama · Berita yang sama untuk dua orang
-
-Kamu sedang melihat chart di HP. Saya hanya menerima pesanmu. “Tadi dari 2.468,00 sudah turun, sekarang sempat menyentuh 2.459,80.”
-
-Dari pesan itu saya tahu harga sudah melewati sisi bawah rentang 0,20. Saya tahu juga bahwa low internal di 2.465,20 telah dilewati. Dua harga itu keluar dari daftar tujuan yang masih menunggu kunjungan.
-
-Sekarang saya bertanya, “Ketika lima menitnya selesai, harga berada di mana?”
-
-Kamu belum menjawab. Selama menunggu, saya membuka dua lembar jurnal. Di lembar pertama saya ingin mencatat kejadian bila harga kembali ke dalam. Di lembar kedua saya ingin mencatat kejadian bila harga bertahan di luar dan melanjutkan perjalanan.
-
-Apakah sudah ada alasan untuk membuang salah satu lembar?
-
-<details>
-<summary>Periksa apa yang benar-benar disampaikan pesan tadi</summary>
-
-Pesan itu memberi satu ekstrem. Ia belum memberi close, apalagi perjalanan sesudahnya. Kedua lembar masih kita perlukan.
-
-Kalau saya menulis “pasti berbalik” sekarang, saya sedang mengisi bagian yang belum kamu kirim. Kalau saya menulis “sudah mencapai 2.459,80”, kamu bisa memeriksanya dari data yang sama.
-
-</details>
-
-## 5. Jeda kedua · Pukul 13.35
-
-Kali ini kamu mengirim dua rekaman. Open, high dan low sama. Hanya harga akhir M5 pertama yang berbeda.
-
-| M5 mulai 13.30 | A | B |
+| Parameter M5 `13.30` | Cabang A (*Sweep*) | Cabang B (*Run*) |
 |---|---:|---:|
-| Open | 2.468,00 | 2.468,00 |
-| High | 2.468,40 | 2.468,40 |
-| Low | 2.459,80 | 2.459,80 |
-| Close | 2.461,10 | 2.459,90 |
+| Open | `2.468,00` | `2.468,00` |
+| High | `2.468,40` | `2.468,40` |
+| Low | `2.459,80` (`-0,20` di bawah garis) | `2.459,80` (`-0,20` di bawah garis) |
+| **Close** | **`2.461,10` (`+1,10` di atas garis)** | **`2.459,90` (`-0,10` di bawah garis)** |
 
-Rekaman A adalah yang kita lihat di bab sebelumnya. B merupakan cabang baru. Tempelkan garis mendatar di 2.460,00 pada kedua gambar. Ambil dua warna atau dua bentuk penanda, satu untuk low dan satu untuk close.
+- **Liquidity Sweep (SFP / *Swing Failure Pattern*):** Harga menembus batas likuiditas menggunakan sumbu (*wick*), memicu *stop loss* dan menjebak trader *breakout*, lalu **ditutup kembali di sisi dalam**. Dalam pendekatan ICT, konfirmasi *sweep* yang kuat disertai dorongan berlawanan arah (*displacement*). Pada Cabang A, walaupun warna candle merah (*close* < *open*), reaksi terhadap garis tetap naik sebesar **`+1,30`** dari *low* (`2.459,80` → `2.461,10`).
+- **Liquidity Run (*Continuation / Expansion*):** Harga menembus batas, ditutup di luar batas, lalu candle-candle berikutnya memperluas penutupan dan ekstrem makin jauh ke luar. Dalam literatur ICT terdapat pula variasi ***Break and Close*** (harga sempat ditutup di luar sebentar lalu segera kembali ke dalam disertai *displacement*) yang tetap dibaca sebagai sapuan likuiditas apabila penolakan ke dalam segera terjadi.
 
-Di gambar mana kedua tanda itu terpisah oleh garis? Di gambar mana keduanya berada di sisi bawah?
+## 3. Pembuktian Kelanjutan pada Cabang B dan Cabang A
+Satu penutupan di luar (`13.35` pada Cabang B) belum otomatis membuktikan *run*. Dua candle M5 lanjutan memperjelas perbedaannya:
 
-<details>
-<summary>Baca letak kedua tanda</summary>
-
-**A.** Low 0,20 di bawah garis. Close 1,10 di atasnya. Dalam satu M5 harga sudah melampaui dasar lalu selesai kembali di dalam rentang.
-
-**B.** Low 0,20 di bawah garis. Close masih 0,10 di bawahnya. Harga sempat naik dari low, tetapi belum kembali ke dalam saat ditutup.
-
-Pada A kita bisa menunjukkan bentuk **sweep** sisi bawah dalam pembacaan harga ini. Ada pengambilan melewati ekstrem dan penutupan kembali di sisi asal. Pada B baru ada satu penutupan di luar. Saya masih ingin melihat apa yang terjadi sesudahnya sebelum menceritakan sebuah kelanjutan.
-
-</details>
-
-Coba perhatikan satu hal yang mungkin mengganggu. Candle A turun dari 2.468,00 ke 2.461,10. Body-nya turun 6,90. Kenapa kita menyebut ada reaksi naik?
-
-Bandingkan close dengan dua titik berbeda. Dari open ke close, harga turun. Dari low ke close, harga naik 1,30 dan kembali melewati garis. Kedua pernyataan itu bisa benar bersamaan. Kalau kamu hanya melihat warna candle, kamu kehilangan letak reaksinya terhadap garis.
-
-## 6. Jeda ketiga · Apakah perjalanan berlanjut?
-
-Sebelum membuka data tambahan, kita sepakati pertanyaan latihan. Saya ingin melihat apakah dua M5 berikutnya ditutup makin jauh di sisi luar sambil mencetak ekstrem lebih jauh. Dengan begitu kita bisa menunjukkan kelanjutan secara konkret. Dua candle ini adalah panjang potongan yang saya berikan untuk latihan.
-
-Coba ikuti rekaman B lebih dahulu. Mulai dari close 2.459,90.
-
-| Mulai | High | Low | Close |
+### Cabang B (Berlanjut menjadi *Run*)
+| Waktu Tutup | Low | Close | Jarak Close di Bawah `2.460,00` |
 |---|---:|---:|---:|
-| 13.35 | 2.460,30 | 2.458,70 | 2.459,10 |
-| 13.40 | 2.459,60 | 2.457,40 | 2.457,80 |
+| 13.35 | `2.459,80` | `2.459,90` | `0,10` |
+| 13.40 | `2.458,70` | `2.459,10` | `0,90` |
+| 13.45 | `2.457,40` | `2.457,80` | `2,20` |
 
-Di candle pertama tabel ada high 2.460,30. Kalau kamu menonton waktu harga sempat kembali ke sana, kamu mungkin sudah mengira perjalanan turun berakhir. Sekarang letakkan tiga close sejak pukul 13.35 di bawah garis lama. Berapa jarak masing-masing?
+Walaupun pada candle kedua terdapat sumbu naik sementara ke `2.460,30`, ketiga *close* dan *low* bergerak makin rendah hingga penutupan M15 di `2.457,80`.
 
-<details>
-<summary>Ikuti tiga close dan tiga low</summary>
+### Cabang A (Bertahan sebagai *Sweep*)
+| Waktu Tutup | Low | Close | Posisi terhadap `2.460,00` |
+|---|---:|---:|---|
+| 13.35 | `2.459,80` | `2.461,10` | `+1,10` di atas |
+| 13.40 | `2.460,40` | `2.461,70` | `+1,70` di atas |
+| 13.45 | `2.461,20` | `2.462,30` | `+2,30` di atas |
 
-| Waktu diketahui | Close di bawah 2.460,00 | Low |
-|---|---:|---:|
-| 13.35 | 0,10 | 2.459,80 |
-| 13.40 | 0,90 | 2.458,70 |
-| 13.45 | 2,20 | 2.457,40 |
+Reaksi ke dalam bertahan hingga penutupan M15 (`2.462,30`).
 
-Close bergerak makin jauh ke bawah dan low juga terus turun. Inilah contoh perjalanan yang kita sebut **run** melewati sisi bawah. Ada kunjungan singkat kembali ke atas garis pada M5 kedua. Ketika candle itu selesai, harga kembali ditutup di bawah.
+## 4. Konflik *Timeframe* saat Reaksi Awal Gagal Bertahan
+Ada kalanya sebuah candle M5 membentuk *sweep* yang rapi (`13.35`, *close* `2.461,10`), tetapi dua M5 berikutnya justru ditutup di bawah `2.460,00` (`2.459,95` dan `2.459,90`) sehingga M15 berakhir di luar batas (`2.459,90`).
 
-Pada 13.45 M15 juga selesai di 2.457,80. Terhadap rentang lama, close itu berada di luar. PDL 2.457,00 masih belum tersentuh. Bahkan low terendah masih 0,40 di atasnya.
+Pencatatan yang akurat tetap menyimpan kedua fakta tanpa menghapus salah satunya: "reaksi *sweep* M5 terjadi pada `13.35`, tetapi tidak bertahan hingga penutupan M15 pada `13.45`." Oleh sebab itu, setiap catatan *sweep* wajib menyertakan ***timeframe* dan jam konfirmasi**.
 
-</details>
+## 5. Empat Bentuk Interaksi dan Batas Label Mesin
+Empat skenario *low*/*close* terhadap garis `2.460,00` seluruhnya menandai tujuan ERL sebagai **terambil**, namun berbeda makna reaksinya:
 
-Sekarang kembali ke A dengan close awal 2.461,10. Buka dua candle berikutnya.
-
-| Mulai | High | Low | Close |
-|---|---:|---:|---:|
-| 13.35 | 2.462,10 | 2.460,40 | 2.461,70 |
-| 13.40 | 2.463,00 | 2.461,20 | 2.462,30 |
-
-Apa yang bisa kamu tambahkan tentang reaksi di A pada 13.45? Apakah sisi bawah otomatis kembali tersedia? Apakah kita sudah punya bukti harga mencapai 2.480,00?
-
-<details>
-<summary>Buka jurnal A</summary>
-
-Dua close sesudah pengambilan masih di atas 2.460,00. M15 selesai di 2.462,30, sesuai akhir I pada Bab 20. Reaksi ke dalam bertahan selama potongan yang kita buka.
-
-Tujuan bawah lama sudah terambil. Harga belum mencapai batas atas dan kita belum tahu perjalanan berikutnya. Jarak dari close terakhir ke batas atas masih 17,70.
-
-</details>
-
-Letakkan dua jurnal berdampingan. Pada keduanya kamu mencoret tujuan bawah lama. Yang berbeda adalah reaksi berikutnya. Kamu bisa menyelesaikan tugas pertama dengan melihat ekstrem. Tugas kedua memerlukan letak close dan, ketika menilai kelanjutan, perjalanan setelah close itu.
-
-## 7. Bagaimana kalau sempat kembali, kemudian turun lagi?
-
-Saya simpan A sampai 13.35. Jadi low 2.459,80 dan close 2.461,10 tetap ada. Kali ini saya ganti dua M5 sesudahnya.
-
-| Mulai | Low | Close |
-|---|---:|---:|
-| 13.35 | 2.459,85 | 2.459,95 |
-| 13.40 | 2.459,80 | 2.459,90 |
-
-Coba beri satu keterangan di bawah M5 pertama dan satu keterangan di bawah M15 yang membungkus ketiganya. Adakah alasan kamu harus menghapus keterangan M5 pertama supaya keduanya seragam?
-
-<details>
-<summary>Periksa akhir II dari bab sebelumnya</summary>
-
-M5 pertama tetap melewati dasar dan ditutup kembali di atas 2.460,00. Itulah reaksi pada 13.35. Dua M5 selanjutnya ditutup di bawahnya. Pada 13.45 M15 berakhir di 2.459,90, di luar batas.
-
-Saya menulis “reaksi awal kembali ke dalam tidak bertahan sampai penutupan M15”. Potongan ini belum memperlihatkan rangkaian low yang terus turun seperti B. Kita tidak perlu memaksa setiap gambar masuk salah satu dari dua contoh yang paling jelas.
-
-</details>
-
-Kalau sekarang saya hanya mengirim M15 akhirnya, kamu akan melihat close di luar. Kamu perlu membuka M5 untuk menemukan bukti reaksi awal. Ini alasan bagus untuk menyertakan timeframe dan jam ketika mencatat sweep.
-
-## 8. Mengapa kadang aplikasi tidak menampilkan tulisan Sweep M5?
-
-Mari periksa empat situasi dekat 2.460,00. Untuk tiap baris, bayangkan harga datang dari atas dan level masih tersedia sebelum candle dimulai.
-
-| Low | Close | Apa yang terlihat? |
+| Low | Close | Deskripsi Harga |
 |---:|---:|---|
-| 2.460,00 | 2.461,10 | Menyentuh tepat di garis |
-| 2.459,80 | 2.460,00 | Melewati, berakhir tepat di garis |
-| 2.459,80 | 2.461,10 | Melewati dan ditutup kembali di atas |
-| 2.459,80 | 2.459,90 | Melewati dan ditutup di bawah |
+| `2.460,00` | `2.461,10` | Sentuhan tepat di garis (belum melewati) |
+| `2.459,80` | `2.460,00` | Melewati garis, *close* tepat di tepi |
+| `2.459,80` | `2.461,10` | **Bentuk *sweep*** (melewati dan *close* kembali di atas) |
+| `2.459,80` | `2.459,90` | Melewati dan *close* di luar |
 
-Di keempat gambar itu, tujuan ERL lama sudah tercapai. Tetapi hanya baris ketiga memperlihatkan gerakan yang tegas ke luar lalu ditutup kembali di sisi dalam pada candle tersebut.
-
-Nah, kalau kamu ketuk sembarang garis dan menemukan bentuk ketiga, apakah pasti ada tulisan **Sweep M5** pada panel rencana?
-
-Panel itu menilai pergerakan yang terkait dengan urutan konfirmasi M5 tertentu. Ia memeriksa ekstrem pembanding dalam rangkaian tersebut. Kita baru saja berlatih di satu tepi rentang tanpa menyediakan rangkaian konfirmasi lengkap. Belum tentu garis yang kita gambar adalah ekstrem yang sedang diperiksa panel.
-
-Begitu juga dengan tanda sapuan pada high atau low hari dan sesi. Ada pemeriksaan kedalaman khusus di perhitungan level waktu. Hindari memakai angka 0,20 dari ilustrasi ERL ini sebagai syarat untuk semua label. Di sini kita sedang belajar mendeskripsikan gerak yang terlihat. Ketika diminta membaca keluaran mesin, kita perlu memeriksa sumber level dan syarat bagian yang menampilkannya.
+Tidak setiap bentuk *sweep* pada garis pilihan pribadi otomatis memunculkan label **Sweep M5** di panel aplikasi. Panel Mapping memeriksa ekstrem pembanding dalam rangkaian konfirmasi M5 tertentu, serta menerapkan ambang kedalaman khusus (*minKeySweepDepth*) pada level waktu seperti PDH/PDL atau sesi Asia.
 
 ## Praktik mandiri · Sekarang dari atas
 
