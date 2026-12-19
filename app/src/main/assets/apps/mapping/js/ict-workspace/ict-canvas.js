@@ -519,6 +519,7 @@ export function createIctCanvas(element, chart, series) {
     }
 
     if(map){
+      if(!map.position && (!map.decision.fresh || ['CLOSED','NEWS_LOCK','DAILY_GUARD','INVALIDATED','MISSED'].includes(map.decision.code))) return;
       const neutral=light?'#475569':'#94a3b8',green=light?'#047857':'#34d399',red=light?'#be123c':'#fb7185';
       const gold=light?'#946407':'#fbbf24';
       const level=(v,title,color,time=null)=>{
@@ -530,7 +531,7 @@ export function createIctCanvas(element, chart, series) {
           level(map.position?p.entry:p.fillPrice,'Entry',gold);
           level(p.sl,'SL',red);level(p.tp1,'TP1',green);level(p.tp2,'TP2',green);
         }else if(map.plan) level(map.plan.entry,'Retest',gold);
-        for(const z of map.zones){
+        for(const z of p?[]:map.zones){
           const top=y(z.hi),bottom=y(z.lo);
           if(top==null || bottom==null || bottom<0 || top>plotBottom) continue;
           const color=z.role==='REACTION'?'#f58a31':z.role==='WATCH'?neutral:z.side==='BUY'?green:red;
@@ -542,20 +543,23 @@ export function createIctCanvas(element, chart, series) {
             Math.max(4,Math.min(start+4,plotRight-85)),(top+bottom)/2,color);
         }
       }
-      if(layers.liquidity!==false){
-        if(!map.position && !map.decision.confirmed) level(map.dol?.price,'DOL',gold);
-        level(map.range?.eq,'EQ',neutral);
+      if(layers.liquidity!==false && !map.position && !map.decision.confirmed){
+        if(map.phase.name==='Ranging'){
+          level(map.range?.hi,'Batas atas',neutral);
+          level(map.range?.lo,'Batas bawah',neutral);
+        }else if(map.poi) level(map.dol?.price,'Tujuan',gold);
       }
-      if(layers.touches!==false && map.tapTime && map.poi){
+      if(!map.position && layers.touches!==false && map.tapTime && map.poi){
         const xx=leftAt(map.tapTime),yy=y(map.poi.ce);
         if(xx!=null && yy!=null && xx>0 && xx<plotRight){
           ctx.fillStyle=gold;ctx.beginPath();ctx.arc(xx,yy,3,0,Math.PI*2);ctx.fill();
         }
       }
-      if(layers.structure!==false){
-        if(!map.position && !map.plan) level(map.decision.invalidation,'Batal',red);
-        if(map.signal) level(map.signal.level,map.signal.swept?'Sweep · MSS M5':'MSS M5',neutral,map.signal.time);
-        else if(map.event) level(map.event.level,map.event.type+' M15',neutral,map.event.time);
+      if(layers.structure!==false && !map.position && !map.decision.confirmed){
+        if(map.poi) level(map.decision.invalidation,'Batal',red);
+        if(map.plan) level(map.plan.level,'MSS M5',neutral,map.plan.at-300);
+        else if(map.signal?.confirmed) level(map.signal.level,'MSS M5',neutral,map.signal.time);
+        else if(map.signal && !map.signal.crossed) level(map.signal.level,'Swing kandidat',neutral,map.signal.time);
       }
     }
 

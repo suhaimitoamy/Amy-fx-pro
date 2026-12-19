@@ -160,3 +160,55 @@ export function poolsFor({m5,m15,p5,p15,range,ng,price}) {
   below.sort((a,b)=>b.price-a.price);
   return {above,below,taken};
 }
+
+export function navigatorPhase(h4,h1,m15,range,bars,hourly){
+  const dir=h4.dir;
+  const guard=h4.events.findLast(e=>e.dir===dir && e.origin)?.origin.price ??
+    (dir>0?h4.majorLow:h4.majorHigh).at(-1)?.price;
+  const boundary=dir?guard:null;
+  const intact=dir && Number.isFinite(boundary) && dir*(last(hourly)?.c-boundary)>0;
+  if(range?.broken) return {name:'Breakout',boundary};
+  if(range){
+    const tolerance=(range.hi-range.lo)*.1;
+    const recent=bars.slice(-12);
+    const retested=(points,edge)=>points.slice(-2).length===2 &&
+      points.slice(-2).every(p=>Math.abs(p.price-edge)<=tolerance);
+    if(recent.length===12 && recent.every(b=>b.c>=range.lo && b.c<=range.hi) &&
+       retested(m15.high,range.hi) && retested(m15.low,range.lo))
+      return {name:'Ranging',boundary};
+  }
+  if(!intact || !h1.dir) return {name:'Transisi',boundary};
+  const side=dir>0?'BUY':'SELL';
+  if(dir!==h1.dir) return {name:'Koreksi',boundary,watch:side};
+  return {name:m15.dir===-dir?'Pullback':'Tren',boundary,side};
+}
+
+export function impulseZone(bars,points,m5,range,side,price){
+  if(!range || range.broken || !side) return null;
+  const s=signOf(side);
+  const leg=points.events.findLast(e=>e.dir===s && e.origin);
+  if(!leg || bars.slice(leg.i).some(b=>s*(b.c-leg.origin.price)<=0)) return null;
+  // Rank at the first eligible close, so later quotes and OTE extensions cannot move the POI.
+  const first=Math.max(range.formed,leg.time+900);
+  for(const known of new Set([first,Math.max(first,leg.time+1800)])){
+    if(known>last(bars).t+900) break;
+    const past=bars.filter(b=>b.t+900<=known);
+    const candidates=extractZones(past,[leg]).filter(z=>z.formed>leg.origin.time &&
+      z.formed<=leg.time+1800 && z.side===side);
+    const ote=activeOte(past,[leg],side);
+    const zone=chooseZone(candidates,side,range,ote,last(past).c);
+    if(!zone) continue;
+    const edge=s>0?zone.lo:zone.hi;
+    if(s*(price-edge)<=0 || m5.some(b=>b.t>=zone.formed && s*((s>0?b.l:b.h)-edge)<=0)) return null;
+    let visits=0,inside=false;
+    for(const bar of bars){
+      if(bar.t<zone.formed) continue;
+      if(s*((s>0?bar.l:bar.h)-edge)<=0) return null;
+      const touch=bar.l<=zone.hi && bar.h>=zone.lo;
+      if(touch && !inside && ++visits>1) return null;
+      inside=touch;
+    }
+    return {...zone,known,leg:leg.time,ote,distance:money(distance(zone,price))};
+  }
+  return null;
+}

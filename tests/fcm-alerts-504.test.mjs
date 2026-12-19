@@ -383,3 +383,26 @@ test('17. Android FCM channels, auto-step-down, and updater continuity checks', 
   assert.match(boot, /ProUpdateWorker\.schedule/);
   assert.match(boot, /ProUpdateWorker\.checkSoon/);
 });
+
+test('Navigator push never re-arms a used retracement after the quote runs away', () => {
+  for (const index of [0, 1]) {
+    const { inputs, map } = scene(index);
+    const { entry, tp1 } = map.plan;
+    const poll = (device, livePrice) => evaluateDeviceAlerts({ device, inputs, nowMs: inputs.nowMs + 1000, livePrice });
+    const wait = poll({}, inputs.livePrice);
+    assert.deepEqual(wait.notifications.map(n => n.code), ['WAIT_RETRACEMENT']);
+    assert.doesNotMatch(wait.notifications[0].body, /SL|TP1/);
+    const ready = poll(wait.nextDevice, entry);
+    assert.deepEqual(ready.notifications.map(n => n.code), ['ENTRY_READY']);
+    assert.ok(ready.nextDevice.pendingSetup.tapped);
+    const again = poll(ready.nextDevice, entry);
+    assert.deepEqual(again.notifications, []);
+    const missed = poll(again.nextDevice, tp1);
+    assert.deepEqual(missed.notifications.map(n => n.code), ['MISSED']);
+    assert.deepEqual(poll(missed.nextDevice, entry).notifications, []);
+    const locked = poll({ ...wait.nextDevice, dailyGuard: 'LOCKED' }, entry);
+    assert.deepEqual(locked.notifications, []);
+    assert.equal(locked.nextDevice.pendingSetup, null);
+    assert.deepEqual(poll({ ...locked.nextDevice, dailyGuard: 'OK' }, entry).notifications, []);
+  }
+});

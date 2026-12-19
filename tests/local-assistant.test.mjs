@@ -120,3 +120,17 @@ test('Local Assistant: FAB button displays AMY label and accessibility aria-labe
   assert.match(code, /<span>AMY<\/span>/);
   assert.doesNotMatch(code, /<span>CS<\/span>/, 'CS label must be removed to avoid confusion with Customer Service');
 });
+
+test('Mapping answers follow Navigator instead of reviving a legacy counter-scenario',()=>{
+  const c=runtime(),now=Date.now();
+  c.AmyMarketContext={version:'amyfx-gold-context-v1',primary:{label:'SELL LAMA'}};
+  const decision={code:'WAIT_RETRACEMENT',stage:'Terkonfirmasi',reason:'Tunggu retracement.',fresh:true,expiresAt:now+1000};
+  c.AmyAdaptivePlaybook={liquidity:true,price:2405,decision,plan:{side:'BUY',fillPrice:2402,sl:2399,tp1:2410}};
+  const answer=()=>c.AmyLocalAssistant.mapping('entry mapping',null,now);
+  assert.match(answer(),/Tunggu retracement/);
+  assert.doesNotMatch(answer(),/SELL LAMA|SL|TP1/);
+  Object.assign(decision,{code:'ENTRY_READY',confirmed:true,stage:'Siap dievaluasi',reason:'Periksa harga broker.'});
+  assert.match(answer(),/BUY .*SL .*TP1/);
+  decision.expiresAt=now;
+  assert.match(answer(),/tertunda/);
+});

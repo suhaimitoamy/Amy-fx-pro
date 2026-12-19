@@ -4524,12 +4524,19 @@ if (!window.amyHapticListenerAdded) {
         } catch {}
 
         if (ctx.news?.status === 'NEWS_LOCK' || String(ctx.session || '').trim().toUpperCase() === 'PASAR TUTUP') return;
-        const poiList = Array.isArray(ctx.poiList) ? ctx.poiList : [];
+        const nav=ctx.liquidityMap, d=nav?.decision;
+        if(data.staleFallback || ctx.degraded || !d?.fresh || d.news!=='SAFE' || !(d.expiresAt>Date.now()) ||
+           !['WAIT_MSS','IN_POI'].includes(d.code) || nav.poi?.role!=='POI') return;
+        const saved=JSON.parse(localStorage.getItem('amyfx.mapping.liquidity.v1')||'null');
+        const guard=JSON.parse(localStorage.getItem('amy_daily_guard_snapshot_v1')||'null');
+        if(saved?.position || saved?.pending?.expires>now/1000 ||
+          (guard?.dayKey===new Date(now+28800000).toISOString().slice(0,10) && guard.locked)) return;
+        const poiList = (ctx.poiList||[]).filter(p=>p.id===d.id && p.side===nav.bias);
         if (!poiList.length) return;
         let notifiedMap = {};
         try { notifiedMap = JSON.parse(localStorage.getItem('amyfx.poi.notified.v1') || '{}') || {}; } catch { notifiedMap = {}; }
 
-        for (const poi of poiList.slice(0, 12)) {
+        for (const poi of poiList.slice(0, 1)) {
           if (!poi) continue;
           const low = Number(poi.low);
           const high = Number(poi.high);
@@ -4551,7 +4558,7 @@ if (!window.amyHapticListenerAdded) {
           dispatchPoiPopup(
             title,
             body,
-            'https://appassets.androidplatform.net/assets/apps/mapping/index.html#tab-history',
+            'https://appassets.androidplatform.net/assets/apps/mapping/index.html#Dashboard',
             `poi-touch-${dedupeKey}`
           );
           break;

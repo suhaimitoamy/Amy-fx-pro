@@ -4,11 +4,11 @@ import fs from 'node:fs';
 
 test('Item 2.24: Visual Rejection Candle Body Filter HTML and CSS Verification', () => {
   const html = fs.readFileSync('app/src/main/assets/apps/mapping/index.html', 'utf8');
-  assert.match(
-    html,
-    /<span id="plan-rejection-pill"[^>]*>⚖️ Menunggu Rejection Close<\/span>/,
-    'mapping index.html must have plan-rejection-pill in Assistant V3 card'
-  );
+  assert.doesNotMatch(html,/id="plan-rejection-pill"/);
+  assert.match(html,/id="lm-status" role="status"/);
+  const overlay=fs.readFileSync('app/src/main/assets/apps/mapping/js/ict-workspace/ict-canvas.js','utf8');
+  assert.match(overlay,/map\.signal\?\.confirmed/);
+  assert.match(overlay,/Swing kandidat/);
 
   const css = fs.readFileSync('app/src/main/assets/apps/mapping/css/ict-workspace.css', 'utf8');
   assert.match(

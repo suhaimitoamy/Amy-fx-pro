@@ -53,30 +53,20 @@ export function planEntry(signal,pools,cost=.35){
   const tp1=first.price,tp2=second?.price??null;
   const base={side,sl,tp1,tp2,cost,first:first.name,second:second?.name,level,
     origin,swept:signal.swept,at:bar.t+300,signalClose:bar.c,atr:impulse.atr,
-    mid:money((bar.o+bar.c)/2),gapEdge:s>0?signal.before.h:signal.before.l};
-  const rr=netRR(bar.c,sl,tp1,side,cost);
-  if(!impulse.large && rr>=1.5-1e-9)
-    return {...base,entry:bar.c,method:'DIRECT',rr};
+    mid:money((bar.o+bar.c)/2),expires:bar.t+300+3*300};
   return retracement(base);
 }
-export function retracement(base,nextBar=null){
-  const {side,sl,tp1,cost,signalClose,level,mid,at,gapEdge}=base;
-  const s=signOf(side),candidates=[];
-  if(nextBar?.t===at){
-    const edge=s>0?nextBar.l:nextBar.h;
-    if(s*(edge-gapEdge)>0) candidates.push(['FVG M5',money((edge+gapEdge)/2)]);
-  }
-  candidates.push(['50% body',mid],['Retest MSS',level]);
-  for(const [method,entry] of candidates){
-    const rr=netRR(entry,sl,tp1,side,cost);
-    if(s*(signalClose-entry)>0 && rr>=1.5-1e-9) return {...base,method,entry,rr};
-  }
-  return null;
+export function retracement(base){
+  const {side,sl,tp1,cost,signalClose,mid:entry}=base;
+  const rr=netRR(entry,sl,tp1,side,cost);
+  if(signOf(side)*(signalClose-entry)<=0 || rr<1.5-1e-9) return null;
+  return {...base,method:'50% body',entry,rr};
 }
 
 export function pendingStep(plan,b){
   const s=signOf(plan.side);
   if(b.t<plan.at) return 'WAIT_RETRACEMENT';
+  if(b.t>=plan.expires) return 'MISSED';
   const high=s>0?b.h:b.l,low=s>0?b.l:b.h;
   if(s*(low-plan.sl)<=0) return 'INVALIDATED';
   if(s*(high-plan.tp1)>=0) return 'MISSED';

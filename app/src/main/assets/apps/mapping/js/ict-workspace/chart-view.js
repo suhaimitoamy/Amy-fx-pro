@@ -7,7 +7,7 @@ export const DEFAULT_CHART_LAYERS = Object.freeze({
   touches: true,
   structure: true,
   liquidity: true,
-  pdhl: true,
+  pdhl: false,
   alarms: true,
   asia: false,
   pwhl: false,

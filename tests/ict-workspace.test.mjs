@@ -106,14 +106,14 @@ test('production page has one market context authority, complete local assets an
  assert.equal(scripts.filter(s=>s.includes('ict-workspace/app.js')).length,1);
  for(const old of ['js/main.js','mapping-v2.js','entry-watch-runtime','scalper-entry-watch','blueprint-v1.js','mapping-runtime-repair'])assert.ok(!scripts.some(s=>s.includes(old)));
  for(const m of html.matchAll(/(?:src|href)="([^"]+)"/g))if(!/^https?:|#/.test(m[1]))assert.ok(existsSync(resolve(root,m[1])),m[1]);
- for(const tab of ['Dashboard','Analyze','History'])assert.ok(html.includes(`id="${tab}"`));
+ assert.doesNotMatch(html,/data-workspace-tab|role="tabpanel"/);
  assert.match(html,/aria-label="Kembali ke beranda"/);assert.match(html,/role="alert"/);
  assert.match(app,/id!==generation/);assert.match(app,/controller\?\.abort/);
  assert.match(app,/response\.degraded/);assert.match(app,/visibilitychange/);
  assert.doesNotMatch(app,/setInterval|Math\.random|startBackgroundScanner/);
  assert.doesNotMatch(html,/Bukan transaksi akun/);assert.doesNotMatch(html,/spread, komisi/);
  assert.match(html,/context-panel\.js/);
- assert.match(html,/id="execution-checklist"/);
+ assert.match(html,/id="nav-details"/);
  assert.doesNotMatch(html,/id="signal"|scalper-panel\.js/);
  assert.match(app,/amyfx:market-context/);
 });

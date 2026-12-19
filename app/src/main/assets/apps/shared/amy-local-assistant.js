@@ -300,7 +300,8 @@
     const macro=macroCompass();
     lines.push(macro?macro.line:'• Kompas Makro XAU: Belum ada cache makro tersimpan — buka Market Intel → Kompas untuk sinkronisasi DXY, US10Y & VIX.');
     lines.push(mapping(q,m,now));
-    const bdLine=poiBreakdownSummary();
+    const bdLine=root.AmyAdaptivePlaybook?.liquidity || (root.AmyMarketContext||read('amyfx.market-context.v1'))?.liquidityMap
+      ? null : poiBreakdownSummary();
     if(bdLine)lines.push(bdLine);
     const acc=accountPortfolioSummary();
     if(acc?.line)lines.push(acc.line);
@@ -334,6 +335,22 @@
   }
   function mapping(q,m,now){
     const context=root.AmyMarketContext||read('amyfx.market-context.v1');
+    const live=root.AmyAdaptivePlaybook?.liquidity ? root.AmyAdaptivePlaybook : null;
+    const nav=live||context?.liquidityMap;
+    if(nav?.decision){
+      const d=nav.decision;
+      if(live?.position)return 'Posisi '+live.position.side+' sedang dipantau. Periksa posisi di broker.';
+      if(d.code==='CLOSED')return d.reason;
+      if(!d.fresh || !(d.expiresAt>now) || (!live && (context.degraded || !context.fresh)))
+        return 'Data Mapping tertunda. Buka Mapping untuk memeriksa harga terkini.';
+      if(!live)return 'Konteks terakhir XAU/USD · '+number(context.price)+'. Buka Mapping untuk memeriksa status terbaru.';
+      const lines=['XAU/USD · '+number(live.price),d.stage+' · '+d.reason];
+      if(nav.poi && ['WATCH','APPROACHING','IN_POI','WAIT_MSS'].includes(d.code))
+        lines.push(nav.poi.kind+' M15 · '+number(nav.poi.lo)+'–'+number(nav.poi.hi));
+      if(d.confirmed && nav.plan)
+        lines.push(nav.plan.side+' · Entry '+number(nav.plan.fillPrice)+' · SL '+number(nav.plan.sl)+' · TP1 '+number(nav.plan.tp1));
+      return lines.join('\n');
+    }
     const cockpit=root.AmyMappingLiveCockpit||read('amyfx.mapping.cockpit_snapshot.v1');
     const weekend=isWeekendClosureWita(new Date(now||Date.now()));
     const reaction=getReactionHistoryTodaySummary();

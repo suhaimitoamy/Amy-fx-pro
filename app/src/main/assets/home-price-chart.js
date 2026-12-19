@@ -163,15 +163,20 @@ export function mountHomeChart(root) {
   let simPriceLines=[];
   let drSyncAt=0,drSyncInFlight=false,marketPublishAt=0;
 
+  function navigatorRange(ctx){
+    const range=ctx?.liquidityMap?.range;
+    return range?{rangeHigh:range.hi,rangeLow:range.lo,eq:range.eq}:null;
+  }
+
   function resolveHomeDealingRange(){
-    const direct=window.amyfxLastDealingRange||window.amyfxLastContext?.m15?.dealingRange||window.amyfxLastContext?.amy?.levels?.dealingRange||window.amyfxLastContext?.dealingRange;
+    const direct=navigatorRange(window.amyfxLastContext)||window.amyfxLastDealingRange||window.amyfxLastContext?.m15?.dealingRange||window.amyfxLastContext?.amy?.levels?.dealingRange||window.amyfxLastContext?.dealingRange;
     if(direct&&(direct.rangeHigh||direct.top||direct.high||direct.rHigh))return direct;
     try{
       if(typeof localStorage!=='undefined'){
         const rawCtx=localStorage.getItem('amyfx.market-context.v1');
         if(rawCtx){
           const parsed=JSON.parse(rawCtx);
-          const cachedDr=parsed?.m15?.dealingRange||parsed?.amy?.levels?.dealingRange||parsed?.dealingRange;
+          const cachedDr=navigatorRange(parsed)||parsed?.m15?.dealingRange||parsed?.amy?.levels?.dealingRange||parsed?.dealingRange;
           if(cachedDr&&(cachedDr.rangeHigh||cachedDr.top||cachedDr.high||cachedDr.rHigh)){
             window.amyfxLastContext=window.amyfxLastContext||parsed;
             window.amyfxLastDealingRange=cachedDr;
@@ -225,7 +230,7 @@ export function mountHomeChart(root) {
       const ctx=data?.context;
       if(!ctx||disposed)return;
       window.amyfxLastContext=ctx;
-      const dr=ctx?.m15?.dealingRange||ctx?.amy?.levels?.dealingRange||ctx?.dealingRange;
+      const dr=navigatorRange(ctx)||ctx?.m15?.dealingRange||ctx?.amy?.levels?.dealingRange||ctx?.dealingRange;
       if(dr){
         window.amyfxLastDealingRange=dr;
         try{
@@ -372,7 +377,7 @@ export function mountHomeChart(root) {
       const candles=lenientCandles(safeCandles);
       result={candles,tf,plan:null,sourceTime:candles.at(-1)?.time||null,fresh:!raw?.degraded};
     }
-    view.draw(result);
+    view.draw(result,null);
     drawingTool?.setCandles(result.candles);
     drawingTool?.repaint();
     const last=result.candles.at(-1);

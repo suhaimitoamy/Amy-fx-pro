@@ -2,14 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-test('Item 2.22: Pre-Trade Confluence Checklist 4-Poin HTML Verification', () => {
-  const html = fs.readFileSync('app/src/main/assets/apps/mapping/index.html', 'utf8');
-  assert.match(html, /id="plan-pretrade-checklist-box"/, 'Must contain pre-trade checklist container');
-  assert.match(html, /id="chk-pretrade-session"/, 'Must contain session checkbox');
-  assert.match(html, /id="chk-pretrade-zone"/, 'Must contain zone OTE checkbox');
-  assert.match(html, /id="chk-pretrade-liquidity"/, 'Must contain liquidity sweep rejection checkbox');
-  assert.match(html, /id="chk-pretrade-rr"/, 'Must contain RR >= 2.0 checkbox');
-  assert.match(html, /id="btn-take-trade"/, 'Must contain safe execution button');
+test('Navigator replaces manual scoring with a verified broker fill', () => {
+  const html=fs.readFileSync('app/src/main/assets/apps/mapping/index.html','utf8');
+  assert.doesNotMatch(html,/plan-pretrade-checklist-box|chk-pretrade-|btn-take-trade/);
+  assert.match(html,/id="lm-order" hidden/);
+  assert.match(html,/id="lm-fill"[^>]*required/);
+  assert.match(html,/id="lm-start"/);
 });
 
 test('Item 2.22: ict-presentation.js evaluates 4-point checklist and enforces >= 3/4 execution gate', () => {

@@ -79,7 +79,7 @@ export function simulation(n){
  });
 }
 
-const actions={WAIT_MSS:'Tunggu MSS',WAIT_RETRACEMENT:'Tunggu retracement',ENTRY_READY:'Entry simulasi'};
+const actions={WATCH:'Tunggu area',APPROACHING:'Tunggu area',WAIT_MSS:'Tunggu MSS',WAIT_RETRACEMENT:'Tunggu retracement',ENTRY_READY:'Entry simulasi'};
 const changes={HOLD:'Pertahankan SL',BREAKEVEN:'Tutup 50% dan pindah ke BE',TRAILING:'Geser SL struktural',SL_HIT:'Stop tersentuh',TP2_HIT:'TP2 tercapai'};
 const price=x=>x.toFixed(2);
 const band=z=>price(z.lo)+' – '+price(z.hi);
@@ -95,7 +95,7 @@ export function exercise(id,n){
  const a=scene(n),{map:m,st,ote,frames}=a,buy=m.bias==='BUY';
  function decision(result,rows){
    const {decision:d,plan,poi}=result;
-   return {id:'replay',tf:'M5',rows,choices:Object.values(actions),answer:[actions[d.code]],
+   return {id:'replay',tf:'M5',rows,choices:[...new Set(Object.values(actions))],answer:[actions[d.code]],
      prompt:'Apa keputusanmu saat M5 terakhir tutup?'+(id==='blind'?'':' Bias '+result.bias+' · POI '+band(poi||plan.zone)+'.'),
      why:d.reason+(plan?' SL '+price(plan.sl)+' · TP1 '+price(plan.tp1)+' · '+plan.rr.toFixed(2)+'R net.':' Close '+price(rows.at(-1).c)+'.')};
  }

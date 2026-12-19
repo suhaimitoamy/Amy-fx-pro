@@ -2,7 +2,6 @@ import { analyzeLiquidityMap } from '../app/src/main/assets/apps/mapping/js/ict-
 import { calculateNextGenIndicators } from '../app/src/main/assets/apps/mapping/js/ict-workspace/nextgen-indicators.js';
 import { buildMarketContext, isGoldMarketOpen, synthesizeD1FromH1 } from '../lib/scalper-engine/market-context.mjs';
 import { evaluateSixDrivers, SIX_ENGINE_VERSION } from '../lib/scalper-engine/six-drivers.mjs';
-import { baseVisuals } from '../lib/scalper-engine/amy-ict.mjs';
 import { analyzeAdaptivePlaybook, ADAPTIVE_TRAIL_MODES } from '../app/src/main/assets/apps/mapping/js/ict-workspace/adaptive-playbook-engine.js';
 import { createIndicatorReader } from '../app/src/main/assets/apps/mapping/js/ict-workspace/mapping-inputs.js';
 import {
@@ -56,9 +55,9 @@ async function loadWatchSnapshot(req) {
   }
   const calendar = Array.isArray(calRes) ? calRes : (Array.isArray(calRes?.events) ? calRes.events : []);
   const context = buildMarketContext({ h1, m15, m5, d1, calendar, nowSeconds: nowSec });
-  const degraded = [res5, res15, res60].some(r => !r || r.staleFallback ||
+  const degraded = [res5, res15, res60, res1m].some(r => !r || r.staleFallback ||
     /stale|offline|degraded/i.test([r.source, r.amyfxCacheState].join(' ')));
-  const raw1m = Array.isArray(res1m?.values) ? res1m.values : [];
+  const raw1m = Array.isArray(res1m) ? res1m : Array.isArray(res1m?.values) ? res1m.values : [];
   const recentPriceBars = raw1m
     .filter(v => v && !v.amyfxSyntheticCurrent && !v.synthetic && v.datetime)
     .map(v => {
@@ -70,7 +69,8 @@ async function loadWatchSnapshot(req) {
     .filter(b => Number.isFinite(b.tMs) && b.c > 0)
     .sort((a, b) => a.tMs - b.tMs);
 
-  const livePrice = Number(recentPriceBars.at(-1)?.c || context?.price || m5.at(-1)?.close || NaN);
+  const quote = recentPriceBars.at(-1);
+  const livePrice = quote && quote.tMs <= now + 5000 && now - quote.tMs < 90_000 ? quote.c : NaN;
   const inputs = {
     h1Candles: h1,
     m15Candles: m15,
@@ -81,7 +81,7 @@ async function loadWatchSnapshot(req) {
     degraded: degraded || !context.fresh
   };
   const { ngM15 } = createIndicatorReader(calculateNextGenIndicators)(inputs);
-  const isStale = degraded || !context.fresh || context.session === 'PASAR TUTUP' || !m5.length || !m15.length || !h1.length;
+  const isStale = !Number.isFinite(livePrice) || degraded || !context.fresh || context.session === 'PASAR TUTUP' || !m5.length || !m15.length || !h1.length;
 
   return {
     nowMs: now,
@@ -147,103 +147,6 @@ async function fetchWithAbort(url, timeoutMs = 10000) {
   } finally {
     clearTimeout(timer);
   }
-}
-
-function extractActivePoiList(context, m15Candles, m5Candles) {
-  const list = [];
-  const seen = new Set();
-
-  function addZone(z, tf) {
-    if (!z) return;
-    const isBreaker = Boolean(z.breaker && !z.removed);
-    const side = isBreaker
-      ? (String(z.side || '').toUpperCase() === 'BUY' ? 'SELL' : 'BUY')
-      : String(z.side || '').toUpperCase();
-    if (side !== 'BUY' && side !== 'SELL') return;
-    const kind = isBreaker ? 'BB' : String(z.kind || 'FVG').toUpperCase();
-    const low = Number(z.low ?? z.bot);
-    const high = Number(z.high ?? z.top);
-    if (!Number.isFinite(low) || !Number.isFinite(high) || high <= low) return;
-    const width = high - low;
-    if (width < 0.8 || width > 12.0) return;
-    if (!isBreaker && (z.status === 4 || z.lifecycle === 'BROKEN')) return;
-
-    const id = `POI_${side}_${tf}_${kind}_${low.toFixed(2)}_${high.toFixed(2)}`;
-    if (seen.has(id)) return;
-    seen.add(id);
-
-    const isSell = side === 'SELL';
-    const isM5 = tf === 'M5';
-    const ce = Number((z.ce ?? ((low + high) / 2)).toFixed(2));
-    const targetDist = isM5
-      ? Math.max(6.0, Math.min(8.0, 6.0 + width * 0.55))
-      : Math.max(7.0, Math.min(10.0, 7.0 + width * 0.60));
-    let slRaw = isSell ? (ce + targetDist) : (ce - targetDist);
-    if (isSell && slRaw < high + 0.80) slRaw = high + 0.80;
-    else if (!isSell && slRaw > low - 0.80) slRaw = low - 0.80;
-    const sl = Number(slRaw.toFixed(2));
-    const risk = Math.max(6.0, Math.abs(ce - sl));
-    const minTp1 = isM5 ? 9.0 : 10.5;
-    const minTp2 = isM5 ? 15.0 : 17.5;
-    const tp1 = Number((isSell ? ce - Math.max(risk * 1.5, minTp1) : ce + Math.max(risk * 1.5, minTp1)).toFixed(2));
-    const tp2 = Number((isSell ? ce - Math.max(risk * 2.5, minTp2) : ce + Math.max(risk * 2.5, minTp2)).toFixed(2));
-
-    list.push({
-      id,
-      side,
-      tf,
-      kind,
-      low: Number(low.toFixed(2)),
-      high: Number(high.toFixed(2)),
-      ce,
-      sl,
-      tp1,
-      tp2
-    });
-  }
-
-  if (context?.amy?.dashboard?.poi) {
-    addZone(context.amy.dashboard.poi, 'M15');
-  }
-
-  const m15Zones = context?.amy?.dashboard?.zones;
-  if (m15Zones) {
-    for (const k of ['bullFvg', 'bearFvg', 'bullOb', 'bearOb']) {
-      if (m15Zones[k]) addZone(m15Zones[k], 'M15');
-    }
-  }
-
-  const m15Vis = context?.amy?.visuals;
-  if (m15Vis) {
-    if (Array.isArray(m15Vis.fvg)) {
-      for (const z of m15Vis.fvg.slice(-8)) addZone(z, 'M15');
-    }
-    if (Array.isArray(m15Vis.implied)) {
-      for (const z of m15Vis.implied.slice(-6)) addZone({ ...z, kind: 'iFVG' }, 'M15');
-    }
-    if (Array.isArray(m15Vis.ob)) {
-      for (const z of m15Vis.ob.slice(-8)) addZone(z, 'M15');
-    }
-  }
-
-  try {
-    if (Array.isArray(m5Candles) && m5Candles.length >= 20) {
-      const m5Vis = baseVisuals(m5Candles);
-      if (Array.isArray(m5Vis.fvg)) {
-        for (const z of m5Vis.fvg.slice(-8)) addZone(z, 'M5');
-      }
-      if (Array.isArray(m5Vis.implied)) {
-        for (const z of m5Vis.implied.slice(-6)) addZone({ ...z, kind: 'iFVG' }, 'M5');
-      }
-      if (Array.isArray(m5Vis.ob)) {
-        for (const z of m5Vis.ob.slice(-8)) addZone(z, 'M5');
-      }
-    }
-  } catch (err) {
-    console.warn('[scalper-setups] Failed to collect context zones:', err?.message || err);
-  }
-
-  return list;
 }
 
 export default async function handler(req, res) {
@@ -324,7 +227,7 @@ export default async function handler(req, res) {
     const context = buildMarketContext({ h1, m15, m5, d1, calendar, nowSeconds: nowSec });
     const driverEvaluation = evaluateSixDrivers({ m15, m5, h1, d1, context, nowSeconds: nowSec });
 
-    const liveTickPrice = Number(context?.price) || m5.at(-1)?.close || m15.at(-1)?.close || NaN;
+    const liveTickPrice = m5.at(-1)?.close || Number(context?.price) || m15.at(-1)?.close || NaN;
     const degraded = [res5,res15,res60].some(r => !r || r.staleFallback ||
       /stale|offline|degraded/i.test([r.source,r.amyfxCacheState].join(' ')));
     context.degraded = degraded;
@@ -339,10 +242,14 @@ export default async function handler(req, res) {
     context.adaptivePlaybook = adaptivePlaybook;
     const map = analyzeLiquidityMap({...inputs,ngM15,livePrice:liveTickPrice,
       newsStatus:context.news?.status,degraded:degraded || !context.fresh});
-    context.liquidityMap = {decision:map.decision,poi:map.poi,bias:map.bias,
+    context.liquidityMap = {decision:map.decision,poi:map.poi,bias:map.bias,range:map.range,phase:map.phase,
+      dol:map.dol,tapTime:map.tapTime,
       executionPlan:map.decision.confirmed ? map.executionPlan : null};
 
-    const poiList = extractActivePoiList(context, m15, m5);
+    const z=map.poi;
+    const poiList=z?.role==='POI' && ['IN_POI','WAIT_MSS'].includes(map.decision.code) &&
+      (map.decision.code==='IN_POI' || map.tapTime===m5.at(-1)?.open_time)
+      ? [{id:map.decision.id,tf:'M15',kind:z.kind,side:z.side,low:z.lo,high:z.hi,ce:z.ce,label:z.kind+' M15'}] : [];
     context.poiList = poiList;
     if (context.amy) context.amy.poiList = poiList;
 

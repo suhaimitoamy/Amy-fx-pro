@@ -677,3 +677,8 @@ Diperbaiki: enam referensi tanpa detector, metadata Sniper palsu, Fib tidak dihi
 ## Pro 508 — Gradle CI
 
 Run 50504214779 gagal saat konfigurasi `:classpath` karena Maven Central mengembalikan HTTP 429 sebelum task Gradle berjalan. Tambahkan mirror Google untuk resolusi plugin dan dependensi di GitHub Actions.
+
+## 2026-12-20 — Konsistensi keputusan Mapping
+
+- Label dealing range lama dapat bertentangan dengan arahan baru. Chart Gold sekarang menggunakan batas pembatalan yang sama dengan keputusan. Kontrol chart dan tombol AMY tidak lagi menutupi informasi pada layar kecil.
+- Retracement tidak berpindah ke FVG berikutnya. Pemantauan menyimpan sentuhan pertama, menolak data kedaluwarsa, dan mencegah notifikasi ulang setelah setup terlewat. Status batas harian aman dikirim sebagai OK agar kunci lama dapat dilepas.

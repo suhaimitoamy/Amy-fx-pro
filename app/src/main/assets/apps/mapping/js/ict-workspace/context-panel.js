@@ -136,6 +136,7 @@ function render(){
   }
   const setTxt=(i,v)=>{const el=$(i);if(el)el.textContent=v;};
   const setHtml=(i,v)=>{const el=$(i);if(el)el.innerHTML=v;};
+  if(window.AmyAdaptivePlaybook?.liquidity) return publish(c);
   const tf=c.source?.M15?'M15':(c.source?.M5?'M5':'M1');
   const confTime=c.source?.M15||c.source?.M5||c.source?.M1;
   const confObj=c.m15||c.m5||c.m1;
@@ -222,6 +223,9 @@ function render(){
     row(`${tf} · bukti`,`${confObj?.status||'WAITING'} · sweep ${number(confObj?.sweep?.level)} · MSS ${number(confObj?.mss?.level)} · micro FVG ${confObj?.microFvg?`${number(confObj.microFvg.low)}–${number(confObj.microFvg.high)}`:'—'}`));
   setHtml('liquidity',(c.liquidity||[]).map(item=>row(`${item.label} · ${item.status}`,number(item.level))).join('')||'<p>Belum ada level eksternal/internal yang tervalidasi.</p>');
   setHtml('gold-condition',row('Volatilitas',`${id(c.volatility?.condition||'UNKNOWN')} · ATR M15 ${number(c.volatility?.atr)}`)+row('Sesi',c.session||'Belum tersedia')+row('Berita berdampak tinggi',c.news?.note||'Belum diverifikasi'));
+  publish(c);
+}
+function publish(c){
   window.AmyMarketContext=Object.freeze(c);
   try{localStorage.setItem('amyfx.market-context.v1',JSON.stringify(c));}catch{}
   window.dispatchEvent(new CustomEvent('amyfx:market-context',{detail:c}));
@@ -268,7 +272,7 @@ async function refresh(){
 window.addEventListener('amyfx:refresh-context',refresh);
 window.addEventListener('online',refresh);
 window.addEventListener('offline',()=>{generation++;request?.abort();clearTimeout(timer);failed=true;render();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){generation++;request?.abort();clearTimeout(timer);}else {if($('driver-methods'))$('driver-methods').innerHTML=methodControls();render();refresh();void initializeMethods();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){generation++;request?.abort();clearTimeout(timer);}else {if($('driver-methods'))$('driver-methods').innerHTML=methodControls();render();refresh();if(!window.AmyAdaptivePlaybook?.liquidity)void initializeMethods();}});
 window.addEventListener('pagehide',()=>{generation++;request?.abort();clearTimeout(timer);});
 window.addEventListener('pageshow',event=>{if(event.persisted)refresh();});
 
@@ -292,7 +296,7 @@ try{
     if(parsed)payload={ok:true,mode:'market_context',context:parsed,active:[],history:[]};
   }
 }catch(_){}
-render();refresh();void initializeMethods();
+render();refresh();if(!window.AmyAdaptivePlaybook?.liquidity)void initializeMethods();
 if(typeof document?.querySelectorAll==='function'){
   document.querySelectorAll('[data-tab="History"]').forEach(el=>el.addEventListener('click',renderArchive));
 }

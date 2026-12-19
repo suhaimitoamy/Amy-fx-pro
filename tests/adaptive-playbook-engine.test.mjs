@@ -1063,13 +1063,13 @@ test('unifiedDr single source of truth & alignmentCategory clearly separate WAIT
   assert.match(sellCounter.verdictTitle, /Melawan Arah Tren Utama/i);
 });
 
-test('Mapping cockpit HTML preserves Chart Gold parity, hides duplicate POI setup card, and replaces R-Step with M5 position tracking', () => {
+test('Mapping cockpit HTML preserves Chart Gold parity, removes duplicate POI setup card, and replaces R-Step with M5 position tracking', () => {
   const html = fs.readFileSync('app/src/main/assets/apps/mapping/index.html', 'utf8');
   assert.match(html, /class="price-map gold-price-panel"/);
-  assert.match(html, /id="card-poi-cockpit"[^>]*hidden/);
+  assert.doesNotMatch(html, /card-poi-cockpit|cockpit-mode-tabs|lm-legacy/);
   assert.doesNotMatch(html,/id="btn-trail-mode-(fixed|rstep)"/);
   assert.match(html,/id="lm-order" hidden/);
   assert.match(html,/id="lm-start"/);
   assert.match(html,/id="lm-stop"/);
-  assert.match(html,/Market<.*Analisis<.*Riwayat</s);
+  assert.match(html,/id="map-story".*id="gold-chart-workspace".*id="lm-status".*id="nav-details"/s);
 });

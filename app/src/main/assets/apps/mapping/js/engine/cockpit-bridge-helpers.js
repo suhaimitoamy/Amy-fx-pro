@@ -76,7 +76,7 @@ export function buildMappingJournalPrefill(plan, overlay = null, context = {}) {
 
   const evalLines = [
     `[Rencana POI Mapping · ${isSell ? 'SELL' : 'BUY'} ${kindLabel} ${tfLabel}]`,
-    `Entry CE: $${fmtPrice(entry)} | SL: $${fmtPrice(sl)} | TP1: $${fmtPrice(tp1)}${tp2 !== null ? ` | TP2/DOL: $${fmtPrice(tp2)}` : ''}`
+    `${plan?.method==='50% body'?'Retracement M5':'Entry CE'}: $${fmtPrice(entry)} | SL: $${fmtPrice(sl)} | TP1: $${fmtPrice(tp1)}${tp2 !== null ? ` | TP2/DOL: $${fmtPrice(tp2)}` : ''}`
   ];
   if (biasLabel) evalLines.push(`Konteks Bias: ${biasLabel}`);
   if (gradeLabel) evalLines.push(`Kelayakan: ${gradeLabel}`);

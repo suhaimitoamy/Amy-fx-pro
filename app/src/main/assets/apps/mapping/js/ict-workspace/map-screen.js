@@ -18,7 +18,7 @@ try{
   const saved=JSON.parse(localStorage.getItem(key));
   if(saved?.costs?.length===3 && saved.costs.every(x=>Number.isFinite(x)&&x>=0) && Array.isArray(saved.log)) store=saved;
 }catch{}
-let current,redraw,notify,lastSyncedState='';
+let current,redraw,notify,lastSyncedState='',lastWatch='',lastNotice='';
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(store));}catch{text('map-health','Penyimpanan lokal tidak tersedia.');}};
 export const tradingCost=()=>money(store.costs.reduce((a,b)=>a+b,0));
 
@@ -48,7 +48,8 @@ export function bindMapScreen(refresh,dispatch){
     if(store.position || !current.decision.confirmed || current.decision.id!==id) return;
     const entry=Number($('lm-fill').value),p=current.plan;
     const rr=netRR(entry,p.sl,p.tp1,p.side,p.cost);
-    if(rr<1.5-1e-9 || Math.abs(entry-p.entry)>.5*Math.min(p.atr,Math.abs(p.entry-p.sl))){
+    const broken=p.side==='BUY'?entry<=current.decision.invalidation:entry>=current.decision.invalidation;
+    if(!Number.isFinite(entry) || entry<=0 || broken || rr<1.5-1e-9 || Math.abs(entry-p.entry)>.5*Math.min(p.atr,Math.abs(p.entry-p.sl))){
       text('lm-guidance','Harga broker di luar area entry atau RR net kurang dari 1,5.');return;
     }
     const now=Date.now()/1000;
@@ -111,53 +112,6 @@ function updatePosition(input,now){
   if(next.events.length || p.lastClosed!==next.lastClosed) save();
 }
 
-function drawZones(zones){
-  const root=$('lm-zones');
-  const key=JSON.stringify(zones);
-  if(root.dataset.key===key) return;
-  root.dataset.key=key;
-  root.replaceChildren();
-  for(const z of zones){
-    const row=document.createElement('div'),desc=document.createElement('small');
-    row.dataset.tone=z.role==='POI'?z.side:z.role;
-    row.textContent=(z.role==='REACTION'?'Zona reaksi':z.role==='WATCH'?'Area pantau':'POI '+z.side)+'  '+band(z);
-    desc.textContent=z.kind+(z.inOte?' + OTE':'')+' · '+(z.distance?'jarak $'+fmt(z.distance):'di area')+
-      (z.role==='REACTION'?' · potensi pullback':'');
-    row.append(desc);root.append(row);
-  }
-}
-function renderAnalysis(s,manual,newsNote){
-  const {range,signal,decision:d}=s;
-  const frames=Object.entries(s.structure);
-  const strip=$('map-timeframes');
-  const key=frames.map(([,x])=>x.dir).join('/');
-  if(strip.dataset.key!==key){
-    strip.dataset.key=key;strip.replaceChildren();
-    for(const [tf,x] of frames){
-      const el=document.createElement('span');
-      el.dataset.tone=x.dir>0?'BUY':x.dir<0?'SELL':'WATCH';
-      el.textContent=tf.toUpperCase()+' '+(x.dir>0?'↗':x.dir<0?'↘':'→');
-      el.title=x.label;strip.append(el);
-    }
-  }
-  text('lm-structure',frames.map(([k,x])=>k.toUpperCase()+' · '+x.label+' · '+(k==='m5'?'minor '+fmt(x.low)+' / '+fmt(x.high):
-    'mayor '+fmt(x.majorLow)+' / '+fmt(x.majorHigh))).join('\n')+'\nERL '+band(range)+' · EQ '+fmt(range?.eq)+
-    (s.event?'\n'+s.event.type+' M15 '+s.event.side+' '+fmt(s.event.level):''));
-  text('lm-ote',s.zones.map(z=>(z.role==='REACTION'?'Reaksi':z.role==='WATCH'?'Pantau':z.side)+' · OTE M15 61,8–78,6%  '+band(s.otes[z.side])).join('\n'));
-  text('lm-signal',signal?'MSS '+fmt(signal.level)+' · body '+fmt(signal.impulse.body)+' / ATR '+fmt(signal.impulse.atr)+
-    ' · '+Math.round(signal.impulse.ratio*100)+'%'+(signal.swept?' · sweep':''):'Menunggu struktur minor di POI.');
-  text('map-checks',Object.entries(d.checks).map(([key,ok])=>(ok?'✓ ':'– ')+key).join('\n'));
-  text('map-health',Object.entries(d.tf).map(([k,v])=>k+' '+(v.valid?'✓':v.gap?'terputus':'belum siap')).join(' · '));
-  text('map-news',newsNote||'Kalender · '+d.news);
-  text('map-pools',[...s.freshPools.above.slice(0,5).reverse(),...s.freshPools.below.slice(0,5)].map(x=>x.name+'   '+fmt(x.price)).join('\n')||'Belum ada level terverifikasi.');
-  const z=s.zones.find(z=>z.side===manual);
-  text('lm-simulation',manual==='AUTO'?d.scenario+' · '+s.regime.label:manual+' · '+(z?band(z)+' · '+z.kind+
-    (z.role==='REACTION'?' · melawan tren':''):'belum ada area')+'. Simulasi saja.');
-  text('lm-total','Total $'+fmt(tradingCost())+' per ons · berlaku untuk setup baru dan replay Mapping.');
-  text('map-log',store.log.slice(0,30).map(r=>new Date(r.time*1000).toLocaleString('id-ID',{timeZone:'Asia/Makassar'})+
-    ' WITA · '+names[r.code]+'\n'+r.detail).join('\n\n')||'Belum ada setup yang dipantau.');
-}
-
 export function renderMap(input,manual,newsNote){
   const now=Math.floor(input.nowMs/1000);
   updatePosition(input,now);
@@ -166,36 +120,53 @@ export function renderMap(input,manual,newsNote){
   const pos=store.position;
   const native=globalThis.window?.Android;
   const blocked=!!pos || ['LOCKED','HARD_STOP'].includes(input.dailyGuard);
-  native?.syncMappingWatch?.(tradingCost(),blocked);
-  const statePayload=JSON.stringify({
-    cost:tradingCost(),
-    dailyGuard:input.dailyGuard||'OK',
-    blocked,
-    position:pos||null,
-    pendingSetup:store.pending||null
-  });
-  if(native?.syncMappingState && lastSyncedState!==statePayload){
-    lastSyncedState=statePayload;
-    native.syncMappingState(statePayload);
+  const watch=tradingCost()+'-'+blocked;
+  if(watch!==lastWatch){
+    native?.syncMappingWatch?.(tradingCost(),blocked);
+    lastWatch=watch;
   }
-  const finished=store.log.find(x=>['MISSED','INVALIDATED'].includes(x.code) && x.uid===d.id+'-'+x.code+'-');
+  const finished=d.fresh && !['CLOSED','NEWS_LOCK','DAILY_GUARD'].includes(d.code) && store.log.find(x=>['MISSED','INVALIDATED'].includes(x.code) && x.uid===d.id+'-'+x.code+'-');
   const consumed=store.log.some(x=>x.uid===d.id+'-RUNNING-');
   if(finished){
     d.confirmed=false;ep.hasSetup=false;s.plan=null;
     d.code=finished.code;d.reason='Tunggu konfirmasi baru.';
   }
-  if(consumed || pos){d.confirmed=false;ep.hasSetup=false;s.plan=null;}
+  if(consumed || pos || finished){
+    d.confirmed=false;ep.hasSetup=false;s.plan=null;ep.alarm=null;
+    if(finished) d.stage=names[finished.code];
+    else if(pos || d.fresh && !['CLOSED','NEWS_LOCK','DAILY_GUARD'].includes(d.code)) d.stage='Observasi';
+  }
   if(!d.confirmed){
     d.checks['Harga entry valid']=false;
     delete ep.entry;delete ep.sl;delete ep.swingTp;delete ep.maxRunnerPrice;
   }
-  if(consumed && !pos){d.code='WATCH';d.reason='Tunggu konfirmasi baru.';}
-  if(d.fresh && JSON.stringify(store.pending)!==JSON.stringify(s.plan)){
-    store.pending=s.plan;save();
+  if(consumed && !pos && d.fresh && !['CLOSED','NEWS_LOCK','DAILY_GUARD'].includes(d.code)){
+    d.code='NO_SETUP';d.reason='Tunggu konfirmasi baru.';s.zones=[];s.poi=null;
   }
-  const routed=typeof native?.notifyMappingSetup==='function' && ['WAIT_RETRACEMENT','ENTRY_READY'].includes(d.code);
-  if(routed && !blocked && !finished && !consumed)
-    native.notifyMappingSetup(JSON.stringify({decision:d,executionPlan:ep,cost:tradingCost()}));
+  const pending=s.plan?.tapped?{...s.plan,fillPrice:undefined,rr:netRR(s.plan.entry,s.plan.sl,s.plan.tp1,s.plan.side,s.plan.cost)}:s.plan;
+  if((d.fresh || pos) && JSON.stringify(store.pending)!==JSON.stringify(pending)){
+    store.pending=pending;save();
+  }
+  const statePayload=JSON.stringify({
+    cost:tradingCost(),
+    dailyGuard:['WARNING','LOCKED','HARD_STOP'].includes(input.dailyGuard)?input.dailyGuard:'OK',
+    blocked,
+    position:pos||null,
+    pendingSetup:store.pending||null
+  });
+  // A quote advances the local cursor. Only sync actual position or setup changes.
+  const signature=pos?JSON.stringify([tradingCost(),input.dailyGuard,pos.id,pos.status,pos.sl,pos.remaining,pos.lastClosed]):statePayload;
+  if(native?.syncMappingState && (d.fresh || pos || blocked) && lastSyncedState!==signature){
+    lastSyncedState=signature;
+    native.syncMappingState(statePayload);
+  }
+  const routed=typeof native?.notifyMappingSetup==='function' && ['WAIT_RETRACEMENT','ENTRY_READY','INVALIDATED','MISSED'].includes(d.code);
+  const notice=[d.id,d.code,d.expiresAt,tradingCost()].join('-');
+  if(routed && !blocked && !finished && !consumed && notice!==lastNotice){
+    native.notifyMappingSetup(JSON.stringify({decision:d,executionPlan:ep,cost:tradingCost(),
+      pending:d.code==='WAIT_RETRACEMENT'?pending:null,range:s.range,bias:s.bias}));
+    lastNotice=notice;
+  }
   if(!pos && ['IN_POI','WAIT_MSS','CONFIRMED','WAIT_RETRACEMENT','ENTRY_READY','INVALIDATED','MISSED'].includes(d.code))
     log(d.id,d.code,(ep.side||'')+' · '+d.reason,now,!routed && ['IN_POI','WAIT_RETRACEMENT','ENTRY_READY'].includes(d.code));
   current=s;
@@ -203,20 +174,29 @@ export function renderMap(input,manual,newsNote){
   const exit=!pos && !s.plan && d.fresh && store.lastExit?.time>=d.tf.M5.end &&
     now-store.lastExit.time<300 ? store.lastExit:null;
   const code=pos?.status||exit?.code||d.code;
-  text('cockpit-session-pill',s.killzone.shortLabel);
-  text('lm-bias',r.label+(s.range && Number.isFinite(r.drPct)?' · '+r.drZone+' '+Math.round(r.drPct)+'%':''));
-  $('lm-bias').dataset.tone=s.bias;
-  text('lm-status',names[code]);
-  $('lm-status').dataset.tone=pos?.side||(d.confirmed?ep.side:'WAIT');
-  const from=s.signal?.swept?'Sweep M5':s.event?s.event.type+' M15 '+fmt(s.event.level):'';
-  text('map-story',exit?exit.side+' · '+names[exit.code]+' di '+fmt(exit.price)+'. Pemantauan selesai.':[from,d.scenario].filter(Boolean).join(' · ')+'. '+(pos?(d.fresh?'Pantau posisi di broker.':'Data tertunda. Periksa broker.'):d.reason));
-  drawZones(s.zones);
-  const target=pos?.partialAt?pos.second+' '+fmt(pos.tp2):pos?pos.first+' '+fmt(pos.tp1):
-    s.dol?s.dol.name+' '+fmt(s.dol.price):'—';
-  text('lm-levels','EQ '+fmt(s.range?.eq)+' · DOL '+target);
-  text('map-invalid',pos?'':s.plan?'Invalidasi '+fmt(s.plan.sl):s.poi?'POI batal jika terisi penuh di '+fmt(d.invalidation):'');
-  $('btn-adp-alarm').hidden=!Number.isFinite(ep.alarm)||!!pos||!!finished||consumed;
+  const blockedView=!d.fresh || ['NEWS_LOCK','DAILY_GUARD','CLOSED','INVALIDATED','MISSED'].includes(code) || finished || consumed;
+  const z=blockedView||pos?null:s.poi;
   const p=pos||(d.confirmed?s.plan:null);
+  const title=pos?'Posisi '+pos.side:exit?'Pemantauan selesai':!d.fresh?'XAU/USD':
+    r.label===d.scenario?r.label:r.label+' · '+d.scenario;
+  text('lm-bias',title);
+  $('lm-bias').dataset.tone=pos?.side||(blockedView?'':s.phase.side||'');
+  text('lm-status',pos||exit?names[code]:d.stage);
+  $('lm-status').dataset.tone=pos?.side||(d.confirmed?ep.side:code==='WAIT_RETRACEMENT'?'CONFIRMED':d.stage==='Observasi'?'':'WAIT');
+  text('map-story',pos?(d.fresh?'Pantau posisi di broker.':'Harga tertunda. Periksa posisi di broker.'):
+    exit?exit.side+' · '+names[exit.code]+' di '+fmt(exit.price):d.reason);
+  $('nav-levels').hidden=!z||!!p;
+  text('nav-area-label',s.plan?'Retracement M5':z?.role==='WATCH'?'Area pantau':'Area '+(z?.side||'')+' M15');
+  text('nav-area',s.plan?fmt(s.plan.entry):band(z));
+  text('nav-target',fmt(s.dol?.price));
+  text('nav-invalid',fmt(d.invalidation));
+  const distance=s.plan?money(Math.abs(s.price-s.plan.entry)):z?.distance;
+  text('nav-distance',!z||p?'':distance?'Jarak $'+fmt(distance):'Di area');
+  const note=code==='NEWS_LOCK'?newsNote:code==='DAILY_GUARD'?input.dailyNote:
+    input.dailyGuard==='WARNING'?input.dailyNote:code==='WAIT_RETRACEMENT'?'MSS M5 valid · 50% body displacement':
+    !p && !blockedView && !z && s.range?'Range M15 · '+band(s.range):'';
+  text('nav-reason',note||'');
+  $('btn-adp-alarm').hidden=!Number.isFinite(ep.alarm)||!!pos||!!finished||consumed;
   if($('lm-fill').dataset.setup!==d.id){
     $('lm-fill').dataset.setup=d.id;
     $('lm-fill').value='';
@@ -228,13 +208,20 @@ export function renderMap(input,manual,newsNote){
   $('lm-stop').hidden=!pos;
   $('lm-start').hidden=$('lm-links').hidden=!!pos;
   if(p){
-    text('lm-order-title',p.side+' · '+(p.method==='DIRECT'?'Close M5':p.method)+' · '+fmt(p.rr)+'R net');
+    text('lm-order-title',p.side+' · '+(pos?'Pantau posisi':'Retracement 50%')+' · '+fmt(p.rr)+'R net');
     text('lm-prices','Entry '+fmt(pos?p.entry:p.fillPrice)+'   SL '+fmt(p.sl)+'\nTP1 '+fmt(p.tp1)+' · '+p.first+
       (p.tp2?'\nTP2 '+fmt(p.tp2)+' · '+p.second:''));
-    text('lm-guidance',p.partialAt?'TP1 tercapai. Tutup 50% dan geser SL ke '+fmt(p.sl)+'. Sisa 50% mengikuti struktur M5.':
+    text('lm-guidance',!d.fresh?'Data tertunda. Verifikasi langsung di broker.':p.partialAt?'TP1 tercapai. Tutup 50% dan geser SL ke '+fmt(p.sl)+'. Sisa 50% mengikuti struktur M5.':
       p.tp2?'Di TP1 tutup 50%, geser SL ke BE + biaya. Trailing setelah BOS M5.':'Di TP1 tutup 100%.');
     if(!pos) $('lm-fill').placeholder=fmt(p.fillPrice);
   }
-  renderAnalysis(s,manual,newsNote);
+  const frames=Object.entries(s.structure).map(([tf,x])=>tf.toUpperCase()+' '+x.label).join(' · ');
+  text('lm-structure',frames+'\n'+(s.range?'Range M15 '+band(s.range)+' · EQ '+fmt(s.range.eq):'Range M15 belum terbentuk.')+
+    (s.phase.boundary?'\nSwing terlindungi H4 '+fmt(s.phase.boundary):''));
+  text('lm-signal',z?[z.kind+' M15'+(z.inOte?' · OTE '+band(z.ote):''),s.dol?'Tujuan '+s.dol.name+' '+fmt(s.dol.price):'',
+    s.plan?'MSS M5 terkonfirmasi di '+fmt(s.plan.level)+' · batas waktu '+new Date(s.plan.expires*1000).toLocaleTimeString('id-ID',{timeZone:'Asia/Makassar'})+' WITA':
+    s.signal && !s.signal.confirmed?'Swing kandidat '+fmt(s.signal.level)+' · belum terkonfirmasi':''].filter(Boolean).join('\n'):'');
+  text('map-health',d.fresh?'Candle tertutup · '+(d.news==='SAFE'?'Kalender aman':newsNote||d.stage):'Menunggu pembaruan data.');
+  text('lm-total','Biaya per ons · $'+fmt(tradingCost()));
   return s;
 }

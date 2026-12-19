@@ -715,3 +715,9 @@ Academy pro.501 membuka Belajar, Praktik dan Progres untuk Bab 01–58. Tersedia
 - Menambah backend FCM HTTP v1 + Firestore REST di `lib/fcm/` yang di-route lewat `api/scalper-setups.js` (`/api/fcm-register`, `/api/alert-sync`, `/api/fcm-test`, `/api/alert-cron`).
 - Menambah sinkronisasi offline/retry `FcmDeviceRegistrar.kt` dan `syncMappingState` dari `map-screen.js` + dukungan edit catatan alarm di `price-alert-manager.js`.
 - Menambah `tests/fcm-alerts-504.test.mjs` yang menguji seluruh 16 skenario wajib plus integrasi Android updater.
+
+## 2026-12-20 — Mapping satu layar
+
+- Market Navigator menampilkan kondisi, Chart Gold, dan tindakan berikutnya. Dasar analisis serta biaya bisa dibuka sesuai kebutuhan.
+- Satu area M15, satu tujuan likuiditas, batas batal, dan alarm kontekstual. Kalkulator lot dan jurnal tersedia saat harga memenuhi syarat. Pemantauan manual mencakup TP1, BE setelah biaya dan trailing M5 bila ada TP2.
+- Mapping, Candle Replay, latihan Academy, Asisten Amy dan notifikasi mengikuti keputusan yang sama. Tidak ada perubahan versi atau rilis APK.

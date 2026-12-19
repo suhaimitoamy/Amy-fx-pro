@@ -1,7 +1,7 @@
 import {normalizeBars} from './adaptive-playbook-engine.js';
 import {createIndicatorReader} from './mapping-inputs.js';
 import {analyzeLiquidityMap} from './liquidity-map.js';
-import {openPosition,advancePosition,pendingStep,retracement} from './map-execution.js';
+import {openPosition,advancePosition,pendingStep} from './map-execution.js';
 
 // A resting limit can only fill on a later candle. Never backdate a newly confirmed gap.
 export function limitOnBar(order,bar){
@@ -15,7 +15,7 @@ export function limitOnBar(order,bar){
   }
   if(step==='ENTRY_READY') return {filled:order};
   if(step!=='WAIT_RETRACEMENT') return {};
-  return {pending:bar.t===order.at?retracement(order,bar):order};
+  return {pending:order};
 }
 
 export function backfillLiquidity({h1Candles,m15Candles,m5Candles,daily=[],cost=.35,nowMs=Date.now()}){
@@ -43,8 +43,9 @@ export function backfillLiquidity({h1Candles,m15Candles,m5Candles,daily=[],cost=
         fill=result.filled;
         stopped=result.stopped;
         const range=st.range,z=pending.zone;
-        const valid=range && !range.broken && [pending.side,'RANGE'].includes(st.bias) &&
+        const valid=range && !range.broken && pending.side===st.bias && st.poi?.leg===z?.leg && st.poi?.formed===z?.formed &&
           (!z || (z.lo>=range.lo && z.hi<=range.hi && (z.side==='BUY'?z.hi<=range.eq:z.lo>=range.eq)));
+        if(!valid && !stopped) fill=null;
         pending=valid?result.pending:null;
       }else pending=null;
       if(!fill) continue;

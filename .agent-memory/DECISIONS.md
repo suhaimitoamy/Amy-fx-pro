@@ -2025,3 +2025,7 @@ Gradle mengemas naskah docs/academy/bab 01–58 ke aset offline saat build, tanp
 ## Pro 508 — Gradle CI
 
 Di GitHub Actions, gunakan mirror Google Maven Central sebelum `mavenCentral()` untuk plugin dan dependensi. Perubahan `settings.gradle.kts` memicu build APK.
+
+## 2026-12-20 — Market Navigator
+
+Rombakan Mapping mengganti tiga tab lama dengan satu keputusan di atas Chart Gold dan detail sesuai tahap. Peta Harga tetap di beranda. Struktur H4/H1 mengarahkan satu OB/FVG M15 dari impuls yang sama. OTE menjadi prioritas. Koreksi H1 hanya dipantau. Tunggu MSS minor dan displacement M5 tertutup setelah sentuhan, lalu kunci retracement 50% body selama maksimal tiga candle M5. TP1 terdekat wajib memberi minimal 1,5R net. Pemantauan memerlukan harga broker yang dimasukkan pengguna. Tidak ada pengiriman order.

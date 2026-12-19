@@ -57,11 +57,11 @@
     const event=state.event?{...state.event,color:state.event.side==='BUY'?'#34d399':'#f87171'}:null;
     const zones=state.zones.map(z=>({...z,title:z.role==='REACTION'?'Reaksi':
       z.role==='WATCH'?'Pantau':'POI '+z.side+' '+z.kind+(z.inOte?' + OTE':'')}));
-    const pools = [state.freshPools.above[0],state.freshPools.below[0]].filter(Boolean);
+    const pools = state.dol?[state.dol]:[];
     const levels = pools.map(x=>({price:x.price,title:x.name,color:'#e5a236'}));
-    if (event) levels.push({price:event.level,title:event.type+' M15',color:event.color});
+    if (state.plan) levels.push({price:state.plan.level,title:'MSS M5',color:'#94a3b8'});
     for (const z of zones) levels.push({price:(z.lo+z.hi)/2,title:z.title+' 50%',color:z.role==='REACTION'?'#fb923c':z.role==='WATCH'?'#94a3b8':z.side==='BUY'?'#34d399':'#f87171'});
-    if (state.range) levels.push({price:state.range.eq,title:'EQ',color:'#94a3b8'});
+    if (state.phase.name==='Ranging') for(const price of [state.range.lo,state.range.hi]) levels.push({price,title:'Range M15',color:'#94a3b8'});
     if (state.plan && !d.confirmed) levels.push({price:state.plan.entry,title:'Retest',color:'#e5a236'});
     if (Number.isFinite(d.invalidation)) levels.push({price:d.invalidation,title:'Invalidasi',color:'#ef6977'});
     return {snapshot,levels,state,zones,event,pools};
@@ -70,7 +70,7 @@
   async function update(payload) {
     const old=current?.snapshot;
     const previousPlan=old && old.sourceId===payload.sourceId && payload.cursor>=old.cursor &&
-      payload.cursor-old.cursor<=300 && !old.confirmed ? old.plan : null;
+      payload.cursor-old.cursor<=300 ? old.plan : null;
     latest = payload;
     const ticket = ++sequence;
     current = null;
@@ -100,7 +100,7 @@
         ...Object.entries(m.checks).filter(([k])=>!k.startsWith('Kalender')).map(([k,v])=>(v?'✓ ':'× ')+k)
       ];
       el('mapDetail').textContent = desc.filter(Boolean).join('\n');
-      el('mapHeadline').textContent = [m.confirmed?m.side:'TUNGGU',m.playbook,m.reason].join(' · ');
+      el('mapHeadline').textContent = [s.decision.stage,m.confirmed?m.side:m.playbook,m.reason].join(' · ');
       current = result;
       el('mapCopy').disabled = !m.confirmed;
     } catch (error) {

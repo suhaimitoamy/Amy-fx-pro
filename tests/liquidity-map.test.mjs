@@ -1,8 +1,8 @@
 import {test,mock} from 'node:test';
 import assert from 'node:assert/strict';
-import {swings,chooseZone,activeOte,extractZones,poolsFor} from '../app/src/main/assets/apps/mapping/js/ict-workspace/map-structure.js';
+import {swings,navigatorPhase,impulseZone,structure,chooseZone,activeOte,extractZones,poolsFor} from '../app/src/main/assets/apps/mapping/js/ict-workspace/map-structure.js';
 import {displacement,openPosition,netRR,planEntry,retracement,advancePosition,stopBuffer,trailLevel} from '../app/src/main/assets/apps/mapping/js/ict-workspace/map-execution.js';
-import {selectAreas,analyzeLiquidityMap,marketBias} from '../app/src/main/assets/apps/mapping/js/ict-workspace/liquidity-map.js';
+import {analyzeLiquidityMap,checkEntry} from '../app/src/main/assets/apps/mapping/js/ict-workspace/liquidity-map.js';
 import {monitor,bindMapScreen,renderMap} from '../app/src/main/assets/apps/mapping/js/ict-workspace/map-screen.js';
 import {limitOnBar,backfillLiquidity} from '../app/src/main/assets/apps/mapping/js/ict-workspace/liquidity-audit.js';
 const now=Date.UTC(2026,11,17,12)/1000;
@@ -43,11 +43,7 @@ test('Fresh M15 gaps retire at full fill, OTE uses the structural leg and ranks 
   const z=chooseZone(all,'BUY',range,ote,95);
   assert.equal(z.rank,1);
   assert.deepEqual([z.lo,z.hi],[78,83]);
-  const zones=selectAreas('BUY',all,range,{BUY:ote},115);
-  assert.equal(zones.find(x=>x.side==='SELL').role,'REACTION');
-  assert.ok(selectAreas('RANGE',all,range,{},115).every(x=>x.role==='POI'));
-  assert.ok(selectAreas('NEUTRAL',all,range,{},115).every(x=>x.role==='WATCH'));
-  assert.equal(marketBias({dir:1},{dir:-1}),'NEUTRAL');
+  assert.equal(z.side,'BUY');
   const rows=[quote(900,100),{...quote(1800,102),o:101},quote(2700,103)];
   assert.equal(extractZones(rows,[]).length,1);
   assert.equal(extractZones([...rows,quote(3600,100)],[]).length,0);
@@ -94,12 +90,13 @@ test('Closed M5 MSS after a POI touch freezes nearest TP and rejects stale data,
   assert.ok(!analyze({m5Candles:m5Candles.slice(0,-1)}).decision.confirmed);
 });
 
-test('Next closed candle may refine a resting limit but cannot fill its own gap retroactively',()=>{
+test('Later FVG cannot reprice the resting midpoint or fill before the signal closes',()=>{
   const p=analyze().plan;
   const b={t:p.at,o:105,l:104.2,h:106,c:105.5};
   const r=limitOnBar(p,b);
-  assert.equal(r.pending.method,'FVG M5');
-  assert.equal(r.pending.entry,104.1);
+  assert.equal(r.pending.method,'50% body');
+  assert.equal(r.pending.entry,p.entry);
+  assert.equal(limitOnBar(p,{...b,t:p.at-300,l:103}).filled,undefined);
   assert.ok(!r.filled);
   assert.equal(limitOnBar(p,{...b,l:103}).filled.entry,p.entry);
   assert.equal(limitOnBar(p,{...b,h:112}).filled,undefined);
@@ -111,7 +108,8 @@ test('RR uses net reward and cost-inclusive loss, never skips the nearest pool',
   const signal=analyze().signal;
   const far={price:115,name:'PDH',main:true};
   const direct=planEntry(signal,{above:[far]});
-  assert.equal(direct.method,'DIRECT');
+  assert.equal(direct.method,'50% body');
+  assert.equal(direct.entry,(signal.bar.o+signal.bar.c)/2);
   assert.equal(direct.tp2,null);
   assert.notEqual(planEntry({...signal,impulse:{...signal.impulse,large:true}},{above:[far]}).method,'DIRECT');
   const near=planEntry(signal,{above:[{price:105.2,name:'BSL'},far]});
@@ -181,7 +179,8 @@ test('Market keeps POI visible, simulation cannot change live bias, tracking req
   const st=draw();
   assert.equal(st.bias,'BUY');
   assert.ok(nodes['lm-order'].hidden);
-  assert.equal(nodes['lm-zones'].children[0].dataset.tone,'BUY');
+  assert.equal(nodes['lm-status'].textContent,'Terkonfirmasi');
+  assert.equal(nodes['nav-area'].textContent,'103.75');
   live=st.plan.entry;
   const ready=draw();
   assert.ok(ready.decision.confirmed);
@@ -195,9 +194,44 @@ test('Market keeps POI visible, simulation cannot change live bias, tracking req
   clock+=5000;live=113;
   assert.ok(!draw().position);
   assert.equal(nodes['lm-status'].textContent,'TP2 tersentuh');
-  assert.ok(!nodes['map-log'].textContent.includes('Terlewat'));
+  assert.equal(nodes['lm-prices'].textContent,'');
   mock.restoreAll();
   assert.ok(nodes['lm-order'].hidden);
   assert.equal(alerts.filter(a=>a.type==='ADAPTIVE_ENTRY_READY').length,1);
   delete globalThis.document;delete globalThis.localStorage;
+});
+
+test('H4 protected swing distinguishes a correction from transition and rejects range entries',()=>{
+  const highs=[{price:110},{price:109}],lows=[{price:100},{price:101}];
+  const frame={dir:1,events:[],majorLow:lows,majorHigh:highs};
+  const candles=Array(12).fill({c:104});
+  const phase=(dir,c,range=null)=>navigatorPhase(frame,{dir},{dir:-1,high:highs,low:lows},range,candles,[{c}]);
+  assert.deepEqual(phase(-1,102),{name:'Koreksi',boundary:101,watch:'BUY'});
+  assert.equal(phase(-1,99).name,'Transisi');
+  assert.equal(phase(1,102).name,'Pullback');
+  assert.equal(phase(1,102,{broken:true}).name,'Breakout');
+  assert.deepEqual(phase(1,102,{hi:110,lo:100}),{name:'Ranging',boundary:101});
+});
+
+test('Entry expires after three M5 candles and cannot chase a quote after the first fill',()=>{
+  const {plan,range,bias}=analyze();
+  const check=(p,x,t)=>checkEntry(p,x,m5Candles,range,bias,p.cost,t);
+  assert.equal(plan.expires,plan.at+900);
+  assert.equal(check(plan,plan.entry,plan.expires).code,'MISSED');
+  assert.equal(check(plan,plan.entry,plan.at-1).code,'INVALIDATED');
+  const ready=check(plan,plan.entry,plan.at+5);
+  assert.equal(ready.code,'ENTRY_READY');
+  assert.equal(check(ready.plan,plan.signalClose,plan.at+10).code,'MISSED');
+  assert.equal(checkEntry(plan,plan.entry,m5Candles,range,'RANGE',plan.cost).code,'INVALIDATED');
+  assert.equal(check({...plan,method:'DIRECT'},plan.entry,plan.at).code,'INVALIDATED');
+});
+
+test('A synthetic candle or a conflicting quote cannot change the locked midpoint',()=>{
+  const {plan}=analyze();
+  const m5=[...m5Candles,{...quote(now-300,111),synthetic:true}];
+  const same=analyze({pending:plan,m5Candles:m5,livePrice:plan.signalClose+.2});
+  assert.equal(same.plan.entry,plan.entry);
+  assert.equal(same.decision.stage,'Terkonfirmasi');
+  assert.equal(same.executionPlan.entry,undefined);
+  assert.equal(same.plan.tp1,plan.tp1);
 });

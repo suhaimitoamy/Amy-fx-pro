@@ -402,7 +402,7 @@
   function checkMappingAndPriceAlarms() {
     if (typeof window === 'undefined' || !window.location) return;
     const pathname = window.location.pathname || '';
-    if (pathname.includes('/apps/mapping/')) return; // Sudah dipantau penuh oleh dashboard-v2 & price-alert-manager
+    if (window.__amyGlobalPoiObserverStarted || pathname.includes('/apps/mapping/')) return;
     if (!isGoldMarketOpenNow()) return;
 
     const now = Date.now();
@@ -417,7 +417,7 @@
     fetch(apiBase, { cache: 'no-store' })
       .then(r => (r.ok ? r.json() : null))
       .then(data => {
-        if (!data || data.ok === false) return;
+        if (!data || data.ok === false || data.staleFallback || !data.context?.fresh || data.context.degraded) return;
         const ctx = data.context || {};
         const price = Number(ctx.price || data.price || 0);
         const rw = ctx.recentWindow || null;
@@ -462,13 +462,19 @@
           }
         } catch {}
 
-        // 2. Cek sentuhan POI Mapping aktif (Supply/Demand/FVG/iFVG/BB)
-        const poiList = Array.isArray(ctx.poiList) ? ctx.poiList : [];
+        const nav=ctx.liquidityMap, d=nav?.decision;
+        if(data.staleFallback || ctx.degraded || !d?.fresh || d.news!=='SAFE' || !(d.expiresAt>Date.now()) ||
+           !['WAIT_MSS','IN_POI'].includes(d.code) || nav.poi?.role!=='POI') return;
+        const saved=JSON.parse(localStorage.getItem('amyfx.mapping.liquidity.v1')||'null');
+        const guard=JSON.parse(localStorage.getItem('amy_daily_guard_snapshot_v1')||'null');
+        if(saved?.position || saved?.pending?.expires>now/1000 ||
+          (guard?.dayKey===new Date(now+28800000).toISOString().slice(0,10) && guard.locked)) return;
+        const poiList = (ctx.poiList||[]).filter(p=>p.id===d.id && p.side===nav.bias);
         if (!poiList.length) return;
         let notifiedMap = {};
         try { notifiedMap = JSON.parse(localStorage.getItem('amyfx.poi.notified.v1') || '{}') || {}; } catch { notifiedMap = {}; }
 
-        for (const poi of poiList.slice(0, 12)) {
+        for (const poi of poiList.slice(0, 1)) {
           if (!poi) continue;
           const low = Number(poi.low);
           const high = Number(poi.high);
@@ -492,7 +498,7 @@
           dispatchCrossPageNotification(
             title,
             body,
-            'https://appassets.androidplatform.net/assets/apps/mapping/index.html#tab-history',
+            'https://appassets.androidplatform.net/assets/apps/mapping/index.html#Dashboard',
             `poi-touch-${dedupeKey}`
           );
           break; // Maks 1 notifikasi POI per poll agar tidak spam beruntun

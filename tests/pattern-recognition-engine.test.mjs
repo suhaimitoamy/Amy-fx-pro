@@ -160,13 +160,10 @@ test('Real xauusd-patterns-v1.json library exists, covers 2022-2026 M15+M5, and 
   assert.ok(Number.isFinite(chartModel.twinBounds.min) && chartModel.twinBounds.max > chartModel.twinBounds.min);
 });
 
-test('Mapping HTML integrates Tab 3 Pola Historis while leaving Chart Gold panel intact', () => {
+test('Navigator detaches historical patterns and leaves Chart Gold intact', () => {
   const html = fs.readFileSync(path.resolve('app/src/main/assets/apps/mapping/index.html'), 'utf-8');
-  assert.match(html, /id="tab-workspace-pattern"[^>]*data-workspace-tab="PATTERNS"/);
-  assert.match(html, /id="cockpit-view-patterns"[^>]*role="tabpanel"/);
-  assert.match(html, /id="btn-open-patterns-tab"/);
-  assert.match(html, /id="pat-svg-current"/);
-  assert.match(html, /id="pat-svg-twin"/);
+  assert.doesNotMatch(html,/tab-workspace-pattern|cockpit-view-patterns|btn-open-patterns-tab|pat-svg-(current|twin)/);
+  assert.match(html,/id="nav-details"/);
   assert.match(html, /class="[^"]*gold-price-panel[^"]*"/);
 });
 

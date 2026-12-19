@@ -2,25 +2,25 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-test('POI Setup Lifecycle Anti-Evaporate Invariants', () => {
-  const code = fs.readFileSync('app/src/main/assets/apps/mapping/js/ict-workspace/dashboard-v2.js', 'utf8');
+import {scene} from '../app/src/main/assets/apps/academy/belajar/lab/engine.js';
+import {analyzeLiquidityMap} from '../app/src/main/assets/apps/mapping/js/ict-workspace/liquidity-map.js';
 
-  // 1. Invariant: isActiveZone must NOT reject 'MITIGATED' zones
-  assert.match(code, /lc !== 'BROKEN' && lc !== 'INVALIDATED'/);
-  assert.doesNotMatch(code, /lc !== 'MITIGATED'/);
-
-  // 2. Invariant: Active Setup Session Memory exists to prevent setup evaporation
-  assert.match(code, /let activeSellSession = null;/);
-  assert.match(code, /let activeBuySession = null;/);
-
-  // 3. Invariant: In-Play detection and badge update
-  assert.match(code, /isSellInPlay/);
-  assert.match(code, /isBuyInPlay/);
-  assert.match(code, /poi-badge--active/);
-
-  // 4. Invariant: Safe buffer for livePrice testing (+-1.5)
-  assert.match(code, /uniqueBearOBs\s*\.filter\(z => z\.hi >= livePrice - 1\.5\)/);
-  assert.match(code, /uniqueBullOBs\s*\.filter\(z => z\.lo <= livePrice \+ 1\.5\)/);
+test('Navigator keeps exactly one structural POI across quotes and retires it at full fill',()=>{
+  for(const n of [0,1]){
+    const {inputs,map}=scene(n);
+    const z=map.poi;
+    for(const livePrice of [z.ce,inputs.livePrice,z.ce+0.05]){
+      const result=analyzeLiquidityMap({...inputs,livePrice});
+      assert.equal(result.zones.length,1);
+      assert.equal(result.poi.side,map.bias);
+      assert.deepEqual([result.poi.lo,result.poi.hi,result.poi.known],[z.lo,z.hi,z.known]);
+    }
+    const livePrice=n?z.hi:z.lo;
+    const retired=analyzeLiquidityMap({...inputs,livePrice,pending:map.plan});
+    assert.equal(retired.poi,null);
+    assert.equal(retired.decision.code,'INVALIDATED');
+    assert.equal(retired.executionPlan.hasSetup,false);
+  }
 });
 
 test('NextGen Indicators Viable POI Retains Tested Zones', () => {
