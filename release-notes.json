@@ -1,4 +1,9 @@
 {
+  "2.0.0-pro.505": [
+    "Sinkronisasi cloud GitHub (github-cloud-sync.js) antara web dan Android kini mencakup priceAlerts, guidedPracticeMastery, dan readingHistory.",
+    "Peningkatan observabilitas error di jalur kritis API (scalper-setups, twelvedata, calendar) dan Mapping engine (sweep-acceptance) agar error tidak lagi gagal diam-diam.",
+    "Pembersihan cabang legacy 950329 pada workflow build-apk.yml agar pipeline rilis lebih rapi."
+  ],
   "2.0.0-pro.504": [
     "Push notifikasi mandiri Firebase Cloud Messaging (FCM) untuk setup BUY/SELL, konfirmasi M5 retracement, invalidasi, alarm harga, dan status posisi (TP1/partial close/BE/trailing/TP2/SL) menggunakan mesin Mapping terbaru.",
     "Channel notifikasi Android terpisah (Setup Trading, Alarm Harga, Manajemen Posisi, Update) dengan suara, getar, heads-up, dan deep-link ke Mapping; Breaking News dan pengingat Academy tetap aktif.",
