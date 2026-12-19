@@ -33,7 +33,7 @@ Harga `2.486,00` memang berada di dalam FVG, tetapi sudah keluar dari OB. Rumus 
 Pada contoh di atas, kotak irisan adalah **`2.484,00–2.485,00`** (lebar `1,00`, titik tengah `2.484,50`) dan baru sah diketahui pukul **`10.15`**.
 
 ## 3. Batas Presisi Satu *Point* dan Waktu Ketersediaan
-Bandikkan tiga posisi tepi bawah FVG terhadap OB `2.481,00–2.485,00`:
+Bandingkan tiga posisi tepi bawah FVG terhadap OB `2.481,00–2.485,00`:
 
 | Salinan | Tepi Bawah FVG | Hasil Irisan | Status Konfluensi OB + FVG |
 |---|---:|---|---|

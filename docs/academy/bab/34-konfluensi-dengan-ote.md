@@ -19,7 +19,7 @@ Apabila pita pembanding digeser menjadi **`2.482,00–2.484,00`**, hanya sebagia
 - **Batas kandidat tetap dipertahankan `2.481,20–2.482,40`** (titik tengah tetap `2.481,80`, jarak tetap `0,90`). Memotong kotak menjadi `2.482,00–2.482,40` akan mengubah dua metrik lokasi secara keliru.
 
 ## 3. Perbedaan Syarat Sentuhan Satu Titik (Bab 33 vs Bab 34)
-Bandikkan dua aturan presisi yang berbeda:
+Bandingkan dua aturan presisi yang berbeda:
 
 | Tujuan Pemeriksaan | Kasus Ujung Tepat Bertemu (`2.482,40`) | Keputusan |
 |---|---|---|
