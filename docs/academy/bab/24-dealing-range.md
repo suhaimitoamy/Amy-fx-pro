@@ -1,181 +1,58 @@
-# Bab 24 · Dealing Range M15
+# Bab 24 · Dealing Range: Memilih Batas Mayor M15
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 4 · Dealing range dan OTE · Memilih batas M15
 
-## 1. Bagaimana memilih dua batas kerja?
-**Dealing range** membatasi bagian grafik yang dipakai untuk menilai lokasi harga. Di Mapping, buka M15 dan cari high mayor serta low mayor terakhir yang sudah terkonfirmasi. Tulis waktu keduanya diketahui. Tanggal ekstrem saja tidak cukup untuk merekonstruksi keputusan.
+## 1. Pengertian *Dealing Range* dan Syarat Batas Mayor
+Dalam sistem ICT untuk XAU/USD, ***dealing range*** adalah rentang harga aktif yang dibatasi oleh pasangan **swing high mayor** dan **swing low mayor** yang sudah terkonfirmasi. Di Amy FX Pro, *dealing range* utama pada *timeframe* eksekusi menengah dibangun dari **high mayor M15 terakhir** dan **low mayor M15 terakhir yang sudah diketahui**.
 
-## 2. Mengapa kotak di layar bisa menipu?
-Tarik rentang dari 2.380 sampai 2.420. Perbesar layar hingga hanya 2.390–2.410 yang tampak. Lebar kerja tetap 40 dolar per troy ounce. Mengukur ulang dari tepi layar akan mengubah persentase posisi harga setiap kali kamu melakukan zoom.
+Dua prinsip dasar menentukan validitas sebuah *dealing range*:
+1. **Signifikansi:** kedua ujungnya adalah *swing mayor* yang telah melewati dua tahap konfirmasi (*minor* lalu *mayor*), bukan sembarang ekstrem visual di layar.
+2. **Ketiadaan bias masa depan (*no lookahead*):** sebuah kotak *dealing range* baru boleh dipakai mulai saat **kedua batasnya selesai terkonfirmasi**, bukan sejak candle asal terbentuk.
 
-Sebelum memakai kotak, bandingkan close M15 terakhir dengan kedua batas. Jika sudah keluar, tinjau kembali dasar pengukuran sebelum mencari zona.
+## 2. Kronologi Konfirmasi Dua Tahap pada M15
+Perhatikan enam candle M15 XAU/USD (`07.00–08.30` WITA) berikut:
 
-## 3. Kapan dua garis ini boleh dipakai bersama?
-
-> Ambil kembali dua angka ujian [Bab 23](23-liquidity-to-liquidity.md), 2.410,00 dan 2.430,00. Kita akan membangun pasangan itu pada simulasi M15 XAU/USD mulai pukul 07.00 WITA. Gunakan potongan ini sebagai latihan tersendiri. Riwayat sebelum 07.00 tidak disediakan.
-
-## 4. Temukan dua ujungnya sebelum melihat jam
-
-Saya buka enam candle. Angka sengaja memakai dolar penuh supaya kamu leluasa mengikuti jamnya. Kita berhenti pada **08.30**.
-
-| M15 mulai | High | Low |
+| M15 Mulai | High | Low |
 |---|---:|---:|
-| 07.00 | 2.421 | 2.416 |
-| 07.15 | 2.425 | 2.418 |
-| 07.30 | 2.422 | 2.414 |
-| 07.45 | 2.430 | 2.417 |
-| 08.00 | 2.423 | 2.410 |
-| 08.15 | 2.426 | 2.415 |
+| 07.00 | `2.421` | `2.416` |
+| 07.15 | `2.425` | `2.418` |
+| 07.30 | `2.422` | `2.414` |
+| 07.45 | **`2.430`** | `2.417` |
+| 08.00 | `2.423` | **`2.410`** |
+| 08.15 | `2.426` | `2.415` |
 
-Kamu hanya perlu beberapa detik untuk menyentuh 2.430 dan 2.410. Angka yang saya hapus sudah ketemu.
+Walaupun mata langsung melihat `2.430` dan `2.410`, pada pukul **`08.30`** baru tersedia **dua high minor** (`2.425`, `2.430`) dan **dua low minor** (`2.414`, `2.410`). Syarat pembuktian mayor membutuhkan **tiga swing minor berurutan** pada masing-masing sisi:
 
-Sekarang pertanyaannya saya ubah sedikit. Kalau kamu membuka Mapping dengan **hanya** riwayat ini pada 08.30, bolehkah kedua harga itu sudah tampil sebagai pasangan mayor M15 yang terkonfirmasi?
+| Waktu Bukti | Candle yang Baru Selesai | Perubahan Daftar Minor | Perubahan Daftar Mayor | Status *Dealing Range* |
+|---|---|---|---|---|
+| **08.30** | `08.15` | 2 *high* (`2.425`, `2.430`); 2 *low* (`2.414`, `2.410`) | Belum ada | **Belum tersedia** |
+| **08.45** | `08.30` (*high* `2.422`, *low* `2.413`) | *High* `08.15` (`2.426`) jadi minor → `2.425 → 2.430 → 2.426` | **`2.430`** (`07.45`) resmi **high mayor** | Belum lengkap (menunggu *low* mayor) |
+| **09.00** | `08.45` (*high* `2.424`, *low* `2.416`, *close* `2.422`) | *Low* `08.30` (`2.413`) jadi minor → `2.414 → 2.410 → 2.413` | **`2.410`** (`08.00`) resmi **low mayor** | **Sah: `2.410–2.430` (lebar `20,00`)** |
 
-Saya mau kamu membela jawabanmu dengan dua daftar dari Bab 08. Masukkan puncak yang sudah sah ke daftar atas. Masukkan dasar yang sudah sah ke daftar bawah. Tulis jam ketika tetangga kanan masing-masing selesai.
+## 3. Membedakan Waktu Asal (*from*) dan Waktu Terbentuk (*formed*)
+Setelah pukul `09.00`, batas kiri kotak dapat ditelusuri kembali ke candle asal yang lebih awal (`07.45`). Namun catatan pemetaan wajib memisahkan kedua waktu:
 
-<details>
-<summary>Periksa potongan pertama tanpa memajukan waktu</summary>
+| Batas | Harga | Candle Asal (*from*) | Minor Diketahui | Mayor Diketahui (*formed*) |
+|---|---:|---|---|---|
+| Atas | `2.430` | `07.45` | `08.15` | `08.45` |
+| Bawah | `2.410` | `08.00` | `08.30` | **`09.00`** |
 
-| Lokasi minor | Harga | Diketahui |
-|---|---:|---|
-| High 07.15 | 2.425 | 07.45 |
-| Low 07.30 | 2.414 | 08.00 |
-| High 07.45 | 2.430 | 08.15 |
-| Low 08.00 | 2.410 | 08.30 |
+Apabila replay dimundurkan ke pukul `08.15`, kotak `2.410–2.430` **wajib disembunyikan** karena bukti pembentukannya belum ada saat itu.
 
-Ada dua high dan dua low. Masing-masing titik yang kamu pilih sudah bisa diberi lingkaran minor. Tetapi untuk memeriksa titik tengah di antara tiga high, kita baru punya dua. Begitu juga dengan tiga low.
+## 4. Pembaruan Satu Sisi dan Prinsip Keterbaruan (*Recency*)
+Batas atas dan batas bawah diperbarui secara independen mengikuti **mayor terbaru** yang diketahui, meskipun lebar rentangnya menjadi lebih kecil dari rentang sebelumnya:
 
-Puncak 08.15 terlihat menjanjikan. Candle itu baru selesai. Kalau kamu menggunakannya sebagai high minor ketiga, tunjukkan candle kanan yang sudah selesai. Kita belum punya.
-
-</details>
-
-Di sini letak kesulitan menggambar *dealing range* ketika chart sudah penuh. Matamu bisa menemukan dua ekstrem yang tepat jauh sebelum tersedia bukti yang membuat keduanya layak dipakai. Kalau kamu mengukur keputusan masa lalu memakai kotak yang baru terbukti kemudian, seluruh posisi harga di dalam kotak itu juga kamu ketahui terlalu awal.
-
-Di Amy FX Pro, untuk membangun rentang ini kita mencari **high mayor terakhir dan low mayor terakhir yang sudah diketahui pada M15**. Kita periksa keduanya sendiri-sendiri. Pada potongan pertama belum ada pasangan yang bisa kita pakai.
-
-## 5. Tambahkan satu candle · 08.45
-
-M15 mulai 08.30 selesai dengan high **2.422** dan low **2.413**. Jangan menggambar kotak penuh dulu. Periksa high 08.15 dengan tetangganya.
-
-| Mulai | High |
-|---|---:|
-| 08.00 | 2.423 |
-| 08.15 | 2.426 |
-| 08.30 | 2.422 |
-
-Ketuk titik tengah jika ia lolos. Setelah itu, lakukan gerakan kedua. Sisihkan candle di antaranya dan letakkan titik baru di samping dua high minor yang kita miliki tadi.
-
-<details>
-<summary>Lihat puncak mana yang naik tingkat</summary>
-
-High 08.15 di 2.426 lebih tinggi daripada 2.423 dan 2.422. Ia menjadi minor pada 08.45.
-
-Daftar high minor sekarang **2.425 → 2.430 → 2.426**. Titik tengah 2.430 lebih tinggi daripada keduanya. High 07.45 sekarang terkonfirmasi sebagai **high mayor**.
-
-Perhatikan dua penanda yang muncul pada waktu bersamaan. Penanda minor baru berada di 08.15, sedangkan penanda mayor baru berada di 07.45. Kamu perlu menggeser pandangan ke kiri untuk menemukannya.
-
-</details>
-
-Kita sudah boleh menarik garis atas. Bagaimana dengan 2.410? Low 08.30 berada di 2.413, lebih tinggi daripada dasar itu. Bukankah ini cukup?
-
-Coba lihat apa yang ada di sebelah kanan 08.30. Kamu masih membutuhkan satu candle untuk membuktikan low 2.413 menjadi minor. Kalau berikutnya justru turun ke 2.408, bagaimana nasib calon dasar 08.30?
-
-<details>
-<summary>Coba satu kemungkinan tanpa memasukkannya ke riwayat utama</summary>
-
-Kalau low berikutnya 2.408, low 2.413 gagal menjadi dasar minor. Kita kehilangan calon pembanding kanan yang tadi hendak dipakai untuk mengonfirmasi 2.410 sebagai mayor.
-
-Karena kedua kelanjutan masih mungkin pada 08.45, saya biarkan pegangan bawah rentang belum terkunci.
-
-</details>
-
-## 6. Tambahkan satu candle lagi · 09.00
-
-Kembali ke rekaman utama. M15 mulai 08.45 selesai dengan high 2.424, low **2.416**, close **2.422**. Periksa tiga angka ini.
-
-| Mulai | Low |
-|---|---:|
-| 08.15 | 2.415 |
-| 08.30 | 2.413 |
-| 08.45 | 2.416 |
-
-Sekarang lakukan sendiri dua tahap yang tadi kita gunakan untuk puncak. Dasar mana yang baru menjadi minor? Dasar mana yang mendapat tanda mayor? Kalau kamu harus menuliskan jam pertama penggunaan pasangan rentang, jam berapa yang kamu pilih?
-
-<details>
-<summary>Kunci pegangan bawah</summary>
-
-Low 08.30 lebih rendah daripada dua tetangganya. Ia menjadi minor setelah 08.45 selesai pada 09.00.
-
-Daftar low minor sekarang **2.414 → 2.410 → 2.413**. Low tengah 2.410 di candle 08.00 terkonfirmasi sebagai **low mayor pada 09.00**.
-
-High mayor sudah diketahui pada 08.45. Low mayor menyusul 09.00. Saat kedua harga akhirnya tersedia bersama adalah **09.00**. Angka atas lebih tinggi daripada angka bawah, dan close M15 terakhir 2.422 masih berada di antara keduanya.
-
-Sekarang kita bisa memakai pasangan 2.410–2.430. Lebarnya 20,00.
-
-</details>
-
-## 7. Kotak tampak mulai pukul 07.45
-
-Saya buka chart selesai di 09.00. Kamu menarik tepi kiri kotak dari waktu ekstrem yang lebih awal, 07.45. Lalu saya minta kamu memundurkan replay ke 08.15.
-
-Seorang teman tetap membiarkan kotak itu terlihat. “Kan garis atasnya memang dari 07.45.”
-
-Bagian mana dari kalimatnya yang benar? Apa yang seharusnya berubah di layar ketika waktu dimundurkan?
-
-<details>
-<summary>Bandingkan jam asal, minor dan mayor</summary>
-
-| Batas | Lokasi | Minor diketahui | Mayor diketahui |
-|---|---|---|---|
-| 2.430 | 07.45 | 08.15 | 08.45 |
-| 2.410 | 08.00 | 08.30 | 09.00 |
-
-Letak harga 2.430 memang pada candle mulai 07.45. Pada 08.15 ia baru menjadi high minor. Bahkan low 08.00 belum terbukti minor waktu itu.
-
-Di gambar yang dibuka pada 09.00, kita bisa menelusuri asal kotak ke 07.45. Saat replay mundur ke 08.15, sembunyikan kotak tersebut. Kalau perlu, sisakan tanda yang sudah benar-benar diketahui pada waktu itu.
-
-</details>
-
-Kebiasaan mencatat dua jam ini akan kita pakai lagi ketika menilai sentuhan ke suatu area. Suatu harga bisa pernah dikunjungi sebelum kita memiliki rentang yang diperlukan untuk menilai lokasi. Kita tidak boleh mengubah kunjungan lama menjadi kesempatan yang saat itu belum bisa dikenali.
-
-## 8. Pilih yang terbaru, meskipun ukurannya lebih kecil
-
-Saya ganti gambarnya. Di contoh baru kita mendapat riwayat mayor M15 yang sudah diverifikasi. Kolom kanan menunjukkan kapan masing-masing tanda sudah diketahui. Anggap tidak ada mayor lain.
-
-| Lokasi | Jenis dan harga | Diketahui |
+| Lokasi Mayor | Jenis & Harga | Diketahui |
 |---|---|---|
-| 06.00 | High 2.468 | 08.00 |
-| 07.00 | Low 2.438 | 09.00 |
-| 09.15 | High 2.461 | 11.15 |
-| 10.30 | Low 2.443 | 12.30 |
+| 06.00 | High `2.468` | 08.00 |
+| 07.00 | Low `2.438` | 09.00 |
+| 09.15 | High `2.461` | 11.15 |
+| 10.30 | Low `2.443` | 12.30 |
 
-Pukul **11.30**. Tutup baris dengan waktu bukti sesudah 11.30. Sekarang ikuti kolom high sampai catatan terakhir yang tersedia. Lakukan hal yang sama pada low. Perlukah kamu menunggu low mayor baru hanya karena high mayor baru sudah masuk?
+- Pada pukul **`11.30`**: *high* mayor terbaru adalah `2.461` dan *low* mayor terbaru yang sudah diketahui masih `2.438` → rentang aktif **`2.438–2.461`** (lebar `23,00`).
+- Pada pukul **`12.30`**: *low* mayor `2.443` selesai terkonfirmasi → pegangan bawah naik dari `2.438` ke `2.443` → rentang aktif **`2.443–2.461`** (lebar `18,00`).
 
-<details>
-<summary>Periksa pasangan pada 11.30</summary>
-
-High terakhir yang diketahui 2.461. Low terakhir yang diketahui masih 2.438. Rentang yang terbentuk dari keduanya selebar 23,00.
-
-High lama 2.468 lebih tinggi, tetapi sudah ada high mayor terbaru. Low 2.443 memang terletak pada 10.30, namun baru tersedia sebagai mayor pukul 12.30. Kita masih memakai low sebelumnya.
-
-Kedua sisi bisa diperbarui pada waktu berbeda. Kita tidak perlu menunggu sepasang ekstrem baru lahir bersamaan.
-
-</details>
-
-Majukan ke 12.30. Low 2.443 kini tersedia. Anggap close M15 terakhir 2.452 dan tidak ada mayor tambahan. Lebar kotaknya berubah menjadi berapa?
-
-<details>
-<summary>Geser satu pegangan saja</summary>
-
-Pegangan atas tetap 2.461. Pegangan bawah naik dari 2.438 ke 2.443. Lebar baru **18,00**. Close 2.452 masih di dalam.
-
-Pada salinan sebelum 12.30, harga 2.440 ada di dalam rentang lama. Pada kotak terbaru, angka yang sama ada di bawah batas. Sekarang kamu bisa menjelaskan perubahan letak seperti di Bab 20 dengan menunjukkan bukti kapan salah satu pegangan benar-benar bergeser.
-
-</details>
-
-Ada dua keadaan yang tidak boleh kamu tutupi dengan memperindah kotaknya. Kalau satu jenis mayor belum ada, pasangan belum lengkap. Kalau high mayor terakhir tidak lebih tinggi daripada low mayor terakhir, kita juga belum memperoleh rentang yang bisa dipakai dari kedua angka itu. Jangan membalik nama high dan low atau memilih titik yang lebih lama hanya supaya kotak terbentuk.
-
-Kalau pasangan valid tetapi close M15 terakhir di luar, simpan kedua harga dan tandai kondisi rentangnya. Kita akan menguji perubahan ini lebih jauh di Bab 29.
+Dua kondisi yang tidak boleh dipaksakan menjadi *dealing range* adalah: (1) hanya satu sisi mayor yang tersedia, atau (2) *high* mayor terakhir tidak lebih tinggi daripada *low* mayor terakhir. Dalam konteks *market structure* multi-*timeframe* (*analogi boneka Rusia* pada Ep 04 dan Ep 19), di dalam satu *dealing range* HTF (Weekly/Daily) selalu tersarang *dealing range* LTF (H4/H1/M15) yang memiliki jadwal pembaruan masing-masing.
 
 ## Praktik mandiri · Kali ini dasar lebih dulu
 

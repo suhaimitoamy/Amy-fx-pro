@@ -1,191 +1,55 @@
-# Bab 25 · Premium, Discount dan Equilibrium
+# Bab 25 · Premium, Discount, dan Equilibrium (EQ)
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 4 · Dealing range dan OTE · Premium, discount dan equilibrium
 
-## 1. Membaca harga secara relatif
-Pada rentang 2.400–2.440, **equilibrium (EQ)** berada di 2.420. Harga 2.416 menempati 16 dari 40 dolar kenaikan, yaitu 40% dari bawah. Itulah sisi *discount*. Dengan batas atas baru 2.428 dan dasar sama, EQ menjadi 2.414. Harga identik kini berada di *premium*.
-
-## 2. Ketika zona menyentuh garis tengah
-Kembalikan EQ ke 2.420. Untuk kandidat BUY, uji ujung **tertinggi** zona. Kotak 2.417–2.420 masih muat. Kotak 2.417–2.421 melintasi tengah walaupun sebagian besarnya ada di bawah. Untuk SELL, periksa ujung terendah terhadap EQ.
-
-Coba tutup label harga terkini. Kamu masih bisa menilai letak seluruh kotak dari kedua ujungnya.
-
-## 3. Seberapa jauh dari tengah?
-
-> Simulasi XAU/USD M15 dari [Bab 24](24-dealing-range.md). Pukul 09.00 WITA, kedua batas 2.410,00 dan 2.430,00 sudah diketahui. Close terakhir 2.422,00. Kunci kedua pegangan kotak selama percobaan pertama.
-
-## 4. Bagilah kotak itu tanpa melihat harga terakhir
-
-Saya tutupi sementara angka 2.422,00. Coba tarik satu garis mendatar yang membuat jarak ke batas atas persis sama dengan jarak ke batas bawah.
-
-Kalau kamu mengukur dengan jari di layar HP, saya mungkin sulit membedakan apakah garismu ada di 2.419,90 atau 2.420,10. Mari kita cari cara memeriksanya dengan angka.
-
-Dari 2.410,00 sampai 2.430,00 lebarnya 20,00. Kalau kita berangkat dari bawah dan menempuh setengah jaraknya, kita berhenti di mana? Sekarang mulai dari atas, turun sejauh setengah lebar kotak. Apakah kamu sampai di harga yang sama?
-
-<details>
-<summary>Periksa dari kedua ujung</summary>
-
-Dari bawah, 2.410,00 ditambah 10,00 menjadi **2.420,00**. Dari atas, 2.430,00 dikurangi 10,00 juga menjadi **2.420,00**.
-
-Kamu juga bisa menjumlahkan kedua batas lalu membaginya dengan dua. Hasilnya tetap 2.420,00. Inilah garis tengah yang kita sebut **equilibrium (EQ)**.
-
-</details>
-
-Saya sengaja menyembunyikan harga terakhir. Kita tidak memerlukannya untuk menghitung EQ. Jika kamu sudah punya dua batas, garis tengahnya sudah bisa digambar.
-
-Sekarang buka kembali 2.422,00. Letakkan satu penggaris dari batas bawah sampai ke harga itu. Letakkan yang lain dari harga tersebut sampai ke atas.
-
-| Pengukuran | Jarak |
-|---|---:|
-| Dari 2.410,00 ke 2.422,00 | 12,00 |
-| Dari 2.422,00 ke 2.430,00 | 8,00 |
-
-Harga ada 2,00 di atas garis tengah, lebih dekat ke ujung atas. Dari seluruh lebar 20,00, harga sekarang berada sejauh 12,00 dari bawah. Kalau kamu membagi 12 dengan 20, hasilnya 0,60. Kita bisa menuliskan lokasinya sebagai **60% dari bawah**.
-
-Apakah itu berarti tadi harga baru saja naik sejauh 12,00?
-
-<details>
-<summary>Ingat apa yang sedang diukur</summary>
-
-Angka 12,00 mengukur jarak antara dua harga. Candle terakhir bisa saja dibuka di 2.425,00 lalu turun ke 2.422,00. Lokasi akhirnya tetap 60% dari bawah.
-
-Untuk menceritakan perjalanan, kita memerlukan urutan harga. Untuk menyatakan lokasi, kita cukup punya dua batas dan satu harga yang sedang diamati.
-
-</details>
-
-## 5. Geser satu titik, biarkan dua pegangan diam
-
-Saya beri kamu penggeser harga. Setiap baris di bawah adalah percobaan terpisah, bukan urutan candle. Gerakkan titik dari 2.422,00 ke setiap angka. Sebelum menghitung persentase, sebutkan letaknya dengan kata-katamu sendiri.
-
-| Harga percobaan | Jarak dari bawah |
-|---|---:|
-| 2.415,00 | 5,00 |
-| 2.419,99 | 9,99 |
-| 2.420,00 | 10,00 |
-| 2.420,01 | 10,01 |
-| 2.425,00 | 15,00 |
-
-Pada dua baris yang berjarak satu point dari tengah, jangan mengandalkan seberapa dekat simbol titik ke garis. Bandingkan angka langsung.
-
-<details>
-<summary>Buka nama yang muncul pada setiap bagian</summary>
-
-| Harga | Posisi dari bawah | Nama |
-|---|---:|---|
-| 2.415,00 | 25% | Discount |
-| 2.419,99 | 49,95% | Discount |
-| 2.420,00 | 50% | EQ |
-| 2.420,01 | 50,05% | Premium |
-| 2.425,00 | 75% | Premium |
-
-Di bagian dalam rentang, harga di bawah titik tengah berada di **discount** dan harga di atasnya berada di **premium**. Saat tepat di tengah, kedua jarak sama panjang. Kita beri label EQ.
-
-Untuk menghitung persentase, ambil selisih harga dengan batas bawah, bagi dengan seluruh lebar rentang lalu kalikan 100. Jangan memakai harga emas itu sendiri sebagai pembagi.
-
-</details>
-
-Istilah discount mungkin mengingatkan kamu pada barang yang sedang diskon. Coba tahan dulu arti sehari-hari itu. Kita baru mengukur kedudukan harga terhadap dua ekstrem M15. Dari sini kita belum bisa menyimpulkan nilai wajar emas, apakah harga besok akan naik, atau apakah seseorang perlu membeli sekarang.
-
-## 6. Apakah 2.422,00 selalu premium?
-
-Kita pakai tiga potongan chart independen. Harga terakhir sama di ketiganya. Pasangan batas mayor yang diberikan berbeda.
-
-| Gambar | Batas bawah | Batas atas |
-|---|---:|---:|
-| A | 2.410 | 2.430 |
-| B | 2.416 | 2.436 |
-| C | 2.412 | 2.432 |
-
-Kalau saya memotong gambar sampai hanya kelihatan angka 2.422,00, dapatkah kamu menebak nama bagiannya? Sekarang buka kedua batas dan hitung EQ masing-masing.
-
-<details>
-<summary>Bandingkan posisi harga yang tidak berubah</summary>
-
-**A.** EQ 2.420. Harga 2.422 di premium, 60% dari bawah.
-
-**B.** EQ 2.426. Harga sama berada di discount, 30% dari bawah. Jarak dari batas bawah sekarang hanya 6,00.
-
-**C.** EQ 2.422. Harga tepat di tengah.
-
-Lebar ketiga kotak sama-sama 20,00. Yang bergeser adalah lokasi kedua batas. Jadi ketika seseorang mengatakan “emas di discount”, kamu perlu tahu pasangan batas dan waktu pengamatan yang dipakainya.
-
-</details>
-
-Kembali ke A. Kita menahan kedua pegangan di sana karena itulah pasangan yang bisa dibuktikan dari Bab 24.
-
-## 7. Sekarang gantikan titik dengan sepotong kertas
-
-Sampai di sini kamu menggeser satu harga. Di Mapping kita juga akan menguji sebuah **area**. Bayangkan kamu memotong kertas berbentuk persegi panjang lalu menempelkannya di dalam kotak. Sisi bawah dan atas kertas punya harga sendiri.
-
-Untuk pencarian area BUY, model kita memeriksa apakah seluruh bagian area berada di sisi discount. Untuk SELL, kita memeriksa seluruh area di sisi premium. Keduanya harus tetap berada di dalam batas besar. Garis tepi area boleh tepat menyentuh EQ.
-
-Saya belum meminta kamu memilih area terbaik. Kita baru memeriksa satu syarat lokasi sebelum mempelajari asal area di Level 5.
-
-### Percobaan BUY · Sisi mana yang perlu diperhatikan?
-
-| Area | Bawah | Atas |
-|---|---:|---:|
-| A | 2.416,00 | 2.419,00 |
-| B | 2.416,00 | 2.420,00 |
-| C | 2.416,00 | 2.420,10 |
-| D | 2.409,90 | 2.418,00 |
-
-EQ tetap 2.420,00. Tutup bagian bawah setiap kertas dengan tanganmu dan periksa bagian paling tinggi. Kertas mana yang menonjol melewati garis tengah? Sekarang buka kembali bagian bawah. Kertas mana yang keluar dari kotak besar?
-
-<details>
-<summary>Periksa keempat tepi</summary>
-
-A seluruhnya berada di discount. B berakhir tepat di EQ dan masih lolos pemeriksaan lokasi BUY.
-
-C menonjol 0,10 ke premium. Kalau kamu mengukur hanya titik tengah C, hasilnya 2.418,05. Angka itu memang di discount, tetapi masih ada bagian kertas di atas EQ. Area C gagal.
-
-D tidak menyeberangi EQ. Namun bagian bawahnya 0,10 di luar rentang besar. Ia juga gagal.
-
-Jadi kita mempertahankan A dan B untuk pemeriksaan berikutnya. Kita belum memilih salah satunya sebagai rencana transaksi.
-
-</details>
-
-Perhatikan pertanyaan yang sering membuat orang tersandung. Kalau harga 2.420,00 berdiri sendiri, kita menyebutnya EQ. Mengapa B yang berakhir di sana masih lolos?
-
-Satu titik tepat di tengah memiliki jarak yang sama ke kedua batas. Kertas B memiliki lebar 4,00 dan seluruh isinya membentang dari sisi bawah sampai garis tengah. Tidak ada bagian yang masuk ke sisi atas. Karena itu aturan untuk tepi area bisa menerima kesetaraan. Kalau kedua ujung kertas berada di 2.420,00, lebarnya nol. Kita hanya memiliki satu garis.
-
-### Percobaan SELL · Balik cara memeriksanya
-
-Saya berikan tiga area di bagian atas.
-
-| Area | Bawah | Atas |
-|---|---:|---:|
-| E | 2.420,00 | 2.424,00 |
-| F | 2.419,90 | 2.424,00 |
-| G | 2.423,00 | 2.430,10 |
-
-Untuk SELL, bagian mana yang pertama kali masuk ke discount kalau kamu menurunkan kertas? Apa lagi yang perlu diperiksa pada sisi sebaliknya?
-
-<details>
-<summary>Balik kedua penggaris</summary>
-
-Bagian bawah harus berada di EQ atau di atasnya. Bagian atas tidak boleh melampaui batas atas rentang.
-
-E lolos. F melewati EQ ke bawah 0,10. G melampaui batas atas 0,10. Hanya E yang lolos pemeriksaan lokasi SELL.
-
-Kalau kamu ingin memotong F tepat di 2.420,00 agar lolos, ingat bahwa kita sedang menguji area yang diberikan. Memotongnya akan mengubah area asal.
-
-</details>
-
-## 8. Harga sekarang dan lokasi area bisa berbeda
-
-Kembalikan harga ke close 2.422,00. Pertahankan kertas A pada 2.416,00–2.419,00. Coba tulis dua keterangan untuk tangkapan layar ini.
-
-<details>
-<summary>Tunjukkan objek yang dimaksud</summary>
-
-Harga sekarang di premium. Area A seluruhnya berada di discount. Jarak dari harga sekarang ke tepi terdekat A adalah 3,00.
-
-Kamu tidak perlu menggeser area agar mengikuti harga. Dan kita belum melihat bukti harga sekarang sudah menyentuh A hanya karena area itu lolos pemeriksaan tempat.
-
-</details>
-
-Kalau sebuah jawaban terasa bertentangan, periksa kata benda sebelum labelnya. Apakah yang kamu sebut premium itu harga saat ini, titik tengah suatu area, atau seluruh areanya?
+## 1. Pengertian Equilibrium (EQ), Premium, dan Discount
+Setelah sepasang batas *dealing range* terkonfirmasi, langkah berikutnya adalah membagi rentang tersebut menjadi dua bagian sama lebar menggunakan garis tengah **`50%`** yang disebut ***Equilibrium* (EQ)**.
+
+Pada contoh *dealing range* M15 XAU/USD **`2.410,00–2.430,00`** (lebar **`20,00`**):
+$$\text{EQ} = \frac{\text{High} + \text{Low}}{2} = \frac{2.430,00 + 2.410,00}{2} = 2.420,00$$
+
+Garis EQ membagi bagian dalam rentang menjadi dua zona:
+- **Discount (di bawah `50%`):** area bawah rentang (`2.410,00–2.419,99`). Dalam kerangka ICT, area ini diprioritaskan untuk mencari peluang **BUY** (*membeli di harga relatif murah terhadap rentang*).
+- **Premium (di atas `50%`):** area atas rentang (`2.420,01–2.430,00`). Dalam kerangka ICT, area ini diprioritaskan untuk mencari peluang **SELL** (*menjual di harga relatif mahal terhadap rentang*).
+
+Persentase posisi harga diukur dari batas bawah terhadap lebar rentang:
+$$\text{Posisi (\%)} = \frac{\text{Harga} - \text{Batas Bawah}}{\text{Batas Atas} - \text{Batas Bawah}} \times 100\%$$
+
+Pada harga `2.422,00`, selisih dari batas bawah adalah `12,00`, sehingga posisinya adalah `12,00 / 20,00 × 100% = 60%` (**Premium**, `2,00` di atas EQ). Angka ini menyatakan **kedudukan harga**, bukan jarak tempuh candle terakhir.
+
+## 2. Presisi Klasifikasi di Sekitar Garis EQ
+Pada rentang `2.410,00–2.430,00` (EQ `2.420,00`), perbedaan satu *point* (`0,01`) menentukan klasifikasi lokasi:
+
+| Harga Uji | Jarak dari Bawah | Posisi (%) | Label Zona |
+|---:|---:|---:|---|
+| `2.415,00` | `5,00` | `25,00%` | **Discount** |
+| `2.419,99` | `9,99` | `49,95%` | **Discount** |
+| `2.420,00` | `10,00` | `50,00%` | **EQ** |
+| `2.420,01` | `10,01` | `50,05%` | **Premium** |
+| `2.425,00` | `15,00` | `75,00%` | **Premium** |
+
+Status *discount* atau *premium* sepenuhnya relatif terhadap rentang acuan. Harga **`2.422,00`** yang sama bernilai:
+- **Premium (60%)** pada rentang `2.410–2.430` (EQ `2.420`).
+- **Discount (30%)** pada rentang `2.416–2.436` (EQ `2.426`).
+- **EQ (50%)** pada rentang `2.412–2.432` (EQ `2.422`).
+
+Selain itu, dalam pendekatan ICT tingkat lanjut (*Ep 19*), lokasi harga pada *timeframe* tinggi dan rendah dapat berbeda secara bersamaan—misalnya harga berada di *discount* pada grafik Weekly tetapi di *premium* pada grafik Daily. Posisi *premium* bukan sinyal jual otomatis, dan posisi *discount* bukan sinyal beli otomatis tanpa konfirmasi struktur dan model *entry*.
+
+## 3. Uji Lokasi untuk Sebuah Area (*Zone*), Bukan Sekadar Satu Titik
+Ketika menguji kelayakan sebuah zona (*Order Block* atau *Fair Value Gap*) di dalam rentang `2.410,00–2.430,00` (EQ `2.420,00`), **seluruh bagian zona** harus berada di sisi yang sesuai dan tidak keluar dari batas luar rentang. Tepi zona boleh menyentuh garis EQ secara tepat selama lebarnya positif:
+
+| Arah | Area Uji | Status Lokasi | Alasan |
+|---|---|---|---|
+| BUY | `2.416,00–2.419,00` | **Lolos** | Seluruh zona berada di *discount* |
+| BUY | `2.416,00–2.420,00` | **Lolos** | Tepi atas tepat di EQ tanpa menyeberang |
+| BUY | `2.416,00–2.420,10` | Gagal | Menonjol `0,10` ke *premium* (meski titik tengah di `2.418,05`) |
+| BUY | `2.409,90–2.418,00` | Gagal | Tepi bawah keluar `0,10` dari rentang besar |
+| SELL | `2.420,00–2.424,00` | **Lolos** | Tepi bawah tepat di EQ tanpa menyeberang |
+| SELL | `2.419,90–2.424,00` | Gagal | Menonjol `0,10` ke *discount* |
+| SELL | `2.423,00–2.430,10` | Gagal | Tepi atas keluar `0,10` dari rentang besar |
+
+## 4. Memisahkan Lokasi Harga Sekarang dari Lokasi Area
+Pada satu tangkapan layar XAU/USD, **harga saat ini** (`2.422,00`, berada di *premium*) dan **area rencana BUY** (`2.416,00–2.419,00`, seluruhnya di *discount*) dapat berada di sisi EQ yang berlawanan. Keduanya tidak bertentangan: pernyataan tersebut hanya menjelaskan bahwa harga saat ini masih `3,00` di atas tepi terdekat area yang lolos uji lokasi.
 
 ## Praktik mandiri · Kotak yang lebarnya ganjil
 
