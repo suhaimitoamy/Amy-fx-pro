@@ -1,6 +1,16 @@
-# Bab 60 · Berapa lama harga di tiketmu masih berlaku?
+# Bab 60 · Trading Plan Lengkap
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 8 · Full trading model · Trading plan lengkap
+
+## 1. Apa yang harus bisa dijawab dari satu tiket?
+Bayangkan grafik ditutup sesudah konfirmasi. Dari catatan saja, pembaca perlu mengetahui alasan arah, lokasi kontak, waktu bukti, jalur entry, batas invalidasi dan likuiditas pertama. Tambahkan biaya, RR net, ukuran posisi dan tindakan di TP1 sesuai ketersediaan TP2.
+
+## 2. Menguji tiket saat harga bergerak
+Geser harga BUY sebesar 0,30 lebih tinggi dengan SL dan TP1 tetap. Risiko bertambah 0,30 per ounce, sedangkan ruang hasil berkurang 0,30. Ukuran posisi dan RR yang dihitung pada harga awal perlu diperiksa kembali.
+
+Tentukan kapan menunggu retracement, kapan membatalkan rencana dan kapan mencatat peluang terlewat. Simpan tiket sebagai rencana bersyarat sampai pemeriksaan sesi selesai.
+
+## 3. Berapa lama harga di tiketmu masih berlaku?
 
 > Simulasi XAU/USD, Rabu 17.45 WITA. Ambil hasil asli [Bab 59](59-konfirmasi-m5.md). Sejak konfirmasi belum ada M5 baru yang selesai. Kita menyusun rencana bersyarat sebelum memeriksa pengaman sesi.
 
@@ -8,7 +18,7 @@ Kamu mengirimkan catatan singkat kepada saya. “BUY, konfirmasi 17.45, harga 2.
 
 Saya percaya kamu membaca close dengan benar. Tetapi ketika kita sama-sama membuka layar, harga yang tersedia 2.417,00. Coba tambahkan satu kolom di samping harga tadi. Beri nama **harga saat diperiksa**. Jangan hapus kolom pertama.
 
-## Bagian yang tidak ikut bergerak
+## 4. Bagian yang tidak ikut bergerak
 
 Sebelum menyentuh kalkulator, periksa sisi bawah chart. Low asal 2.415,50. ATR sebelum break 1,07588. Kalikan dengan 0,30 dan periksa batas minimum. Di atas harga, 2.420,50 masih utuh dan belum ada swing baru yang memenuhi syarat lebih dekat. Setelah itu ada 2.425,00 internal dan 2.430,00 utama.
 
@@ -21,7 +31,7 @@ Tepi jauh POI di 2.415,20 terletak 0,10 di atas SL. Ketika menunggu, kita perlu 
 
 </details>
 
-## Bandingkan harga tanpa memindahkan target
+## 5. Bandingkan harga tanpa memindahkan target
 
 Biaya latihan terdiri dari spread 0,25, slippage 0,10 dan komisi nol per troy ounce. Dorongan tadi sah dan tidak tergolong besar. Toleransi jarak langsung adalah separuh nilai terkecil dari ATR 1,07588 dan jarak acuan ke SL 1,70, sekitar 0,53794.
 
@@ -41,7 +51,7 @@ Harga hanya bergeser 0,20, tetapi ruang ke target menyusut sekaligus jarak ke SL
 
 </details>
 
-## Apakah ada harga yang bisa ditunggu?
+## 6. Apakah ada harga yang bisa ditunggu?
 
 Letakkan penggaris di open 2.415,90 dan close 2.416,80. Di tengahnya ada 2.416,35. Garis retest 2.416,40. Sebelum memilih salah satu, coba tunjukkan candle kanan yang diperlukan untuk mengukur FVG pada dorongan ini.
 

@@ -1,6 +1,16 @@
-# Bab 61 · Chart yang sama, keputusan yang berbeda
+# Bab 61 · Berita, Kesiapan Data dan No Trade
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 8 · Full trading model · Berita dan no trade
+
+## 1. Kapan analisis lengkap harus berhenti?
+Candle emas dapat memperlihatkan seluruh pola konfirmasi saat kalender belum terverifikasi. Dalam keadaan itu, pisahkan hasil pembacaan chart dari izin simulasi. Periksa sesi dan rollover, kelengkapan data, kalender beserta kunci berita, lalu batas harian.
+
+## 2. Menguji arti status REPLAY
+Bayangkan grafik historis berhenti lima menit sebelum sebuah pengumuman. Data candle tersedia, sementara riwayat kalender kosong. Label **REPLAY** menjelaskan cara grafik diputar. Kamu belum punya bukti bahwa jendela berita saat itu aman.
+
+Catat alasan penundaan secara spesifik. Ketika data tersedia kembali, periksa ulang harga dan status peluang karena TP1 mungkin sudah tercapai selama menunggu.
+
+## 3. Chart yang sama, keputusan yang berbeda
 
 > Simulasi XAU/USD, Rabu 17.45 WITA. Semua label berita dan sesi dalam latihan ini rekaan. Ambil tiket [Bab 60](60-trading-plan-lengkap.md). Belum ada order atau posisi di broker.
 
@@ -8,7 +18,7 @@ Temanmu membuka gambar yang kamu kirim. Dia melihat BUY, garis 2.416,35 dan tuju
 
 Coba buka gambar itu sekali lagi. Ada satu hal yang tidak bisa dijawab oleh wick setinggi apa pun. Apakah pada saat keputusan dibuat kita mempunyai informasi yang cukup untuk memproses entry?
 
-## Dua HP pada pukul 17.45
+## 4. Dua HP pada pukul 17.45
 
 Kedua layar menerima harga 2.417,00 dan candle yang sama. Sesi terbuka, data lengkap, batas harian aman. Di kiri status kalender **SAFE**. Di kanan **UNVERIFIED**.
 
@@ -25,7 +35,7 @@ Kalau kamu memilih BUY pada kedua layar karena analisisnya sama, perhatikan ada 
 
 </details>
 
-## Bagaimana kalau saya membuka replay?
+## 5. Bagaimana kalau saya membuka replay?
 
 Di replay kamu mungkin melihat label **REPLAY** dan bisa menjalankan pengujian teknikal. Apa yang boleh kamu tulis pada kolom kalender historis jika rekaman berita asli tidak tersedia?
 
@@ -40,7 +50,7 @@ Dengan cara ini kamu tetap bisa belajar membaca harga tanpa mengubah sebuah keko
 
 </details>
 
-## Empat pemeriksaan sebelum memperbesar chart
+## 6. Empat pemeriksaan sebelum memperbesar chart
 
 Pada bab sebelumnya saya membiarkan kamu menyelesaikan perhitungan dahulu supaya akibat pengaman terlihat. Saat menjalankan sesi sendiri, buka bagian ini sejak awal dan periksa lagi ketika akan mengambil keputusan.
 
@@ -52,7 +62,7 @@ Pada bab sebelumnya saya membiarkan kamu menyelesaikan perhitungan dahulu supaya
 
 **Batas harian.** Buka jurnal pada hari WITA yang sesuai. Jika status mengunci, kualitas setup tidak menghapus kunci tersebut. Posisi yang sudah ada tetap perlu dipantau di broker.
 
-## Lima menit sejak penutupan terakhir
+## 7. Lima menit sejak penutupan terakhir
 
 Kembali ke layar kiri. Jam menunjukkan 17.49.59 dan M5 tertutup terakhir berakhir 17.45. Harga baru tersedia, seri lain valid, pengaman lolos. Satu detik kemudian jam 17.50.00, tetapi candle baru belum masuk.
 

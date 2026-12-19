@@ -1,6 +1,16 @@
-# Bab 62 · Gambar dulu, baru nyalakan Mapping
+# Bab 62 · Mapping dari Chart Kosong
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 8 · Full trading model · Mapping chart kosong
+
+## 1. Urutan menggambar peta
+Mulai dengan waktu dan sumber data. Setelah arah H4/H1 diketahui, gambar batas mayor M15 dan EQ. Tambahkan likuiditas tersisa, lalu sisakan POI prioritas. Buka M5 untuk menandai kontak dan konfirmasi. Setiap garis perlu punya tugas yang dapat kamu sebutkan.
+
+## 2. Uji dengan menghapus satu lapisan
+Sembunyikan kotak POI. Apakah arah besar masih bisa dijelaskan? Sembunyikan M5. Apakah kamu masih bisa menunjukkan lokasi pantau? Kini sembunyikan tanda waktu. Bagian mana dari keputusan yang kehilangan bukti?
+
+Peta yang bisa diperiksa menghubungkan setiap angka dengan sumber dan waktu. Simpan salinan sebelum membuka candle lanjutan agar kamu dapat mengulang pemeriksaan tanpa mengandalkan ingatan.
+
+## 3. Gambar dulu, baru nyalakan Mapping
 
 > Simulasi baru XAU/USD, Kamis 11.30 WITA. Sesudah [Bab 61](61-berita-dan-no-trade.md) kamu tetap boleh melihat jam, kesehatan data dan pengaman. Sesi terbuka, data lengkap, kalender latihan SAFE dan jurnal tidak terkunci.
 
@@ -8,7 +18,7 @@ Biasanya begitu chart terbuka, matamu langsung mencari kotak yang diberi warna. 
 
 Ambil kertas atau gunakan kolom catatan praktik. Buat tiga bagian kecil untuk apa yang terlihat, keputusanmu dan bukti yang akan membatalkannya. Jangan hapus catatan pertama setelah melihat jawaban. Selisih antara gambar pertama dan gambar pemeriksa justru bagian terpenting latihan ini.
 
-## Mulai dengan chart yang paling sepi
+## 4. Mulai dengan chart yang paling sepi
 
 Tanpa panah arah, kamu melihat pasangan pivot mayor berikut. Angka kiri lebih lama. Semua pivot sudah diketahui dan tidak ada break mayor yang mengubah arah sesudah pasangan terakhir.
 
@@ -19,7 +29,7 @@ Tanpa panah arah, kamu melihat pasangan pivot mayor berikut. Angka kiri lebih la
 
 Pada pukul 11.30, H4 yang dibuka 08.00 masih berjalan. H1 berlabel 10.00 sudah selesai. Simpan dua waktu akhir seri yang sah dan satu arah. Sekarang tutupi tabel ini supaya kamu tidak memindahkan batas H4 langsung ke M15.
 
-## Gambar bingkai M15
+## 5. Gambar bingkai M15
 
 High mayor terakhir 2.520,00 diketahui 09.30. Low mayor terakhir 2.500,00 diketahui 10.00. Harga sekarang dan close terakhir 2.508,00. Ada empat garis yang belum diberi warna.
 
@@ -32,7 +42,7 @@ High mayor terakhir 2.520,00 diketahui 09.30. Low mayor terakhir 2.500,00 diketa
 
 Tentukan lokasi harga dalam persen dan satu tujuan. Jika kamu menggambar arah turun tetapi mencari SELL di bawah harga sekarang, buka bentangan garis dari low sampai high. Tandai di mana separuh atas dimulai.
 
-## Bangun kotaknya dari harga
+## 6. Bangun kotaknya dari harga
 
 M15 pukul 10.15, 10.30 dan 10.45 memuat tiga candle berurutan. Berikut bagian yang relevan dari riwayat lengkap.
 

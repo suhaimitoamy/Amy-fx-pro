@@ -1,6 +1,16 @@
-# Bab 57 · Tujuan di atas, mengapa kita melihat ke bawah?
+# Bab 57 · Dealing Range dan Draw on Liquidity
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 8 · Full trading model · Dealing range dan DOL
+
+## 1. Memisahkan lokasi dari tujuan
+Pada peta XAU/USD, **dealing range** menjawab di bagian mana harga berada. **DOL** mengarahkan perhatian ke likuiditas yang masih tersedia. Satu garis dapat memegang kedua peran, tetapi kelayakannya sebagai sasaran harus dicek dari riwayat harga.
+
+## 2. Mengapa tujuan bisa berada dekat EQ?
+Dalam rentang 2.410–2.430, EQ berada di 2.420. High internal 2.420,50 hanya setengah dolar di atas EQ. Jika masih utuh dan relevan untuk arah naik, level itu perlu diperiksa sebelum puncak mayor 2.430.
+
+Jarak dari harga sekarang ke high berbeda dari jarak entry yang kelak tersedia ke high. Biarkan hitungan RR menunggu lokasi entry dan SL.
+
+## 3. Tujuan di atas, mengapa kita melihat ke bawah?
 
 > Simulasi XAU/USD, Rabu 17.15 WITA. Bawa catatan [Bab 56](56-top-down-h4-h1.md). H4 dan H1 bullish. Harga dan close M5 terakhir sama-sama 2.420,00.
 
@@ -8,7 +18,7 @@ Saya akan meminta kamu menggambar dua tanda panah yang arahnya berlawanan. Panah
 
 Kalau kedua panah mengarah ke atas karena bias kita BUY, tahan dulu. Kita periksa pekerjaan masing-masing.
 
-## Kunci dua batas sebelum menggambar panah
+## 4. Kunci dua batas sebelum menggambar panah
 
 Di M15 ada empat titik yang menonjol. Saya berikan hasil pemeriksaan pivot pada jam keputusan. Kamu yang memilih dua pegangan penggaris.
 
@@ -34,7 +44,7 @@ Harga sekarang berada 10,00 di atas dasar dari rentang 20,00. Lokasinya tepat 50
 
 Sembunyikan lagi semua kandidat zona. Kamu masih bisa menunjukkan separuh bawah range, tetapi belum bisa menjelaskan batas atas dan bawah sebuah OB atau FVG tertentu. Inilah alasan kita menyelesaikan pekerjaan lokasi umum lebih dulu.
 
-## Nyalakan hanya lapisan liquidity
+## 5. Nyalakan hanya lapisan liquidity
 
 Kembalikan harga 2.420,00. Daftar berikut adalah seluruh kandidat yang relevan pada latihan ini. Urutkan dari posisi harga, sambil memperhatikan apa yang terjadi **setelah** tiap level diketahui.
 

@@ -1,6 +1,16 @@
-# Bab 56 · Dua chart berhenti pada jam yang sama
+# Bab 56 · Analisis Top-Down H4 dan H1
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 8 · Full trading model · Top-down H4 dan H1
+
+## 1. Menyamakan waktu sebelum membandingkan arah
+Mulailah dengan satu jam keputusan dalam WITA. Cari H1 terakhir yang telah tutup, lalu periksa empat slot H1 penyusun setiap H4 yang digunakan. Jika ada slot hilang, tandai kekurangan data. Mengisi bagian kosong dengan candle berikutnya akan membawa informasi masa depan ke peta.
+
+## 2. Menulis kesimpulan yang bisa dibantah
+Untuk setiap timeframe tulis pasangan swing mayor, arah dan bukti yang akan mengubahnya. Baca kedua catatan berdampingan. Dua struktur naik mendukung prioritas BUY. Dua struktur turun mendukung SELL. Bila berlawanan, simpan observasi.
+
+Sebelum membuka M15, coba jelaskan arah tanpa menunjuk candle terbaru. Jika alasanmu hanya warna candle, kembali periksa pasangan swing.
+
+## 3. Dua chart berhenti pada jam yang sama
 
 > Simulasi XAU/USD hari Rabu pukul 17.15 WITA. Kita mulai sesi baru setelah [Bab 55](55-batas-kerugian-harian.md). Jurnal hari ini telah diperiksa, pengaman tidak mengunci. Tidak ada posisi atau rencana tertunda.
 
@@ -8,7 +18,7 @@ Saya geser dua chart sampai ujung kanannya tepat di pukul 17.15. Di sebelah kiri
 
 Ujung kedua gambar tiba-tiba tidak sejajar. Sebelum kamu menggesernya lagi, coba jawab dulu. Jam berapa empat jam terakhir yang lengkap berakhir? Kapan satu jam terakhir selesai?
 
-## Satu waktu keputusan, dua waktu penutupan
+## 4. Satu waktu keputusan, dua waktu penutupan
 
 Rapikan empat slot yang membentuk H4 terakhir. Pada data simulasi ini, slot diberi label waktu buka WITA.
 
@@ -35,7 +45,7 @@ Sekarang saya hilangkan baris 14.00. Tiga baris lain dalam kelompok pertama teta
 
 Tidak. Kita tidak tahu ekstrem yang terjadi selama satu jam yang hilang. Kelompok itu tidak lengkap. Periksa kesehatan data sebelum memakai hasil struktur. Pada contoh utama saya kembalikan baris yang hilang dan riwayat sebelumnya sudah lengkap.
 
-## Buka struktur H4 dahulu
+## 5. Buka struktur H4 dahulu
 
 Saya sediakan pasangan swing **mayor** yang sudah terkonfirmasi sebelum waktu potong. Pada dua chart ini tidak ada penembusan mayor berikut yang membalik arah pasangan tersebut. Urutan tiap baris dari lama ke baru.
 
@@ -53,7 +63,7 @@ High naik 12,00 dan low naik 18,00. Dalam riwayat ini arah mayor H4 bullish. War
 
 </details>
 
-## Buka struktur H1 tanpa memindahkan waktu
+## 6. Buka struktur H1 tanpa memindahkan waktu
 
 | H1 | Sebelumnya | Terbaru |
 |---|---:|---:|
@@ -73,7 +83,7 @@ Catatan saya berbunyi, “17.15 WITA, H4 sampai 16.00 bullish, H1 sampai 17.00 b
 
 Ada alasan saya menulis jam pada dua bagian itu. Ketika kamu membuka jurnal malam nanti, H1 yang sekarang sedang berjalan sudah selesai. H4 baru juga mungkin tersedia. Tanpa dua jam tadi, kamu bisa memakai bukti dari masa depan untuk mengkritik keputusan sore ini.
 
-## Ubah satu lapisan
+## 7. Ubah satu lapisan
 
 Pada salinan terpisah, H4 tetap. H1 sebelumnya bullish, tetapi satu close H1 yang sudah selesai mematahkan low mayor aktif dan mesin sekarang membaca bearish. M5 justru sedang naik kuat.
 

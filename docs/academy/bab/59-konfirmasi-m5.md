@@ -1,6 +1,16 @@
-# Bab 59 · Hentikan replay saat bukti terakhir tiba
+# Bab 59 · Konfirmasi M5 dalam Replay
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 8 · Full trading model · Konfirmasi M5
+
+## 1. Menyusun kronologi dari satu jam keputusan
+Buka M5 setelah POI M15 terkunci. Tandai batas waktu paling awal saat range dan zona sama-sama diketahui. Abaikan kontak yang lebih tua untuk rencana ini. Setelah kontak sah, cari swing minor relevan dan tunggu candle berikut yang mematahkan swing dengan displacement.
+
+## 2. Mengapa dua pengamat bisa berbeda lima menit?
+Satu pengamat mencatat jam buka candle dan pengamat lain mencatat waktu bukti lengkap. Candle M5 pukul 17.40 baru selesai pukul 17.45 WITA. Keduanya mungkin menunjuk bar yang sama.
+
+Tulis kedua waktu. Lalu periksa apakah kontak sudah terjadi sebelum bar pemicu, apakah close melewati swing dan apakah ATR pembanding berasal dari sebelum candle break.
+
+## 3. Hentikan replay saat bukti terakhir tiba
 
 > Simulasi XAU/USD, Rabu 17.15 WITA. Ambil jalur utama [Bab 58](58-poi-m15.md). H4 dan H1 bullish. Harga 2.420,00. Setiap jam di kolom kiri adalah jam buka M5.
 
@@ -8,7 +18,7 @@ Kali ini saya serahkan tombol jeda kepadamu. Kamu hanya boleh menulis satu waktu
 
 Sebelum mulai, lihat lagi dua kotak di bawah harga. C berada di 2.418,00–2.419,00. Pilihan kita adalah gabungan A dan B di **2.415,20–2.416,00**. Sejak 16.45 sampai 17.15 belum ada kontak dengan gabungan itu. Puncak minor terakhir yang sudah diketahui 2.420,50. Range dan bias tetap berlaku selama latihan.
 
-## Dua kali harga masuk kotak
+## 4. Dua kali harga masuk kotak
 
 Buka hanya baris pertama. Tulis nama kotak yang terkena. Lalu geser ke baris kedua.
 
@@ -28,7 +38,7 @@ Simpan dua waktu. Ketuk 17.20 untuk menemukan wick. Gunakan 17.25 sebagai saat k
 
 </details>
 
-## Jangan gambar puncaknya dulu
+## 5. Jangan gambar puncaknya dulu
 
 <details>
 <summary>Majukan sampai 17.35</summary>
@@ -67,7 +77,7 @@ Close 2.415,90 kembali di atas low lama. Ada sapuan. Namun garis yang ingin kita
 
 </details>
 
-## Jam yang kamu pilih
+## 6. Jam yang kamu pilih
 
 Pukul 17.44 harga berjalan 2.416,80. ATR sebelum candle ini sekitar 1,07588. Kalau kamu menekan jeda sekarang, sebutkan close M5 terakhir yang benar-benar sudah selesai.
 

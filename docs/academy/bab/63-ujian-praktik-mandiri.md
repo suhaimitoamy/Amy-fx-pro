@@ -1,6 +1,16 @@
-# Bab 63 · Tiga rekaman dan satu lembar keputusan
+# Bab 63 · Ujian Praktik Mandiri Model XAU/USD
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 8 · Full trading model · Ujian praktik mandiri
+
+## 1. Cara mengikuti ujian tanpa petunjuk hasil
+Siapkan tiga lembar terpisah dan tutup semua pembahasan. Kerjakan setiap rekaman sampai titik keputusan yang diizinkan. Jika memilih menunggu, tulis bukti berikut yang kamu perlukan. Jika berhenti, tulis syarat pertama yang gagal beserta data pendukungnya.
+
+## 2. Bagaimana memeriksa jawaban sendiri?
+Gunakan dua putaran. Pertama, cocokkan waktu dan angka yang tersedia. Kedua, ikuti akibat setiap temuan hingga keputusan akhir. Angka yang salah dan aturan yang salah membutuhkan perbaikan berbeda.
+
+Jika satu kesalahan EQ menyebabkan pilihan POI keliru, tandai EQ sebagai sumber masalah dan ikuti dampaknya. Simpan jawaban semula agar koreksi sesudah membuka pembahasan tetap terlihat.
+
+## 3. Tiga rekaman dan satu lembar keputusan
 
 > Simulasi XAU/USD, WITA. Ketiga rekaman berasal dari hari berbeda. Gunakan cara mengunci jawaban dari [Bab 62](62-mapping-chart-kosong.md). Hasil sesudah keputusan sengaja disimpan untuk Level 9.
 
@@ -8,7 +18,7 @@ Kali ini saya akan duduk di sebelahmu tanpa menggerakkan chart. Kalau kamu memut
 
 Saya akan menilai jawabanmu sebelum mengetahui candle selanjutnya. Coba berikan perlakuan yang sama kepada dirimu sendiri.
 
-## Siapkan lembar kosong
+## 4. Siapkan lembar kosong
 
 Buat tiga baris berlabel K, L dan M. Bagi setiap baris menjadi lima bagian berikut.
 
@@ -20,7 +30,7 @@ Buat tiga baris berlabel K, L dan M. Bagi setiap baris menjadi lima bagian berik
 
 Setiap rekaman menyediakan potongan dari riwayat lengkap. Arah mayor, swing yang sudah dikenal dan daftar zona layak diberikan sebagai hasil pemeriksaan sebelumnya. Tidak ada kandidat tersembunyi. Gunakan hanya data yang tersedia di tiap jeda.
 
-## Ketentuan simulasi
+## 5. Ketentuan simulasi
 
 Akun USD, ukuran kontrak 100 troy ounce per lot. Minimum dan langkah 0,01 lot. Anggaran per kasus 23,50 USD. Spread 0,25, slippage 0,10 dan komisi nol. Margin dan batas volume lain mencukupi. Tidak ada posisi atau tiket lama.
 

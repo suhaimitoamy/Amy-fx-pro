@@ -6,7 +6,7 @@
 Sebelum menilai peluang baru, cocokkan tanggal WITA, batas yang dipakai dalam simulasi dan transaksi yang sudah selesai. Satukan hasil partial dan sisa volume, lalu hitung hasil net setiap posisi. Label keluar seperti SL atau TP saja belum memberi nilai untung rugi.
 
 ## 2. Mengapa saldo akhir saja tidak cukup?
-Dua jurnal sama-sama berakhir di −4 USD. Yang pertama hanya memuat satu rugi 4 USD. Yang kedua memuat keuntungan 16 USD disusul kerugian 20 USD. Jika sebuah aturan latihan membatasi akumulasi rugi kotor, kedua jurnal memberi hasil pemeriksaan berbeda.
+Dua jurnal sama-sama berakhir di −4 USD. Yang pertama hanya memuat satu rugi 4 USD. Yang kedua mencatat dua rugi masing-masing 2 USD. Dengan batas dua kejadian rugi dan batas nominal yang belum tercapai, jurnal kedua sudah terkunci. Bandingkan jumlah kejadian dengan hasil net secara terpisah.
 
 Untuk kasus di bawah, gunakan definisi pengunci yang tertulis pada kartu. Catat transaksi yang pertama kali mengaktifkannya sebelum menilai peluang sesudahnya.
 
