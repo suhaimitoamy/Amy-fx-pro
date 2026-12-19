@@ -1,68 +1,31 @@
-# Bab 60 · Trading Plan Lengkap
+# Bab 60 · Menyusun Trading Plan Lengkap
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 8 · Full trading model · Trading plan lengkap
 
-## 1. Apa yang harus bisa dijawab dari satu tiket?
-Bayangkan grafik ditutup sesudah konfirmasi. Dari catatan saja, pembaca perlu mengetahui alasan arah, lokasi kontak, waktu bukti, jalur entry, batas invalidasi dan likuiditas pertama. Tambahkan biaya, RR net, ukuran posisi dan tindakan di TP1 sesuai ketersediaan TP2.
+## 1. Menetapkan SL dan TP yang Tetap Diam
+Melanjutkan konfirmasi M5 pukul **`17.45` WITA** (*low* asal **`2.415,50`**, ATR14 sebelumnya **`1,07588`**, *close* acuan **`2.416,80`**):
+- **Buffer SL:** `0,30 × 1,07588 ≈ 0,32276` → gunakan batas minimum **`0,40`**.
+- **Stop Loss (SL):** `2.415,50 − 0,40 =` **`2.415,10`** (tepi jauh POI `2.415,20` berada `0,10` di atas SL).
+- **TP1:** **`2.420,50`** (DOL terdekat yang masih utuh).
+- **TP2:** **`2.430,00`** (ERL High utama; `2.425,00` berada di antara TP1 dan TP2).
 
-## 2. Menguji tiket saat harga bergerak
-Geser harga BUY sebesar 0,30 lebih tinggi dengan SL dan TP1 tetap. Risiko bertambah 0,30 per ounce, sedangkan ruang hasil berkurang 0,30. Ukuran posisi dan RR yang dihitung pada harga awal perlu diperiksa kembali.
+## 2. Menguji Harga Acuan vs Harga Saat Diperiksa
+Dengan biaya total **`0,35`** per troy ounce (*spread* `0,25` + *slippage* `0,10`), toleransi jarak *direct* adalah `min(1,07588; 1,70) / 2 ≈ 0,53794`:
 
-Tentukan kapan menunggu retracement, kapan membatalkan rencana dan kapan mencatat peluang terlewat. Simpan tiket sebagai rencana bersyarat sampai pemeriksaan sesi selesai.
+| Harga BUY | Risiko Net | Hasil Net ke TP1 | RR Net | Evaluasi *Direct* |
+|---|---:|---:|---:|---|
+| **`2.416,80`** (*close* acuan) | `2,05` | `3,35` | **`1,6341`** | Lolos pada acuan |
+| **`2.417,00`** (saat diperiksa) | `2,25` | `3,15` | **`1,4000`** | **Ditolak** (RR < `1,5`) |
 
-## 3. Berapa lama harga di tiketmu masih berlaku?
+Walaupun selisih `0,20` masih masuk toleransi jarak, kenaikan harga `0,20` memotong ruang ke target sekaligus memperbesar jarak ke SL. Menurunkan ukuran lot tidak memperbaiki rasio RR tersebut.
 
-> Simulasi XAU/USD, Rabu 17.45 WITA. Ambil hasil asli [Bab 59](59-konfirmasi-m5.md). Sejak konfirmasi belum ada M5 baru yang selesai. Kita menyusun rencana bersyarat sebelum memeriksa pengaman sesi.
+## 3. Memilih Harga Tunggu (*Retracement*) Tanpa Bias Masa Depan
+Karena candle kanan pembentuk FVG M5 belum selesai pada pukul `17.45`, sistem menguji kandidat berikutnya yaitu **`50%` *body* dorongan** (`2.415,90–2.416,80`):
+- **Harga tunggu:** **`2.416,35`** (di depan garis *retest* `2.416,40`).
+- **Risiko net:** `1,25 + 0,35 = 1,60` | **Hasil net ke TP1:** `4,15 − 0,35 = 3,80`.
+- **RR net:** `3,80 / 1,60 =` **`2,375`** (**lolos** → status **`WAIT_RETRACEMENT`**).
 
-Kamu mengirimkan catatan singkat kepada saya. “BUY, konfirmasi 17.45, harga 2.416,80.”
-
-Saya percaya kamu membaca close dengan benar. Tetapi ketika kita sama-sama membuka layar, harga yang tersedia 2.417,00. Coba tambahkan satu kolom di samping harga tadi. Beri nama **harga saat diperiksa**. Jangan hapus kolom pertama.
-
-## 4. Bagian yang tidak ikut bergerak
-
-Sebelum menyentuh kalkulator, periksa sisi bawah chart. Low asal 2.415,50. ATR sebelum break 1,07588. Kalikan dengan 0,30 dan periksa batas minimum. Di atas harga, 2.420,50 masih utuh dan belum ada swing baru yang memenuhi syarat lebih dekat. Setelah itu ada 2.425,00 internal dan 2.430,00 utama.
-
-<details>
-<summary>Buka tiga garis pada tiket</summary>
-
-Hasil perkalian sekitar 0,32276. Gunakan minimum 0,40. SL di **2.415,10**. TP1 **2.420,50**, TP2 **2.430,00**.
-
-Tepi jauh POI di 2.415,20 terletak 0,10 di atas SL. Ketika menunggu, kita perlu memeriksa apakah POI masih berlaku. Sesudah posisi terisi, kita mengelola tiket yang benar-benar terbuka. Jangan menukar dua tugas itu.
-
-</details>
-
-## 5. Bandingkan harga tanpa memindahkan target
-
-Biaya latihan terdiri dari spread 0,25, slippage 0,10 dan komisi nol per troy ounce. Dorongan tadi sah dan tidak tergolong besar. Toleransi jarak langsung adalah separuh nilai terkecil dari ATR 1,07588 dan jarak acuan ke SL 1,70, sekitar 0,53794.
-
-Selisih 0,20 masih masuk. Kalau pemeriksaanmu berhenti di sini, kamu akan mengizinkan kedua harga. Coba isi kolom terakhir sendiri.
-
-| Harga | Risiko net | Hasil net ke TP1 |
-|---|---:|---:|
-| 2.416,80 | 2,05 | 3,35 |
-| 2.417,00 | 2,25 | 3,15 |
-
-<details>
-<summary>Bagikan hasil dengan risiko</summary>
-
-Pada close, 3,35 ÷ 2,05 ≈ **1,6341**. Acuan memenuhi syarat langsung. Pada harga baru, 3,15 ÷ 2,25 = **1,40**. Tolak direct di 2.417,00.
-
-Harga hanya bergeser 0,20, tetapi ruang ke target menyusut sekaligus jarak ke SL bertambah. Menurunkan lot tidak memperbaiki pembagian ini.
-
-</details>
-
-## 6. Apakah ada harga yang bisa ditunggu?
-
-Letakkan penggaris di open 2.415,90 dan close 2.416,80. Di tengahnya ada 2.416,35. Garis retest 2.416,40. Sebelum memilih salah satu, coba tunjukkan candle kanan yang diperlukan untuk mengukur FVG pada dorongan ini.
-
-<details>
-<summary>Isi baris metode dan waktu</summary>
-
-Candle kanan belum selesai. Pilihan berikutnya 50% body **2.416,35**. Risiko per unit menjadi 1,25 + 0,35 = 1,60. Potensi hasil 4,15 − 0,35 = 3,80. RR net **2,375**. Kandidat ini lolos sebelum retest perlu dipakai.
-
-Status **WAIT_RETRACEMENT**. Kita belum memiliki harga pengisian. Bila candle kanan nanti membentuk FVG ketika tiket masih menunggu, periksa dulu nasib acuan lama lalu hitung ulang kandidat dan volume bila berubah.
-
-</details>
+Dengan demikian, satu *trading plan* XAU/USD lengkap (selaras dengan alur kerja *Daily Bias* Ep 22 dan *Trade Review* Ep 24) selalu mencatat waktu bukti, bias HTF, rentang M15, POI prioritas, konfirmasi M5, SL/TP tetap, biaya, RR net, dan status tunggu yang dapat diaudit.
 
 ## Praktik · buat tiket yang bisa dibaca orang lain
 

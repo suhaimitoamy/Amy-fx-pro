@@ -1,109 +1,26 @@
-# Bab 59 · Konfirmasi M5 dalam Replay
+# Bab 59 · Konfirmasi M5 di Dalam Alur Full Model
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 8 · Full trading model · Konfirmasi M5
 
-## 1. Menyusun kronologi dari satu jam keputusan
-Buka M5 setelah POI M15 terkunci. Tandai batas waktu paling awal saat range dan zona sama-sama diketahui. Abaikan kontak yang lebih tua untuk rencana ini. Setelah kontak sah, cari swing minor relevan dan tunggu candle berikut yang mematahkan swing dengan displacement.
+## 1. Mengabaikan Kontak C dan Mengunci Kontak Pertama POI Utama
+Pada pukul **`17.15` WITA** (bias BUY, POI utama **`2.415,20–2.416,00`**, puncak minor sebelumnya `2.420,50`), rekaman M5 bergerak berurutan:
 
-## 2. Mengapa dua pengamat bisa berbeda lima menit?
-Satu pengamat mencatat jam buka candle dan pengamat lain mencatat waktu bukti lengkap. Candle M5 pukul 17.40 baru selesai pukul 17.45 WITA. Keduanya mungkin menunjuk bar yang sama.
+| Jam Buka M5 | *High* | *Low* | *Close* | Kejadian Utama |
+|---|---:|---:|---:|---|
+| `17.15` | `2.420,10` | `2.418,50` | `2.418,80` | Baru menyentuh C (abaikan) |
+| **`17.20`** | `2.419,00` | **`2.415,80`** | `2.416,15` | **Sentuhan ke-1 POI A+B** (bukti **`17.25`**) |
+| `17.25` | `2.416,25` | **`2.415,70`** | `2.416,15` | *Low* minor pembanding (bukti `17.35`) |
+| `17.30` | **`2.416,40`** | `2.416,00` | `2.416,20` | Calon LH (belum terkonfirmasi tetangga kanan) |
+| `17.35` | `2.416,30` | **`2.415,50`** | `2.415,90` | **LH `2.416,40` sah + LL `2.415,50` + *sweep*** |
 
-Tulis kedua waktu. Lalu periksa apakah kontak sudah terjadi sebelum bar pemicu, apakah close melewati swing dan apakah ATR pembanding berasal dari sebelum candle break.
+## 2. Mengunci Pemicu `2.416,40` dan Menunggu Penutupan `17.45`
+Pada **`17.40`**, rangkaian LH (`2.416,40`) yang menghasilkan LL (`2.415,50`, masih `0,30` di atas tepi jauh `2.415,20`) sudah lengkap beserta *sweep* (karena *close* `2.415,90` > `2.415,70`). Namun harga masih kurang `0,50` dari garis pemicu `2.416,40`.
 
-## 3. Hentikan replay saat bukti terakhir tiba
-
-> Simulasi XAU/USD, Rabu 17.15 WITA. Ambil jalur utama [Bab 58](58-poi-m15.md). H4 dan H1 bullish. Harga 2.420,00. Setiap jam di kolom kiri adalah jam buka M5.
-
-Kali ini saya serahkan tombol jeda kepadamu. Kamu hanya boleh menulis satu waktu sebagai saat pertama konfirmasi lengkap. Kalau sampai akhir rekaman kamu belum menemukannya, biarkan kolom itu kosong.
-
-Sebelum mulai, lihat lagi dua kotak di bawah harga. C berada di 2.418,00–2.419,00. Pilihan kita adalah gabungan A dan B di **2.415,20–2.416,00**. Sejak 16.45 sampai 17.15 belum ada kontak dengan gabungan itu. Puncak minor terakhir yang sudah diketahui 2.420,50. Range dan bias tetap berlaku selama latihan.
-
-## 4. Dua kali harga masuk kotak
-
-Buka hanya baris pertama. Tulis nama kotak yang terkena. Lalu geser ke baris kedua.
-
-| Buka | High | Low | Close |
-|---|---:|---:|---:|
-| 17.15 | 2.420,10 | 2.418,50 | 2.418,80 |
-| 17.20 | 2.419,00 | 2.415,80 | 2.416,15 |
-
-Di akhir dua candle itu, apakah kamu perlu mengganti POI karena C lebih dulu bereaksi?
-
-<details>
-<summary>Tandai jam yang benar di bawah candle</summary>
-
-Pukul 17.20 baru C yang terkena. Low masih 2,50 di atas tepi pertama pilihan kita. Pukul 17.25 C sudah dilalui penuh dan wick M5 berlabel **17.20** memasuki A dan B sejauh 0,20. Close kembali 0,15 di atas kotak.
-
-Simpan dua waktu. Ketuk 17.20 untuk menemukan wick. Gunakan 17.25 sebagai saat kamu sudah bisa menunjukkan M5 lengkap yang memuat sentuhan. Kita masih menunggu perubahan struktur.
-
-</details>
-
-## 5. Jangan gambar puncaknya dulu
-
-<details>
-<summary>Majukan sampai 17.35</summary>
-
-| Buka | High | Low | Close |
-|---|---:|---:|---:|
-| 17.25 | 2.416,25 | 2.415,70 | 2.416,15 |
-| 17.30 | 2.416,40 | 2.416,00 | 2.416,20 |
-
-Ada satu low yang sudah punya tetangga lengkap dan satu high yang belum. Tentukan keduanya. Apakah pantulan ini sudah menghasilkan LL sesudah puncaknya?
-
-</details>
-
-<details>
-<summary>Periksa sebelum membuka candle berikut</summary>
-
-Low 2.415,70 diapit 2.415,80 dan 2.416,00. Kita sudah punya pembanding. High 2.416,40 masih paling kanan. Kita bahkan belum melihat apa yang terjadi sesudahnya. Kalau kamu sudah menamai garis ini LH pemicu, ubah dulu menjadi garis sementara.
-
-</details>
-
-<details>
-<summary>Buka 17.35–17.40</summary>
-
-Open 2.416,20, high 2.416,30, low 2.415,50, close 2.415,90.
-
-Tarik satu garis high. Tulis apa yang membuktikan bahwa penurunan dari sana menghasilkan LL. Lalu uji apakah ada sweep dan apakah close sudah melampaui garis pemicu BUY.
-
-</details>
-
-<details>
-<summary>Buka alasan untuk tetap menunggu</summary>
-
-High 2.416,40 diapit 2.416,25 dan 2.416,30. Ia lebih rendah daripada puncak sebelumnya 2.420,50. Sesudahnya harga turun 0,20 melewati 2.415,70. Low 2.415,50 masih menyisakan 0,30 ke tepi jauh.
-
-Close 2.415,90 kembali di atas low lama. Ada sapuan. Namun garis yang ingin kita tembus berada di 2.416,40. Kita masih kurang 0,50 untuk sekadar menyamainya. Simpan garis itu sekarang, sebelum membuka candle uji.
-
-</details>
-
-## 6. Jam yang kamu pilih
-
-Pukul 17.44 harga berjalan 2.416,80. ATR sebelum candle ini sekitar 1,07588. Kalau kamu menekan jeda sekarang, sebutkan close M5 terakhir yang benar-benar sudah selesai.
-
-<details>
-<summary>Buka pukul 17.45 setelah mencatat keputusan</summary>
-
-M5 yang dibuka 17.40 memiliki open 2.415,90, high 2.416,95, low 2.415,80 dan close 2.416,80. Hitung kekuatan dorongannya. Jangan langsung membuka pembahasan hanya karena angka terakhir sama dengan yang kamu lihat satu menit lalu.
-
-</details>
-
-<details>
-<summary>Periksa waktu pertama yang sah</summary>
-
-Pada 17.44 close terakhir masih 2.415,90. Pada **17.45** barulah kita bisa menghubungkan close itu dengan 2.416,80 di atas pemicu. Kontak POI, LH dan LL sudah tercatat lebih dulu.
-
-| Pengukuran | Hasil |
-|---|---:|
-| Body naik | 0,90 |
-| Minimum 0,7 ATR | sekitar 0,7531 |
-| Body terhadap rentang 1,15 | 78,26% |
-| Sisa atas 0,15 terhadap rentang | 13,04% |
-| Ambang besar 1,2 ATR | sekitar 1,2911 |
-
-Dorongan lolos dan belum tergolong besar. M5 penembus juga memasuki kotak. Kita tetap punya bukti kontak yang lebih awal. Catat waktu konfirmasi 17.45 dan low asal 2.415,50. Harga yang masih bisa dipakai untuk menyusun tiket perlu diperiksa lagi.
-
-</details>
+Pada **`17.44`**, harga berjalan mungkin sudah `2.416,80`, tetapi *close* resmi masih `2.415,90`. Konfirmasi baru sah pukul **`17.45`** saat candle **`17.40–17.45`** (*open* `2.415,90`, *high* `2.416,95`, *low* `2.415,80`, *close* **`2.416,80`**) selesai ditutup:
+- **Body naik:** `0,90` ≥ `0,7 × ATR14` (`≈ 0,7531`) dan `< 1,2 × ATR14` (`≈ 1,2911`) → *displacement* biasa.
+- **Proporsi *body*:** `0,90 / 1,15 = 78,26%` (≥ `60%`).
+- **Sisa atas:** `0,15 / 1,15 = 13,04%` (≤ `25%`).
+- **Low asal struktur:** **`2.415,50`** (dipakai untuk SL di Bab 60).
 
 ## Praktik · ubah hanya ujung atas
 

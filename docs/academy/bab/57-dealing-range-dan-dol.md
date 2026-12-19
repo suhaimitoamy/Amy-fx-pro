@@ -1,90 +1,29 @@
-# Bab 57 · Dealing Range dan Draw on Liquidity
+# Bab 57 · Dealing Range M15 dan Draw on Liquidity
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 8 · Full trading model · Dealing range dan DOL
 
-## 1. Memisahkan lokasi dari tujuan
-Pada peta XAU/USD, **dealing range** menjawab di bagian mana harga berada. **DOL** mengarahkan perhatian ke likuiditas yang masih tersedia. Satu garis dapat memegang kedua peran, tetapi kelayakannya sebagai sasaran harus dicek dari riwayat harga.
+## 1. Dua Panah Berbeda pada Bias BUY (`17.15` WITA)
+Melanjutkan bias **BUY** dari Bab 56 (harga dan *close* M5 terakhir **`2.420,00`**), analis menggambar dua arah pemeriksaan dengan fungsi berbeda:
+- **Panah tujuan (DOL):** mengarah ke **atas** menuju kolam likuiditas beli yang masih utuh.
+- **Panah lokasi *entry*:** mengarah ke **bawah** menuju zona *discount* (di bawah EQ) tempat kandidat POI BUY dicari.
 
-## 2. Mengapa tujuan bisa berada dekat EQ?
-Dalam rentang 2.410–2.430, EQ berada di 2.420. High internal 2.420,50 hanya setengah dolar di atas EQ. Jika masih utuh dan relevan untuk arah naik, level itu perlu diperiksa sebelum puncak mayor 2.430.
+## 2. Mengunci Batas Mayor M15 Sebelum Menghitung EQ
+| Harga | Status Pivot pada `17.15` | Dipakai untuk *Dealing Range*? |
+|---:|---|---|
+| **`2.430,00`** | *High* **mayor** (diketahui `16.30`) | **Ya (ERL High)** |
+| `2.425,00` | *High* minor (diketahui `17.00`) | Tidak |
+| `2.413,00` | *Low* minor (diketahui `16.45`) | Tidak |
+| **`2.410,00`** | *Low* **mayor** (diketahui `16.00`) | **Ya (ERL Low)** |
 
-Jarak dari harga sekarang ke high berbeda dari jarak entry yang kelak tersedia ke high. Biarkan hitungan RR menunggu lokasi entry dan SL.
+Rentang aktif adalah **`2.410,00–2.430,00`** (lebar `20,00`, lengkap sejak `16.30`), dengan garis tengah **EQ `2.420,00`**. Harga sekarang tepat di `50%` (menurun `0,10` ke `2.419,90` akan membawanya ke `49,50%` / *discount*).
 
-## 3. Tujuan di atas, mengapa kita melihat ke bawah?
+## 3. Memilih DOL Aktif dan Memperbaruinya Saat Wick Tercapai
+Dari daftar likuiditas pada `17.15`:
+- **2.420,50 (BSL M5):** utuh, jarak **`0,50`** di atas harga → **DOL utama saat ini.**
+- **2.422,00 (Asia High):** sudah disamai `16.55` → dicoret.
+- **2.425,00 (BSL M15)** dan **2.430,00 (ERL High):** tetap tersimpan sebagai target lanjutan di atas.
 
-> Simulasi XAU/USD, Rabu 17.15 WITA. Bawa catatan [Bab 56](56-top-down-h4-h1.md). H4 dan H1 bullish. Harga dan close M5 terakhir sama-sama 2.420,00.
-
-Saya akan meminta kamu menggambar dua tanda panah yang arahnya berlawanan. Panah pertama menuju liquidity yang sedang kita amati. Panah kedua menunjukkan ke bagian chart mana kamu akan mencari lokasi BUY.
-
-Kalau kedua panah mengarah ke atas karena bias kita BUY, tahan dulu. Kita periksa pekerjaan masing-masing.
-
-## 4. Kunci dua batas sebelum menggambar panah
-
-Di M15 ada empat titik yang menonjol. Saya berikan hasil pemeriksaan pivot pada jam keputusan. Kamu yang memilih dua pegangan penggaris.
-
-| Harga | Informasi sampai 17.15 |
-|---|---|
-| 2.430,00 | High mayor diketahui 16.30 |
-| 2.425,00 | High minor diketahui 17.00 |
-| 2.413,00 | Low minor diketahui 16.45 |
-| 2.410,00 | Low mayor diketahui 16.00 |
-
-Kedua titik mayor adalah yang terbaru pada sisi masing-masing. Close M15 terakhir 2.420,00. Tandai batas, jam saat pasangan itu lengkap dan titik tengahnya.
-
-<details>
-<summary>Geser penggaris sampai mengenai dua titik mayor</summary>
-
-Batas 2.410,00 dan 2.430,00 membentuk rentang 20,00. Pasangan tersedia sejak 16.30 ketika high mayor sudah diketahui. Setengah jarak 10,00 dari bawah membawa kita ke **2.420,00**, equilibrium atau EQ.
-
-Kalau kamu memperoleh 2.419,00, periksa apakah penggarismu bertumpu pada 2.413,00 dan 2.425,00. Kamu sudah membagi dua dengan benar, tetapi memakai pasangan minor.
-
-</details>
-
-Harga sekarang berada 10,00 di atas dasar dari rentang 20,00. Lokasinya tepat 50%. Coba turunkan garis harga 0,10. Persentasenya menjadi 9,90 ÷ 20,00 × 100 = 49,50%. Kita baru masuk discount. Apakah itu sudah memberi kotak yang bisa dipakai?
-
-Sembunyikan lagi semua kandidat zona. Kamu masih bisa menunjukkan separuh bawah range, tetapi belum bisa menjelaskan batas atas dan bawah sebuah OB atau FVG tertentu. Inilah alasan kita menyelesaikan pekerjaan lokasi umum lebih dulu.
-
-## 5. Nyalakan hanya lapisan liquidity
-
-Kembalikan harga 2.420,00. Daftar berikut adalah seluruh kandidat yang relevan pada latihan ini. Urutkan dari posisi harga, sambil memperhatikan apa yang terjadi **setelah** tiap level diketahui.
-
-| Harga | Sumber | Riwayat |
-|---|---|---|
-| 2.430,00 | ERL High | Utuh |
-| 2.422,00 | Asia High | Disamai 16.55 |
-| 2.425,00 | BSL M15 | Utuh |
-| 2.413,00 | SSL M15 | Utuh |
-| 2.420,50 | BSL M5 | Utuh |
-
-Tunjuk garis yang paling dekat di sisi tujuan BUY. Lalu cari level utama berikut yang masih utuh. Saya belum meminta kamu menghitung rasio atau memilih harga entry.
-
-<details>
-<summary>Tampilkan dua panah</summary>
-
-Panah tujuan mengarah naik ke **2.420,50**, hanya 0,50 di atas harga. Inilah kandidat Draw on Liquidity atau DOL untuk keadaan saat ini. Asia High sudah disamai. Di atasnya masih ada 2.425,00 di dalam range dan batas utama 2.430,00.
-
-Panah pencarian lokasi mengarah ke separuh bawah range, dari EQ menuju 2.410,00. Di sana kita akan memeriksa kandidat BUY. Low 2.413,00 tetap menjadi informasi di bawah. Pada bias ini ia tidak menggantikan tujuan di atas.
-
-</details>
-
-Kedua panah itu tidak meramalkan urutan perjalanan. Kalau kamu menggambar harga turun dulu lalu naik karena ingin panahmu menjadi kenyataan, coba beri saya satu alasan mengapa harga harus mengunjungi kotakmu sebelum menempuh jarak 0,50. Kita belum memiliki bukti semacam itu.
-
-## Uji satu wick yang datang terlalu cepat
-
-Buka salinan terpisah. M5 17.15–17.20 mencatat high 2.420,50 dan tutup 2.419,80. Tidak ada pivot baru terkonfirmasi. Level lainnya tetap seperti tabel.
-
-Apa yang harus kamu hapus? Apa yang masih boleh kamu pertahankan?
-
-<details>
-<summary>Bandingkan daftar pukul 17.15 dan 17.20</summary>
-
-Coret 2.420,50 karena wick sudah menyamainya. Di atas close sekarang tujuan valid terdekat dari daftar menjadi **2.425,00**. Jangan menghidupkan kembali Asia High yang sudah diambil 16.55.
-
-Batas mayor tetap. Harga sekarang 9,80 di atas dasar atau 49% dari rentang, di discount. Peta masih berpihak pada BUY, tetapi daftar tujuan berubah. Kita belum memiliki transaksi untuk disebut menang atau terlewat.
-
-</details>
-
-Saat konfirmasi nanti tersedia, periksa ulang semua level. Pergerakan menuju POI bisa menghasilkan swing M5 baru yang lebih dekat daripada DOL awal. Jam yang tertulis pada daftar tujuan sama pentingnya dengan jam chart H4 dan H1.
+Pada skenario salinan pukul **`17.20`** ketika *high* M5 menyamai **`2.420,50`** (*close* `2.419,80`, `49%` *discount*), `2.420,50` langsung dicoret dan DOL berpindah ke **`2.425,00`** tanpa menghidupkan kembali Asia High `2.422,00`.
 
 ## Praktik · bacalah dari sisi atas
 
