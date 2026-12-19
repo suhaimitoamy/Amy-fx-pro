@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/build-apk.yml'
+      - 'settings.gradle.kts'
       - 'app/build.gradle.kts'
       - 'app/src/main/java/**'
       - 'app/src/main/res/**'

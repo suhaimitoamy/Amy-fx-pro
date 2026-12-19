@@ -2021,3 +2021,7 @@ Gradle mengemas naskah docs/academy/bab 01–58 ke aset offline saat build, tanp
   4. Mesin evaluasi server memakai langsung `analyzeLiquidityMap`, `checkEntry`, dan `monitor` dari modul Mapping (`liquidity-map.js`, `map-screen.js`) tanpa strategi/rumus terpisah.
   5. `FcmDeviceRegistrar.kt` mempertahankan registrasi Supabase lama agar Breaking News tetap jalan, sekaligus mendaftar ke Vercel `/api/fcm-register`. `GoldWatchService` otomatis mundur (tanpa notifikasi permanen) begitu server melaporkan `configured: true`.
   6. Menambah workflow `.github/workflows/fcm-alert-monitor.yml` (cron 5 menit saat jam pasar Gold, otomatis skip jika `ALERT_CRON_SECRET` belum dipasang).
+
+## Pro 508 — Gradle CI
+
+Di GitHub Actions, gunakan mirror Google Maven Central sebelum `mavenCentral()` untuk plugin dan dependensi. Perubahan `settings.gradle.kts` memicu build APK.

@@ -673,3 +673,7 @@ Diperbaiki: enam referensi tanpa detector, metadata Sniper palsu, Fib tidak dihi
 - **Akar masalah:** `ProUpdateWorker.kt` dan jalur cadangan GitHub API pada `update-checker.js` baru ditambahkan pada commit `21d21926` dengan `[skip ci]` setelah rilis `pro.503`, sehingga build 502 (dan 503) belum memiliki pemeriksaan update latar belakang. Selain itu `update-checker.js` hanya dimuat di `index.html`, `BootReceiver` tidak menjadwalkan ulang `ProUpdateWorker`, dan notifikasi `amy_pro_updates` belum diset `PRIORITY_HIGH` / `VISIBILITY_PUBLIC` / getar / lampu / URL eksplisit `https://appassets.androidplatform.net/assets/index.html?checkUpdate=...`.
 - **Perbaikan:** `ProUpdateWorker` ditingkatkan dan disertakan penuh di rilis `2.0.0-pro.504` (`950504`), ditambah `checkSoon()` saat start/boot/package-replace dan `checkOnResume()` di `MainActivity.onResume()` (cooldown 5 menit).
 - **Perbaikan tambahan:** `handlers.mjs` kini hanya menyimpan perubahan state device (mis. alarm `TRIGGERED`) setelah pengiriman FCM tidak mengalami error transien agar retry cron tidak kehilangan alarm. `map-screen.js` memindahkan `lastSyncedState` keluar dari `store` agar tidak mengotori `localStorage`.
+
+## Pro 508 — Gradle CI
+
+Run 50504214779 gagal saat konfigurasi `:classpath` karena Maven Central mengembalikan HTTP 429 sebelum task Gradle berjalan. Tambahkan mirror Google untuk resolusi plugin dan dependensi di GitHub Actions.
