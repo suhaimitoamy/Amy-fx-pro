@@ -2,168 +2,68 @@
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 4 · Dealing range dan OTE · Fibonacci dan OTE
 
-## 1. Dari mana persentase retracement dihitung?
-Setelah XAU/USD naik dari 2.400 ke 2.420, harga kembali ke 2.415. Jarak yang dikembalikan 5 dari 20 dolar, jadi *retracement* mencapai 25%. Di ujung impuls nilainya 0%, di titik asal 100%.
+## 1. Membedakan Dua Penggaris 50% pada Grafik XAU/USD
+Dalam pemetaan rentang dan dorongan harga, dua garis `50%` yang berbeda dapat muncul sekaligus pada layar XAU/USD apabila pasangan titik ukurnya berbeda:
 
-## 2. Menghitung pita 61,8%–78,6%
-Pada kenaikan itu, kurangi 2.420 dengan 20 × 0,618 dan 20 × 0,786. Hasilnya **2.404,28–2.407,64** setelah diurutkan. Untuk penurunan dari 2.420 ke 2.400, tambahkan kedua jarak ke 2.400 sehingga hasilnya **2.412,36–2.415,72**.
+| Penggaris | Ujung Bawah | Ujung Atas | Lebar | Titik 50% |
+|---|---:|---:|---:|---:|
+| **Rentang mayor (*dealing range*)** | `2.410,00` | `2.430,00` | `20,00` | **EQ `2.420,00`** |
+| **Dorongan naik (*impuls*)** | `2.413,00` | `2.429,00` | `16,00` | **`2.421,00`** |
 
-Angka 70,2% tepat di tengah dua batas tersebut. Mapping menilai irisan pita OTE dengan OB atau FVG. Menunggu satu angka tertentu akan mengubah aturan latihan.
+Pada harga uji `2.421,00`:
+- Terhadap **rentang mayor**, posisinya adalah **`55%` dari bawah** (`11,00 / 20,00`).
+- Terhadap **dorongan naik**, harga telah **mengembalikan `50%` dari ujung atas** (`8,00 / 16,00`).
 
-## 3. Harga sudah mengembalikan berapa bagian?
+Istilah ***dari bawah*** merujuk pada kedudukan di dalam *dealing range*, sedangkan ***mundur dari ujung*** merujuk pada kedalaman *retracement* Fibonacci dari ekstrem impuls.
 
-> Gunakan gambar A pukul 09.45 WITA dari [Bab 26](26-impuls-bos-atau-mss.md). XAU/USD M15 simulasi. Kedua ujung pengukuran sudah saya pasang di 2.413,00 dan 2.429,00. Hari ini kita memeriksa apa yang terjadi di antara kedua ujung itu.
+## 2. Orientasi 0% dan 100% pada *Retracement*
+Dalam pengukuran *retracement* ICT, titik **`0%`** selalu diletakkan pada **ujung impuls** (tempat harga belum mengembalikan pergerakan sama sekali), sedangkan titik **`100%`** diletakkan pada **asal impuls**:
 
-## 4. Dua garis bertuliskan 50%
-
-Kamu mengirim gambar kotak besar. Di tengah ada garis 2.420,00. Lalu kamu menyalakan alat Fibonacci pada dorongan naik terakhir. Muncul satu garis lagi bertuliskan 50%, kali ini di 2.421,00.
-
-Kamu mencoba menggeser ujung alat sampai kedua garis bertumpuk. Tunggu sebentar. Sebelum mengubah apa pun, coba tulis harga yang dipakai oleh masing-masing penggaris.
-
-| Penggaris | Ujung bawah | Ujung atas |
-|---|---:|---:|
-| Rentang mayor | 2.410,00 | 2.430,00 |
-| Dorongan naik | 2.413,00 | 2.429,00 |
-
-Kalau saya meminta setengah dari lebar kotak, berapa jaraknya? Kalau saya meminta harga mundur setengah dari kenaikan terakhir, dari harga mana kamu mulai mundur?
-
-<details>
-<summary>Periksa kedua garis tengah</summary>
-
-Kotak lebarnya 20,00. Separuhnya 10,00. Garis EQ ada di 2.410,00 ditambah 10,00, yaitu **2.420,00**.
-
-Dorongan naik panjangnya 16,00. Separuhnya 8,00. Dari ujung 2.429,00 turun 8,00 membawa kita ke **2.421,00**.
-
-Keduanya benar. Kalau kamu menggeser alat sampai kedua garis bertumpuk, periksa lagi apakah alat itu masih menempel pada dua harga yang ingin kamu ukur.
-
-</details>
-
-Tahan harga percobaan di 2.421,00. Berdasarkan rentang besar ia berada 11,00 dari batas bawah, yaitu 55% dari bawah. Berdasarkan dorongan terakhir ia sudah mengembalikan 8,00 dari 16,00, yaitu 50%.
-
-Satu angka memberi dua persentase karena pertanyaan dan penggarisnya berbeda. Simpan kata **dari bawah** untuk posisi di kotak, dan kata **mundur dari ujung** untuk kedalaman koreksi yang akan kita ukur.
-
-## 5. Temukan nolnya dulu
-
-Saya sembunyikan semua garis alat kecuali 0% dan 100%. Coba letakkan titik harga tepat di 2.429,00, ujung kenaikan. Berapa bagian kenaikan yang sudah dikembalikan saat harga masih tepat di ujung itu?
-
-Nol. Sekarang turunkan titik ke 2.413,00. Seluruh kenaikan 16,00 sudah dilewati kembali. Itu 100%.
-
-Dengan orientasi yang kita pakai untuk membaca *retracement* atau gerakan kembali, labelnya seperti ini.
-
-| Harga percobaan | Mundur dari 2.429 | Bagian yang kembali |
+| Harga Uji (Impuls Naik `2.413,00 → 2.429,00`) | Jarak Mundur dari `2.429,00` | Persentase *Retracement* |
 |---:|---:|---:|
-| 2.429,00 | 0,00 | 0% |
-| 2.425,00 | 4,00 | 25% |
-| 2.421,00 | 8,00 | 50% |
-| 2.417,00 | 12,00 | 75% |
-| 2.413,00 | 16,00 | 100% |
+| `2.429,00` | `0,00` | **`0%`** |
+| `2.425,00` | `4,00` | `25%` |
+| `2.421,00` | `8,00` | `50%` |
+| `2.417,00` | `12,00` | `75%` |
+| `2.413,00` | `16,00` | **`100%`** |
 
-Perhatikan kolom paling kiri dan paling kanan. Ketika harga turun, persentase kedalaman justru naik. Kalau angkamu bergerak sebaliknya, coba tes ujung 2.429,00 tadi sebelum menghitung lebih jauh.
+Pada impuls naik, makin rendah harga koreksi berarti makin besar persentase *retracement*. Sebaliknya, pada impuls turun, `0%` berada di ujung bawah dan makin tinggi harga koreksi berarti makin besar persentase *retracement*.
 
-Kamu bisa memakai alat dengan tampilan berbeda sepanjang kamu tahu bagian mana yang diukur. Untuk memeriksa hasil di Academy, kita akan menyebut persentasenya sebagai jarak yang sudah dikembalikan dari ujung gerakan.
+## 3. Zona *Optimal Trade Entry* (OTE): 61,8% – 78,6%
+**Optimal Trade Entry (OTE)** adalah pita koreksi dalam di antara rasio Fibonacci **`61,8%`** hingga **`78,6%`** (dalam referensi ICT Trader Mayne sering dibulatkan menjadi `62%`, titik tengah *sweet spot* **`70,5%`**, dan `79%`).
 
-## 6. Buka dua garis di antara 50% dan 100%
+Pada impuls naik **`2.413,00 → 2.429,00`** (panjang **`16,00`**):
+- **Batas `61,8%`:** `2.429,00 - (16,00 × 0,618) = 2.429,00 - 9,888 = 2.419,112` → **`2.419,11`**
+- **Batas `78,6%`:** `2.429,00 - (16,00 × 0,786) = 2.429,00 - 12,576 = 2.416,424` → **`2.416,42`**
 
-Sekarang kita nyalakan hanya **61,8%** dan **78,6%** pada alat Fibonacci. Dalam model Amy FX Pro, pita di antaranya disebut **Optimal Trade Entry (OTE)**. Namanya memang mengandung kata *entry*. Untuk pekerjaan kita hari ini, fungsinya menandai bagian dari dorongan M15 yang akan dibandingkan dengan lokasi area lain.
+Pita OTE ditulis dari harga terendah ke tertinggi: **`2.416,42–2.419,11`**. Harga `2.417,00` (`75%`) berada tepat di dalam pita tersebut.
 
-Coba tunjuk baris 75% di tabel. Apakah 75 lebih besar dari 61,8 dan lebih kecil dari 78,6? Kalau ya, kita sudah menemukan satu harga yang semestinya berada di dalam pita. Simpan **2.417,00** untuk memeriksa hitungan.
+Dalam pendekatan *smart money* (Ep 09), zona OTE memiliki tiga fungsi utama:
+1. Mengidentifikasi area *deep discount* (untuk beli) atau *deep premium* (untuk jual).
+2. Menempatkan potensi *entry* lebih dekat dengan titik invalidasi sehingga rasio *Risk-to-Reward* lebih efisien.
+3. Memberi peringatan potensi pembalikan tren apabila harga ditutup melewati `78,6%`.
 
-### Garis yang ditemui lebih dahulu saat turun
+## 4. Hubungan *Discount* dan OTE (Tidak Identik)
+Pada rentang mayor `2.410,00–2.430,00` (EQ `2.420,00`) dan pita OTE `2.416,42–2.419,11`, tiga harga berikut seluruhnya berada di zona *discount*, tetapi status OTE-nya berbeda:
 
-Kita ingin mengembalikan 61,8% dari kenaikan 16,00. Ubah persentase itu menjadi 0,618. Kalikan dengan panjang kenaikan.
+| Titik | Harga | Status *Discount* | Status OTE (`61,8%–78,6%`) |
+|---|---:|---|---|
+| A | `2.419,50` | Ya (di bawah `2.420,00`) | Belum sedalam `61,8%` |
+| **B** | **`2.418,00`** | **Ya** | **Di dalam OTE (`68,75%`)** |
+| C | `2.415,00` | Ya | Sudah melewati `78,6%` |
 
-**16,00 × 0,618 = 9,888.**
+OTE semata-mata adalah alat ukur kedalaman koreksi, bukan sinyal masuk buta (*blind bid*). Konfluensi terkuat muncul ketika zona OTE bertumpuk dengan *Point of Interest* seperti *Order Block*, *Fair Value Gap*, atau *Breaker Block*.
 
-Berhenti di sini. Apakah 9,888 sudah merupakan harga XAU/USD yang harus kamu tempelkan di chart? Coba sebutkan satuannya.
+## 5. Perhitungan OTE pada Impuls Turun
+Pada dorongan turun XAU/USD dari asal **`2.452,00`** menuju *low* **`2.440,20`** (panjang **`11,80`**), titik `0%` berada di `2.440,20`, sehingga jarak koreksi **ditambahkan** ke atas:
 
-<details>
-<summary>Ubah jarak menjadi harga</summary>
-
-9,888 adalah jarak yang ditempuh kembali dalam USD per troy ounce. Karena gerakan awal naik, kita berjalan turun dari ujung atas.
-
-2.429,00 − 9,888 = 2.419,112. Setelah dibulatkan ke dua desimal, garisnya di **2.419,11**.
-
-</details>
-
-### Garis yang lebih dalam
-
-Sekarang lakukan hal yang sama untuk 78,6%. Sebelum membuka hasil, jawab dulu apakah harga kedua harus lebih tinggi atau lebih rendah dari 2.419,11.
-
-<details>
-<summary>Bandingkan urutan kedua harga</summary>
-
-16,00 × 0,786 = 12,576.
-
-2.429,00 − 12,576 = 2.416,424. Setelah pembulatan, garisnya di **2.416,42**.
-
-Koreksi yang lebih dalam membawa kita lebih dekat ke asal 2.413,00. Karena itu 78,6% berada di harga yang lebih rendah pada impuls naik ini.
-
-</details>
-
-Kalau kamu membacanya dari ujung kenaikan, urutannya 2.419,11 lalu 2.416,42. Kalau panel menulis harga rendah dahulu, kamu akan melihat **2.416,42–2.419,11**. Kedua urutan itu menunjukkan pita yang sama.
-
-Kembalikan titik percobaan ke 2.417,00. Ia berada di antara kedua harga dan hitungan awal kita memberi 75%. Sekarang kita punya cara memeriksa alat tanpa perlu menghafal letak garis di layar.
-
-## 7. Ada harga di discount yang belum masuk OTE
-
-Kembalikan garis EQ rentang besar di 2.420,00. Ambil tiga stiker harga ini dan tempelkan di chart.
-
-| Stiker | Harga |
-|---|---:|
-| A | 2.419,50 |
-| B | 2.418,00 |
-| C | 2.415,00 |
-
-Saya ingin kamu menunjuk **semua** yang berada di discount. Sesudah itu saya ingin kamu menunjuk **hanya** yang ada di pita OTE. Apakah jumlahnya sama?
-
-<details>
-<summary>Tampilkan dua lapisan</summary>
-
-Ketiganya di bawah 2.420,00 dan masih di atas 2.410,00. Ketiganya berada di discount.
-
-A belum sedalam batas 61,8%. B berada di dalam pita. C sudah lebih dalam daripada 78,6%. Jadi hanya **B** yang berada di kedua lokasi sekaligus.
-
-Di B, jarak dari 2.429 ke 2.418 adalah 11,00. Kedalamannya 11 ÷ 16 × 100 = 68,75%.
-
-</details>
-
-Apakah harga 2.415,00 sendirian membuat pengukuran otomatis batal? Kita tahu ia sudah melewati pita. Untuk membatalkan pengukuran menurut aturan asal impuls, kita perlu memeriksa close terhadap asal 2.413,00. Kita akan memisahkan dua pertanyaan ini di Bab 29.
-
-## 8. Balik penggaris untuk dorongan turun
-
-Masih ingat praktik yang berakhir pukul 11.30? High asal 2.452,00, low terjauh sejak BOS turun 2.440,20. Panjangnya 11,80.
-
-Sekarang tempatkan harga di low 2.440,20. Kalau belum ada bagian penurunan yang dikembalikan, di sanalah 0% kita. Untuk mengembalikan separuh, kamu harus bergerak ke arah mana?
-
-<details>
-<summary>Cari 50% tanpa melihat garis lain</summary>
-
-Setengah dari 11,80 adalah 5,90. Dari 2.440,20 kita harus naik 5,90 sampai **2.446,10**.
-
-Kalau kamu mengurangi 5,90 dan mendapat 2.434,30, kamu baru memperpanjang penurunan melewati low. Coba gerakkan jari dari low menuju high asal.
-
-</details>
-
-Mari kita naikkan titik itu sedikit lagi. Saya berikan hasil kali, kamu ubah menjadi harga sebelum membuka tabel.
-
-- Untuk 61,8%, jarak kembalinya 11,80 × 0,618 = 7,2924.
-- Untuk 78,6%, jarak kembalinya 11,80 × 0,786 = 9,2748.
-
-<details>
-<summary>Tambahkan jarak pada low</summary>
-
-| Kedalaman | Hitungan harga | Dua desimal |
+| Rasio | Perhitungan | Harga (2 Desimal) |
 |---|---|---:|
-| 61,8% | 2.440,20 + 7,2924 | 2.447,49 |
-| 78,6% | 2.440,20 + 9,2748 | 2.449,47 |
+| **`50%`** | `2.440,20 + (11,80 × 0,50)` | `2.446,10` |
+| **`61,8%`** | `2.440,20 + (11,80 × 0,618) = 2.440,20 + 7,2924` | **`2.447,49`** |
+| **`78,6%`** | `2.440,20 + (11,80 × 0,786) = 2.440,20 + 9,2748` | **`2.449,47`** |
 
-Pita OTE gerakan turun berada di **2.447,49–2.449,47**. Kali ini harga yang lebih tinggi menunjukkan koreksi lebih dalam.
-
-Coba cek 2.448,00. Dari low jaraknya 7,80. Dibagi 11,80 hasilnya sekitar 66,10%. Harga itu memang berada di dalam pita.
-
-</details>
-
-Pada kedua arah, saya selalu meminta kamu bergerak dari ujung **menuju asal**. Dengan cara itu kamu bisa memeriksa sendiri kapan jarak perlu dikurangi dan kapan perlu ditambahkan.
+Pita OTE dorongan turun berada di **`2.447,49–2.449,47`**. Harga `2.448,00` (`66,10%`) berada di dalam pita tersebut.
 
 ## Praktik mandiri · Periksa alat yang terbalik
 
