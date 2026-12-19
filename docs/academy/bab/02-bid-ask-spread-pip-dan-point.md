@@ -1,6 +1,6 @@
 # Bab 02 · Emas sudah naik. Kenapa BUY saya masih minus?
 
-[Belajar](../ACADEMY_CURRICULUM.md) · Level 1 · Fondasi trading · Draf untuk ditinjau
+[Belajar](../ACADEMY_CURRICULUM.md) · Level 1 · Fondasi trading
 
 > Kita lanjutkan simulasi XAU/USD dari [Bab 01](01-mengenal-trading-emas.md). Semua harga rekaan. Kita anggap transaksi terlaksana tepat pada angka yang dipilih. Kita perhitungkan spread dan untuk sementara kita kesampingkan biaya lain.
 
