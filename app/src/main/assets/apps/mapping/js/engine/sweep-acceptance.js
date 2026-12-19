@@ -96,7 +96,9 @@ export function createThrottledStatePersister(storageKey, minIntervalMs = 3000, 
       try {
         storage?.setItem(storageKey, JSON.stringify(val));
         lastPersistTime = Date.now();
-      } catch (_) {}
+      } catch (err) {
+        if (typeof console !== 'undefined' && console.warn) console.warn('[sweep-acceptance] Persist failed:', err?.message || err);
+      }
     }
   }
 
@@ -141,4 +143,3 @@ export function createThrottledStatePersister(storageKey, minIntervalMs = 3000, 
     getLastPersistTime: () => lastPersistTime
   };
 }
-

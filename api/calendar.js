@@ -58,7 +58,9 @@ export default async function handler(req, res) {
             signal: controller.signal,
             headers: { 'Accept': 'application/json' }
           });
-        } catch (_) {}
+        } catch (err) {
+          console.warn('[calendar] News fallback fetch failed:', err?.message || err);
+        }
       }
     } finally {
       clearTimeout(timeout);
@@ -104,7 +106,9 @@ export default async function handler(req, res) {
         return res.status(200).json(events);
       }
     }
-  } catch (_) {}
+  } catch (err) {
+    console.warn('[calendar] Calendar handler failed:', err?.message || err);
+  }
 
   return res.status(200).json([]);
 }

@@ -36,7 +36,9 @@ function readSnapshotFallback(symbol, interval, limit = 300) {
         };
       }
     }
-  } catch (_) {}
+  } catch (err) {
+    console.warn('[twelvedata] Snapshot fallback failed:', err?.message || err);
+  }
   return null;
 }
 
