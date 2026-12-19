@@ -1,184 +1,38 @@
-# Bab 13 · Bolehkah saya mencoret catatan lima menit lalu?
+# Bab 13 · Valid Break, Wick Break, dan False Break
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 2 · Market structure · Valid break, wick break dan false break
 
-> Rekaman simulasi Bid XAU/USD M5 dari [Bab 12](12-market-structure-shift.md), 16 Desember 2026. Semua jam dalam WITA. Siapkan dua kolom di jurnalmu. Setelah pindah ke kolom kedua, biarkan tulisan pertama tetap terbaca.
+## 1. Mengapa Jenis Penembusan Harus Dibedakan?
+Pada grafik **XAU/USD**, harga sangat sering keluar sebentar melewati puncak atau lembah lalu langsung berbalik arah dengan cepat. Jika setiap tusukan ujung candle langsung dianggap sebagai perubahan tren, trader akan terus-menerus masuk pada arah yang salah.
 
-## Kamu datang lima menit lebih lambat
+Oleh karena itu, setiap penembusan level struktur dibagi ke dalam **tiga kategori**:
 
-Bayangkan saya melihat chart pukul 16.20. Kamu baru bisa membuka HP pukul 16.25. Saya sudah mengirim pesan, “Puncak L ditembus ke atas.”
+| Jenis Penembusan | Ciri pada Candlestick | Arti Struktur |
+| --- | --- | --- |
+| **Valid Break** | **Badan (*body*) candle ditutup (*close*)** melewati level | Penembusan sah (**BOS** atau **MSS** terkonfirmasi) |
+| **Wick Break** | Hanya **sumbu (*wick*)** yang melewati level, *body* ditutup kembali di dalam | Penolakan / ***Liquidity Sweep*** (*Swing Failure Pattern*) |
+| **False Break** | Satu candle ditutup sedikit di luar level, lalu segera **dibatalkan** dan ditutup balik ke dalam | Tembusan palsu / jebakan *breakout* |
 
-Kamu melihat harga 2.452,55. Garis saya ada di 2.453,45. Harga di layar kamu jelas sudah di bawah garis. Kamu memperbesar chart dan melihat ada sumbu panjang mencuat di atas garis itu.
+## 2. Valid Break (Penembusan Sah)
+Pada **valid break**, pembeli atau penjual tidak hanya sempat mendorong harga melewati level, tetapi juga **mampu mempertahankan harga di luar level tersebut sampai waktu penutupan (*close*)**.
 
-Kalau kita hanya punya harga terakhir dan harga tertinggi selama sepuluh menit tadi, bisakah kita memastikan saya keliru?
+Contoh pada garis *resistance/high* **`2.470,00`** di XAU/USD M15:
+- Candle naik dengan *high* `2.472,10` dan **close di `2.471,40`**.
+- Karena harga penutupan berada jelas di atas `2.470,00`, penembusan dinyatakan **sah (*valid break*)**.
 
-Saya akan menyimpan jawabanmu sampai kita selesai membuka dua rekaman. Yang menarik, kedua rekaman ini mempunyai harga tertinggi **dan harga terakhir yang sama**. Tetapi salah satunya akan membuat saya mengoreksi pesan yang saya kirim.
+## 3. Wick Break / Liquidity Sweep (SFP)
+Pada **wick break**, harga menusuk ke atas `2.470,00` (misalnya sampai `2.472,00`), memicu *stop loss* penjual dan menarik pembeli *breakout*, tetapi sebelum candle berakhir harga jatuh kembali dan **ditutup di `2.468,80`**.
 
-## Rekaman pertama · Berhenti sebelum Q
+Peristiwa ini dalam metodologi ICT disebut ***Liquidity Sweep*** atau ***Swing Failure Pattern (SFP)***. Alih-alih menjadi sinyal kelanjutan naik, *wick break* di area puncak justru sering menjadi **peringatan awal pembalikan turun**.
 
-Di kedua rekaman, arah minor sudah naik. High L 2.453,45 sudah terkonfirmasi, belum pernah ditembus dengan close dan masih menjadi acuan. O ditutup di 2.452,80.
+## 4. False Break (Jebakan Tembusan)
+Kadang satu candle sempat *close* tipis di luar level (misalnya *close* di `2.470,25`, hanya $0,25 di atas garis `2.470,00`), tetapi candle berikutnya langsung berbalik tajam dan *close* di `2.467,50`. Kondisi ini disebut **false break**.
 
-P dimulai pada 16.15. Dua menit sebelum selesai, harga sudah pernah mencapai 2.453,70. Kita tunggu sampai 16.20.
+Itulah alasan trader profesional tidak hanya melihat "satu penutupan tipis", melainkan juga memperhatikan **seberapa tegas badan candle menembus** (*displacement*) dan apakah harga bertahan setelah penembusan.
 
-| Candle P | Harga |
-|---|---:|
-| Open | 2.452,80 |
-| High | 2.453,70 |
-| Low | 2.452,50 |
-| Close | 2.453,30 |
-
-Gambar body P dari open ke close. Baru tambahkan sumbu atas sampai high. Di bagian mana garis L memotong gambar itu? Tuliskan di kolom pertama apa yang sudah bisa kamu pastikan pada 16.20.
-
-<details>
-<summary>Periksa letak potongan garis</summary>
-
-Batas atas body ada di 2.453,30. Garis L berada 0,15 lebih tinggi. Sumbu masih memanjang 0,25 di atas garis.
-
-Harga sempat lewat, lalu ditutup kembali di sisi semula **dalam lima menit yang sama**. Kita menyebut bentuk ini *wick break*, ketika hanya sumbu yang melewati batas. Pada 16.20 belum ada BOS naik di L.
-
-Kalau ini rekaman yang saya lihat dan saya sudah mengirim pesan bahwa ada BOS, saya perlu mengoreksinya. Bukti yang kurang sudah bisa diperiksa saat P sendiri selesai.
-
-</details>
-
-Buka Q. Harga dibuka di 2.453,30, sempat mencapai 2.453,67 dan turun sampai 2.452,35. Pada 16.25 harga ditutup di 2.452,55.
-
-Ada sumbu kedua di atas L. Apakah dua kali melewati garis dengan sumbu menghasilkan satu close di atas garis?
-
-<details>
-<summary>Isi kolom kedua</summary>
-
-Kedua close masih berada di bawah L. Kamu bisa melaporkan dua candle yang high-nya melampaui garis. Jumlah itu tidak bisa menggantikan syarat close.
-
-Sekarang Q juga mengonfirmasi P sebagai puncak minor di 2.453,70. Kalau sesudah 16.25 kamu ingin menguji penembusan struktur naik berikutnya, periksa puncak terbaru yang menjadi acuan.
-
-</details>
-
-## Rekaman kedua · Sembunyikan kolom kanan
-
-Kita kembali ke 16.20. Jaga skala chart. Titik L tidak bergeser. Kali ini P yang kita buka adalah P kanan dari Bab 11.
-
-| Candle P | Harga |
-|---|---:|
-| Open | 2.452,80 |
-| High | 2.453,70 |
-| Low | 2.452,50 |
-| Close | 2.453,60 |
-
-Kamu mungkin sudah hafal apa yang terjadi sesudahnya. Saya minta kamu tetap mengisi kolom pertama seolah-olah koneksi HP terputus tepat pukul 16.20. Apa yang masih bisa dibuktikan dari data yang tersimpan di HP?
-
-<details>
-<summary>Baca catatan sebelum membuka Q</summary>
-
-Close O di bawah L. Close P sudah 0,15 di atas L. Arah sebelumnya naik. Pada 16.20 ada **penembusan sah menurut syarat close** atau *valid break*. Dalam riwayat struktur ini kita punya BOS naik.
-
-Kata “sah” menjawab apakah peristiwa itu memenuhi syarat ketika dicatat. Sampai di sini kita belum memiliki satu pun close sesudah P.
-
-</details>
-
-Sekarang buka Q. Open mengikuti close P di 2.453,60. High 2.453,67, low 2.452,35 dan close 2.452,55. Jam menunjukkan 16.25.
-
-Boleh kamu coret tulisan “P ditutup di atas L”? Kalau tidak, kalimat apa yang perlu ditambahkan supaya pembaca jurnal tidak salah memahami keadaan sekarang?
-
-<details>
-<summary>Letakkan kedua catatan berdampingan</summary>
-
-| 16.20 | 16.25 |
-|---|---|
-| P tutup 0,15 di atas L | Q tutup 0,90 di bawah L |
-
-BOS naik tercatat di P. Pada penutupan berikutnya harga gagal bertahan di atas garis.
-
-Kita baru bisa menambahkan bagian kedua setelah Q selesai. Kalau saya tadi mengirim pesan bahwa pukul 16.20 ada BOS, pesan itu sesuai bukti yang saya punya. Sekarang saya perlu mengabarkan apa yang berubah.
-
-</details>
-
-Di latihan ini kita menggunakan istilah *false break* untuk penembusan dengan close yang kemudian **gagal bertahan** menurut pengamatan yang sudah kita tentukan. Kita sedang memeriksa satu hal sederhana, apakah candle berikutnya ditutup kembali ke sisi semula.
-
-Saya sengaja menyebut waktu pengamatannya. Kalau saya hanya berkata “akhirnya harga kembali”, kamu bisa terus menggeser chart berjam-jam sampai menemukan kepulangan yang cocok. Dua orang yang menilai gambar yang sama bisa memberi jawaban berbeda karena salah satunya melihat lima menit dan yang lain melihat dua hari.
-
-Batas satu candle berikutnya ini berlaku untuk pertanyaan latihan kita. Mapping tetap menyimpan peristiwa di P. Kita tidak sedang menambahkan aturan pembatalan transaksi atau label baru ke mesin.
-
-## Bagaimana jika Q sempat turun jauh tetapi ditutup di atas garis?
-
-Saya pinjam rekaman kedua. Pertahankan low Q di 2.452,35. Ubah close Q menjadi **2.453,50**. High tetap 2.453,67.
-
-Coba letakkan dua tanda di sekitar L. Satu di ujung sumbu bawah Q, satu di close Q. Kalau soal kita meminta bukti kegagalan **pada penutupan berikutnya**, tanda mana yang menjadi penentu?
-
-<details>
-<summary>Periksa dua sisi dari candle yang sama</summary>
-
-Low Q turun 1,10 di bawah L. Close Q masih 0,05 di atas L. Jadi kita melihat harga sempat kembali ke bawah, lalu berakhir lagi di atas.
-
-Tulisan pada 16.20 tetap. Di kolom 16.25 saya tulis “sempat masuk kembali, close masih di atas”. Belum ada kegagalan menurut pertanyaan latihan ini. Kita juga belum tahu di mana candle berikutnya akan berakhir.
-
-Kalau close Q tepat 2.453,45, tulis “tepat di batas”. Ia sudah kehilangan jarak positif, tetapi belum ditutup di sisi bawah. Pertanyaan “masih di atas?” dan “sudah di bawah?” sama-sama bisa dijawab tidak.
-
-</details>
-
-Bagaimana kalau high P sejak awal hanya 2.453,45? Itu sentuhan tepat pada level. Untuk mengatakan ujung sumbu sudah melewati garis, kita harus melihat angka yang benar-benar lebih tinggi. Perhatikan perbedaan antara **menyentuh level**, **melewati level** dan **ditutup melewati level**. Tiga kata kerja itu akan sering kita pakai ketika membahas liquidity.
-
-## Dua garis yang tidak boleh ditukar
-
-Kembalikan rekaman kedua ke close Q asli 2.452,55. Tarik kembali garis bawah N di 2.450,15. Saya ingin kamu menjawab tanpa membuka R.
-
-1. Apakah upaya bertahan di atas L sudah gagal pada close berikutnya?
-2. Apakah sudah ada perubahan struktur turun melewati N?
-
-<details>
-<summary>Buka kedua garis</summary>
-
-Ya untuk pertanyaan pertama. Belum untuk yang kedua. Q berakhir di antara L dan N.
-
-Ketika kamu membuka R dari Bab 12, barulah ada close 2.450,05 di bawah N pada 16.30. Kegagalan bertahan di atas L dan perubahan struktur melewati N terjadi pada waktu terpisah, di dua garis berbeda.
-
-Jika kamu menggabungkannya menjadi satu tanda di P, kamu memajukan informasi lima sampai sepuluh menit ke masa lalu.
-
-</details>
-
-## Praktik · Dengarkan tiga pesan suara
-
-Kali ini saya akan menyebutkan isi tiga pesan yang dikirim seorang teman. Setiap pesan berasal dari simulasi M5 yang berbeda. Semuanya menguji **low** terkonfirmasi 2.425,80 dalam struktur turun. Close sebelum pengujian 2.426,20. Acuan belum pernah ditembus dan belum digantikan.
-
-Tentukan apakah kalimatnya bisa dipertahankan. Jika perlu, ganti bagian yang keliru saja.
-
-### “Lihat, penembusan turun tadi gagal setelah satu candle.”
-
-Candle pertama memiliki low 2.425,25 dan ditutup di 2.425,95. Candle berikutnya ditutup di 2.426,10.
-
-<details>
-<summary>Putar ulang pesan pertama</summary>
-
-Saya ganti dengan “Sumbu pertama sempat melewati dasar. Saat candle itu sendiri selesai, close sudah di atas dasar.”
-
-Kamu benar melihat harga pernah di bawah. Tetapi untuk menyebut penembusan dengan close yang belakangan gagal, kita perlu menemukan close pertama di bawah 2.425,80. Di sini keduanya berada di atas.
-
-</details>
-
-### “Waktu jam menunjukkan 10.05 saya sudah melihat BOS turun.”
-
-Candle 10.00–10.05 punya low 2.425,20 dan close 2.425,40. Pukul 10.10 candle berikutnya selesai di 2.426,00.
-
-<details>
-<summary>Putar ulang pesan kedua</summary>
-
-Saya pertahankan pesan itu. Pada 10.05 close sudah 0,40 di bawah garis. Saya tambahkan bahwa pada 10.10 harga telah ditutup kembali 0,20 di atasnya.
-
-Kalau kamu menolak pesan awal karena melihat harga akhirnya naik, coba matikan layar tepat pukul 10.05. Adakah informasi saat itu yang membuat penembusan tadi tidak sah?
-
-</details>
-
-### “Candle berikutnya juga sempat di atas. Jadi kita sudah kembali ke atas saat penutupan.”
-
-Candle pertama ditutup di 2.425,50. Candle kedua memiliki high 2.426,30, tetapi close 2.425,70.
-
-<details>
-<summary>Putar ulang pesan ketiga</summary>
-
-Pertahankan kalimat pertama. Ganti kalimat kedua dengan “Pada penutupan kedua harga masih 0,10 di bawah garis.”
-
-Di kedua arah, kita menggunakan jenis bukti yang sama. Untuk menguji close, baca harga akhir, sekalipun perjalanan di antaranya terlihat dramatis.
-
-</details>
+## 5. Kapan Catatan Analisis Boleh Diubah?
+- **Selama candle belum *close*:** Jangan mengubah label struktur di catatan. Harga yang sedang berada di atas garis pada menit ke-10 masih bisa turun menjadi *wick break* pada menit ke-15.
+- **Setelah candle *close*:** Tetapkan labelnya secara objektif—`Valid Break` bila *close* di luar, atau `Wick Break` bila hanya sumbu yang keluar.
 
 ## Uji mandiri · Saya hanya mengirim dua foto
 

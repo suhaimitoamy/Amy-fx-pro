@@ -1,175 +1,35 @@
-# Bab 11 · Di mana garis itu harus berhenti?
+# Bab 11 · Break of Structure (BOS)
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 2 · Market structure · Break of Structure
 
-> Buka kembali menit terakhir yang kita lihat di [Bab 10](10-bullish-bearish-dan-ranging.md). Simulasi Bid XAU/USD M5, 16 Desember 2026. Semua waktu dalam WITA. Siapkan satu garis mendatar. Kali ini kita perlu menentukan kedua ujungnya.
-
-## Pukul 16.18 · Dua menit yang tersisa
-
-Saya hentikan chart tepat ketika harga kembali ke 2.453,30. Kalau kamu tadi melihat harga lewat di atas 2.453,45, kamu memang melihatnya. Catatan high sementara P masih menunjukkan 2.453,70.
-
-Sekarang bayangkan saya minta kamu menggambar di HP. Ujung kiri garis harus menempel pada puncak yang sedang diuji. Ujung kanan harus berhenti di candle pertama yang **sudah membuktikan** kelanjutan struktur naik.
-
-Ini bagian chart yang tersedia. Arah struktur minor M5 sebelum P sudah bullish.
-
-| Candle mulai | High | Close |
-|---|---:|---:|
-| K · 15.50 | 2.452,65 | 2.451,60 |
-| L · 15.55 | 2.453,45 | 2.453,00 |
-| M · 16.00 | 2.453,05 | 2.452,35 |
-| N · 16.05 | 2.452,85 | 2.451,40 |
-| O · 16.10 | 2.453,18 | 2.452,80 |
-| P · 16.15 | 2.453,70 sementara | Belum ada |
-
-Mana yang kamu pilih sebagai ujung kiri? Apakah ujung kanan sudah bisa dikunci?
-
-<details>
-<summary>Letakkan garis pertama</summary>
-
-Tempelkan ujung kiri di **high L, 2.453,45**. Di sebelah kirinya, high K 2.452,65. Di kanan, high M 2.453,05. Begitu M selesai pukul 16.05, kita tahu L adalah swing high minor.
-
-Mungkin kamu memilih O karena posisinya paling dekat dengan P. Lihat sisi kanan O. High P sudah lebih tinggi. Syarat puncak minor di O tidak terpenuhi.
-
-Biarkan garis dari L memanjang dengan ujung kanan terbuka. Close O masih di bawah garis. P masih berjalan. Kita menunggu **close P pada 16.20**.
-
-</details>
-
-Kenapa garisnya menempel di 2.453,45 padahal L sendiri ditutup di 2.453,00? Kita sedang menguji apakah harga sanggup ditutup melewati **seluruh ketinggian** puncak lama. Kalau kamu menarik garis dari close L, kamu memotong bagian atas candle yang membentuk puncak itu.
-
-Ada dua pekerjaan berbeda di sini. Untuk meletakkan garis lama, cari ujung high. Untuk memutuskan apakah garis itu ditembus, baca close candle yang datang kemudian.
-
-## Pukul 16.20 · Saya hentikan dua layar bersamaan
-
-Open, high dan low P sama di kedua layar. Keduanya juga sempat kembali ke 2.453,30 pada 16.18 seperti yang baru kita lihat.
-
-| P | Layar kiri | Layar kanan |
-|---|---:|---:|
-| Open | 2.452,80 | 2.452,80 |
-| High | 2.453,70 | 2.453,70 |
-| Low | 2.452,50 | 2.452,50 |
-| Close | 2.453,30 | 2.453,60 |
-
-Letakkan jari di 2.453,45. Di setiap layar, geser jari ke ujung body yang menunjukkan harga tutup. Di layar mana kamu bergerak ke atas? Berapa jauh?
-
-<details>
-<summary>Kunci ujung kanan jika buktinya cukup</summary>
-
-**Kiri.** Ujung atas sempat melampaui garis sebesar 0,25. Namun harga berakhir 0,15 di bawah garis. Bagian yang menonjol di atas garis hanya sumbu. Kita belum punya penembusan struktur naik.
-
-**Kanan.** Close O di 2.452,80 berada di bawah garis. Close P di 2.453,60 berada 0,15 di atas garis. Sekarang kita bisa menghentikan garis di P. Tulis waktu bukti **16.20**.
-
-Kedua candle naik dari harga bukanya. Warna yang sama dan high yang sama memberi dua jawaban berbeda.
-
-</details>
-
-Lihat kembali tulisan di sudut kiri atas chart sebelum P. Arah yang sudah tercatat naik. P di layar kanan menembus puncak searah gerakan itu. Peristiwa seperti inilah yang kita sebut **Break of Structure (BOS)** searah tren.
-
-Coba bacakan hasil gambarmu tanpa singkatan.
-
-> Struktur minor M5 sebelumnya naik. P ditutup pada 2.453,60, melewati swing high L di 2.453,45. Saya bisa mencatat kelanjutan naik saat P selesai pukul 16.20.
-
-Kalau kamu bisa menjelaskannya seperti itu, orang lain bisa membuka chart yang sama dan menguji setiap bagian kalimatmu.
-
-### Bagaimana kalau body berhenti tepat di garis?
-
-Saya geser close P di layar kanan turun 0,15. Sekarang 2.453,45 persis. Bagian atas sumbu tetap di 2.453,70.
-
-Apakah kamu mempertahankan tanda BOS?
-
-<details>
-<summary>Periksa satu kata dalam syarat tadi</summary>
-
-Kita meminta close **melewati** high. Selisihnya sekarang nol. Lepaskan tanda BOS.
-
-Untuk klasifikasi penembusan struktur naik ini, 2.453,46 sudah berada di atas garis bila data memang menunjukkan angka itu. Jangan menambah syarat jarak sendiri. Kekuatan dorongan dan kelayakan mengambil posisi akan diperiksa tersendiri.
-
-</details>
-
-### Apakah P sudah menjadi puncak baru?
-
-Kembalikan close P ke 2.453,60. Jangan buka candle sesudahnya.
-
-Kalau saya menyuruhmu menulis angka di atas P, kamu boleh menulis high 2.453,70. Bolehkah kamu sekaligus memberi tanda swing high terkonfirmasi?
-
-<details>
-<summary>Bandingkan dua tugas yang memakai P</summary>
-
-Kita sudah punya semua yang dibutuhkan untuk menguji **L**. L dikenal sejak 16.05 dan close yang menembusnya baru tersedia pada 16.20.
-
-Untuk menguji **P sebagai puncak**, kita punya O di kiri dan masih membutuhkan satu candle lengkap di kanan. Candle berikutnya bisa membuat high lebih tinggi lagi. Dalam keadaan itu penembusan L tetap tercatat, sedangkan P gagal menjadi puncak.
-
-</details>
-
-## Satu garis, tiga candle di atasnya
-
-Pernah melihat chart dengan tiga tulisan BOS berurutan di sepanjang satu garis yang sama? Saya mau kamu memeriksa dari mana ketiga garis itu berasal.
-
-Ini salinan latihan terpisah. Kita mulai dengan P kanan. Dua candle sesudah P terus mencetak high yang lebih tinggi.
-
-| Candle | High | Close |
-|---|---:|---:|
-| O | 2.453,18 | 2.452,80 |
-| P | 2.453,70 | 2.453,60 |
-| Q | 2.454,10 | 2.453,90 |
-| R | 2.454,50 | 2.454,20 |
-
-Tarik garis dari L di 2.453,45 lagi. Hitung jumlah candle yang ditutup di atasnya. Setelah itu hitung berapa kali close berpindah dari sisi bawah atau tepat di garis ke sisi atas.
-
-<details>
-<summary>Bandingkan dua hitunganmu</summary>
-
-Ada tiga close di atas garis dan satu perpindahan, dari O ke P.
-
-Q dibuka setelah P sudah selesai di atas garis. R juga didahului close di atas garis. Keduanya memperpanjang kenaikan. Keduanya belum memberi kita swing high baru yang terkonfirmasi untuk diuji. High Q lebih tinggi dari P dan high R lebih tinggi dari Q.
-
-Tanda BOS untuk L tetap satu, di P.
-
-</details>
-
-Saya ubah lagi jalan ceritanya. Bayangkan setelah P ada close kembali ke bawah L, lalu satu close lagi di atas L. Bolehkah kamu memakai titik L untuk menghitung BOS kedua?
-
-Di Mapping, titik yang penembusannya sudah tercatat diberi tanda sudah digunakan. Jadi kamu perlu memeriksa swing baru yang sekarang menjadi acuan. Bisa saja letaknya dekat sekali dengan garis lama. Periksa candle asalnya. Dua puncak di harga yang sama pun bisa merupakan dua titik yang berbeda.
-
-Ada detail lain yang akan kamu jumpai saat membuka chart dengan riwayat sangat pendek. Ketika arah awal masih netral, mesin juga bisa menamai penembusan pertamanya BOS. Kalau kamu tidak melihat arah yang sudah terbentuk sebelumnya, catat saja itu sebagai penembusan pertama yang menetapkan arah. Kata “berlanjut” membutuhkan sesuatu yang memang sudah berjalan.
-
-## Giliranmu menarik garis dari bawah
-
-Geser ke potongan XAU/USD M5 lain. Struktur sudah bearish. Saya sengaja menghilangkan semua garis. Di awal potongan belum ada low lain yang harus kamu uji. Waktu di kolom kiri adalah waktu **buka**.
-
-| Mulai | Low | Close |
-|---|---:|---:|
-| 09.00 | 2.440,70 | 2.441,10 |
-| 09.05 | 2.439,80 | 2.440,40 |
-| 09.10 | 2.440,25 | 2.441,20 |
-| 09.15 | 2.439,55 | 2.439,80 |
-
-Kita berada di 09.20. Tempelkan ujung kiri pada low minor yang sudah diketahui. Tulis juga kapan kamu pertama kali boleh memakainya. Kalau kamu mengunci ujung kanan sekarang, sebutkan close yang membuatmu melakukannya.
-
-<details>
-<summary>Periksa gambar sebelum membuka candle berikutnya</summary>
-
-Low 09.05 di **2.439,80** lebih rendah dari 2.440,70 dan 2.440,25. Bukti lengkap saat candle 09.10 berakhir pada **09.15**.
-
-Candle 09.15 sempat mencapai 2.439,55. Kalau ujung kananmu sudah dikunci, mungkin kamu mengikuti angka terendah itu. Lihat lagi kolom terakhir. Close 2.439,80 persis di garis. Belum ada BOS turun.
-
-Low 2.439,55 sendiri masih menunggu tetangga kanan.
-
-</details>
-
-Buka satu candle lagi. Candle 09.20 punya low **2.439,10** dan close **2.439,35**. Sekarang jam menunjukkan 09.25.
-
-Sebelum menjawab, perhatikan calon low 09.15. Apakah garis lamamu harus dipindahkan ke sana?
-
-<details>
-<summary>Selesaikan garis dan bacakan catatannya</summary>
-
-Low 09.20 lebih rendah daripada low 09.15. Calon di 09.15 gagal menjadi swing low. Garis tetap berasal dari low 09.05 di 2.439,80.
-
-Close sebelumnya tepat di garis. Close terbaru 0,45 di bawahnya. Arah awal turun dan penembusan juga turun. Ujung kanan berhenti di candle **09.20**. Bukti BOS turun tersedia pukul **09.25**.
-
-Kalau jawabanmu 09.20 untuk waktu mengetahui hasil, lihat jam buka candle berikutnya. Lima menit itu perlu selesai dahulu.
-
-</details>
+## 1. Pengertian Break of Structure (BOS)
+**Break of Structure (BOS)**—dalam beberapa referensi ICT disebut juga ***Market Structure Break* (MSB)**—adalah peristiwa ketika harga **menembus titik swing searah dengan tren yang sedang berjalan**.
+
+BOS merupakan tanda **kelanjutan tren (*continuation*)**:
+- **BOS Bullish:** Dalam tren naik (*uptrend*), harga menembus ke atas **Higher High (HH)** sebelumnya.
+- **BOS Bearish:** Dalam tren turun (*downtrend*), harga menembus ke bawah **Lower Low (LL)** sebelumnya.
+
+## 2. Mengapa BOS Penting?
+BOS memberikan dua informasi praktis yang sangat penting bagi trader:
+1. **Konfirmasi tren masih sehat:** Pihak yang sedang mendominasi (pembeli pada *uptrend*, penjual pada *downtrend*) masih mampu mendorong harga melampaui batas lama.
+2. **Menetapkan titik perlindungan baru:** Setelah **BOS Bullish**, lembah yang mendorong penembusan tersebut ditetapkan sebagai **Higher Low (HL) terbaru** yang dilindungi. Selama harga tidak turun menembus HL tersebut, koreksi yang terjadi tetap dianggap sehat.
+
+## 3. Cara Menggambar Garis BOS yang Benar
+1. Identifikasi dulu tren saat ini (*uptrend* atau *downtrend*).
+2. Tarik garis mendatar dari **Swing High terakhir** (pada tren naik) atau **Swing Low terakhir** (pada tren turun) yang sudah terkonfirmasi.
+3. Tunggu **badan (*body*) candle menutup (*close*)** melewati garis tersebut.
+4. Setelah satu level berhasil ditembus, **garis itu selesai digunakan**. Pindahkan fokus ke *HH* atau *LL* baru berikutnya.
+
+## 4. Contoh BOS Bullish pada XAU/USD (H1)
+- Harga emas membentuk *Swing Low* di **`2.440,00`** dan *Swing High* di **`2.458,00`**.
+- Harga terkoreksi turun ke **`2.448,00`** (**HL**) tanpa menembus `2.440,00`.
+- Selanjutnya, candle H1 dorongan kuat bergerak naik dan **ditutup (*close*) di `2.460,50`**, melewati garis `2.458,00`.
+
+Penutupan di atas `2.458,00` mengonfirmasi **BOS Bullish**. Artinya, apabila setelah itu harga kembali turun (*pullback*), asumsi utamanya bukan pasar langsung jatuh bebas, melainkan mencari **Higher Low (HL)** baru sebelum mencoba melanjutkan kenaikan.
+
+## 5. Kapan BOS Tidak Terjadi?
+- Jika harga hanya menyentuh atau menusuk garis menggunakan **sumbu (*wick*)**, lalu badan candle kembali ditutup di bawah garis (pada tren naik), peristiwa itu **bukan BOS yang sah**, melainkan *wick break* atau *liquidity sweep* yang akan dibahas di Bab 13.
+- Jika harga justru menembus ke arah **berlawanan** dengan tren sebelumnya, penembusan itu bukan BOS, melainkan **Market Structure Shift (MSS)**.
 
 ## Praktik mandiri · Garis mana yang masih dipakai?
 
