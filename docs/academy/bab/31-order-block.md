@@ -1,179 +1,66 @@
-# Bab 31 · Order Block (OB)
+# Bab 31 · Order Block (OB) dan Breaker Block
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 5 · Point of Interest · Order Block
 
-## 1. Menelusuri asal dorongan
-Untuk mencari **bullish order block**, mulailah dari break naik yang sudah sah. Telusuri awal impuls dan temukan candle turun terakhir yang relevan. Tandai seluruh low hingga high. Pada break turun, carilah candle naik terakhir di dekat asal gerakan.
+## 1. Pengertian *Order Block* (OB) dan Logika Institusional
+**Order Block (OB)** adalah **candle terakhir yang berlawanan arah sebelum pergerakan dorongan kuat (*displacement*) yang menembus struktur pasar (BOS/MSS)**.
+- **Order Block *Bullish* (BUY):** candle turun terakhir (*close* < *open*) sebelum dorongan naik yang menutup di atas struktur atas.
+- **Order Block *Bearish* (SELL):** candle naik terakhir (*close* > *open*) sebelum dorongan turun yang menutup di bawah struktur bawah.
 
-## 2. Uji kandidat dengan close break
-Candle turun membentang dari 2.403 hingga 2.407. Jika swing yang diuji berada di 2.406, close 2.406,80 sudah melampaui swing tetapi masih di dalam kandidat OB. Close 2.407,20 juga melewati atap kotak.
+Secara institusional, pelaku pasar besar tidak dapat mengeksekusi seluruh volume dalam satu transaksi tanpa menggeser harga secara drastis. Area candle berlawanan arah sebelum *displacement* sering menyimpan sisa pesanan (*order flow*) yang belum terisi. Ketika harga kembali ke zona tersebut, reaksi pantulan dapat diamati—sepanjang konteks struktur dan likuiditas mendukung.
 
-Dua pemeriksaan ini menjelaskan mengapa memberi warna pada setiap candle lawan menghasilkan terlalu banyak zona. Sesudah bentuk lolos, periksa lokasinya di dalam dealing range.
+## 2. Mengapa Candle Terdekat Sebelum *Displacement* Tidak Selalu OB
+Pada contoh XAU/USD M15 pukul `14.00–14.30` WITA:
 
-## 3. Mundur dari candle yang menembus struktur
+| Mulai | Open | High | Low | Close | Arah Body |
+|---|---:|---:|---:|---:|---|
+| `14.00` | `2.484,00` | `2.485,00` | `2.482,40` | `2.483,00` | **Turun (`-1,00`)** |
+| `14.15` | `2.483,00` | `2.483,50` | `2.477,50` | `2.478,00` | **Turun (`-5,00`, penembus)** |
 
-> Kembali ke kartu A [Bab 30](30-fair-value-gap.md). Simulasi Bid XAU/USD M15, WITA. Kali ini kita berhenti pada 14.30, lima belas menit sebelum FVG tadi bisa dipastikan. Sembunyikan candle yang mulai pukul 14.30.
+Candle `14.00` memang tepat berada di sebelah kiri candle penembus `14.15`, tetapi badan candle `14.00` sudah berwarna merah (**turun**). Oleh karena itu, `14.00` **bukan** *bearish Order Block*; pencarian harus mundur ke kiri di dalam jendela yang sah untuk menemukan **candle naik terakhir**.
 
-## 4. Saya sudah melingkari satu candle. Coba periksa pilihan saya
+## 3. Menetapkan Peristiwa Struktur dan Jendela Pencarian Mundur
+Agar pencarian tidak berjalan tanpa batas ke kiri, tentukan lebih dahulu **garis struktur yang ditembus** dan ***swing* lawan asal gerakan**:
+- **Riwayat `13.00–14.15`:** *low* minor aktif berada di **`2.479,00`** (`13.30`, terkonfirmasi `14.00`), sedangkan *high* minor lawan aktif berada di **`2.485,80`** (`13.45`, terkonfirmasi `14.15`).
+- **Peristiwa penembusan (`14.30`):** candle `14.15` ditutup di **`2.478,00`** (`1,00` di bawah `2.479,00`), sehingga sah menjadi penembusan turun dengan asal `13.45`.
 
-Lingkaran saya ada di candle 14.00. Tepat di sebelah kanannya ada candle turun yang panjang. Saya memilih 14.00 karena paling dekat dengan dorongan turun itu.
+Pada aturan Mapping Amy FX Pro, **jendela pencarian mundur** dimulai dari satu candle sebelum *swing* asal (`13.30`) hingga tepat sebelum candle penembus (`14.00`). Urutan pemeriksaan dari **kanan ke kiri**:
 
-| Mulai | Open | High | Low | Close |
-|---|---:|---:|---:|---:|
-| 14.00 | 2.484,00 | 2.485,00 | 2.482,40 | 2.483,00 |
-| 14.15 | 2.483,00 | 2.483,50 | 2.477,50 | 2.478,00 |
+| Urutan | Mulai | Open | Close | Evaluasi |
+|---:|---|---:|---:|---|
+| 1 | `14.00` | `2.484,00` | `2.483,00` | Turun — lanjut mundur |
+| **2** | **`13.45`** | **`2.481,00`** | **`2.484,00`** | **Naik (`+3,00`) — berhenti di sini** |
+| 3 | `13.30` | `2.482,60` | `2.481,00` | Tidak perlu diperiksa |
 
-Sekarang saya beri tahu apa yang sebenarnya kita cari. Kita akan menelusuri penembusan turun ke belakang sampai menemukan **candle naik terakhir** di sekitar awal dorongan itu.
+Jika ditemukan candle *doji* (*open* = *close*), pencarian tetap mundur di dalam jendela. Jika sampai batas kiri jendela tidak ada candle berlawanan arah, maka tidak ada kandidat OB dari peristiwa tersebut.
 
-Apakah kamu mempertahankan lingkaran saya? Kalau kamu menghapusnya, tunjukkan dua angka yang membuatmu mengambil penghapus.
+## 4. Rentang Penuh Sumbu dan Syarat *Close* Penembus
+Pada model Mapping, batas *Order Block* menggunakan **seluruh rentang sumbu (*low* hingga *high*)** dari candle terpilih:
+- Candle `13.45`: *low* **`2.480,60`**, *high* **`2.485,80`** (lebar kotak **`5,20`**).
+- Uji penembusan: *close* candle penembus `14.15` (`2.478,00`) wajib ditutup melewati **tepi jauh** (bawah untuk SELL) dari OB → `2.478,00` berada **`2,60` di bawah `2.480,60`** (**lolos**).
 
-<details>
-<summary>Baca kembali body candle 14.00</summary>
+Maka pada pukul **`14.30`** tercatat **OB *bearish* (SELL) di `2.480,60–2.485,80`**. Dalam literatur ICT (Ep 07), titik tengah `50%` dari Order Block disebut ***Mean Threshold***; pada OB yang kuat, penutupan badan candle saat *retest* idealnya tidak melewati garis `50%` tersebut.
 
-Open 2.484,00 dan close 2.483,00. Candle itu turun 1,00. Memang letaknya tepat sebelum candle penembus, tetapi arahnya sama-sama turun.
+## 5. Perbedaan Waktu Terbentuk OB vs FVG serta Peran Terpisah
+Pada contoh yang sama, dua area bertumpuk memiliki **waktu ketersediaan berbeda**:
 
-Kita perlu membuka bagian kiri chart. Sebelum mulai mencari, saya ingin memastikan kita punya alasan yang jelas untuk berhenti di suatu tempat. Kalau tidak, cepat atau lambat kita akan selalu menemukan candle naik entah seberapa jauh ke kiri.
+| Area | Batas Harga | Waktu Terbentuk | Status pada `14.45` |
+|---|---|---|---|
+| **OB SELL** | `2.480,60–2.485,80` | **`14.30`** | Sudah menerima sentuhan `0,60` dari *high* `14.30` (`2.481,20`) |
+| **FVG SELL** | `2.481,20–2.482,40` | **`14.45`** | Baru selesai terbentuk (belum ada kunjungan sesudahnya) |
 
-</details>
+Peran ***swing* asal** dan peran **candle OB** juga tidak selalu dipegang oleh candle yang sama. Pada contoh simulasi BUY (menembus `2.443,20`, *low* asal `09.15` di `2.436,00`), candle turun terakhir sebelum candle penembus `10.00` justru adalah **`09.45`** (*range* `2.438,00–2.443,80`). Oleh karena itu, candle `10.00` harus ditutup di atas **dua garis sekaligus**: struktur `2.443,20` dan *high* OB `2.443,80`.
+- Salinan I (*close* `2.443,60`) dan Salinan II (*close* `2.443,80`): menghasilkan *break* naik, tetapi **gagal membentuk OB BUY**.
+- Salinan III (*close* `2.443,90`): **lolos keduanya** → OB BUY `2.438,00–2.443,80` sah pada `10.15`.
 
-## 5. Tentukan peristiwanya dahulu
+Apabila candle lawan terakhir gagal memenuhi syarat *close*, pencarian **tidak boleh** mundur ulang ke candle lama yang lebih mudah dilewati.
 
-Saya buka riwayat sebelum pukul 14.00. Kita akan memakai dua daftar yang sudah kamu kenal, swing low untuk menemukan garis yang ditembus dan swing high untuk menemukan asal gerakan turun.
+## 6. *Breaker Block* (OB yang Gagal / Pembalikan Arah)
+Berdasarkan referensi ICT Ep 07, **Breaker Block** pada dasarnya adalah ***Order Block* yang gagal bertahan** akibat penembusan kuat (*S/R flip*):
+- ***Bullish Breaker Block*:** *bearish OB* yang gagal menahan kenaikan harga, ditembus ke atas secara tegas, lalu berubah fungsi menjadi area *support* (BUY).
+- ***Bearish Breaker Block*:** *bullish OB* yang gagal menahan penurunan harga, ditembus ke bawah secara tegas, lalu berubah fungsi menjadi area *resistance* (SELL).
 
-| Mulai | High | Low |
-|---|---:|---:|
-| 13.00 | 2.484,00 | 2.481,00 |
-| 13.15 | 2.487,00 | 2.482,00 |
-| 13.30 | 2.484,60 | 2.479,00 |
-| 13.45 | 2.485,80 | 2.480,60 |
-| 14.00 | 2.485,00 | 2.482,40 |
-
-Tahan waktu di 14.15. Di mana dasar minor terbaru yang sudah terkonfirmasi? Puncak minor mana yang terakhir mendapat bukti? Kapan keduanya boleh dipakai?
-
-<details>
-<summary>Pasang dua titik sebelum melihat penembusan</summary>
-
-Low 13.30 di 2.479,00 lebih rendah daripada low 13.15 dan 13.45. Bukti lengkap pada 14.00.
-
-High 13.45 di 2.485,80 lebih tinggi daripada high 13.30 dan 14.00. Bukti lengkap pada 14.15. High 13.15 memang lebih tinggi lagi, tetapi sudah ada puncak minor yang lebih baru.
-
-Pada 14.15 close terakhir masih 2.483,00. Kita sudah punya titik acuan dan belum punya penembusan turun.
-
-</details>
-
-Sekarang maju ke 14.30. Candle 14.15 ditutup di 2.478,00. Dari 2.483,00 harga berpindah ke sisi bawah 2.479,00. Kita punya penembusan turun. Pada potongan data ini, Mapping menyimpan high 13.45 sebagai asal gerakannya.
-
-Perhatikan apa yang baru saja kita lakukan. Kita mulai dari garis yang benar-benar ditembus, lalu mencari swing lawan yang terkait saat itu. Sekarang kita bisa membuka jendela pencarian yang terbatas.
-
-## 6. Seberapa jauh saya boleh mundur?
-
-Untuk peristiwa ini, jendela pencarian Mapping dimulai satu candle sebelum swing asal, jika tersedia. Ujung kanannya tepat sebelum candle penembus. Kita mencari dari kanan ke kiri di dalam jendela tersebut.
-
-Asalnya 13.45. Satu candle sebelumnya adalah 13.30. Candle penembus mulai 14.15. Jadi ada tiga baris yang boleh kita buka. Saya balik urutannya supaya sesuai arah gerak jarimu.
-
-| Urutan pemeriksaan | Open | Close |
-|---|---:|---:|
-| 14.00 | 2.484,00 | 2.483,00 |
-| 13.45 | 2.481,00 | 2.484,00 |
-| 13.30 | 2.482,60 | 2.481,00 |
-
-Temukan candle pertama yang arahnya berlawanan dengan penembusan. Begitu ketemu, hentikan jarimu. Sebutkan mengapa kamu berhenti.
-
-<details>
-<summary>Kembalikan lingkaran pada candle yang dipilih</summary>
-
-14.00 turun, jadi kita mundur. Pada 13.45, close lebih tinggi 3,00 dari open. Inilah candle naik terakhir di jendela tadi. Kita berhenti di **13.45**.
-
-Kebetulan candle yang terpilih juga tempat swing high asal. Nanti kamu akan melihat contoh ketika kedua peran itu dipegang candle berbeda.
-
-</details>
-
-Candle yang berakhir tepat di harga buka tidak punya body naik atau turun. Kalau saat mundur kamu menemukannya, lanjutkan pencarian dalam jendela. Jika sampai batas kiri belum ada yang memenuhi arah, catat bahwa kita tidak memperoleh kandidat dari peristiwa itu.
-
-## 7. Tarik kotaknya sampai sumbu
-
-Pada candle 13.45, body membentang dari 2.481,00 sampai 2.484,00. Kalau kamu hanya mengarsir body, lebar kotak 3,00. Tampilkan kembali sumbu atas dan bawah.
-
-| Ujung candle 13.45 | Harga |
-|---|---:|
-| High | 2.485,80 |
-| Low | 2.480,60 |
-
-Tarik persegi panjang dari low hingga high. Lalu periksa close penembus **terhadap tepi bawah kotak**. Di sisi mana harga 2.478,00 berakhir?
-
-<details>
-<summary>Periksa dua garis yang dilewati close</summary>
-
-Lebar kotak lengkap 2.485,80 − 2.480,60 = **5,20**. Close penembus berada 2,60 di bawah low kotak dan 1,00 di bawah garis struktur 2.479,00.
-
-Kita sudah menemukan **Order Block (OB) bearish** pada 2.480,60–2.485,80 menurut aturan Mapping. Candle asal kotak berlabel 13.45. Bukti yang membuat kita bisa mencatat OB baru tersedia pada **14.30**.
-
-</details>
-
-Saat menyebut Order Block di sini, saya ingin kamu bisa menunjukkan urutan harga itu. Kita tidak perlu menebak siapa yang membeli pada 13.45, berapa volume yang masih menunggu atau apakah harga pasti akan bereaksi ketika kembali.
-
-## 8. Dua jam berbeda untuk dua area
-
-Tetap di 14.30. Kamu sudah melihat penembusan dan bisa menyimpan OB. Coba pindah ke alat gambar FVG. Di mana high akhir candle 14.30?
-
-Belum ada. Jadi kita masih harus menunggu. Buka satu candle lagi. Pada 14.45, high 14.30 selesai di 2.481,20. Low 14.00 tadi 2.482,40.
-
-<details>
-<summary>Tumpuk kedua area dengan waktu pembentukannya</summary>
-
-| Area | Batas | Diketahui |
-|---|---|---|
-| OB SELL | 2.480,60–2.485,80 | 14.30 |
-| FVG SELL | 2.481,20–2.482,40 | 14.45 |
-
-Coba lihat high 2.481,20 dari dua sisi. Untuk OB yang sudah ada sejak 14.30, candle berikutnya sudah masuk 0,60 dari tepi bawah. Untuk FVG, high tersebut justru membentuk batas bawahnya. Kita belum punya satu pun candle selesai sesudah pembentukan FVG.
-
-Dua area bisa bertumpuk di layar, tetapi umur dan riwayat kunjungannya bisa berbeda. Simpan pengamatan ini untuk Bab 32.
-
-</details>
-
-## 9. Saya balik arah dan pisahkan dua peran
-
-Pada simulasi BUY, kita sudah mendapat catatan peristiwa naik yang menguji high lama 2.443,20. Asal yang tersimpan adalah low minor 09.15. Di dalam jendela pencarian, harga bergerak seperti berikut.
-
-| Mulai | Open | High | Low | Close |
-|---|---:|---:|---:|---:|
-| 09.00 | 2.440,00 | 2.441,00 | 2.438,00 | 2.439,00 |
-| 09.15 | 2.439,00 | 2.440,00 | 2.436,00 | 2.438,00 |
-| 09.30 | 2.438,00 | 2.443,40 | 2.437,00 | 2.441,00 |
-| 09.45 | 2.441,00 | 2.443,80 | 2.438,00 | 2.440,00 |
-
-High 09.30 dan 09.45 sempat melampaui garis lama. Keduanya belum menjadi swing high pengganti. Close terakhir masih 2.440,00. Candle 10.00 memiliki high 2.444,00, low 2.439,00. Saya akan memberi kamu tiga kemungkinan close.
-
-Sebelum membukanya, cari candle turun terakhir yang menjadi kandidat. Kalau kamu memilih 09.15, lihat lagi baris di sebelah kanan 09.30.
-
-<details>
-<summary>Temukan dua peran yang terpisah</summary>
-
-Low 09.15 di 2.436,00 menjadi asal gerakan. Untuk memilih candle berlawanan terakhir, kita mundur dari sebelum 10.00 dan langsung bertemu candle turun **09.45**.
-
-Gunakan rentang 2.438,00–2.443,80 dari candle itu. Jadi ada dua garis yang harus diuji ke atas, yakni high struktur 2.443,20 dan high calon OB 2.443,80.
-
-</details>
-
-Sekarang pilih semua salinan yang memberi **break naik**. Sesudah itu pilih hanya yang juga menghasilkan **OB BUY**.
-
-| Salinan | Close 10.00–10.15 |
-|---|---:|
-| I | 2.443,60 |
-| II | 2.443,80 |
-| III | 2.443,90 |
-
-<details>
-<summary>Periksa kenapa hasilnya berbeda</summary>
-
-Ketiganya ditutup lebih tinggi dari 2.443,20. Ketiganya menghasilkan penembusan struktur naik dalam kasus yang diberikan.
-
-I masih 0,20 di bawah high calon OB. II tepat di ujungnya. Hanya III ditutup di atas 2.443,80. Pada III kita bisa mencatat **OB BUY 2.438,00–2.443,80 pada 10.15**.
-
-Kalau kamu memindahkan pilihan ke 09.15 supaya I lolos, perhatikan apa yang terjadi. Kamu sudah menemukan candle berlawanan terakhir tetapi menggantinya sesudah melihat hasil. Dalam pemeriksaan ini, bila candle terpilih gagal syarat close, mesin tidak mencoba ulang dengan candle lama yang lebih mudah dilewati.
-
-</details>
+Secara praktis, *Order Block* lebih sering digunakan pada **kelanjutan tren (*continuation*)**, sedangkan *Breaker Block* paling kuat muncul pada **pembalikan tren (*reversal*)** setelah terjadi sapuan likuiditas (*liquidity sweep*) di puncak atau dasar pasar. Ketika *Order Block*, *Breaker Block*, dan *Fair Value Gap* bertumpuk di area yang sama (*overlap*), kombinasi tersebut dikenal sebagai ***Unicorn Setup*** (Ep 08).
 
 ## Praktik mandiri · Cari satu kotak di antara empat candle
 

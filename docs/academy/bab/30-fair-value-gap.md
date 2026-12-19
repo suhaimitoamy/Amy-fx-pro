@@ -2,161 +2,69 @@
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 5 · Point of Interest · Fair Value Gap
 
-## 1. Mengukur ruang antara dua wick
-**Fair Value Gap** dalam model ini memakai tiga candle M15 berurutan. Pada bentuk bullish, candle kedua naik dan low ketiga lebih tinggi dari high pertama. Pada bentuk bearish, candle kedua turun dan high ketiga lebih rendah dari low pertama. Gunakan ekstrem lengkap termasuk wick.
+## 1. Pengertian *Fair Value Gap* (FVG) dan Logika Inefisiensi Harga
+**Fair Value Gap (FVG)** adalah pola **tiga candle berurutan** yang menandai adanya ketidakseimbangan (*imbalance*) atau pergerakan satu arah yang sangat cepat pada grafik XAU/USD. Sebelum menilai sebuah *Point of Interest* (**POI**) sebagai area pantauan, batas pembentuknya harus dapat dibuktikan dari tiga candle yang sudah selesai.
 
-## 2. Uji selisih satu sen
-High pertama 2.410,25. Candle tengah naik. Jika low ketiga 2.410,26, lebar celah hanya 0,01. Jika low itu turun ke 2.410,25 sebelum close, celah hilang. Tunggu candle ketiga selesai untuk mengesahkan bentuknya.
+FVG dibagi menjadi dua jenis:
+- **FVG *Bearish* (Sisi SELL):** candle tengah (candle 2) bergerak turun tajam (*displacement*). Area celah diukur dari ***high* candle 3 hingga *low* candle 1** (`high C3 < low C1`).
+- **FVG *Bullish* (Sisi BUY):** candle tengah (candle 2) bergerak naik tajam (*displacement*). Area celah diukur dari ***high* candle 1 hingga *low* candle 3** (`high C1 < low C3`).
 
-Candle tengah mungkin sudah memperdagangkan harga di dalam celah. Istilah *gap* di sini merujuk pada jarak antara candle pertama dan ketiga.
+Warna badan candle 1 dan candle 3 tidak menjadi syarat; yang wajib searah dengan jenis FVG adalah **candle 2 (candle tengah)**. Istilah *gap* di sini menunjukkan ruang harga yang tidak saling ditutupi oleh **dua candle terluar**, bukan berarti tidak terjadi transaksi di dalam badan candle tengah. Pasar cenderung bersifat efisien dan sering kembali (*retrace*) untuk menyeimbangkan inefisiensi tersebut sebelum melanjutkan arah utama.
 
-## 3. Coba sembunyikan candle tengah
+## 2. Pembentukan Kartu A (FVG *Bearish* M15)
+Perhatikan tiga candle M15 XAU/USD yang selesai pada pukul **`14.45` WITA** (rentang acuan `2.470,00–2.490,00`, pita OTE turun `2.480,89–2.483,58`):
 
-> Keluarkan dua kartu dari akhir [Bab 29](29-perubahan-dan-invalidasi-range.md). Kita meminjam rentang 2.470,00–2.490,00 dan pita turun 2.480,89–2.483,58 sebagai pembanding lokasi. Setiap kartu punya rekaman pembentukan sendiri. Semuanya simulasi XAU/USD M15, jam WITA.
-
-## 4. Saya mau tahu dari mana kotak itu berasal
-
-Di layar ada dua persegi panjang. A dari 2.481,20 sampai 2.482,40. B dari 2.485,00 sampai 2.486,00. Kamu sudah bisa menunjukkan bahwa A berada di dalam pita OTE dan B berada lebih tinggi. Keduanya di premium.
-
-Sekarang matikan pita. Saya juga akan menghapus kedua persegi panjang tadi. Kalau saya meminta kamu menggambarnya lagi, bagian candle mana yang akan kamu sentuh?
-
-Pertanyaan itu membawa kita ke pekerjaan baru. Sebelum menilai sebuah *Point of Interest* atau **POI**, area yang akan kita perhatikan ketika harga datang, kita perlu tahu apa yang membentuknya. Hari ini kita mencari satu bentuk dari tiga candle.
-
-## 5. Kartu A · Perhatikan dua candle paling luar
-
-Saya buka candle pertama dan ketiga. Candle tengah sengaja saya tutupi. Ketiganya sudah selesai pada 14.45.
-
-| Mulai | Open | High | Low | Close |
+| Candle M15 | Open | High | Low | Close |
 |---|---:|---:|---:|---:|
-| 14.00 | 2.484,00 | 2.485,00 | 2.482,40 | 2.483,00 |
-| 14.15 | — | — | — | — |
-| 14.30 | 2.478,00 | 2.481,20 | 2.476,00 | 2.477,00 |
+| **1 (`14.00`)** | `2.484,00` | `2.485,00` | **`2.482,40`** | `2.483,00` |
+| **2 (`14.15`)** | `2.483,00` | `2.483,50` | `2.477,50` | `2.478,00` |
+| **3 (`14.30`)** | `2.478,00` | **`2.481,20`** | `2.476,00` | `2.477,00` |
 
-Letakkan jari pada harga paling rendah yang sempat dicapai candle pertama. Tarik garis ke kanan. Sekarang letakkan jari pada harga paling tinggi yang sempat dicapai candle ketiga. Tarik garis ke kiri.
+Analisis pembentukannya:
+- Candle tengah (`14.15`) turun sebesar **`5,00`** (`2.483,00 → 2.478,00`).
+- *Low* candle 1 (`2.482,40`) berada di atas *high* candle 3 (`2.481,20`).
+- Terbentuk **FVG *bearish* (SELL)** pada **`2.481,20–2.482,40`** dengan lebar **`1,20`**.
+- Waktu asal pola dapat ditelusuri ke `14.00`, tetapi **waktu terbentuknya area** yang sah adalah **`14.45`** (saat candle 3 selesai ditutup).
 
-Apakah rentang kedua candle itu bersentuhan? Kalau kamu menggeser garis bawah perlahan ke atas, berapa jauh ia perlu bergerak sebelum bertemu garis atas?
+## 3. Larangan Mengunci FVG Sebelum Candle Ketiga Ditutup
+Pada pukul `14.40` WITA (masih tersisa 5 menit sebelum candle `14.30` selesai), *high* sementara candle 3 mungkin baru mencapai `2.480,80` sehingga celah tampak selebar `1,60`. Selama candle 3 belum tutup, terdapat tiga kemungkinan hasil akhir pada `14.45`:
 
-<details>
-<summary>Lihat ruang antara kedua ujung</summary>
-
-Ujung paling bawah candle pertama ada di **2.482,40**. Ujung paling atas candle ketiga hanya mencapai **2.481,20**.
-
-Seluruh candle ketiga berada di bawah candle pertama. Di antara kedua ujung terdekat ada ruang 2.482,40 − 2.481,20 = **1,20**. Itulah dua harga pada kartu A.
-
-Kita sudah menemukan batas calon area. Kita masih perlu membuka candle yang saya tutupi untuk memeriksa arah gerak di tengah.
-
-</details>
-
-### Buka candle 14.15
-
-Open 2.483,00. High 2.483,50. Low 2.477,50. Close 2.478,00.
-
-Apakah harga akhir lebih tinggi atau lebih rendah daripada harga buka? Perhatikan di mana bagian body candle tengah berada terhadap dua garis yang baru kamu tarik.
-
-<details>
-<summary>Lengkapi tiga candle</summary>
-
-Candle tengah turun 5,00. Ketiga M15 berurutan. High candle ketiga lebih rendah daripada low candle pertama. Pada model ini kita memperoleh **Fair Value Gap (FVG) bearish**, atau FVG sisi SELL, di **2.481,20–2.482,40**.
-
-Kalau kamu membuka chart pada 14.45, ketiga candle tersebut sudah selesai. Kamu bisa menggambar area dari high ketiga sampai low pertama.
-
-</details>
-
-Sekarang ada hal yang sering membuat orang bingung. Kalau namanya *gap* atau celah, mengapa body candle tengah justru melewati ruang tadi?
-
-Coba pisahkan lagi candle pertama dan ketiga. Istilah celah di sini menggambarkan bagian rentang harga yang tidak saling ditutupi oleh **kedua candle luar**. Candle tengah memberi arah gerak yang menghubungkan keduanya. Kita tidak bisa menyimpulkan bahwa tidak ada transaksi di harga-harga itu. Kita juga belum tahu apakah harga akan kembali memenuhi seluruh area.
-
-## 6. Putar mundur lima menit
-
-Di gambar akhir, garis bawah 2.481,20 terlihat jelas. Tetapi saat kamu mengikuti harga secara langsung, high candle ketiga bisa berubah sampai candle selesai.
-
-Saya putar kembali ke 14.40. Di menit itu, high sementara 14.30 baru 2.480,80. Low candle pertama sudah tetap di 2.482,40. Ada teman yang menarik area selebar 1,60 dan menulis “sudah terbentuk”.
-
-Berapa lama lagi kita harus menunggu? Selama sisa waktu itu apa saja yang bisa berubah?
-
-<details>
-<summary>Bandingkan tiga kemungkinan akhir</summary>
-
-Masih ada lima menit. Kita pertahankan candle pertama dan tengah. Hanya high akhir ketiga yang dibedakan.
-
-| High akhir ketiga | Hasil saat 14.45 |
+| *High* Akhir Candle 3 | Hasil pada `14.45` |
 |---:|---|
-| 2.481,20 | Tersisa celah 1,20 |
-| 2.482,40 | Ujung bertemu, lebar nol |
-| 2.482,70 | Rentang bertumpuk 0,30 |
+| `2.481,20` | Tersisa **FVG valid** selebar **`1,20`** |
+| `2.482,40` | Ujung bertemu, **lebar nol** (tidak ada FVG) |
+| `2.482,70` | Sumbu bertumpuk **`0,30`** (bukan FVG) |
 
-Pada kemungkinan pertama, garis bawah area bergerak naik dari perkiraan 2.480,80 ke 2.481,20. Pada dua kemungkinan lain kita kehilangan celah sepenuhnya.
+Pergerakan harga menyentuh `2.481,20` saat candle 3 masih berjalan ikut menentukan batas akhir celah, sehingga **tidak boleh dicatat** sebagai kunjungan kembali (*retest*) ke FVG yang sudah selesai.
 
-Kalau kamu melihat harga mencapai 2.481,20 saat candle ketiga masih berjalan, ingat bahwa gerakan itu sendiri ikut menentukan batas akhir. Jangan mencatatnya sebagai kunjungan kembali ke area yang sudah selesai.
+## 4. Uji Sumbu Penuh (Kartu B: Jarak Badan vs Tumpang Tindih Sumbu)
+Kesalahan umum adalah menggambar FVG hanya dari jarak *open* dan *close*. Pada rekaman XAU/USD pukul `11.00–11.45`:
+- Badan candle 1 berakhir di `2.486,00` dan badan candle 3 dimulai di `2.485,00` (tampak seperti ruang `1,00`).
+- Namun ketika sumbu penuh dibuka: ***low* candle 1 adalah `2.485,30`** dan ***high* candle 3 adalah `2.485,60`**.
 
-</details>
+Kedua sumbu saling bertumpuk sebesar **`0,30`** (`2.485,30–2.485,60`). Karena sumbu ikut dihitung dalam definisi FVG, Kartu B **gugur sebagai FVG**—meskipun posisinya kebetulan berada tepat di dalam pita OTE.
 
-Ingat dua jam di Bab 24, waktu asal dan waktu kita mendapat bukti? Di sini kita bisa menelusuri pola ke 14.00, tetapi untuk latihan ini waktu terbentuknya area adalah **14.45**, saat candle ketiga tutup.
+## 5. Contoh FVG *Bullish* dan Syarat Kesinambungan Data
+Pada potongan M15 naik pukul `09.00–09.45`:
 
-## 7. Kartu B · Badan candle seperti menyisakan ruang
-
-Saya buka rekaman lain. Kali ini saya sengaja memberi kamu open dan close sebelum memperlihatkan sumbu.
-
-| Mulai | Open | Close |
-|---|---:|---:|
-| 11.00 | 2.487,00 | 2.486,00 |
-| 11.15 | 2.486,00 | 2.484,00 |
-| 11.30 | 2.484,00 | 2.485,00 |
-
-Dari body pertama dan ketiga, kamu bisa menggambar jarak antara 2.485,00 dan 2.486,00. Tepat seperti kartu B. Candle tengah juga turun.
-
-Sekarang buka sumbunya. Low pertama **2.485,30**. High ketiga **2.485,60**. Gunakan dua harga itu untuk mencoba mengulangi cara kita menggambar A.
-
-<details>
-<summary>Periksa apakah kartu B bisa dipertahankan sebagai FVG</summary>
-
-Candle ketiga sudah mencapai 0,30 di atas low pertama. Kedua rentang bertumpuk dari 2.485,30 sampai 2.485,60.
-
-Kartu B menggambarkan jarak antara dua body. Saat sumbu ikut dihitung, celah yang dibutuhkan tidak ada. Kita lepaskan B dari daftar FVG untuk tiga candle ini.
-
-Kamu tidak perlu memindahkan ujung ke open atau close lain agar persegi panjangnya tetap terlihat. Sekarang kamu tahu persis kenapa gambar pertama terasa meyakinkan dan bukti apa yang mengubahnya.
-
-</details>
-
-Kalau suatu hari kamu mendapati gambar yang gagal ini justru tepat berada dalam pita OTE, apakah hasil uji bentuknya berubah? Pita hanya memberi pembanding lokasi. Dua sumbu tadi tetap bertumpuk.
-
-## 8. Sekarang balik gambarnya
-
-Pada potongan M15 berikut, harga bergerak naik. Saya ingin kamu menemukan dua ujung terdekat tanpa bantuan label SELL atau BUY.
-
-| Mulai | Open | High | Low | Close |
+| Candle M15 | Open | High | Low | Close |
 |---|---:|---:|---:|---:|
-| 09.00 | 2.411,80 | 2.413,20 | 2.411,00 | 2.412,60 |
-| 09.15 | 2.412,60 | 2.417,90 | 2.412,30 | 2.417,40 |
-| 09.30 | 2.417,40 | 2.418,10 | 2.414,70 | 2.415,10 |
+| **1 (`09.00`)** | `2.411,80` | **`2.413,20`** | `2.411,00` | `2.412,60` |
+| **2 (`09.15`)** | `2.412,60` | `2.417,90` | `2.412,30` | `2.417,40` |
+| **3 (`09.30`)** | `2.417,40` | `2.418,10` | **`2.414,70`** | `2.415,10` |
 
-Candle ketiga turun. Coba jangan buru-buru menamai arah dari warna terakhir. Di antara candle pertama dan ketiga, yang mana berada lebih tinggi? Dari candle mana kamu mengambil high, dan dari mana low?
+Walaupun candle 3 berwarna merah (*close* `2.415,10` < *open* `2.417,40`), candle tengah naik kuat (`+4,80`) dan *low* candle 3 (`2.414,70`) masih di atas *high* candle 1 (`2.413,20`). Maka pada `09.45` terbentuk **FVG *bullish* (BUY)** di **`2.413,20–2.414,70`** (lebar **`1,50`**).
 
-<details>
-<summary>Tarik garis dari sisi yang saling menghadap</summary>
+Selain itu, ketiga candle **wajib berurutan tanpa celah waktu hilang**. Jika data hanya menampilkan candle `10.00`, `10.15`, dan `10.45` (slot `10.30` hilang), penilaian FVG harus ditahan sampai data `10.30` tersedia lengkap.
 
-Candle ketiga seluruhnya lebih tinggi. Ujung terdekat di bawah berasal dari **high pertama 2.413,20**. Ujung terdekat di atas berasal dari **low ketiga 2.414,70**.
+## 6. Konteks Probabilitas Tinggi dan Opsi *Stop Loss* FVG (Ep 06)
+Tidak setiap FVG akan terisi dan dihormati. Menurut kerangka kerja *smart money*, FVG berprobabilitas tinggi muncul ketika selaras dengan **konteks Fase 1**:
+- **FVG *Bullish* kuat:** berada di zona *discount*, muncul setelah penyapuan *Sell-Side Liquidity* (SSL), memiliki *displacement* candle tengah yang besar, dan searah dengan bias *timeframe* tinggi (HTF).
+- **FVG *Bearish* kuat:** berada di zona *premium*, muncul setelah penyapuan *Buy-Side Liquidity* (BSL), memiliki *displacement* besar, dan searah dengan bias HTF turun.
 
-Candle tengah naik dari 2.412,60 ke 2.417,40. Pada 09.45 kita mendapat FVG bullish atau sisi BUY, lebar **1,50**.
-
-Candle terakhir memang ditutup lebih rendah dari open-nya. Ia tetap menyisakan jarak ke high pertama. Syarat arah pada pola ini diperiksa pada candle tengah.
-
-</details>
-
-Coba lakukan tes sederhana setelah menggambar. Baca harga tepi bawah lebih dahulu, lalu harga tepi atas. Kalau untuk memperoleh lebar positif kamu harus menukar dua ujung yang sebenarnya sudah saling melewati, kembalikan gambar candle. Selisih mutlak saja bisa menyembunyikan tumpang tindih seperti pada B.
-
-## 9. Satu kotak kosong karena data hilang
-
-Saya kirim tiga baris lain. Labelnya 10.00, 10.15 dan **10.45**. Dari angka, high pertama 2.442,00, candle tengah naik, low terakhir 2.444,00. Apakah kamu langsung menandai FVG BUY selebar 2,00?
-
-<details>
-<summary>Cari slot yang hilang</summary>
-
-Sesudah 10.15 kita perlu M15 mulai 10.30. Baris 10.45 berjarak dua slot. Kita belum punya tiga M15 berurutan untuk pola yang diberikan.
-
-Tahan penilaian sampai data 10.30 tersedia. Setelah lengkap, periksa ulang setiap rangkaian tiga candle yang benar. Jangan mengisi baris kosong dengan asumsi harga melompat.
-
-</details>
+Dalam praktik eksekusi *entry* pada FVG, terdapat dua penempatan *stop loss* yang umum:
+1. **Ketat:** tepat di luar tepi FVG (memberikan rasio *Risk-to-Reward* lebih tinggi, namun lebih rapat terhadap sumbu).
+2. **Lebih lebar:** di luar ekstrem candle 1 (memberikan ruang napas lebih aman terhadap volatilitas XAU/USD, dengan ukuran lot disesuaikan agar risiko uang tetap sama).
 
 ## Praktik mandiri · Geser jendela tiga candle
 

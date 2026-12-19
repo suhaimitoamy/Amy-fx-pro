@@ -1,177 +1,51 @@
-# Bab 32 · Siklus Hidup Zona M15
+# Bab 32 · Siklus Hidup Zona: Kunjungan dan Mitigasi
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 5 · Point of Interest · Siklus hidup zona
 
-## 1. Menghitung kunjungan, bukan jumlah candle
-Sebuah FVG selesai terbentuk pukul 10.00 WITA. Tiga candle M15 berikutnya masuk sebagian, bertahan di dalam, lalu keluar. Selama harga belum mengisi penuh zona dan kunjungan itu berkesinambungan, catat satu kunjungan. Candle pembentuk sendiri tidak ikut dihitung.
+## 1. Memulai Penghitung Kunjungan pada Waktu Terbentuknya Zona
+Setiap area POI (OB maupun FVG) memiliki **jam lahir (*formed*)** dan **penghitung kunjungan (*touch count*)** sendiri. Sebuah candle hanya dapat dihitung sebagai kunjungan apabila area tersebut **sudah selesai terbentuk** sebelum candle dimulai.
 
-## 2. Dua cara kehilangan kelayakan
-Bayangkan zona BUY 2.406–2.409 yang didekati dari atas. Low 2.408 masih menyisakan ruang. Jika low mencapai 2.406, seluruh kedalaman sudah terisi. Pada jalur lain, harga hanya menyentuh 2.408, keluar sepenuhnya, lalu masuk lagi pada M15 berikutnya. Kunjungan kedua juga menggugurkan kandidat.
+Pada contoh XAU/USD M15 pukul `14.30–14.45` WITA:
 
-Simpan waktu keluar. Tanpanya, dua sentuhan bisa keliru dihitung sebagai dua kunjungan.
-
-## 3. Tiga candle menyentuh kotak. Berapa kunjungan?
-
-> Mulai dari kartu A pada 14.45 WITA di [Bab 31](31-order-block.md). Simulasi XAU/USD M15. Hari ini kita memakai dua kotak dan dua penghitung kunjungan. Masing-masing mulai bekerja pada waktu yang berbeda.
-
-## 4. Satu high, dua pekerjaan
-
-Saya buka catatan dua area SELL yang kemarin kamu gambar.
-
-| Area | Tepi dekat dari bawah | Tepi jauh | Terbentuk |
+| Area | Tepi Dekat | Tepi Jauh | Waktu Terbentuk |
 |---|---:|---:|---|
-| OB | 2.480,60 | 2.485,80 | 14.30 |
-| FVG | 2.481,20 | 2.482,40 | 14.45 |
+| **OB SELL** | `2.480,60` | `2.485,80` | **`14.30`** |
+| **FVG SELL** | `2.481,20` | `2.482,40` | **`14.45`** |
 
-Candle 14.30–14.45 dibuka di 2.478,00. High 2.481,20, low 2.476,00 dan close 2.477,00.
+Candle `14.30–14.45` memiliki *high* **`2.481,20`** dan *close* `2.477,00`:
+- Terhadap **OB SELL** (sudah lahir `14.30`): *high* `2.481,20` masuk `0,60` ke dalam kotak → **kunjungan pertama (*tested*)**.
+- Terhadap **FVG SELL** (baru lahir `14.45`): *high* `2.481,20` adalah pembentuk batas bawah kotak → penghitung masih **nol (*fresh*)**.
 
-Kalau kamu hanya melihat posisi high terhadap dua kotak, kamu bisa berkata bahwa ujungnya masuk OB dan tepat menyentuh garis bawah FVG. Coba tambahkan satu pertanyaan sebelum menghitungnya sebagai kunjungan. Ketika candle 14.30 dimulai, kotak mana yang sudah bisa kamu gambar?
+Status *fresh* berarti belum pernah disentuh sejak selesai terbentuk, sedangkan *tested* berarti sudah mendapat kunjungan pertama namun belum tentu gugur.
 
-<details>
-<summary>Nyalakan penghitung pada jam masing-masing</summary>
+## 2. Mengelompokkan Candle M15 Berurutan sebagai Satu Kunjungan
+Pada tahap penyaringan zona M15, Amy FX Pro mengelompokkan candle-candle M15 yang **berturut-turut masih bersinggungan dengan zona** sebagai **satu rangkaian kunjungan**. Kunjungan baru berakhir apabila muncul minimal satu candle M15 yang **seluruh rentangnya (*high* hingga *low*) berada di luar zona**.
 
-OB sudah terbentuk saat candle 14.15 selesai pada 14.30. Candle yang dimulai 14.30 kemudian masuk 0,60 ke dalam OB. Itu kunjungan pertama yang terlihat dari M15.
+Perhatikan urutan empat candle M15 berikut pada OB (`2.480,60–2.485,80`) dan FVG (`2.481,20–2.482,40`):
 
-FVG sendiri baru lengkap saat 14.45. High 2.481,20 ikut membentuk batasnya. Saat ini penghitung kunjungan FVG masih nol.
+| Jam Tutup M15 | High | Status OB (`2.480,60–2.485,80`) | Status FVG (`2.481,20–2.482,40`) |
+|---|---:|---|---|
+| **14.45** | `2.481,20` | Awal kunjungan **ke-1** (`+0,60`) | Baru terbentuk (**fresh**) |
+| **15.00** | `2.481,60` | Lanjutan kunjungan **ke-1** (`+1,00`) | Awal kunjungan **ke-1** (`+0,40`) |
+| **15.15** | `2.481,00` | Lanjutan kunjungan **ke-1** (`+0,40`) | **Di luar** (kurang `0,20` — pemisah terbentuk) |
+| **15.30** | `2.480,50` | **Di luar** (kurang `0,10` — pemisah terbentuk) | **Di luar** |
+| **15.45** | `2.481,80` | **Kunjungan ke-2 (gugur)** | **Kunjungan ke-2 (gugur)** |
 
-Kalau kamu memberi angka satu pada keduanya, coba putar ulang sampai 14.30. Kamu akan melihat satu kotak yang saat itu belum punya batas akhir.
+Dua kotak yang bertumpuk pun dapat kehilangan kelayakan pada waktu yang berbeda. Seandainya pada `15.15` muncul candle lanjutan dengan *high* `2.481,30`, **FVG** akan menerima kunjungan kedua (langsung gugur), sementara **OB** masih melanjutkan rangkaian kunjungan pertamanya.
 
-</details>
+## 3. Pengisian Penuh (*Mitigated Penuh*) dalam Satu Kunjungan
+Selain gugur karena kunjungan M15 kedua, sebuah zona langsung berstatus **invalidated (*mitigated penuh*)** apabila tepi jauhnya tercapai—bahkan pada kunjungan pertama sekalipun. Uji tiga skenario *high* sesudah `14.45`:
 
-Kita bisa menyebut FVG yang belum mendapat kunjungan sesudah terbentuk sebagai **fresh**. OB sudah **tested**, pernah diuji. Dalam model ini, kunjungan pertama yang belum mengisi seluruh lebar masih bisa menyisakan area untuk dipantau.
+| Salinan | *High* | Status FVG (`2.481,20–2.482,40`) | Status OB (`2.480,60–2.485,80`) |
+|---|---:|---|---|
+| **A** | `2.482,39` | **Aktif** (kurang `0,01` dari tepi jauh) | **Aktif** |
+| **B** | **`2.482,40`** | **Gugur** (tepi jauh tercapai tepat) | **Aktif** (masih sisa `3,40`) |
+| **C** | **`2.485,80`** | **Gugur** (*mitigated penuh*) | **Gugur** (*mitigated penuh*) |
 
-Saya sengaja memisahkan kata “pernah disentuh” dari kata “sudah harus dilepas”. Kalau keduanya dianggap sama, kita justru kehilangan area ketika sedang menunggu bukti reaksi pertama.
+Penutupan candle kembali di bawah zona tidak memulihkan status area yang tepi jauhnya sudah tersentuh. Dalam pencatatan jurnal, selalu pisahkan tingkat pengisian (*"masuk 0,40 dari lebar 1,20"*) dari status akhir (*mitigated penuh* vs *invalidated karena kunjungan ke-2*).
 
-## 5. Apakah sebuah kunjungan berakhir setiap kali candle selesai?
-
-Bayangkan kamu mengamati harga melalui empat foto. Setiap foto mewakili seluruh rentang satu M15. Saya ingin kamu menuliskan “kena” atau “tidak kena” untuk **setiap kotak**. Kita putar foto satu per satu.
-
-### Foto pertama · 15.00
-
-M15 mulai 14.45 bergerak antara 2.476,40 dan **2.481,60**. Close 2.480,30.
-
-Tandai dulu high-nya di kedua kotak. Setelah itu lihat close yang sudah berada di bawah keduanya. Apakah posisi close membuat sentuhan tadi hilang? Apakah OB sudah mendapat dua kunjungan terpisah?
-
-<details>
-<summary>Periksa dua baris berurutan</summary>
-
-High 2.481,60 masuk ke OB sejauh 1,00 dan ke FVG sejauh 0,40. Belum mencapai tepi jauh salah satunya.
-
-M15 sebelumnya menyentuh OB. M15 yang sekarang juga menyentuh OB. Kedua baris itu bersebelahan tanpa satu M15 yang seluruh rentangnya terpisah dari OB. Penghitung OB masih menunjukkan **satu rangkaian kunjungan**.
-
-Pada FVG ini sentuhan pertama sesudah terbentuk. Penghitungnya sekarang satu. Kedua area masih bisa diperiksa.
-
-</details>
-
-Mungkin kamu ingin menyela, “Tadi candle sebelumnya ditutup di 2.477,00. Harga sudah sempat keluar dari kotak. Kok tidak dihitung datang lagi?”
-
-Pertanyaan itu tepat. Kalau kita membuka rekaman yang lebih kecil, kita mungkin melihat beberapa kali harga melintasi garis. Pada tahap penyaringan zona M15, Mapping mengelompokkan candle M15 yang **berturut-turut masih bersinggungan** sebagai satu kunjungan. Kita sedang menghitung kelompok yang bisa diperiksa dengan aturan itu. Kita tidak menghitung berapa kali tiap tick keluar masuk.
-
-### Foto kedua · 15.15
-
-M15 mulai 15.00 memiliki low 2.479,00, high **2.481,00**, close 2.479,80.
-
-Kali ini tempelkan penggaris di 2.481,00. Berapa jauh ia melewati tepi dekat OB? Berapa jauh ia masih kurang dari tepi dekat FVG?
-
-<details>
-<summary>Pisahkan kedua penghitung</summary>
-
-High tadi masih masuk 0,40 ke dalam OB. Ini candle ketiga berturut-turut yang mengenai OB sejak terbentuk. Masih satu rangkaian.
-
-Terhadap FVG, high kurang 0,20 dari 2.481,20. Seluruh M15 berada di bawahnya. Kunjungan pertama FVG sudah terpisah dari kemungkinan kunjungan berikutnya.
-
-Kita belum mencoret FVG hanya karena harga menjauh. Simpan tanda “pernah diuji sekali, sekarang di luar”. Kalau nanti ada sentuhan M15 lagi, kita sudah tahu cara menghitungnya.
-
-</details>
-
-Sekarang saya berikan pilihan kecil. Andaikan M15 berikutnya mencapai 2.481,30. Mana yang akan menerima kunjungan kedua, sedangkan yang lain masih melanjutkan kunjungan lama?
-
-<details>
-<summary>Uji satu cabang pendek</summary>
-
-FVG akan menerima kunjungan kedua karena tadi ada satu M15 utuh di bawahnya. OB masih terus disentuh. Dalam cabang itu kita akan menyisihkan FVG dan mempertahankan OB selama tepi jauh OB belum tercapai.
-
-Dua kotak berdekatan bisa kehilangan kelayakan pada waktu berbeda. Sekarang tutup cabang ini dan kembali ke 15.15.
-
-</details>
-
-### Foto ketiga · 15.30
-
-Pada rekaman utama, high 15.15–15.30 hanya **2.480,50**, low 2.477,00 dan close 2.478,00. Untuk pertama kalinya sejak OB terbentuk, seluruh candle berada di bawah 2.480,60.
-
-Tuliskan satu kata di bawah foto ini untuk masing-masing kotak. Simpan jumlah kunjungan yang sudah terjadi.
-
-<details>
-<summary>Periksa sebelum membuka foto terakhir</summary>
-
-Keduanya di luar. OB pernah diuji sekali dalam tiga candle yang saling menyambung. FVG pernah diuji sekali dalam satu candle. Belum pernah ada pengisian penuh. Keduanya masih ada dalam daftar yang sedang kita ikuti.
-
-</details>
-
-### Foto keempat · 15.45
-
-M15 mulai 15.30 mencapai high **2.481,80** dari low 2.477,00 lalu ditutup di 2.480,00.
-
-Apakah harga mencapai 2.482,40? Apakah ia mencapai 2.485,80? Kalau dua jawabanmu sama-sama tidak, apa yang masih bisa membuat kita melepaskan kedua area?
-
-<details>
-<summary>Buka seluruh urutan</summary>
-
-| Jam tutup | OB | FVG |
-|---|---|---|
-| 14.45 | Awal pertama | Baru terbentuk |
-| 15.00 | Masih pertama | Awal pertama |
-| 15.15 | Masih pertama | Di luar |
-| 15.30 | Di luar | Di luar |
-| 15.45 | Kedua | Kedua |
-
-High 2.481,80 masuk kembali ke keduanya setelah ada pemisah. Kedua area keluar dari daftar kandidat karena kunjungan kedua. Tidak satu pun perlu diisi penuh lebih dahulu.
-
-Kalau kamu hanya menerima harga tertinggi seluruh potongan, kamu akan kehilangan informasi tentang jeda di antara kunjungan. Itu sebabnya kita menyimpan urutan candle.
-
-</details>
-
-## 6. Cara lain sebuah kotak selesai dalam satu kunjungan
-
-Mundurkan waktu ke 14.45, saat FVG baru terbentuk. Kita uji tiga kemungkinan high pada candle berikutnya. Dalam semua salinan harga berangkat dari bawah dan ditutup di 2.480,30.
-
-| Salinan | High |
-|---|---:|
-| A | 2.482,39 |
-| B | 2.482,40 |
-| C | 2.485,80 |
-
-Pilih mana yang masih menyisakan FVG. Lalu periksa lagi OB yang lebih lebar. Jangan menukar tepi jauh kedua kotak.
-
-<details>
-<summary>Periksa selisih satu point</summary>
-
-A kurang 0,01 dari tepi jauh FVG. Kunjungan pertama belum mengisi penuh. FVG dan OB masih bisa dinilai.
-
-B tepat mencapai 2.482,40. Seluruh lebar FVG sudah dijangkau. Kita lepaskan FVG. OB masih menyisakan 3,40 sampai tepi jauhnya dan kunjungannya masih menyambung.
-
-C mencapai 2.485,80. Kedua area sudah diisi penuh. Close yang berakhir lagi di bawah tidak mengembalikan status awalnya.
-
-</details>
-
-Dalam percakapan trading kamu mungkin mendengar kata *mitigated* untuk area yang sudah dikunjungi atau diisi. Supaya kita tidak salah membaca jurnal, tulis seberapa jauh pengisiannya. “Masuk 0,40 dari lebar 1,20” berbeda akibatnya dengan “tepi jauh sudah tercapai”.
-
-Untuk latihan ini kita tandai pengisian penuh sebagai **mitigated penuh**. Saat area tidak lagi memenuhi syarat sebagai kandidat, kita catat **invalidated** beserta alasannya. Bisa karena pengisian penuh, bisa karena kunjungan M15 kedua. Kita tidak perlu menunggu empat nama itu muncul berurutan. Area yang baru terbentuk pun bisa langsung gugur pada kunjungan pertama.
-
-## 7. Belum ada M15 baru, tetapi kotaknya sudah hilang
-
-Kita lihat salinan B lebih dekat. FVG terbentuk 14.45. M5 pertama sesudahnya selesai 14.50 dengan high 2.482,40. Candle M15 yang membungkusnya baru selesai 15.00.
-
-Haruskah kita menunggu sepuluh menit lagi supaya bisa menyisihkan FVG?
-
-<details>
-<summary>Buka layar kecil</summary>
-
-Pada pembaruan yang sudah memiliki M5 tertutup tersebut, Mapping juga menyaring area yang tepi jauhnya sudah dicapai oleh M5 sejak pembentukan. Jadi pada 14.50 kita sudah punya bukti pengisian penuh FVG. Tidak perlu menunggu 15.00.
-
-Kita tetap memakai M15 untuk menghitung kelompok kunjungan tadi. Jangan memecah satu rangkaian M15 menjadi tiga kunjungan hanya karena kamu membuka tiga M5.
-
-</details>
+## 4. Pemeriksaan Pengisian Penuh melalui Candle M5
+Apabila pada `14.50` WITA sebuah candle M5 yang sudah tertutup mencapai *high* **`2.482,40`**, tepi jauh FVG (`2.481,20–2.482,40`) **sudah terbukti tercapai** meskipun candle M15 pembungkusnya baru selesai pukul `15.00`. Mapping langsung menyaring keluar area tersebut sejak bukti M5 tertutup tersedia, tanpa menunggu penutupan M15. Namun untuk **penghitungan kelompok kunjungan**, acuan tetap menggunakan candle M15 agar satu rangkaian kunjungan tidak terpecah menjadi tiga sentuhan M5.
 
 ## Praktik mandiri · Putar dari sisi BUY
 

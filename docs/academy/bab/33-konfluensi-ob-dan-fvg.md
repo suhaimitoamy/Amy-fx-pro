@@ -1,153 +1,60 @@
-# Bab 33 · Konfluensi Order Block dan Fair Value Gap
+# Bab 33 · Konfluensi OB dan FVG (Irisan Area)
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 5 · Point of Interest · Konfluensi OB dan FVG
 
-## 1. Bagian mana yang benar-benar sama?
-OB menjelaskan asal impuls, sedangkan FVG mengukur celah tiga candle. Keduanya bisa muncul dari gerakan emas yang sama. Untuk mencari **irisan**, ambil batas bawah yang lebih tinggi dan batas atas yang lebih rendah.
+## 1. Memahami Irisan (*Overlap*) Dua Area Searah
+Ketika sebuah **Order Block (OB)** dan **Fair Value Gap (FVG)** yang searah saling bertumpuk di grafik XAU/USD, area bersama di antara keduanya disebut **konfluensi OB + FVG**. Tanda tambah (`+`) berarti **irisan (bagian yang dimiliki bersama)**, bukan penjumlahan lebar kedua kotak.
 
-## 2. Menguji hasil gambar dengan angka
-OB 2.410–2.415 dan FVG 2.413–2.417 berbagi area **2.413–2.415**. Harga 2.416 mengenai FVG saja. Harga 2.411 mengenai OB saja. Harga 2.414 berada di keduanya.
+Pada contoh XAU/USD M15 pukul `15.00` WITA (rentang `2.470,00–2.490,00`, EQ `2.480,00`):
+- **OB SELL:** `2.480,60–2.485,80` (lebar `5,20`).
+- **FVG SELL:** `2.481,20–2.482,40` (lebar `1,20`).
 
-Warnai hanya bagian bersama, lalu matikan masing-masing lapisan bergantian. Kamu akan melihat mengapa menggabungkan seluruh lebar kedua kotak memperbesar area konfluensi secara keliru.
+Uji keanggotaan pada empat titik harga:
 
-## 3. Arsir hanya bagian yang dimiliki keduanya
+| Titik | Harga | Masuk OB? | Masuk FVG? | Masuk Irisan OB + FVG? |
+|---|---:|---|---|---|
+| P | `2.480,30` | Tidak | Tidak | Tidak |
+| Q | `2.481,00` | Ya | Tidak | Tidak |
+| **R** | **`2.482,00`** | **Ya** | **Ya** | **Ya** |
+| S | `2.484,00` | Ya | Tidak | Tidak |
 
-> Putar kembali rekaman utama [Bab 32](32-siklus-hidup-zona.md) ke 15.00 WITA. Simulasi XAU/USD M15. Pulihkan riwayat pada jam tersebut. Untuk latihan lokasi, gunakan kotak 2.470,00–2.490,00 dengan EQ 2.480,00. Matikan pita OTE dahulu.
+Karena seluruh FVG berada di dalam OB, irisan keduanya tepat **`2.481,20–2.482,40`** (lebar **`1,20`**).
 
-## 4. Satu pertanyaan untuk empat harga
+## 2. Rumus Umum Irisan untuk Tumpang Tindih Sebagian
+Pada kasus tumpang tindih sebagian, menyalin kotak yang lebih sempit akan menghasilkan jawaban keliru. Contoh dua kandidat SELL yang lolos riwayat:
+- **OB SELL:** `2.481,00–2.485,00` (diketahui `09.45`, lebar `4,00`).
+- **FVG SELL:** `2.484,00–2.487,00` (diketahui `10.15`, lebar `3,00`).
 
-OB SELL tadi terbentang dari 2.480,60 sampai 2.485,80. FVG SELL dari 2.481,20 sampai 2.482,40. Keduanya masih tersedia pada waktu pengamatan.
+Harga `2.486,00` memang berada di dalam FVG, tetapi sudah keluar dari OB. Rumus matematis irisan dua interval:
+- **Tepi bawah irisan** = nilai **tertinggi** dari kedua tepi bawah: `max(2.481,00; 2.484,00) = 2.484,00`.
+- **Tepi atas irisan** = nilai **terendah** dari kedua tepi atas: `min(2.485,00; 2.487,00) = 2.485,00`.
+- **Syarat sah:** tepi atas irisan harus **lebih besar** daripada tepi bawah irisan (`lebar > 0`).
 
-Bayangkan ada dua lembar transparan di atas chart. Di lembar pertama kamu mengarsir OB dengan garis miring ke kanan. Di lembar kedua kamu mengarsir FVG dengan garis miring ke kiri. Saat ditumpuk, sebagian gambar mendapat dua arah arsiran.
+Pada contoh di atas, kotak irisan adalah **`2.484,00–2.485,00`** (lebar `1,00`, titik tengah `2.484,50`) dan baru sah diketahui pukul **`10.15`**.
 
-Saya sebutkan empat harga. Ketuk lembar yang memiliki masing-masing harga. Kamu boleh mengetuk dua lembar atau tidak mengetuk sama sekali.
+## 3. Batas Presisi Satu *Point* dan Waktu Ketersediaan
+Bandikkan tiga posisi tepi bawah FVG terhadap OB `2.481,00–2.485,00`:
 
-| Titik | Harga |
-|---|---:|
-| P | 2.480,30 |
-| Q | 2.481,00 |
-| R | 2.482,00 |
-| S | 2.484,00 |
+| Salinan | Tepi Bawah FVG | Hasil Irisan | Status Konfluensi OB + FVG |
+|---|---:|---|---|
+| **A** | `2.484,99` | `2.484,99–2.485,00` (lebar `0,01`) | **Sah** (lebar positif) |
+| **B** | `2.485,00` | `2.485,00–2.485,00` (lebar `0,00`) | **Tidak terbentuk** (hanya bersinggungan satu titik) |
+| **C** | `2.485,01` | Ada celah pemisah `0,01` | **Tidak terbentuk** |
 
-<details>
-<summary>Buka kedua arsiran</summary>
+Selain itu, waktu terbentuknya konfluensi selalu mengikuti **waktu lahir yang paling akhir** di antara kedua pembentuknya. Sentuhan pada OB pukul `14.35` (sebelum FVG selesai pukul `14.45`) tidak boleh dihitung sebagai sentuhan pada gabungan OB + FVG. Apabila salah satu pembentuk kemudian gugur (misalnya FVG terisi penuh), tanda gabungan harus dilepas dari daftar aktif meskipun garis riwayat masih tampak di grafik.
 
-| Titik | Di OB | Di FVG |
-|---|---|---|
-| P | Tidak | Tidak |
-| Q | Ya | Tidak |
-| R | Ya | Ya |
-| S | Ya | Tidak |
+## 4. Aturan Kelayakan Lokasi dan Kesearahan
+Irisan yang seluruhnya berada di zona *premium* **tidak dapat menyelamatkan** kotak penyusun yang melanggar batas EQ. Jika OB SELL terbentang `2.479,50–2.485,00` (menonjol `0,50` ke *discount* di bawah EQ `2.480,00`) sementara FVG berada di `2.481,00–2.483,00`, OB tersebut gugur lebih dulu pada tahap penyaringan lokasi sebelum tahap pencarian irisan. Analis dilarang memotong sebagian OB di garis EQ lalu memperlakukan sisanya sebagai OB baru.
 
-P adalah close pada 15.00. Harga sudah di bawah kedua area. Q sudah masuk OB, tetapi masih kurang 0,20 dari tepi FVG. Di R kedua lembar terarsir. S sudah berada di atas FVG, masih di dalam OB.
+Konfluensi **OB + FVG** juga mensyaratkan dua jenis berbeda yang **searah** (OB BUY + FVG BUY, atau OB SELL + FVG SELL). Dua OB yang bertumpuk, atau dua area berlawanan arah yang berhimpit secara historis, bukan konfluensi OB + FVG.
 
-Coba gerakkan titik R perlahan ke atas. Di 2.482,40 ia masih ada pada kedua lembar. Satu point lebih tinggi, hanya arsiran OB yang tertinggal.
-
-</details>
-
-Sekarang lakukan gerakan yang sama ke bawah. Di harga mana tanda dua arah terakhir terlihat sebelum kamu keluar dari FVG?
-
-<details>
-<summary>Tarik kotak ketiga</summary>
-
-Harga terendah yang masih ada di keduanya **2.481,20**. Harga tertinggi **2.482,40**. Jadi bagian bersama lebarnya **1,20**.
-
-FVG kebetulan berada sepenuhnya dalam OB. Kalau kamu menggambar lagi persegi panjang gabungan, gambarnya tepat menutupi FVG. Kamu tidak perlu memperlebar area sedikit pun agar tanda gabungannya terlihat.
-
-</details>
-
-Pertemuan dua acuan itu disebut *konfluensi*. Pada daftar Mapping kamu bisa melihat tulisan **OB + FVG**. Tanda tambah itu sering membuat orang mencoba menjumlahkan lebar kedua area. Coba periksa akibatnya. Lebar OB 5,20 ditambah lebar FVG 1,20 menjadi 6,40. Dari mana kita akan memperoleh bagian bersama yang lebih lebar dari kedua penyusunnya?
-
-Cara memeriksanya sederhana. Pilih harga di dalam kotak yang kamu gambar. Jika ada satu saja harga yang hanya berada di salah satu lembar, gambarmu masih terlalu lebar.
-
-## 5. Kapan kotak ketiga boleh muncul?
-
-Saya kembalikan waktu ke 14.35. Kotak OB sudah punya bukti sejak 14.30. Kita bahkan mungkin sudah bisa melihat calon celah. Apakah saat itu boleh menulis “OB + FVG” dan menilai reaksi harga terhadap gabungannya?
-
-<details>
-<summary>Periksa jam dua pembentuk</summary>
-
-FVG masih membutuhkan hasil akhir M15 yang dimulai 14.30. Jadi waktu pertama kedua bentuk tersedia bersamaan adalah **14.45**.
-
-Kalau OB terbentuk lebih awal, kita tunggu FVG. Kalau di kasus lain FVG lebih dahulu, kita tunggu OB. Pilih waktu yang lebih akhir, lalu pastikan kedua area masih memenuhi syarat pada jam pemeriksaan.
-
-Sentuhan OB yang terjadi sebelum FVG lengkap tidak bisa diubah menjadi sentuhan terhadap gabungan yang saat itu belum ada.
-
-</details>
-
-Sekarang buka salinan dari Bab 32 yang high-nya mencapai 2.482,40 setelah FVG terbentuk. Di sana FVG telah terisi penuh, sedangkan OB masih lolos. Kalau garis historis kedua area tetap terlihat, kamu masih bisa menemukan pola silang di layar. Apakah polanya masih mewakili kandidat gabungan?
-
-Buka daftar aktif. Yang tersisa dari dua pembentuk tadi hanya OB. Simpan gambar lama sebagai bukti sejarah dan lepaskan tanda gabungan dari daftar yang bisa dipilih sekarang.
-
-## 6. Kalau kedua kotak hanya bertumpuk sebagian
-
-Pada contoh pertama, menyalin kotak terkecil menghasilkan jawaban benar. Sekarang saya ingin kamu mencoba kebiasaan itu pada kasus lain. Kita masih memakai rentang yang sama dengan EQ 2.480,00. Ini dua kandidat SELL independen yang lolos pemeriksaan riwayat.
-
-| Area | Bawah | Atas | Diketahui |
-|---|---:|---:|---|
-| OB | 2.481,00 | 2.485,00 | 09.45 |
-| FVG | 2.484,00 | 2.487,00 | 10.15 |
-
-Kotak mana yang lebih sempit? Coba tempelkan jari di 2.486,00, masih di dalam kotak sempit itu. Apakah kamu bisa menemukan angka yang sama di OB?
-
-<details>
-<summary>Temukan bagian yang harus dibuang</summary>
-
-FVG lebarnya 3,00. OB lebarnya 4,00. Tetapi 2.486,00 sudah berada di atas OB. Kalau kita menyalin seluruh FVG, bagian atasnya ikut terseret.
-
-Dari bawah, harga baru masuk keduanya saat mencapai **2.484,00**. Dari atas, harga baru masuk keduanya di **2.485,00**. Jadi yang tersisa hanya selebar **1,00**.
-
-Kotak gabungan baru bisa diketahui pada 10.15. Titik tengahnya 2.484,50.
-
-</details>
-
-Sekarang kamu bisa menyusun aturan sendiri. Dari kedua tepi bawah, ambil yang **lebih tinggi**. Kalau mengambil yang lebih rendah, ada satu area yang belum kamu masuki. Dari kedua tepi atas, ambil yang **lebih rendah**. Kalau mengambil yang lebih tinggi, kamu sudah keluar dari salah satunya.
-
-Terakhir periksa urutan dua hasil itu. Bagian bersama harus punya tinggi positif. Saya akan menggeser satu pegangan supaya kamu bisa melihat kenapa pemeriksaan terakhir ini penting.
-
-## 7. Satu point sebelum dan sesudah bertemu
-
-Biarkan OB 2.481,00–2.485,00. Ujung atas FVG tetap 2.487,00. Geser hanya tepi bawah FVG pada tiga salinan.
-
-| Salinan | Tepi bawah FVG |
-|---|---:|
-| A | 2.484,99 |
-| B | 2.485,00 |
-| C | 2.485,01 |
-
-Bayangkan kamu menggambar bagian bersama dengan satu garis tebal. Ketiga gambar mungkin terlihat menyatu. Di salinan mana ada ruang harga yang benar-benar bisa kamu arsir?
-
-<details>
-<summary>Periksa lebar sebelum membulatkan gambar</summary>
-
-**A.** Dari 2.484,99 ke 2.485,00 masih ada 0,01. Irisan sangat sempit, tetapi lebarnya positif.
-
-**B.** Kedua ujung bertemu tepat di 2.485,00. Harga itu ada pada tepi keduanya. Kalau kamu mencoba menarik kotak, tinggi kotaknya nol. Mapping tidak membentuk kandidat gabungan dari sentuhan ini.
-
-**C.** Ada ruang pemisah 0,01. Kalau kamu mengurangkan lalu menghapus tanda minus, kamu akan keliru menganggap jarak pemisah ini sebagai irisan.
-
-Pada B dan C, area asal masih bisa diperiksa sendiri-sendiri bila syarat lainnya tetap terpenuhi.
-
-</details>
-
-Perhatikan perbedaan dua tugas. Jika saya meminta kamu menunjuk satu harga yang ada di kedua batas pada B, kamu memang punya jawaban. Jika saya meminta kamu menggambar **area gabungan**, satu titik itu belum cukup.
-
-## 8. Bolehkah bagian yang bagus menyelamatkan kotak yang gagal?
-
-Kita pakai dua kartu SELL lagi. OB 2.479,50–2.485,00. FVG 2.481,00–2.483,00. Keduanya punya bentuk dan waktu pembentukan yang jelas. EQ tetap 2.480,00.
-
-Secara geometri kamu bisa menunjukkan bagian bersama sepenuhnya di premium. Apakah itu cukup untuk menghasilkan OB + FVG SELL pada Mapping?
-
-<details>
-<summary>Kembalikan pemeriksaan dari Bab 25</summary>
-
-Bagian bawah OB masuk 0,50 ke discount. Saat menyaring kandidat SELL, model memeriksa seluruh area asal. OB itu gugur sebelum tahap pencarian irisan.
-
-FVG masih bisa dinilai sendiri. Kita tidak memotong OB di EQ lalu menganggap sisanya sebagai OB baru.
-
-</details>
-
-Ada satu pemeriksaan lain. Sebelum menggabungkan dua bentuk, baca sisinya. Kita mencari OB dan FVG **searah**. Dua OB yang bertumpuk tetap dua OB. Dua FVG yang bertumpuk juga belum memberi pasangan OB + FVG. Begitu pula gambar dari sisi berbeda yang kebetulan terlihat berhimpit ketika kamu menyalakan riwayat lama.
+## 5. Filter Pemilihan OB vs FVG dalam Praktik (Ep 08)
+Apabila OB dan FVG tidak saling bertumpuk penuh, lima filter berikut membantu menentukan prioritas pemantauan:
+1. **Lokasi (*Premium/Discount*):** fokus BUY di *discount* dan SELL di *premium*.
+2. **Konteks pasar:** pada tren agresif, *pullback* sering dangkal sehingga FVG lebih cepat direspons; pada pasar *ranging*, OB lebih unggul; pada pembalikan arah, OB dan *Breaker Block* mendominasi.
+3. **Kualitas:** utamakan area dengan *displacement* jelas, sapuan likuiditas sebelumnya, dan patahan struktur tegas.
+4. **Risk-to-Reward (R:R):** jika *entry* di FVG tidak memberi minimal `2:1 R:R`, pantau OB yang letaknya lebih dalam (lebih dekat dengan titik invalidasi).
+5. **Konfirmasi *Low Timeframe* (LTF):** perlakukan keduanya sebagai zona perhatian; tunggu struktur M5 berbalik searah sebelum eksekusi.
 
 ## Praktik mandiri · Dua pasangan di sisi bawah
 
