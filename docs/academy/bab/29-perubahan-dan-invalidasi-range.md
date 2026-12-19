@@ -1,164 +1,52 @@
-# Bab 29 · Perubahan dan Invalidasi Range
+# Bab 29 · Perubahan dan Invalidasi Range serta Impuls
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 4 · Dealing range dan OTE · Perubahan dan invalidasi
 
-## 1. Tiga perubahan yang perlu dipisahkan
-High baru dapat memperpanjang impuls. Swing mayor baru dapat mengubah batas kerja. Close melawan impuls yang mencapai titik asal membatalkan pengukuran OTE. Ketiganya menyangkut harga ekstrem, tetapi dampaknya pada peta berbeda.
+## 1. Memisahkan Dua Sakelar Status: Rentang vs Impuls
+Pada grafik XAU/USD, satu angka harga yang sama dapat memegang dua peran berbeda sekaligus. Pada akhir Cabang II (`10.30` WITA), angka **`2.420,00`** adalah:
+- **EQ (titik tengah)** dari *dealing range* mayor **`2.410,00–2.430,00`**.
+- **Titik asal (*origin*)** dari impuls naik **`2.420,00–2.429,60`** (pita OTE **`2.422,05–2.423,67`**).
 
-## 2. Apakah seluruh peta harus dihapus?
-Rentang mayor 2.380–2.440 membungkus impuls naik 2.400–2.430. Ketika M15 menutup tepat di 2.400, pengukuran impuls naik itu gugur. Close masih berada di dalam rentang mayor. Simpan kedua batas mayor selama buktinya masih berlaku.
+Oleh karena itu, status keutuhan *dealing range* dan status keberlakuan impuls OTE harus diuji dengan **dua aturan terpisah**, bukan dimatikan secara bersamaan.
 
-Pada ujian berikut, beri waktu pada setiap revisi. Coret hanya bagian yang kehilangan dasar agar kamu bisa menjelaskan mana yang tetap berlaku.
+## 2. Uji Penutupan di Sekitar Asal Impuls (`2.420,00`)
+Candle M15 `10.30` dibuka di `2.429,20`, *high* **`2.429,80`**, dan *low* **`2.419,70`**. Tiga skenario *close* pada pukul `10.45` menghasilkan keputusan berbeda:
 
-## 3. Kotaknya masih utuh. Mengapa pitanya hilang?
+| Rekaman | Close `10.45` | Status Rentang `2.410–2.430` | Status Impuls Naik (Asal `2.420,00`) | Pita OTE |
+|---|---:|---|---|---|
+| **A** | `2.420,10` | **Utuh** | **Masih berlaku** (`+0,10` di atas asal) | Diperbarui ke `2.422,10–2.423,74` (karena *high* `2.429,80`) |
+| **B** | `2.420,00` | **Utuh** | **Batal** (*close* tepat menyentuh asal) | Dihapus |
+| **C** | `2.419,90` | **Utuh** | **Batal** (*close* `0,10` di bawah asal) | Dihapus |
 
-> Salinan II [Bab 28](28-anchor-ote-m15.md), Bid XAU/USD M15 simulasi. Pukul 10.30 WITA. Kita akan menilai satu pembaruan pada satu waktu. Gunakan dua penanda terpisah untuk status rentang dan status impuls naik.
+Pada ketiga rekaman, sumbu *low* `2.419,70` berada di bawah asal, namun pengujian pembatalan impuls tetap menggunakan **penutupan (*close*) M15**. Perhatikan pula perbedaan syarat pada Rekaman B:
+- Untuk **pembatalan pengukuran OTE naik**, *close* yang **sama dengan asal** (`close ≤ asal`) sudah cukup.
+- Untuk **BOS/MSS turun pada struktur**, *close* harus **lebih rendah** daripada *low* aktif (`close < low`).
 
-## 4. Kalau saya hanya mengirim angka 2.420,00
+## 3. Uji Penutupan di Sekitar Tepi Rentang (`2.430,00`)
+Pada dua skenario alternatif pukul `10.45` dengan *high* **`2.430,80`** dan *low* `2.426,00`:
 
-Kamu menerima pesan, “Sudah sampai 2.420,00. Hapus saja?”
+| Rekaman | Close `10.45` | Status ERL High `2.430,00` | Status Rentang `2.410–2.430` | Status Impuls Naik |
+|---|---:|---|---|---|
+| **D** | `2.430,00` | Terambil | **Utuh** (tepat di batas, belum keluar) | Berlaku (`2.422,31–2.424,13`) |
+| **E** | `2.430,40` | Terambil | **Patah** (*close* `+0,40` di luar batas) | Angka pita masih bisa dihitung, tetapi kotak sedang patah |
 
-Sebelum menjawab, lihat lagi dua gambar yang kita tumpuk di bab sebelumnya.
+Prinsip ini selaras dengan konsep *Range Reset* pada *Advanced Dealing Ranges* (Ep 19):
+- **Ekspansi dengan *displacement* (Rekaman E):** rentang lama berhenti menjadi acuan utama; tunggu *pullback* pertama untuk membentuk rentang baru.
+- **Sapuan tanpa *displacement* / SFP:** rentang lama tetap aktif dan arah target berbalik ke likuiditas internal di dalam rentang.
 
-| Yang sedang kita ikuti | Harga acuan |
-|---|---|
-| Rentang mayor M15 | 2.410,00 sampai 2.430,00 |
-| Titik tengah rentang | 2.420,00 |
-| Impuls naik terakhir | 2.420,00 ke 2.429,60 |
-| Pita OTE dari impuls itu | 2.422,05 sampai 2.423,67 |
+## 4. Perbedaan Riwayat Penuh vs *Close* Terakhir
+Perilaku pemulihan kedua sakelar berbeda apabila pada pembaruan berikutnya (`11.00`) harga kembali bergerak ke dalam rentang:
 
-Kalau harga sampai ke 2.420,00, ia baru mencapai **tengah** kotak. Pada saat yang sama ia sudah menempuh seluruh perjalanan kembali ke **awal** impuls. Kita juga belum diberi tahu apakah itu sekadar harga terendah atau harga saat M15 selesai.
-
-Saya akan memberikan tiga akhir dari satu candle. Kamu yang menentukan gambar mana yang masih bisa digunakan.
-
-## 5. Percobaan pertama · Ujung bawah sama, tiga close berbeda
-
-M15 mulai 10.30 dibuka di 2.429,20. High 2.429,80, low 2.419,70. Anggap pasangan mayor belum berganti. Kita menunggu sampai 10.45.
-
-| Rekaman | Close |
-|---|---:|
-| A | 2.420,10 |
-| B | 2.420,00 |
-| C | 2.419,90 |
-
-Coba tutupi dulu kolom impuls pada catatan awal. Bandingkan ketiga close dengan batas 2.410,00 dan 2.430,00. Berapa yang berada di luar?
-
-Setelah itu tutupi kotaknya. Kali ini kamu hanya punya garis asal 2.420,00. Kalau syarat mempertahankan impuls naik adalah semua close M15 sejak break harus tetap **di atas** asal, berapa yang lolos?
-
-<details>
-<summary>Buka dua hasil pemeriksaan</summary>
-
-| Rekaman | Rentang mayor pada 10.45 | Impuls naik yang diikuti |
+| Pengujian | Data yang Diperiksa | Akibat pada Pukul `11.00` |
 |---|---|---|
-| A | Utuh | Masih berlaku |
-| B | Utuh | Batal |
-| C | Utuh | Batal |
+| **Keutuhan *Dealing Range*** | Hanya *close* M15 **terakhir** terhadap pasangan mayor | Jika dari Rekaman E *close* kembali ke `2.428,00`, tanda patah tidak lagi aktif (tetapi ERL High tetap berstatus terambil) |
+| **Validitas Impuls OTE** | **Seluruh *close*** sejak candle penembus | Jika dari Rekaman B *close* kembali ke `2.425,00` tanpa *break* baru, **pita lama tetap batal** dan tidak mundur ke asal lebih lama (`2.413,00`) |
 
-Tidak satu pun close keluar dari kotak. Untuk impuls, A masih 0,10 di atas asal. Di B harga tepat kembali ke titik berangkat. Di C bahkan sudah lewat 0,10 ke bawah.
-
-Ketiganya punya low yang sama di bawah asal. Kalau kamu membatalkan semua hanya karena melihat sumbu, coba lihat kembali jenis harga yang diminta. Kita sedang memeriksa **close M15**.
-
-</details>
-
-Perhatikan rekaman B. Di Bab 11, untuk mencatat penembusan struktur turun kita membutuhkan close **di bawah** low. Di sini, untuk membatalkan pengukuran naik, close yang **sama dengan** asal sudah cukup.
-
-Apakah ini bertentangan? Coba bayangkan dua pertanyaan yang kamu jawab.
-
-“Apakah harga sudah mengembalikan seluruh kenaikan sampai titik berangkat?” Ya.
-
-“Apakah harga sudah ditutup lebih rendah daripada titik berangkat?” Belum.
-
-Itu sebabnya pada B kita bisa kehilangan pita OTE naik tanpa harus menyatakan ada MSS turun di garis tersebut.
-
-### Ada satu perubahan kecil lagi pada A
-
-Kalau kamu memilih “pita masih berlaku”, apakah angkanya juga tetap 2.422,05–2.423,67? Saya sengaja memberikan high terbaru 2.429,80. Bandingkan dengan ujung lama.
-
-<details>
-<summary>Ukur kembali ujung yang bertambah</summary>
-
-High terbaru melampaui 2.429,60 sebesar 0,20. Pada rekaman A, pengukuran masih berlaku dan ujung tertingginya ikut berubah. Panjang baru 9,80.
-
-Dari 2.429,80 kurangi 9,80 × 0,618 dan 9,80 × 0,786. Pita baru **2.422,10–2.423,74**.
-
-Harga saat tutup sudah lebih rendah dari seluruh pita. Itu menjelaskan lokasi harga sekarang. Asal masih belum dicapai oleh close. Kita tidak tahu urutan high dan low di dalam M15 tersebut, jadi jangan menggunakan pita yang baru dihitung pada 10.45 untuk mengklaim ada kesempatan transaksi lebih awal di candle yang sama.
-
-</details>
-
-## 6. Percobaan kedua · Sekarang yang diuji tepi atas
-
-Kembalikan jam ke 10.30 dan pulihkan salinan II. Jangan sambungkan percobaan ini ke A, B atau C. M15 baru punya open 2.429,20, high 2.430,80 dan low 2.426,00.
-
-Saya beri kamu dua kemungkinan close.
-
-| Rekaman | Close pada 10.45 |
-|---|---:|
-| D | 2.430,00 |
-| E | 2.430,40 |
-
-Periksa tiga hal kali ini. Apakah harga sudah mencapai tepi atas? Apakah close berada di luar rentang? Apakah dorongan naik dari 2.420,00 kehilangan asalnya?
-
-<details>
-<summary>Bandingkan tujuan, rentang dan impuls</summary>
-
-**Tujuan atas.** Pada keduanya, high melewati 2.430,00. Kalau ERL High itu sebelumnya tersedia, sekarang sudah terambil.
-
-**Rentang.** D berakhir tepat di batas atas. Untuk status rentang, harus ada close lebih tinggi dari batas atas atau lebih rendah dari batas bawah. D masih di batas. E sudah keluar 0,40 ke atas, sehingga pada pembaruan ini rentang ditandai patah.
-
-**Impuls.** Kedua close masih berada di atas asal 2.420,00. Pengukuran naik yang sama bisa tetap dihitung. Dengan ujung 2.430,80, pitanya **2.422,31–2.424,13**.
-
-Pada E, meskipun angka pita masih bisa dihitung, kita tidak melanjutkan pemilihan area memakai kotak yang sedang ditandai patah.
-
-</details>
-
-Saya ingin kamu melihat lagi D dan B berdampingan. Di D, close sama dengan tepi rentang dan rentang belum patah. Di B, close sama dengan asal dan pengukuran batal. Satu kata “sama” menghasilkan dua jawaban karena dua syaratnya memang berlainan.
-
-## 7. Apa yang terjadi kalau harga kemudian kembali?
-
-Kita sering melihat seseorang membuang semua garis setelah satu candle keluar. Orang lain membiarkannya begitu saja seolah tidak pernah terjadi apa pun. Mari kita urai berdasarkan data yang disimpan model.
-
-Pertahankan E sampai 10.45. Di pembaruan berikutnya, anggap pasangan mayor masih sama dan close M15 terbaru pukul 11.00 berada di **2.428,00**. Bandingkan close ini dengan 2.410,00–2.430,00.
-
-<details>
-<summary>Periksa ulang status rentang pada 11.00</summary>
-
-Fungsi rentang menilai close M15 **terakhir** terhadap pasangan mayor yang berlaku. Sekarang harga sudah di dalam. Jika pasangan tetap sama, tanda patah dari pemeriksaan close terakhir tidak lagi aktif.
-
-Catatan 10.45 tetap benar pada waktunya. ERL High lama juga tetap sudah terambil. Kembalinya harga tidak menghidupkan lagi semua kandidat atau rencana yang pernah dibatalkan. Kita harus menilai ulang data dan syarat yang berlaku sekarang.
-
-</details>
-
-Sekarang kembalikan rekaman B. Di sana close pada 10.45 tepat 2.420,00. Pada 11.00 harga ditutup kembali di **2.425,00** tanpa ada break naik baru. Apakah pengukuran dari peristiwa 10.15 kembali?
-
-<details>
-<summary>Bandingkan bagian riwayat yang dipakai</summary>
-
-Untuk impuls lama kita memeriksa **seluruh close sejak candle penembus**. Close 10.45 yang mencapai asal masih ada dalam urutan. Satu close yang kembali lebih tinggi tidak menghapusnya.
-
-Pita lama tetap batal. Kita juga tidak mundur ke pengukuran 2.413,00 hanya karena asal yang lebih lama itu masih jauh. Tunggu peristiwa searah baru yang mempunyai asal dan memenuhi pemeriksaan sendiri.
-
-Inilah perbedaan penting antara satu pemeriksaan yang memakai close terakhir dan pemeriksaan lain yang menelusuri seluruh perjalanan sejak sebuah peristiwa.
-
-</details>
-
-## 8. Kalau arah awal turun, balik sisi pengujiannya
-
-Ambil latihan turun dari Bab 28. Asal 2.534,50, ujung 2.519,50. Belum ada peristiwa turun baru. Pilih mana di antara tiga close berikut yang masih mempertahankan impuls turun. Masing-masing berasal dari salinan berbeda dan semua close sebelumnya sejak break tetap di bawah asal.
-
-| Salinan | Close |
-|---|---:|
-| F | 2.534,49 |
-| G | 2.534,50 |
-| H | 2.534,51 |
-
-<details>
-<summary>Uji selisih satu point</summary>
-
-Hanya F masih di bawah high asal. G tepat di asal dan H melewatinya ke atas. Keduanya membatalkan pengukuran turun.
-
-Kalau kamu sempat memakai 2.519,50 sebagai garis pembatalan, tunjuk kembali dari mana dorongan itu berangkat. Ujung bisa berkembang saat harga turun lebih jauh. Yang sedang kita uji adalah perjalanan kembali ke high asal.
-
-</details>
+## 5. Uji Selisih Satu *Point* pada Arah Turun
+Untuk dorongan turun (asal **`2.534,50`**, ujung **`2.519,50`**), syarat mempertahankan impuls adalah seluruh *close* tetap ketat di bawah asal (`close < asal`):
+- `2.534,49` → **Masih berlaku**.
+- `2.534,50` → **Batal**.
+- `2.534,51` → **Batal**.
 
 ## Ujian Level 4 · Dua alat pada satu gambar
 

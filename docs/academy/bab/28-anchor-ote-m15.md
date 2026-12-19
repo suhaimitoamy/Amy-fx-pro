@@ -1,161 +1,46 @@
-# Bab 28 · Anchor OTE pada M15
+# Bab 28 · Anchor OTE M15 dan Aturan Pemindahan Pegangan
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 4 · Dealing range dan OTE · Anchor OTE M15
 
-## 1. Dua titik dengan tugas berbeda
-Titik asal menjawab “dari swing mana break ini berangkat?” Titik ujung menjawab “sejauh mana gerak itu sudah berjalan saat saya menilai?” Pada impuls naik, tahan swing low asal dan perbarui high yang sudah terlihat. Untuk impuls turun, tahan swing high dan ikuti low.
+## 1. Memilih *Anchor* Fibonacci yang Sah
+**Anchor** adalah pasangan dua titik harga (asal dan ujung) tempat alat ukur Fibonacci ditempelkan. Pemilihan *anchor* OTE pada M15 wajib menjawab tiga pertanyaan berurutan:
+1. Peristiwa struktur (`BOS`/`MSS`) mana yang sedang diikuti?
+2. *Swing* lawan mana yang aktif sebagai asal pada saat peristiwa tersebut terjadi?
+3. Ekstrem harga mana yang telah dicapai sejak candle penembus (termasuk candle penembus itu sendiri)?
 
-## 2. Mengapa pita kemarin tampak bergeser?
-Simpan dua tangkapan layar. Pada foto pertama impuls naik dari 2.400 ke 2.420. Pada foto kedua high meluas ke 2.425. Batas retracement 61,8% berubah dari 2.407,64 ke 2.409,55.
+Pada simulasi M15 XAU/USD pukul **`09.45`** WITA (`09.15` mencetak MSS naik menembus `2.426,00` dengan *low* lawan `2.413,00` dan *high* tertinggi `2.429,00`):
 
-Gunakan hasil pertama untuk menilai keputusan pada foto pertama. Menempelkan pita terbaru pada seluruh riwayat bisa menciptakan pertemuan zona yang belum ada saat keputusan dibuat.
+| Pilihan *Anchor* | Pasangan Harga | Evaluasi |
+|---|---|---|
+| A | `2.410,00 – 2.430,00` | Keliru untuk OTE: itu batas rentang mayor (*premium/discount*) |
+| **B** | **`2.413,00 – 2.429,00`** | **Benar:** asal MSS naik hingga ekstrem terbaru → OTE **`2.416,42–2.419,11`** |
+| C | `2.426,00 – 2.429,00` | Keliru: hanya mengukur sisa di atas garis *break*, menghilangkan awal dorongan |
 
-## 3. Kapan pegangan Fibonacci perlu dipindah?
+## 2. Stabilitas *Anchor* Saat Harga Terkoreksi
+Koreksi harga dan terbentuknya *swing low* baru **tidak otomatis memindahkan *anchor* lama** selama belum terjadi *break* naik baru:
 
-> Buka gambar A dari [Bab 27](27-fibonacci-dan-ote.md). Simulasi XAU/USD M15, jam WITA. Matikan alat Fibonacci dan angka persentasenya. Sisakan candle, tanda swing serta garis penembusan yang sudah terbukti.
+| Waktu Pengamatan | Kejadian Candle M15 | Perubahan Struktur | Status *Anchor* |
+|---|---|---|---|
+| **10.00** | *Low* `2.420,00`, *close* `2.422,00` | *High* `09.30` (`2.429,00`) terkonfirmasi *swing* | Tetap **`2.413,00–2.429,00`** (*low* masih `0,89` di atas OTE) |
+| **10.15** | `10.00` selesai (*low* `2.421,00`, *close* `2.427,00`) | *Low* `09.45` (`2.420,00`) sah menjadi minor aktif | Tetap **`2.413,00–2.429,00`** (`2.420,00` belum ada saat MSS `09.15`) |
 
-## 4. Saya berikan tiga gambar yang kelihatannya rapi
+Titik `2.420,00` baru berperan sebagai **calon asal** apabila nanti terjadi *break* naik baru sesudahnya.
 
-Tiga orang mengukur kenaikan yang sama pada 09.45. Semua memasang nol di sebelah atas. Semua memakai 61,8% dan 78,6%. Ketiganya juga bisa menghitung dengan benar.
+## 3. Membedakan Perpanjangan Ujung vs Pergantian Peristiwa (`10.30`)
+Pada pukul `10.30` WITA (*high* aktif `2.429,00`, *low* aktif `2.420,00`), candle `10.15` mencetak *high* yang sama (**`2.429,60`**) pada dua cabang penutupan berbeda:
 
-| Gambar | Pegangan awal | Pegangan akhir |
-|---|---:|---:|
-| A | 2.410,00 | 2.430,00 |
-| B | 2.413,00 | 2.429,00 |
-| C | 2.426,00 | 2.429,00 |
+| Cabang | Close `10.30` | Status vs `2.429,00` | *Anchor* Aktif | Pita OTE |
+|---|---:|---|---|---|
+| **I** | `2.428,90` | Belum BOS (hanya sumbu lewat) | Asal tetap **`2.413,00`**, ujung diperpanjang ke **`2.429,60`** (`panjang 16,60`) | **`2.416,55–2.419,34`** |
+| **II** | **`2.429,20`** | **BOS naik sah** (`+0,20`) | Peristiwa baru: asal **`2.420,00`**, ujung **`2.429,60`** (`panjang 9,60`) | **`2.422,05–2.423,67`** |
 
-Tugasmu memilih gambar yang sesuai dengan impuls naik yang sedang dibaca Mapping. Saya tidak mengizinkan kamu melihat hasil pitanya dahulu. Kalau kamu sudah ingat jawabannya dari bab lalu, coba jelaskan kenapa dua gambar lain kelihatan masuk akal.
+Selisih *close* `0,30` memisahkan antara **memperpanjang ekstrem peristiwa lama** (Cabang I) dan **memulai pengukuran dari peristiwa baru** (Cabang II).
 
-Di aplikasi dan alat gambar, titik tempat kita menempelkan ujung pengukuran sering disebut *anchor*. Memilih anchor perlu jawaban untuk tiga pertanyaan. Peristiwa mana yang saya ikuti? Swing lawan mana yang menjadi asalnya saat itu? Sejak candle penembus, harga sudah mencapai ekstrem mana?
+## 4. Menjaga Kejujuran Pita OTE terhadap EQ
+Pada **Cabang II**, pita OTE baru (**`2.422,05–2.423,67`**) seluruhnya berada **di atas EQ rentang mayor** (`2.420,00`). Analis **dilarang menggeser asal kembali ke `2.413,00`** hanya agar pita terlihat berada di *discount*. Fakta bahwa pita impuls terbaru berada di *premium* wajib dicatat apa adanya untuk tahap penyaringan area pada Level 5.
 
-Coba jawab dari potongan ini. Sebelum candle 09.15 arah minor tercatat turun. High minor aktif 2.426,00 dari 08.15, low minor aktif 2.413,00 dari 08.30. Kedua batas mayor tetap 2.410,00 dan 2.430,00.
-
-| Mulai | High | Low | Close |
-|---|---:|---:|---:|
-| 09.00 | 2.425,00 | 2.419,00 | 2.424,00 |
-| 09.15 | 2.427,00 | 2.421,00 | 2.426,50 |
-| 09.30 | 2.429,00 | 2.423,00 | 2.428,00 |
-
-<details>
-<summary>Periksa gambar tanpa melihat pitanya</summary>
-
-Close 09.15 melewati 2.426,00 ke atas. Ini MSS naik, diketahui pada 09.30. Pada peristiwa itu low minor lawannya 2.413,00. Kita mengikuti high sejak candle penembus, termasuk candle itu sendiri. Pada 09.45 high tertinggi dari dua candle tersebut 2.429,00.
-
-Jadi **B** menggunakan pasangan yang dicari.
-
-A mengambil kedua pegangan rentang mayor. Itu berguna untuk membagi kotak menjadi premium dan discount. High 2.430,00 bahkan sudah terjadi sebelum penembusan yang sedang kita ukur.
-
-C mengukur bagian yang menonjol di atas garis break. Kamu bisa menyebutkan jarak itu, 3,00. Tetapi kenaikan dari dasar 2.413,00 sampai garis 2.426,00 hilang dari pengukurannya.
-
-</details>
-
-Sekarang nyalakan alat. Kamu seharusnya melihat pita 2.416,42–2.419,11. Kita sudah tahu cara menghitungnya. Saya ingin perhatianmu berpindah ke apa yang **membuat pegangan itu tetap atau berubah**.
-
-## 5. Pukul 10.00 · Harga turun ke 2.420,00
-
-Candle 09.45 selesai dengan high 2.428,50, low 2.420,00 dan close 2.422,00.
-
-Lihat high 09.30. Di kirinya ada 2.427,00 dan di kanannya sekarang 2.428,50. Lihat juga low 09.45 yang baru muncul di ujung kanan.
-
-Pilih tindakanmu pada gambar. Kamu bisa mempertahankan kedua pegangan, menurunkan ujung atas ke close 2.422,00 atau memindahkan pegangan awal ke low 2.420,00.
-
-<details>
-<summary>Periksa alasan setiap pilihan</summary>
-
-High 09.30 di 2.429,00 baru terkonfirmasi sebagai swing high. Ia tetap harga tertinggi sejak break. Turunnya close ke 2.422,00 tidak menghapus pencapaian itu.
-
-Low terbaru 2.420,00 masih menunggu candle kanan. Belum ada break naik baru. Tidak ada close yang mencapai asal lama 2.413,00.
-
-Jadi kedua pegangan tetap. Low tadi bahkan masih 0,89 di atas garis OTE terdekat 2.419,11. Harga sudah menyentuh EQ rentang, tetapi belum menyentuh pita impuls yang kita ukur.
-
-</details>
-
-## 6. Pukul 10.15 · Dasar baru sudah sah
-
-M15 mulai 10.00 mempunyai high 2.428,00, low 2.421,00 dan close 2.427,00. Sekarang periksa tiga low berurutan.
-
-| Mulai | Low |
-|---|---:|
-| 09.30 | 2.423,00 |
-| 09.45 | 2.420,00 |
-| 10.00 | 2.421,00 |
-
-Kali ini kamu benar-benar bisa menandai 2.420,00 sebagai swing low. Kalau dasar baru sudah sah, kenapa kita masih perlu membicarakan dasar lama?
-
-<details>
-<summary>Pisahkan asal peristiwa lama dari calon asal berikutnya</summary>
-
-Low 2.420,00 menjadi low minor aktif pada 10.15. Kalau nanti muncul penembusan naik baru, kita akan memeriksa low lawan yang aktif pada peristiwa baru itu.
-
-Namun peristiwa naik terbaru sampai sekarang masih MSS di candle 09.15. Ketika peristiwa itu terjadi, candle 09.45 yang memuat 2.420,00 bahkan belum dimulai. Kita tidak bisa menjadikan low tersebut sebagai asal kenaikan yang terjadi sebelumnya.
-
-Pertahankan pengukuran **2.413,00 ke 2.429,00**. Tandai 2.420,00 di lapisan swing saja.
-
-</details>
-
-Coba baca catatan itu sambil menutup semua candle di kanan 09.15. Kalau pegangan awal suatu peristiwa baru lahir sesudah peristiwanya, kamu akan segera melihat kejanggalannya.
-
-## 7. Pukul 10.30 · Sekarang bandingkan dua penutupan
-
-High yang aktif saat ini 2.429,00. Low yang aktif 2.420,00. Arah M15 naik. Candle 10.15 dibuka di 2.427,00 dan mencapai low 2.426,00. Di kedua salinan high-nya sama, **2.429,60**.
-
-| Salinan | Close pada 10.30 |
-|---|---:|
-| I | 2.428,90 |
-| II | 2.429,20 |
-
-Sebelum mengambil kalkulator, letakkan tanda pada pegangan yang harus berpindah di masing-masing gambar. Di mana hanya ujung yang bertambah jauh? Di mana asal ikut berubah?
-
-<details>
-<summary>Periksa salinan I dahulu</summary>
-
-Harga tertinggi baru melampaui high lama, tetapi close masih 0,10 di bawah 2.429,00. Tidak ada BOS naik baru. Kita masih mengikuti peristiwa di 09.15.
-
-Sejak peristiwa itu, high paling tinggi sekarang **2.429,60**. Untuk ujung impuls kita memeriksa ekstrem, sehingga sumbu baru ini diperhitungkan. Pegangan awal masih **2.413,00**.
-
-Panjangnya 16,60. Pita bergerak ke **2.416,55–2.419,34**.
-
-</details>
-
-<details>
-<summary>Sekarang periksa salinan II</summary>
-
-Close sebelumnya 2.427,00. Close baru 2.429,20, melewati high aktif 2.429,00. Ada **BOS naik** pada candle 10.15, diketahui 10.30.
-
-Inilah peristiwa naik lebih baru yang punya asal. Low lawan pada saat itu adalah **2.420,00**. Mulai menghitung ekstrem lagi sejak candle penembus yang baru. High candle tersebut **2.429,60**.
-
-Panjangnya 9,60. Pita baru **2.422,05–2.423,67**.
-
-</details>
-
-Letakkan dua gambar itu berdampingan. Kedua high sama persis. Selisih close hanya 0,30. Tetapi pada gambar pertama kita melanjutkan pengukuran lama. Pada gambar kedua, kita mulai pengukuran dari peristiwa baru.
-
-Ingat Bab 11 ketika kamu belajar bahwa sumbu saja belum menghasilkan BOS? Di salinan I, sumbu memang tidak menghasilkan BOS. Namun ia tetap menjadi bagian dari harga tertinggi sejak peristiwa lama. Jenis bukti yang kita butuhkan tergantung pada tugas yang sedang dikerjakan.
-
-## 8. Apakah pita baru pasti ada di discount?
-
-Pilih salinan II. Batas mayor terakhir masih 2.410,00 dan 2.430,00. EQ di 2.420,00. Pita impuls baru 2.422,05–2.423,67.
-
-Temanmu menggeser pegangan awal kembali ke 2.413,00. Ia ingin pita BUY ada di discount. Apa yang akan kamu periksa sebelum menerima perubahan gambarnya?
-
-<details>
-<summary>Tampilkan kedua penggaris dari Bab 27</summary>
-
-Peristiwa terbaru pada salinan II adalah BOS naik dari low 2.420,00. Pegangan lama memang menghasilkan pita di bawah EQ, tetapi sudah ada peristiwa searah lebih baru yang mempunyai asal.
-
-Pita yang benar untuk salinan II seluruhnya di atas EQ. Tidak ada irisan dengan area BUY yang seluruhnya harus berada di sisi discount dalam rentang ini. Biarkan hasilnya demikian.
-
-Nanti saat memeriksa kandidat area, kita akan membedakan area yang memiliki irisan OTE dan area yang masih bisa dinilai tanpa irisan. Tugas saat ini selesai ketika pengukurannya jujur terhadap peristiwa yang tersedia.
-
-</details>
-
-## 9. Kalau ada beberapa break di daftar
-
-Di layar riwayat sering ada peristiwa naik dan turun yang berselang-seling. Kalau kamu sedang mencari pengukuran arah turun, mulai dari ujung kanan. Cari peristiwa **turun** terbaru yang membawa informasi asal. Periksa apakah pengukuran itu masih berlaku. Untuk arah naik, lakukan pada daftar searahnya.
-
-Sebuah penembusan yang tidak mempunyai titik asal belum memberi dua pegangan untuk diukur. Sebaliknya, kalau peristiwa terbaru yang memiliki asal ternyata sudah batal karena close melintasi asal, jangan mencari pengukuran lama hanya untuk mengisi pita. Kita akan menguji kasus tersebut di bab berikutnya.
-
-Kemunculan pita untuk suatu sisi sendiri tidak memilih bias H4 dan H1. Kamu bisa memeriksa sebuah pengukuran secara teknis sebelum menentukan apakah sisinya relevan untuk peta utama.
+## 5. Aturan Pencarian pada Riwayat Majemuk
+Ketika grafik memuat banyak *break* naik dan turun secara bergantian, pencarian *anchor* dilakukan dari ujung kanan ke kiri untuk menemukan **peristiwa searah terbaru yang memiliki titik asal**. Peristiwa tanpa asal tidak dapat diukur, sedangkan peristiwa yang asalnya sudah ditembus *close* tidak boleh digantikan dengan mundur ke peristiwa yang lebih lama.
 
 ## Praktik mandiri · Pilih dari riwayat turun
 
