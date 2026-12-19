@@ -1,6 +1,16 @@
-# Bab 47 · Kalau saya hapus angka SL, garis mana yang kamu pertahankan?
+# Bab 47 · Structural Stop Loss
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 7 · Risiko dan pengelolaan posisi · Structural Stop Loss
+
+## 1. Di harga berapa alasan awal gugur?
+Tutup kolom profit pada simulator. Untuk BUY setelah sapuan low, cari titik terendah yang menopang pembalikan. Untuk SELL, cari high asal penurunan atau ekstrem sapuan yang relevan. **Structural Stop Loss** diletakkan di luar ekstrem tersebut dengan tambahan ruang sesuai model.
+
+## 2. Ketika dasar kotak berbeda dari low sapuan
+POI BUY dimulai di 2.406 dan berakhir di 2.410. Harga menyapu low internal hingga 2.407,20 lalu berbalik. Jika low sapuan itulah acuan invalidasi dalam kasus ini, ukur buffer dari 2.407,20. Jangan otomatis memakai garis bawah kotak.
+
+Setelah letak SL diketahui, baru periksa apakah risiko dan target masih cocok. Menggeser SL mendekati entry demi memperindah rasio mengubah alasan keluar.
+
+## 3. Kalau saya hapus angka SL, garis mana yang kamu pertahankan?
 
 > Simulasi XAU/USD, WITA. Ambil tiket P pada waktu konfirmasi di [Bab 46](46-invalidated-missed-no-setup.md). Kembali ke 15.35, sebelum kita mengetahui bagaimana harga akan bergerak sesudahnya.
 
@@ -8,7 +18,7 @@ Saya tutup kolom target, ukuran posisi dan hasil. Angka Stop Loss (SL) yang sela
 
 Ada murid yang mungkin langsung menulis 2.494,78 karena masih ingat tiketnya. Saya ingin kamu mengerjakan sesuatu yang sedikit berbeda. Coba tunjuk **candle yang membuat angka itu masuk akal**. Kalau bentuk chart berubah, ingatan tentang tiket lama tidak akan banyak membantu.
 
-## Tiga angka yang selama ini punya tugas berbeda
+## 4. Tiga angka yang selama ini punya tugas berbeda
 
 | Garis pada chart | Harga |
 |---|---:|
@@ -20,7 +30,7 @@ Bayangkan harga kembali ke 2.497,80. Di Bab 45 kita malah mempertimbangkan retes
 
 Sekarang ingat 2.495,00. Kita menggunakannya untuk mengecek apakah tiket yang **belum dibuka** masih punya dasar lokasi. Hari ini tugas kita mencari asal gerakan yang mendukung konfirmasi M5. Lokasi M15 tetap penting, tetapi untuk menemukan asalnya kita perlu membuka perjalanan yang lebih rinci.
 
-## Warnai dua bagian perjalanan
+## 5. Warnai dua bagian perjalanan
 
 Saya ingin kamu menggunakan dua tanda yang berbeda. Buat kurung pendek mulai **sesudah LH pemicu** sampai M5 terakhir sebelum break. Lalu buat kurung panjang mulai **candle kontak pertama yang sah** sampai dengan candle konfirmasi.
 
@@ -47,7 +57,7 @@ Dalam model ini, untuk BUY kita ambil harga terendah dari kedua pemeriksaan. Unt
 
 Mengapa menempatkan SL struktural di luar ekstrem itu? Kalau kamu ingin memberi ruang untuk menguji kembali asal dorongan, menempatkan batas di tengah gerak yang sama akan menghentikan simulasi sebelum harga mencapai titik yang kamu pakai sebagai dasar analisis. Di sisi lain, menambah jarak sesuka hati ketika harga mendekat juga mengubah risiko yang sudah kamu setujui saat membuat rencana.
 
-## Saya ubah satu low yang mungkin tidak kamu perhatikan
+## 6. Saya ubah satu low yang mungkin tidak kamu perhatikan
 
 Putar ulang dengan perubahan hanya pada candle **15.30**. Open tetap 2.496,20, high 2.498,50 dan close 2.498,20. Sekarang low 2.495,19. POI masih tersisa. Body 2,00 menempati sekitar 60,42% dari rentang 3,31 dan sisa atas 0,30. Syarat kekuatan masih lolos.
 
@@ -73,7 +83,7 @@ Perubahan pada 15.00 juga masuk ke riwayat ATR sebelum break. Jangan menyalin se
 
 </details>
 
-## Bedakan penanda asal dengan harga SL
+## 7. Bedakan penanda asal dengan harga SL
 
 Kembali ke data asli. Kita sudah bisa menggambar garis asal di 2.495,40. Pada tiket yang kamu kenal, SL 2.494,78 berada 0,62 lebih rendah. Ruang tambahan itu disebut **buffer**. Di Bab 48 kita akan menghitungnya dari ukuran gerak sebelumnya.
 

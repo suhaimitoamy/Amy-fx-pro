@@ -1,6 +1,16 @@
-# Bab 48 · Dari mana jarak 0,62 itu datang?
+# Bab 48 · ATR dan Buffer Stop Loss
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 7 · Risiko dan pengelolaan posisi · ATR dan buffer SL
+
+## 1. Mengubah volatilitas menjadi jarak
+**Average True Range (ATR)** merangkum ukuran gerakan dalam satuan harga. Pada XAU/USD, ATR 2,00 berarti jarak dua dolar per troy ounce. Mapping menggunakan 30% ATR sebagai buffer awal, kemudian membatasinya antara 0,40 dan 1,50.
+
+## 2. Mengapa ATR dua kali lipat belum tentu menggandakan buffer?
+Uji tiga keadaan pada high SELL 2.430.
+
+
+
+## 3. Dari mana jarak 0,62 itu datang?
 
 > Simulasi XAU/USD, WITA. Garis asal [Bab 47](47-structural-stop-loss.md) tetap di tempatnya. Semua jarak harga diukur dalam USD per troy ounce.
 
@@ -10,7 +20,7 @@ Model sudah menghitung sentuhan SL. Bahkan sebelum harga membuat low yang lebih 
 
 Sekarang geser SL satu dolar ke bawah. Ruang memang bertambah. Dengan entry dan volume sama, potensi kerugian jika SL tercapai juga bertambah. Jadi pertanyaan kita hari ini cukup spesifik. **Berapa ruang yang memang diberikan oleh model pada saat tiket dibuat?**
 
-## Pakai kembali penggaris pukul 15.30
+## 4. Pakai kembali penggaris pukul 15.30
 
 Konfirmasi BUY baru lengkap pukul 15.35. Pada saat itu ada dua angka ATR yang bisa kamu temukan jika membuka riwayat.
 
@@ -23,7 +33,7 @@ Mana yang kamu pakai untuk menilai displacement di Bab 42? Pertahankan pilihan i
 
 Ambil **30% dari ATR** tadi. Cara menghitungnya dengan kalkulator HP cukup mengalikan 2,07883 dengan 0,30. Hasilnya sekitar 0,623649. Tahan dulu hasil itu sebelum membulatkan.
 
-## Ada batas di kedua ujung penggaris
+## 5. Ada batas di kedua ujung penggaris
 
 Mapping memberi ruang paling kecil 0,40 dan paling besar 1,50. Coba tempatkan 0,623649 di antara dua angka itu. Karena masih di dalamnya, kita bisa memakai hasil hitungan tadi. Setelah dibulatkan ke dua desimal, buffer **0,62**.
 
@@ -40,7 +50,7 @@ Ulangi dengan riwayat sampai 15.30. Kita perlu bisa menjelaskan mengapa dua perh
 
 </details>
 
-## Geser ATR, jangan geser low
+## 6. Geser ATR, jangan geser low
 
 Saya akan membekukan low 2.495,40 dan hanya mengganti ukuran gerak pada tiga kartu. Ini percobaan hitung terpisah. Tidak perlu mengarang tiga riwayat candle baru atau menilai ulang konfirmasinya.
 
@@ -71,7 +81,7 @@ Sekarang perhatikan kartu lebar. Kalau entry simulasi di 2.498,20 dan SL 2.493,9
 
 Nilai ini parameter Amy FX Pro. Jangan membacanya sebagai persyaratan minimum semua broker atau jaminan harga pengisian.
 
-## Dua low identik dengan tiket berbeda
+## 7. Dua low identik dengan tiket berbeda
 
 Kembali sebentar ke percobaan Bab 47. Pada salinan pertama, low 2.495,19 terjadi di candle penembus 15.30. Pada salinan kedua, low yang sama muncul lebih awal pukul 15.00. Keduanya menghasilkan asal 2.495,19.
 

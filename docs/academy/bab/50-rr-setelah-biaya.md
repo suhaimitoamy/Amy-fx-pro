@@ -1,6 +1,18 @@
-# Bab 50 · Dua dolar ke SL, empat dolar ke target
+# Bab 50 · Risk–Reward Setelah Biaya
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 7 · Risiko dan pengelolaan posisi · RR setelah biaya
+
+## 1. Mengapa biaya muncul di kedua sisi rasio?
+Bandingkan dua kemungkinan untuk transaksi yang sama. Jika TP1 tercapai, biaya mengurangi hasil. Jika SL tercapai, biaya menambah kerugian. Masing-masing jalur menanggung biaya sekali.
+
+**RR net = (jarak TP1 − biaya) ÷ (jarak SL + biaya)**
+
+## 2. Berapa jarak minimum ke target?
+Risiko harga 2,00 dan biaya 0,35 menghasilkan risiko net 2,35. Untuk mencapai 1,5R, hasil bersih perlu 3,525. Tambahkan biaya kembali sehingga jarak kotor minimum **3,875**. Jika harga bergerak per 0,01, jarak 3,87 gagal dan 3,88 lolos.
+
+Gunakan pengujian ini pada level likuiditas yang tersedia. Bila spread sudah tercermin dalam harga eksekusi, pisahkan komponen yang masih perlu ditambahkan.
+
+## 3. Dua dolar ke SL, empat dolar ke target
 
 > Tiket simulasi XAU/USD dari [Bab 49](49-tp-berbasis-liquidity.md). Semua harga dan biaya latihan dalam USD per troy ounce. Kita membandingkan hasil model pada dua kemungkinan akhir sebelum menentukan ukuran posisi.
 
@@ -10,7 +22,7 @@ Saya bertanya berapa kali jarak ke tujuan dibandingkan jarak ke batas risiko. Ka
 
 Kalau kamu masih menjawab dua kali, mari kita selesaikan transaksi yang sama dalam dua salinan.
 
-## Satu biaya untuk setiap kemungkinan akhir
+## 4. Satu biaya untuk setiap kemungkinan akhir
 
 Buka kartu biaya Mapping. Pada contoh ini kita mulai dengan estimasi bawaan.
 
@@ -33,7 +45,7 @@ Balik lipatan.
 
 Kenapa 0,35 muncul di kedua bagian kertas? Karena kita sedang membandingkan dua kemungkinan. Setiap salinan menyelesaikan transaksi sekali. Menambahkan biaya lagi pada hasil salah satu salinan akan menghitungnya dua kali.
 
-## Bagi dua angka yang benar
+## 5. Bagi dua angka yang benar
 
 Di Mapping, RR net untuk pemeriksaan ini membagi potensi hasil bersih menuju TP1 dengan risiko bersih.
 
@@ -58,7 +70,7 @@ Kalau hitunganmu 2,35 ÷ 3,65, kamu sudah punya kedua angka yang tepat. Tukar ur
 
 </details>
 
-## Geser satu garis sejauh 0,20
+## 6. Geser satu garis sejauh 0,20
 
 Pada salinan baru, liquidity valid terdekat ternyata 2.403,80. Semua angka lain tetap. Jangan menyentuh SL. Hitung hasil bersih yang tersisa dan bandingkan dengan 1,5 kali risiko.
 
@@ -80,7 +92,7 @@ Sekarang kembalikan target 2.404,00 dan ganti biaya. Kerjakan sebagai dua evalua
 
 Satu sen di sini mengubah keputusan. Baris pertama tepat memenuhi ambang. Baris kedua gagal. Jangan memeriksa kelayakan dari tampilan yang hanya menyisakan satu angka di belakang koma. Keduanya bisa terlihat 1,5.
 
-## Sebelum memasukkan angka ke kalkulator
+## 7. Sebelum memasukkan angka ke kalkulator
 
 Coba saya berikan tiket BUY dengan SL 2.402,00 dan entry 2.400,00. Kalau kamu langsung mengambil selisih mutlak, hasilnya tetap 2,00. Apa yang salah?
 

@@ -1,6 +1,16 @@
-# Bab 49 · Ada satu high sebelum tujuanmu
+# Bab 49 · Take Profit Berbasis Liquidity
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 7 · Risiko dan pengelolaan posisi · TP berbasis liquidity
+
+## 1. Target mana yang ditemui lebih dahulu?
+Susun level searah dari harga entry. Buang level yang sudah diambil sebelum keputusan. **TP1** memakai likuiditas valid terdekat. Level utama berikutnya dapat menjadi TP2 jika tersedia dan memenuhi syarat.
+
+## 2. Daftar harga untuk posisi SELL
+Entry simulasi 2.450. Di bawahnya ada low 2.448 yang sudah tersapu, SSL utuh 2.446 dan PDL utuh 2.440. Coret 2.448. Ruang pertama yang diuji adalah 4 dolar menuju 2.446. PDL tersisa sebagai calon tujuan lanjutan.
+
+Jika ruang 4 dolar gagal menutup kebutuhan RR net, catat kegagalan itu. Mengukur langsung ke PDL akan menyembunyikan hambatan pertama.
+
+## 3. Ada satu high sebelum tujuanmu
 
 > Simulasi XAU/USD, WITA. Gunakan SL BUY 2.494,78 dari [Bab 48](48-atr-dan-buffer-sl.md). Berhenti pada 15.35, harga penutupan M5 2.498,20. Jangan buka candle sesudahnya.
 
@@ -10,7 +20,7 @@ Di Bab 44 saya menyediakan daftar target terpisah untuk menguji selisih lima sen
 
 Coba cari lagi garis A yang kamu tolak sewaktu memilih pemicu MSS di Bab 41.
 
-## Garis yang kita tolak ternyata masih berguna
+## 4. Garis yang kita tolak ternyata masih berguna
 
 Pada pukul 15.10 ada high 2.499,80. High di kiri 2.499,60 dan di kanan 2.497,20. Puncak itu sudah terkonfirmasi. Kita memilih 2.497,80 sebagai LH pemicu yang lebih baru. Sekarang tugasmu berubah. Kita mencari liquidity yang masih ada di atas harga.
 
@@ -32,7 +42,7 @@ Kamu benar sewaktu tidak memakai A untuk memicu MSS. Kamu juga benar ketika mema
 
 </details>
 
-## Susun daftar sebelum melihat rasio
+## 5. Susun daftar sebelum melihat rasio
 
 Kita lengkapi lapisan lain dengan masukan simulasi yang sudah diperiksa. Swing M15 lama di 2.501,30 pernah dilalui harga sesudah terbentuk. Swing M15 di 2.503,50 masih utuh. High hari sebelumnya (PDH) 2.504,30 dan Asia High 2.506,00 juga belum tercapai. Tidak ada kandidat tambahan di antaranya.
 
@@ -64,7 +74,7 @@ Sekarang pertimbangkan **TP2**. Kita tidak otomatis mengambil elemen kedua dalam
 
 Kita baru menyusun pasangan sasaran. Tiket entry masih bisa gagal. Jangan mencatat dua target itu sebagai posisi berjalan.
 
-## Mengapa kita tidak langsung memakai yang lebih jauh?
+## 6. Mengapa kita tidak langsung memakai yang lebih jauh?
 
 Buka angka simulator dengan biaya 0,35. Pertahankan SL 2.494,78.
 
@@ -87,7 +97,7 @@ Ketika menilai rangkaian yang memuat high utuh 2.499,80, kita wajib memasukkan h
 
 Kalau nanti high itu terambil, apakah kita cukup mencoretnya dan menjalankan kembali keputusan 15.35? Lihat jam. Data, harga dan kesempatan yang tersedia sudah berubah. Buat pemeriksaan baru pada waktunya. Kita tidak menghapus penghalang dari catatan lama hanya karena tahu apa yang terjadi belakangan.
 
-## Satu harga dengan dua nama
+## 7. Satu harga dengan dua nama
 
 Bayangkan sebuah swing M5 dan PDH sama-sama tercatat di 2.504,30. Coba gambar kedua garis pada skala yang sama. Berapa kali harga perlu mencapai 2.504,30 untuk menyentuh keduanya?
 

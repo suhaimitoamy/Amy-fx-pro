@@ -1,6 +1,16 @@
-# Bab 54 · Low sudah naik. Kenapa SL masih diam?
+# Bab 54 · Structural Trailing Stop
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 7 · Risiko dan pengelolaan posisi · Structural trailing stop
+
+## 1. Kapan stop boleh mengikuti struktur?
+Setelah TP1 pada posisi BUY, tunggu higher low baru yang sudah terkonfirmasi. Tandai high di antara kedua low. Tunggu close BOS di atas high itu sebelum menghitung SL baru di bawah HL dengan buffer. Untuk SELL, ikuti lower high lalu BOS turun.
+
+## 2. Uji apakah usulan memperketat proteksi
+SL BUY saat ini 2.412,35. HL baru 2.413,20 dan buffer 0,60 memberi usulan 2.412,60. Sesudah BOS sah, usulan ini menaikkan stop sebesar 0,25. Dengan buffer 1,00 usulan menjadi 2.412,20, sehingga stop lama dipertahankan.
+
+Dalam simulasi, catat kapan usulan sah. Perubahan posisi di broker tetap dilakukan oleh pengguna.
+
+## 3. Low sudah naik. Kenapa SL masih diam?
 
 > Simulasi XAU/USD, WITA. Kembali ke layar kanan [Bab 53](53-break-even-dan-biaya.md) tepat pukul 14.30. Kedua kemungkinan keluar di bab sebelumnya kita simpan terpisah. Sisa BUY 0,05 lot, SL 2.400,35 dan TP2 2.407,50.
 
@@ -8,7 +18,7 @@ Saya ingin kamu mengingat kapan terakhir kali kita menggeser SL. Saat TP1 tercap
 
 Coba tutupi angka laba berjalan. Kita akan menguji apakah pantulan dari sebuah low sudah mampu membawa harga melampaui puncak di depannya. Dari situ kita bisa menjelaskan mengapa SL berpindah pada satu waktu tertentu.
 
-## Tarik garis tegak pukul 14.30
+## 4. Tarik garis tegak pukul 14.30
 
 Ada banyak swing di sebelah kiri garis. Untuk tugas mencari struktur setelah partial, sembunyikan dulu semuanya. Mulai dengan M5 yang **dibuka** pukul 14.30. Candle sebelumnya memuat kejadian TP1. Kita belum bisa menganggap gerakan di dalamnya sebagai rangkaian baru setelah partial.
 
@@ -30,7 +40,7 @@ Majukan sampai 14.55. M5 berlabel 14.50 mencatat high **2.405,40**, low **2.403,
 
 </details>
 
-## Puncaknya sudah dilewati, kok masih menunggu?
+## 5. Puncaknya sudah dilewati, kok masih menunggu?
 
 <details>
 <summary>Tampilkan garis yang harus dipatahkan</summary>
@@ -45,7 +55,7 @@ Di sini kamu bisa melihat mengapa saya meminta kamu menyembunyikan angka laba. S
 
 Di model ini kita menunggu **Break of Structure** atau BOS lewat close di atas high perantara. HL harus sudah diketahui sebelum candle pemecah. Andaikan close 14.50–14.55 tadi diubah menjadi 2.405,30, pada candle itu pula kita baru mendapatkan tetangga kanan HL. Urutannya belum lengkap. Kita juga tidak bisa memakai close yang sudah lewat itu sebagai break baru lima menit kemudian.
 
-## Buka M5 terakhir dari jalur asli
+## 6. Buka M5 terakhir dari jalur asli
 
 <details>
 <summary>Majukan ke 15.00</summary>

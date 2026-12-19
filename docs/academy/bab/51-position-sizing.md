@@ -1,6 +1,16 @@
-# Bab 51 · Uji satu langkah di atas 0,10 lot
+# Bab 51 · Position Sizing pada XAU/USD
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 7 · Risiko dan pengelolaan posisi · Position sizing
+
+## 1. Menelusuri satuan dari USD ke lot
+Mulai dari anggaran risiko simulasi dalam USD. Bagi dengan risiko net per troy ounce untuk mendapatkan jumlah ounce. Bagi lagi dengan jumlah ounce per lot sesuai spesifikasi kontrak latihan. Periksa volume minimum dan langkah perubahan volume sebelum mencatat ukuran akhir.
+
+## 2. Apa akibat pembulatan satu langkah?
+Anggaran 25 USD dan risiko 2,35 USD per ounce memberi kapasitas sekitar 10,638 ounce. Andaikan satu lot berisi 100 ounce dengan langkah 0,01 lot. Volume 0,10 lot berisiko 23,50 USD, sedangkan 0,11 lot berisiko 25,85 USD.
+
+Bulatkan ke bawah dan hitung ulang. Jika ukuran minimum sudah berlebihan, catat bahwa volume yang sesuai tidak tersedia. Spesifikasi contoh ini hanya berlaku pada kartu latihan.
+
+## 3. Uji satu langkah di atas 0,10 lot
 
 > XAU/USD, akun latihan USD. Pakai tiket pertama [Bab 50](50-rr-setelah-biaya.md). Anggaran dan spesifikasi di sini diberikan untuk latihan hitung. Angka itu tidak menentukan berapa risiko yang sesuai untuk akun pribadi.
 
@@ -8,7 +18,7 @@ Kamu menulis **0,10 lot**. Saya belum akan memberi tanda benar. Saya ingin kamu 
 
 Sekarang jawab dengan uang. Berapa perbedaan risiko antara dua angka yang terlihat hampir sama itu?
 
-## Baca satuan di belakang 2,35
+## 4. Baca satuan di belakang 2,35
 
 BUY 2.400,00. SL 2.398,00. Biaya 0,35. Kita mendapatkan **2,35 USD per troy ounce** bila harga keluar sesuai batas pada model. Kamu diberi anggaran risiko 25,00 USD untuk latihan ini.
 
@@ -35,7 +45,7 @@ Buka kembali [Bab 03](03-lot-leverage-margin-balance-dan-equity.md) jika kamu pe
 
 Tidak ada posisi atau order lain. Batas volume gabungan dan margin tidak menghalangi contoh ini. Pada simbol lain periksa kembali ukuran kontrak, satuan, aturan volume dan metode perhitungan. Jangan mengambil angka 100 hanya dari nama XAU/USD.
 
-## Hitung dari dua arah
+## 5. Hitung dari dua arah
 
 Dari jumlah emas tadi, bagi 10,6383 dengan 100. Volume mentah sekitar **0,106383 lot**. Sekarang coba dari arah sebaliknya. Satu lot mewakili 100 troy ounce. Risiko model untuk satu lot berarti 100 × 2,35 = 235,00 USD. Bagi anggaran 25,00 dengan 235,00. Kamu kembali ke angka volume yang sama.
 
@@ -51,7 +61,7 @@ Selisih satu langkah sama dengan satu troy ounce, jadi jawabannya **2,35 USD**. 
 
 Dalam tugas mencari volume terbesar yang masih muat, kita turun ke langkah sah yang tidak melewati anggaran, lalu hitung ulang risikonya. Tidak ada kewajiban menghabiskan sisa 1,50 itu. Volume lebih kecil bisa tetap memenuhi batas. Pertanyaan latihan ini meminta yang terbesar supaya kamu bisa membuktikan batasnya.
 
-## Jangan pindahkan SL untuk menyelamatkan angka lot
+## 6. Jangan pindahkan SL untuk menyelamatkan angka lot
 
 Pegang volume 0,10 sebentar. Pada salinan lain, struktur yang sudah diperiksa memberi SL lebih jauh di 2.397,00. Entry dan biaya tetap. Hitung lagi risiko untuk sepuluh troy ounce.
 
@@ -77,7 +87,7 @@ Simpan 0,07 sebagai hasil latihan ukuran. Keputusan tiket ini **tanpa entry pada
 
 Ini alasan saya ingin kamu bisa menunjukkan dua bukti terpisah. Satu membandingkan risiko dengan hasil di chart. Satu lagi membandingkan risiko uang dengan anggaran. Angka yang baik pada satu pemeriksaan tidak menutup kekurangan pada pemeriksaan lain.
 
-## Ketika tombol minus sudah mentok
+## 7. Ketika tombol minus sudah mentok
 
 Gunakan tiket awal tetapi ganti hanya anggaran simulasi menjadi 2,00 USD. Di langkah terkecil 0,01 lot, risiko model sudah 2,35. Kalau kamu menekan minus sekali lagi, berapa volume positif yang tersedia di bawah minimum?
 

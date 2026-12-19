@@ -1,6 +1,16 @@
-# Bab 55 · Hari ini rugi empat dolar. Mengapa terkunci?
+# Bab 55 · Batas Kerugian Harian
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 7 · Risiko dan pengelolaan posisi · Batas kerugian harian
+
+## 1. Membaca status dari jurnal
+Sebelum menilai peluang baru, cocokkan tanggal WITA, batas yang dipakai dalam simulasi dan transaksi yang sudah selesai. Satukan hasil partial dan sisa volume, lalu hitung hasil net setiap posisi. Label keluar seperti SL atau TP saja belum memberi nilai untung rugi.
+
+## 2. Mengapa saldo akhir saja tidak cukup?
+Dua jurnal sama-sama berakhir di −4 USD. Yang pertama hanya memuat satu rugi 4 USD. Yang kedua memuat keuntungan 16 USD disusul kerugian 20 USD. Jika sebuah aturan latihan membatasi akumulasi rugi kotor, kedua jurnal memberi hasil pemeriksaan berbeda.
+
+Untuk kasus di bawah, gunakan definisi pengunci yang tertulis pada kartu. Catat transaksi yang pertama kali mengaktifkannya sebelum menilai peluang sesudahnya.
+
+## 3. Hari ini rugi empat dolar. Mengapa terkunci?
 
 > Simulasi jurnal XAU/USD dalam USD. Seluruh jam WITA. Kita mulai dari posisi [Bab 54](54-structural-trailing-stop.md), lalu membuka dua hari latihan terpisah. Pengaturan pada kartu adalah masukan simulasi.
 
@@ -10,7 +20,7 @@ Saya minta kamu memilih satu dari dua kolom untuk memasukkan angka transaksi ini
 
 Kalau kamu langsung memilih negatif, coba berhenti sebentar. Di harga berapa kita membeli?
 
-## Selesaikan dua baris menjadi satu transaksi
+## 4. Selesaikan dua baris menjadi satu transaksi
 
 M5 terakhir membuka di 2.405,60, high 2.406,10, low 2.402,10, lalu close 2.402,80. TP2 2.407,50 tidak tercapai. Dalam model, sisa lima troy ounce keluar di SL 2.402,24. Entry 2.400,00 dan biaya 0,35 per unit.
 
@@ -24,7 +34,7 @@ Hasil keseluruhan sekitar **+1,18R** terhadap risiko awal 23,50. Kita menyimpan 
 
 Sekarang tutup chart. Ada dua pertanyaan yang harus kita bedakan saat membaca jurnal harian. Berapa hasil bersih seluruh transaksi hari ini? Berapa transaksi yang dicatat sebagai rugi menurut aturan pengaman?
 
-## Hari pertama · tiga baris yang mengecoh
+## 5. Hari pertama · tiga baris yang mengecoh
 
 Pengaman aktif. Batas jumlah rugi **dua** dan batas kerugian bersih **40 USD**. Kita memakai contoh perhitungan langsung dari jurnal tanpa ringkasan harian tersimpan. Semua catatan sudah selesai dan berasal dari hari WITA yang sama.
 
@@ -59,7 +69,7 @@ Kalau kamu menunggu dua rugi beruntun, perhatikan WIN di tengah. Ia mengubah net
 
 Bayangkan pukul 13.45 muncul POI yang sudah kamu ikuti sejak pagi, lengkap dengan konfirmasi M5 dan rasio yang cukup. Kita bisa menyimpan gambarnya untuk belajar. Keputusan untuk entry baru tetap **NO TRADE**. Ketika pengaman memblokir, menurunkan volume tidak membuka kembali izin entry.
 
-## Hari kedua · baru satu rugi, sudah ada peringatan
+## 6. Hari kedua · baru satu rugi, sudah ada peringatan
 
 Kita pindah ke hari WITA lain dengan kartu pengaturan berbeda. Batas jumlah **tiga**, batas uang tetap **40 USD**. Pengaturan sudah ditentukan sebelum hari latihan dimulai. Catatan pertama LOSS −28,00.
 
@@ -89,7 +99,7 @@ Hari kedua sudah mencapai batas uang. Hasil di Mapping sama-sama menghalangi ent
 
 </details>
 
-## Saat angka layar tidak cocok dengan hitunganmu
+## 7. Saat angka layar tidak cocok dengan hitunganmu
 
 Periksa dulu tanggal WITA. Transaksi yang dibuka pukul 23.55 lalu ditutup pukul 00.10 masuk hari penutupan bila waktu tutup itu tersedia. Periksa pula apakah kamu tanpa sengaja mencampur hasil latihan backtest ke jurnal transaksi.
 

@@ -1,6 +1,16 @@
-# Bab 52 · Di TP1, berapa yang masih terbuka?
+# Bab 52 · Partial Close di TP1
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 7 · Risiko dan pengelolaan posisi · Partial close
+
+## 1. Berapa banyak yang masih terpapar risiko?
+Ketika tersedia TP1 dan TP2, simulasi menutup separuh volume di TP1. Separuh sisanya mengikuti aturan pengelolaan lanjutan. Jika TP1 menjadi satu-satunya sasaran, model menutup seluruh volume di sana.
+
+## 2. Menghitung hasil dari bobot volume
+Misalkan 10 ounce terbagi rata. Lima ounce pertama menghasilkan 3 USD bersih per ounce. Lima sisanya keluar dengan hasil bersih nol. Totalnya 15 USD, setara 1,50 USD per ounce dari ukuran awal.
+
+Di jurnal, simpan kedua harga keluar di bawah satu identitas transaksi. Menghitung masing-masing bagian sebagai transaksi penuh akan mengubah statistik kemenangan dan risiko.
+
+## 3. Di TP1, berapa yang masih terbuka?
 
 > Simulasi XAU/USD, WITA. Posisi BUY dari [Bab 51](51-position-sizing.md) sudah terbuka pada 14.10 di 2.400,00. Volume 0,10 lot, satu lot 100 troy ounce. Biaya 0,35 per troy ounce dan SL awal 2.398,00.
 
@@ -10,7 +20,7 @@ Kalau kamu ingin tahu kenapa, ke bagian mana kamu akan melihat lebih dulu?
 
 Jangan buka candle sesudah 14.30. Kita bisa menjawabnya dari tiket yang sudah dibuat dua puluh menit lalu.
 
-## Buka catatan sebelum entry
+## 4. Buka catatan sebelum entry
 
 | Bagian tiket | Kiri | Kanan |
 |---|---:|---:|
@@ -31,7 +41,7 @@ Kalau kamu membagi keduanya, lihat lagi tiket kiri. Ke level utama mana sisa pos
 
 </details>
 
-## Apa yang terjadi selama lima menit terakhir?
+## 5. Apa yang terjadi selama lima menit terakhir?
 
 Kedua posisi masih utuh pada 14.25. Belum ada sentuhan SL maupun TP1. Buka satu candle.
 
@@ -53,7 +63,7 @@ Pada replay M5 kita menyimpan kejadian ketika data lengkap tersedia pukul 14.30.
 
 </details>
 
-## Berapa uang yang benar-benar sudah dicatat model?
+## 6. Berapa uang yang benar-benar sudah dicatat model?
 
 Kamu sudah menghitung hasil bersih di TP1 sebesar 3,65 per troy ounce. Sekarang tulis **jumlah yang ditutup** di sebelah angka itu. Jangan memakai jumlah awal untuk kedua layar.
 
@@ -66,7 +76,7 @@ Coba bandingkan keduanya terhadap risiko awal 23,50 USD. Kita sebut satu kali ri
 
 Mengapa pembaginya masih 23,50 padahal tinggal setengah posisi? Kita sedang menilai kontribusi setiap bagian terhadap satu keputusan awal. Kalau setelah menutup separuh kamu juga membagi dua penyebutnya, hasil separuh itu terlihat seperti hasil satu posisi penuh.
 
-## Coba masukkan 0,045
+## 7. Coba masukkan 0,045
 
 Sekarang geser waktu kembali ke pemeriksaan **sebelum** entry. Simbol latihan menerima volume minimum 0,01 lot dengan langkah 0,01. Posisi 0,09 masih mungkin memenuhi batas risiko, tetapi coba bagi dua.
 
