@@ -1,10 +1,20 @@
-# Bab 30 · Coba sembunyikan candle tengah
+# Bab 30 · Fair Value Gap (FVG)
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 5 · Point of Interest · Fair Value Gap
 
+## 1. Mengukur ruang antara dua wick
+**Fair Value Gap** dalam model ini memakai tiga candle M15 berurutan. Pada bentuk bullish, candle kedua naik dan low ketiga lebih tinggi dari high pertama. Pada bentuk bearish, candle kedua turun dan high ketiga lebih rendah dari low pertama. Gunakan ekstrem lengkap termasuk wick.
+
+## 2. Uji selisih satu sen
+High pertama 2.410,25. Candle tengah naik. Jika low ketiga 2.410,26, lebar celah hanya 0,01. Jika low itu turun ke 2.410,25 sebelum close, celah hilang. Tunggu candle ketiga selesai untuk mengesahkan bentuknya.
+
+Candle tengah mungkin sudah memperdagangkan harga di dalam celah. Istilah *gap* di sini merujuk pada jarak antara candle pertama dan ketiga.
+
+## 3. Coba sembunyikan candle tengah
+
 > Keluarkan dua kartu dari akhir [Bab 29](29-perubahan-dan-invalidasi-range.md). Kita meminjam rentang 2.470,00–2.490,00 dan pita turun 2.480,89–2.483,58 sebagai pembanding lokasi. Setiap kartu punya rekaman pembentukan sendiri. Semuanya simulasi XAU/USD M15, jam WITA.
 
-## Saya mau tahu dari mana kotak itu berasal
+## 4. Saya mau tahu dari mana kotak itu berasal
 
 Di layar ada dua persegi panjang. A dari 2.481,20 sampai 2.482,40. B dari 2.485,00 sampai 2.486,00. Kamu sudah bisa menunjukkan bahwa A berada di dalam pita OTE dan B berada lebih tinggi. Keduanya di premium.
 
@@ -12,7 +22,7 @@ Sekarang matikan pita. Saya juga akan menghapus kedua persegi panjang tadi. Kala
 
 Pertanyaan itu membawa kita ke pekerjaan baru. Sebelum menilai sebuah *Point of Interest* atau **POI**, area yang akan kita perhatikan ketika harga datang, kita perlu tahu apa yang membentuknya. Hari ini kita mencari satu bentuk dari tiga candle.
 
-## Kartu A · Perhatikan dua candle paling luar
+## 5. Kartu A · Perhatikan dua candle paling luar
 
 Saya buka candle pertama dan ketiga. Candle tengah sengaja saya tutupi. Ketiganya sudah selesai pada 14.45.
 
@@ -56,7 +66,7 @@ Sekarang ada hal yang sering membuat orang bingung. Kalau namanya *gap* atau cel
 
 Coba pisahkan lagi candle pertama dan ketiga. Istilah celah di sini menggambarkan bagian rentang harga yang tidak saling ditutupi oleh **kedua candle luar**. Candle tengah memberi arah gerak yang menghubungkan keduanya. Kita tidak bisa menyimpulkan bahwa tidak ada transaksi di harga-harga itu. Kita juga belum tahu apakah harga akan kembali memenuhi seluruh area.
 
-## Putar mundur lima menit
+## 6. Putar mundur lima menit
 
 Di gambar akhir, garis bawah 2.481,20 terlihat jelas. Tetapi saat kamu mengikuti harga secara langsung, high candle ketiga bisa berubah sampai candle selesai.
 
@@ -83,7 +93,7 @@ Kalau kamu melihat harga mencapai 2.481,20 saat candle ketiga masih berjalan, in
 
 Ingat dua jam di Bab 24, waktu asal dan waktu kita mendapat bukti? Di sini kita bisa menelusuri pola ke 14.00, tetapi untuk latihan ini waktu terbentuknya area adalah **14.45**, saat candle ketiga tutup.
 
-## Kartu B · Badan candle seperti menyisakan ruang
+## 7. Kartu B · Badan candle seperti menyisakan ruang
 
 Saya buka rekaman lain. Kali ini saya sengaja memberi kamu open dan close sebelum memperlihatkan sumbu.
 
@@ -110,7 +120,7 @@ Kamu tidak perlu memindahkan ujung ke open atau close lain agar persegi panjangn
 
 Kalau suatu hari kamu mendapati gambar yang gagal ini justru tepat berada dalam pita OTE, apakah hasil uji bentuknya berubah? Pita hanya memberi pembanding lokasi. Dua sumbu tadi tetap bertumpuk.
 
-## Sekarang balik gambarnya
+## 8. Sekarang balik gambarnya
 
 Pada potongan M15 berikut, harga bergerak naik. Saya ingin kamu menemukan dua ujung terdekat tanpa bantuan label SELL atau BUY.
 
@@ -135,7 +145,7 @@ Candle terakhir memang ditutup lebih rendah dari open-nya. Ia tetap menyisakan j
 
 Coba lakukan tes sederhana setelah menggambar. Baca harga tepi bawah lebih dahulu, lalu harga tepi atas. Kalau untuk memperoleh lebar positif kamu harus menukar dua ujung yang sebenarnya sudah saling melewati, kembalikan gambar candle. Selisih mutlak saja bisa menyembunyikan tumpang tindih seperti pada B.
 
-## Satu kotak kosong karena data hilang
+## 9. Satu kotak kosong karena data hilang
 
 Saya kirim tiga baris lain. Labelnya 10.00, 10.15 dan **10.45**. Dari angka, high pertama 2.442,00, candle tengah naik, low terakhir 2.444,00. Apakah kamu langsung menandai FVG BUY selebar 2,00?
 

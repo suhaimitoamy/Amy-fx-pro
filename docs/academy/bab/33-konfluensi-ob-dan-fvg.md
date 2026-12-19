@@ -1,10 +1,20 @@
-# Bab 33 · Arsir hanya bagian yang dimiliki keduanya
+# Bab 33 · Konfluensi Order Block dan Fair Value Gap
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 5 · Point of Interest · Konfluensi OB dan FVG
 
+## 1. Bagian mana yang benar-benar sama?
+OB menjelaskan asal impuls, sedangkan FVG mengukur celah tiga candle. Keduanya bisa muncul dari gerakan emas yang sama. Untuk mencari **irisan**, ambil batas bawah yang lebih tinggi dan batas atas yang lebih rendah.
+
+## 2. Menguji hasil gambar dengan angka
+OB 2.410–2.415 dan FVG 2.413–2.417 berbagi area **2.413–2.415**. Harga 2.416 mengenai FVG saja. Harga 2.411 mengenai OB saja. Harga 2.414 berada di keduanya.
+
+Warnai hanya bagian bersama, lalu matikan masing-masing lapisan bergantian. Kamu akan melihat mengapa menggabungkan seluruh lebar kedua kotak memperbesar area konfluensi secara keliru.
+
+## 3. Arsir hanya bagian yang dimiliki keduanya
+
 > Putar kembali rekaman utama [Bab 32](32-siklus-hidup-zona.md) ke 15.00 WITA. Simulasi XAU/USD M15. Pulihkan riwayat pada jam tersebut. Untuk latihan lokasi, gunakan kotak 2.470,00–2.490,00 dengan EQ 2.480,00. Matikan pita OTE dahulu.
 
-## Satu pertanyaan untuk empat harga
+## 4. Satu pertanyaan untuk empat harga
 
 OB SELL tadi terbentang dari 2.480,60 sampai 2.485,80. FVG SELL dari 2.481,20 sampai 2.482,40. Keduanya masih tersedia pada waktu pengamatan.
 
@@ -50,7 +60,7 @@ Pertemuan dua acuan itu disebut *konfluensi*. Pada daftar Mapping kamu bisa meli
 
 Cara memeriksanya sederhana. Pilih harga di dalam kotak yang kamu gambar. Jika ada satu saja harga yang hanya berada di salah satu lembar, gambarmu masih terlalu lebar.
 
-## Kapan kotak ketiga boleh muncul?
+## 5. Kapan kotak ketiga boleh muncul?
 
 Saya kembalikan waktu ke 14.35. Kotak OB sudah punya bukti sejak 14.30. Kita bahkan mungkin sudah bisa melihat calon celah. Apakah saat itu boleh menulis “OB + FVG” dan menilai reaksi harga terhadap gabungannya?
 
@@ -69,7 +79,7 @@ Sekarang buka salinan dari Bab 32 yang high-nya mencapai 2.482,40 setelah FVG te
 
 Buka daftar aktif. Yang tersisa dari dua pembentuk tadi hanya OB. Simpan gambar lama sebagai bukti sejarah dan lepaskan tanda gabungan dari daftar yang bisa dipilih sekarang.
 
-## Kalau kedua kotak hanya bertumpuk sebagian
+## 6. Kalau kedua kotak hanya bertumpuk sebagian
 
 Pada contoh pertama, menyalin kotak terkecil menghasilkan jawaban benar. Sekarang saya ingin kamu mencoba kebiasaan itu pada kasus lain. Kita masih memakai rentang yang sama dengan EQ 2.480,00. Ini dua kandidat SELL independen yang lolos pemeriksaan riwayat.
 
@@ -95,7 +105,7 @@ Sekarang kamu bisa menyusun aturan sendiri. Dari kedua tepi bawah, ambil yang **
 
 Terakhir periksa urutan dua hasil itu. Bagian bersama harus punya tinggi positif. Saya akan menggeser satu pegangan supaya kamu bisa melihat kenapa pemeriksaan terakhir ini penting.
 
-## Satu point sebelum dan sesudah bertemu
+## 7. Satu point sebelum dan sesudah bertemu
 
 Biarkan OB 2.481,00–2.485,00. Ujung atas FVG tetap 2.487,00. Geser hanya tepi bawah FVG pada tiga salinan.
 
@@ -122,7 +132,7 @@ Pada B dan C, area asal masih bisa diperiksa sendiri-sendiri bila syarat lainnya
 
 Perhatikan perbedaan dua tugas. Jika saya meminta kamu menunjuk satu harga yang ada di kedua batas pada B, kamu memang punya jawaban. Jika saya meminta kamu menggambar **area gabungan**, satu titik itu belum cukup.
 
-## Bolehkah bagian yang bagus menyelamatkan kotak yang gagal?
+## 8. Bolehkah bagian yang bagus menyelamatkan kotak yang gagal?
 
 Kita pakai dua kartu SELL lagi. OB 2.479,50–2.485,00. FVG 2.481,00–2.483,00. Keduanya punya bentuk dan waktu pembentukan yang jelas. EQ tetap 2.480,00.
 

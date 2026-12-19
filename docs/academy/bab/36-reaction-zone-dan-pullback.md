@@ -1,10 +1,20 @@
-# Bab 36 · Harga turun dari area oranye. Apa yang berubah?
+# Bab 36 · Reaction Zone dan Pullback
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 5 · Point of Interest · Reaction Zone dan pullback
 
+## 1. Mengapa harga turun saat bias masih naik?
+Bayangkan XAU/USD naik dari 2.405 ke area bearish 2.428–2.431. Di sana kenaikan tertahan dan harga turun ke 2.422. Area atas menjelaskan **lokasi reaksi**. Perjalanan turun dari sana menggambarkan **pullback** selama struktur naik yang menjadi acuan tetap berlaku.
+
+## 2. Menguji dua penafsiran
+Seorang pembaca melihat tiga candle merah M5 dan langsung mengganti arah peta. Pembaca kedua membuka H1 dan H4 untuk memeriksa swing mayor. Siapa yang punya bukti sesuai skala pertanyaannya?
+
+Pakai M5 untuk merinci gerakan di dalam koreksi. Nilai perubahan bias menggunakan struktur mayor yang telah tutup. Jika H1 berbalik sementara H4 masih naik, catat konflik dahulu.
+
+## 3. Harga turun dari area oranye. Apa yang berubah?
+
 > Buka salinan bullish pukul 15.00 dari [Bab 35](35-poi-sesuai-bias.md). Simulasi XAU/USD, WITA. Kita akan mengikuti cabang baru dari titik ini. Jangan membawa candle sesudah 15.00 dari cabang Bab 32.
 
-## Kalau saya memotong bagian atas layar
+## 4. Kalau saya memotong bagian atas layar
 
 Di HP pertama saya tunjukkan hanya dua angka. Harga sempat mencapai 2.481,60 lalu M15 berakhir di 2.480,30. Ada sebuah area oranye pada 2.481,20–2.482,40. Di sampingnya tertulis **Zona reaksi**.
 
@@ -32,7 +42,7 @@ Sekarang saya buka kembali bagian atas layar. Struktur mayor H4 dan H1 masih bul
 
 Dari informasi ini, apakah kamu memasang tanda perhatian untuk SELL di area oranye, atau mempertahankan rencana memeriksa BUY bila harga kembali ke bawah?
 
-## Warna memberi tahu kita apa yang perlu diamati
+## 5. Warna memberi tahu kita apa yang perlu diamati
 
 Di latihan ini area oranye menandai zona yang berlawanan dengan bias. Kalau warna di HP kurang jelas, baca tulisan **Zona reaksi** dan sisi SELL. Kita sudah memeriksa kenapa area itu ada. Ada OB dan FVG yang bertumpuk, dan ketika harga masuk kita melihat harga kembali ke bawah.
 
@@ -59,7 +69,7 @@ Kalau kita hanya punya M15 turun, kita belum tahu arah utamanya. M15 yang sama b
 
 Lihat juga bagaimana kita sampai pada label pullback. Tadi ada gerak turun 1,30 dari high. Sendirian, angka itu belum memberi arah struktur M15. Kita sudah memiliki hasil pembacaan struktur dari rangkaian candle sebelumnya. Warna satu body juga tidak bisa menggantikannya.
 
-## Ikuti koreksi tanpa memindahkan kartu bias
+## 6. Ikuti koreksi tanpa memindahkan kartu bias
 
 Saya pasang dua garis, satu di 2.476,00 dari low M15 pukul 14.30 dan satu lagi di 2.474,00 dari tepi atas OB BUY. Jangan mengganti garis pertama dengan garis kedua. Kita akan membutuhkan keduanya.
 
@@ -130,7 +140,7 @@ Saya simpan catatan “koreksi mencapai POI BUY, perlu memeriksa M5”. Kita aka
 
 </details>
 
-## Kalau harga justru terus naik dari area oranye?
+## 7. Kalau harga justru terus naik dari area oranye?
 
 Putar kembali ke 15.00. Salinan baru ini tidak memakai tiga candle penurunan tadi. M5 berikutnya selesai pada 15.05 dengan high **2.482,60** dan close 2.482,10. Ingat, area oranye tadi berasal dari dua pembentuk.
 
@@ -152,7 +162,7 @@ Jika sesudahnya high mencapai 2.485,80, OB itu pun terisi penuh. Saat tidak ada 
 
 </details>
 
-## Kapan kita perlu membuka ulang arah utama?
+## 8. Kapan kita perlu membuka ulang arah utama?
 
 Misalkan pada pembaruan H1 yang sudah selesai kita benar-benar menerima perubahan **struktur mayor H1** menjadi bearish. H4 masih bullish. Kedua area pada salinan ini masih memenuhi syarat lokasi dan riwayat.
 

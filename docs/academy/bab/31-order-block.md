@@ -1,10 +1,20 @@
-# Bab 31 · Mundur dari candle yang menembus struktur
+# Bab 31 · Order Block (OB)
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 5 · Point of Interest · Order Block
 
+## 1. Menelusuri asal dorongan
+Untuk mencari **bullish order block**, mulailah dari break naik yang sudah sah. Telusuri awal impuls dan temukan candle turun terakhir yang relevan. Tandai seluruh low hingga high. Pada break turun, carilah candle naik terakhir di dekat asal gerakan.
+
+## 2. Uji kandidat dengan close break
+Candle turun membentang dari 2.403 hingga 2.407. Jika swing yang diuji berada di 2.406, close 2.406,80 sudah melampaui swing tetapi masih di dalam kandidat OB. Close 2.407,20 juga melewati atap kotak.
+
+Dua pemeriksaan ini menjelaskan mengapa memberi warna pada setiap candle lawan menghasilkan terlalu banyak zona. Sesudah bentuk lolos, periksa lokasinya di dalam dealing range.
+
+## 3. Mundur dari candle yang menembus struktur
+
 > Kembali ke kartu A [Bab 30](30-fair-value-gap.md). Simulasi Bid XAU/USD M15, WITA. Kali ini kita berhenti pada 14.30, lima belas menit sebelum FVG tadi bisa dipastikan. Sembunyikan candle yang mulai pukul 14.30.
 
-## Saya sudah melingkari satu candle. Coba periksa pilihan saya
+## 4. Saya sudah melingkari satu candle. Coba periksa pilihan saya
 
 Lingkaran saya ada di candle 14.00. Tepat di sebelah kanannya ada candle turun yang panjang. Saya memilih 14.00 karena paling dekat dengan dorongan turun itu.
 
@@ -26,7 +36,7 @@ Kita perlu membuka bagian kiri chart. Sebelum mulai mencari, saya ingin memastik
 
 </details>
 
-## Tentukan peristiwanya dahulu
+## 5. Tentukan peristiwanya dahulu
 
 Saya buka riwayat sebelum pukul 14.00. Kita akan memakai dua daftar yang sudah kamu kenal, swing low untuk menemukan garis yang ditembus dan swing high untuk menemukan asal gerakan turun.
 
@@ -55,7 +65,7 @@ Sekarang maju ke 14.30. Candle 14.15 ditutup di 2.478,00. Dari 2.483,00 harga be
 
 Perhatikan apa yang baru saja kita lakukan. Kita mulai dari garis yang benar-benar ditembus, lalu mencari swing lawan yang terkait saat itu. Sekarang kita bisa membuka jendela pencarian yang terbatas.
 
-## Seberapa jauh saya boleh mundur?
+## 6. Seberapa jauh saya boleh mundur?
 
 Untuk peristiwa ini, jendela pencarian Mapping dimulai satu candle sebelum swing asal, jika tersedia. Ujung kanannya tepat sebelum candle penembus. Kita mencari dari kanan ke kiri di dalam jendela tersebut.
 
@@ -80,7 +90,7 @@ Kebetulan candle yang terpilih juga tempat swing high asal. Nanti kamu akan meli
 
 Candle yang berakhir tepat di harga buka tidak punya body naik atau turun. Kalau saat mundur kamu menemukannya, lanjutkan pencarian dalam jendela. Jika sampai batas kiri belum ada yang memenuhi arah, catat bahwa kita tidak memperoleh kandidat dari peristiwa itu.
 
-## Tarik kotaknya sampai sumbu
+## 7. Tarik kotaknya sampai sumbu
 
 Pada candle 13.45, body membentang dari 2.481,00 sampai 2.484,00. Kalau kamu hanya mengarsir body, lebar kotak 3,00. Tampilkan kembali sumbu atas dan bawah.
 
@@ -102,7 +112,7 @@ Kita sudah menemukan **Order Block (OB) bearish** pada 2.480,60–2.485,80 menur
 
 Saat menyebut Order Block di sini, saya ingin kamu bisa menunjukkan urutan harga itu. Kita tidak perlu menebak siapa yang membeli pada 13.45, berapa volume yang masih menunggu atau apakah harga pasti akan bereaksi ketika kembali.
 
-## Dua jam berbeda untuk dua area
+## 8. Dua jam berbeda untuk dua area
 
 Tetap di 14.30. Kamu sudah melihat penembusan dan bisa menyimpan OB. Coba pindah ke alat gambar FVG. Di mana high akhir candle 14.30?
 
@@ -122,7 +132,7 @@ Dua area bisa bertumpuk di layar, tetapi umur dan riwayat kunjungannya bisa berb
 
 </details>
 
-## Saya balik arah dan pisahkan dua peran
+## 9. Saya balik arah dan pisahkan dua peran
 
 Pada simulasi BUY, kita sudah mendapat catatan peristiwa naik yang menguji high lama 2.443,20. Asal yang tersimpan adalah low minor 09.15. Di dalam jendela pencarian, harga bergerak seperti berikut.
 

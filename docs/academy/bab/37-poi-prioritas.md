@@ -1,10 +1,20 @@
-# Bab 37 · Lima kartu di meja, satu POI di layar
+# Bab 37 · Urutan Prioritas POI M15
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 5 · Point of Interest · POI prioritas
 
+## 1. Menyaring sebelum memberi peringkat
+Coret zona yang salah arah, melintasi EQ, berada di luar range atau sudah habis. Pada kandidat tersisa, urutkan dari **irisan OB dan FVG yang mengenai OTE**, **OB atau FVG dengan OTE**, **irisan OB dan FVG**, lalu **zona tunggal**.
+
+## 2. Mengadili hasil seri
+Misalkan A adalah FVG tunggal berjarak 0,50 dari harga. B dan C sama-sama OB dengan OTE berjarak 1,40 dan 1,10. Dahulukan C karena peringkatnya sama dengan B dan jaraknya lebih dekat. A belum menang meskipun paling dekat.
+
+Jika B dan C juga sama jauh, periksa mana yang terbentuk lebih baru. Simpan alasan pencoretan dan alasan pemeringkatan secara terpisah agar keputusan ujian bisa diperiksa ulang.
+
+## 3. Lima kartu di meja, satu POI di layar
+
 > Di [Bab 36](36-reaction-zone-dan-pullback.md) kita menunggu satu OB BUY. Sekarang buka simulasi pemilihan kandidat XAU/USD pada 11.15 WITA. Saya memberikan hasil pemeriksaan bentuk dan riwayat M15. Tugasmu menentukan mana yang didahulukan sebelum memeriksa konfirmasi M5.
 
-## Kotak mana yang pertama kali dicapai kalau harga turun?
+## 4. Kotak mana yang pertama kali dicapai kalau harga turun?
 
 H4 dan H1 bullish. Rentang mayor M15 2.470,00–2.490,00 masih utuh. Harga terakhir 2.480,30. Kelima kartu di bawah berisi area BUY yang belum gugur. Untuk memudahkanmu membayangkan gerak dari atas, saya sengaja menyusun tepi atasnya dari yang paling dekat.
 
@@ -29,7 +39,7 @@ Kalau tugasnya memilih kartu terbaru atau mengukur tepi terdekat, kamu sudah bis
 
 Perhatikan urutan pekerjaan kita nanti. Kalau kamu langsung mengurutkan berdasarkan jarak, C bisa terus bertahan di atas daftar meskipun kamu belum membuka lapisan lain. Untuk menguji apakah urutan itu benar, saya akan meminta kamu membuat dua kartu tambahan sendiri.
 
-## Bentuk pasangan sebelum melihat Fibonacci
+## 5. Bentuk pasangan sebelum melihat Fibonacci
 
 Pastikan dulu semua kartu ada dalam rentang dan seluruhnya di sisi discount. EQ di 2.480,00. Tidak ada ujung yang melintasinya. Status riwayat tadi juga sudah tersedia. Pisahkan OB di satu sisi meja dan FVG di sisi lain.
 
@@ -49,7 +59,7 @@ Biarkan kelima kartu asal di meja. Sekarang ada **tujuh pilihan untuk dibandingk
 
 </details>
 
-## Nyalakan pita BUY di 2.472,80–2.474,60
+## 6. Nyalakan pita BUY di 2.472,80–2.474,60
 
 Tandai semua kartu yang punya setidaknya satu harga bersama pita. Untuk setiap tanda, sebutkan contoh harga yang membuktikannya.
 
@@ -77,7 +87,7 @@ Perhatikan posisi B dan D + E. B hanya FVG tetapi bertemu pita. D + E menggabung
 
 Ini urutan pemilihan dalam sistem Amy FX Pro. Angka peringkat tidak menyatakan peluang untung atau berapa kali harga akan bereaksi.
 
-## Baru sekarang ambil penggaris jarak
+## 7. Baru sekarang ambil penggaris jarak
 
 Pada kelompok pertama hanya ada satu pilihan. Begitu juga kelompok ketiga. Saya ingin kamu mengukur jarak pada dua kelompok yang masih punya lebih dari satu kartu.
 
@@ -106,7 +116,7 @@ Mari periksa satu salah paham. Kalau harga turun dan mencapai C lebih dahulu, ap
 
 Kamu sudah memprediksi dengan tepat bahwa penggaris dari atas akan menyentuh C lebih dahulu. Namun tujuan pengurutan ini menentukan area yang diprioritaskan untuk dipantau pada saat pemeriksaan. Urutan harga yang dilalui dan urutan prioritas punya kegunaan berbeda. Begitu harga bergerak, status kandidat juga bisa berubah. Kita akan menghitung ulang dari informasi terbaru.
 
-## Ketika jarak tidak bisa memisahkan dua kartu
+## 8. Ketika jarak tidak bisa memisahkan dua kartu
 
 Saya ganti ke dua FVG BUY pada rekaman tersendiri. Keduanya masih tersedia dan tidak mengenai OTE. Tidak ada OB yang bisa dipasangkan. Harga 2.480,30 dan EQ 2.480,00 tetap.
 
@@ -128,7 +138,7 @@ Kamu dapat memperoleh pilihan yang benar dengan alasan yang keliru. Untuk memeri
 
 Kalau harga sudah di dalam area, jaraknya ke area nol. Kita tidak perlu menghitung berapa jauh harga dari pusatnya. Bila beberapa kandidat punya peringkat sama dan sama-sama memuat harga itu, periksa lagi kapan masing-masing terbentuk.
 
-## Jangan hanya menghapus baris pertama
+## 9. Jangan hanya menghapus baris pertama
 
 Kembali ke tujuh pilihan tadi. Pada satu salinan, A sudah kehilangan kelayakan karena kunjungan kedua. Anggap status B dan yang lain masih berlaku pada input perbandingan. Pada salinan lain, A dan B keduanya gugur. Ini latihan mengubah status masukan secara terpisah.
 

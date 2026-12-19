@@ -1,10 +1,20 @@
-# Bab 32 · Tiga candle menyentuh kotak. Berapa kunjungan?
+# Bab 32 · Siklus Hidup Zona M15
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 5 · Point of Interest · Siklus hidup zona
 
+## 1. Menghitung kunjungan, bukan jumlah candle
+Sebuah FVG selesai terbentuk pukul 10.00 WITA. Tiga candle M15 berikutnya masuk sebagian, bertahan di dalam, lalu keluar. Selama harga belum mengisi penuh zona dan kunjungan itu berkesinambungan, catat satu kunjungan. Candle pembentuk sendiri tidak ikut dihitung.
+
+## 2. Dua cara kehilangan kelayakan
+Bayangkan zona BUY 2.406–2.409 yang didekati dari atas. Low 2.408 masih menyisakan ruang. Jika low mencapai 2.406, seluruh kedalaman sudah terisi. Pada jalur lain, harga hanya menyentuh 2.408, keluar sepenuhnya, lalu masuk lagi pada M15 berikutnya. Kunjungan kedua juga menggugurkan kandidat.
+
+Simpan waktu keluar. Tanpanya, dua sentuhan bisa keliru dihitung sebagai dua kunjungan.
+
+## 3. Tiga candle menyentuh kotak. Berapa kunjungan?
+
 > Mulai dari kartu A pada 14.45 WITA di [Bab 31](31-order-block.md). Simulasi XAU/USD M15. Hari ini kita memakai dua kotak dan dua penghitung kunjungan. Masing-masing mulai bekerja pada waktu yang berbeda.
 
-## Satu high, dua pekerjaan
+## 4. Satu high, dua pekerjaan
 
 Saya buka catatan dua area SELL yang kemarin kamu gambar.
 
@@ -32,7 +42,7 @@ Kita bisa menyebut FVG yang belum mendapat kunjungan sesudah terbentuk sebagai *
 
 Saya sengaja memisahkan kata “pernah disentuh” dari kata “sudah harus dilepas”. Kalau keduanya dianggap sama, kita justru kehilangan area ketika sedang menunggu bukti reaksi pertama.
 
-## Apakah sebuah kunjungan berakhir setiap kali candle selesai?
+## 5. Apakah sebuah kunjungan berakhir setiap kali candle selesai?
 
 Bayangkan kamu mengamati harga melalui empat foto. Setiap foto mewakili seluruh rentang satu M15. Saya ingin kamu menuliskan “kena” atau “tidak kena” untuk **setiap kotak**. Kita putar foto satu per satu.
 
@@ -121,7 +131,7 @@ Kalau kamu hanya menerima harga tertinggi seluruh potongan, kamu akan kehilangan
 
 </details>
 
-## Cara lain sebuah kotak selesai dalam satu kunjungan
+## 6. Cara lain sebuah kotak selesai dalam satu kunjungan
 
 Mundurkan waktu ke 14.45, saat FVG baru terbentuk. Kita uji tiga kemungkinan high pada candle berikutnya. Dalam semua salinan harga berangkat dari bawah dan ditutup di 2.480,30.
 
@@ -148,7 +158,7 @@ Dalam percakapan trading kamu mungkin mendengar kata *mitigated* untuk area yang
 
 Untuk latihan ini kita tandai pengisian penuh sebagai **mitigated penuh**. Saat area tidak lagi memenuhi syarat sebagai kandidat, kita catat **invalidated** beserta alasannya. Bisa karena pengisian penuh, bisa karena kunjungan M15 kedua. Kita tidak perlu menunggu empat nama itu muncul berurutan. Area yang baru terbentuk pun bisa langsung gugur pada kunjungan pertama.
 
-## Belum ada M15 baru, tetapi kotaknya sudah hilang
+## 7. Belum ada M15 baru, tetapi kotaknya sudah hilang
 
 Kita lihat salinan B lebih dekat. FVG terbentuk 14.45. M5 pertama sesudahnya selesai 14.50 dengan high 2.482,40. Candle M15 yang membungkusnya baru selesai 15.00.
 

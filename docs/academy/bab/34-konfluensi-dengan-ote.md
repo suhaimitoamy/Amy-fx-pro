@@ -1,10 +1,20 @@
-# Bab 34 · Ketika ujung zona menyentuh garis Fibonacci
+# Bab 34 · Konfluensi POI dengan OTE
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 5 · Point of Interest · Konfluensi dengan OTE
 
+## 1. Kapan tiga lapisan bertemu?
+Gunakan OB 2.410–2.415 dan FVG 2.413–2.417 yang sama-sama layak. Kunci dahulu area bersama 2.413–2.415. Sekarang pasang pita OTE dari impuls M15 yang berlaku. Pertanyaannya sederhana. Adakah harga yang sekaligus berada di ketiga area?
+
+## 2. Pindahkan pita tanpa mengubah kotak
+Jika OTE 2.411–2.412, hanya OB yang terkena pita. Jika OTE 2.414–2.416, bagian 2.414–2.415 dimiliki ketiganya. Dalam percobaan ini kita menggeser pita untuk menguji geometri. Pada replay, perubahan pita harus berasal dari perubahan anchor yang sah.
+
+Gunakan OTE sebagai penyaring. Ketika kedua zona sudah tidak layak, pita yang tertinggal tidak cukup untuk membentuk POI baru.
+
+## 3. Ketika ujung zona menyentuh garis Fibonacci
+
 > Pulihkan dua arsiran dari [Bab 33](33-konfluensi-ob-dan-fvg.md). XAU/USD M15 simulasi pukul 15.00 WITA. Kita akan mencoba beberapa pita pembanding pada gambar yang sama. Setiap pita tambahan adalah input latihan terpisah. Kita tidak menggeser asal impuls pada satu riwayat agar pitanya terlihat cocok.
 
-## Kunci dulu kotak yang kamu gambar
+## 4. Kunci dulu kotak yang kamu gambar
 
 Saya ingin kamu mengunci hasil gambar kemarin sebelum membuka Fibonacci. Kalau letak kotaknya ikut berubah setiap kali kita melihat garis Fibonacci, kita akan kehilangan kesempatan memeriksa apakah dua pengukuran yang dibuat secara terpisah memang bertemu.
 
@@ -29,7 +39,7 @@ Kalau kamu memilih 2.483,00, perhatikan ujung FVG. Harga pilihanmu masih di OB d
 
 Kita akan memakai cara menunjuk satu harga itu untuk tiga percobaan. Sesudah tiap percobaan saya ingin kamu mengembalikan kotak ke angka semula kalau kamu sempat menggesernya.
 
-## Percobaan pertama · Pita hanya menutup sebagian
+## 5. Percobaan pertama · Pita hanya menutup sebagian
 
 Ganti pita pembanding dengan **2.482,00–2.484,00**. Kotak OB + FVG tetap 2.481,20–2.482,40.
 
@@ -57,7 +67,7 @@ Mapping mempertahankan **batas kandidat 2.481,20–2.482,40**. Titik tengah teta
 
 </details>
 
-## Percobaan kedua · Bertemu persis di satu titik
+## 6. Percobaan kedua · Bertemu persis di satu titik
 
 Sekarang pita pembanding mulai **2.482,40** dan berakhir di 2.484,00. Batas atas kotak kita tepat 2.482,40.
 
@@ -78,7 +88,7 @@ Di sini OB + FVG sudah terbentuk dengan lebar 1,20. Pertanyaannya apakah kandida
 
 Ambil dua catatan itu dan bacakan bersama. Untuk membuat kotak baru kita perlu dua ujung yang berbeda. Untuk mengetahui apakah sebuah kotak bertemu pita, kita bisa menguji apakah masih ada satu harga bersama. Sekarang kamu punya alasan untuk menggunakan dua syarat yang berbeda tanpa menghafalnya secara terpisah.
 
-## Percobaan ketiga · Geser satu point lagi
+## 7. Percobaan ketiga · Geser satu point lagi
 
 Ubah tepi bawah pita dari 2.482,40 ke **2.482,41**. Tepi atas tetap 2.484,00. Saya hidupkan lagi dua area asal. Di layar kecil, selisih 0,01 ini mungkin tertutup garis.
 
@@ -103,7 +113,7 @@ Ada akibat yang mungkin tidak kamu duga. Jika tiga pilihan tadi satu-satunya kan
 
 Kita akan menyusun seluruh urutan di Bab 37. Untuk sekarang, simpan alasan mengapa setiap kandidat perlu diperiksa sendiri. Kalau kamu memberi tanda OTE pada semua kotak yang kebetulan menempel OB, hasil pemilihan bisa ikut berubah.
 
-## Pita yang tadi ada mendadak hilang
+## 8. Pita yang tadi ada mendadak hilang
 
 Saya kembalikan chart ke bab sebelumnya dan mematikan lapisan Fibonacci. Ada dua cara menghasilkan gambar tanpa pita.
 

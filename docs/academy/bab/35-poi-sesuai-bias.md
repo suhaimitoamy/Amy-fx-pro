@@ -1,10 +1,20 @@
-# Bab 35 · Kotak paling dekat belum tentu yang kita tunggu
+# Bab 35 · Pemilihan POI Sesuai Bias
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 5 · Point of Interest · POI sesuai bias
 
+## 1. Siapa yang menentukan arah?
+H4 dan H1 memberi konteks dari struktur mayor. Saat keduanya bullish, cari OB atau FVG bullish di discount M15. Saat keduanya bearish, cari pasangan sebaliknya di premium. Kotak yang berlawanan arah masih dapat membantu menjelaskan lokasi reaksi.
+
+## 2. Satu grafik dengan tiga keputusan
+Biarkan kotak bawah dan atas tetap di tempatnya.
+
+
+
+## 3. Kotak paling dekat belum tentu yang kita tunggu
+
 > Ambil kembali kartu A dari [Bab 34](34-konfluensi-dengan-ote.md). XAU/USD simulasi, 15.00 WITA. Untuk percobaan ini saya tambahkan satu kandidat BUY yang sudah diverifikasi pada riwayat lebih awal. Kedua batas mayor M15 tetap 2.470,00 dan 2.490,00.
 
-## Saya hampir tahu kotak mana yang akan kamu pilih
+## 4. Saya hampir tahu kotak mana yang akan kamu pilih
 
 Di atas ada gabungan OB dan FVG yang mengenai OTE. Di bawah ada satu OB tanpa irisan OTE. Harga terakhir 2.480,30.
 
@@ -32,7 +42,7 @@ Saya buka penutupnya. H4 bullish. H1 bullish.
 
 Coba tahan jarimu di kotak atas. Kalau saya bertanya “apa area terdekat?”, jawabanmu tetap benar. Sekarang saya bertanya “area mana yang akan kita pantau untuk rencana searah bias utama?”. Apakah kamu masih menunjuk tempat yang sama?
 
-## Beri tugas pada setiap area
+## 5. Beri tugas pada setiap area
 
 Kita punya dua kartu kecil bertuliskan **POI** dan **Reaction Zone**. POI adalah area perhatian yang akan kita periksa lebih lanjut untuk skenario yang diizinkan model. Reaction Zone adalah area lawan tempat kita memperhatikan kemungkinan reaksi terhadap perjalanan harga.
 
@@ -55,7 +65,7 @@ Bayangkan orang yang bertugas memilih area BUY sedang memegang daftar khusus BUY
 
 Karena itulah kita bisa melihat area reaksi lebih dekat dari POI utama. Urutan jarak di layar masih benar, dan tujuan kita memantau masing-masing area berbeda.
 
-## Ganti satu lapisan, jangan geser kedua kotak
+## 6. Ganti satu lapisan, jangan geser kedua kotak
 
 Saya buat tiga salinan lagi. Ini perbandingan empat keadaan dengan masukan area yang sengaja dipertahankan sama. Kita tidak sedang menyatakan empat perubahan itu terjadi berurutan dalam satu menit.
 
@@ -115,7 +125,7 @@ Kalau kita melakukan percobaan harga yang sama pada salinan bearish, POI tetap S
 
 </details>
 
-## Satu gambar untuk memeriksa keempat jawaban
+## 7. Satu gambar untuk memeriksa keempat jawaban
 
 Kembalikan harga 2.480,30. Gunakan tabel ini sebagai pemeriksaan setelah kamu mencoba sendiri.
 
@@ -128,7 +138,7 @@ Kembalikan harga 2.480,30. Gunakan tabel ini sebagai pemeriksaan setelah kamu me
 
 Kalau kamu ingin mengingat hanya satu bagian, bandingkan dua baris terakhir. Di Netral, dua area yang tampak bagus bisa tetap berada dalam pengamatan. Di Range, kedua sisi punya peran POI dan kita masih perlu membaca lokasinya.
 
-## Kalau kartu yang kita butuhkan hilang
+## 8. Kalau kartu yang kita butuhkan hilang
 
 Saya kembalikan keadaan bullish. Pada riwayat alternatif, OB BUY sudah mengalami kunjungan kedua. Tidak ada kandidat BUY lain. Area SELL di atas masih lolos.
 
