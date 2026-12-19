@@ -1,6 +1,6 @@
 # Bab 01 · Angka emas naik. Siapa yang untung?
 
-[Belajar](../ACADEMY_CURRICULUM.md) · Level 1 · Fondasi trading · Draf untuk ditinjau
+[Belajar](../ACADEMY_CURRICULUM.md) · Level 1 · Fondasi trading
 
 > Kita akan mencoba dua posisi di simulator XAU/USD. Semua harga dalam cerita ini rekaan. Kamu tidak perlu membuka akun atau menyetor uang.
 
