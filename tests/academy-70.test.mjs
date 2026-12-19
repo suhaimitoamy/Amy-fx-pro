@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
-test('Academy packages 70 chapters, preserves progress and renders all 350 quiz keys', () => {
+test('Academy packages 78 chapters, preserves progress and renders all 390 quiz keys', () => {
   const source = 'docs/academy/bab';
   const files = readdirSync(source).filter(name => /^\d\d-.*\.md$/.test(name)).sort();
-  assert.equal(files.length, 70);
-  assert.match(readFileSync('app/build.gradle.kts', 'utf8'), /\(1\.\.70\)\.map/);
+  assert.equal(files.length, 78);
+  assert.match(readFileSync('app/build.gradle.kts', 'utf8'), /\(1\.\.78\)\.map/);
   const lessons = files.map((file, i) => {
     const text = readFileSync(source + '/' + file, 'utf8').replaceAll('\r\n', '\n');
     assert.ok(text.startsWith('# Bab ' + String(i+1).padStart(2, '0')));
@@ -38,12 +38,12 @@ test('Academy packages 70 chapters, preserves progress and renders all 350 quiz 
     return node('main').innerHTML;
   }
   assert.match(node('main').innerHTML, /href="#bab\/58">Lanjutkan membaca/);
-  assert.equal(node('section').innerHTML.match(/class="lesson"/g).length,70);
+  assert.equal(node('section').innerHTML.match(/class="lesson"/g).length,78);
   for (const [index,text] of lessons.entries()) {
     const n=index+1;
     const page=navigate('#bab/'+n);
     assert.ok(page.includes('<article>') && page.includes('<h2>'));
-    assert.ok(page.includes(n===70?'Lihat progres':'href="#bab/'+(n+1)+'"'));
+    assert.ok(page.includes(n===78?'Lihat progres':'href="#bab/'+(n+1)+'"'));
     const practice=navigate('#latihan/'+n);
     assert.ok(practice.includes('<article><h2>'));
     const html=node('#quiz').innerHTML;
@@ -53,6 +53,6 @@ test('Academy packages 70 chapters, preserves progress and renders all 350 quiz 
     assert.equal(html.match(/type="radio"/g).length,15);
     assert.doesNotMatch(page+practice+html, /<summary>Catatan untuk|@@\d@@/);
   }
-  assert.match(navigate('#progres'), /max="70" value="1"/);
+  assert.match(navigate('#progres'), /max="78" value="1"/);
   assert.equal(JSON.parse(saved.get(storageKey)).chapters[58].note,'catatan lama');
 });

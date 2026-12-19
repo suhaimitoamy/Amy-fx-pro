@@ -35,7 +35,7 @@ val packageAcademy by tasks.registering {
     inputs.dir(source)
     outputs.dir(destination)
     doLast {
-        val chapters = (1..70).map { number ->
+        val chapters = (1..78).map { number ->
             val prefix = number.toString().padStart(2, '0') + "-"
             val file = source.listFiles()!!.single { it.name.startsWith(prefix) && it.extension == "md" }
             val body = file.readText().replace("\r\n", "\n")
@@ -140,7 +140,7 @@ tasks.matching { it.name == "assembleRelease" }.configureEach {
                 }
             }
         }
-        println("Verified Academy reader and chapters 01-70 in release APK including interactive lab")
+        println("Verified Academy reader and chapters 01-78 in release APK including interactive lab")
     }
 }
 

@@ -3,8 +3,8 @@
   const main = document.querySelector('main');
   const key = 'amyfx.academy.liquidity.v1';
   const pad = n => String(n).padStart(2, '0');
-  const levels = ['Fondasi trading','Market structure','Liquidity','Dealing range dan OTE','Point of Interest','Konfirmasi entry M5','Risiko dan pengelolaan posisi','Full trading model','Psikologi dan evaluasi'];
-  const ends = [6,14,23,29,37,46,55,63,70];
+  const levels = ['Fondasi trading','Market structure','Liquidity','Dealing range dan OTE','Point of Interest','Konfirmasi entry M5','Risiko dan pengelolaan posisi','Full trading model','Psikologi dan evaluasi','Pendalaman dan sistem profesional'];
+  const ends = [6,14,23,29,37,46,55,63,70,78];
   const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
   const inline = text => esc(text)
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_,label,href) => {
