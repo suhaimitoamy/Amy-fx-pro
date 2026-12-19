@@ -1,124 +1,36 @@
-# Bab 39 · Reaksi Harga di POI
+# Bab 39 · Reaksi di POI dan Waktu Bukti Sentuhan M5
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 6 · Konfirmasi entry M5 · Reaksi di POI
 
-## 1. Mendeskripsikan respons tanpa menebak
-Dua candle menyentuh zona BUY 2.405–2.408. Keduanya membuat low 2.406. Yang pertama menutup di 2.406,20, yang kedua di 2.409. Kamu bisa mengukur jarak pemulihan masing-masing sebesar 0,20 dan 3,00 dari low. Deskripsi ini lebih mudah diuji daripada kesan “banyak pembeli”.
+## 1. Memisahkan Jam Buka Candle dari Jam Bukti Lengkap
+Pada grafik M5 XAU/USD, label waktu di bawah sebuah candle menunjukkan **jam pembukaan**, sedangkan bukti sentuhan baru sah dicatat pada **jam penutupan** (lima menit kemudian). Contoh pada POI BUY **`2.495,00–2.496,00`**:
+- **Jam buka candle sentuhan:** `15.10`.
+- **Jam bukti selesai (keputusan):** **`15.15`**.
 
-## 2. Periksa apa yang berhasil dilewati
-Letakkan lower high minor relevan di 2.410. Bahkan close kedua masih di bawahnya. Kamu punya bukti harga keluar dari kotak, sementara perubahan struktur masih menunggu.
+## 2. Titik Awal Pemeriksaan: Waktu Paling Akhir
+Agar terhindar dari bias melihat masa depan (*lookahead*), pemeriksaan sentuhan M5 baru boleh dimulai sejak **kedua informasi tersedia bersamaan**:
+1. Waktu konfirmasi pasangan *dealing range* (misalnya `14.45`).
+2. Waktu terbentuknya POI lengkap (misalnya `15.00`).
 
-Saat memutar ulang, tutup sisi kanan grafik dan tuliskan low, close serta swing acuan. Tiga angka itu cukup untuk membedakan pemulihan harga dari pematahan swing.
+Pada contoh ini, titik awal pemeriksaan adalah **`15.00`** (waktu yang lebih akhir). Candle M5 yang dibuka tepat pukul `15.00` ikut diperiksa, sedangkan sumbu sebelum `15.00` tidak dihitung.
 
-## 3. Di bawah wick tertulis 15.10. Kapan kamu tahu?
+| Jam Buka M5 | *High* | *Low* | *Close* | Status terhadap POI `2.495–2.496` |
+|---|---:|---:|---:|---|
+| `15.00` | `2.502,20` | `2.498,20` | `2.498,80` | Belum menyentuh |
+| `15.05` | `2.499,60` | `2.498,40` | `2.499,30` | Belum menyentuh |
+| **`15.10`** | `2.499,80` | **`2.496,00`** | `2.496,80` | **Sentuhan ke-1 sah** (bukti lengkap `15.15`) |
+| `15.15` | `2.497,20` | `2.495,60` | `2.496,40` | Lanjutan reaksi (masuk `0,40`) |
 
-> Simulasi XAU/USD, WITA. Gunakan kembali POI BUY 2.495,00–2.496,00 dari [Bab 38](38-poi-dan-sinyal-entry.md). Semua jam di kolom pertama menunjukkan pembukaan candle.
+## 3. Membedakan Penanda Pertama dan Skala Kunjungan
+Sentuhan `15.10` disimpan sebagai **awal interaksi M5 pertama**, sedangkan `15.15` dicatat sebagai perkembangan reaksi (bukan mengganti penanda pertama). Dua skala waktu tetap dipisahkan:
+- **Skala M15 (Level 5):** menghitung kelompok kunjungan untuk kelayakan zona.
+- **Skala M5 (Level 6):** melacak reaksi awal dan pemicu struktur; dua sumbu M5 di dalam satu kunjungan M15 **tidak dihitung** sebagai dua kunjungan M15.
 
-Saya beri kamu dua potongan kertas. Di kertas pertama tulis jam yang akan kamu ketuk di chart untuk menemukan candle sentuhan. Di kertas kedua tulis jam paling awal kamu bisa menunjukkan **candle itu sudah selesai**.
+## 4. Uji Irisan Rentang Dua Ujung
+Untuk memastikan sebuah candle M5 benar-benar bersinggungan dengan kotak POI, **kedua ujung** wajib diuji sekaligus:
+$$	ext{Low}_{	ext{M5}} \le 	ext{Tepi Atas POI} \quad 	ext{dan} \quad 	ext{High}_{	ext{M5}} \ge 	ext{Tepi Bawah POI}$$
 
-Kalau jawabanmu berbeda lima menit, pertahankan keduanya. Kita akan membutuhkan dua waktu itu untuk pekerjaan yang berbeda.
-
-## 4. Mulai dari sisi kiri layar
-
-Coba gambar kotak tadi terus ke kiri. Mungkin ada beberapa wick yang tampak masuk ke dalamnya. Saat semua candle sudah terbuka, garis yang kamu tarik sekarang bisa membuat area itu seolah sudah tersedia sejak tadi pagi.
-
-Saya ingin kamu menghentikan replay tepat sebelum kotak bisa dipilih. Apakah kamu sudah bisa menyuruh temanmu menunggu di irisan J dan K menggunakan peta ini?
-
-Ada dua informasi yang perlu kita tunggu.
-
-- Kapan kita punya kedua batas range yang dipakai menilai lokasi?
-- Kapan kita sudah bisa menggambar POI yang dipilih, termasuk penyusun terakhir kalau itu sebuah gabungan?
-
-Pada jalur pertama, untuk keperluan latihan waktu, kita diberi catatan bahwa range tersedia pukul 14.45 dan POI gabungan tersedia pukul 15.00. Mana yang harus kamu tandai sebagai titik awal pemeriksaan?
-
-<details>
-<summary>Geser tirai ke 14.45, lalu 15.00</summary>
-
-Pada 14.45 kita sudah punya range. Gabungan yang ingin kita uji masih membutuhkan waktu. Mulai dari **15.00**, saat keduanya sudah tersedia. M5 yang dibuka persis 15.00 ikut diperiksa.
-
-Kalau kamu menandai 14.45 karena range muncul dulu, coba tunjukkan apa yang membedakan bagian FVG yang berada di luar dan di dalam irisan pada saat itu. Kita belum diberi dasar untuk membedakannya.
-
-</details>
-
-## 5. Berjalan lima menit sekali
-
-Pasang garis tegak di 15.00. Tinggalkan garis mendatar di 2.496,00 dan 2.495,00. M5 baru boleh masuk daftar setelah selesai. Kita hanya menggunakan peta yang masih berlaku.
-
-| Buka | High | Low | Close |
-|---|---:|---:|---:|
-| 15.00 | 2.502,20 | 2.498,20 | 2.498,80 |
-| 15.05 | 2.499,60 | 2.498,40 | 2.499,30 |
-
-Pada 15.10, mana yang kamu ketuk sebagai candle sentuhan pertama?
-
-<details>
-<summary>Buka jawaban dan satu candle lagi</summary>
-
-Biarkan pilihan kosong. Low keduanya masih di atas batas atas. Kalau latihan hanya menyediakan pilihan candle, kamu akan dipaksa memberi jawaban yang tak didukung chart. Biasakan menyisakan pilihan **belum ada**.
-
-Sekarang jam menunjukkan 15.15.
-
-| Buka | High | Low | Close |
-|---|---:|---:|---:|
-| 15.10 | 2.499,80 | 2.496,00 | 2.496,80 |
-
-Isi dua kertas tadi. Angka mana yang membuktikan sentuhan walaupun close berada di luar?
-
-</details>
-
-<details>
-<summary>Cocokkan kertas pertama dan kedua</summary>
-
-Ketuk pembukaan **15.10**. Catat waktu bukti lengkap **15.15**. Low menyamai batas atas, high berada di atas batas bawah. Ada satu harga yang dimiliki bersama oleh rentang M5 dan POI, yaitu 2.496,00.
-
-Jika kamu memilih 15.15 untuk keduanya, pada 15.15 candle yang berlabel demikian baru mulai. Geser penunjuk satu candle ke kiri. Kita tetap mengambil keputusan pada 15.15.
-
-</details>
-
-Perhatikan apa yang bisa kita ceritakan dengan aman. Harga sempat sampai ke batas dan menutup 0,80 di atasnya. Close juga lebih rendah daripada pembukaan 2.499,30. Tiga fakta itu bisa muncul bersamaan. Kita bisa mengukur jarak dari low ke close tanpa menyebutnya pembalikan tren.
-
-## 6. Seberapa jauh harus masuk?
-
-<details>
-<summary>Majukan ke 15.20</summary>
-
-M5 berlabel 15.15 membuka di 2.496,80. High 2.497,20, low 2.495,60, close 2.496,40.
-
-Coba letakkan tanda kedua di low yang baru. Dibanding candle sebelumnya, yang mana menembus lebih dalam? Apakah kamu akan memindahkan penanda pertama?
-
-</details>
-
-<details>
-<summary>Tampilkan kedua tanda sekaligus</summary>
-
-Yang baru masuk 0,40 dari tepi atas. Yang pertama hanya menyamai tepi. Keduanya mengenai area. Simpan **15.10** sebagai awal interaksi M5 yang terbukti di jalur ini. Simpan 15.15 sebagai bagian perkembangan reaksi.
-
-Kalau kamu mengganti penanda pertama setiap kali ada low baru, nanti kamu bisa salah menghitung apakah ada satu candle yang sudah menyentuh sebelum candle pemicu.
-
-</details>
-
-Ingat dua pekerjaan yang kita lakukan pada dua skala. Di Level 5 kita memakai riwayat M15 untuk memeriksa kelayakan zona, termasuk apakah harga sudah keluar dan kembali. Di sini beberapa M5 bisa mengenai area dalam satu kunjungan. Menghitung dua wick M5 sebagai dua kunjungan M15 akan menghapus area terlalu cepat. Pengisian penuh oleh M5 tetap perlu diperiksa.
-
-## 7. Chart sama, jawaban berbeda
-
-Sekarang saya ganti satu kartu informasi. POI masih diketahui sejak 15.00. Pada salinan peta ini range yang kita gunakan baru tersedia **15.15**. Anggap zona tetap layak. Keempat candle tadi persis sama.
-
-Berhenti pada 15.15. Di layar ada wick yang menyentuh persis di tepi. Apakah penanda pertama masih boleh ditempel di sana?
-
-<details>
-<summary>Bandingkan waktu mulai candle dengan garis tegak</summary>
-
-Belum ada sentuhan yang bisa kita pakai untuk peta kedua. M5 yang baru selesai dibuka pada 15.10, sebelum dua informasi tersedia bersama. Saat range tersedia, M5 pertama yang memenuhi batas waktu baru mulai.
-
-Majukan lima menit. Sekarang candle 15.15–15.20 sudah lengkap. Low 2.495,60 dan high 2.497,20 memberi sentuhan pertama yang bisa dipakai. Ketuk **15.15**, simpan bukti pada **15.20**.
-
-</details>
-
-Coba tukar urutan datangnya informasi. Range ada sejak 15.00 dan POI baru terbentuk pada 15.15. Hasilnya tetap sama. Pakai waktu yang lebih akhir dari keduanya. Kebetulan angka itu juga jam penutupan candle sebelumnya. Mapping membandingkannya dengan jam **buka** M5 yang sedang diuji.
-
-Kamu mungkin bertanya, “Kalau begitu kenapa tidak cukup melihat low di bawah 2.496,00?”
-
-Ambil sebuah penggaris kecil, letakkan seluruhnya di bawah 2.495,00. Ujung bawahnya jelas lebih rendah dari 2.496,00, tetapi ujung atasnya pun belum mencapai kotak. Untuk menguji pertemuan dua rentang kita perlu kedua ujung. Low harus paling tinggi sama dengan tepi atas, dan high paling rendah sama dengan tepi bawah. Sebelum memakai hasil itu, cek lagi apakah zonanya sendiri masih lolos. Pada BUY, harga yang sudah mencapai tepi jauh dapat menyingkirkan zona walaupun kedua rentang berpotongan.
+Memeriksa `Low <= 2.496,00` saja tidak cukup apabila seluruh rentang candle berada di bawah `2.495,00`. Selain itu, jika batas `dealing range` baru tersedia pukul `15.15` pada salinan peta berbeda, candle `15.10` tidak memenuhi batas waktu sehingga sentuhan pertama yang sah baru berasal dari candle `15.15` (bukti pukul `15.20`).
 
 ## Latihan rekam layar tanpa angka terakhir
 
