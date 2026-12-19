@@ -1,206 +1,47 @@
-# Bab 05 · Dua perjalanan harga, satu bentuk candle
+# Bab 05 · Anatomi Candlestick dan OHLC
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 1 · Fondasi trading · Candlestick dan OHLC
 
-> Kita memakai rekaman Bid XAU/USD rekaan dari [Bab 04](04-market-limit-dan-stop-di-mt5.md). Semua jam dalam WITA. Tujuh baris di bawah adalah seluruh pembaruan Bid yang diterima simulator selama menit itu.
-
-## Empat angka yang boleh kamu bawa
-
-Kalau kamu masih menyimpan jawaban dari bab sebelumnya, taruh di samping tabel ini. Kali ini saya yang akan mencoba menggambar perjalanan harga dari catatanmu.
-
-| WITA | Bid |
-|---|---:|
-| 09.20.00 | 2.415,00 |
-| 09.20.12 | 2.414,55 |
-| 09.20.21 | 2.414,20 |
-| 09.20.26 | 2.414,00 |
-| 09.20.31 | 2.413,95 |
-| 09.20.43 | 2.415,30 |
-| 09.20.58 | 2.414,80 |
-
-Kamu hanya boleh mengirim empat angka ke HP saya. Saya perlu tahu harga pertama, harga tertinggi, harga terendah dan harga terakhir pada menit yang sudah selesai itu.
-
-Dari tujuh baris tadi, mana yang bisa kamu hapus tanpa membuat saya kehilangan satu pun dari empat informasi itu?
-
-<details>
-<summary>Coret tiga baris dan periksa yang tersisa</summary>
-
-Kamu bisa menghapus pembaruan detik ke-12, ke-21 dan ke-26. Mari beri nama pada empat angka yang tersisa.
-
-| Yang saya minta | Istilah di chart | Bid |
-|---|---|---:|
-| Pertama | Open (O) | 2.415,00 |
-| Tertinggi | High (H) | 2.415,30 |
-| Terendah | Low (L) | 2.413,95 |
-| Terakhir | Close (C) | 2.414,80 |
-
-Kamu akan sering melihat keempatnya ditulis **OHLC**. Baca huruf itu sesuai urutan kolomnya. Coba lihat lagi jam di tabel pertama. Apakah huruf H mendahului L karena harga mencapai puncak lebih dulu?
-
-Justru low tercatat pada detik ke-31, baru kemudian high pada detik ke-43. Huruf H selalu kita tulis sebelum L dalam singkatan OHLC, terlepas dari mana yang terjadi lebih dulu.
-
-</details>
-
-Ada yang menarik dari tiga baris yang kita coret. Detik ke-21 adalah saat Bid menyentuh garis Buy Limit milikmu. Di Bab 04, kita sengaja berhenti di sana. Sekarang baris itu bisa hilang dan gambar yang akan saya buat tetap sama.
-
-Jadi sebelum melihat bentuknya, kamu sudah tahu ada informasi yang akan hilang. Mari kita lihat apa saja yang masih bisa dibaca.
-
-## Gambar satu menit dengan tanganmu
-
-Bayangkan di sisi kanan layar ada angka harga. Makin tinggi letak sebuah angka, makin mahal harga emasnya. Di tengah layar saya sisakan ruang selebar satu jari. Kita akan menggambar satu batang di situ. Batang itu disebut *candlestick*, sering disingkat *candle*.
-
-### Langkah pertama · Tandai awal dan akhir
-
-Letakkan ujung jarimu di 2.415,00. Itulah harga pertama. Sekarang cari 2.414,80. Untuk sampai ke harga terakhir, jarimu bergerak sedikit ke bawah.
-
-Bayangkan kedua harga itu menjadi tepi atas dan bawah sebuah kotak. Isi ruang di antaranya. Bagian tebal yang baru kamu gambar disebut *body* atau badan candle.
-
-Kalau saya menyembunyikan jam dan harga yang lain, apa yang bisa kamu ceritakan dari kedua tepi tadi?
-
-<details>
-<summary>Baca arah dan tinggi badan candle</summary>
-
-Harga ditutup 0,20 USD per troy ounce lebih rendah daripada pembukaan. Selisih bertandanya −0,20. Tinggi kotak yang kamu gambar adalah **0,20** atau **2 pip**.
-
-Kita menyebut candle ini *bearish* karena close lebih rendah dari open. Kalau close lebih tinggi dari open, kita menyebutnya *bullish*. Warna badan membantu kita membedakan keduanya. Warna bisa diatur, jadi periksa arti warna pada chart yang sedang kamu pakai.
-
-Kalau saya hanya memberimu kotak tanpa warna, tanpa label O dan C, kamu bisa mengukur tingginya. Kamu belum tahu tepi mana yang menjadi awal.
-
-</details>
-
-### Langkah kedua · Cari bagian yang belum tergambar
-
-Sekarang lihat kotak itu. Tepi atasnya 2.415,00. Pada detik ke-43 kita sempat melihat 2.415,30. Di mana kamu akan menaruh tambahan 0,30 tadi?
-
-Tarik garis tipis dari tengah tepi atas kotak sampai ke 2.415,30. Lalu dari tepi bawah kotak di 2.414,80, tarik garis tipis ke bawah sampai 2.413,95.
-
-Garis tipis yang menonjol keluar dari badan candle itu disebut *wick* atau sumbu. Saat kamu mendengar orang menyebut “ujung wick bawah”, arahkan perhatianmu ke harga paling rendah yang tercatat dalam periode itu.
-
-| Urutan dari atas ke bawah | Harga | Bagian yang kamu gambar |
-|---|---:|---|
-| High | 2.415,30 | Ujung sumbu atas |
-| Open | 2.415,00 | Tepi atas badan |
-| Close | 2.414,80 | Tepi bawah badan |
-| Low | 2.413,95 | Ujung sumbu bawah |
-
-Sebelum kita lanjut, coba ukur sumbu bawah. Seorang teman mendapat 1,05 dari 2.415,00 dikurangi 2.413,95. Dia sudah memakai low yang benar. Sampai ke bagian mana jarinya bergerak terlalu jauh?
-
-<details>
-<summary>Berhenti tepat saat jarimu menyentuh badan</summary>
-
-Dari low 2.413,95, kamu hanya perlu naik sampai **2.414,80**. Di situ badan candle sudah dimulai. Panjang sumbu bawah 0,85 atau 8,5 pip. Temanmu tadi ikut mengukur badan setinggi 0,20.
-
-Sekarang kita bisa memeriksa seluruh gambar dengan dua cara.
-
-- Dari ujung ke ujung, 2.415,30 − 2.413,95 = **1,35**.
-- Dari tiga bagian yang digambar, 0,30 + 0,20 + 0,85 = **1,35**.
-
-Jarak high ke low ini disebut rentang candle. Kalau hasil penjumlahanmu lebih besar, biasanya ada bagian yang ikut terukur dua kali.
-
-</details>
-
-Coba ceritakan menit itu kepada saya dalam satu kalimat. “Harga turun dua pip” dan “rentang harganya tiga belas setengah pip” bisa sama-sama benar. Yang pertama membandingkan awal dengan akhir. Yang kedua mengukur jarak antara dua harga terjauh.
-
-Kalau ada orang bilang harga menempuh tepat 13,5 pip sepanjang menit itu, coba lihat lagi lintasan dari open turun ke low, naik ke high, lalu turun ke close. Jarak high ke low saja belum memperhitungkan semua perjalanan itu.
-
-## Saya tukar tempat open dan close
-
-Saya pertahankan high dan low. Sekarang harga mulai di 2.414,80 dan berakhir di 2.415,00.
-
-Sebelum menggambar ulang, pilih bagian yang perlu diubah. Apakah ujung atasnya berpindah? Apakah panjang sumbu bawah berubah? Di tepi mana kamu sekarang menulis O?
-
-<details>
-<summary>Bandingkan kedua gambar pada skala yang sama</summary>
-
-| Bagian | Gambar pertama | Gambar kedua |
-|---|---|---|
-| Tepi atas 2.415,00 | Open | Close |
-| Tepi bawah 2.414,80 | Close | Open |
-| Sumbu atas | 0,30 | 0,30 |
-| Sumbu bawah | 0,85 | 0,85 |
-| Arah badan | Bearish | Bullish |
-
-Kotak dan kedua garis tipis tetap di tempat semula. Yang berpindah adalah label awal dan akhir. Kalau warna mengikuti arah candle, warnanya ikut berganti.
-
-Itu sebabnya saya mengajak kamu mencari **tepi badan** sebelum mengukur wick. Pada candle bullish, sumbu bawah berakhir di open. Pada candle bearish tadi, sumbu bawah berakhir di close.
-
-</details>
-
-Bagaimana kalau open dan close sama? Kedua tepi bertemu. Badannya bisa terlihat seperti garis mendatar meskipun selama satu menit harga sempat bergerak jauh. Sebaliknya, jika harga dibuka tepat di low dan ditutup tepat di high, seluruh rentang terisi badan. Kamu tidak perlu menggambar sumbu tambahan di kedua ujungnya.
-
-## Hentikan rekaman sebelum menitnya selesai
-
-Kita kembali ke rekaman asli. Saya putar mundur sampai **09.20.31**. Anggap kamu baru membuka HP saat itu. Kita sembunyikan semua harga sesudahnya.
-
-| Yang sudah terlihat | Bid |
-|---|---:|
-| Harga pertama | 2.415,00 |
-| Tertinggi sejauh ini | 2.415,00 |
-| Terendah sejauh ini | 2.413,95 |
-| Harga terbaru | 2.413,95 |
-
-Coba gambar candle-nya sekarang. Badannya turun dari 2.415,00 sampai 2.413,95. Tidak ada sumbu bawah. Di layar temanmu yang melihat hasil akhir, bagian bawah itu justru berupa sumbu panjang.
-
-Apakah salah satu HP menampilkan data yang keliru?
-
-<details>
-<summary>Majukan waktu dua belas detik</summary>
-
-Pukul **09.20.43**, Bid terbaru 2.415,30. Open masih 2.415,00. High sekarang 2.415,30. Low tetap 2.413,95.
-
-Coba pindahkan tepi badan yang mengikuti harga terbaru. Tadi tepi itu ada di bawah open. Sekarang sudah berada di atasnya. Badan yang semula turun berubah menjadi badan naik. Garis dari 2.413,95 sampai 2.415,00 sekarang menjadi sumbu bawah.
-
-Kedua HP memperlihatkan tahap yang berbeda dari candle yang sama. Saat periode masih berjalan, kolom close mengikuti harga terbaru. Kita baru bisa menetapkan close akhir setelah periodenya selesai.
-
-</details>
-
-Di titik ini, saya ingin kamu memisahkan bagian yang bisa berubah dari bagian yang sudah terkunci. Jika satu pembaruan baru masuk sebelum menit berakhir, mungkinkah high turun lagi ke 2.415,10? Bisakah low naik ke 2.414,50? Bagaimana dengan close sementara?
-
-<details>
-<summary>Periksa dengan satu pembaruan terakhir</summary>
-
-Pukul **09.20.58**, Bid turun ke 2.414,80.
-
-| WITA | High | Low | Close sementara |
-|---|---:|---:|---:|
-| 09.20.31 | 2.415,00 | 2.413,95 | 2.413,95 |
-| 09.20.43 | 2.415,30 | 2.413,95 | 2.415,30 |
-| 09.20.58 | 2.415,30 | 2.413,95 | 2.414,80 |
-
-High tetap menyimpan harga tertinggi yang sudah terjadi. High hanya bisa bertahan atau bertambah. Low hanya bisa bertahan atau turun. Harga terbaru bisa bergerak ke kedua arah. Open tetap selama kita mengikuti periode dan sumber data yang sama tanpa koreksi data.
-
-Masih ada dua detik sebelum 09.21.00. Kamu yang sedang menonton pada 09.20.58 belum tahu apakah pembaruan lain akan muncul. Setelah waktu memasuki menit berikutnya, kita periksa rekamannya. Tidak ada harga lain yang masuk pada menit tadi. Karena itu **2.414,80** menjadi close akhirnya.
-
-</details>
-
-Ada perbedaan kecil antara mengatakan “harga sekarang di atas open” dan “candle sudah ditutup di atas open”. Pada 09.20.43, pernyataan pertama benar. Kalau kamu menuliskan pernyataan kedua di jurnal pada detik itu, kamu telah mencatat hasil sebelum waktunya.
-
-## Bisakah kamu mengenali rekaman yang asli?
-
-Saya menyiapkan satu rekaman pembanding. Kali ini saya hanya menunjukkan empat harga secara berurutan dari tiap rekaman. Angka di antara titik-titik ini tidak melewati kedua batasnya.
-
-| Urutan waktu | Rekaman A | Rekaman B |
-|---|---:|---:|
-| Harga pertama | 2.415,00 | 2.415,00 |
-| Titik berikutnya | 2.413,95 | 2.415,30 |
-| Titik berikutnya lagi | 2.415,30 | 2.413,95 |
-| Harga terakhir | 2.414,80 | 2.414,80 |
-
-Gambar candle untuk A. Lalu coba ubah gambar itu supaya cocok dengan B.
-
-Apa yang harus kamu pindahkan?
-
-<details>
-<summary>Tumpuk hasil kedua gambar</summary>
-
-Tidak ada yang perlu kamu pindahkan. Open dan close membentuk badan yang sama. High dan low juga sama. Seluruh gambar berhimpit.
-
-Kita tahu A cocok dengan urutan asli karena kita masih punya catatan waktu dari Bab 04. Kalau saya hapus rekaman dan hanya menyisakan candle, bukti urutannya ikut hilang.
-
-Sekarang ingat kembali Buy Limit kita. Bahkan untuk menjawab apakah Ask sudah menyentuh 2.414,20, kamu masih perlu melihat sisi Ask. Satu candle Bid ini tidak menyimpan seluruh perubahan spread ataupun catatan transaksi broker.
-
-</details>
-
-Jadi saat melihat sumbu bawah panjang, kamu bisa mengatakan harga sempat berada jauh di bawah badan lalu pada akhir periode berada lebih tinggi dari low itu. Kamu belum tahu berapa kali harga kembali ke sana, siapa yang membeli, atau ke mana harga bergerak sesudahnya.
+## 1. Pengertian Candlestick dan OHLC
+**Candlestick** adalah bentuk grafik harga yang merangkum pergerakan pasar selama satu periode waktu tertentu (misalnya 5 menit pada M5, 15 menit pada M15, atau 1 hari pada D1) ke dalam empat angka harga bernama **OHLC**:
+- **O (*Open*):** Harga pertama saat periode candle dimulai.
+- **H (*High*):** Harga tertinggi yang sempat dicapai selama periode berjalan.
+- **L (*Low*):** Harga terendah yang sempat dicapai selama periode berjalan.
+- **C (*Close*):** Harga terakhir saat periode candle selesai dan ditutup.
+
+## 2. Bagian Utama Candlestick
+Setiap candlestick terdiri dari dua bagian visual utama:
+- **Body (Badan):** Jarak antara harga **Open** dan **Close**.
+  - **Candle Bullish (Naik):** Harga `Close > Open` (ditutup lebih tinggi dari pembukaan).
+  - **Candle Bearish (Turun):** Harga `Close < Open` (ditutup lebih rendah dari pembukaan).
+- **Wick / Shadow (Sumbu):** Garis tipis yang menghubungkan **body** ke titik **High** (sumbu atas) dan ke titik **Low** (sumbu bawah). Sumbu menunjukkan area harga yang **sempat dikunjungi, tetapi gagal dipertahankan** hingga waktu penutupan.
+
+## 3. Mengapa Satu Bentuk Candle Bisa Punya Dua Cerita Berbeda
+OHLC **tidak mencatat urutan waktu** mana yang terjadi lebih dulu di dalam satu candle—apakah *High* dibentuk lebih dulu lalu *Low*, atau *Low* lebih dulu lalu *High*.
+
+Perhatikan dua skenario pada candle M15 dengan OHLC yang persis sama: `O 2.450,00 · H 2.454,00 · L 2.449,00 · C 2.453,00`:
+- **Skenario A:** Harga turun dulu ke **2.449,00** (mengambil pembeli/likuiditas bawah), lalu naik kuat ke **2.454,00** dan ditutup di **2.453,00**.
+- **Skenario B:** Harga naik dulu ke **2.454,00**, terbanting turun ke **2.449,00**, lalu kembali naik dan ditutup di **2.453,00**.
+
+Untuk mengetahui urutan perjalanan sebenarnya, trader cukup **turun ke *timeframe* lebih kecil** (misalnya membuka tiga candle M5 di dalam satu candle M15 tersebut).
+
+## 4. Perbedaan Candle Berjalan dan Candle Selesai (Close)
+Selama sebuah periode waktu belum berakhir:
+- Nilai **Open** sudah terkunci dan tidak akan berubah.
+- Nilai **High**, **Low**, dan **Close** masih **terus berubah** setiap detik.
+- Sebuah candle yang sedang terlihat penuh sebagai *body* besar naik pada menit ke-3 bisa saja berbalik menjadi sumbu atas panjang (*rejection*) pada menit ke-5 saat ditutup.
+
+Oleh karena itu, dalam analisis struktur pasar dan validasi ICT/SMC, **keputusan penting selalu menunggu candle benar-benar selesai (*close*)** agar tidak terjebak sinyal sementara.
+
+## 5. Makna Panjang Body dan Sumbu
+| Bentuk Visual | Makna Umum |
+| --- | --- |
+| **Body besar, sumbu pendek** | Dominasi satu pihak yang kuat (dorongan impulsif / *displacement*) |
+| **Sumbu atas panjang** | Upaya naik ditolak kuat oleh penjual sebelum penutupan |
+| **Sumbu bawah panjang** | Upaya turun ditolak kuat oleh pembeli sebelum penutupan |
+| **Body sangat kecil (Doji)** | Keseimbangan sementara antara pembeli dan penjual |
+
+Satu candle selalu harus dibaca bersama **konteks lokasi dan candle di sekitarnya**, bukan dijadikan sinyal masuk secara terpisah.
 
 ## Giliran kamu memperbaiki satu gambar
 
@@ -359,7 +200,7 @@ Di Bab 06 kita akan menyatukan beberapa potongan waktu. Kita juga akan memeriksa
 
 **Rujukan**
 
-- [MetaTrader 5 · Pembentukan bar satu menit dari kuotasi](https://www.metatrader5.com/en/terminal/help/trading_advanced/price_data)
+- [MetaTrader 5 · Pembentukan candle dari data satu menit](https://www.metatrader5.com/en/terminal/help/trading_advanced/price_data)
 - [MetaTrader 5 Android · Sumber harga chart dan tampilan Ask](https://www.metatrader5.com/en/mobile-trading/android/help/chart)
 - [MQL5 · Waktu awal periode dan data OHLC](https://www.mql5.com/en/docs/constants/structures/mqlrates)
 - [Amy FX Academy · Batas informasi pada waktu simulasi](../ACADEMY_TRADING_RULES.md)

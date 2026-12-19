@@ -1,216 +1,45 @@
-# Bab 06 · Sama-sama tertulis 09.20. Kenapa candle saya belum selesai?
+# Bab 06 · Timeframe, Sesi Trading, dan Karakter XAU/USD
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 1 · Fondasi trading · Timeframe, sesi dan XAU/USD
 
-> Kita melanjutkan rekaman Bid XAU/USD dari [Bab 05](05-candlestick-dan-ohlc.md). Harga dan tiket adalah simulasi. Semua jam di layar latihan menggunakan WITA, kecuali jika ada label zona waktu lain. Tanggal contoh dipakai untuk memeriksa perbedaan jam, tanpa mengklaim harga historis pada tanggal itu.
-
-## Tahan kedua HP di waktu yang sama
-
-Jam di kedua HP menunjukkan **09.21.00**. Kamu baru selesai mencatat close 2.414,80 di candle berlabel 09.20. Di HP saya, harga masih bisa mengubah candle dengan label yang sama.
-
-Saya ingin kamu melihat sudut chart. Di dekat nama XAU/USD pada layar kamu tertulis **M1**. Di layar saya **M5**.
-
-Kalau kita menekan tombol putar lagi sekarang, satu pembaruan harga baru akan datang. Di HP mana pembaruan itu mulai mengisi candle berikutnya? Di HP mana pembaruan itu masih menggambar candle lama?
-
-<details>
-<summary>Letakkan pembaruan pukul 09.21.00 di kedua layar</summary>
-
-| Layar | Candle 09.20 mencakup | Pembaruan 09.21.00 masuk ke |
-|---|---|---|
-| M1 | 09.20 sampai sebelum 09.21 | Candle 09.21 |
-| M5 | 09.20 sampai sebelum 09.25 | Candle 09.20 |
-
-Coba baca angka 09.20 sebagai waktu **mulai**. Untuk tahu kapan catatan kita lengkap, kita masih perlu tahu lamanya periode yang diwakili setiap candle. Itulah yang disebut *timeframe*.
-
-Pada M1 kita mengumpulkan harga selama satu menit. Di M5 kita memberi waktu lima menit untuk mengisi satu candle. Walaupun kamu sudah menutup catatan menit pertama, saya masih perlu mengikuti empat menit sisanya.
-
-</details>
-
-Sekarang saya tunjuk satu pembaruan lagi, tepat pukul **09.25.00**. Kalau kamu memasukkannya sebagai close candle M5 pukul 09.20, di mana kamu akan menaruh harga pertama untuk M5 pukul 09.25?
-
-Kita tidak perlu mencatat satu pembaruan dua kali. Harga yang masuk tepat di batas itu sudah menjadi bagian periode baru. Close periode sebelumnya memakai pembaruan terakhir **sebelum** batas. Kedua harga bisa sama secara angka, tetapi bisa juga berbeda.
-
-## Saya pinjam empat menit yang belum kamu lihat
-
-Kamu sudah punya OHLC untuk M1 pukul 09.20. Saya tambahkan empat candle sesudahnya. Sekarang rekaman sudah mencapai 09.25 dan kelimanya selesai.
-
-| Mulai | Open | High | Low | Close |
-|---|---:|---:|---:|---:|
-| 09.20 | 2.415,00 | 2.415,30 | 2.413,95 | 2.414,80 |
-| 09.21 | 2.414,80 | 2.415,20 | 2.414,50 | 2.415,10 |
-| 09.22 | 2.415,10 | 2.415,80 | 2.414,90 | 2.415,55 |
-| 09.23 | 2.415,55 | 2.416,10 | 2.415,35 | 2.415,90 |
-| 09.24 | 2.415,90 | 2.416,00 | 2.415,25 | 2.415,60 |
-
-Coba gambar M5 saya dari tabel kamu. Kalau layarnya sempit, baca satu kolom setiap kali. Untuk open dan close, perhatikan urutan baris. Untuk high dan low, bandingkan seluruh isi kolom.
-
-Saya akan menyebutkan satu angka yang sering ikut terpilih, yaitu 2.414,80. Kamu ingat betapa pentingnya angka itu di akhir Bab 05. Apakah kali ini angka tersebut muncul di salah satu dari empat kolom M5?
-
-<details>
-<summary>Buka empat harga yang bertahan setelah digabung</summary>
-
-- **Open 2.415,00.** Kita mulai dari harga pertama pukul 09.20.
-- **High 2.416,10.** Puncak tertinggi ada di baris 09.23.
-- **Low 2.413,95.** Harga terendah sudah tercatat pada menit pertama.
-- **Close 2.415,60.** Ini harga terakhir dari baris 09.24.
-
-Angka 2.414,80 tadi tetap sah sebagai close M1. Pada M5, angka itu berada di tengah perjalanan. Tidak ada satu pun dari empat kolom M5 yang perlu menyimpannya.
-
-</details>
-
-Sekarang coba cerita lagi. Di M1 tadi kita mulai di 2.415,00 dan selesai di 2.414,80. Di M5 kita mulai di tempat yang sama tetapi selesai di 2.415,60. Satu badan turun, satu badan naik. Kedua gambar benar.
-
-Saya sering meminta pembaca menyebutkan dua hal saat mengatakan “candle tadi naik”. **Candle yang mulai jam berapa, dan di timeframe mana?** Tanpa keduanya, kita bisa berdebat sambil menunjuk dua potongan waktu yang berbeda.
-
-## Tiga M5 yang mana?
-
-Saya geser chart sedikit ke kiri. Kita ingin menyusun satu candle M15 berlabel **09.15**. Saya berikan empat kartu M5 yang sudah selesai pada pukul 09.30.
-
-| Kartu | Mulai | Selesai |
-|---|---|---|
-| A | 09.10 | 09.15 |
-| B | 09.15 | 09.20 |
-| C | 09.20 | 09.25 |
-| D | 09.25 | 09.30 |
-
-Kamu bisa mengambil tiga kartu berurutan dengan dua cara. A–B–C mencakup lima belas menit. B–C–D juga lima belas menit. Kenapa saya hanya bisa menerima salah satunya untuk candle yang saya minta?
-
-<details>
-<summary>Sejajarkan tepi kiri dan kanan</summary>
-
-Label 09.15 menetapkan tepi kiri. Lima belas menit kemudian kita tiba di 09.30. Hanya **B–C–D** yang persis mengisi periode itu.
-
-A–B–C juga berlangsung lima belas menit, tetapi meminjam lima menit dari periode sebelumnya dan meninggalkan lima menit terakhir yang kita perlukan.
-
-</details>
-
-Buka ketiga kartu pilihanmu. C adalah candle yang baru saja kamu susun dari lima M1.
-
-| M5 | Open | High | Low | Close |
-|---|---:|---:|---:|---:|
-| B · 09.15 | 2.414,50 | 2.415,40 | 2.414,20 | 2.415,00 |
-| C · 09.20 | 2.415,00 | 2.416,10 | 2.413,95 | 2.415,60 |
-| D · 09.25 | 2.415,60 | 2.415,85 | 2.414,30 | 2.414,60 |
-
-Kali ini saya ingin kamu menulis huruf kartu asal di samping setiap angka yang kamu pilih. Bolehkah satu kartu menyumbang high sekaligus low?
-
-<details>
-<summary>Periksa M15 pukul 09.15</summary>
-
-| Bagian | Harga | Asal |
-|---|---:|---|
-| Open | 2.414,50 | B |
-| High | 2.416,10 | C |
-| Low | 2.413,95 | C |
-| Close | 2.414,60 | D |
-
-Boleh. Kita mencari harga tertinggi dan terendah secara terpisah. Kali ini keduanya terjadi di dalam lima menit yang sama.
-
-Rentang M15 sebesar 2,15 atau 21,5 pip. Badannya hanya naik 0,10 atau 1 pip. Kalau kamu cuma melihat dua tepi badan, banyak gerakan yang baru kita ikuti tidak terlihat.
-
-</details>
-
-Masih ingat pertanyaan tentang urutan high dan low di akhir Bab 05? Dari satu M15 itu saja kita belum tahu mana yang lebih dulu. Kita turun ke M5 dan ternyata kedua ekstrem masih ada di C. Kalau berhenti di situ, jawabannya juga belum tersedia.
-
-Sekarang turun sekali lagi ke tabel M1. Low terjadi dalam menit 09.20, sedangkan high ada dalam menit 09.23. Kali ini kita punya cukup bukti bahwa low lebih dulu. Kita tahu urutannya karena kedua ekstrem sudah berada di **dua periode berbeda**.
-
-## Coba ambil keputusan dua menit lebih awal
-
-Saya putar mundur waktu ke **09.27.00**. Sekarang tutup seluruh baris D yang tadi kamu lihat. Angka akhirnya belum tersedia bagi orang yang sedang melihat pasar pada 09.27.
-
-Seorang teman menulis di jurnal, “M15 pukul 09.15 sudah ditutup naik satu pip. Saya melihatnya pukul 09.27.”
-
-Kamu tahu pada 09.30 hasilnya memang begitu. Apakah catatan itu boleh kita terima?
-
-<details>
-<summary>Periksa batas waktu tanpa memakai hasil akhirnya</summary>
-
-Pukul 09.27, B dan C sudah selesai. D baru berjalan dua menit. M15 pukul 09.15 masih memiliki tiga menit tersisa. Kita belum berhak memakai close akhir D.
-
-Kalau data lengkap, M5 terakhir yang sudah selesai berlabel **09.20**. M15 terakhir yang sudah selesai berlabel **09.00**. Kita tahu label waktunya, tetapi tidak bisa menghitung OHLC M15 pukul 09.00 dari kartu A saja.
-
-Catatan yang bisa kita pertanggungjawabkan saat itu adalah “M5 pukul 09.20 sudah selesai. M15 pukul 09.15 masih berjalan.”
-
-</details>
-
-Sekarang saya kembalikan jam ke 09.30, tetapi saya cabut kartu C dari tabel. B dan D sudah selesai. Bisakah kita mengambil high terbesar dari dua kartu yang tersisa dan menyebutnya high M15?
-
-Coba hitung. Kamu akan mendapat 2.415,85. Tadi saat C masih ada, kita menemukan 2.416,10. Hilangnya satu kartu sudah cukup untuk mengubah puncak dan dasar yang kamu lihat.
-
-Di sini kamu perlu membedakan **waktu sudah lewat** dari **data sudah lengkap**. Saat latihan meminta kamu menyusun M15 sendiri, tandai data belum lengkap jika satu bagian hilang. Jangan mengganti C dengan kartu A hanya supaya jumlahnya kembali tiga.
-
-## Dari menit ke jam
-
-Di Mapping, kamu akan sering melihat empat pilihan ini. Saya sejajarkan semuanya dengan satu waktu pengamatan, Rabu, 16 Desember 2026 pukul **09.27 WITA**. Kita anggap data lengkap. Waktu mulai mengikuti batas candle pada simulasi Amy FX Pro.
-
-| Timeframe | Lama satu candle | Sedang berjalan | Terakhir selesai |
-|---|---|---|---|
-| M5 | 5 menit | 09.25–09.30 | 09.20–09.25 |
-| M15 | 15 menit | 09.15–09.30 | 09.00–09.15 |
-| H1 | 1 jam | 09.00–10.00 | 08.00–09.00 |
-| H4 | 4 jam | 08.00–12.00 | 04.00–08.00 |
-
-Pilih satu baris dan baca dari kanan ke kiri. Kalau kamu memakai H4 yang sudah selesai, pembaruan 09.20 belum bisa ikut masuk ke dalamnya. Di M5, seluruh perjalanan 09.20 sampai sebelum 09.25 sudah bisa diperiksa.
-
-Untuk H4 pada contoh ini, Mapping membutuhkan empat bagian H1 yang lengkap. Periode 08.00–12.00 memerlukan H1 berlabel 08.00, 09.00, 10.00 dan 11.00. Kalau kamu membandingkan dengan chart dari sumber lain, periksa juga batas awal periodenya. Mengubah tulisan jam ke WITA belum tentu membuat pengelompokan empat jam dari dua penyedia menjadi sama.
-
-## Jam di layar siapa yang kita pakai?
-
-Seorang teman mengirimkan catatan bertuliskan “emas bergerak pukul 01.20”. Kamu membuka chart pada 01.20 WITA dan tidak menemukan pergerakan yang dia maksud.
-
-Saya minta kamu membalas pesannya dengan satu pertanyaan sebelum mengganti sumber data atau timeframe.
-
-<details>
-<summary>Lihat keterangan yang belum dia kirim</summary>
-
-“Jam 01.20 itu tanggal berapa dan pakai zona waktu apa?”
-
-Temanmu menjawab, “16 Desember 2026, 01.20 UTC.”
-
-WITA berada delapan jam di depan UTC. Tambahkan delapan jam dan kamu akan tiba di **16 Desember pukul 09.20 WITA**. Sekarang kita sudah punya waktu yang bisa dicari di layar latihan.
-
-Kalau dia mengirim 16 Desember pukul 18.20 UTC, kamu akan tiba di **17 Desember pukul 02.20 WITA**. Ingat ikut mengganti tanggal ketika melewati tengah malam.
-
-</details>
-
-Delapan jam tadi kita tambahkan karena sumbernya sudah menyebut UTC. Kalau kamu melihat waktu server broker, cari tahu zona waktu server untuk tanggal itu. Kalau aplikasi sudah menampilkan WITA, biarkan angkanya. Menambah delapan jam lagi justru memindahkan kamu ke peristiwa lain.
-
-## Mengapa jam New York bergeser di HP saya?
-
-Kita sudah menyamakan jam kedua layar. Sekarang coba buka dua rekaman pada jam yang sama, **19.30 WITA**, tetapi tanggalnya berbeda. Di satu layar Mapping tertulis NY Killzone. Di layar lain waktunya belum masuk jendela itu.
-
-Kamu bisa memeriksa penyebabnya tanpa melihat harga sama sekali.
-
-Di sini kita memakai istilah *sesi* untuk membicarakan waktu kegiatan pasar di suatu wilayah. Di dalam hari perdagangan, Mapping menandai beberapa rentang waktu khusus yang disebut *killzone*. Label itu membantu kita mengenali kapan sebuah peristiwa terjadi. Label tersebut tidak memberi tahu arah harga atau apakah sebuah transaksi layak dibuka.
-
-Untuk label NY Killzone, jam yang diperiksa Mapping adalah mulai 07.00 sampai sebelum 11.00 **waktu New York**. Pada sebagian tahun, New York memajukan jamnya satu jam. Perubahan musiman itu disebut *daylight saving time* atau DST. WITA tetap UTC+8.
-
-| Tanggal contoh | WITA | New York | Apakah sudah pukul 07.00 di sana? |
-|---|---|---|---|
-| 15 Juli 2026 | 19.30 | 07.30 EDT | Sudah |
-| 16 Desember 2026 | 19.30 | 06.30 EST | Belum |
-
-Saat memakai EDT, New York berada 12 jam di belakang WITA. Saat memakai EST, selisihnya 13 jam. Coba ulangi dengan jam lokal New York yang tetap, misalnya pukul 07.00. Pada bulan Juli di HP kita tertulis 19.00 WITA. Pada contoh Desember tertulis 20.00 WITA.
-
-Saya sengaja memakai dua hari Rabu agar perbedaan akhir pekan tidak ikut masuk dalam percobaan ini.
-
-### Baca label waktu di Mapping
-
-Berikut hasil pembacaan jam pada dua tanggal contoh menggunakan Mapping pro.499. Waktu di tabel sudah dalam WITA. Awal rentang termasuk, ujungnya masuk ke periode berikutnya.
-
-| Label | 15 Juli 2026 | 16 Desember 2026 |
-|---|---|---|
-| Rollover | 05.00–06.00 | 06.00–07.00 |
-| Transisi Pra-Asia | 08.00–09.00 | 08.00–09.00 |
-| Asia Killzone | 09.00–12.00 | 09.00–13.00 |
-| London Killzone | 14.00–17.00 | 15.00–18.00 |
-| NY Killzone | 19.00–23.00 | 20.00–00.00 hari berikutnya |
-
-Mungkin kamu memperhatikan sesuatu. Kalau jam bergeser satu jam, kenapa awal Asia di kedua kolom sama?
-
-Mapping memberi label khusus **Transisi Pra-Asia** sepanjang pukul 08.00 WITA. Pada contoh Juli, jam itu sudah masuk rentang Asia menurut jam New York, tetapi label transisi diperiksa lebih dulu. Akibatnya kedua contoh baru menampilkan Asia Killzone pukul 09.00 WITA. Demikian juga, label London pada versi ini dihitung dari rentang pukul 02.00 sampai sebelum 05.00 waktu New York. Gunakan tabel ini untuk membaca aplikasi pada tanggal contoh, bukan sebagai jadwal buka seluruh pasar di kota-kota tersebut.
-
-*Rollover* menandai pergantian hari perdagangan dalam model kita. Mapping menahan peluang baru pada jeda tersebut dan saat pasar akhir pekan ditandai tutup. Jam perdagangan aktual XAU/USD di akunmu juga dipengaruhi ketentuan penyedia dan hari libur. Periksa spesifikasi simbol dan pemberitahuan broker. Jangan mengisi menit yang hilang dengan harga rekaan hanya agar chart terlihat berurutan.
+## 1. Pengertian Timeframe dan Hubungannya
+**Timeframe** adalah durasi waktu yang diwakili oleh **satu batang candlestick** di grafik:
+
+| Timeframe | Durasi 1 Candle | Isi di Dalamnya | Peran Utama |
+| --- | --- | --- | --- |
+| **D1** (*Daily*) | 1 hari | 6 candle H4 | Melihat tren besar & likuiditas harian |
+| **H4** | 4 jam | 4 candle H1 | Menentukan arah utama (*HTF Bias*) |
+| **H1** | 1 jam | 4 candle M15 | Memetakan konteks & *dealing range* |
+| **M15** | 15 menit | 3 candle M5 | Menandai area pantau (*POI*) |
+| **M5** | 5 menit | 5 candle M1 | Konfirmasi & pemicu eksekusi |
+
+Semua *timeframe* menampilkan **harga pasar yang sama**, hanya berbeda tingkat ketelitiannya. Semakin besar *timeframe*, semakin bersih arah utamanya dan semakin sedikit gangguan pergerakan kecil (*noise*).
+
+## 2. Mengapa Waktu Penutupan Candle Sangat Penting
+Pada jam **09.20**, seorang trader yang membuka **M5** melihat candle `09.15–09.20` sudah **selesai**, sedangkan trader yang membuka **M15** melihat candle `09.15–09.30` **baru berjalan 5 menit** dan belum selesai.
+
+Perbedaan ini menjelaskan mengapa konfirmasi **wajib** menyebutkan *timeframe*-nya secara jelas: pernyataan "candle sudah *close* menembus *high*" di M5 **belum tentu** sudah *close* di M15 atau H1.
+
+## 3. Tiga Sesi Utama Pasar Emas (XAU/USD)
+Pasar emas bergerak hampir 24 jam selama hari kerja (Senin–Jumat), tetapi tingkat volume dan kecepatannya terbagi ke dalam tiga sesi besar. Perkiraan berikut menggunakan zona waktu **WITA (UTC+8)** *(dapat bergeser 1 jam saat pergantian musim / Daylight Saving Time di Eropa dan AS)*:
+
+| Sesi | Perkiraan Jam (WITA) | Karakter Umum XAU/USD |
+| --- | --- | --- |
+| **Asia** (Tokyo / Sydney) | ± 06.00 – 14.00 | Cenderung lebih tenang, sering membentuk rentang *sideways* (*Asia High & Asia Low*) |
+| **London** | ± 15.00 – 23.00 | Likuiditas mulai meningkat; sering menyapu *high/low* Asia sebagai gerakan awal |
+| **New York** | ± 20.00 – 04.00 | Volatilitas tertinggi, terutama saat **overlap London–New York (± 20.00 – 23.00)** dan rilis data AS |
+
+## 4. Karakter Khusus XAU/USD
+Dibandingkan pasangan mata uang utama seperti EUR/USD, emas (XAU/USD) memiliki beberapa sifat khas yang perlu dipahami sejak awal:
+- **Rentang gerak harian lebih lebar:** Pergerakan $15–$40 dalam satu hari perdagangan adalah hal yang wajar.
+- **Peka terhadap jam rilis berita AS:** Pada pukul **20.30 / 21.30 WITA** (tergantung DST), data ekonomi AS sering memicu lonjakan cepat dua arah sebelum membentuk arah sebenarnya.
+- **Sumbu (*wick*) lebih panjang:** Sapuan *high* atau *low* sebelumnya (*liquidity sweep*) sangat sering terjadi pada jam pembukaan sesi London dan New York.
+
+## 5. Cara Menggabungkan Timeframe dan Sesi
+Pendekatan kerja yang rapi pada XAU/USD selalu menggabungkan **peta besar** dan **waktu aktif**:
+1. Tandai batas sesi sebelumnya (*Previous Day High/Low* dan *Asia High/Low*).
+2. Gunakan **H4/H1** untuk memahami arah besar, lalu tunggu harga memasuki area penting pada jam aktif **London** atau **New York**.
+3. Hindari memaksakan eksekusi pada jam sepi atau beberapa menit sebelum rilis berita berdampak tinggi ketika *spread* dan volatilitas tidak terkendali.
 
 ## Latihan mandiri · Satu menit sebelum New York
 
