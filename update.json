@@ -1,23 +1,23 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.505/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.506/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Sinkronisasi cloud GitHub (github-cloud-sync.js) antara web dan Android kini mencakup priceAlerts, guidedPracticeMastery, dan readingHistory.",
-    "Peningkatan observabilitas error di jalur kritis API (scalper-setups, twelvedata, calendar) dan Mapping engine (sweep-acceptance) agar error tidak lagi gagal diam-diam.",
-    "Pembersihan cabang legacy 950329 pada workflow build-apk.yml agar pipeline rilis lebih rapi."
+    "Guard akhir pekan pada GoldWatchService agar notifikasi pemantauan XAU/USD tidak muncul saat pasar tutup.",
+    "Penyegaran Academy: penyelarasan tema lab gelap, sinkronisasi metadata 70 bab, penghapusan label draft bab 01–02, dan diagram SVG ringan untuk Level 2–5.",
+    "Peningkatan UI/UX mobile di Mapping, Market Intel (heatmap), dan Journal: target sentuh minimum 42px, batas ukuran label lebih terbaca, dan kontras kartu yang lebih bersih."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.505/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.506/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950505,
-  "latest_version_name": "2.0.0-pro.505",
+  "latest_version_code": 950506,
+  "latest_version_name": "2.0.0-pro.506",
   "mandatory": false,
   "releaseDate": "2026-12-19",
   "release_notes": [
-    "Sinkronisasi cloud GitHub (github-cloud-sync.js) antara web dan Android kini mencakup priceAlerts, guidedPracticeMastery, dan readingHistory.",
-    "Peningkatan observabilitas error di jalur kritis API (scalper-setups, twelvedata, calendar) dan Mapping engine (sweep-acceptance) agar error tidak lagi gagal diam-diam.",
-    "Pembersihan cabang legacy 950329 pada workflow build-apk.yml agar pipeline rilis lebih rapi."
+    "Guard akhir pekan pada GoldWatchService agar notifikasi pemantauan XAU/USD tidak muncul saat pasar tutup.",
+    "Penyegaran Academy: penyelarasan tema lab gelap, sinkronisasi metadata 70 bab, penghapusan label draft bab 01–02, dan diagram SVG ringan untuk Level 2–5.",
+    "Peningkatan UI/UX mobile di Mapping, Market Intel (heatmap), dan Journal: target sentuh minimum 42px, batas ukuran label lebih terbaca, dan kontras kartu yang lebih bersih."
   ],
-  "version": "2.0.0-pro.505",
-  "versionCode": 950505,
-  "sha256": "dd4907cba65509095ddc5ad74b1026f19023fd3f659b0a0d81a8484358cc2df2"
+  "version": "2.0.0-pro.506",
+  "versionCode": 950506,
+  "sha256": "9226058feed9838d8dd18824f2048517ad150b12c83ee22905a1086b04306259"
 }
