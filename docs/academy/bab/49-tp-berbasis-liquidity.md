@@ -2,27 +2,28 @@
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 7 · Risiko dan pengelolaan posisi · TP berbasis liquidity
 
-## 1. Target mana yang ditemui lebih dahulu?
-Susun level searah dari harga entry. Buang level yang sudah diambil sebelum keputusan. **TP1** memakai likuiditas valid terdekat. Level utama berikutnya dapat menjadi TP2 jika tersedia dan memenuhi syarat.
+## 1. Hubungan Likuiditas Masuk dan Likuiditas Tujuan
 
-## 2. Daftar harga untuk posisi SELL
-Entry simulasi 2.450. Di bawahnya ada low 2.448 yang sudah tersapu, SSL utuh 2.446 dan PDL utuh 2.440. Coret 2.448. Ruang pertama yang diuji adalah 4 dolar menuju 2.446. PDL tersisa sebagai calon tujuan lanjutan.
+Dalam mekanisme **Internal Range Liquidity (IRL)** dan **External Range Liquidity (ERL)**, lokasi masuk selalu menentukan tujuan keluar yang logis:
 
-Jika ruang 4 dolar gagal menutup kebutuhan RR net, catat kegagalan itu. Mengukur langsung ke PDL akan menyembunyikan hambatan pertama.
+- Masuk pada *pullback* ke dalam *dealing range* (IRL) menargetkan batas luar rentang atau level likuiditas eksternal (ERL).
+- Masuk setelah sapuan likuiditas eksternal (ERL) menargetkan area keseimbangan atau kolam likuiditas internal (IRL) di sisi berlawanan.
 
-## 3. Ada satu high sebelum tujuanmu
+Aturan penyusunan target pada model Amy FX Pro dimulai dengan mengurutkan seluruh level likuiditas yang searah dari harga masuk, lalu mencoret setiap level yang sudah tersapu sebelumnya. **TP1** wajib memakai likuiditas valid terdekat. Level utama (*main*) berikutnya dapat dijadikan **TP2** apabila tersedia. Target tidak pernah digeser secara paksa ke luar struktur hanya demi memperbesar rasio risiko terhadap imbal hasil.
 
-> Simulasi XAU/USD, WITA. Gunakan SL BUY 2.494,78 dari [Bab 48](48-atr-dan-buffer-sl.md). Berhenti pada 15.35, harga penutupan M5 2.498,20. Jangan buka candle sesudahnya.
+## 2. Daftar Harga untuk Posisi SELL
 
-Saya ingin kamu mengoreksi sebuah tiket yang saya berikan sendiri.
+Sebagai ilustrasi cepat pada XAU/USD, misalkan harga masuk simulasi SELL berada di `2.450,00`. Di bawah harga terdapat *low* `2.448,00` yang sudah tersapu, *Sell-Side Liquidity (SSL)* utuh di `2.446,00`, serta *Previous Day Low (PDL)* utuh di `2.440,00`. Level `2.448,00` dicoret karena sudah terambil. Ruang pertama yang diuji adalah jarak `4,00` menuju `2.446,00`. Apabila jarak `4,00` tersebut gagal memenuhi syarat RR net, kegagalan itu wajib dicatat; mengukur langsung ke PDL akan menyembunyikan hambatan likuiditas pertama.
 
-Di Bab 44 saya menyediakan daftar target terpisah untuk menguji selisih lima sen. Di tiket P, target terdekat yang tersedia pada daftar itu 2.504,30. Sekarang saya buka lapisan swing dari rekaman yang kita pakai untuk mempelajari konfirmasi. Kalau kita memasukkan data itu ke pemeriksaan target, apakah angka 2.504,30 masih layak ditulis di kolom pertama?
+## 3. Memeriksa Ulang *High* yang Berada di Depan Tujuan
 
-Coba cari lagi garis A yang kamu tolak sewaktu memilih pemicu MSS di Bab 41.
+> Simulasi XAU/USD, WITA. Gunakan SL BUY `2.494,78` dari [Bab 48](48-atr-dan-buffer-sl.md). Waktu pengamatan berhenti pukul `15.35` pada harga penutupan M5 `2.498,20`.
 
-## 4. Garis yang kita tolak ternyata masih berguna
+Pada [Bab 44](44-direct-entry.md), daftar target yang diberikan untuk tiket P dimulai di `2.504,30`. Namun apabila lapisan *swing* dari rekaman M5 dibuka penuh, muncul pertanyaan apakah `2.504,30` masih berhak menempati kolom TP1 ketika terdapat *high* M5 utuh di `2.499,80` (garis A yang ditolak saat memilih pemicu MSS pada [Bab 41](41-swing-minor-untuk-mss.md)).
 
-Pada pukul 15.10 ada high 2.499,80. High di kiri 2.499,60 dan di kanan 2.497,20. Puncak itu sudah terkonfirmasi. Kita memilih 2.497,80 sebagai LH pemicu yang lebih baru. Sekarang tugasmu berubah. Kita mencari liquidity yang masih ada di atas harga.
+## 4. Satu Titik Dapat Gagal untuk MSS Tetapi Sah untuk Target
+
+Pada pukul `15.10`, terbentuk *high* `2.499,80` yang diapit oleh *high* kiri `2.499,60` dan *high* kanan `2.497,20`. Puncak ini sudah terkonfirmasi. Untuk kebutuhan pemicu MSS, garis yang dipilih adalah LH lebih baru di `2.497,80`. Namun untuk kebutuhan target, periksa apakah ada *high* setelah `15.10` yang sudah menyentuh `2.499,80`:
 
 | M5 sesudah puncak | High |
 |---|---:|
@@ -31,22 +32,18 @@ Pada pukul 15.10 ada high 2.499,80. High di kiri 2.499,60 dan di kanan 2.497,20.
 | 15.25 | 2.496,90 |
 | 15.30 | 2.498,50 |
 
-Geser garis mendatar dari 2.499,80 ke kanan. Adakah satu high yang sudah menyentuhnya, termasuk candle penembus?
-
 <details>
 <summary>Buka daftar di atas harga</summary>
 
-Belum. Puncak itu masih berada 1,60 di atas close 2.498,20. Di dalam range 2.490,00–2.510,00 lokasinya termasuk internal range liquidity atau IRL. Pada sisi atas swing M5 ini kita mengenali buy-side liquidity, BSL.
+Belum ada satu pun *high* yang menyentuhnya. Puncak `2.499,80` masih berada `1,60` di atas penutupan `2.498,20`. Di dalam rentang `2.490,00–2.510,00`, lokasi tersebut merupakan *internal range liquidity* (IRL) berupa *buy-side liquidity* (BSL).
 
-Kamu benar sewaktu tidak memakai A untuk memicu MSS. Kamu juga benar ketika memasukkan A ke daftar tujuan. Satu titik bisa gagal untuk satu pekerjaan dan memenuhi pekerjaan lain.
+Titik yang ditolak sebagai pemicu MSS tetap sah dimasukkan ke dalam daftar tujuan likuiditas. Setiap elemen grafik dinilai sesuai fungsi yang sedang dikerjakan.
 
 </details>
 
-## 5. Susun daftar sebelum melihat rasio
+## 5. Mengurutkan Kandidat Sebelum Melihat Rasio
 
-Kita lengkapi lapisan lain dengan masukan simulasi yang sudah diperiksa. Swing M15 lama di 2.501,30 pernah dilalui harga sesudah terbentuk. Swing M15 di 2.503,50 masih utuh. High hari sebelumnya (PDH) 2.504,30 dan Asia High 2.506,00 juga belum tercapai. Tidak ada kandidat tambahan di antaranya.
-
-Saya tulis secara acak supaya kamu yang mengurutkan.
+Tambahkan lapisan level lain yang sudah diperiksa: *swing* M15 lama di `2.501,30` pernah dilalui harga; *swing* M15 `2.503,50` masih utuh; *Previous Day High (PDH)* `2.504,30` dan *Asia High* `2.506,00` juga masih utuh. Tabel berikut disajikan secara acak:
 
 | Sumber | Harga | Keadaan |
 |---|---:|---|
@@ -57,123 +54,115 @@ Saya tulis secara acak supaya kamu yang mengurutkan.
 | Swing M15 | 2.503,50 | Utuh |
 | Swing low M5 | 2.495,40 | Di bawah |
 
-Mulai dari harga penutupan, berjalanlah ke arah BUY. Coret yang berada di sisi yang salah dan yang sudah terambil. Tulis harga pertama yang kamu jumpai.
+Berjalanlah dari harga penutupan `2.498,20` ke arah BUY. Coret level yang berada di sisi yang salah atau sudah terambil, lalu urutkan dari paling dekat hingga paling jauh.
 
 <details>
 <summary>Buka urutan dari dekat ke jauh</summary>
 
-2.499,80 → 2.503,50 → 2.504,30 → 2.506,00.
+Urutan level valid searah BUY: `2.499,80 → 2.503,50 → 2.504,30 → 2.506,00`.
 
-Tuliskan **TP1 di 2.499,80**. Take Profit pertama memakai liquidity valid terdekat searah. Swing M5 yang masih utuh bisa mendahului level utama yang mudah terlihat dari jauh.
-
-Jika kamu memilih PDH, coba kecilkan dulu label nama dan pertahankan harga. Perjalanan dari 2.498,20 ke PDH akan melewati dua kandidat yang masih ada di depan kita.
+Oleh karena itu **TP1 berada di `2.499,80`**. Likuiditas M5 yang masih utuh tetap mendahului level utama yang lebih jauh. Memilih PDH sebagai TP1 berarti melewati dua hambatan likuiditas yang sudah nyata di depan harga.
 
 </details>
 
-Sekarang pertimbangkan **TP2**. Kita tidak otomatis mengambil elemen kedua dalam daftar. Sesudah TP1, cari level berikut yang ditandai **utama** oleh model. Pada latihan ini swing M15 2.503,50 berada di dalam range dan berperan sebagai level internal biasa. PDH dan Asia High termasuk utama. Jadi kandidat TP2 pertama adalah **2.504,30**.
+Pemilihan **TP2** tidak otomatis mengambil urutan kedua dalam daftar. Setelah TP1, model mencari level berikutnya yang berstatus **utama**. Dalam latihan ini, *swing* M15 `2.503,50` berperan sebagai level internal biasa, sedangkan PDH dan Asia High berstatus utama. Dengan demikian kandidat TP2 pertama adalah **`2.504,30`**. Penyusunan pasangan target belum berarti tiket otomatis layak masuk.
 
-Kita baru menyusun pasangan sasaran. Tiket entry masih bisa gagal. Jangan mencatat dua target itu sebagai posisi berjalan.
+## 6. Mengapa Level yang Lebih Jauh Tidak Boleh Dipaksakan
 
-## 6. Mengapa kita tidak langsung memakai yang lebih jauh?
+Periksa rasio bersih menuju `2.499,80` dengan biaya model `0,35` dan SL `2.494,78`:
 
-Buka angka simulator dengan biaya 0,35. Pertahankan SL 2.494,78.
-
-| Harga yang diuji | RR net ke 2.499,80 |
+| Harga masuk yang diuji | RR net ke 2.499,80 |
 |---|---:|
-| Close 2.498,20 | 0,33 |
-| Tengah body 2.497,20 | 0,81 |
-| Retest 2.497,80 | 0,49 |
+| Close `2.498,20` | 0,33 |
+| Tengah body `2.497,20` | 0,81 |
+| Retest `2.497,80` | 0,49 |
 
-Ketiganya kurang dari 1,5. Candle kanan untuk FVG belum tersedia. Apa yang akan kamu tulis pada pukul 15.35?
+Ketiga kandidat berada di bawah ambang `1,5`, sementara *candle* kanan pembentuk FVG belum tersedia.
 
 <details>
 <summary>Bandingkan dengan tiket P</summary>
 
-Di sini ada konfirmasi M5 yang sah, tetapi belum ada rencana entry layak. Hasilnya **CONFIRMED tanpa entry**. Pada daftar P yang sengaja dipisahkan, harga acuan bisa memenuhi rasio karena daftar dimulai di 2.504,30.
+Pada data lengkap pukul `15.35`, konfirmasi M5 sah tetapi belum ada rencana masuk yang memenuhi rasio. Keputusan yang benar adalah **`CONFIRMED` tanpa entry**. Pada daftar P yang disederhanakan sebelumnya, tiket dapat lolos semata-mata karena daftar dimulai di `2.504,30`.
 
-Ketika menilai rangkaian yang memuat high utuh 2.499,80, kita wajib memasukkan high itu. Menyalin keputusan P ke sini akan menyembunyikan informasi yang sekarang sudah tersedia.
+Menghapus penghalang `2.499,80` dari catatan lama hanya karena kelak berhasil ditembus merupakan bias hasil belakang (*hindsight bias*). Jika level tersebut terambil pada waktu mendatang, pemeriksaan harus dibuat ulang sesuai data dan jam yang baru.
 
 </details>
 
-Kalau nanti high itu terambil, apakah kita cukup mencoretnya dan menjalankan kembali keputusan 15.35? Lihat jam. Data, harga dan kesempatan yang tersedia sudah berubah. Buat pemeriksaan baru pada waktunya. Kita tidak menghapus penghalang dari catatan lama hanya karena tahu apa yang terjadi belakangan.
+## 7. Penggabungan Satu Harga dengan Dua Nama dan Bukti Sapuan
 
-## 7. Satu harga dengan dua nama
+Apabila *swing* M5 dan PDH sama-sama menunjuk angka `2.504,30`, keduanya berada di satu titik harga yang sama. Dalam daftar Mapping, harga yang identik setelah pembulatan digabung menjadi satu level dengan mempertahankan penanda *utama* bila tersedia. Dengan demikian, tidak boleh dibuat TP1 dan TP2 terpisah dari satu angka harga yang sama.
 
-Bayangkan sebuah swing M5 dan PDH sama-sama tercatat di 2.504,30. Coba gambar kedua garis pada skala yang sama. Berapa kali harga perlu mencapai 2.504,30 untuk menyentuh keduanya?
+Untuk status pengambilan level likuiditas, sentuhan ujung *wick* sudah memadai. Apabila *high* berikutnya menyamai *high* acuan, BSL tersebut sudah terambil tanpa perlu menunggu penutupan *body*. Aturan simetris berlaku pada sisi *low* untuk SSL.
 
-Satu kali. Pada daftar Mapping, harga yang sama sesudah pembulatan digabung dan penanda utama dipertahankan bila tersedia. Kamu tidak mendapatkan TP1 dan TP2 berbeda dari dua nama pada satu harga.
+## Praktik · Menyusun Target ke Arah SELL
 
-Untuk level yang sudah terbentuk, perhatikan wick sesudahnya. Bila high kemudian menyamai high acuan, level atas itu sudah terambil dalam model. Kita tidak mensyaratkan close di atasnya seperti ketika memeriksa break struktur. Di sisi bawah, low yang menyamai low acuan juga cukup.
-
-## Praktik · turun dari harga SELL
-
-Simulasi terpisah pukul 20.35. Harga 2.530,00. Konfirmasi SELL sah. Semua level di tabel sudah diketahui. Tidak ada kandidat lain. Tentukan TP1 dan calon TP2 sebelum menilai rasio.
+Simulasi terpisah pukul `20.35` pada harga `2.530,00` dengan konfirmasi SELL yang sah. Seluruh level yang diketahui tercantum di bawah:
 
 | Level | Harga | Keterangan |
 |---|---:|---|
 | PDL | 2.521,00 | Utama, utuh |
 | SSL M5 | 2.527,00 | Utuh |
-| Asia Low | 2.529,00 | Sudah disamai low baru |
+| Asia Low | 2.529,00 | Sudah disamai *low* baru |
 | SSL M15 | 2.525,50 | Internal, utuh |
 | BSL M5 | 2.531,00 | Utuh |
 
-Tuliskan dua coretan beserta alasannya, urutan yang masih berlaku, TP1, dan TP2. Kemudian anggap PDL sudah terambil pada riwayat sebelum low internal yang baru terbentuk. Sisanya tetap seperti tabel. Apa yang berubah?
+Tuliskan dua level yang dicoret beserta alasannya, urutan yang masih berlaku, TP1, calon TP2, serta perubahan yang terjadi apabila PDL ternyata sudah terambil lebih dahulu sebelum *low* internal terbentuk.
 
 <details>
 <summary>Cocokkan lima bukti</summary>
 
-1. BSL di atas harga salah sisi untuk tujuan SELL. Asia Low sudah disamai sehingga terambil.
-2. Urutan dari dekat adalah 2.527,00, kemudian 2.525,50 dan 2.521,00. Untuk SELL kita berjalan dari angka lebih tinggi ke lebih rendah.
-3. TP1 di 2.527,00.
-4. PDL, low hari sebelumnya, merupakan level utama berikutnya. Calon TP2 di 2.521,00.
-5. Pada salinan tanpa PDL tersisa dua level internal. Pertahankan TP1, kosongkan TP2. Satu target bisa diperiksa kelayakannya sendiri.
+1. BSL M5 berada di atas harga sehingga salah sisi untuk SELL; Asia Low sudah disamai sehingga berstatus terambil.
+2. Urutan valid dari terdekat ke terjauh: `2.527,00 → 2.525,50 → 2.521,00`.
+3. TP1 ditetapkan pada **`2.527,00`**.
+4. PDL merupakan level utama berikutnya sehingga calon TP2 berada di **`2.521,00`**.
+5. Apabila PDL sudah terambil sebelumnya, hanya dua level internal yang tersisa; pertahankan TP1 di `2.527,00` dan kosongkan TP2.
 
-Sasaran empat dari lima. Kalau kamu memilih 2.525,50 sebagai TP2, tandai kolom utama dulu. Jika kamu menukar TP1 dan PDL, letakkan penggaris mulai dari 2.530,00 lalu turunkan pelan-pelan.
+Sasaran latihan minimal empat dari lima bukti. Bila `2.525,50` sempat tertulis sebagai TP2, periksa kembali kolom status *utama*.
 
 </details>
 
 ## Uji paham Bab 49
 
-**1.** Swing terdekat masih valid tetapi membuat RR net kurang dari syarat. Apa yang diperiksa dulu?
+**1.** *Swing* terdekat masih valid tetapi membuat RR net kurang dari syarat. Apa langkah pertama yang tepat?
 
-- **A.** Menghapus swing tersebut.
+- **A.** Menghapus *swing* tersebut.
 - **B.** Mengganti namanya menjadi TP2.
-- **C.** Kelayakan harga entry lain yang diizinkan dengan TP1 tetap.
+- **C.** Memeriksa kelayakan harga entry lain yang diizinkan dengan TP1 tetap.
 
 <details>
 <summary>Periksa 1</summary>
 
-**C.** Jika tak ada harga layak, simpan keputusan tanpa entry.
+**C.** Bila tidak ada harga masuk yang memenuhi syarat, simpan keputusan tanpa entry.
 
 </details>
 
-**2.** High berikutnya persis menyamai high acuan. Bagaimana status liquidity atas itu?
+**2.** *High* berikutnya persis menyamai *high* acuan. Bagaimana status likuiditas atas tersebut?
 
 - **A.** Sudah terambil.
-- **B.** Masih utuh sampai body lewat.
+- **B.** Masih utuh sampai *body* menembus.
 - **C.** Berubah menjadi SL.
 
 <details>
 <summary>Periksa 2</summary>
 
-**A.** Sentuhan ekstrem sudah cukup untuk pemeriksaan ini.
+**A.** Sentuhan ekstrem sudah cukup untuk menandai level likuiditas sebagai terambil.
 
 </details>
 
-**3.** Sesudah TP1 tersisa satu level internal biasa dan satu level utama lebih jauh. Mana kandidat TP2?
+**3.** Sesudah TP1, tersisa satu level internal biasa dan satu level utama yang lebih jauh. Manakah kandidat TP2?
 
 - **A.** Selalu level internal.
-- **B.** Level utama berikut yang valid.
-- **C.** Keduanya digabung ke tengah.
+- **B.** Level utama berikutnya yang valid.
+- **C.** Keduanya digabung ke titik tengah.
 
 <details>
 <summary>Periksa 3</summary>
 
-**B.** Kriteria tujuan lanjutan berbeda dari pemilihan tujuan pertama.
+**B.** Pemilihan TP2 mensyaratkan status level *utama*.
 
 </details>
 
-**4.** Dua sumber menunjuk harga sama. Berapa harga sasaran berbeda yang tersedia dari keduanya?
+**4.** Dua nama sumber menunjuk satu harga identik. Berapa target berbeda yang tersedia?
 
 - **A.** Dua.
 - **B.** Nol.
@@ -182,30 +171,28 @@ Sasaran empat dari lima. Kalau kamu memilih 2.525,50 sebagai TP2, tandai kolom u
 <details>
 <summary>Periksa 4</summary>
 
-**C.** Nama sumber bisa berbeda pada harga yang sama.
+**C.** Dua label pada satu harga yang sama digabung menjadi satu titik target.
 
 </details>
 
-**5.** Tidak ada target utama lanjutan. Apa yang ditulis di TP2?
+**5.** Tidak ada target utama lanjutan setelah TP1. Apa yang ditulis pada kolom TP2?
 
 - **A.** Kosong.
 - **B.** Dua kali jarak TP1.
-- **C.** Harga acak sesudah TP1.
+- **C.** Harga acak setelah TP1.
 
 <details>
 <summary>Periksa 5</summary>
 
-**A.** TP2 bersifat opsional dan memerlukan level yang tersedia.
+**A.** TP2 bersifat opsional dan hanya diisi bila ada level utama valid yang tersedia.
 
 </details>
 
-Sasaran teori empat dari lima, terpisah dari susunan target SELL.
+Catat nilai teori terpisah dari praktik penyusunan target SELL dengan sasaran minimal empat dari lima.
 
-## Bawa tiket baru yang lebih sederhana
+## Melanjutkan ke Perhitungan Rasio Bersih
 
-Di Bab 50 kita memakai BUY 2.400,00, SL 2.398,00 dan liquidity pertama 2.404,00. Ada level utama berikut di 2.407,50. Sekilas kita mempertaruhkan dua untuk mengejar empat. Dengan biaya 0,35, apakah potensi bersihnya masih dua kali risiko?
-
----
+Pada [Bab 50](50-rr-setelah-biaya.md), pengujian memakai tiket sederhana BUY `2.400,00`, SL `2.398,00`, likuiditas pertama `2.404,00`, dan level utama berikutnya `2.407,50`. Secara jarak kasar, potensi terlihat dua kali risiko. Setelah biaya `0,35` dimasukkan ke kedua kemungkinan akhir, apakah rasio bersihnya masih dua kali risiko?
 
 <details>
 <summary>Catatan untuk perancang latihan dan pemeriksa materi</summary>

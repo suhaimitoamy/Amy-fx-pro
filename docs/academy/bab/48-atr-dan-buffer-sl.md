@@ -2,136 +2,127 @@
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 7 · Risiko dan pengelolaan posisi · ATR dan buffer SL
 
-## 1. Mengubah volatilitas menjadi jarak
-**Average True Range (ATR)** merangkum ukuran gerakan dalam satuan harga. Pada XAU/USD, ATR 2,00 berarti jarak dua dolar per troy ounce. Mapping menggunakan 30% ATR sebagai buffer awal, kemudian membatasinya antara 0,40 dan 1,50.
+## 1. Mengubah Volatilitas Menjadi Ruang Bernapas
 
-## 2. Mengapa ATR dua kali lipat belum tentu menggandakan buffer?
-Uji tiga keadaan pada high SELL 2.430.
+**Average True Range (ATR)** mengukur rata-rata rentang pergerakan harga dalam satu candle. Pada instrumen XAU/USD, nilai ATR `2,00` berarti rata-rata rentang gerak bernilai dua dolar AS per troy ounce.
 
+Dalam praktik eksekusi, Stop Loss yang dipasang tepat di *tick* terendah *order block* atau ujung *wick* rawan tersentuh oleh lonjakan sesaat (*wick out*), *slippage*, atau perbedaan kecil kuotasi antar penyedia likuiditas. Oleh sebab itu, batas risiko memerlukan ruang bernapas (*breathing room*) di luar ekstrem struktur. Model Amy FX Pro menetapkan buffer awal sebesar **30% dari ATR**, kemudian membatasinya di dalam rentang **`0,40` hingga `1,50`**.
 
+## 2. Mengapa ATR Dua Kali Lipat Tidak Selalu Menggandakan Buffer
 
-## 3. Dari mana jarak 0,62 itu datang?
+Misalkan sebuah posisi SELL memiliki *high* asal `2.430,00`. Pada ATR yang sangat kecil, hasil `30% × ATR` bisa jatuh di bawah `0,40` sehingga tetap dinaikkan ke batas minimum. Sebaliknya, pada ATR yang sangat besar, hasil `30% × ATR` bisa melampaui `1,50` sehingga tetap ditahan pada batas maksimum. Dengan demikian, hubungan antara ATR dan buffer hanya bersifat sebanding di dalam rentang aktifnya (`1,33` sampai `5,00` untuk ATR mentah).
 
-> Simulasi XAU/USD, WITA. Garis asal [Bab 47](47-structural-stop-loss.md) tetap di tempatnya. Semua jarak harga diukur dalam USD per troy ounce.
+## 3. Dari Mana Jarak `0,62` Berasal?
 
-Gambar garis di 2.495,40. Lalu bayangkan saya meletakkan SL tepat di garis itu. Kalau harga kembali menyamai low lama dengan ujung wick, apa yang terjadi pada posisi BUY dalam simulasi?
+> Simulasi XAU/USD, WITA. Garis asal dari [Bab 47](47-structural-stop-loss.md) tetap dipakai. Semua jarak harga dinyatakan dalam USD per troy ounce.
 
-Model sudah menghitung sentuhan SL. Bahkan sebelum harga membuat low yang lebih rendah, posisi dapat selesai. Itulah perbedaan praktis antara menandai ekstrem dan memberi ruang di luarnya.
+Apabila SL diletakkan tepat di garis asal `2.495,40`, sentuhan ujung *wick* yang hanya menyamai *low* lama sudah cukup menghentikan posisi BUY di dalam simulasi sebelum harga benar-benar mencetak *low* baru. Memperluas ruang satu dolar penuh memang memperkecil risiko *wick out*, tetapi memperbesar kerugian uang ketika skenario salah. Karena itu, besarnya tambahan jarak harus ditentukan secara konsisten melalui aturan model sejak tiket dibuat.
 
-Sekarang geser SL satu dolar ke bawah. Ruang memang bertambah. Dengan entry dan volume sama, potensi kerugian jika SL tercapai juga bertambah. Jadi pertanyaan kita hari ini cukup spesifik. **Berapa ruang yang memang diberikan oleh model pada saat tiket dibuat?**
+## 4. Memilih Nilai ATR yang Tepat Sebelum *Break*
 
-## 4. Pakai kembali penggaris pukul 15.30
-
-Konfirmasi BUY baru lengkap pukul 15.35. Pada saat itu ada dua angka ATR yang bisa kamu temukan jika membuka riwayat.
+Konfirmasi BUY pada tiket P baru lengkap pukul `15.35`. Pada saat itu, dua nilai ATR terlihat di riwayat:
 
 | Akhir data M5 | ATR14 kira-kira |
 |---|---:|
 | 15.30 | 2,07883 |
 | 15.35 | 2,10892 |
 
-Mana yang kamu pakai untuk menilai displacement di Bab 42? Pertahankan pilihan itu. Tiket menyimpan ukuran sebelum candle penembus. Kita akan memakai angka yang sama untuk buffer awal.
+Pengukuran *displacement* pada [Bab 42](42-displacement.md) menggunakan nilai ATR sebelum candle penembus (`15.30`). Tiket menyimpan penggaris yang sama untuk menghitung buffer awal:
 
-Ambil **30% dari ATR** tadi. Cara menghitungnya dengan kalkulator HP cukup mengalikan 2,07883 dengan 0,30. Hasilnya sekitar 0,623649. Tahan dulu hasil itu sebelum membulatkan.
+- Perhitungan mentah: `2,07883 × 0,30 = 0,623649`.
+- Nilai ini ditahan sebelum dibulatkan untuk diuji terhadap batas bawah dan batas atas.
 
-## 5. Ada batas di kedua ujung penggaris
+## 5. Menguji Batas Rentang dan Memeriksa Arah
 
-Mapping memberi ruang paling kecil 0,40 dan paling besar 1,50. Coba tempatkan 0,623649 di antara dua angka itu. Karena masih di dalamnya, kita bisa memakai hasil hitungan tadi. Setelah dibulatkan ke dua desimal, buffer **0,62**.
+Batas bawah model adalah `0,40` dan batas atasnya `1,50`. Karena `0,623649` berada di dalam rentang tersebut, nilainya langsung digunakan dan dibulatkan dua desimal menjadi **`0,62`**.
 
-Sekarang letakkan ujung atas penggaris di 2.495,40 dan bentangkan ke bawah. Kamu mendapat **2.495,40 − 0,62 = 2.494,78**.
+Untuk posisi BUY, buffer dikurangkan dari *low* asal:
 
-Tutup angka asal dan coba periksa balik. Dari 2.494,78 naik 0,62 kembali ke 2.495,40. Itulah pemeriksaan sederhana untuk menangkap kesalahan tanda sebelum mengisi tiket.
+`2.495,40 − 0,62 = 2.494,78`
+
+Pemeriksaan balik sederhana dapat dilakukan sebelum tiket disimpan: `2.494,78 + 0,62 = 2.495,40`. Langkah ini mencegah kesalahan tanda tambah dan kurang saat menentukan harga SL.
 
 <details>
-<summary>Bagaimana jika kamu mendapat 2.494,77?</summary>
+<summary>Mengapa perhitungan lain bisa menghasilkan 2.494,77?</summary>
 
-Coba lihat jam di bawah angka ATR. Jika kamu menggunakan 2,10892, hasil perkaliannya sekitar 0,63268. Buffer menjadi 0,63. Arah penguranganmu sudah benar. Penggarismu sudah memasukkan candle yang tadi kita nilai.
-
-Ulangi dengan riwayat sampai 15.30. Kita perlu bisa menjelaskan mengapa dua perhitungan berbeda satu sen walaupun memakai garis low yang sama.
+Angka `2.494,77` muncul apabila perhitungan memakai ATR akhir `15.35` (`2,10892 × 0,30 ≈ 0,63268`, dibulatkan `0,63`). Arah pengurangannya sudah benar, tetapi riwayat ATR sudah memasukkan candle penembus yang sedang dinilai. Pengulangan dengan data sampai `15.30` mengembalikan selisih satu sen tersebut.
 
 </details>
 
-## 6. Geser ATR, jangan geser low
+## 6. Menggeser ATR Tanpa Mengubah *Low* Asal
 
-Saya akan membekukan low 2.495,40 dan hanya mengganti ukuran gerak pada tiga kartu. Ini percobaan hitung terpisah. Tidak perlu mengarang tiga riwayat candle baru atau menilai ulang konfirmasinya.
+Untuk memahami perilaku batas bawah dan batas atas, *low* asal dibekukan di `2.495,40` lalu ATR diganti pada tiga skenario terpisah tanpa mengubah konfirmasi awal:
 
-| Kartu | ATR | 30% sebelum batas |
+| Kartu kondisi | ATR | 30% sebelum batas |
 |---|---:|---:|
 | Tenang | 0,80 | 0,24 |
 | Tengah | 3,26 | 0,978 |
 | Lebar | 6,80 | 2,04 |
 
-Pilih pada kartu mana kita menaikkan hasil, membiarkannya dalam rentang atau menurunkannya. Baru setelah itu hitung lokasi SL BUY tiap kartu.
+Tentukan kartu mana yang dinaikkan ke batas minimum, dibiarkan di dalam rentang, dan diturunkan ke batas maksimum, lalu hitung lokasi SL BUY tiap kartu.
 
 <details>
 <summary>Tarik garis SL untuk ketiga keadaan</summary>
 
-| Kartu | Buffer | SL BUY |
+| Kartu kondisi | Buffer final | SL BUY |
 |---|---:|---:|
 | Tenang | 0,40 | 2.495,00 |
 | Tengah | 0,98 | 2.494,42 |
 | Lebar | 1,50 | 2.493,90 |
 
-Di kartu tenang, kalau kita selalu mengikuti 30% mentah, ruang di luar low menyusut menjadi 0,24. Batas bawah menjaga ruang minimum pada model ini. Di kartu lebar, batas atas menghentikan penambahan buffer pada 1,50. Yang dibatasi hanya tambahan di luar ekstrem.
-
-Pada kartu tenang angka SL kebetulan sama dengan tepi jauh POI contoh lama. Geser ATR ke kartu tengah. Tepi POI tetap, SL berpindah. Kesamaan pada kartu pertama tidak berarti mesin menyalin harga tepi POI.
+Pada kartu **tenang**, batas bawah `0,40` mencegah ruang di luar ekstrem menyusut terlalu tipis. Pada kartu **lebar**, batas atas `1,50` menahan penambahan buffer meskipun volatilitas sangat tinggi. Perlu diperhatikan bahwa angka `2.495,00` pada kartu tenang hanya kebetulan sama dengan tepi jauh POI contoh lama; ketika ATR digeser ke kartu tengah, tepi POI tetap sedangkan SL berpindah.
 
 </details>
 
-Sekarang perhatikan kartu lebar. Kalau entry simulasi di 2.498,20 dan SL 2.493,90, seberapa jauh harga bisa bergerak ke SL? Selisihnya **4,30**. Jadi 1,50 tidak membatasi seluruh jarak risiko, apalagi seluruh kerugian akun. Jarak antara entry dan ekstrem sudah ada sebelum buffer ditambahkan.
+Pada kartu **lebar**, dengan harga masuk simulasi `2.498,20` dan SL `2.493,90`, jarak risiko total mencapai **`4,30`**. Artinya, batas maksimum `1,50` hanya membatasi ruang tambahan di luar ekstrem, bukan membatasi seluruh jarak SL dari entry ataupun total kerugian akun. Nilai `0,40` dan `1,50` merupakan parameter model Amy FX Pro, bukan syarat minimum semua broker ataupun jaminan harga eksekusi.
 
-Nilai ini parameter Amy FX Pro. Jangan membacanya sebagai persyaratan minimum semua broker atau jaminan harga pengisian.
+## 7. Dua *Low* Identik dengan Harga SL Berbeda
 
-## 7. Dua low identik dengan tiket berbeda
-
-Kembali sebentar ke percobaan Bab 47. Pada salinan pertama, low 2.495,19 terjadi di candle penembus 15.30. Pada salinan kedua, low yang sama muncul lebih awal pukul 15.00. Keduanya menghasilkan asal 2.495,19.
-
-Apakah harga SL juga pasti sama?
+Kembali ke dua percobaan pada [Bab 47](47-structural-stop-loss.md). Salinan pertama menempatkan *low* `2.495,19` pada candle penembus `15.30`, sedangkan salinan kedua menempatkannya lebih awal pukul `15.00`. Keduanya menghasilkan harga asal sama (`2.495,19`). Periksa apakah harga SL akhirnya juga identik.
 
 <details>
-<summary>Buka penggaris dari kedua riwayat</summary>
+<summary>Buka perbandingan ATR dari kedua riwayat</summary>
 
-| Waktu low | ATR sebelum break | Buffer |
+| Waktu *low* | ATR sebelum *break* | Buffer final |
 |---|---:|---:|
 | 15.30 | 2,07883 | 0,62 |
 | 15.00 | 2,22726 | 0,67 |
 
-Low pada candle penembus ikut menentukan ekstrem, tetapi tidak masuk ke ATR sebelumnya. Hasil pertama 2.495,19 − 0,62 = **2.494,57**.
+*Low* pada candle penembus ikut menentukan ekstrem asal, tetapi tidak masuk ke perhitungan ATR sebelum *break*. Salinan pertama menghasilkan `2.495,19 − 0,62 =` **`2.494,57`**.
 
-Low pukul 15.00 sudah menjadi bagian dari riwayat yang mengubah ATR. Hasil kedua 2.495,19 − 0,67 = **2.494,52**.
-
-Kalau kamu menyimpan hanya angka low tanpa jam, selisih 0,05 ini akan terasa seperti kesalahan hitung.
+*Low* pukul `15.00` sudah menjadi bagian dari riwayat pembentuk ATR sebelumnya. Salinan kedua menghasilkan `2.495,19 − 0,67 =` **`2.494,52`**. Tanpa menyimpan jam kejadian ekstrem, selisih `0,05` ini mudah disalahartikan sebagai kekeliruan hitung.
 
 </details>
 
-Setelah tiket ada, jangan menghitung ulang SL awal setiap muncul ATR baru saat menunggu harga kembali. Kita akan belajar kapan SL boleh bergerak sesudah posisi berjalan. Aturannya memerlukan bukti tersendiri.
+Setelah tiket dibuat, nilai SL awal tidak boleh dihitung ulang setiap kali muncul ATR baru saat menunggu harga kembali ke area masuk. Perubahan SL baru dapat dilakukan sesudah posisi berjalan dan syarat strukturalnya terpenuhi.
 
-## Praktik · periksa tiket SELL yang tertukar
+## Praktik · Memeriksa Tiket SELL yang Terbalik
 
-Gunakan high asal 2.561,00 dari ujian pukul 19.45. ATR sebelum break sekitar 2,00. Seseorang menulis SL 2.560,40. Periksa besar buffer, letak yang salah dan harga yang benar. Kemudian uji lagi dengan ATR 0,80 dan 6,80. Anggap semua kartu memakai high asal yang sama.
+Gunakan *high* asal `2.561,00` dari ujian pukul `19.45` dengan ATR sebelum *break* sekitar `2,00`. Sebuah catatan menuliskan SL `2.560,40`. Periksa besar buffer, kesalahan arah, harga yang tepat, lalu uji kembali dengan ATR `0,80` dan `6,80` pada *high* asal yang sama.
 
 <details>
 <summary>Cocokkan lima bagian koreksi</summary>
 
-1. Sekitar 2,00 × 0,30 memberi 0,60 setelah pembulatan, masih di antara batas.
-2. Harga 2.560,40 terletak 0,60 **di bawah** high. Besar selisihnya tepat, arahnya terbalik.
-3. SELL menambah buffer sehingga SL **2.561,60**.
-4. ATR 0,80 memakai buffer minimum 0,40. SL 2.561,40.
-5. ATR 6,80 memakai maksimum 1,50. SL 2.562,50.
+1. Perkalian `2,00 × 0,30` menghasilkan buffer **`0,60`** yang masih berada di dalam rentang batas.
+2. Harga `2.560,40` terletak `0,60` **di bawah** *high* asal; besar jarak sudah benar tetapi arahnya terbalik.
+3. Posisi SELL menambahkan buffer ke atas sehingga SL yang tepat adalah **`2.561,60`**.
+4. Pada ATR `0,80`, buffer dinaikkan ke batas minimum `0,40` sehingga SL menjadi **`2.561,40`**.
+5. Pada ATR `6,80`, buffer ditahan pada batas maksimum `1,50` sehingga SL menjadi **`2.562,50`**.
 
-Target empat dari lima. Jika letak SL terbalik, gambar high sebelum memegang kalkulator. Ulangi dengan high baru 2.563,20 dan ATR 3,26. Apakah hasilmu di atas atau di bawah high?
+Target latihan minimal empat dari lima poin. Jika arah masih tertukar, gambar posisi *high* terlebih dahulu sebelum menghitung. Sebagai latihan tambahan, hitung SL SELL untuk *high* baru `2.563,20` dan ATR `3,26`.
 
 </details>
 
 <details>
 <summary>Periksa tiket pengulangan</summary>
 
-Buffer 0,978 menjadi 0,98. Tambahkan ke high untuk memperoleh **2.564,18**. Selisih terhadap 2.563,20 positif 0,98.
+`3,26 × 0,30 = 0,978`, dibulatkan menjadi `0,98`. Tambahkan ke *high* asal: `2.563,20 + 0,98 =` **`2.564,18`**. Selisih terhadap `2.563,20` bernilai positif `0,98`.
 
 </details>
 
 ## Uji paham Bab 48
 
-**1.** Angka ATR apa yang dipakai untuk buffer SL awal?
+**1.** Nilai ATR manakah yang dipakai untuk menghitung buffer SL awal?
 
 - **A.** ATR M5 sebelum candle konfirmasi.
 - **B.** ATR terbaru kapan pun jurnal dibaca.
@@ -140,69 +131,67 @@ Buffer 0,978 menjadi 0,98. Tambahkan ke high untuk memperoleh **2.564,18**. Seli
 <details>
 <summary>Periksa 1</summary>
 
-**A.** Gunakan nilai yang menyertai pemeriksaan dorongan.
+**A.** Gunakan nilai ATR yang sama dengan saat menilai kekuatan dorongan.
 
 </details>
 
-**2.** ATR 1,00. Berapa tambahan yang dipakai?
+**2.** Jika ATR bernilai `1,00`, berapa buffer tambahan yang diterapkan?
 
-- **A.** 1,00.
-- **B.** 0,30.
-- **C.** 0,40.
+- **A.** `1,00`.
+- **B.** `0,30`.
+- **C.** `0,40`.
 
 <details>
 <summary>Periksa 2</summary>
 
-**C.** Hasil mentah 0,30 dinaikkan ke minimum.
+**C.** Hasil mentah `0,30` berada di bawah batas bawah sehingga dinaikkan ke `0,40`.
 
 </details>
 
-**3.** ATR 5,00 dan 7,00. Apa yang terjadi pada buffer?
+**3.** Apa yang terjadi pada buffer ketika ATR bernilai `5,00` dibandingkan `7,00`?
 
-- **A.** Selalu berbeda 0,60.
-- **B.** Keduanya 1,50.
-- **C.** Keduanya 0,40.
+- **A.** Selalu berbeda `0,60`.
+- **B.** Keduanya bernilai `1,50`.
+- **C.** Keduanya bernilai `0,40`.
 
 <details>
 <summary>Periksa 3</summary>
 
-**B.** Yang pertama tepat di batas atas. Yang kedua melampaui batas sebelum dibatasi.
+**B.** ATR `5,00` tepat mencapai batas atas `1,50`, sedangkan `7,00` ditahan pada batas yang sama.
 
 </details>
 
-**4.** Low BUY 2.480,10 dengan buffer 0,90. Di mana SL?
+**4.** *Low* asal BUY berada di `2.480,10` dengan buffer `0,90`. Di mana letak SL?
 
-- **A.** 2.479,20.
-- **B.** 2.481,00.
-- **C.** 2.480,10.
+- **A.** `2.479,20`.
+- **B.** `2.481,00`.
+- **C.** `2.480,10`.
 
 <details>
 <summary>Periksa 4</summary>
 
-**A.** Kurangi buffer dari low asal.
+**A.** Posisi BUY mengurangkan buffer dari *low* asal.
 
 </details>
 
-**5.** Apa yang dibatasi maksimum 1,50?
+**5.** Komponen apa yang dibatasi oleh angka maksimum `1,50`?
 
 - **A.** Seluruh risiko uang.
 - **B.** Jarak entry ke TP1.
-- **C.** Ruang tambahan di luar ekstrem.
+- **C.** Ruang tambahan (*buffer*) di luar ekstrem asal.
 
 <details>
 <summary>Periksa 5</summary>
 
-**C.** Jarak entry ke ekstrem dan biaya masih harus diperhitungkan.
+**C.** Jarak dari entry ke ekstrem serta biaya transaksi tetap harus ditambahkan secara terpisah.
 
 </details>
 
-Simpan nilai teori terpisah dengan sasaran empat dari lima.
+Catat nilai teori terpisah dari praktik dengan sasaran minimal empat dari lima.
 
-## Sekarang buka sisi atas chart
+## Melangkah ke Sisi Target Harga
 
-Kembalikan BUY asli dengan SL 2.494,78. Di tiket P kita memakai TP1 2.504,30 dari daftar yang saya sediakan. Kalau kamu membuka semua high pada rekaman M5, ada juga 2.499,80. Apakah kamu boleh melewatinya? Di Bab 49 kita akan memeriksa daftar target sebelum menerima angka apa pun di tiket.
-
----
+Setelah SL posisi BUY ditetapkan di `2.494,78`, perhatian berpindah ke sisi atas grafik. Pada tiket P sebelumnya, target pertama yang dipakai adalah `2.504,30`. Namun apabila seluruh *high* M5 dibuka kembali, terdapat *high* utuh di `2.499,80`. Apakah level yang lebih dekat tersebut boleh dilewati? Pertanyaan itu dijawab secara sistematis pada [Bab 49](49-tp-berbasis-liquidity.md).
 
 <details>
 <summary>Catatan untuk perancang latihan dan pemeriksa materi</summary>

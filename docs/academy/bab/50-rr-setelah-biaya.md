@@ -2,109 +2,107 @@
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 7 · Risiko dan pengelolaan posisi · RR setelah biaya
 
-## 1. Mengapa biaya muncul di kedua sisi rasio?
-Bandingkan dua kemungkinan untuk transaksi yang sama. Jika TP1 tercapai, biaya mengurangi hasil. Jika SL tercapai, biaya menambah kerugian. Masing-masing jalur menanggung biaya sekali.
+## 1. Matematika Asimetris dan Mengapa Biaya Muncul di Kedua Sisi
+
+**Risk–Reward (R:R)** membandingkan potensi keuntungan terhadap risiko pada satu keputusan transaksi. Rasio yang asimetris memungkinkan sebuah sistem tetap menghasilkan nilai harapan positif meskipun lebih dari separuh transaksinya berakhir rugi. Berikut perbandingan tingkat kemenangan (*win rate*) minimal untuk sekadar mencapai titik impas (*breakeven*, sebelum biaya):
+
+| Rasio Reward-to-Risk | Win rate titik impas | Contoh 100 transaksi (risiko 1 USD) |
+|---|---:|---|
+| 1:1 | 50% | 50 menang (+50), 50 kalah (−50) → impas |
+| 2:1 | 33% | 33 menang (+66), 67 kalah (−67) → hampir impas |
+| 3:1 | 25% | 25 menang (+75), 75 kalah (−75) → impas |
+| 5:1 | 17% | 17 menang (+85), 83 kalah (−83) → sekitar impas |
+
+Pada referensi bootcamp yang ketat, target minimal umumnya ditetapkan pada **2:1** agar penopang statistik tidak menuntut *win rate* di atas 50%. Pada mesin simulasi Amy FX Pro, penyaring awal menetapkan ambang **1,5R net** setelah biaya terhadap TP1 sebagai batas kelayakan minimum model.
+
+Setiap transaksi menanggung biaya satu kali pada kemungkinan akhir mana pun:
+
+- Jika **TP1 tercapai**, biaya **mengurangi** potensi keuntungan.
+- Jika **SL tercapai**, biaya **menambah** besar kerugian.
 
 **RR net = (jarak TP1 − biaya) ÷ (jarak SL + biaya)**
 
-## 2. Berapa jarak minimum ke target?
-Risiko harga 2,00 dan biaya 0,35 menghasilkan risiko net 2,35. Untuk mencapai 1,5R, hasil bersih perlu 3,525. Tambahkan biaya kembali sehingga jarak kotor minimum **3,875**. Jika harga bergerak per 0,01, jarak 3,87 gagal dan 3,88 lolos.
+## 2. Menghitung Jarak Kotor Minimum ke Target
 
-Gunakan pengujian ini pada level likuiditas yang tersedia. Bila spread sudah tercermin dalam harga eksekusi, pisahkan komponen yang masih perlu ditambahkan.
+Misalkan risiko harga sebesar `2,00` dan biaya `0,35`, sehingga risiko bersih menjadi `2,35`. Untuk mencapai ambang `1,5R net`, hasil bersih minimal harus `1,5 × 2,35 = 3,525`. Setelah biaya ditambahkan kembali, jarak kotor minimum adalah **`3,875`**. Pada instrumen dengan langkah harga `0,01`, jarak `3,87` gagal memenuhi syarat, sedangkan `3,88` lolos.
 
-## 3. Dua dolar ke SL, empat dolar ke target
+## 3. Menguji Dua Kemungkinan Akhir pada Tiket `2.400,00`
 
-> Tiket simulasi XAU/USD dari [Bab 49](49-tp-berbasis-liquidity.md). Semua harga dan biaya latihan dalam USD per troy ounce. Kita membandingkan hasil model pada dua kemungkinan akhir sebelum menentukan ukuran posisi.
+> Tiket simulasi XAU/USD dari [Bab 49](49-tp-berbasis-liquidity.md). Seluruh harga dan biaya dinyatakan dalam USD per troy ounce. Perhitungan dilakukan sebelum ukuran posisi ditentukan.
 
-Ambil selembar kertas. Di tengahnya tulis **BUY 2.400,00**. Dua baris di bawahnya tulis SL 2.398,00. Empat baris di atasnya tulis TP1 2.404,00. Ada juga level utama berikut di 2.407,50. Biarkan level terakhir itu di luar kertas sebentar.
+Perhatikan tiket **BUY `2.400,00`**, **SL `2.398,00`**, **TP1 `2.404,00`**, serta level utama lanjutan `2.407,50` (disimpan di luar pengujian TP1). Secara jarak kotor, perbandingan harga terlihat `4,00 ÷ 2,00 = 2,00`. Namun yang menentukan kelayakan adalah **hasil bersih** dibandingkan **risiko bersih**.
 
-Saya bertanya berapa kali jarak ke tujuan dibandingkan jarak ke batas risiko. Kamu menjawab dua kali. Sekarang saya mengganti satu kata. Berapa kali **hasil bersih** di tujuan dibandingkan kerugian bersih di batas risiko?
-
-Kalau kamu masih menjawab dua kali, mari kita selesaikan transaksi yang sama dalam dua salinan.
-
-## 4. Satu biaya untuk setiap kemungkinan akhir
-
-Buka kartu biaya Mapping. Pada contoh ini kita mulai dengan estimasi bawaan.
+## 4. Rincian Biaya Model
 
 | Komponen | USD per troy ounce |
 |---|---:|
 | Spread | 0,25 |
 | Slippage | 0,10 |
 | Komisi | 0,00 |
-| Jumlah | 0,35 |
+| **Jumlah** | **0,35** |
 
-Kamu sudah mengenal spread dari [Bab 02](02-bid-ask-spread-pip-dan-point.md). Slippage di sini adalah taksiran selisih eksekusi yang merugikan dalam model. Komisi nol adalah angka latihan. Pengaturan bisa berbeda. Untuk contoh ini seluruh jarak awal diukur dari harga acuan yang belum memasukkan biaya tersebut.
+*Spread* dibahas pada [Bab 02](02-bid-ask-spread-pip-dan-point.md). *Slippage* merupakan taksiran selisih eksekusi merugikan di dalam simulasi, sementara komisi nol adalah angka latihan.
 
-Lipat kertas tepat di garis entry. Buka bagian bawah dahulu.
+- **Jalur SL tercapai:** perubahan harga melawan BUY `2.400,00 − 2.398,00 = 2,00`. Ditambah biaya `0,35`, besar risiko bersih adalah **`2,35`**.
+- **Jalur TP1 tercapai:** perubahan harga mendukung BUY `2.404,00 − 2.400,00 = 4,00`. Dikurangi biaya `0,35`, potensi hasil bersih adalah **`3,65`**.
 
-**Jika SL tercapai**, perubahan harga melawan BUY sebesar 2.400,00 − 2.398,00 = 2,00. Setelah beban 0,35, hasilnya negatif 2,35. Kolom risiko memakai besar kerugian itu, **2,35**.
+Biaya muncul di kedua jalur karena keduanya merupakan salinan alternatif dari transaksi yang sama—bukan dua kali beban pada satu transaksi.
 
-Balik lipatan.
+## 5. Membagi Dua Angka Bersih
 
-**Jika TP1 tercapai**, perubahan harga mendukung BUY sebesar 2.404,00 − 2.400,00 = 4,00. Setelah biaya, potensinya tinggal **3,65**.
+Rasio bersih menuju TP1:
 
-Kenapa 0,35 muncul di kedua bagian kertas? Karena kita sedang membandingkan dua kemungkinan. Setiap salinan menyelesaikan transaksi sekali. Menambahkan biaya lagi pada hasil salah satu salinan akan menghitungnya dua kali.
+**`3,65 ÷ 2,35 = 1,55319…`**
 
-## 5. Bagi dua angka yang benar
+Potensi hasil bersih sekitar `1,55` kali risiko bersih, sehingga tiket lolos ambang `1,5` model. Nilai RR tinggi tidak menjamin seberapa sering target tersentuh; ia hanya menyatakan keseimbangan pembayaran ketika target versus batas risiko tercapai.
 
-Di Mapping, RR net untuk pemeriksaan ini membagi potensi hasil bersih menuju TP1 dengan risiko bersih.
+Bandingkan tiga cara hitung berikut:
 
-**3,65 ÷ 2,35 = 1,55319…**
-
-Jadi potensi hasil ke TP1 sekitar 1,55 kali risiko. Tiket ini lolos ambang 1,5 untuk pemeriksaan rasio. Kita belum menyatakan seberapa sering target akan tercapai. Dua tiket dengan angka RR yang sama dapat berakhir berbeda.
-
-Coba bandingkan dengan tiga catatan berikut. Mana yang paling mirip dengan caramu menghitung tadi?
-
-| Catatan | Hitungan | Hasil |
-|---|---|---:|
-| I | 4,00 ÷ 2,00 | 2,00 |
-| II | 3,65 ÷ 2,00 | 1,825 |
-| III | 3,65 ÷ 2,35 | 1,553… |
+| Catatan | Hitungan | Hasil | Evaluasi |
+|---|---|---:|---|
+| I | `4,00 ÷ 2,00` | 2,00 | Jarak mentah tanpa biaya |
+| II | `3,65 ÷ 2,00` | 1,825 | Biaya belum masuk di sisi SL |
+| III | `3,65 ÷ 2,35` | 1,553… | Benar pada kedua sisi bersih |
 
 <details>
 <summary>Telusuri selisihnya dari sisi SL</summary>
 
-I memakai jarak mentah di kedua sisi. II sudah benar ketika memperkecil hasil di target. Sekarang lihat apa yang terjadi jika transaksi itu rugi. Ada beban yang tetap harus masuk pada salinan rugi. Hanya III yang sudah memakai kedua akhir bersih.
-
-Kalau hitunganmu 2,35 ÷ 3,65, kamu sudah punya kedua angka yang tepat. Tukar urutan pembagiannya. Yang ingin kita ukur adalah berapa hasil untuk setiap satu unit risiko.
+Hanya catatan **III** yang sudah menghitung biaya di kedua kemungkinan akhir. Jika hasil pembagian justru `2,35 ÷ 3,65`, artinya pembilang dan penyebut tertukar. Pertanyaan rasio selalu menanyakan berapa unit hasil bersih untuk setiap satu unit risiko bersih.
 
 </details>
 
-## 6. Geser satu garis sejauh 0,20
+## 6. Pengaruh Pergeseran `0,20` dan Perubahan Satu Sen Biaya
 
-Pada salinan baru, liquidity valid terdekat ternyata 2.403,80. Semua angka lain tetap. Jangan menyentuh SL. Hitung hasil bersih yang tersisa dan bandingkan dengan 1,5 kali risiko.
+Apabila likuiditas valid terdekat bergeser turun menjadi **`2.403,80`** sementara SL tetap `2.398,00`:
 
 <details>
-<summary>Periksa tanpa membulatkan rasio dulu</summary>
+<summary>Periksa tanpa membulatkan rasio lebih awal</summary>
 
-Hasil bersih 3,80 − 0,35 = **3,45**. Risiko tetap 2,35. Agar lolos, hasil bersih minimal 1,5 × 2,35 = 3,525. Jadi kita sudah tahu 3,45 kurang sebelum membuka kalkulator pembagian.
-
-RR net 3,45 ÷ 2,35 ≈ **1,4681**. Tolak harga entry ini. Jika kamu tergoda memakai 2.407,50, buka kembali urutan tujuan Bab 49. Level lanjutan tidak menggantikan pemeriksaan TP1.
+Hasil bersih menjadi `3,80 − 0,35 =` **`3,45`**. Untuk lolos terhadap risiko `2,35`, hasil bersih minimal harus `1,5 × 2,35 = 3,525`. Karena `3,45 < 3,525`, rasio **`1,4681`** ditolak. Level lanjutan `2.407,50` tidak boleh dipakai untuk menggantikan kegagalan pada TP1.
 
 </details>
 
-Sekarang kembalikan target 2.404,00 dan ganti biaya. Kerjakan sebagai dua evaluasi baru dengan harga acuan sama.
+Kembalikan TP1 ke `2.404,00`, lalu ubah hanya total biaya:
 
-| Biaya | Hasil net | Risiko net | RR net |
-|---|---:|---:|---:|
-| 0,40 | 3,60 | 2,40 | 1,5000 |
-| 0,41 | 3,59 | 2,41 | 1,4896… |
+| Biaya | Hasil net | Risiko net | RR net | Keputusan |
+|---|---:|---:|---:|---|
+| 0,40 | 3,60 | 2,40 | 1,5000 | Tepat lolos |
+| 0,41 | 3,59 | 2,41 | 1,4896… | Gagal |
 
-Satu sen di sini mengubah keputusan. Baris pertama tepat memenuhi ambang. Baris kedua gagal. Jangan memeriksa kelayakan dari tampilan yang hanya menyisakan satu angka di belakang koma. Keduanya bisa terlihat 1,5.
+Perbedaan satu sen mengubah status kelayakan. Karena itu, pemeriksaan ambang tidak boleh mengandalkan tampilan yang dibulatkan menjadi satu angka desimal (keduanya bisa tampak tertulis `1,5`).
 
-## 7. Sebelum memasukkan angka ke kalkulator
+## 7. Validasi Arah Harga dan Penghindaran Hitung Ganda
 
-Coba saya berikan tiket BUY dengan SL 2.402,00 dan entry 2.400,00. Kalau kamu langsung mengambil selisih mutlak, hasilnya tetap 2,00. Apa yang salah?
+Sebelum memasukkan angka ke kalkulator, pastikan urutan harga sesuai arah:
 
-SL awal pada contoh BUY berada di sisi yang salah. Periksa urutannya lebih dulu. Untuk BUY, SL awal di bawah entry dan TP1 di atas. Untuk SELL, TP1 di bawah entry dan SL awal di atas. Periksa juga biaya tidak negatif dan semua input tersedia dalam satuan yang sama. Nilai kosong tidak boleh diam-diam diubah menjadi biaya nol.
+- **BUY:** `SL awal < entry < TP1`.
+- **SELL:** `TP1 < entry < SL awal`.
 
-Ada satu hal lagi ketika kamu membandingkan simulasi dengan riwayat broker. Misalnya catatan BUY menggunakan harga masuk Ask dan harga keluar Bid yang benar-benar terisi. Selisih kedua harga itu sudah mencerminkan perbedaan sisi kuotasi saat transaksi. Jangan mengurangi spread model sekali lagi dari selisih aktual tersebut. Lihat biaya apa yang benar-benar belum tercakup. Simpan hasil model dan hasil riil dalam kolom berbeda.
+Menggunakan selisih mutlak secara langsung dapat menyembunyikan SL yang terpasang di sisi keliru (misalnya BUY `2.400,00` dengan SL `2.402,00`). Pastikan pula tidak ada nilai biaya negatif atau kolom kosong yang diam-diam dianggap nol. Pada catatan riil broker, jika harga masuk BUY (*Ask*) dan harga keluar (*Bid*) sudah memuat selisih kuotasi, *spread* model tidak boleh dikurangkan lagi agar tidak terjadi potongan ganda.
 
-## Praktik · dua estimasi untuk SELL
+## Praktik · Dua Estimasi Biaya untuk Posisi SELL
 
-Simulasi SELL 2.530,00, SL 2.532,00, TP1 2.526,00. Pada kartu pertama, spread 0,22, slippage 0,09 dan biaya komisi yang sudah disetarakan 0,05 per troy ounce untuk transaksi ini. Di kartu kedua hanya spread berubah menjadi 0,31.
-
-Tulis urutan harga, jumlah biaya tiap kartu, risiko net, hasil net dan dua keputusan. Lakukan sendiri sebelum membuka angka di bawah.
+Simulasi SELL `2.530,00`, SL `2.532,00`, TP1 `2.526,00`. Kartu pertama memiliki *spread* `0,22`, *slippage* `0,09`, dan komisi setara `0,05` per troy ounce. Pada kartu kedua, hanya *spread* berubah menjadi `0,31`. Hitung jarak, total biaya, risiko net, hasil net, dan keputusan kedua kartu.
 
 <details>
 <summary>Bandingkan dua kolom SELL</summary>
@@ -115,17 +113,15 @@ Tulis urutan harga, jumlah biaya tiap kartu, risiko net, hasil net dan dua keput
 | Biaya | 0,36 | 0,45 |
 | Risiko net | 2,36 | 2,45 |
 | Potensi hasil net | 3,64 | 3,55 |
-| RR dan keputusan | 1,5424 lolos | 1,4490 gagal |
+| RR dan keputusan | `1,5424` lolos | `1,4490` gagal |
 
-Satu poin per baris benar pada kedua kartu. Target empat dari lima. Bila hasilmu negatif sejak menghitung jarak, mulai dari SELL. Harga turun menuju TP1 sehingga jarak hasil adalah entry dikurangi TP1. Jarak risiko adalah SL dikurangi entry.
-
-Kalau kamu menerima kartu kedua, hitung berapa hasil minimum untuk risiko 2,45. Kamu memerlukan 3,675 sedangkan yang tersedia 3,55. Selisih itu tidak hilang dengan menambah volume.
+Skor satu poin per baris benar pada kedua kartu dengan sasaran minimal empat dari lima. Pada kartu kedua, risiko `2,45` membutuhkan hasil bersih minimal `3,675`, sedangkan potensi yang tersedia hanya `3,55`. Selisih ini tidak dapat dihilangkan dengan memperbesar lot.
 
 </details>
 
 ## Uji paham Bab 50
 
-**1.** Dalam rumus model, apa yang dibagi dengan risiko net?
+**1.** Dalam rumus model, pembilang yang dibagi dengan risiko net adalah...
 
 - **A.** Jarak ke TP2.
 - **B.** Potensi hasil ke TP1 setelah biaya.
@@ -134,11 +130,11 @@ Kalau kamu menerima kartu kedua, hitung berapa hasil minimum untuk risiko 2,45. 
 <details>
 <summary>Periksa 1</summary>
 
-**B.** Kelayakan selalu diuji terhadap tujuan pertama yang valid.
+**B.** Kelayakan transaksi selalu diuji terhadap target valid pertama.
 
 </details>
 
-**2.** Biaya bertambah, harga acuan dan batas tetap. Apa yang berubah?
+**2.** Jika biaya bertambah sementara harga masuk, SL, dan TP1 tetap, apa yang terjadi?
 
 - **A.** Hasil net naik.
 - **B.** Risiko net turun.
@@ -147,56 +143,54 @@ Kalau kamu menerima kartu kedua, hitung berapa hasil minimum untuk risiko 2,45. 
 <details>
 <summary>Periksa 2</summary>
 
-**C.** Kedua kemungkinan akhir menanggung biaya yang lebih besar.
+**C.** Kedua jalur akhir menanggung tambahan biaya yang lebih besar.
 
 </details>
 
-**3.** RR net tepat 1,5. Apa kesimpulan yang didukung?
+**3.** Jika RR net tepat bernilai `1,5`, apa kesimpulan yang tepat?
 
-- **A.** Lolos syarat rasio.
+- **A.** Lolos syarat rasio model.
 - **B.** Pasti mencapai TP1.
-- **C.** Bebas dari pemeriksaan harga.
+- **C.** Bebas dari pemeriksaan harga lain.
 
 <details>
 <summary>Periksa 3</summary>
 
-**A.** Persamaan diterima tanpa menghapus syarat lain.
+**A.** Ambang persamaan terpenuhi tanpa menggugurkan syarat validasi lainnya.
 
 </details>
 
-**4.** Saat menghitung hasil aktual, spread sudah tercermin pada harga pengisian masuk dan keluar. Apa yang kamu lakukan?
+**4.** Saat *spread* sudah tercermin pada harga *fill* masuk dan keluar aktual, tindakan yang tepat adalah...
 
-- **A.** Kurangi spread model dua kali.
-- **B.** Hindari potongan ulang untuk komponen yang sama.
-- **C.** Abaikan seluruh komisi terpisah.
+- **A.** Mengurangi *spread* model dua kali.
+- **B.** Menghindari potongan ulang untuk komponen biaya yang sama.
+- **C.** Mengabaikan seluruh komisi terpisah.
 
 <details>
 <summary>Periksa 4</summary>
 
-**B.** Periksa masing-masing beban sesuai catatan pengisian.
+**B.** Setiap komponen biaya hanya diperhitungkan sekali.
 
 </details>
 
-**5.** Mengapa tidak langsung memakai nilai mutlak untuk setiap jarak?
+**5.** Mengapa nilai mutlak tidak boleh langsung dipakai untuk menghitung jarak SL dan TP?
 
-- **A.** Agar TP2 selalu dipilih.
+- **A.** Agar TP2 selalu terpilih.
 - **B.** Karena harga SELL selalu negatif.
-- **C.** Tanda yang hilang bisa menyembunyikan SL atau target di sisi keliru.
+- **C.** Karena tanda yang hilang dapat menyembunyikan SL atau target di sisi keliru.
 
 <details>
 <summary>Periksa 5</summary>
 
-**C.** Validasi arah dilakukan sebelum menghitung rasio.
+**C.** Validasi arah posisi wajib mendahului perhitungan rasio.
 
 </details>
 
-Catat teori terpisah dari dua kartu SELL. Sasaran empat dari lima.
+Catat nilai teori terpisah dari praktik dua kartu SELL dengan sasaran minimal empat dari lima.
 
-## Dari satu troy ounce ke satu posisi
+## Dari Satu Troy Ounce Menuju Ukuran Posisi
 
-Buka lagi tiket pertama dengan biaya 0,35. Risiko 2,35 **per troy ounce**. Saya berikan anggaran risiko simulasi 25,00 USD dan sebuah spesifikasi kontrak. Kalau kamu menulis 0,10 lot, bukti apa yang menunjukkan volume itu masih muat? Di Bab 51 kita akan menguji juga satu langkah volume di atasnya.
-
----
+Pada tiket pertama dengan biaya `0,35`, risiko bersih bernilai `2,35` **per troy ounce**. Apabila anggaran risiko simulasi ditetapkan `25,00 USD`, bagaimana menerjemahkan nilai tersebut ke satuan **lot** sesuai spesifikasi kontrak XAU/USD? Pembahasan dilanjutkan pada [Bab 51](51-position-sizing.md).
 
 <details>
 <summary>Catatan untuk perancang latihan dan pemeriksa materi</summary>

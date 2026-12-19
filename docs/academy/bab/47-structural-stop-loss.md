@@ -2,96 +2,101 @@
 
 [Belajar](../ACADEMY_CURRICULUM.md) · Level 7 · Risiko dan pengelolaan posisi · Structural Stop Loss
 
-## 1. Di harga berapa alasan awal gugur?
-Tutup kolom profit pada simulator. Untuk BUY setelah sapuan low, cari titik terendah yang menopang pembalikan. Untuk SELL, cari high asal penurunan atau ekstrem sapuan yang relevan. **Structural Stop Loss** diletakkan di luar ekstrem tersebut dengan tambahan ruang sesuai model.
+## 1. Stop Loss Sebagai Titik Invalidasi
 
-## 2. Ketika dasar kotak berbeda dari low sapuan
-POI BUY dimulai di 2.406 dan berakhir di 2.410. Harga menyapu low internal hingga 2.407,20 lalu berbalik. Jika low sapuan itulah acuan invalidasi dalam kasus ini, ukur buffer dari 2.407,20. Jangan otomatis memakai garis bawah kotak.
+Dalam analisis struktur pasar, **Stop Loss (SL)** bukanlah angka acak yang dipilih agar rasio imbal hasil terlihat menarik, melainkan titik harga tempat alasan awal sebuah transaksi menjadi tidak sah (**invalidasi**). Prinsip dasarnya bersifat mutlak: *letak Stop Loss selalu sama dengan letak invalidasi ide transaksi*.
 
-Setelah letak SL diketahui, baru periksa apakah risiko dan target masih cocok. Menggeser SL mendekati entry demi memperindah rasio mengubah alasan keluar.
+Pada posisi **BUY** setelah sapuan (*sweep*) likuiditas sisi bawah, titik invalidasi berada di luar harga terendah (*low*) yang menopang pembalikan. Pada posisi **SELL** setelah sapuan sisi atas, titik invalidasi berada di luar harga tertinggi (*high*) asal penurunan. Penempatan batas risiko di dalam rentang gerak yang sama—seperti tepat di bawah angka bulat atau di dekat garis pemicu—membuat posisi mudah keluar sebelum hipotesis arah pasar benar-benar gugur.
 
-## 3. Kalau saya hapus angka SL, garis mana yang kamu pertahankan?
+## 2. Hard Stop, Larangan Melebarkan Risiko, dan Perbedaan Dasar Kotak
 
-> Simulasi XAU/USD, WITA. Ambil tiket P pada waktu konfirmasi di [Bab 46](46-invalidated-missed-no-setup.md). Kembali ke 15.35, sebelum kita mengetahui bagaimana harga akan bergerak sesudahnya.
+Agar kerangka risiko tetap objektif, terdapat tiga aturan pelaksanaan yang wajib dipatuhi sejak transaksi dibuka:
 
-Saya tutup kolom target, ukuran posisi dan hasil. Angka Stop Loss (SL) yang selama ini tersedia tinggal sebuah kotak kosong. Yang saya sisakan hanya harga dan garis yang sudah kamu buktikan sendiri.
+1. **Gunakan *hard stop*, bukan *mental stop*.** Batas kerugian harus dipasang sebagai order aktif bersamaan dengan pembukaan posisi, bukan sebagai niat menutup secara manual ketika harga sudah menyentuh level tertentu. *Mental stop* membuka ruang negosiasi emosional yang sering memperbesar kerugian jauh melampaui rencana awal.
+2. **Jangan pernah melebarkan Stop Loss melawan posisi.** Menggeser SL menjauhi harga masuk demi memberi ruang tambahan merusak seluruh perhitungan ukuran posisi dan rasio risiko. Bila SL awal 1R digeser lebih jauh, kerugian aktual akan melampaui anggaran risiko yang sudah disepakati sebelum masuk.
+3. **Ukuran posisi berasal dari Stop Loss.** Margin dan *leverage* tidak menentukan besar posisi yang aman. Jarak dari harga masuk ke SL struktural harus ditetapkan lebih dahulu; setelah itu barulah ukuran lot disesuaikan terhadap batas risiko yang tersedia.
 
-Ada murid yang mungkin langsung menulis 2.494,78 karena masih ingat tiketnya. Saya ingin kamu mengerjakan sesuatu yang sedikit berbeda. Coba tunjuk **candle yang membuat angka itu masuk akal**. Kalau bentuk chart berubah, ingatan tentang tiket lama tidak akan banyak membantu.
+Sebagai gambaran perbedaan acuan kotak dan ekstrem sapuan pada XAU/USD: misalkan POI BUY berada pada rentang `2.406,00–2.410,00`, lalu harga menyapu *low* internal hingga `2.407,20` sebelum berbalik naik. Apabila *low* sapuan tersebut menjadi dasar pembalikan dalam skenario yang diuji, ruang tambahan (*buffer*) diukur dari `2.407,20`, bukan otomatis dari batas bawah kotak `2.406,00`.
 
-## 4. Tiga angka yang selama ini punya tugas berbeda
+## 3. Menentukan Garis yang Dipertahankan Tanpa Melihat Hasil
 
-| Garis pada chart | Harga |
-|---|---:|
-| LH yang ditembus pada close | 2.497,80 |
-| Tepi jauh POI BUY | 2.495,00 |
-| Low dari M5 pukul 15.25 | 2.495,40 |
+> Simulasi XAU/USD, WITA. Gunakan tiket P pada waktu konfirmasi di [Bab 46](46-invalidated-missed-no-setup.md). Waktu pengamatan kembali ke pukul `15.35`, sebelum pergerakan harga berikutnya diketahui.
 
-Bayangkan harga kembali ke 2.497,80. Di Bab 45 kita malah mempertimbangkan retest garis ini sebagai salah satu kemungkinan entry. Jadi kalau kamu menaruh batas risiko tepat di sana, apa yang akan terjadi ketika harga melakukan gerakan yang tadinya masih kamu izinkan?
+Apabila kolom target, ukuran posisi, dan hasil ditutup sehingga Stop Loss hanya berupa kotak kosong, penentuan harga harus kembali bertumpu pada candle yang membentuk bukti struktur. Mengingat angka `2.494,78` secara hafalan tidak membantu ketika bentuk grafik berubah; kemampuan yang dibutuhkan adalah menunjuk tepat candle asal pembentuk invalidasi.
 
-Sekarang ingat 2.495,00. Kita menggunakannya untuk mengecek apakah tiket yang **belum dibuka** masih punya dasar lokasi. Hari ini tugas kita mencari asal gerakan yang mendukung konfirmasi M5. Lokasi M15 tetap penting, tetapi untuk menemukan asalnya kita perlu membuka perjalanan yang lebih rinci.
+## 4. Membedakan Tiga Harga dengan Fungsi Berbeda
 
-## 5. Warnai dua bagian perjalanan
+| Garis pada grafik | Harga | Fungsi utama |
+|---|---:|---|
+| LH yang ditembus pada *close* | 2.497,80 | Garis pemicu konfirmasi struktur (MSS) |
+| Tepi jauh POI BUY | 2.495,00 | Batas lokasi pembatalan tiket tertunda |
+| *Low* dari M5 pukul 15.25 | 2.495,40 | Ekstrem asal pendukung pembalikan |
 
-Saya ingin kamu menggunakan dua tanda yang berbeda. Buat kurung pendek mulai **sesudah LH pemicu** sampai M5 terakhir sebelum break. Lalu buat kurung panjang mulai **candle kontak pertama yang sah** sampai dengan candle konfirmasi.
+Apabila harga kembali menyentuh `2.497,80`, [Bab 45](45-retracement-entry.md) justru mempertimbangkan area *retest* garis tersebut sebagai peluang masuk. Menempatkan SL tepat di `2.497,80` akan menghentikan transaksi akibat gerakan yang masih diizinkan oleh rencana. Sementara itu, tepi jauh `2.495,00` berfungsi menguji apakah tiket yang **belum terbuka** masih memiliki dasar lokasi M15 yang sah. Untuk menemukan asal dorongan yang menopang konfirmasi M5, pemeriksaan harus menelusuri dua bagian perjalanan harga.
+
+## 5. Mengukur Dua Kurung Perjalanan Harga
+
+Pada grafik M5, tandai dua rentang waktu terpisah:
+
+- **Kurung pendek:** mulai **sesudah LH pemicu** hingga candle M5 terakhir sebelum *break*.
+- **Kurung panjang:** mulai **candle kontak pertama yang sah** hingga candle konfirmasi (termasuk candle *break*).
 
 | Buka M5 | Low | Peristiwa |
 |---|---:|---|
 | 15.10 | 2.496,00 | Kontak pertama |
-| 15.15 | 2.495,60 | Low pembanding |
-| 15.20 | 2.496,10 | LH pada high candle ini |
-| 15.25 | 2.495,40 | Low lebih rendah |
-| 15.30 | 2.496,00 | Break pada close 15.35 |
+| 15.15 | 2.495,60 | *Low* pembanding |
+| 15.20 | 2.496,10 | LH pada *high* candle ini |
+| 15.25 | 2.495,40 | *Low* lebih rendah |
+| 15.30 | 2.496,00 | *Break* pada *close* 15.35 |
 
-Pada contoh ini kurung pertama hanya memuat satu M5. Kurung kedua jauh lebih panjang. Cari low terendah masing-masing. Berapa garis mendatar yang perlu kamu gambar jika keduanya menghasilkan harga yang sama?
+Pada contoh ini, kurung pendek hanya memuat satu candle (`15.25`), sedangkan kurung panjang memuat seluruh rangkaian mulai `15.10` hingga `15.30`. Periksa *low* terendah dari masing-masing kurung sebelum melihat jawaban.
 
 <details>
-<summary>Buka kedua hasil di atas chart</summary>
+<summary>Buka kedua hasil di atas grafik</summary>
 
-Sesudah LH dan sebelum break kita menemukan **2.495,40**. Sejak kontak sampai penutupan konfirmasi, low terendah juga **2.495,40**. Cukup satu garis di bawah candle 15.25.
+Sesudah LH dan sebelum *break*, nilai terendahnya adalah **`2.495,40`**. Sejak kontak pertama hingga penutupan konfirmasi, *low* terendahnya juga **`2.495,40`**. Dengan demikian cukup satu garis mendatar di bawah candle `15.25`.
 
-Inilah ekstrem asal pada tiket BUY tersebut. Harga 2.495,60 memberi kita pembanding untuk membuktikan LL dan sweep. Menaruh penanda asal di 2.495,60 justru meninggalkan bagian gerak yang sudah terbukti mencapai 2.495,40.
+Titik inilah ekstrem asal pada tiket BUY tersebut. Harga `2.495,60` tetap berperan sebagai pembanding pembuktian LL dan *sweep*, tetapi menaruh penanda asal di `2.495,60` akan memotong bagian gerak nyata yang sudah turun sampai `2.495,40`.
 
 </details>
 
-Dalam model ini, untuk BUY kita ambil harga terendah dari kedua pemeriksaan. Untuk SELL kita ambil harga tertinggi. Dengan demikian kita tetap memperhitungkan ekstrem yang dihasilkan dorongan struktur serta perjalanan sejak POI disentuh. Kadang kedua bagian bertumpuk, kadang salah satunya menjangkau lebih jauh ke kiri.
+Dalam model ini, posisi **BUY** memilih harga terendah dari kedua pemeriksaan, sedangkan posisi **SELL** memilih harga tertinggi. Cara ini menjaga konsistensi agar ekstrem dari dorongan struktur maupun perjalanan sejak POI tersentuh sama-sama diperhitungkan. Menempatkan SL di tengah rentang dorongan akan menghentikan posisi sebelum harga benar-benar membantah dasar analisis.
 
-Mengapa menempatkan SL struktural di luar ekstrem itu? Kalau kamu ingin memberi ruang untuk menguji kembali asal dorongan, menempatkan batas di tengah gerak yang sama akan menghentikan simulasi sebelum harga mencapai titik yang kamu pakai sebagai dasar analisis. Di sisi lain, menambah jarak sesuka hati ketika harga mendekat juga mengubah risiko yang sudah kamu setujui saat membuat rencana.
+## 6. Menguji Perubahan Satu *Low* pada Dua Salinan Terpisah
 
-## 6. Saya ubah satu low yang mungkin tidak kamu perhatikan
+Lakukan putar ulang dengan perubahan hanya pada candle **`15.30`**: *open* tetap `2.496,20`, *high* `2.498,50`, *close* `2.498,20`, tetapi *low* diturunkan menjadi **`2.495,19`**. POI masih menyisakan ruang, *body* `2,00` menempati sekitar `60,42%` dari rentang `3,31`, dan sisa atas `0,30` sehingga syarat kekuatan *displacement* tetap terpenuhi.
 
-Putar ulang dengan perubahan hanya pada candle **15.30**. Open tetap 2.496,20, high 2.498,50 dan close 2.498,20. Sekarang low 2.495,19. POI masih tersisa. Body 2,00 menempati sekitar 60,42% dari rentang 3,31 dan sisa atas 0,30. Syarat kekuatan masih lolos.
-
-Kamu ingat di Bab 41 saya melarang meminjam low dari candle break untuk membuktikan LL sebelumnya. Apakah itu berarti low 2.495,19 juga harus dibuang ketika menentukan risiko?
+Pada [Bab 41](41-swing-minor-untuk-mss.md), *low* dari candle *break* tidak boleh dipinjam untuk membuktikan LL sebelumnya. Apakah hal itu berarti *low* `2.495,19` juga dibuang saat menentukan asal risiko?
 
 <details>
 <summary>Geser dua kurung secara terpisah</summary>
 
-Kurung pertama tetap berakhir sebelum break. Penurunan ke 2.495,40 sudah cukup untuk membuktikan LL terhadap 2.495,60. Tidak ada alasan mengubah bukti tersebut.
+Kurung pendek tetap berakhir sebelum *break*, sehingga penurunan ke `2.495,40` masih cukup membuktikan LL terhadap `2.495,60`. Tidak ada perubahan pada bukti struktur tersebut.
 
-Kurung kedua mencakup candle konfirmasi yang sekarang sudah selesai. Titik terendahnya **2.495,19**. Asal untuk perhitungan SL ikut turun 0,21. Kita sedang mengukur seluruh ekstrem yang sudah diketahui saat menyusun tiket.
+Kurung panjang mencakup candle konfirmasi yang sudah selesai. Titik terendahnya berubah menjadi **`2.495,19`**, sehingga asal perhitungan SL turun sebesar `0,21`. Pada tahap penyusunan tiket risiko, seluruh ekstrem yang sudah diketahui hingga *close* konfirmasi wajib dicatat.
 
 </details>
 
-Sekarang kembalikan low candle break ke 2.496,00. Pada salinan lain, ubah low **15.00** dari 2.498,20 ke 2.495,19. Peta sudah aktif. Candle itu menjadi kontak pertama lebih awal. Semua low dalam tabel utama tetap. Di mana asalnya sekarang?
+Pada salinan kedua yang terpisah, kembalikan *low* candle *break* ke `2.496,00`, lalu ubah *low* candle **`15.00`** dari `2.498,20` menjadi `2.495,19` saat peta sudah aktif. Candle `15.00` berubah menjadi kontak pertama yang lebih awal, sedangkan seluruh *low* di tabel utama tetap sama. Tentukan lokasi asal risiko terbaru.
 
 <details>
-<summary>Periksa kesalahan jika hanya memperbesar tiga candle terakhir</summary>
+<summary>Periksa perubahan titik awal pengukuran</summary>
 
-Kurung pertama masih memberi 2.495,40. Kurung kedua kini dimulai 15.00 sehingga menemukan 2.495,19. Hasil asal sama seperti percobaan sebelumnya, tetapi lokasinya berbeda. Kita perlu menyimpan jam dan harga.
+Kurung pendek tetap menghasilkan `2.495,40`. Namun kurung panjang kini dimulai pukul `15.00` sehingga menangkap **`2.495,19`**. Nilai harga asal sama seperti percobaan sebelumnya, tetapi waktu terjadinya berbeda. Oleh karena itu jam dan harga ekstrem wajib disimpan berpasangan.
 
-Perubahan pada 15.00 juga masuk ke riwayat ATR sebelum break. Jangan menyalin seluruh perhitungan tiket awal hanya karena garis LH tetap sama.
+Perubahan pada candle `15.00` juga ikut masuk ke riwayat ATR sebelum *break*. Menyalin perhitungan buffer tiket lama hanya karena garis LH tidak berubah akan menghasilkan angka yang keliru.
 
 </details>
 
-## 7. Bedakan penanda asal dengan harga SL
+## 7. Memisahkan Penanda Asal dari Harga Stop Loss
 
-Kembali ke data asli. Kita sudah bisa menggambar garis asal di 2.495,40. Pada tiket yang kamu kenal, SL 2.494,78 berada 0,62 lebih rendah. Ruang tambahan itu disebut **buffer**. Di Bab 48 kita akan menghitungnya dari ukuran gerak sebelumnya.
+Pada data asli, garis asal berada di `2.495,40`, sedangkan SL tiket P tercatat di `2.494,78` (`0,62` lebih rendah). Ruang tambahan di luar ekstrem tersebut disebut **buffer**. Pada [Bab 48](48-atr-dan-buffer-sl.md), besar buffer dihitung dari volatilitas ATR sebelum *break*.
 
-Untuk saat ini saya hanya minta kamu menunjukkan sisi garisnya. BUY memberi ruang ke bawah low. SELL memberi ruang ke atas high. Besarnya risiko uang baru bisa dihitung setelah kita mengetahui harga masuk, biaya, volume dan spesifikasi kontrak. Menggeser garis agar sesuai dengan ukuran posisi yang terlanjur kamu inginkan akan membalik urutan pekerjaan ini.
+Arah penempatan buffer harus selalu tepat: posisi BUY memberi ruang ke bawah *low* asal, sedangkan posisi SELL memberi ruang ke atas *high* asal. Risiko uang baru dapat dihitung setelah harga masuk, biaya, volume, dan spesifikasi kontrak diketahui. Menggeser garis asal demi mengejar ukuran lot tertentu akan membalik urutan kerja manajemen risiko.
 
-## Praktik SELL · cari high yang masih termasuk
+## Praktik SELL · Menentukan *High* yang Masih Termasuk
 
-Gunakan salinan ujian Bab 46. Pukul 19.45 konfirmasi SELL lengkap. Garis HL 2.558,20 berasal dari candle 19.25. Kontak pertama sah 19.20. Ada high 2.561,30 pada 18.40 sebelum kedua bagian yang kita ukur. Zona masih berlaku sejak awal pemeriksaan.
+Gunakan salinan ujian [Bab 46](46-invalidated-missed-no-setup.md). Pukul `19.45` konfirmasi SELL selesai. Garis HL `2.558,20` berasal dari candle `19.25` dan kontak pertama yang sah terjadi pukul `19.20`. Terdapat *high* lama `2.561,30` pada pukul `18.40` di luar kedua bagian yang diukur. Zona masih aktif sejak awal pemeriksaan.
 
 | Buka | High |
 |---|---:|
@@ -101,24 +106,24 @@ Gunakan salinan ujian Bab 46. Pukul 19.45 konfirmasi SELL lengkap. Garis HL 2.55
 | 19.35 | 2.561,00 |
 | 19.40 | 2.560,60 |
 
-Tulis rentang waktu pembukaan yang masuk kurung pertama, ekstremnya, ekstrem kurung kedua, harga asal berikut arah buffer, dan alasan tidak menggunakan high 18.40.
+Tuliskan rentang waktu pembukaan pada kurung pendek, ekstremnya, ekstrem kurung panjang, harga asal beserta arah buffer, dan alasan *high* pukul `18.40` tidak dipakai.
 
 <details>
 <summary>Periksa lima tanda pada gambar</summary>
 
-1. Setelah HL dan sebelum break tersisa pembukaan 19.30 dan 19.35.
-2. High tertinggi bagian itu 2.561,00 pada 19.35.
-3. Dari 19.20 sampai candle 19.40, high tertinggi juga 2.561,00.
-4. Asal SELL 2.561,00. Letakkan buffer ke atas.
-5. High 18.40 lebih tinggi, tetapi berada di luar kedua bagian yang relevan.
+1. Sesudah HL (`19.25`) dan sebelum *break* (`19.40`) tersisa pembukaan `19.30` dan `19.35`.
+2. *High* tertinggi pada kurung pendek adalah **`2.561,00`** pada `19.35`.
+3. Dari `19.20` hingga candle `19.40`, *high* tertingginya juga **`2.561,00`**.
+4. Asal SELL adalah **`2.561,00`** dengan buffer diarahkan **ke atas**.
+5. *High* pukul `18.40` memang lebih tinggi, tetapi berada di luar kedua rentang yang relevan untuk setup ini.
 
-Sasaran empat dari lima. Bila kamu memilih 2.560,60 karena itu garis yang disapu, tunjukkan ujung wick yang melampauinya. Kalau kamu memilih 2.561,30, sembunyikan bagian chart sebelum kedua kurung dan ulangi.
+Sasaran latihan minimal empat dari lima poin. Jika nilai `2.560,60` terpilih karena dianggap garis yang disapu, periksa kembali ujung *wick* yang menembus di atasnya. Jika `2.561,30` terpilih, tutupi bagian grafik sebelum `19.20` lalu ulangi.
 
 </details>
 
 ## Uji paham Bab 47
 
-**1.** Apa fungsi harga 2.497,80 pada tiket P?
+**1.** Apa fungsi harga `2.497,80` pada tiket P?
 
 - **A.** Harga SL tetap.
 - **B.** Garis LH untuk menguji penembusan.
@@ -127,69 +132,67 @@ Sasaran empat dari lima. Bila kamu memilih 2.560,60 karena itu garis yang disapu
 <details>
 <summary>Periksa 1</summary>
 
-**B.** Garis itu menyimpan informasi struktur yang ditembus.
+**B.** Garis tersebut menyimpan struktur yang ditembus sebagai konfirmasi MSS.
 
 </details>
 
-**2.** Dua bagian BUY memberi ekstrem 2.480,40 dan 2.480,10. Mana asalnya?
+**2.** Dua bagian pengukuran BUY memberi ekstrem `2.480,40` dan `2.480,10`. Manakah harga asalnya?
 
-- **A.** 2.480,40.
+- **A.** `2.480,40`.
 - **B.** Tengah keduanya.
-- **C.** 2.480,10.
+- **C.** `2.480,10`.
 
 <details>
 <summary>Periksa 2</summary>
 
-**C.** Pilih low terendah dari bagian yang relevan.
+**C.** Pada posisi BUY, asal risiko memakai *low* terendah dari rentang yang relevan.
 
 </details>
 
-**3.** Apakah ekstrem candle konfirmasi yang selesai masuk pengukuran sejak kontak?
+**3.** Apakah ekstrem candle konfirmasi yang sudah selesai ikut masuk dalam pengukuran sejak kontak pertama?
 
 - **A.** Ya, sampai candle konfirmasi termasuk di dalamnya.
-- **B.** Tidak, hanya open yang dipakai.
-- **C.** Hanya untuk SELL.
+- **B.** Tidak, hanya harga *open* yang dipakai.
+- **C.** Hanya untuk posisi SELL.
 
 <details>
 <summary>Periksa 3</summary>
 
-**A.** Ini pengukuran asal risiko. Bukti LL atau HH sebelum break tetap diuji terpisah.
+**A.** Ini adalah pengukuran asal risiko; bukti LL atau HH sebelum *break* tetap diperiksa terpisah.
 
 </details>
 
-**4.** Di sisi mana buffer awal SELL ditempatkan?
+**4.** Di sisi mana buffer awal posisi SELL ditempatkan?
 
-- **A.** Di bawah low terakhir.
-- **B.** Di atas high asal.
-- **C.** Selalu pada EQ.
+- **A.** Di bawah *low* terakhir.
+- **B.** Di atas *high* asal.
+- **C.** Selalu pada titik EQ.
 
 <details>
 <summary>Periksa 4</summary>
 
-**B.** Ekstrem yang dilindungi pada SELL adalah high.
+**B.** Ekstrem yang dilindungi pada posisi SELL adalah *high* asal.
 
 </details>
 
-**5.** Mengapa menyimpan jam ekstrem bersama harganya?
+**5.** Mengapa jam ekstrem perlu disimpan bersama angkanya?
 
 - **A.** Untuk mengubah waktu kontak setelah melihat hasil.
-- **B.** Agar bisa memilih wick terpanjang sepanjang hari.
-- **C.** Agar orang lain bisa memeriksa apakah ekstrem termasuk dalam bagian yang diukur.
+- **B.** Agar dapat memilih *wick* terpanjang sepanjang hari.
+- **C.** Agar pemeriksa dapat memastikan ekstrem tersebut berada di dalam bagian yang diukur.
 
 <details>
 <summary>Periksa 5</summary>
 
-**C.** Dua jalur bisa memberi harga sama dari waktu berbeda.
+**C.** Dua jalur harga berbeda dapat menghasilkan angka ekstrem sama dari jam yang berbeda.
 
 </details>
 
-Target teori empat dari lima, dicatat terpisah dari gambar SELL.
+Catat nilai teori terpisah dari praktik gambar SELL dengan sasaran minimal empat dari lima masing-masing.
 
-## Hapus angka 0,62
+## Persiapan Pengukuran Buffer
 
-Tinggalkan dua garis asal di layar, BUY 2.495,40 dan SELL 2.561,00. Dengan ATR sebelumnya sekitar 2,07883 dan 2,00, berapa ruang tambahan masing-masing? Di Bab 48 saya juga akan memberimu satu pasar yang sangat tenang dan satu yang bergerak lebar untuk menguji batas hitungan itu.
-
----
+Tinggalkan dua garis asal pada layar latihan: BUY `2.495,40` dan SELL `2.561,00`. Dengan ATR sebelum *break* sekitar `2,07883` untuk BUY dan `2,00` untuk SELL, berapa ruang tambahan yang diberikan model? Di [Bab 48](48-atr-dan-buffer-sl.md), perhitungan buffer juga diuji pada kondisi pasar yang sangat tenang dan sangat lebar untuk melihat batas bawah serta batas atasnya.
 
 <details>
 <summary>Catatan untuk perancang latihan dan pemeriksa materi</summary>
