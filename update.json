@@ -1,23 +1,23 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.512/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.513/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Mapping Backtest kini mengunci range H4, H1, M15 dan M5 secara terpisah sampai candle ditutup di luar batas.",
-    "Ketuk zona OB, FVG, BB dan IFVG untuk melihat detail. Panel menjelaskan struktur, likuiditas dan konfirmasi per timeframe.",
-    "Replay memeriksa setiap penutupan M5 saat melangkah lebih jauh dan memulihkan riwayat saat dimundurkan."
+    "Mapping Live kini langsung membuka chart XAU/USD layar penuh dengan mode fokus.",
+    "Buka panel Mapping untuk membaca struktur H4, H1, M15 dan M5, melihat zona IRL dan ERL, serta memeriksa konfirmasi setup live.",
+    "Alat gambar, magnet, undo dan redo tersedia di chart. Gambar Live disimpan terpisah dari Backtest."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.512/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.513/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950512,
-  "latest_version_name": "2.0.0-pro.512",
+  "latest_version_code": 950513,
+  "latest_version_name": "2.0.0-pro.513",
   "mandatory": false,
   "releaseDate": "2026-12-20",
   "release_notes": [
-    "Mapping Backtest kini mengunci range H4, H1, M15 dan M5 secara terpisah sampai candle ditutup di luar batas.",
-    "Ketuk zona OB, FVG, BB dan IFVG untuk melihat detail. Panel menjelaskan struktur, likuiditas dan konfirmasi per timeframe.",
-    "Replay memeriksa setiap penutupan M5 saat melangkah lebih jauh dan memulihkan riwayat saat dimundurkan."
+    "Mapping Live kini langsung membuka chart XAU/USD layar penuh dengan mode fokus.",
+    "Buka panel Mapping untuk membaca struktur H4, H1, M15 dan M5, melihat zona IRL dan ERL, serta memeriksa konfirmasi setup live.",
+    "Alat gambar, magnet, undo dan redo tersedia di chart. Gambar Live disimpan terpisah dari Backtest."
   ],
-  "version": "2.0.0-pro.512",
-  "versionCode": 950512,
-  "sha256": "4aa3be0f54afe158197491ca08cce29820e722e7aa3a5f2f2854127067cd0dde"
+  "version": "2.0.0-pro.513",
+  "versionCode": 950513,
+  "sha256": "e56ef45e8f543f0c8db4f82a0d6f14e2d4f3c9c7ba0e4dbe8bca8cd844ee71ee"
 }
