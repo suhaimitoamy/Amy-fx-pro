@@ -85,12 +85,14 @@
     const items=book.filter(c=>status(c.n).read).length;
     const passed=book.filter(c=>status(c.n).score>=4).length;
     const mode=drill?'latihan':'bab';
-    main.innerHTML=hero(tab, items, passed, last)+
+    main.innerHTML=(progress?hero(tab, items, passed, last):'')+
       (progress||drill?'<div class="card card-lab"><div class="tag">XAU/USD · Simulasi offline</div><h2>Latihan chart interaktif</h2><p>Petakan struktur, uji keputusan M5 dan kelola posisi. Lihat keterampilan yang perlu kamu ulang berdasarkan kesalahanmu.</p><a class="btn primary" href="lab/index.html">'+(progress?'Progres latihan chart':'Buka latihan chart')+'</a></div>':'')+
       (progress?'<div class="card card-continue"><strong>'+items+' bab sudah dibaca</strong><progress max="'+book.length+'" value="'+items+'"></progress><p>'+passed+' kuis mencapai 4/5 atau lebih.</p><small>Nilai kuis dan catatan praktik disimpan di perangkat ini. Riwayat kurikulum sebelumnya tetap di arsip.</small></div><h2>Penanda dan latihan ulang</h2>'+
       (book.filter(c=>status(c.n).mark||status(c.n).score<4).map(c=>line(c,status(c.n).score<4?'latihan':'bab')).join('')||'<p class="dim">Belum ada bab ditandai atau kuis yang perlu diulang.</p>'):
-      '<div class="card card-continue"><div class="tag">Level '+(last.level+1)+' · Bab '+pad(last.n)+'</div><h2>'+esc(last.title)+'</h2>'+link(mode+'/'+last.n,drill?'Mulai latihan':status(last.n).visited?'Lanjutkan membaca':'Mulai belajar',true)+'</div>')+
-      '<input type="search" placeholder="Cari nomor, judul, atau topik" aria-label="Cari bab"><section></section>'+
+      '<div class="card card-continue"><div class="tag"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Level '+(last.level+1)+' · Bab '+pad(last.n)+'</div><h2>'+esc(last.title)+'</h2>'+
+      '<progress aria-label="Progres membaca" value="'+items+'" max="'+book.length+'"></progress><p>'+items+' dari '+book.length+' bab dibaca</p>'+
+      link(mode+'/'+last.n,drill?'Mulai latihan':status(last.n).visited?'Lanjutkan membaca':'Mulai belajar',true)+'</div>')+
+      '<h2 class="lux-syllabus">Kurikulum</h2><input type="search" placeholder="Cari nomor, judul, atau topik" aria-label="Cari bab"><section></section>'+
       '<h2>Pendalaman dan arsip</h2><a class="archive-link" href="../index.html?legacy=1">Advanced ICT, Fundamental Makro dan progres lama<span>→</span></a>';
     function list(q){
       main.querySelector('section').innerHTML=levels.map((title,i)=>{
@@ -100,7 +102,7 @@
         if(q&&!rows.length)return '';
         const readCount=group.filter(c=>status(c.n).read).length;
         const pct=Math.round((readCount/group.length)*100);
-        return '<details class="level-card" '+(q||i===last.level?'open':'')+'><summary><span class="level-badge">L'+(i+1)+'</span><span class="level-head">'+title+'<small>Bab '+pad(a)+'–'+ends[i]+' · '+readCount+'/'+group.length+' dibaca</small><span class="level-bar"><i style="width:'+pct+'%"></i></span></span><span class="level-chev" aria-hidden="true">›</span></summary>'+rows.map(c=>line(c,mode)).join('')+'</details>';
+        return '<details class="level-card" '+(q?'open':'')+'><summary><span class="level-badge">'+pad(i+1)+'</span><span class="level-head">'+title+'<small>Bab '+pad(a)+'–'+ends[i]+' · '+readCount+'/'+group.length+' dibaca</small><span class="level-bar"><i style="width:'+pct+'%"></i></span></span><span class="level-chev" aria-hidden="true">›</span></summary>'+rows.map(c=>line(c,mode)).join('')+'</details>';
       }).join('')||'<p class="dim">Bab tidak ditemukan.</p>';
     }
     list('');

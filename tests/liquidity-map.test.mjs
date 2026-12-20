@@ -185,6 +185,10 @@ test('Market keeps POI visible, simulation cannot change live bias, tracking req
   const ready=draw();
   assert.ok(ready.decision.confirmed);
   assert.ok(!nodes['lm-order'].hidden);
+  const prices=nodes['lm-prices'].children;
+  assert.deepEqual(prices.map(cell=>cell.children[0].textContent),['Entry','SL','TP1','TP2']);
+  assert.deepEqual(prices.map(cell=>cell.children[1].textContent),
+    [ready.plan.fillPrice,ready.plan.sl,ready.plan.tp1,ready.plan.tp2].map(n=>n.toFixed(2)));
   assert.ok(!ready.position);
   nodes['lm-fill'].value=live;
   nodes['lm-start'].onsubmit({preventDefault(){}});

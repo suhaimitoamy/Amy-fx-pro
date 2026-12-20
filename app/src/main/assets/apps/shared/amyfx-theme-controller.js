@@ -121,6 +121,10 @@
   function applyCustomColors() {
     const resolved = resolvedTheme(preference);
     const hasCustom = Object.keys(customColors).length > 0;
+    for (const [token, key] of Object.entries({bg:'background', ink:'text', pane:'surface', accent:'accent'})) {
+      root.style.setProperty('--lg-user-' + token, validColor(customColors[key]) || '');
+    }
+    root.style.setProperty('--lg-opacity', customColors.opacity == null ? '' : (55 + customColors.opacity * .43) + '%');
 
     if (resolved === 'light') {
       // In Light Mode: strictly guarantee high-contrast dark typography and light surfaces

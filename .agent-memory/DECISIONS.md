@@ -2029,3 +2029,7 @@ Di GitHub Actions, gunakan mirror Google Maven Central sebelum `mavenCentral()` 
 ## 2026-12-20 — Market Navigator
 
 Rombakan Mapping mengganti tiga tab lama dengan satu keputusan di atas Chart Gold dan detail sesuai tahap. Peta Harga tetap di beranda. Struktur H4/H1 mengarahkan satu OB/FVG M15 dari impuls yang sama. OTE menjadi prioritas. Koreksi H1 hanya dipantau. Tunggu MSS minor dan displacement M5 tertutup setelah sentuhan, lalu kunci retracement 50% body selama maksimal tiga candle M5. TP1 terdekat wajib memberi minimal 1,5R net. Pemantauan memerlukan harga broker yang dimasukkan pengguna. Tidak ada pengiriman order.
+
+## 2026-12-20 — Antarmuka kaca Amy FX Pro
+
+Sebelas halaman WebView memuat `luxury-glass.css` dan satu stylesheet modul. Warna, font Inter lokal, permukaan kaca dan garis dekoratif dipakai bersama. Kontrol memakai ID dan sumber data yang sama. Chart Gold tampil sebelum satu kartu keputusan Mapping. Mesin analisis tetap mengatur visibilitas harga eksekusi.

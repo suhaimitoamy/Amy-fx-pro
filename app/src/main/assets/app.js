@@ -5,8 +5,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const projects = [
     { id: 'mapping', title: 'Mapping', badge: 'Mapping', icon: 'mapping', desc: '', target: 'apps/mapping/index.html' },
     { id: 'intel', title: 'Berita', badge: 'News', icon: 'intel', desc: '', target: 'apps/market-intel/index.html' },
-    { id: 'jurnal', title: 'Jurnal Trading', badge: 'Jurnal', icon: 'journal', desc: '', target: 'apps/journal/index.html' },
-    { id: 'academy', title: 'Tutorial Trading', badge: 'Learning', icon: 'academy', desc: '', target: 'apps/academy/index.html' },
+    { id: 'jurnal', title: 'Jurnal', badge: 'Jurnal', icon: 'journal', desc: '', target: 'apps/journal/index.html' },
+    { id: 'academy', title: 'Academy', badge: 'Learning', icon: 'academy', desc: '', target: 'apps/academy/index.html' },
   ];
 
   const practiceItems = [
@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
       title: 'Replay Lab',
       badge: 'Replay',
       icon: 'mapping',
-      desc: 'Chart & Order Cloud',
+      desc: 'Putar ulang candle dan latih eksekusi',
       target: 'apps/academy/trading-practice/candle-replay.html'
     },
     {
@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
       title: 'Performa',
       badge: 'Analitik',
       icon: 'journal',
-      desc: 'Kurva & Ledger',
+      desc: 'Kurva dan riwayat',
       target: 'apps/academy/trading-practice/backtest-history.html'
     },
     {
@@ -204,6 +204,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function setActive(target) {
     disposeHomeChart?.();disposeHomeChart=null;
     currentRootView = target;
+    const pageTitle = document.getElementById('lux-page-title');
+    if (pageTitle) pageTitle.textContent = ({profil:'Profil', proyek:'Backtest', video:'Video', pengaturan:'Pengaturan'})[target] || 'Amy FX Pro';
     if (target !== 'pengaturan') {
       lastMainTab = target;
     }
@@ -239,8 +241,8 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="section-heading home-price-head">
         <div class="home-price-identity">
           <div class="home-price-title-row">
-            <h2>XAU/USD</h2>
-            <span class="home-price-subtitle">Peta Harga</span>
+            <h2>Peta Harga</h2>
+            <span class="home-price-subtitle">XAU/USD</span>
           </div>
           <div class="home-price-meta">
             <span id="home-chart-dealing-range-badge" class="dr-badge dr-neutral" title="Status Dealing Range (ICT)">Equilibrium · 50%</span>
@@ -277,17 +279,17 @@ document.addEventListener('DOMContentLoaded', () => {
     </section>
     <section class="home-cmd-strip" id="home-cmd-strip" aria-label="Ringkasan Hari Ini">
       <button type="button" class="home-cmd-cell" id="home-cmd-balance" data-cmd-nav="profil">
-        <span class="home-cmd-label">Saldo Aktif</span>
+        <span class="home-cmd-label"><svg class="lux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a7 3 0 1 0 14 0 7 3 0 1 0-14 0M3 7v9c0 3 8 4 12 2M3 12q6 5 14 0V7M20 12v6q-3 4-11 3"/></svg>Saldo Aktif</span>
         <strong class="home-cmd-val" id="home-cmd-balance-val">—</strong>
         <span class="home-cmd-sub" id="home-cmd-balance-sub">Sinkron Profil &amp; POI</span>
       </button>
       <button type="button" class="home-cmd-cell" id="home-cmd-session" data-cmd-open="mapping">
-        <span class="home-cmd-label">Sesi &amp; News</span>
+        <span class="home-cmd-label"><svg class="lux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 15h2m4 0h2"/></svg>Sesi &amp; berita</span>
         <strong class="home-cmd-val" id="home-cmd-session-val">Memuat…</strong>
         <span class="home-cmd-sub" id="home-cmd-session-sub">Kalender USD</span>
       </button>
       <button type="button" class="home-cmd-cell" id="home-cmd-macro" data-cmd-open="news">
-        <span class="home-cmd-label">Kompas XAU</span>
+        <span class="home-cmd-label"><svg class="lux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M7 17l3-7 7-3-3 7z"/></svg>Kompas XAU</span>
         <strong class="home-cmd-val" id="home-cmd-macro-val">Memuat…</strong>
         <span class="home-cmd-sub" id="home-cmd-macro-sub">DXY · US10Y · VIX</span>
       </button>
@@ -623,7 +625,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderProjectList(title) {
     setActive('proyek');
-    mainContent.innerHTML = `<div class="section-heading"><h2>${title || 'Backtest'}</h2></div><div class="quick-grid slide-up">${practiceItems.map((item, idx) => quickCard(item, idx === 0)).join('')}</div>`;
+    mainContent.innerHTML = `<div class="section-heading lux-back-title"><h2>${title || 'Backtest'}</h2></div><div class="quick-grid slide-up">${practiceItems.map((item, idx) => quickCard(item, idx === 0)).join('')}</div>`;
   }
 
   // ─── AMY FX PRO ROOT MEDIA HUB & VAULT ──────────────────────────────
@@ -2318,8 +2320,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 <span>${escapeHtml(userRisk)}%</span>
               </div>
             </div>
-            <button type="button" id="editTraderNameBtn" class="profile-btn-ghost profile-btn-sm" aria-expanded="false" aria-controls="traderNameEditor">
-              Ubah
+            <button type="button" id="editTraderNameBtn" aria-label="Ubah nama trader" class="profile-btn-ghost profile-btn-sm" aria-expanded="false" aria-controls="traderNameEditor">
+              <svg class="lux-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17 17 3l4 4L7 21H3ZM14 6l4 4"/></svg>
             </button>
           </div>
 
@@ -2337,6 +2339,13 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="profile-akun-layout">
           <section id="home-account-cockpit-slot" class="home-account-cockpit-slot profile-cockpit-slot" aria-label="Cockpit Akun Simulasi Pro"></section>
 
+          <div class="lux-menu">
+          <details>
+            <summary><svg class="lux-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h18M7 16l4-6 4 3 6-9"/></svg>Performa akun</summary>
+            <div id="lux-performance"></div>
+          </details>
+          <details id="lux-params">
+            <summary><svg class="lux-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 18h11m4 0h3M11 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>Modal &amp; risiko</summary>
           <section class="profile-panel slide-up" id="profileTradingParamsPanel" aria-label="Parameter Modal dan Risiko">
             <div class="profile-label-row">
               <span class="profile-label" style="margin-bottom:0;">Parameter Modal <button type="button" class="amy-info-btn" data-info-tip="Dipakai otomatis oleh Akun Pro Simulasi, Backtest Replay Lab, dan Kalkulator Lot Jurnal." aria-label="Info parameter modal" aria-expanded="false">i</button></span>
@@ -2394,11 +2403,10 @@ document.addEventListener('DOMContentLoaded', () => {
               <button type="button" id="saveTradingParamsBtn" class="profile-btn-gold">Simpan</button>
             </div>
 
-            <details class="profile-accordion profile-divider">
-              <summary class="profile-accordion-summary">
-                <span>Kas &amp; Reset Simulasi</span>
-                <svg class="profile-accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-              </summary>
+          </section>
+          </details>
+          <details id="lux-cash">
+            <summary><svg class="lux-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 8H5a2 2 0 0 1 0-4h13v4M3 6v12q0 2 2 2h15V8M21 12h-5a2 2 0 0 0 0 4h5z"/></svg>Riwayat kas</summary>
               <div class="profile-accordion-body profile-sim-ops--compact">
                 <div class="profile-sim-cashflow-row">
                   <div class="profile-input-wrap profile-cashflow-input-wrap">
@@ -2408,17 +2416,31 @@ document.addEventListener('DOMContentLoaded', () => {
                   <button type="button" id="profileDepositBtn" class="profile-btn-ghost">+ Top Up</button>
                   <button type="button" id="profileWithdrawBtn" class="profile-btn-ghost">- Tarik</button>
                 </div>
+                <ul id="lux-cash-history"></ul>
                 <div class="profile-sim-reset-row profile-sim-reset-row--compact">
                   <span class="profile-sublabel" style="margin-bottom:0;">Reset simulasi <button type="button" class="amy-info-btn" data-info-tip="Menghapus saldo, cashflow, dan riwayat trade Simulasi saja. Jurnal Real tetap aman." aria-label="Info reset simulasi" aria-expanded="false">i</button></span>
                   <button type="button" id="profileResetSimBtn" class="profile-btn-danger-ghost profile-btn-sm" data-confirm-arm="0">Reset</button>
                 </div>
               </div>
-            </details>
-          </section>
+          </details>
+          <div class="lux-limit"><svg class="lux-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6ZM8 12l3 3 5-6"/></svg><div id="lux-guard"></div></div>
+          </div>
+          <button type="button" class="lux-version" data-profile-action="version" aria-label="Periksa pembaruan aplikasi">Amy FX Pro · ${escapeHtml(window.AmyFXAppVersion?.name || '')}</button>
         </div>
       </div>
     `;
 
+    const cashPanel = document.getElementById('lux-cash');
+    function showCashHistory() {
+      if (!cashPanel?.open) return;
+      const rows = simEngine?.readCashflows?.() || [];
+      document.getElementById('lux-cash-history').innerHTML = rows.slice().reverse().map(row => {
+        const when = new Date(row.at);
+        const date = Number.isFinite(when.valueOf()) ? when.toLocaleDateString('id-ID', {timeZone:'Asia/Makassar'}) : '';
+        return `<li>${Number(row.amountUsd) < 0 ? 'Tarik' : 'Top up'} <small>${date}</small><strong>${escapeHtml(formatSignedQuick(row.amountUsd, 'USD', 1))}</strong></li>`;
+      }).join('') || '<li>Belum ada transaksi kas.</li>';
+    }
+    cashPanel?.addEventListener('toggle', showCashHistory);
     const editNameBtn = document.getElementById('editTraderNameBtn');
     const nameEditor = document.getElementById('traderNameEditor');
     const nameInput = document.getElementById('traderNameInput');
@@ -2503,6 +2525,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     window.__amyProfileSimSyncHandler = (ev) => {
       if (!document.getElementById('profileTradingParamsPanel')) return;
+      showCashHistory();
       const cur = ev?.detail?.currency || (simEngine?.readParams ? simEngine.readParams().currency : null);
       if (cur && cur !== selectedCurrency) {
         syncProfileCurrencyUi(cur);
@@ -2696,8 +2719,8 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
 
         <!-- GRUP 1: TAMPILAN -->
-        <div class="settings-group">
-          <span class="settings-group-label">Tampilan</span>
+        <details class="settings-group">
+          <summary class="settings-group-label">Tampilan</summary>
           <section class="profile-panel slide-up" data-amyfx-unified-appearance="true" data-amyfx-color-settings="true">
             <div class="profile-block">
               <div class="profile-label-row">
@@ -2802,11 +2825,11 @@ document.addEventListener('DOMContentLoaded', () => {
               </div>
             </details>
           </section>
-        </div>
+        </details>
 
         <!-- GRUP 2: NOTIFIKASI -->
-        <div class="settings-group">
-          <span class="settings-group-label">Notifikasi</span>
+        <details class="settings-group">
+          <summary class="settings-group-label">Notifikasi</summary>
           <section class="profile-panel slide-up">
             <div class="profile-switch-row">
               <div class="profile-switch-copy">
@@ -2862,11 +2885,11 @@ document.addEventListener('DOMContentLoaded', () => {
               </div>
             </div>
           </section>
-        </div>
+        </details>
 
         <!-- GRUP 3: CLOUD SYNC (GITHUB) -->
-        <div class="settings-group">
-          <span class="settings-group-label">Cloud Sync (GitHub)</span>
+        <details class="settings-group">
+          <summary class="settings-group-label">Cloud Sync (GitHub)</summary>
           <section class="profile-panel gh-sync-panel slide-up" aria-label="Sinkronisasi Cloud GitHub">
             <div class="gh-sync-head">
               <div class="gh-sync-title-wrap">
@@ -2998,11 +3021,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
             <p id="ghVideoFeedback" class="gh-sync-feedback" role="status" aria-live="polite"></p>
           </section>
-        </div>
+        </details>
 
         <!-- GRUP 4: DATA & APLIKASI -->
-        <div class="settings-group">
-          <span class="settings-group-label">Data &amp; Aplikasi</span>
+        <details class="settings-group">
+          <summary class="settings-group-label">Data &amp; Aplikasi</summary>
           <section class="profile-list profile-system-list" aria-label="Data dan Aplikasi">
             <button class="profile-row profile-row--compact" id="profileClearCacheBtn" type="button">
               <span class="tool-icon" aria-hidden="true">
@@ -3034,7 +3057,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <span class="chevron" aria-hidden="true">›</span>
             </button>
           </section>
-        </div>
+        </details>
       </div>
     `;
 

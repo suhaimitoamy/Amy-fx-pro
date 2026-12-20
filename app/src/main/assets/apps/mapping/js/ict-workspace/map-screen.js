@@ -209,8 +209,26 @@ export function renderMap(input,manual,newsNote){
   $('lm-start').hidden=$('lm-links').hidden=!!pos;
   if(p){
     text('lm-order-title',p.side+' · '+(pos?'Pantau posisi':'Retracement 50%')+' · '+fmt(p.rr)+'R net');
-    text('lm-prices','Entry '+fmt(pos?p.entry:p.fillPrice)+'   SL '+fmt(p.sl)+'\nTP1 '+fmt(p.tp1)+' · '+p.first+
-      (p.tp2?'\nTP2 '+fmt(p.tp2)+' · '+p.second:''));
+    const prices=$('lm-prices');
+    const rows=[['Entry',pos?p.entry:p.fillPrice],['SL',p.sl],['TP1',p.tp1,p.first]];
+    if(p.tp2) rows.push(['TP2',p.tp2,p.second]);
+    if(prices.children.length!==rows.length){
+      prices.replaceChildren();
+      for(const [label] of rows){
+        const cell=document.createElement('div');
+        const caption=document.createElement('small');
+        caption.textContent=label;
+        cell.append(caption);
+        cell.append(document.createElement('strong'));
+        cell.append(document.createElement('small'));
+        prices.append(cell);
+      }
+    }
+    rows.forEach(([,value,description],i)=>{
+      const parts=prices.children[i].children;
+      if(parts[1].textContent!==fmt(value)) parts[1].textContent=fmt(value);
+      if(parts[2].textContent!==(description||'')) parts[2].textContent=description||'';
+    });
     text('lm-guidance',!d.fresh?'Data tertunda. Verifikasi langsung di broker.':p.partialAt?'TP1 tercapai. Tutup 50% dan geser SL ke '+fmt(p.sl)+'. Sisa 50% mengikuti struktur M5.':
       p.tp2?'Di TP1 tutup 50%, geser SL ke BE + biaya. Trailing setelah BOS M5.':'Di TP1 tutup 100%.');
     if(!pos) $('lm-fill').placeholder=fmt(p.fillPrice);

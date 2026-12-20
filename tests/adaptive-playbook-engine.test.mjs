@@ -1071,5 +1071,5 @@ test('Mapping cockpit HTML preserves Chart Gold parity, removes duplicate POI se
   assert.match(html,/id="lm-order" hidden/);
   assert.match(html,/id="lm-start"/);
   assert.match(html,/id="lm-stop"/);
-  assert.match(html,/id="map-story".*id="gold-chart-workspace".*id="lm-status".*id="nav-details"/s);
+  assert.match(html,/id="gold-chart-workspace".*id="lm-status".*id="map-story".*id="lm-order".*id="nav-details"/s);
 });

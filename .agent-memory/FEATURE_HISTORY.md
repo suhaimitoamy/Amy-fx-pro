@@ -721,3 +721,10 @@ Academy pro.501 membuka Belajar, Praktik dan Progres untuk Bab 01–58. Tersedia
 - Market Navigator menampilkan kondisi, Chart Gold, dan tindakan berikutnya. Dasar analisis serta biaya bisa dibuka sesuai kebutuhan.
 - Satu area M15, satu tujuan likuiditas, batas batal, dan alarm kontekstual. Kalkulator lot dan jurnal tersedia saat harga memenuhi syarat. Pemantauan manual mencakup TP1, BE setelah biaya dan trailing M5 bila ada TP2.
 - Mapping, Candle Replay, latihan Academy, Asisten Amy dan notifikasi mengikuti keputusan yang sama. Tidak ada perubahan versi atau rilis APK.
+
+## 2026-12-20 — Tampilan aplikasi
+
+- Beranda menampilkan Peta Harga, ringkasan dan empat pintasan. Profil menampilkan akun simulasi, performa, modal dan risiko, riwayat kas dan batas harian.
+- Mapping mengelompokkan status, area atau harga eksekusi dan dasar analisis di bawah grafik. Perbarui dan Reset ada di menu tiga titik.
+- Academy menyatukan progres baca dan tombol untuk melanjutkan bab. Backtest, Jurnal, Market Intel, Video dan Pengaturan menggunakan tema kaca yang sama.
+- Versi tetap 2.0.0-pro.509 (950509). Tidak ada rilis APK.

@@ -682,3 +682,8 @@ Run 50504214779 gagal saat konfigurasi `:classpath` karena Maven Central mengemb
 
 - Label dealing range lama dapat bertentangan dengan arahan baru. Chart Gold sekarang menggunakan batas pembatalan yang sama dengan keputusan. Kontrol chart dan tombol AMY tidak lagi menutupi informasi pada layar kecil.
 - Retracement tidak berpindah ke FVG berikutnya. Pemantauan menyimpan sentuhan pertama, menolak data kedaluwarsa, dan mencegah notifikasi ulang setelah setup terlewat. Status batas harian aman dikirim sebagai OK agar kunci lama dapat dilepas.
+
+## 2026-12-20 — Tampilan layar kecil dan batas harian
+
+- Margin header Market Intel mengikuti padding halaman agar tidak melampaui lebar layar. Tab arsip Academy dapat digulir secara horizontal di dalam bilah.
+- Pembaruan tampilan akun mempertahankan input batas harian yang sedang diedit. Tombol Atur Modal membuka bagian Modal & risiko sebelum memfokuskan kolom.

@@ -13,6 +13,8 @@
 <link rel="stylesheet" href="../shared/amyfx-obsidian-glass.css" data-amyfx-obsidian-glass="v1">
 <link rel="stylesheet" href="css/ict-dashboard-v2.css">
 <link rel="stylesheet" href="css/liquidity-map.css">
+<link rel="stylesheet" href="../shared/luxury-glass.css">
+<link rel="stylesheet" href="../shared/luxury-mapping.css">
 </head>
 <body class="amyfx-module amyfx-module--mapping amyfx-module--ict">
 
@@ -45,14 +47,6 @@
 <p id="error" role="alert" hidden></p>
 <main id="app">
   <div class="ict-dashboard-scroll">
-    <section class="nav-outlook" aria-label="Kesimpulan market">
-      <div class="nav-line">
-        <strong id="lm-bias">XAU/USD</strong>
-        <time id="nav-time"></time>
-      </div>
-      <h2 id="map-story">Membaca struktur harga…</h2>
-    </section>
-
     <article class="price-map gold-price-panel">
       <section id="gold-chart-workspace" aria-label="Chart Gold XAU/USD">
         <div class="section-heading chart-heading gold-price-head">
@@ -81,9 +75,7 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
               <span>Alarm</span>
             </button>
-            <button type="button" id="refresh" class="gold-ctrl-btn gold-ctrl-btn--icon" title="Perbarui chart" aria-label="Perbarui chart">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
-            </button>
+
             <button type="button" id="chart-fullscreen" class="gold-ctrl-btn gold-ctrl-btn--icon" title="Fullscreen Chart Gold" aria-label="Buka fullscreen Chart Gold" aria-pressed="false">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
             </button>
@@ -93,19 +85,29 @@
         <!-- Mini Utility Strip: Toggle Layer ICT · Gambar Manual · Reset Skala · Candle Countdown -->
         <div class="gold-chart-utility-strip" aria-label="Kontrol Tambahan Chart Gold">
           <div class="gold-chart-utility-actions">
-            <button type="button" id="btn-chart-layers" class="chart-util-btn" aria-expanded="false" aria-controls="chart-layer-popover" title="Atur Layer Indikator ICT">
+            <button type="button" id="btn-chart-layers" aria-label="Layer indikator" class="chart-util-btn" aria-expanded="false" aria-controls="chart-layer-popover" title="Atur Layer Indikator ICT">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
               <span id="chart-layers-label">Layer (5)</span>
               <svg class="chart-util-chevron" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
-            <button type="button" id="btn-chart-draw" class="chart-util-btn" aria-pressed="false" title="Buka Alat Gambar Manual di Chart">
+            <button type="button" id="btn-chart-draw" aria-label="Alat gambar" class="chart-util-btn" aria-pressed="false" title="Buka Alat Gambar Manual di Chart">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
               <span>Gambar</span>
             </button>
-            <button type="button" id="chart-auto-price" class="chart-util-btn" title="Reset Skala Harga & Fokus Candle Terbaru">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
-              <span>Reset</span>
-            </button>
+
+            <details class="lux-more">
+              <summary aria-label="Kontrol chart lainnya">•••</summary>
+              <div>
+                <button type="button" id="refresh" class="gold-ctrl-btn gold-ctrl-btn--icon" title="Perbarui chart" aria-label="Perbarui chart">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                  <span>Perbarui</span>
+                </button>
+                <button type="button" id="chart-auto-price" class="chart-util-btn" title="Reset Skala Harga & Fokus Candle Terbaru">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+                  <span>Reset</span>
+                </button>
+              </div>
+            </details>
           </div>
           <span id="chart-candle-countdown" class="chart-countdown-text" title="Sisa waktu penutupan candle aktif">M15 · --:--</span>
         </div>
@@ -149,6 +151,13 @@
         <strong id="lm-status" role="status">Observasi</strong>
         <span id="nav-distance"></span>
       </div>
+      <section class="nav-outlook" aria-label="Kesimpulan market">
+        <div class="nav-line">
+          <strong id="lm-bias">XAU/USD</strong>
+          <time id="nav-time"></time>
+        </div>
+        <h2 id="map-story">Membaca struktur harga…</h2>
+      </section>
       <div id="nav-levels" hidden>
         <div><small id="nav-area-label">Area M15</small><strong id="nav-area"></strong></div>
         <div><small>Tujuan</small><strong id="nav-target"></strong></div>
@@ -207,4 +216,16 @@
 <script src="../shared/amy-local-assistant.js"></script>
 <script src="../shared/amyfx-universal-nav.js"></script>
 
+<script>
+  const chartMenu = document.querySelector('.lux-more');
+  document.addEventListener('click', e => {
+    if (chartMenu.open && (!chartMenu.contains(e.target) || e.target.closest('button'))) chartMenu.open = false;
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && chartMenu.open) {
+      chartMenu.open = false;
+      chartMenu.querySelector('summary').focus();
+    }
+  });
+</script>
 </body></html>

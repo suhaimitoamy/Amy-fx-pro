@@ -474,7 +474,7 @@
             <strong class="amy-guard-title">${escapeHtml(guardState.headline)}</strong>
             <span class="amy-guard-sub">${escapeHtml(guardSubCopy)}</span>
           </div>
-          <button type="button" class="amy-guard-cfg-btn" data-acc-guard-toggle>${guardEditorOpen ? "Tutup" : "Batas"}</button>
+          <button type="button" class="amy-guard-cfg-btn" data-acc-guard-toggle aria-expanded="${guardEditorOpen}">${guardEditorOpen ? "Tutup" : "Atur"}</button>
         </div>
         ${guardEditorOpen ? `
           <div class="amy-guard-editor" data-acc-guard-editor>
@@ -488,45 +488,31 @@
 
     slot.innerHTML = `
       <section class="acc-cockpit" data-testid="account-pro-cockpit" aria-label="Cockpit Akun Simulasi Pro">
-        <div class="acc-head">
-          <div class="acc-head-left">
-            <div class="acc-title-row">
-              <h2 class="acc-title">Akun Pro Simulasi</h2>
-            </div>
-            <div class="acc-sub-meta">
-              <span>${escapeHtml(statusMeta)}</span>
-              <span aria-hidden="true">·</span>
-              <span>Risk ${params.riskPct}%</span>
-            </div>
-          </div>
-          <div class="acc-head-controls">
+        <div class="lux-balance">
+          <div class="lux-balance-head"><h2>Akun simulasi</h2>
             <div class="acc-curr-seg" role="group" aria-label="Mata uang tampilan">
               <button type="button" class="acc-curr-btn ${params.currency === "IDR" ? "is-active" : ""}" data-acc-currency="IDR" aria-pressed="${params.currency === "IDR"}">Rp</button>
               <button type="button" class="acc-curr-btn ${params.currency === "USD" ? "is-active" : ""}" data-acc-currency="USD" aria-pressed="${params.currency === "USD"}">$</button>
             </div>
-            <button type="button" class="acc-order-btn" data-acc-open-order>+ Order</button>
           </div>
-        </div>
-
-        <div class="acc-hero ${heroTone}">
-          <div class="acc-hero-bar">
-            <span class="acc-hero-label">${heroLabel}</span>
-            <span class="acc-hero-count">${escapeHtml(heroCount)}</span>
+          <div class="lux-total ${heroTone}">
+            ${hasOpen ? `<div class="acc-hero-bar">${heroLabel} · ${escapeHtml(heroCount)}</div>` : ""}
+            <strong class="acc-hero-main acc-tabular ${heroMainClass}" data-acc-hero-main>${escapeHtml(heroMainVal)}</strong>
+            ${hasOpen ? `<div class="acc-hero-sub" data-acc-hero-sub>${heroSubHtml}</div>` : ""}
+            <div class="lux-today">
+              <div>Hari ini<strong class="${todayValClass}" data-acc-today>${escapeHtml(todayValText)}</strong></div>
+              <div>Risiko<strong>${params.riskPct}%</strong></div>
+            </div>
           </div>
-          <strong class="acc-hero-main acc-tabular ${heroMainClass}" data-acc-hero-main>${escapeHtml(heroMainVal)}</strong>
-          <div class="acc-hero-sub" data-acc-hero-sub>${heroSubHtml}</div>
-          <div class="acc-hero-today">
-            <span class="acc-hero-today-label">Hari Ini</span>
-            <strong class="acc-hero-today-val acc-tabular ${todayValClass}" data-acc-today>${escapeHtml(todayValText)}</strong>
-          </div>
+          <button type="button" class="acc-order-btn" data-acc-open-order>+ Order simulasi</button>
         </div>
-
-        ${guardHtml}
-
-        <div class="acc-positions">
-          ${positionsHtml}
-        </div>
-
+        ${hasOpen ? `<div class="acc-positions">${positionsHtml}</div>` : ""}
+      </section>
+    `;
+    const performancePanel = document.getElementById("lux-performance");
+    if (performancePanel) performancePanel.innerHTML = `
+        <div class="lux-performance-meta">${escapeHtml(statusMeta)} · ${escapeHtml(heroCount)}</div>
+        ${hasOpen ? "" : `<div class="acc-hero-sub" data-acc-hero-sub>${heroSubHtml}</div>`}
         <div class="acc-stats-grid" aria-label="Ringkasan akun dan statistik simulasi">
           <div class="acc-stat-cell">
             <span class="acc-stat-label">Balance</span>
@@ -569,9 +555,19 @@
             <a class="acc-link-btn" href="apps/journal/index.html?view=statistics&amp;mode=SIM">Analitik Simulasi →</a>
           </div>
         </div>
-      </section>
     `;
-
+    const guard = document.getElementById("lux-guard");
+    if (guard) {
+      if (guardEditorOpen && guard.querySelector("[data-acc-guard-editor]")) {
+        const bar = guard.querySelector("[data-acc-guard-bar]");
+        bar.className = `amy-guard-bar ${guardToneClass}`;
+        bar.querySelector(".amy-guard-title").textContent = guardState.headline;
+        bar.querySelector(".amy-guard-sub").textContent = guardSubCopy;
+      } else {
+        guard.innerHTML = guardHtml;
+        bindGuardControls(guard);
+      }
+    }
     bindCockpitEvents(slot);
     broadcastChartLines(snap);
     checkAutoTpSl(snap);
@@ -593,10 +589,11 @@
       btn.addEventListener("click", () => openOrderSheet());
     });
 
-    slot.querySelector("[data-acc-scroll-params]")?.addEventListener("click", () => {
+    document.querySelector("[data-acc-scroll-params]")?.addEventListener("click", () => {
       const panel = document.getElementById("profileTradingParamsPanel");
       const balInput = document.getElementById("profileBalance");
       if (panel) {
+        panel.closest("details").open = true;
         panel.scrollIntoView({ behavior: "smooth", block: "center" });
       }
       if (balInput) {
@@ -615,6 +612,9 @@
       closeAllPositions();
     });
 
+  }
+
+  function bindGuardControls(slot) {
     slot.querySelector("[data-acc-guard-toggle]")?.addEventListener("click", () => {
       guardEditorOpen = !guardEditorOpen;
       renderCockpit();
