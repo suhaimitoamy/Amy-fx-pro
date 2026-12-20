@@ -1,23 +1,23 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.508/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.509/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Kurikulum penuh Amy FX Academy kini mencakup 78 bab dalam 10 level dengan 390 kunci kuis terverifikasi.",
-    "Penyempurnaan materi bergaya buku teks XAU/USD untuk Bab 15–70 serta penambahan Level 10: Pendalaman dan sistem profesional (Bab 71–78) — Power of Three (AMD), Killzones & Time and Price, SMT Divergence, Liquidity Trap & Chart Pattern, Financial Runway & Scaling, Funded Account & Prop Firm, Rutinitas Harian Trader, dan Kerangka ICT Terpadu.",
-    "Pembaruan reader.js dan pengemasan packageAcademy (78 bab) agar seluruh bab dan kuis termuat utuh secara offline."
+    "Mapping kini menampilkan arah market, Chart Gold, dan langkah berikutnya dalam satu layar. Peta Harga tetap tersedia di beranda.",
+    "Market Navigator memprioritaskan satu area M15 dan menunggu konfirmasi M5 serta retracement 50% dengan batas 15 menit.",
+    "Alarm, Candle Replay, dan Asisten Amy mengikuti keputusan Mapping yang baru."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.508/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.509/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950508,
-  "latest_version_name": "2.0.0-pro.508",
+  "latest_version_code": 950509,
+  "latest_version_name": "2.0.0-pro.509",
   "mandatory": false,
-  "releaseDate": "2026-12-19",
+  "releaseDate": "2026-12-20",
   "release_notes": [
-    "Kurikulum penuh Amy FX Academy kini mencakup 78 bab dalam 10 level dengan 390 kunci kuis terverifikasi.",
-    "Penyempurnaan materi bergaya buku teks XAU/USD untuk Bab 15–70 serta penambahan Level 10: Pendalaman dan sistem profesional (Bab 71–78) — Power of Three (AMD), Killzones & Time and Price, SMT Divergence, Liquidity Trap & Chart Pattern, Financial Runway & Scaling, Funded Account & Prop Firm, Rutinitas Harian Trader, dan Kerangka ICT Terpadu.",
-    "Pembaruan reader.js dan pengemasan packageAcademy (78 bab) agar seluruh bab dan kuis termuat utuh secara offline."
+    "Mapping kini menampilkan arah market, Chart Gold, dan langkah berikutnya dalam satu layar. Peta Harga tetap tersedia di beranda.",
+    "Market Navigator memprioritaskan satu area M15 dan menunggu konfirmasi M5 serta retracement 50% dengan batas 15 menit.",
+    "Alarm, Candle Replay, dan Asisten Amy mengikuti keputusan Mapping yang baru."
   ],
-  "version": "2.0.0-pro.508",
-  "versionCode": 950508,
-  "sha256": "f780c10bae336ef7035563cc142044fe237a2dcfe3737fe9f1a73d608cae32b7"
+  "version": "2.0.0-pro.509",
+  "versionCode": 950509,
+  "sha256": "b949cf8d50a33bfe022c0e4fc4872e22bf2f326953a0a94e071c55ea72ab24c9"
 }
