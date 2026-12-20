@@ -53,10 +53,9 @@ test('macro analyzer correctly evaluates Unemployment Claims and inflation metri
   assert.equal(cpiHot.bias, 'BEARISH_PRESSURE');
 });
 
-test('market intel styles include 5-point briefing layout and scorecard', () => {
-  assert.match(stylesSource, /\.fundamental-briefing-wrap/);
-  assert.match(stylesSource, /\.briefing-card/);
-  assert.match(stylesSource, /\.scorecard-grid/);
-  assert.match(stylesSource, /\.card-primary/);
-  assert.match(stylesSource, /\.card-conclusion/);
+test('Kompas exposes its macro drivers, score details and Mapping shortcut', () => {
+  for (const selector of ['mi-factor','mi-pill','mi-map','mi-spark','mi-sheet']) {
+    assert.ok(stylesSource.includes('.' + selector));
+    assert.ok(appSource.includes(selector));
+  }
 });

@@ -20,8 +20,8 @@ const syncHandlerSource = fs.readFileSync(syncHandlerPath, 'utf8');
 test('Bug 1: Kompas uses real-data AmyKompasEngine with honest offline/live sync state', () => {
   assert.match(appSource, /window\.AmyKompasEngine/);
   assert.match(appSource, /engine\.computeKompasState/);
-  assert.match(appSource, /let syncText = 'Feed Offline';/);
-  assert.match(appSource, /Live Makro · \$\{liveQuotesCount\}\/4 Feed/);
+  assert.match(appSource, /let text = 'Offline';/);
+  assert.match(appSource, /syncBadge\(active \? ts : 0, macro\?\._sourceMode === 'live'\)/);
 });
 
 test('Bug 2: Macro event analyzer handles post-release actual vs forecast surprise', () => {
@@ -79,9 +79,9 @@ test('Bug 2: Macro event analyzer handles post-release actual vs forecast surpri
 });
 
 test('Bug 3: Calendar and Kompas accurately distinguish Live, Local Cache, and Stale Cache (>24h)', () => {
-  assert.match(appSource, /Sinkronisasi Live \(WITA\)/);
-  assert.match(appSource, /Cache Usang \(>24 Jam\)/);
-  assert.match(appSource, /Cache Lokal/);
+  assert.match(appSource, /Sinkron /);
+  assert.match(appSource, /Cache usang/);
+  assert.match(appSource, /Cache /);
   assert.match(appSource, /km-sync tone-\$\{escapeHtml\(syncTone\)\}/);
   assert.match(appSource, /syncTone = 'live';/);
   assert.match(appSource, /syncTone = 'cache';/);
@@ -125,28 +125,18 @@ test('Bug 11: Dynamic calendar values are escaped before HTML insertion', () => 
   assert.match(appSource, /escapeHtml\(ev\.title\)/);
 });
 
-test('Kompas Fundamental UI: Kompas is default tab, primary priority, and retains all 3 tabs', () => {
-  // Check index.html
-  assert.match(htmlSource, /<button class="intel-tab active" data-tab="sentiment">/);
-  assert.match(htmlSource, /<button class="intel-tab" data-tab="news">/);
-  assert.match(htmlSource, /<button class="intel-tab" data-tab="calendar">/);
-  assert.match(htmlSource, /<section id="panel-sentiment" class="intel-panel active">/);
+test('Market Intel opens on Berita, retains evidence links and three working tabs', () => {
+  for (const key of ['news','calendar','sentiment']) {
+    assert.ok(htmlSource.includes('data-tab="' + key + '" aria-pressed="' + (key === 'news') + '"'));
+    assert.ok(htmlSource.includes('id="panel-' + key + '"'));
+  }
   assert.match(htmlSource, /kompas-engine\.js/);
-
-  // Check app.js state
-  assert.match(appSource, /let currentTab = 'sentiment';/);
-
-  // Check evidence navigation helpers
+  assert.match(appSource, /let currentTab = 'news';/);
   assert.match(appSource, /window\.openEvidenceNews = function/);
   assert.match(appSource, /window\.openEvidenceCalendar = function/);
-
-  // Check Institutional Kompas layout coverage
-  assert.match(appSource, /km-shell/);
-  assert.match(appSource, /km-hero/);
-  assert.match(appSource, /km-telemetry/);
-  assert.match(appSource, /km-split/);
-  assert.match(appSource, /km-range/);
-  assert.match(appSource, /Mapping XAU\/USD/);
+  for (const section of ['km-shell','km-hero','mi-factor','basisSheet','factorSheet','Mapping XAU/USD']) {
+    assert.ok(appSource.includes(section), section);
+  }
 });
 
 test('api/calendar uses explicit +07:00 WIB timezone offset for fallback macro events (item 1.56)', () => {
@@ -160,4 +150,3 @@ test('api/calendar uses explicit +07:00 WIB timezone offset for fallback macro e
   assert.equal(parsed.getUTCHours(), 13);
   assert.equal(parsed.getUTCMinutes(), 30);
 });
-

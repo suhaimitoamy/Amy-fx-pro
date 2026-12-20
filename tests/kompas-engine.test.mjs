@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseYahooChartResult } from '../api/macro-snapshot.js';
 
-await import('../apps/market-intel/kompas-engine.js');
+await import('../app/src/main/assets/apps/market-intel/kompas-engine.js');
 const kompas = globalThis.AmyKompasEngine;
 
 test('parseYahooChartResult parses DXY and US10Y bps accurately and never fabricates empty payloads', () => {
@@ -170,7 +170,7 @@ test('released actual events score standard (Core PCE) and inverse (Unemployment
   assert.equal(lowClaims.direction, -1);
 });
 
-test('computeKompasState triggers News Lock within -15m..+30m of High Impact USD event', () => {
+test('computeKompasState triggers News Lock within -30m..+30m of High Impact USD event', () => {
   const nowMs = Date.parse('2026-11-25T13:20:00Z');
   const res = kompas.computeKompasState({
     macroQuotes: {
@@ -191,7 +191,7 @@ test('computeKompasState triggers News Lock within -15m..+30m of High Impact USD
 
   assert.equal(res.isNewsLockWindow, true);
   assert.equal(res.tone, 'lock');
-  assert.equal(res.alignment.label, 'Tahan Posisi (±15m Rilis)');
+  assert.equal(res.alignment.label, 'Tahan Posisi (±30m Rilis)');
 });
 
 test('computeKompasState reports honest offline state when all macro feeds are unavailable', () => {

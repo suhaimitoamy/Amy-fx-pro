@@ -19,86 +19,38 @@
   <link rel="stylesheet" href="../shared/luxury-market.css">
 </head>
 <body class="amyfx-module amyfx-module--intel">
-  <div class="intel-container">
-    <header class="intel-header intel-topbar">
-      <button type="button" class="nav-arrow-btn nav-arrow-left" id="amyfxNavBack" data-amyfx-nav="back" aria-label="Kembali ke Menu Utama">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
-      </button>
-      <div class="intel-header__copy">
-        <small class="intel-header__kicker">AMY FX PRO · XAU/USD</small>
-        <h1 class="intel-header__title">Market Intelligence</h1>
+  <main class="mi" id="market-intel">
+    <header class="mi-header">
+      <div class="mi-top">
+        <button id="amyfxNavBack" data-amyfx-nav="back" aria-label="Kembali" data-icon="back"></button>
+        <div><span class="mi-kicker">AMY FX PRO &nbsp;/&nbsp; XAU/USD</span><h1>Market Intel</h1></div>
+        <button data-action="search" aria-label="Cari berita dan agenda" data-icon="search"></button>
+        <button data-action="refresh" aria-label="Sinkronkan" data-icon="refresh"></button>
       </div>
-      <button type="button" class="nav-arrow-btn nav-arrow-right" id="amyfxNavForward" data-amyfx-nav="forward" aria-label="Maju">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-          <polyline points="12 5 19 12 12 19"></polyline>
-        </svg>
-      </button>
+      <nav class="mi-tabs" aria-label="Market Intel">
+        <button data-tab="news" aria-pressed="true">Berita</button>
+        <button data-tab="calendar" aria-pressed="false">Kalender</button>
+        <button data-tab="sentiment" aria-pressed="false">Kompas</button>
+      </nav>
+      <div id="mi-lock"></div>
     </header>
-
-    <div id="intelSessionStrip" class="intel-session-strip is-caution" role="status" aria-live="polite">
-      <div class="intel-session-strip__copy">
-        <span class="intel-session-strip__tag" id="intelSessionBadge">CEK SESI</span>
-        <strong class="intel-session-strip__title" id="intelSessionTitle">Memeriksa jadwal berita USD hari ini…</strong>
-      </div>
-      <button type="button" class="intel-session-strip__btn" id="intelSessionJumpBtn">Kalender</button>
-    </div>
-
-    <nav class="intel-tabs" role="tablist" aria-label="Navigasi Market Intel">
-      <button class="intel-tab active" data-tab="sentiment">Kompas</button>
-      <button class="intel-tab" data-tab="news">Berita</button>
-      <button class="intel-tab" data-tab="calendar">Kalender</button>
-    </nav>
-
-    <section id="panel-sentiment" class="intel-panel active">
-      <div class="intel-status-row">
-        <div class="status-bar" id="sentiment-status">Memuat kompas fundamental &amp; sentimen makro...</div>
-        <button type="button" class="intel-refresh-btn" id="btn-refresh-sentiment" title="Perbarui Kompas" aria-label="Perbarui Kompas">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
-        </button>
-      </div>
-      <div id="sentiment-content" class="sentiment-wrap"></div>
+    <div id="mi-notice" role="status"></div>
+    <section id="panel-news" aria-label="Berita">
+      <div id="news-status" role="status"></div>
+      <div id="news-list"><p class="mi-empty">Memuat berita…</p></div>
     </section>
-
-    <section id="panel-news" class="intel-panel" role="tabpanel">
-      <div class="calendar-filters news-filters" role="group" aria-label="Filter Berita">
-        <button type="button" class="news-filter active" data-news-filter="gold">Fokus Gold</button>
-        <button type="button" class="news-filter" data-news-filter="high">High Impact</button>
-        <button type="button" class="news-filter" data-news-filter="all">Semua</button>
+    <section id="panel-calendar" aria-label="Kalender" hidden></section>
+    <section id="panel-sentiment" aria-label="Kompas" hidden></section>
+    <dialog class="mi-sheet" aria-labelledby="mi-heading">
+      <div class="mi-handle"></div>
+      <div class="mi-sheet-top">
+        <h2 id="mi-heading"></h2>
+        <div id="mi-extra"></div>
+        <button data-action="close" aria-label="Tutup" data-icon="close"></button>
       </div>
-      <div class="intel-status-row">
-        <div class="status-bar" id="news-status">Memuat berita...</div>
-        <button type="button" class="intel-refresh-btn" id="btn-refresh-news" title="Perbarui Berita" aria-label="Perbarui Berita">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
-        </button>
-      </div>
-      <div id="news-list" class="news-list"></div>
-    </section>
-
-    <section id="panel-calendar" class="intel-panel" role="tabpanel">
-      <div class="calendar-filters" role="group" aria-label="Filter Kalender Ekonomi">
-        <button type="button" class="cal-filter active" data-filter="gold">Fokus Gold</button>
-        <button type="button" class="cal-filter" data-filter="high">High Impact</button>
-        <button type="button" class="cal-filter" data-filter="medium">Medium</button>
-        <button type="button" class="cal-filter" data-filter="all">Semua</button>
-      </div>
-      <div class="intel-status-row">
-        <div class="status-bar" id="calendar-status">Memuat jadwal kalender ekonomi...</div>
-        <button type="button" class="intel-refresh-btn" id="btn-refresh-calendar" title="Perbarui Kalender" aria-label="Perbarui Kalender">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
-        </button>
-      </div>
-      <div id="calendar-list" class="calendar-list"></div>
-    </section>
-
-    <div id="loading-overlay" class="loading-overlay" hidden>
-      <div class="spinner"></div>
-      <p>Memuat Data...</p>
-    </div>
-  </div>
+      <div id="mi-content"></div>
+    </dialog>
+  </main>
   <script defer src="../shared/amyfx-loading.js" data-amyfx-loading="v1"></script>
   <script defer src="../shared/amyfx-market-state-contract-v1.js" data-amyfx-market-contract="v2"></script>
   <script defer src="../shared/market-intelligence.js"></script>

@@ -23,6 +23,7 @@
   'use strict';
 
   function num(v) {
+    if (v == null || v === '') return NaN;
     const n = Number(v);
     return Number.isFinite(n) ? n : NaN;
   }
@@ -32,10 +33,7 @@
     const raw = String(str).trim();
     if (!raw || raw === '—' || raw === '--' || raw === 'N/A') return null;
     const m = raw.match(/^([+-]?\d+(?:[.,]\d+)?)\s*([%KkMmBb]?)$/);
-    if (!m) {
-      const loose = raw.match(/([+-]?\d+(?:\.\d+)?)/);
-      return loose ? parseFloat(loose[1]) : null;
-    }
+    if (!m) return null;
     const base = parseFloat(m[1].replace(',', '.'));
     if (!Number.isFinite(base)) return null;
     const unit = m[2].toUpperCase();
@@ -54,10 +52,10 @@
   }
 
   function evaluateReleasedEvent(ev, nowMs) {
-    if (!ev) return null;
+    if (!ev || ev.actualSource === 'news_feed' || ev.source === 'telegram_news_feed') return null;
     if (Number.isFinite(nowMs) && ev.date) {
       const evMs = Date.parse(ev.date);
-      if (Number.isFinite(evMs) && evMs > nowMs + 60 * 1000) return null;
+      if (!Number.isFinite(evMs) || evMs > nowMs) return null;
     }
     const aVal = parseEventNumber(ev.actual);
     if (aVal === null) return null;
@@ -367,7 +365,7 @@
       })
       .sort((a, b) => (Date.parse(a.date) || 0) - (Date.parse(b.date) || 0));
 
-    // Check imminent High-impact USD event (-15m to +90m window)
+    // Check imminent High-impact USD event (-30m to +90m window)
     const highToday = importantToday.filter(e => String(e?.impact || '').toLowerCase() === 'high');
     const releasedEvents = importantToday
       .map(ev => ({ ev, evalRes: evaluateReleasedEvent(ev, nowMs) }))
@@ -379,13 +377,17 @@
       const ms = Date.parse(ev.date);
       if (!Number.isFinite(ms)) continue;
       const diffMin = Math.round((ms - nowMs) / 60000);
-      if (diffMin >= -15 && (nextHighDiffMin === null || diffMin < nextHighDiffMin)) {
+      if (diffMin >= -30 && (nextHighDiffMin === null || diffMin < nextHighDiffMin)) {
         nextHighEvent = ev;
         nextHighDiffMin = diffMin;
       }
     }
 
-    const isNewsLockWindow = nextHighEvent !== null && nextHighDiffMin >= -15 && nextHighDiffMin <= 30;
+    if (input.newsLock?.event) {
+      nextHighEvent = input.newsLock.event;
+      nextHighDiffMin = input.newsLock.minsUntil;
+    }
+    const isNewsLockWindow = nextHighEvent !== null && (input.newsLock?.locked ?? (nextHighDiffMin >= -30 && nextHighDiffMin <= 30));
     const isPreHighImpactToday = nextHighEvent !== null && nextHighDiffMin > 30 && nextHighDiffMin <= 14 * 60;
 
     // Calendar actual factor (ONLY scores when actual is truly released!)
@@ -456,7 +458,7 @@
     let alignmentLabel = 'Ikuti Teknikal Mapping';
     let alignmentTone = 'neutral';
     if (isNewsLockWindow) {
-      alignmentLabel = 'Tahan Posisi (±15m Rilis)';
+      alignmentLabel = 'Tahan Posisi (±30m Rilis)';
       alignmentTone = 'lock';
     } else if (macroDir !== 0 && tech.m15Dir !== 0) {
       if (macroDir === tech.m15Dir) {
@@ -573,6 +575,7 @@
       nextHighDiffMin,
       displayEvents,
       isTodayAgenda: importantToday.length > 0,
+      primaryReleased,
       triggerPlaybook,
       bridgeNote,
       topNews
