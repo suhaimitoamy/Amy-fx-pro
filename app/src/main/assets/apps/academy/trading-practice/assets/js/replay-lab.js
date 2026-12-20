@@ -3,8 +3,7 @@
   'use strict';
   const core = root.AmyPracticeCore;
   const el = id => document.getElementById(id);
-  const price = n => Number.isFinite(n) ? n.toFixed(2) : '—';
-  let reader, current, latest, sequence = 0;
+  let current, latest, sequence = 0;
   function project(record,cursor) {
     if (cursor == null) return record;
     if (record.tradeTime > cursor) return null;
@@ -20,57 +19,26 @@
     const base = core.timeframeSeconds(sourceTimeframe);
     if (!base || base > 300) throw Error('Mapping perlu pack M1 atau M5.');
     const end = (payload.baseCandle?.time ?? cursor) + base;
-    const [engine,inputs] = await Promise.all([
-      import('../../../../mapping/js/ict-workspace/liquidity-map.js'),
-      import('../../../../mapping/js/ict-workspace/mapping-inputs.js')
-    ]);
-    reader ||= inputs.createIndicatorReader();
-    async function closed(timeframe) {
-      const size = core.timeframeSeconds(timeframe);
-      const {candles} = await provider.getCandles({cursor,sourceId,symbol,timeframe});
-      return candles.slice(-200).filter(b=> b.time+size<=end && (b.lastSourceTime ?? b.time)<=cursor &&
-        (timeframe==='D1' || (b.sourceCount ?? 1)*base===size));
-    }
-    const [m5Candles,m15Candles,h1Candles,days] = await Promise.all(['M5','M15','H1','D1'].map(closed));
-    if (!h1Candles.length || m5Candles.length<20 || m15Candles.length<22)
-      throw Error('Menunggu histori M5, M15 dan H1 yang lengkap. Geser replay lebih jauh.');
-    const daily = days.map(b=>({...b,close_time:b.time+86400}));
-    const frame = {m5Candles,m15Candles,h1Candles,daily,nowMs:end*1000};
-    const indicators = reader({...frame,h1Candles:[],m5Candles:[]});
-    const bar=payload.baseCandle||payload.candles.at(-1);
-    const livePrice=bar.close;
-    let cost=.35;
-    if(typeof document!=='undefined' && el('labDynamic')){
-      const fx=root.AmyPracticeTrades.calculateExecutionFriction('BUY',livePrice,bar,{
+    const {replayDecision}=await import('./replay-decision.js');
+    function costFor(bar){
+      if(typeof document==='undefined' || !el('labDynamic')) return .35;
+      const fx=root.AmyPracticeTrades.calculateExecutionFriction('BUY',bar.close,bar,{
         isMarket:true,spreadUsd:el('labDynamic').checked?null:payload.spreadUsd,
         slippageFactor:Math.max(0,Number(el('labSlip').value)||0)});
-      cost=Math.round(100*(fx.spreadUsd+fx.slippagePips*.1+
+      return Math.round(100*(fx.spreadUsd+fx.slippagePips*.1+
         Math.max(0,Number(el('labFee').value)||0)/root.AmyPracticeTrades.CONTRACT_OZ))/100;
     }
-    const state=engine.analyzeLiquidityMap({...frame,...indicators,livePrice,newsStatus:'REPLAY',
-      pending:payload.previousPlan,cost:payload.previousPlan?.cost??cost});
-    const {decision:d,executionPlan:p,activePlaybook:pb} = state;
-    const snapshot = {cursor,sourceId,code:d.code,confirmed:d.confirmed,side:p.side,reason:d.reason,
-      playbook:pb.shortName || pb.name,entry:p.entry,sl:p.sl,tp:p.swingTp,tp2:p.maxRunnerPrice,
-      plan:state.plan,base,end,invalidation:d.invalidation,
-      scenario:d.scenario,killzone:state.killzone.shortLabel,checks:d.checks,news:'REPLAY'};
-    const event=state.event?{...state.event,color:state.event.side==='BUY'?'#34d399':'#f87171'}:null;
-    const zones=state.zones.map(z=>({...z,title:z.role==='REACTION'?'Reaksi':
-      z.role==='WATCH'?'Pantau':'POI '+z.side+' '+z.kind+(z.inOte?' + OTE':'')}));
-    const pools = state.dol?[state.dol]:[];
-    const levels = pools.map(x=>({price:x.price,title:x.name,color:'#e5a236'}));
-    if (state.plan) levels.push({price:state.plan.level,title:'MSS M5',color:'#94a3b8'});
-    for (const z of zones) levels.push({price:(z.lo+z.hi)/2,title:z.title+' 50%',color:z.role==='REACTION'?'#fb923c':z.role==='WATCH'?'#94a3b8':z.side==='BUY'?'#34d399':'#f87171'});
-    if (state.phase.name==='Ranging') for(const price of [state.range.lo,state.range.hi]) levels.push({price,title:'Range M15',color:'#94a3b8'});
-    if (state.plan && !d.confirmed) levels.push({price:state.plan.entry,title:'Retest',color:'#e5a236'});
-    if (Number.isFinite(d.invalidation)) levels.push({price:d.invalidation,title:'Invalidasi',color:'#ef6977'});
-    return {snapshot,levels,state,zones,event,pools};
+    const {state,views,trace}=await replayDecision(payload,provider,base,end,costFor);
+    const {decision:d,executionPlan:p}=state;
+    const snapshot={cursor,sourceId,code:d.code,confirmed:d.confirmed,side:p.side,reason:d.reason,
+      playbook:'Mapping Replay',entry:p.entry,sl:p.sl,tp:p.swingTp,tp2:p.maxRunnerPrice,
+      plan:state.plan,base,end,invalidation:d.invalidation,scenario:d.scenario,
+      killzone:state.killzone.shortLabel,checks:d.checks,news:'REPLAY'};
+    return {snapshot,state,views,trace};
   }
 
   async function update(payload) {
-    const old=current?.snapshot;
-    const previousPlan=old && old.sourceId===payload.sourceId && payload.cursor>=old.cursor &&
-      payload.cursor-old.cursor<=300 ? old.plan : null;
+    const previous=current?.snapshot;
     latest = payload;
     const ticket = ++sequence;
     current = null;
@@ -83,29 +51,15 @@
     el('labStep').textContent = 'Data '+payload.sourceTimeframe+' · langkah '+payload.effectiveStepTimeframe+
       (payload.stepFallback ? ' · '+payload.stepTimeframe+' tidak tersedia' : '');
     try {
-      const result = await analyze({...payload,previousPlan},root.AmyPracticeData);
+      const result = await analyze({...payload,previous,cancelled:()=>ticket!==sequence},root.AmyPracticeData);
       if (ticket!==sequence) return false;
-      const {state:s,snapshot:m,event,zones,pools} = result;
-      const l = s.liquidityEvent;
-      const desc = [
-        ['H4','H1','M15','M5'].map(tf=>tf+' '+s.structure[tf.toLowerCase()].label).join('  ·  '),
-        [s.regime.label,s.regime.drZone,m.killzone,m.scenario].join(' · '),
-        'Likuiditas '+[l.kind,l.levelName,...pools.map(x=>x.name+' '+price(x.price))].filter(Boolean).join(' · '),
-        event && 'M15 '+event.type+' '+event.side+' '+price(event.level),
-        ...zones.map(z=>'M15 '+z.title+' '+price(z.lo)+' – '+price(z.hi)),
-        'Invalidasi '+price(m.invalidation),
-        m.confirmed && 'Entry '+price(m.entry)+' · SL '+price(m.sl)+' · TP1 '+price(m.tp)+
-          (m.tp2?' · TP2 '+price(m.tp2):'')+' · '+price(m.plan.rr)+'R net',
-        s.dol && 'DOL '+s.dol.name+' '+price(s.dol.price),
-        ...Object.entries(m.checks).filter(([k])=>!k.startsWith('Kalender')).map(([k,v])=>(v?'✓ ':'× ')+k)
-      ];
-      el('mapDetail').textContent = desc.filter(Boolean).join('\n');
-      el('mapHeadline').textContent = [s.decision.stage,m.confirmed?m.side:m.playbook,m.reason].join(' · ');
+      root.AmyReplayMap.render(result,payload);
       current = result;
-      el('mapCopy').disabled = !m.confirmed;
+      el('mapCopy').disabled = !result.snapshot.confirmed;
     } catch (error) {
       if (ticket!==sequence) return false;
       el('mapDetail').textContent = '';
+      root.AmyReplayMap?.clear();
       el('mapHeadline').textContent = 'Mapping belum tersedia · '+error.message;
     }
     return true;
@@ -196,6 +150,5 @@
       matched.length && 'Mapping · '+score(benchmark)
     ].filter(Boolean).join('\n');
   }
-  root.AmyLab = {project,analyze,update,review,snapshot,orderOptions,
-    levels:()=>el('mapOverlay').checked ? current?.levels || [] : []};
+  root.AmyLab = {project,analyze,update,review,snapshot,orderOptions};
 })(globalThis);

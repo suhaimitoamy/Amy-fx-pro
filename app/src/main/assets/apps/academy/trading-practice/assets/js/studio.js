@@ -234,6 +234,7 @@
     id('labBlind').parentElement.hidden=true;
     const mapping=panel('mapping','Mapping Replay',`<label>Aktifkan bantuan<input id="rsAssist" type="checkbox"></label>`);
     mapping.append(lab);
+    root.AmyReplayMap.mount(labViews.charts,()=>{pause();open('mapping');});
     settings.hidden=true;
     const account=panel('account','Akun simulasi');
     account.append(find('.bt-account-bar'),cost);
@@ -319,6 +320,7 @@
       if(id('labBlind').checked!==blind)id('labBlind').click();
       if(id('mapOverlay').checked!==assisted)id('mapOverlay').click();
       id('rsAssist').checked=assisted;
+      root.AmyReplayMap.refresh();
       id('rsMap').hidden=!assisted;
       lab.hidden=!assisted;
       id('rsMap').textContent=id('mapHeadline').textContent;
@@ -337,7 +339,7 @@
     id('mapOverlay').parentElement.hidden=true;
     id('rsAssist').onchange=e=>chooseMode(e.target.checked?'assisted':'manual');
     id('labRandom').addEventListener('click',()=>{chooseMode('blind');close();});
-    id('rsMap').onclick=()=>open('mapping');
+    id('rsMap').onclick=()=>{root.AmyReplayMap.follow();open('mapping');};
     new MutationObserver(()=>{if(mode==='assisted')id('rsMap').textContent=id('mapHeadline').textContent;}).observe(id('mapHeadline'),{childList:true});
     id('replayCutBtn').addEventListener('click',()=>{ctx.cancelTap();chart.setTool(null);updateHint();});
     id('replayScrubber').addEventListener('change',close);
@@ -395,7 +397,7 @@
       for(const c of labViews.charts()) {
         if(c.boundStudio)continue;
         c.boundStudio=true;
-        if(c!==chart){c.options.studio=true;c.options.waitingTap=()=>true;c.onDrawingState=updateHint;}
+        if(c!==chart){c.options.studio=true;c.options.mappingPane=true;c.options.waitingTap=()=>true;c.onDrawingState=updateHint;}
         let lastTap;
         c.container.addEventListener('pointerup',e=>{
           if(e.target.closest('.practice-drawing,.practice-drawing-handle-hit,[data-trade-id]'))return;

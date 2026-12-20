@@ -372,8 +372,9 @@
       if (secondaryChart && splitEnabled) secondaryChart.setIctLevels([]);
       return;
     }
-    var levels = (ictOverlayEnabled ? core.computeReplayIctLevels(visibleCandles, replay ? replay.cursor : null) : []).concat(window.AmyLab.levels());
+    var levels = (ictOverlayEnabled ? core.computeReplayIctLevels(visibleCandles, replay ? replay.cursor : null) : []);
     chart.setIctLevels(levels);
+    window.AmyReplayMap.refresh();
     if (secondaryChart && splitEnabled) secondaryChart.setIctLevels(levels);
   }
 
@@ -1946,6 +1947,7 @@
       },
       onChange: async function (payload) {
         if (!payload) return;
+        window.AmyReplayMap.pending();
         visibleCandles = payload.candles || [];
         executionBar = payload.baseCandle || currentBar();
         chart.options.timeframeSeconds = core.timeframeSeconds(payload.timeframe) || 900;

@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="assets/css/replay-lab.css">
 <link rel="stylesheet" href="../../shared/luxury-glass.css">
 <link rel="stylesheet" href="../../shared/luxury-study.css">
+  <link rel="stylesheet" href="assets/css/replay-map.css">
 </head>
 <body class="amyfx-module amyfx-module--backtest">
   <header class="bt-header">
@@ -439,19 +440,28 @@
         </div>
 
         <section class="lab-panel" aria-label="Mapping replay">
-          <div class="lab-row"><strong>Mapping · Replay</strong><span id="labStep"></span>
+          <div class="lab-row"><span id="labStep"></span>
             <label><input id="labBlind" type="checkbox"> Sembunyikan tanggal</label>
             <button class="bt-btn-sm" id="labRandom">Acak buta</button>
           </div>
           <div id="mapHeadline">Menunggu candle…</div>
-          <details>
-            <summary>Struktur, zona dan konfirmasi</summary>
-            <div class="lab-output" id="mapDetail"></div>
+          <div class="rm-content">
+            <div id="mapDetail"></div>
+            <details class="rm-layers">
+              <summary>Layer chart</summary>
+              <label>Batas ERL dan equilibrium<input type="checkbox" data-rm-layer="edges" checked></label>
+              <label>Premium dan discount<input type="checkbox" data-rm-layer="shade" checked></label>
+              <label>Order Block dan FVG<input type="checkbox" data-rm-layer="zones" checked></label>
+              <label>Breaker dan IFVG<input type="checkbox" data-rm-layer="inverse" checked></label>
+              <label>BOS, MSS dan sweep<input type="checkbox" data-rm-layer="events" checked></label>
+              <label>Likuiditas minor<input type="checkbox" data-rm-layer="minor"></label>
+              <label>Level sesi dan hari lalu<input type="checkbox" data-rm-layer="sessions"></label>
+            </details>
             <div class="lab-row"><label><input id="mapOverlay" type="checkbox"> Level Mapping</label>
               <button class="bt-btn-sm" id="mapCopy" disabled>Salin ke tiket Market</button>
             </div>
             <small>Simulasi memakai candle tertutup. Kalender berita historis tidak diperiksa. Harga tiket mengikuti cursor.</small>
-          </details>
+          </div>
           <details>
             <summary>Grafik, indikator dan alat gambar</summary>
             <div class="lab-row">
@@ -759,6 +769,7 @@
   <script src="assets/js/cloud-library-ui.js"></script>
   <script src="../../shared/trader-insights-engine.js"></script>
   <script src="assets/js/replay-metrics.js"></script>
+  <script src="assets/js/replay-map-ui.js"></script>
   <script src="assets/js/replay-lab.js"></script>
   <script src="assets/js/replay-views.js"></script>
   <script src="assets/js/studio-tools.js"></script>

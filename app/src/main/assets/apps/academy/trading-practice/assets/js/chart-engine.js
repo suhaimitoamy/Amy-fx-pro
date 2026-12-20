@@ -1682,6 +1682,7 @@
     var self = this;
     this.renderSessionBands();
     this.renderWatermark();
+    root.AmyReplayMap?.draw(this);
     if (this.studyZone) {
       this.renderStudyZone(this.studyZone);
     }
@@ -2392,6 +2393,7 @@
         !(this.cutMode && this.cutMode.active) && !this.options.waitingTap()) {
       var hit=this.findDrawingAt(parameter.point.x,parameter.point.y);
       if(hit) this.selectDrawing(hit.id);
+      else if(root.AmyReplayMap?.inspect(this,parameter.point)) return;
       else if(this.activeTool) this.setTool(null);
       return;
     }
@@ -2404,6 +2406,7 @@
       return;
     }
     if (!parameter || !parameter.point || this.activeTool) return;
+    if(this.options.mappingPane && root.AmyReplayMap?.inspect(this,parameter.point)) return;
     var time = parameter.time;
     if (typeof time === 'object' && time) time = Date.UTC(time.year, time.month - 1, time.day) / 1000;
     var price = this.series.coordinateToPrice(parameter.point.y);
