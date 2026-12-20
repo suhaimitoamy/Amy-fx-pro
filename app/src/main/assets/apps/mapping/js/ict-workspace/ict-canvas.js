@@ -42,12 +42,12 @@ export function createIctCanvas(element, chart, series) {
 
     const {candles, amy, settings: s = {}, layers = {}, tf} = state;
     const map=window.AmyAdaptivePlaybook?.liquidity ? window.AmyAdaptivePlaybook : null;
-    const showPoi = !map && layers.poi !== false;
-    const showTouches = !map && layers.touches !== false;
-    const showStructure = !map && layers.structure !== false;
-    const showLiquidity = !map && layers.liquidity !== false;
+    const showPoi = !state.live && !map && layers.poi !== false;
+    const showTouches = !state.live && !map && layers.touches !== false;
+    const showStructure = !state.live && !map && layers.structure !== false;
+    const showLiquidity = !state.live && !map && layers.liquidity !== false;
     const showAsia = layers.asia === true;
-    const showIdm = layers.idm === true;
+    const showIdm = !state.live && layers.idm === true;
     const showExpansion = layers.expansion === true;
     const showKillzones = layers.killzones === true;
 
@@ -518,8 +518,9 @@ export function createIctCanvas(element, chart, series) {
       lines.forEach((text, i) => ctx.fillText(text, 14, 30 + lineHeight + i * lineHeight, bw - 12));
     }
 
+    state.live?.paint({ctx,y,leftAt,line,label,plotBottom,lineRight,light,layers,map});
     if(map){
-      if(!map.position && (!map.decision.fresh || ['CLOSED','NEWS_LOCK','DAILY_GUARD','INVALIDATED','MISSED'].includes(map.decision.code))) return;
+      if(!map.position && (!map.decision.fresh || ['CLOSED','NEWS_LOCK','DAILY_GUARD','INVALIDATED','MISSED'].includes(map.decision.code))) {ctx.restore();return;}
       const neutral=light?'#475569':'#94a3b8',green=light?'#047857':'#34d399',red=light?'#be123c':'#fb7185';
       const gold=light?'#946407':'#fbbf24';
       const level=(v,title,color,time=null)=>{
@@ -531,7 +532,7 @@ export function createIctCanvas(element, chart, series) {
           level(map.position?p.entry:p.fillPrice,'Entry',gold);
           level(p.sl,'SL',red);level(p.tp1,'TP1',green);level(p.tp2,'TP2',green);
         }else if(map.plan) level(map.plan.entry,'Retest',gold);
-        for(const z of p?[]:map.zones){
+        for(const z of p || (state.live && !['M5','M15'].includes(tf))?[]:map.zones){
           const top=y(z.hi),bottom=y(z.lo);
           if(top==null || bottom==null || bottom<0 || top>plotBottom) continue;
           const color=z.role==='REACTION'?'#f58a31':z.role==='WATCH'?neutral:z.side==='BUY'?green:red;
@@ -543,19 +544,19 @@ export function createIctCanvas(element, chart, series) {
             Math.max(4,Math.min(start+4,plotRight-85)),(top+bottom)/2,color);
         }
       }
-      if(layers.liquidity!==false && !map.position && !map.decision.confirmed){
+      if(!state.live && layers.liquidity!==false && !map.position && !map.decision.confirmed){
         if(map.phase.name==='Ranging'){
           level(map.range?.hi,'Batas atas',neutral);
           level(map.range?.lo,'Batas bawah',neutral);
         }else if(map.poi) level(map.dol?.price,'Tujuan',gold);
       }
-      if(!map.position && layers.touches!==false && map.tapTime && map.poi){
+      if((!state.live || tf==='M5' || tf==='M15') && !map.position && layers.touches!==false && map.tapTime && map.poi){
         const xx=leftAt(map.tapTime),yy=y(map.poi.ce);
         if(xx!=null && yy!=null && xx>0 && xx<plotRight){
           ctx.fillStyle=gold;ctx.beginPath();ctx.arc(xx,yy,3,0,Math.PI*2);ctx.fill();
         }
       }
-      if(layers.structure!==false && !map.position && !map.decision.confirmed){
+      if((!state.live || tf==='M5') && layers.structure!==false && !map.position && !map.decision.confirmed){
         if(map.poi) level(map.decision.invalidation,'Batal',red);
         if(map.plan) level(map.plan.level,'MSS M5',neutral,map.plan.at-300);
         else if(map.signal?.confirmed) level(map.signal.level,'MSS M5',neutral,map.signal.time);

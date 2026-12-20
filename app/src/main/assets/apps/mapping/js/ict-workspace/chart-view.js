@@ -5,6 +5,8 @@ import {calculateNextGenIndicators} from './nextgen-indicators.js';
 export const DEFAULT_CHART_LAYERS = Object.freeze({
   poi: true,
   touches: true,
+  inverse: true,
+  shade: false,
   structure: true,
   liquidity: true,
   pdhl: false,
@@ -117,7 +119,12 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
   let crosshairCallback = onCrosshairOHLC;
 
   const palette = getThemeColors();
-  const chart = window.LightweightCharts.createChart(element, {
+  const surface = element.dataset?.liveStudio && window.AmyCandleChart && window.AmyStudioTools
+    ? new window.AmyCandleChart.CandleChart(element, {
+      storageKey: 'amyfx.live.drawings.v1', timeframeSeconds: 900, studio: true,
+      followReplay: true, allowDrawingProjection: true
+    }) : null;
+  const chart = surface?.chart || window.LightweightCharts.createChart(element, {
     autoSize: true,
     localization: {
       timeFormatter: formatWitaCrosshairTime
@@ -161,7 +168,12 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
     }
   });
 
-  const series = chart.addCandlestickSeries({
+  if (surface) {
+    surface.setTool(null);
+    chart.applyOptions({localization:{timeFormatter:formatWitaCrosshairTime},
+      timeScale:{tickMarkFormatter:formatWitaTickMark,shiftVisibleRangeOnNewBar:true}});
+  }
+  const series = surface?.series || chart.addCandlestickSeries({
     upColor: palette.up,
     downColor: palette.down,
     borderVisible: false,
@@ -188,11 +200,11 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
   let ict = null;
   let key = '', lines = [], indicatorLines = [], alertLines = [], alertLineEntries = [], rightBars = null;
   let fullscreenActive = false;
-  let openPlugins = null;
+  let openPlugins = surface?.openChartsPlugins || null;
   let draggingAlert = null;
 
   const pluginsApi = typeof window !== 'undefined' ? window.AmyOpenChartsPlugins : null;
-  if (pluginsApi && typeof series.attachPrimitive === 'function') {
+  if (!surface && pluginsApi && typeof series.attachPrimitive === 'function') {
     try {
       const crosshairHighlight = new pluginsApi.CrosshairHighlightPrimitive();
       const sessionBreaks = new pluginsApi.SessionBreaksPrimitive({
@@ -328,6 +340,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
   }
 
   const onAlertPointerDown = (ev) => {
+    if (surface && (surface.activeTool || surface.selectedId || surface.options.waitingTap?.())) return;
     if (!fullscreenActive || activeLayers.alarms === false || !alertLineEntries.length) return;
     if (ev.isPrimary === false || typeof series.priceToCoordinate !== 'function') return;
     const pt = getPointerPlotCoords(ev);
@@ -482,6 +495,8 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
   }
 
   return {
+    surface,
+    invalidate: () => ict?.invalidate(),
     setOnCrosshairOHLC(fn) {
       crosshairCallback = fn;
     },
@@ -505,8 +520,17 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
       const first = cs[0], last = cs[cs.length - 1];
       if (last && Number.isFinite(last.close)) lastClosePrice = last.close;
       const next = `${result.tf}:${cs.length}:${first?.time}:${first?.close}:${last?.time}:${last?.open}:${last?.high}:${last?.low}:${last?.close}`;
-      if (next !== key) {
+      const corrected = surface && next===key && cs.some((bar,i)=>{
+        const old=surface.candles[i];
+        return !old || ['time','open','high','low','close'].some(field=>old[field]!==bar[field]);
+      });
+      if (next !== key || corrected) {
         const initial = !key;
+        if (surface) {
+          surface.options.timeframeSeconds = { M5:300, M15:900, H1:3600, H4:14400 }[result.tf];
+          surface.candles = activeBar ? [...cs,activeBar] : cs.slice();
+          surface.scheduleDrawingSync();
+        }
         series.setData(result.candles);
         if (activeBar && result.candles.length) series.update(activeBar);
         key = result.candles.length ? next : '';
@@ -668,6 +692,14 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
       }
     },
     reset() {
+      if (surface) {
+        surface.followReplay = true;
+        surface.candles = [];
+        surface.setTool(null);
+        series.setData([]);
+        ict?.update(null);
+        surface.scheduleDrawingSync();
+      }
       key = '';
       rightBars = null;
       lastResult = null;
@@ -687,7 +719,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
       if (!lastClosed || !Number.isFinite(lastClosed.time)) return;
 
       const tf = lastResult.tf || 'M15';
-      const duration = { M1: 60, M5: 300, M15: 900, H1: 3600 }[tf] || 900;
+      const duration = { M1: 60, M5: 300, M15: 900, H1: 3600, H4: 14400 }[tf] || 900;
       const nowSec = Math.floor((Number(timeMs) || Date.now()) / 1000);
 
       // Do not synthesize weekend bars (Weekend Anti-Spam)
@@ -696,6 +728,10 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
       const next = nextLiveBar(activeBar, price, Number(timeMs), duration, lastClosed.time, seed);
       if (!next) return;
       activeBar = next;
+      if (surface) {
+        surface.candles = [...cs,activeBar];
+        surface.scheduleDrawingSync();
+      }
 
       lastClosePrice = price;
       if (typeof series.update === 'function') {
@@ -705,6 +741,10 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
       ict?.invalidate();
     },
     autoPrice() {
+      if (surface) {
+        surface.followReplay = true;
+        fitRecentCandles();
+      }
       if (typeof chart.priceScale === 'function') {
         chart.priceScale('right')?.applyOptions?.({ autoScale: true });
       }
@@ -714,6 +754,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
     series,
     element,
     resize() {
+      if (surface) { surface.resize(); ict?.invalidate(); return; }
       chart.applyOptions({ autoSize: true });
       const w = element?.clientWidth || 0;
       if (w && chart.resize) chart.resize(w, element.clientHeight || 340);

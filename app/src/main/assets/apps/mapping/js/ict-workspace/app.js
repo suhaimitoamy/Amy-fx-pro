@@ -1,3 +1,5 @@
+import {mountLiveStudio} from './live-studio.js';
+import {fourHours} from './live-structure.js';
 import {mountChartFullscreen} from './chart-fullscreen.js';
 import {loadCandles} from './data.js';
 import {normalize,analyze,timestamp} from './engine.js';
@@ -51,7 +53,7 @@ function formatOhlcTimeWita(timeSec){
 function renderOhlcHud(info){
   const el=$('chart-ohlc-hud');
   if(!el)return;
-  if(!info||!Number.isFinite(info.close)){
+  if(!info||!Number.isFinite(info.close)||(document.body.classList.contains('lv-active')&&!info.hovering)){
     el.innerHTML='';
     el.hidden=true;
     return;
@@ -72,12 +74,13 @@ function renderOhlcHud(info){
 }
 
 try{chart=createPriceChart($('chart'),{touchAxes:true});if(typeof renderOhlcHud==='function')chart.setOnCrosshairOHLC?.(renderOhlcHud);}catch{$('chart').textContent='Peta harga belum tersedia. Bukti struktur tetap dapat dibaca.';}
+const studio=chart?.surface?mountLiveStudio(chart):null;
 const drawingToolProxy={
   repaint:()=>drawingTool?.repaint?.(),
   setFullscreen:(isFs)=>drawingTool?.setFullscreen?.(isFs),
   isToolbarVisible:()=>Boolean(drawingTool?.isToolbarVisible?.())
 };
-if(chart?.chart&&chart?.series){
+if(!studio&&chart?.chart&&chart?.series){
   import('../../../../manual-drawing-tool.js')
     .catch(()=>import('./manual-drawing-tool.js'))
     .then(mod=>{
@@ -94,7 +97,7 @@ if(chart?.chart&&chart?.series){
     })
     .catch(()=>{});
 }
-const fullscreen=mountChartFullscreen(chart,drawingToolProxy);
+const fullscreen=studio||mountChartFullscreen(chart,drawingToolProxy);
 try{mountEconomicEventBanner();}catch(_){}
 try{startCockpitSessionPill('cockpit-session-pill');}catch(_){}
 $('chart-auto-price')?.addEventListener('click',()=>chart?.autoPrice());
@@ -145,7 +148,8 @@ $('btn-chart-layers')?.addEventListener('click',event=>{
   event.stopPropagation();
   const popover=$('chart-layer-popover');
   if(!popover)return;
-  setLayerPopoverOpen(popover.hidden);
+  if(studio)studio.open('layers');
+  else setLayerPopoverOpen(popover.hidden);
 });
 
 $('chart-layer-popover')?.addEventListener('click',event=>{
@@ -179,14 +183,14 @@ $('chart-layer-popover')?.addEventListener('change',event=>{
 document.addEventListener('click',event=>{
   const popover=$('chart-layer-popover');
   const btn=$('btn-chart-layers');
-  if(!popover||popover.hidden)return;
+  if(studio||!popover||popover.hidden)return;
   if(!popover.contains(event.target)&&!btn?.contains(event.target)){
     setLayerPopoverOpen(false);
   }
 });
 
 document.addEventListener('keydown',event=>{
-  if(event.key==='Escape'){
+  if(!studio&&event.key==='Escape'){
     const popover=$('chart-layer-popover');
     if(popover&&!popover.hidden)setLayerPopoverOpen(false);
   }
@@ -206,7 +210,7 @@ function updateCandleCountdown(){
     el.classList.remove('is-urgent');
     return;
   }
-  const dur={M5:300,M15:900,H1:3600}[tf]||900;
+  const dur={M5:300,M15:900,H1:3600,H4:14400}[tf]||900;
   const rem=Math.max(1,dur-(Math.floor(nowSec)%dur));
   const mins=String(Math.floor(rem/60)).padStart(2,'0');
   const secs=String(rem%60).padStart(2,'0');
@@ -268,6 +272,12 @@ function lenientCandles(values){
   }
   return [...map.values()].sort((a,b)=>a.time-b.time);
 }
+function analyzeChart(input){
+  if(input.tf!=='H4')return analyze(input);
+  const result=fourHours(input.candles,input.now,input.activeCandle);
+  result.fresh=result.fresh&&!input.degraded;
+  return result;
+}
 function draw(degraded=false){
   const tf=$('timeframe').value;
   let result=null;
@@ -276,54 +286,66 @@ function draw(degraded=false){
     const safeCandles=filterCandles(raw.candles,closed);
     const safeContext=filterCandles(raw.context||[],closed);
     try{
-      result=analyze({...raw,candles:safeCandles,context:safeContext,tf,now:Date.now()/1000,degraded:degraded||raw.degraded||false});
+      result=analyzeChart({...raw,candles:safeCandles,context:safeContext,tf,now:Date.now()/1000,degraded:degraded||raw.degraded||false});
     }catch{
-      const candles=lenientCandles(safeCandles);
+      const candles=tf==='H4'?[]:lenientCandles(safeCandles);
       result={candles,tf,plan:null,sourceTime:candles.at(-1)?.time||null,fresh:!raw.degraded};
     }
-  }else if(context?.amy?.chartCandles?.[tf]?.length){
-    const rawCandles=context.amy.chartCandles[tf].map(c=>({time:c.open_time,open:c.open,high:c.high,low:c.low,close:c.close}));
-    const candles=filterCandles(rawCandles,closed);
+  }else if(context?.amy?.chartCandles?.[tf==='H4'?'H1':tf]?.length){
+    const rawCandles=context.amy.chartCandles[tf==='H4'?'H1':tf]
+      .filter(c=>c.is_closed!==false && c.closed!==false && c.isClosed!==false)
+      .map(c=>({...c,time:c.open_time}));
+    let candles=filterCandles(rawCandles,closed);
+    if(tf!=='H4'){
+      try{candles=normalize(candles,tf,Date.now()/1000).candles;}
+      catch{candles=lenientCandles(candles);}
+    }
     const lastTime=candles.at(-1)?.time||0;
     const ageSec=Math.floor(Date.now()/1000)-lastTime;
     const maxFresh=tf==='H1'?7200:tf==='M5'?1200:2700;
     const isFresh=closed||(lastTime>0&&ageSec<=maxFresh);
-    result={candles,tf,plan:null,sourceTime:lastTime||null,fresh:isFresh};
+    if(tf==='H4'){
+      try{result=analyzeChart({tf,candles,now:Date.now()/1000,degraded:!context.fresh||context.degraded||context.staleFallback});}catch{}
+    }else result={candles,tf,plan:null,sourceTime:lastTime||null,fresh:isFresh && !!context.fresh && !context.degraded && !context.staleFallback};
   }
   if(!result||!result.candles?.length){
     if($('chart-price'))$('chart-price').textContent='—';
+    studio?.empty(tf,degraded);
     if(degraded&&$('source'))$('source').textContent='Belum ada candle. Periksa koneksi lalu tekan Perbarui.';
     return;
   }
   lastDrawnCandles=result.candles;
   const activePlan=driverPlan||scalperPlan||context?.amy?.plan||overlay||result.plan;
   const presentation={settings:display||loadDisplay(),amy:context?.amy,context,candles:result.candles,tf,layers:chartLayers};
+  presentation.live=studio?.update(result,closed,degraded||raw?.degraded);
   chart?.draw(result,activePlan,presentation);
   drawingTool?.setCandles?.(result.candles);
   updateCandleCountdown();
   const last=result.candles.at(-1);
   const tick = Number(window.amyfxTickAt);
-  const currentLive=Date.now()-tick < 90000 ? Number(window.amyfxCurrentPrice) : NaN;
-  const displayPrice=(!closed&&Number.isFinite(currentLive)&&currentLive>0)?currentLive:(last?last.close:null);
+  const currentLive=tick<=Date.now()+5000 && Date.now()-tick < 90000 ? Number(window.amyfxCurrentPrice) : NaN;
+  const reference=result.lastHour||last;
+  const displayPrice=(!closed&&Number.isFinite(currentLive)&&currentLive>0)?currentLive:reference?.close;
   if(closed&&last&&Number.isFinite(last.close)){
-    window.amyfxCurrentPrice=last.close;
+    window.amyfxCurrentPrice=reference.close;
   }
   if($('chart-price'))$('chart-price').textContent=displayPrice?displayPrice.toFixed(2):'—';
   if (!closed) {
-    const seed=raw?.tf===tf ? raw.activeCandle : null;
+    const seed=tf==='H4'?result.activeCandle:raw?.tf===tf ? raw.activeCandle : null;
     if (Number.isFinite(currentLive)) chart?.updateActiveCandle?.(currentLive,tick,seed);
     else if(seed) chart?.updateActiveCandle?.(seed.close,raw.receivedAt,seed);
   }
   if(displayPrice&&Number.isFinite(displayPrice)&&typeof window.AmyPriceAlertManager?.setPreviousPrice==='function'&&window.AmyPriceAlertManager.getPreviousPrice?.()==null){
     window.AmyPriceAlertManager.setPreviousPrice(displayPrice);
   }
+  studio?.quote(displayPrice);
   renderAmy(context?.amy, display||loadDisplay(), context?.news, context);
   const dr = window.amyfxLastDealingRange || context?.m15?.dealingRange || context?.amy?.levels?.dealingRange || context?.dealingRange;
   if(displayPrice&&$('chart-dealing-range-badge')){
     updateDealingRangeBadge($('chart-dealing-range-badge'), displayPrice, dr);
   }
   if($('source')){
-    const timeStr=new Date((result.sourceTime||last.time)*1000).toLocaleString('id-ID',{timeZone:'Asia/Makassar',hour12:false});
+    const timeStr=new Date((result.lastHour?.time||result.sourceTime||last.time)*1000).toLocaleString('id-ID',{timeZone:'Asia/Makassar',hour12:false});
     if(closed){
       const statusText=isWeekendClosure(Date.now()/1000)?'Pasar Tutup (Akhir Pekan)':'Pasar Tutup';
       $('source').textContent=`${statusText} · Candle Terakhir ${timeStr} WITA`;
@@ -375,6 +397,7 @@ function applyLivePrice(price, timestamp){
   if(typeof window.AmyPriceAlertManager?.checkPrice==='function'){
     window.AmyPriceAlertManager.checkPrice(price);
   }
+  studio?.quote(price);
   if(!window.__lastV6TickRender||Date.now()-window.__lastV6TickRender>2000){
     window.__lastV6TickRender=Date.now();
     renderAmy(context?.amy,display||loadDisplay(),context?.news,context);
@@ -453,6 +476,7 @@ window.addEventListener('amyfx:market-context',event=>{context=event.detail;wind
   }
   draw();});
 function getStoredCandlesInfo(timeframe){
+  if(timeframe==='H4')timeframe='H1';
   try{
     if(typeof localStorage==='undefined')return null;
     const rawData=localStorage.getItem(`amyfx.mapping.candles.${timeframe}`);
@@ -474,7 +498,7 @@ function getStoredCandles(timeframe){
 }
 function getRefreshInterval(tf){
   if(!isGoldMarketOpen(Date.now()/1000))return 300000;
-  const durationSec={M1:60,M5:300,M15:900,H1:3600}[tf]||900;
+  const durationSec={M1:60,M5:300,M15:900,H1:3600,H4:14400}[tf]||900;
   const now=Date.now();
   const nextClose=(Math.floor(now/(durationSec*1000))+1)*(durationSec*1000)+5000;
   const msUntilClose=nextClose-now;
@@ -495,12 +519,12 @@ async function refresh(){
   if(raw)draw();
   try{
     const [response,h1Loaded,m5Response]=await Promise.all([
-      loadCandles(tf,request.signal),
-      tf==='H1'?Promise.resolve(null):loadCandles('H1',request.signal).catch(()=>({candles:[],degraded:true})),
+      loadCandles(tf==='H4'?'H1':tf,request.signal),
+      tf==='H1'||tf==='H4'?Promise.resolve(null):loadCandles('H1',request.signal).catch(()=>({candles:[],degraded:true})),
       (tf==='M15'?loadCandles('M5',request.signal).catch(()=>null):Promise.resolve(null))
     ]);
     if(id!==generation)return;
-    const h1Context=tf==='H1'?response:(h1Loaded||{candles:[],degraded:true});
+    const h1Context=tf==='H1'||tf==='H4'?response:(h1Loaded||{candles:[],degraded:true});
     const closed=!isGoldMarketOpen(Date.now()/1000);
     const candles=filterCandles(response.candles,closed);
     const contextCandles=filterCandles(h1Context.candles,closed);
@@ -510,12 +534,12 @@ async function refresh(){
       window.amyfxLastCandlesM5=candles;
     }
     const seed=response.activeCandle, receivedAt=Date.now();
-    const period={M1:60,M5:300,M15:900,H1:3600}[tf];
+    const period={M1:60,M5:300,M15:900,H1:3600,H4:3600}[tf];
     const activeCandle=seed && !response.degraded && timestamp(seed.datetime)===Math.floor(receivedAt/1000/period)*period
       ? { time:timestamp(seed.datetime),open:+seed.open,high:+seed.high,low:+seed.low,close:+seed.close } : null;
     const next={candles,context:contextCandles,tf,activeCandle,receivedAt,degraded:response.degraded||h1Context.degraded};
-    const result=analyze({...next,now:Date.now()/1000});
-    const previous=raw?analyze({...raw,now:Date.now()/1000}):null;
+    const result=analyzeChart({...next,now:Date.now()/1000});
+    const previous=raw?analyzeChart({...raw,now:Date.now()/1000}):null;
     if(!result.candles.length||(previous&&raw?.tf===next.tf&&result.sourceTime<previous.sourceTime))throw Error('Candle tidak lengkap atau lebih lama');
     raw=next;window.amyfxLastCandles=candles;
     draw();

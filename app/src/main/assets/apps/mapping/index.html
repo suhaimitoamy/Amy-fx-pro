@@ -4,6 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c1320"><title>Amy FX Pro · Konteks Gold</title>
 <script src="../shared/amyfx-theme-controller.js"></script>
+<link rel="stylesheet" href="css/live-chart.css">
+<link rel="stylesheet" href="../academy/trading-practice/assets/css/studio.css">
 <link rel="stylesheet" href="css/ict-workspace.css">
 <link rel="stylesheet" href="../shared/amyfx-ui-tokens.css">
 <link rel="stylesheet" href="../shared/amyfx-theme.css">
@@ -65,7 +67,8 @@
         </div>
         <div class="gold-chart-controls">
           <div class="gold-tf-seg" role="group" aria-label="Timeframe chart">
-            <select id="timeframe" class="gold-tf-native" aria-label="Timeframe chart" tabindex="-1"><option value="H1">H1</option><option value="M15" selected>M15</option><option value="M5">M5</option></select>
+            <select id="timeframe" class="gold-tf-native" aria-label="Timeframe chart" tabindex="-1"><option value="H4">H4</option><option value="H1">H1</option><option value="M15" selected>M15</option><option value="M5">M5</option></select>
+            <button type="button" class="gold-tf-btn" data-gold-tf="H4" aria-pressed="false">H4</button>
             <button type="button" class="gold-tf-btn" data-gold-tf="H1" aria-pressed="false">H1</button>
             <button type="button" class="gold-tf-btn is-active" data-gold-tf="M15" aria-pressed="true">M15</button>
             <button type="button" class="gold-tf-btn" data-gold-tf="M5" aria-pressed="false">M5</button>
@@ -124,6 +127,8 @@
           </div>
           <div class="chart-layer-grid">
             <label class="chart-layer-item"><input type="checkbox" data-layer-key="poi" checked><span>Zona OB &amp; FVG</span></label>
+            <label class="chart-layer-item"><input type="checkbox" data-layer-key="inverse" checked><span>BB &amp; IFVG</span></label>
+            <label class="chart-layer-item"><input type="checkbox" data-layer-key="shade"><span>Premium / Discount</span></label>
             <label class="chart-layer-item"><input type="checkbox" data-layer-key="touches" checked><span>Sentuhan POI</span></label>
             <label class="chart-layer-item"><input type="checkbox" data-layer-key="structure" checked><span>Struktur &amp; invalidasi</span></label>
             <label class="chart-layer-item"><input type="checkbox" data-layer-key="liquidity" checked><span>Tujuan &amp; range</span></label>
@@ -131,7 +136,7 @@
             <label class="chart-layer-item"><input type="checkbox" data-layer-key="alarms" checked><span>Garis Alarm</span></label>
             <label class="chart-layer-item"><input type="checkbox" data-layer-key="asia"><span>Sesi Asia H/L</span></label>
             <label class="chart-layer-item"><input type="checkbox" data-layer-key="pwhl"><span>PWH / PWL &amp; EQ</span></label>
-            <label class="chart-layer-item"><input type="checkbox" data-layer-key="idm"><span>Likuiditas Internal (IRL)</span></label>
+            <label class="chart-layer-item"><input type="checkbox" data-layer-key="idm"><span>Likuiditas minor</span></label>
             <label class="chart-layer-item"><input type="checkbox" data-layer-key="expansion"><span>Target Ekspansi</span></label>
             <label class="chart-layer-item"><input type="checkbox" data-layer-key="killzones"><span>Killzone Sesi</span></label>
           </div>
@@ -140,7 +145,7 @@
         <p id="chart-error" role="alert"></p>
         <div class="gold-chart-stage">
           <div id="chart-ohlc-hud" class="chart-ohlc-hud" aria-live="off"></div>
-          <div id="chart" aria-label="Chart candlestick XAU/USD dengan level model ICT"></div>
+          <div id="chart" data-live-studio="true" aria-label="Chart candlestick XAU/USD dengan level model ICT"></div>
         </div>
         <p id="chart-note"></p>
       </section>
@@ -203,6 +208,12 @@
 <!-- ── SCRIPTS ── -->
 <script src="../academy/trading-practice/vendor/lightweight-charts.standalone.production.js"></script>
 <script src="../shared/opencharts-plugins.js"></script>
+<script src="../academy/trading-practice/assets/js/practice-core.js"></script>
+<script src="../academy/trading-practice/assets/js/drawing-core.js"></script>
+<script src="../academy/trading-practice/assets/js/trade-engine.js"></script>
+<script src="../academy/trading-practice/assets/js/replay-indicators.js"></script>
+<script src="../academy/trading-practice/assets/js/chart-engine.js"></script>
+<script src="../academy/trading-practice/assets/js/studio-tools.js"></script>
 <script src="js/scanner-visibility-gate.js"></script>
 <script src="js/notification-route-sync.js"></script>
 <script src="../shared/account-sim-engine.js"></script>
