@@ -1,4 +1,9 @@
 {
+  "2.0.0-pro.513": [
+    "Mapping Live kini langsung membuka chart XAU/USD layar penuh dengan mode fokus.",
+    "Buka panel Mapping untuk membaca struktur H4, H1, M15 dan M5, melihat zona IRL dan ERL, serta memeriksa konfirmasi setup live.",
+    "Alat gambar, magnet, undo dan redo tersedia di chart. Gambar Live disimpan terpisah dari Backtest."
+  ],
   "2.0.0-pro.512": [
     "Mapping Backtest kini mengunci range H4, H1, M15 dan M5 secara terpisah sampai candle ditutup di luar batas.",
     "Ketuk zona OB, FVG, BB dan IFVG untuk melihat detail. Panel menjelaskan struktur, likuiditas dan konfirmasi per timeframe.",
