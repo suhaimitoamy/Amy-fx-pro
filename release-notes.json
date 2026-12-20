@@ -1,4 +1,9 @@
 {
+  "2.0.0-pro.512": [
+    "Mapping Backtest kini mengunci range H4, H1, M15 dan M5 secara terpisah sampai candle ditutup di luar batas.",
+    "Ketuk zona OB, FVG, BB dan IFVG untuk melihat detail. Panel menjelaskan struktur, likuiditas dan konfirmasi per timeframe.",
+    "Replay memeriksa setiap penutupan M5 saat melangkah lebih jauh dan memulihkan riwayat saat dimundurkan."
+  ],
   "2.0.0-pro.511": [
     "Tab Backtest langsung membuka Candle Replay dengan kontrol putar, pilihan kecepatan 0,25× hingga 20× dan tampilan hingga empat chart.",
     "Alat gambar dilengkapi pencarian, favorit, pengaturan objek dan proyeksi Long atau Short yang bisa disalin ke tiket simulasi.",
