@@ -351,7 +351,7 @@
   ReplayController.prototype.setSpeed = function (milliseconds) {
     var wasPlaying = this.isPlaying();
     this.pause();
-    this.speedMs = Math.max(120, Number(milliseconds || 900));
+    this.speedMs = Math.max(35, Number(milliseconds || 900));
     if (wasPlaying) this.play();
   };
 

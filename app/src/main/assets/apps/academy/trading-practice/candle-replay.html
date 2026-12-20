@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#070b12">
   <title>Backtest Replay Lab — Amy FX</title>
   <script src="../../shared/amyfx-theme-controller.js" data-amyfx-theme-controller="v1"></script>
+  <link rel="stylesheet" href="assets/css/studio.css">
   <link rel="stylesheet" href="assets/css/practice.css?v=498">
   <link rel="stylesheet" href="assets/css/replay-lab.css">
 <link rel="stylesheet" href="../../shared/luxury-glass.css">
@@ -16,7 +17,7 @@
   <header class="bt-header">
     <div class="bt-header-inner">
       <div class="bt-header-left">
-        <button type="button" id="btBackBtn" class="bt-back-btn" data-back-fallback="../../../index.html#backtest" aria-label="Kembali ke menu Backtest" title="Kembali">
+        <button type="button" id="btBackBtn" class="bt-back-btn" data-back-fallback="../../../index.html#beranda" aria-label="Kembali ke menu Backtest" title="Kembali">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="19" y1="12" x2="5" y2="12"></line>
             <polyline points="12 19 5 12 12 5"></polyline>
@@ -123,6 +124,7 @@
                   <span>Gaya Grafik</span>
                   <select id="chartStyleSelect" class="bt-select tv-style-select" aria-label="Tipe Grafik" title="Tipe Grafik">
                     <option value="candles" selected>Candle</option>
+                    <option value="heikin">Heikin Ashi</option>
                     <option value="hollow">Hollow</option>
                     <option value="bars">Bar OHLC</option>
                     <option value="line">Garis</option>
@@ -397,13 +399,15 @@
             <button type="button" class="bt-btn-sm" data-step="5">+5</button>
             <button type="button" class="bt-btn-sm" data-step="20">+20</button>
             <select id="speedSelect" class="bt-select bt-speed-select" aria-label="Kecepatan Putar">
+              <option value="2800">0.25×</option>
               <option value="1800">0.3x</option>
-              <option value="1200">0.5x</option>
+              <option value="1400">0.5×</option>
               <option value="700" selected>1x</option>
-              <option value="360">2x</option>
-              <option value="240">3x</option>
-              <option value="150">5x</option>
-              <option value="120">10x</option>
+              <option value="350">2×</option>
+              <option value="233">3×</option>
+              <option value="140">5×</option>
+              <option value="70">10×</option>
+              <option value="35">20×</option>
             </select>
             <select id="stepTfSelect" class="bt-select bt-speed-select tv-step-select" aria-label="Langkah Intra-Bar" title="Langkah Replay (Intra-Bar Sub-TF)">
               <option value="AUTO" selected>Langkah: Bar</option>
@@ -757,6 +761,8 @@
   <script src="assets/js/replay-metrics.js"></script>
   <script src="assets/js/replay-lab.js"></script>
   <script src="assets/js/replay-views.js"></script>
+  <script src="assets/js/studio-tools.js"></script>
+  <script src="assets/js/studio.js"></script>
   <script src="assets/js/candle-replay.js?v=498"></script>
 </body>
 </html>

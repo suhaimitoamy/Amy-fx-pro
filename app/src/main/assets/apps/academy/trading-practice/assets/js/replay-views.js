@@ -4,7 +4,8 @@
   function mount(main,secondary,split) {
     const extra=[];
     let last,seq=0;
-    const charts=()=>[main,secondary(),...extra].filter(Boolean);
+    let count=1;
+    const charts=()=>[main,secondary(),...extra].slice(0,count).filter(Boolean);
     const key='amy.replay.preferences.498';
     const prefs=['labColor','labSize','labSync','labDynamic','labFee','labSlip','labDD','labTf3','labTf4','mapOverlay','labBlind'];
     for(const i of [3,4]){
@@ -19,20 +20,34 @@
         control[control.type==='checkbox'?'checked':'value']=saved[id];
       }
     }catch(_){}
+    const core=root.AmyPracticeCore;
+    const dates=new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',timeZone:'Asia/Makassar'});
+    function ticks(time,kind){
+      if(typeof time!=='number')return null;
+      return kind>=3 ? core.formatWita(time,false).replace(' WITA','') : dates.format(time*1000);
+    }
     function appearance(chart,reset=false){
       const blind=el('labBlind').checked;
       document.body.classList.toggle('lab-blind',blind);
+      const changed=!!chart.options.blind!==blind;
       chart.options.blind=blind;
+      if(changed&&chart.openChartsPlugins){
+        chart.detachOpenChartsPlugins();
+        chart.attachOpenChartsPlugins();
+      }
       const width=Number(el('labSize').value);
       const colors={classic:['#10b981','#ef5350'],ice:['#328aea','#f59b40'],mono:['#a0a8ba','#555e72']};
       const [up,down]=colors[el('labColor').value] || colors.classic;
-      chart.chart.applyOptions({timeScale:{visible:!blind,...(width?{barSpacing:width}:reset?{barSpacing:6}:{})},
+      chart.chart.applyOptions({localization:{timeFormatter:t=>blind?'':core.formatWita(t,true)},
+        timeScale:{visible:!blind,tickMarkFormatter:ticks,...(width?{barSpacing:width}:reset?{barSpacing:6}:{})},
         crosshair:{vertLine:{labelVisible:!blind}}});
-      if(chart.chartStyle==='candles') chart.series.applyOptions({upColor:up,downColor:down,
+      chart.scheduleDrawingSync();
+      if(chart.chartStyle==='candles'||chart.chartStyle==='heikin') chart.series.applyOptions({upColor:up,downColor:down,
         wickUpColor:up,wickDownColor:down,borderUpColor:up,borderDownColor:down});
     }
     function mirror(){
       for(const chart of charts().slice(1)){
+        chart.drawingsHidden=main.drawingsHidden;
         chart.drawings=el('labSync').checked?main.drawings.map(d=>({...main.model.clone(d),locked:true})):[];
         chart.renderDrawings();
       }
@@ -81,7 +96,7 @@
       el('labIndicators').textContent=root.AmyReplayMetrics.indicators(p.candles.slice(-400));
       el('labVolume').textContent=root.AmyReplayMetrics.profile(p.candles);
       if(!el('labFour').checked) return;
-      await Promise.all(extra.map(async(chart,i)=>{
+      await Promise.all(extra.slice(0,count-2).map(async(chart,i)=>{
         const timeframe=el('labTf'+(3+i)).value;
         try{
           const result=await root.AmyPracticeData.getCandles({symbol:p.symbol,sourceId:p.sourceId,cursor:p.cursor,timeframe});
@@ -98,6 +113,19 @@
         }
       }));
     }
+    function layout(n){
+      count=n;
+      el('labFour').checked=n>2;
+      el('labFour').onchange();
+      if(n<3) split(n===2);
+      mirror();
+      for(const c of charts().slice(1)){
+        c.setChartStyle(main.chartStyle);
+        c.setPriceScaleMode(main.priceScaleMode);
+        c.setIndicators(main.indicators);
+        appearance(c);
+      }
+    }
     el('labFour').onchange=()=>{
       const open=el('labFour').checked;
       el('labPanes').hidden=!open;
@@ -105,6 +133,7 @@
         split(true);
         if(!extra.length) for(const i of [3,4]){
           const chart=new root.AmyCandleChart.CandleChart(el('labChart'+i),{storageKey:'',followReplay:true,allowDrawingProjection:true});
+          chart.setTool(null);
           extra.push(chart);
           appearance(chart);
         }
@@ -122,7 +151,7 @@
       if(id.startsWith('labTf')) update(last && {...last,reason:'timeframe'});
     });
     appearance(main);
-    return {update,mirror,appearance};
+    return {update,mirror,appearance,layout,charts};
   }
   root.AmyReplayViews={mount};
 })(globalThis);

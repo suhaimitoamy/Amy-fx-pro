@@ -20,6 +20,7 @@
   var splitEnabled = false;
   var secondaryTf = 'H1';
   var autoPauseEnabled = true;
+  var studio;
   var orderPanelOpen = true;
   var editingTradeId = null;
   var eventToastTimer = null;
@@ -341,7 +342,8 @@
           var slVal = core.finite(form.elements.stopLoss && form.elements.stopLoss.value);
           var tpVal = core.finite(form.elements.takeProfit && form.elements.takeProfit.value);
           var hasUserPlan = slVal != null || tpVal != null || (oType !== 'MARKET' && eVal != null);
-          if (hasUserPlan) {
+          var positionDrawing=chart.getSelectedDrawing && window.AmyPracticeDrawing.positionStats(chart.getSelectedDrawing());
+          if (hasUserPlan && !positionDrawing) {
             if (eVal != null) levels.push({ type: 'entry', price: eVal, color: '#facc15', title: 'RENCANA ENTRY' });
             if (slVal != null) levels.push({ type: 'stop', price: slVal, color: '#fb7185', title: 'RENCANA SL' });
             if (tpVal != null) levels.push({ type: 'target', price: tpVal, color: '#2dd4bf', title: 'RENCANA TP' });
@@ -431,7 +433,7 @@
           '</form>')
         : '';
 
-      return '<div class="bt-pos-card ' + (isBuy ? 'is-buy' : 'is-sell') + '">' +
+      return '<div data-status="' + (isActive ? 'active' : 'pending') + '" class="bt-pos-card ' + (isBuy ? 'is-buy' : 'is-sell') + '">' +
         '<div class="bt-pos-top">' +
           '<div class="bt-pos-title">' +
             '<span class="bt-tag ' + (isBuy ? 'bt-tag-buy' : 'bt-tag-sell') + '">' + escapeHtml(t.bias + ' ' + shortType) + '</span>' +
@@ -897,17 +899,21 @@
     var bar = currentBar();
     var barYm = bar && bar.time ? new Date(Number(bar.time) * 1000).toISOString().slice(0, 7) : '';
     var badgeTxt = ui.byId('replaySourceBadge') ? ui.byId('replaySourceBadge').textContent : '';
-    var hintSource = (replay && replay.sourceId && insights.parseYearMonth(replay.sourceId))
-      ? replay.sourceId
-      : (insights.parseYearMonth(badgeTxt) ? badgeTxt : barYm);
+    var hintSource = barYm || badgeTxt || replay.sourceId;
 
+    var endSource = replay.sourceId, endTime = replay.cursor;
     var sources = await data.listSources('XAUUSD');
     var installedPacks = sources.filter(function (s) { return s.kind === 'pack'; }).map(function (s) {
       var startYm = s.start ? new Date(Number(s.start) * 1000).toISOString().slice(0, 7) : '';
-      return { id: s.id, month: startYm, label: s.fileName || s.label || startYm };
+      return { id: s.id, month: startYm, timeframe: s.timeframe, label: s.fileName || s.label || startYm };
     });
 
-    if (!cachedCloudManifest) {
+    var candidate=insights.resolveNextMonthPack(hintSource,[],[]);
+    var source=sources.find(s=>s.id===endSource);
+    // Imported pack IDs contain Unix timestamps. Match the month of the first candle.
+    var matches=installedPacks.filter(p=>candidate && p.month===candidate.nextYm && p.id!==endSource);
+    var local=matches.find(p=>p.timeframe===source?.timeframe) || matches.find(p=>core.timeframeSeconds(p.timeframe)<=core.timeframeSeconds(replay.timeframe));
+    if (!local && !cachedCloudManifest) {
       try { cachedCloudManifest = await data.loadCloudManifest(); } catch (_) { cachedCloudManifest = null; }
     }
     var catalogItems = [];
@@ -927,7 +933,8 @@
       });
     }
 
-    var resolved = insights.resolveNextMonthPack(hintSource, catalogItems, installedPacks);
+    var resolved = local ? {...candidate,installedPack:local} : insights.resolveNextMonthPack(hintSource, catalogItems, []);
+    if (replay.sourceId !== endSource || replay.cursor !== endTime || btnEl.disabled) return;
     nextMonthCandidate = resolved;
 
     if (!resolved) {
@@ -948,6 +955,20 @@
       btnEl.textContent = 'Buka Data Cloud';
     }
     banner.hidden = false;
+    if (resolved.installedPack && studio?.autoMonth() && !openTradesInSession().some(isTradeOnCurrentSource)
+        && replay.cursor >= replay.activeTimeline().at(-1) && !btnEl.disabled) {
+      btnEl.disabled = true;
+      hideNextMonthBanner();
+      try {
+        var id = resolved.installedPack.id;
+        var nextTimeline = await data.getTimeline({symbol:replay.symbol, sourceId:id, timeframe:replay.timeframe});
+        if (nextTimeline.length && replay.sourceId === endSource && replay.cursor === endTime) {
+          await populateSources(id);
+          if(replay.sourceId===endSource && replay.cursor===endTime) await replay.setSource(id, nextTimeline[0]);
+        } else if(replay.sourceId===endSource && replay.cursor===endTime) banner.hidden=false;
+      } catch (_) { banner.hidden=false; ui.status('replayStatus', 'Gagal membuka bulan berikutnya.', true); }
+      finally { btnEl.disabled = false; }
+    }
   }
 
   function bindNextMonthButton() {
@@ -1584,6 +1605,7 @@
         }
         tapTarget = null;
         syncTapChips();
+        studio?.open('order');
       }
     });
     chart.setTool(null);
@@ -1643,6 +1665,8 @@
         syncChartTradeLevels();
       } catch (err) {
         if (reqSeq !== secondarySyncSeq) return;
+        sec.setCandles([],true);
+        sec.setWatermark(targetTf+' tidak tersedia');
         ui.text('ohlc2Close', targetTf + ' · N/A');
         syncIctLevels();
       }
@@ -1869,7 +1893,11 @@
     applyOrderPanelState(orderPanelOpen);
 
     var savedState = storage.loadReplayState();
-    if (savedState?.speedMs) ui.byId('speedSelect').value = String(savedState.speedMs);
+    if (savedState?.speedMs) {
+      var speed = ui.byId('speedSelect');
+      speed.value = String(({120:70,150:140,240:233,360:350,1200:1400})[savedState.speedMs] || savedState.speedMs);
+      if (!speed.value) speed.value = '700';
+    }
     if (savedState?.stepTimeframe) ui.byId('stepTfSelect').value = savedState.stepTimeframe;
     var labViews = window.AmyReplayViews.mount(chart,()=>secondaryChart,setSplitEnabled);
     ui.byId('mapOverlay').addEventListener('change',syncIctLevels);
@@ -1896,12 +1924,14 @@
       slTpPinnedByUser=true;
       autoCalculateLot();
       updateOrderPreview();
+      studio?.open('order');
       ticket.scrollIntoView({block:'nearest'});
     };
     var initialSourceId = await populateSources(savedState && savedState.sourceId);
     var initialTf = (savedState && savedState.timeframe && core.timeframeSeconds(savedState.timeframe)) ? savedState.timeframe : 'M15';
     syncTimeframeButtons(initialTf);
 
+    var lastCompletedCursor=null;
     replay = new window.AmyReplayEngine.ReplayController({
       provider: data,
       symbol: 'XAUUSD',
@@ -1912,7 +1942,7 @@
       onEnd: function () {
         setPlayButtonLabel(false);
         ui.status('replayStatus', 'Akhir pack tercapai. Lanjut ke bulan berikutnya di bawah atau buka Data Cloud.');
-        showNextMonthHandoff();
+        if (currentBar() && replay.cursor === lastCompletedCursor) showNextMonthHandoff();
       },
       onChange: async function (payload) {
         if (!payload) return;
@@ -1935,9 +1965,7 @@
         var tfLabel = payload.isIntraBar ? (payload.timeframe + ' (Intra ' + payload.effectiveStepTimeframe + ')') : payload.timeframe;
         ui.status('replayStatus', tfLabel + ' · ' + visibleCandles.length.toLocaleString('id-ID') + ' candle terlihat · Sesi ' + sess);
 
-        if (payload.atEnd || (payload.endTime && payload.cursor >= payload.endTime)) {
-          showNextMonthHandoff();
-        } else {
+        if (!payload.atEnd) {
           hideNextMonthBanner();
         }
 
@@ -1948,6 +1976,7 @@
 
         persistReplayCursor();
         var mappingReady=window.AmyLab.update({...payload,spreadUsd});
+        studio?.update(payload);
         await labViews.update(payload);
         if (!await mappingReady || replay.cursor!==payload.cursor || replay.sourceId!==payload.sourceId) return;
         if (splitEnabled) {
@@ -1957,6 +1986,10 @@
         }
         await refreshTradesAndEvaluate();
         updateOrderPreview();
+        if (payload.sourceId===replay.sourceId && payload.cursor===replay.cursor) {
+          lastCompletedCursor=payload.cursor;
+          if(payload.atEnd) await showNextMonthHandoff();
+        }
       }
     });
 
@@ -2025,9 +2058,9 @@
         replay.pause();
         setPlayButtonLabel(false);
         var step = Number(btn.dataset.step);
-        if (step > 0 && chart && chart.ensureCursorVisibleForPlayback) {
+        if (step > 0 && chart && chart.followReplay && chart.ensureCursorVisibleForPlayback) {
           chart.ensureCursorVisibleForPlayback();
-          if (splitEnabled && secondaryChart && secondaryChart.ensureCursorVisibleForPlayback) {
+          if (splitEnabled && secondaryChart?.followReplay && secondaryChart.ensureCursorVisibleForPlayback) {
             secondaryChart.ensureCursorVisibleForPlayback();
           }
         }
@@ -2043,10 +2076,10 @@
           replay.pause();
           setPlayButtonLabel(false);
         } else {
-          if (chart && chart.ensureCursorVisibleForPlayback) {
+          if (chart && chart.followReplay && chart.ensureCursorVisibleForPlayback) {
             chart.ensureCursorVisibleForPlayback();
           }
-          if (splitEnabled && secondaryChart && secondaryChart.ensureCursorVisibleForPlayback) {
+          if (splitEnabled && secondaryChart?.followReplay && secondaryChart.ensureCursorVisibleForPlayback) {
             secondaryChart.ensureCursorVisibleForPlayback();
           }
           replay.play();
@@ -2069,6 +2102,7 @@
       stepTfSel.addEventListener('change', async function () {
         try {
           await replay.setStepTimeframe(stepTfSel.value);
+          setPlayButtonLabel(false);
           var eff = replay.loadedStep || replay.timeframe;
           ui.status('replayStatus', stepTfSel.value === 'AUTO'
             ? ('Mode langkah: per bar ' + replay.timeframe + '.')
@@ -2121,8 +2155,7 @@
     var styleSel = ui.byId('chartStyleSelect');
     if (styleSel) {
       styleSel.addEventListener('change', function () {
-        chart.setChartStyle(styleSel.value);
-        if (secondaryChart && secondaryChart.setChartStyle) secondaryChart.setChartStyle(styleSel.value);
+        labViews.charts().forEach(c=>{c.setChartStyle(styleSel.value);labViews.appearance(c);});
       });
     }
 
@@ -2140,7 +2173,7 @@
         var patch = {};
         patch[key] = cb.checked;
         chart.setIndicators(patch);
-        if (secondaryChart && secondaryChart.setIndicators) secondaryChart.setIndicators(patch);
+        labViews.charts().slice(1).forEach(c=>c.setIndicators(patch));
         var activeCount = Object.keys(chart.indicators).filter(function (k) { return chart.indicators[k]; }).length;
         var summaryEl = document.querySelector('#tvIndicatorMenu > summary');
         if (summaryEl) summaryEl.setAttribute('aria-pressed', activeCount > 0 ? 'true' : 'false');
@@ -2257,6 +2290,8 @@
         }
         var form = ui.byId('tradeForm');
         if (!form) return;
+        studio?.open('order');
+        ui.byId('labTp1').value = '';
         var bias = sel.type === 'longPosition' ? 'BUY' : 'SELL';
         form.elements.bias.value = bias;
         var biasSeg = ui.byId('biasSeg');
@@ -2266,7 +2301,7 @@
           });
         }
         var px = currentPrice();
-        var isNearMarket = px != null && Math.abs(pos.entry - px) <= 0.5;
+        var isNearMarket = px != null && Math.abs(pos.entry - px) < 0.005;
         var smartOrderType = isNearMarket
           ? 'MARKET'
           : ((px != null && ((bias === 'BUY' && pos.entry > px) || (bias === 'SELL' && pos.entry < px))) ? 'STOP' : 'LIMIT');
@@ -2446,6 +2481,13 @@
     bindTradesTableActions();
     bindBookmarkControls();
     bindNextMonthButton();
+    studio = window.AmyReplayStudio.mount({
+      chart, replay, labViews, setSplitEnabled, syncChartTradeLevels, getSessionStats, toast:showEventToast,
+      risk: () => Number(activeSession?.riskPercent || 1),
+      pause: () => { replay.pause(); setPlayButtonLabel(false); },
+      cancelTap: () => { tapTarget = null; syncTapChips(); },
+      waitingTap: () => Boolean(tapTarget)
+    });
 
     try {
       var startTs = (savedState && savedState.sourceId === initialSourceId) ? savedState.cursor : null;

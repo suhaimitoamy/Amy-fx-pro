@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       return;
     }
-    document.documentElement.classList.add('is-loading');
+    document.documentElement?.classList.add('is-loading');
   }
 
   let indicators = [
@@ -4036,7 +4036,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function navigate(target, options = {}) {
     if (target === 'beranda') renderHome();
-    if (target === 'proyek' || target === 'backtest') renderProjectList('Backtest');
+    if (target === 'proyek' || target === 'backtest') {
+      if (location.hash === '#backtest' || location.hash === '#proyek') history.replaceState(null, '', location.pathname + location.search + '#beranda');
+      try {
+        if (['backtest','proyek'].includes(localStorage.getItem('amy_root_tab'))) localStorage.setItem('amy_root_tab','beranda');
+      } catch (_) {}
+      disposeHomeChart?.();
+      disposeHomeChart = null;
+      window.addEventListener('pageshow', event => {
+        if (event.persisted && currentRootView === 'beranda' && !disposeHomeChart) renderHome();
+      }, { once: true });
+      openProject('candle-replay');
+    }
     if (target === 'video' || target === 'media' || target === 'koleksi') renderMedia(options);
     if (target === 'profil') renderProfile();
     if (target === 'pengaturan' || target === 'settings') renderSettings();
