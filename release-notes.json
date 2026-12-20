@@ -1,4 +1,9 @@
 {
+  "2.0.0-pro.510": [
+    "Tampilan kaca baru dengan aksen emas di seluruh aplikasi, termasuk Beranda, Jurnal, Backtest dan Academy.",
+    "Profil kini merangkum saldo simulasi, hasil hari ini dan risiko. Performa akun, modal dan riwayat kas bisa dibuka sesuai kebutuhan.",
+    "Mapping menampilkan keputusan di bawah Chart Gold. Saat setup terkonfirmasi, harga entry, SL dan target tampil dalam satu kartu."
+  ],
   "2.0.0-pro.509": [
     "Mapping kini menampilkan arah market, Chart Gold, dan langkah berikutnya dalam satu layar. Peta Harga tetap tersedia di beranda.",
     "Market Navigator memprioritaskan satu area M15 dan menunggu konfirmasi M5 serta retracement 50% dengan batas 15 menit.",
