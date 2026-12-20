@@ -1,23 +1,23 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.509/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.510/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Mapping kini menampilkan arah market, Chart Gold, dan langkah berikutnya dalam satu layar. Peta Harga tetap tersedia di beranda.",
-    "Market Navigator memprioritaskan satu area M15 dan menunggu konfirmasi M5 serta retracement 50% dengan batas 15 menit.",
-    "Alarm, Candle Replay, dan Asisten Amy mengikuti keputusan Mapping yang baru."
+    "Tampilan kaca baru dengan aksen emas di seluruh aplikasi, termasuk Beranda, Jurnal, Backtest dan Academy.",
+    "Profil kini merangkum saldo simulasi, hasil hari ini dan risiko. Performa akun, modal dan riwayat kas bisa dibuka sesuai kebutuhan.",
+    "Mapping menampilkan keputusan di bawah Chart Gold. Saat setup terkonfirmasi, harga entry, SL dan target tampil dalam satu kartu."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.509/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.510/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950509,
-  "latest_version_name": "2.0.0-pro.509",
+  "latest_version_code": 950510,
+  "latest_version_name": "2.0.0-pro.510",
   "mandatory": false,
   "releaseDate": "2026-12-20",
   "release_notes": [
-    "Mapping kini menampilkan arah market, Chart Gold, dan langkah berikutnya dalam satu layar. Peta Harga tetap tersedia di beranda.",
-    "Market Navigator memprioritaskan satu area M15 dan menunggu konfirmasi M5 serta retracement 50% dengan batas 15 menit.",
-    "Alarm, Candle Replay, dan Asisten Amy mengikuti keputusan Mapping yang baru."
+    "Tampilan kaca baru dengan aksen emas di seluruh aplikasi, termasuk Beranda, Jurnal, Backtest dan Academy.",
+    "Profil kini merangkum saldo simulasi, hasil hari ini dan risiko. Performa akun, modal dan riwayat kas bisa dibuka sesuai kebutuhan.",
+    "Mapping menampilkan keputusan di bawah Chart Gold. Saat setup terkonfirmasi, harga entry, SL dan target tampil dalam satu kartu."
   ],
-  "version": "2.0.0-pro.509",
-  "versionCode": 950509,
-  "sha256": "b949cf8d50a33bfe022c0e4fc4872e22bf2f326953a0a94e071c55ea72ab24c9"
+  "version": "2.0.0-pro.510",
+  "versionCode": 950510,
+  "sha256": "c556084e65aa5769d18aafc1c8735833745582b38f064776df9c741e701c0e3e"
 }
