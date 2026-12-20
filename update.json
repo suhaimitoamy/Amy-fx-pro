@@ -1,23 +1,23 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.510/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.511/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Tampilan kaca baru dengan aksen emas di seluruh aplikasi, termasuk Beranda, Jurnal, Backtest dan Academy.",
-    "Profil kini merangkum saldo simulasi, hasil hari ini dan risiko. Performa akun, modal dan riwayat kas bisa dibuka sesuai kebutuhan.",
-    "Mapping menampilkan keputusan di bawah Chart Gold. Saat setup terkonfirmasi, harga entry, SL dan target tampil dalam satu kartu."
+    "Tab Backtest langsung membuka Candle Replay dengan kontrol putar, pilihan kecepatan 0,25× hingga 20× dan tampilan hingga empat chart.",
+    "Alat gambar dilengkapi pencarian, favorit, pengaturan objek dan proyeksi Long atau Short yang bisa disalin ke tiket simulasi.",
+    "Mode Manual, Assisted dan Blind tersedia untuk latihan. Posisi chart tetap terjaga saat Replay diputar setelah digeser."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.510/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.511/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950510,
-  "latest_version_name": "2.0.0-pro.510",
+  "latest_version_code": 950511,
+  "latest_version_name": "2.0.0-pro.511",
   "mandatory": false,
   "releaseDate": "2026-12-20",
   "release_notes": [
-    "Tampilan kaca baru dengan aksen emas di seluruh aplikasi, termasuk Beranda, Jurnal, Backtest dan Academy.",
-    "Profil kini merangkum saldo simulasi, hasil hari ini dan risiko. Performa akun, modal dan riwayat kas bisa dibuka sesuai kebutuhan.",
-    "Mapping menampilkan keputusan di bawah Chart Gold. Saat setup terkonfirmasi, harga entry, SL dan target tampil dalam satu kartu."
+    "Tab Backtest langsung membuka Candle Replay dengan kontrol putar, pilihan kecepatan 0,25× hingga 20× dan tampilan hingga empat chart.",
+    "Alat gambar dilengkapi pencarian, favorit, pengaturan objek dan proyeksi Long atau Short yang bisa disalin ke tiket simulasi.",
+    "Mode Manual, Assisted dan Blind tersedia untuk latihan. Posisi chart tetap terjaga saat Replay diputar setelah digeser."
   ],
-  "version": "2.0.0-pro.510",
-  "versionCode": 950510,
-  "sha256": "c556084e65aa5769d18aafc1c8735833745582b38f064776df9c741e701c0e3e"
+  "version": "2.0.0-pro.511",
+  "versionCode": 950511,
+  "sha256": "81b51d288919395e16448af8549a92fdf8e45b87ede3fc907cc377cf4867ca7b"
 }
