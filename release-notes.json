@@ -1,4 +1,9 @@
 {
+  "2.0.0-pro.511": [
+    "Tab Backtest langsung membuka Candle Replay dengan kontrol putar, pilihan kecepatan 0,25× hingga 20× dan tampilan hingga empat chart.",
+    "Alat gambar dilengkapi pencarian, favorit, pengaturan objek dan proyeksi Long atau Short yang bisa disalin ke tiket simulasi.",
+    "Mode Manual, Assisted dan Blind tersedia untuk latihan. Posisi chart tetap terjaga saat Replay diputar setelah digeser."
+  ],
   "2.0.0-pro.510": [
     "Tampilan kaca baru dengan aksen emas di seluruh aplikasi, termasuk Beranda, Jurnal, Backtest dan Academy.",
     "Profil kini merangkum saldo simulasi, hasil hari ini dan risiko. Performa akun, modal dan riwayat kas bisa dibuka sesuai kebutuhan.",
