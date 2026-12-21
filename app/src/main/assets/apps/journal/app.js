@@ -65,12 +65,6 @@ const dom = {
   filterContent: document.querySelector("#filterContent"),
   searchInput: document.querySelector("#searchInput"),
   focusSearchBtn: document.querySelector("#focusSearchBtn"),
-  openSidebarBtn: document.querySelector("#openSidebarBtn"),
-  closeSidebarBtn: document.querySelector("#closeSidebarBtn"),
-  sidebarBackdrop: document.querySelector("#sidebarBackdrop"),
-  sideDrawer: document.querySelector("#sideDrawer"),
-  sideNavButtons: document.querySelectorAll(".side-nav-button"),
-  openFormBtn: document.querySelector("#openFormBtn"),
   emptyAddBtn: document.querySelector("#emptyAddBtn"),
   clearFiltersBtn: document.querySelector("#clearFiltersBtn"),
   selectModeBtn: document.querySelector("#selectModeBtn"),
@@ -351,7 +345,9 @@ async function boot() {
     const urlParams = new URLSearchParams(window.location.search);
     const hash = String(window.location.hash || "").toLowerCase();
     const initialView = urlParams.get("view") || (hash === "#analytics" ? "statistics" : hash === "#new-trade" ? "journal" : "");
-    if (initialView) {
+    if (initialView === "assistant") {
+      setTimeout(() => window.AmyLocalAssistant?.openWithPrompt(''), 80);
+    } else if (initialView) {
       setView(initialView);
     }
     if (urlParams.get("action") === "new" || hash === "#new-trade") {
@@ -458,31 +454,7 @@ function bindEvents() {
     }
   });
 
-  dom.openSidebarBtn?.addEventListener("click", openSidebar);
-  document.getElementById("bottomNavMenuBtn")?.addEventListener("click", openSidebar);
-  dom.closeSidebarBtn?.addEventListener("click", closeSidebar);
-  dom.sidebarBackdrop?.addEventListener("click", closeSidebar);
-  dom.sideNavButtons?.forEach((button) => {
-    button.addEventListener("click", () => {
-      setView(button.dataset.view);
-      closeSidebar();
-    });
-  });
-
-  dom.openFormBtn?.addEventListener("click", () => {
-    if (state.view === "notes") {
-      openNoteForm(null);
-      return;
-    }
-    if (state.view === "habits") {
-      const habitDlg = document.getElementById("jHabitDialog");
-      if (habitDlg?.showModal) habitDlg.showModal();
-      return;
-    }
-    setView("journal");
-    resetJournalForm();
-    openJournalEditor("new");
-  });
+  JournalUI.bind();
   dom.emptyAddBtn?.addEventListener("click", () => openForm());
   dom.uploadMediaBtn?.addEventListener("click", () => dom.mediaDirectFileInput?.click());
   dom.emptyMediaUploadBtn?.addEventListener("click", () => dom.mediaDirectFileInput?.click());
@@ -548,23 +520,23 @@ function bindEvents() {
   document.getElementById("syncObsidianBtn")?.addEventListener("click", handleObsidianSync);
   document.getElementById("syncNotesObsidianBtn")?.addEventListener("click", handleObsidianSync);
 
-  // Direct Backup, Restore & PIN handlers from Sidebar Drawer (and legacy hidden triggers)
+  // Data and security actions
   document.getElementById("headBackupBtn")?.addEventListener("click", exportBackup);
   document.getElementById("headRestoreInput")?.addEventListener("change", importBackup);
   document.getElementById("drawerBackupBtn")?.addEventListener("click", () => {
-    closeSidebar();
+    JournalUI.close();
     exportBackup();
   });
   document.getElementById("drawerRestoreInput")?.addEventListener("change", (e) => {
-    closeSidebar();
+    JournalUI.close();
     importBackup(e);
   });
   document.getElementById("drawerPinBtn")?.addEventListener("click", () => {
-    closeSidebar();
+    JournalUI.close();
     setLocalPin();
   });
   document.getElementById("drawerClearPinBtn")?.addEventListener("click", () => {
-    closeSidebar();
+    JournalUI.close();
     clearLocalPin();
   });
 
@@ -575,10 +547,6 @@ function bindEvents() {
   dom.setPinBtn?.addEventListener("click", setLocalPin);
   dom.clearPinBtn?.addEventListener("click", clearLocalPin);
   dom.newJournalBtn?.addEventListener("click", () => { resetJournalForm(); openJournalEditor("new"); });
-  dom.emptyNewJournalBtn?.addEventListener("click", () => { resetJournalForm(); openJournalEditor("new"); });
-  document.getElementById("emptyScanMt5Btn")?.addEventListener("click", () => {
-    document.getElementById("scanMt5Btn")?.click();
-  });
   dom.closeJournalSheetBtn?.addEventListener("click", closeJournalEditor);
   dom.journalSheetDialog?.addEventListener("click", (event) => {
     if (event.target === dom.journalSheetDialog) closeJournalEditor();
@@ -613,6 +581,7 @@ function bindEvents() {
       syncJournalAccountFilterUi();
       renderJournals();
       renderStatistics();
+      if (state.view === "habits") renderJournalHabits();
     });
   });
   dom.journalFilterButtons?.forEach((button) => {
@@ -741,49 +710,10 @@ function bindEvents() {
   window.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       closeOpenFilterMenus();
-      closeSidebar();
     }
   });
 }
 
-
-function syncSidebarInertState() {
-  if (!dom.sideDrawer) return;
-  const isDesktop = window.innerWidth >= 1024;
-  const isOpen = dom.sideDrawer.classList.contains("is-open");
-  const shouldHide = !isDesktop && !isOpen;
-  dom.sideDrawer.setAttribute("aria-hidden", shouldHide ? "true" : "false");
-  if ("inert" in dom.sideDrawer) {
-    dom.sideDrawer.inert = shouldHide;
-  } else if (shouldHide) {
-    dom.sideDrawer.setAttribute("inert", "");
-  } else {
-    dom.sideDrawer.removeAttribute("inert");
-  }
-}
-
-function openSidebar() {
-  if (!dom.sideDrawer || !dom.sidebarBackdrop) return;
-  dom.sideDrawer.classList.add("is-open");
-  syncSidebarInertState();
-  dom.sidebarBackdrop.hidden = false;
-  document.body.classList.add("sidebar-open");
-}
-
-function closeSidebar() {
-  if (!dom.sideDrawer || !dom.sidebarBackdrop) return;
-  dom.sideDrawer.classList.remove("is-open");
-  syncSidebarInertState();
-  dom.sidebarBackdrop.hidden = true;
-  document.body.classList.remove("sidebar-open");
-}
-
-window.addEventListener("resize", syncSidebarInertState);
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", syncSidebarInertState, { once: true });
-} else {
-  setTimeout(syncSidebarInertState, 0);
-}
 
 function openJournalConfirmDialog({ title = "Konfirmasi", message = "", confirmLabel = "Hapus", danger = true } = {}) {
   return new Promise((resolve) => {
@@ -896,8 +826,8 @@ function handleAppBack() {
     pushBackGuard();
     return;
   }
-  if (state.view !== "library") {
-    setView("library");
+  if (window.__amyfxPageBackHandler?.()) {
+    pushBackGuard();
     return;
   }
   window.location.assign('/index.html');
@@ -910,7 +840,6 @@ function pushBackGuard() {
 }
 
 function closeTopLayerForBack() {
-  if (dom.sideDrawer?.classList.contains("is-open")) { closeSidebar(); return true; }
   if (dom.fullscreenDialog?.open) { closeFullscreenViewer(); return true; }
   if (dom.dialog?.open) { closeForm(); return true; }
   if (dom.documentDialog?.open) { closeDocumentDialog(); return true; }
@@ -989,7 +918,6 @@ function cleanItemForStorage(item) {
 }
 
 function loadSettings() {
-  const FOCUSED_VIEWS = ["journal", "statistics", "habits", "notes"];
   try {
     const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
     state.category = saved.category || "Semua";
@@ -1000,7 +928,7 @@ function loadSettings() {
     state.collectionFilter = saved.collectionFilter || "";
     state.sort = saved.sort || "pinned-newest";
     state.showArchived = Boolean(saved.showArchived);
-    state.view = FOCUSED_VIEWS.includes(saved.view) ? saved.view : "journal";
+    state.view = "journal";
     if (dom.searchInput) dom.searchInput.value = state.query;
     if (dom.collectionFilterInput) dom.collectionFilterInput.value = state.collectionFilter;
     if (dom.sortSelect) dom.sortSelect.value = state.sort;
@@ -1167,8 +1095,8 @@ function switchPerformaSubtab(tab) {
 const journalViewHistory = [];
 
 function setView(view, shouldRender = true, skipHistory = false) {
-  const FOCUSED_VIEWS = ["journal", "statistics", "habits", "notes"];
-  const nextView = FOCUSED_VIEWS.includes(view) ? view : "journal";
+  const nextView = JournalUI.hasView(view) ? view : "journal";
+  JournalUI.switchPage(state.view, nextView);
   if (!skipHistory && state.view && state.view !== nextView) {
     journalViewHistory.push(state.view);
     if (journalViewHistory.length > 20) journalViewHistory.shift();
@@ -1183,9 +1111,6 @@ function setView(view, shouldRender = true, skipHistory = false) {
   dom.navButtons.forEach((button) => {
     button.classList.toggle("is-active", button.dataset.view === state.view);
   });
-  dom.sideNavButtons?.forEach((button) => {
-    button.classList.toggle("is-active", button.dataset.view === state.view);
-  });
   saveSettings();
   if (shouldRender) scheduleRender();
   if (state.view === "habits") {
@@ -1197,7 +1122,11 @@ function setView(view, shouldRender = true, skipHistory = false) {
 
 if (typeof window !== "undefined") {
   window.__amyfxPageBackHandler = function () {
-    const openDialog = document.querySelector("dialog[open]");
+    const openDialog = JournalUI.topDialog();
+    if (openDialog?.id === "jdSheet") return JournalUI.back();
+    if (openDialog === dom.journalSheetDialog && openDialog?.open) { closeJournalEditor(); return true; }
+    if (openDialog?.id === "mt5ScanDialog") { document.getElementById("closeMt5ScanBtn")?.click(); if (openDialog.open) openDialog.close(); return true; }
+    if (openDialog?.id === "fullscreenDialog") { closeFullscreenViewer(); return true; }
     if (openDialog) {
       try {
         if (typeof openDialog.close === "function") openDialog.close();
@@ -1212,11 +1141,7 @@ if (typeof window !== "undefined") {
       else fsModal.hidden = true;
       return true;
     }
-    if (document.body.classList.contains("sidebar-open")) {
-      const backdrop = document.getElementById("sidebarBackdrop");
-      if (backdrop) backdrop.click();
-      return true;
-    }
+    if (JournalUI.closeInline()) return true;
     if (journalViewHistory.length > 0) {
       const prev = journalViewHistory.pop();
       if (prev && prev !== state.view) {
@@ -1366,6 +1291,7 @@ function renderJournalHabits() {
   const habits = getStoredJournalHabits();
   const completedMap = getStoredCompletedHabits();
   const curDateStr = formatJDate(jHabitsCurrentDate);
+  JournalUI.compliance(curDateStr);
   const curCompleted = completedMap[curDateStr] || [];
 
   const today = new Date();
@@ -1784,8 +1710,16 @@ function updateRenderCounters({ allMatches, codeItems, mediaItems }) {
   if (dom.journalCount) dom.journalCount.textContent = `${state.journals.length} trade`;
 }
 
-function renderActiveView({ allMatches }) {
+function renderActiveView({ allMatches, mediaItems }) {
   switch (state.view) {
+    case "library":
+      renderGrid(dom.libraryGrid, allMatches);
+      dom.libraryEmpty.hidden = allMatches.length > 0;
+      break;
+    case "media":
+      renderGrid(dom.mediaGrid, mediaItems);
+      dom.mediaEmpty.hidden = mediaItems.length > 0;
+      break;
     case "statistics":
       renderStatistics(allMatches);
       break;
@@ -2287,6 +2221,7 @@ function formatScopedAmount(value, { signed = false, compact = false } = {}) {
 
 function syncJournalAccountFilterUi() {
   const active = state.journalAccountFilter || "REAL";
+  JournalUI.account(active);
   document.querySelectorAll("[data-journal-account-filter]").forEach((btn) => {
     const isAct = btn.dataset.journalAccountFilter === active;
     btn.classList.toggle("is-active", isAct);
@@ -2575,7 +2510,8 @@ function openJournalDate(date) {
   const journals = getModeScopedJournals().filter((journal) => journal.date === date);
   if (!journals.length) return;
   state.journalOpenDate = date;
-  state.journalOpenId = journals.length === 1 ? journals[0].id : "";
+  JournalUI.resetFilter();
+  state.journalOpenId = "";
   setView("journal");
   render();
   requestAnimationFrame(() => {
@@ -6230,7 +6166,7 @@ function resetJournalForm() {
   if (dom.journalAccountModeInput) {
     dom.journalAccountModeInput.value = state.journalAccountFilter === "SIM" ? "SIM" : "REAL";
   }
-  dom.journalDateInput.value = new Date().toISOString().slice(0, 10);
+  dom.journalDateInput.value = window.AmyTraderInsights.toWitaDateKey(Date.now());
   if (dom.journalMarketInput) dom.journalMarketInput.value = "XAU/USD";
   if (dom.journalDirectionInput) dom.journalDirectionInput.value = "Buy";
   if (dom.journalSessionInput) dom.journalSessionInput.value = "";
@@ -6291,7 +6227,6 @@ function closeJournalEditor() {
     dom.journalForm.hidden = true;
     dom.journalForm.classList.remove("is-open");
   }
-  if (dom.newJournalBtn) dom.newJournalBtn.textContent = "+ Trade";
   state.pendingJournalFiles = [];
   if (dom.journalFileInput) dom.journalFileInput.value = "";
   if (dom.journalMessage) dom.journalMessage.textContent = "";
@@ -6632,10 +6567,10 @@ function renderJournals() {
       if (emptyText) emptyText.textContent = "Coba ubah filter hasil atau kata kunci pencarian.";
     } else if (state.journalAccountFilter === "SIM") {
       if (emptyTitle) emptyTitle.textContent = "Belum ada riwayat Simulasi";
-      if (emptyText) emptyText.textContent = "Buka & tutup posisi di Cockpit Akun Pro di Profil (atau klik + Catat Trade mode Simulasi) agar tercatat otomatis di sini.";
+      if (emptyText) emptyText.textContent = "Ketuk + untuk mencatat trade simulasi. Hasil dari Profil dan ekspor Backtest juga muncul di sini.";
     } else {
       if (emptyTitle) emptyTitle.textContent = "Belum ada trade Real tercatat";
-      if (emptyText) emptyText.textContent = "Klik + Catat Trade untuk mulai merekam eksekusi XAU/USD Real. Trade simulasi dari Profil dipisahkan di tab Simulasi.";
+      if (emptyText) emptyText.textContent = "Ketuk + untuk mencatat trade atau scan screenshot MT5. Riwayat simulasi tersedia di pilihan akun.";
     }
   }
   const modeSuffix = state.journalAccountFilter === "SIM" ? " (Simulasi)" : state.journalAccountFilter === "REAL" ? " (Real)" : "";
@@ -6643,12 +6578,13 @@ function renderJournals() {
     ? `${journals.length} dari ${totalCount} trade${modeSuffix}`
     : `${totalCount} trade${modeSuffix}`;
   const grouped = groupJournalsByDate(journals);
-  if (grouped.length > 0 && (!state.journalOpenDate || !grouped.some(([d]) => d === state.journalOpenDate))) {
+  if (grouped.length > 0 && state.journalOpenDate !== "__closed__" && !grouped.some(([d]) => d === state.journalOpenDate)) {
     state.journalOpenDate = grouped[0][0];
   }
   const fragment = document.createDocumentFragment();
   grouped.forEach(([date, rows]) => fragment.append(createJournalDateGroup(date, rows)));
   dom.journalList.append(fragment);
+  JournalUI.daily(modeScoped, isFiltered);
   renderJournalDailyGuard(modeScoped);
 }
 
@@ -6716,11 +6652,13 @@ function renderJournalDailyGuard(entries) {
 
   slot.innerHTML = `
     <div class="amy-guard-bar ${toneClass}">
-      <div class="amy-guard-copy">
+      <button type="button" class="amy-guard-cfg-btn" data-jl-guard-toggle aria-expanded="${wasOpen}">
+        ${JournalUI.icon("shield")}<span>Daily Loss Guard</span><b>${escapeHtml(guard.lossCount)} / ${escapeHtml(cfg.maxDailySl)} SL</b>${JournalUI.icon("next")}
+      </button>
+      <div class="amy-guard-copy" ${guard.status === "SAFE" && !wasOpen ? "hidden" : ""}>
         <span class="amy-guard-title">${escapeHtml(guard.headline)}</span>
         ${compactGuardDetail ? `<span class="amy-guard-sub">${escapeHtml(compactGuardDetail)}</span>` : ""}
       </div>
-      <button type="button" class="amy-guard-cfg-btn" data-jl-guard-toggle aria-expanded="${wasOpen ? "true" : "false"}">${wasOpen ? "Tutup" : "Batas"}</button>
     </div>
     <form class="amy-guard-editor" data-jl-guard-form ${wasOpen ? "" : "hidden"}>
       <label>
@@ -6741,7 +6679,7 @@ function renderJournalDailyGuard(entries) {
     const nextOpen = slot.dataset.editorOpen !== "1";
     slot.dataset.editorOpen = nextOpen ? "1" : "0";
     if (formEl) formEl.hidden = !nextOpen;
-    toggleBtn.textContent = nextOpen ? "Tutup" : "Batas";
+    slot.querySelector(".amy-guard-copy").hidden = guard.status === "SAFE" && !nextOpen;
     toggleBtn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
   });
 
@@ -6824,7 +6762,7 @@ function createJournalDateGroup(date, journals) {
 
   const win = journals.filter((journal) => journal.result === "Win").length;
   const loss = journals.filter((journal) => journal.result === "Loss").length;
-  const net = journals.reduce((sum, journal) => sum + parseTradeAmount(journal.profit) - parseTradeAmount(journal.loss), 0);
+  const net = journals.reduce((sum, entry) => sum + JournalUI.amount(entry), 0);
   const netTone = net > 0 ? "is-pos" : net < 0 ? "is-neg" : "";
 
   const head = document.createElement("button");
@@ -6833,7 +6771,7 @@ function createJournalDateGroup(date, journals) {
   head.setAttribute("aria-expanded", isOpen ? "true" : "false");
   head.innerHTML = `
     <span class="jl-date-left">
-      <strong>${formatDate(date)}</strong>
+      <strong>${escapeHtml(JournalUI.dateLabel(date))}</strong>
       <small class="jp-tabular">${journals.length} trade · ${win}W/${loss}L</small>
     </span>
     <span class="jl-date-right">
@@ -6847,22 +6785,16 @@ function createJournalDateGroup(date, journals) {
   if (isOpen) {
     const body = document.createElement("div");
     body.className = "jl-date-rows";
-    journals.forEach((journal) => body.append(createJournalCard(journal, state.journalOpenId === journal.id)));
+    journals.forEach((journal) => body.append(createJournalCard(journal)));
     group.append(body);
   }
   return group;
 }
 
 function toggleJournalDateGroup(date) {
-  state.journalOpenDate = state.journalOpenDate === date ? "" : date;
+  state.journalOpenDate = state.journalOpenDate === date ? "__closed__" : date;
   state.journalOpenId = "";
   renderJournals();
-}
-
-function toggleJournalDetails(id) {
-  state.journalOpenId = state.journalOpenId === id ? "" : id;
-  renderJournals();
-  requestAnimationFrame(() => document.querySelector(`[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
 }
 
 function createJournalCard(journal, expanded = false) {
@@ -6871,7 +6803,6 @@ function createJournalCard(journal, expanded = false) {
   row.classList.toggle("is-expanded", expanded);
   row.dataset.id = journal.id;
 
-  const isSim = resolveEntryAccountMode(journal) === "SIM";
   const resTone = journal.result === "Win"
     ? "is-pos"
     : journal.result === "Loss"
@@ -6885,45 +6816,15 @@ function createJournalCard(journal, expanded = false) {
   const lotText = Number.isFinite(Number(journal.lot)) && Number(journal.lot) > 0 ? `${Number(journal.lot).toFixed(2)} lot` : "";
   const pipsNum = Number(journal.pnlPips);
   const pipsText = Number.isFinite(pipsNum) && pipsNum !== 0 ? `${pipsNum > 0 ? "+" : ""}${pipsNum.toFixed(1)}p` : "";
-  const rightFigure = pnlText || (journal.result === "Belum selesai" ? "Open" : journal.result || "—");
+  const rightFigure = journal.result === "Belum selesai" ? "Open" : pnlText || journal.result || "—";
 
   const head = document.createElement("button");
   head.type = "button";
   head.className = "jl-trade-summary";
   head.setAttribute("aria-expanded", expanded ? "true" : "false");
 
-  const dot = document.createElement("span");
-  dot.className = `jl-status-dot ${resTone}`;
-  dot.setAttribute("aria-hidden", "true");
-
-  const copy = document.createElement("span");
-  copy.className = "jl-trade-copy";
-
-  const title = document.createElement("strong");
-  title.className = "jl-trade-title";
-  if (isSim) {
-    const simTag = document.createElement("span");
-    simTag.className = "jl-sim-tag";
-    simTag.textContent = "SIM";
-    title.append(simTag, document.createTextNode(journal.title));
-  } else {
-    title.textContent = journal.title;
-  }
-
-  const meta = document.createElement("span");
-  meta.className = "jl-trade-meta jp-tabular";
-  meta.textContent = [
-    journal.direction ? journal.direction.toUpperCase() : "",
-    journal.market,
-    lotText,
-    journal.session,
-    journal.setup,
-    rrText,
-    pipsText
-  ].filter(Boolean).join(" · ");
-
-  copy.append(title, meta);
-
+  const copy = JournalUI.tradeLabel(journal, expanded);
+  const dot = JournalUI.direction(journal);
   const figure = document.createElement("span");
   figure.className = "jl-trade-figure";
   const amount = document.createElement("strong");
@@ -6935,7 +6836,8 @@ function createJournalCard(journal, expanded = false) {
   if (subResult.textContent) figure.append(subResult);
 
   head.append(dot, copy, figure);
-  head.addEventListener("click", () => toggleJournalDetails(journal.id));
+  if (!expanded) head.addEventListener("click", () => JournalUI.detail(journal));
+  else head.disabled = true;
 
   const detail = document.createElement("div");
   detail.className = "jl-trade-detail";
@@ -6944,6 +6846,9 @@ function createJournalCard(journal, expanded = false) {
   if (expanded) {
     const notesGrid = document.createElement("div");
     notesGrid.className = "jl-detail-notes";
+    const fields = [journal.title, lotText, rrText, pipsText].filter(Boolean);
+    if (fields.length) notesGrid.append(makeJournalTextBlock("Detail", fields.join(" · ")));
+    if (journal.plan) notesGrid.append(makeJournalTextBlock("Rencana", journal.plan));
     if (journal.evaluation) notesGrid.append(makeJournalTextBlock("Catatan Eksekusi", journal.evaluation));
     if (journal.mistakes) notesGrid.append(makeJournalTextBlock("Kesalahan", journal.mistakes));
     if (journal.lessons) notesGrid.append(makeJournalTextBlock("Pelajaran", journal.lessons));
@@ -6965,8 +6870,8 @@ function createJournalCard(journal, expanded = false) {
 
     const actions = document.createElement("div");
     actions.className = "jl-detail-actions";
-    const edit = makeJournalButton("Edit", () => editJournal(journal.id));
-    const analyze = makeJournalButton("Tanya Amy", () => askFromJournal(journal.id));
+    const edit = makeJournalButton("Edit", () => { JournalUI.close(); editJournal(journal.id); });
+    const analyze = makeJournalButton("Tanya Amy", () => { JournalUI.close(); askFromJournal(journal.id); });
     const remove = makeJournalButton("Hapus", (ev) => handleInlineDeleteJournal(ev.currentTarget, journal.id), "danger");
     actions.append(edit, analyze, remove);
     foot.append(actions);
@@ -7000,6 +6905,7 @@ function handleInlineDeleteJournal(button, id) {
     }, 3200);
     return;
   }
+  JournalUI.close();
   deleteJournal(id, { skipConfirm: true });
 }
 
@@ -7144,7 +7050,7 @@ function editJournal(id) {
   dom.journalTitleInput.value = journal.title || "";
   dom.journalSetupInput.value = journal.setup || "";
   dom.journalResultInput.value = journal.result || "Belum selesai";
-  const net = Number.isFinite(Number(journal.pnlMoney))
+  const net = journal.pnlMoney != null && journal.pnlMoney !== "" && Number.isFinite(Number(journal.pnlMoney))
     ? Number(journal.pnlMoney)
     : (parseTradeAmount(journal.profit) - parseTradeAmount(journal.loss));
   if (dom.journalPnlInput) dom.journalPnlInput.value = net ? String(net) : "";
@@ -7197,9 +7103,7 @@ function formatTradeAmount(value) {
 }
 
 function getJournalProfitLossText(journal) {
-  const profit = parseTradeAmount(journal.profit);
-  const loss = parseTradeAmount(journal.loss);
-  const net = profit - loss;
+  const net = JournalUI.amount(journal);
   if (net === 0) return "";
   return formatScopedAmount(net, { signed: true });
 }
@@ -8952,6 +8856,7 @@ function openNoteForm(note = null) {
     if (submitBtn) submitBtn.textContent = "Simpan";
   }
 
+  document.getElementById("jdNoteKind").value = isEditing ? JournalUI.category(note) : JournalUI.newKind();
   dom.noteForm.scrollIntoView({ behavior: "smooth", block: "start" });
   setTimeout(() => dom.noteTitleInput?.focus(), 120);
 }
@@ -9017,6 +8922,7 @@ function saveSessionPlanForm(e) {
     id,
     date: todayIso,
     title: built.title,
+    journalCategory: "plan",
     content: built.content,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
@@ -9025,6 +8931,7 @@ function saveSessionPlanForm(e) {
   state.expandedNoteId = String(id);
   saveNotes();
   closeSessionPlanForm();
+  JournalUI.showCategory("plan", true);
   renderNotes();
   showToast("Rencana sesi disimpan ke Catatan");
 }
@@ -9039,6 +8946,8 @@ function saveNote(e) {
   const existingIndex = state.personalNotes.findIndex(n => String(n.id) === String(id));
   const existingNote = existingIndex >= 0 ? state.personalNotes[existingIndex] : null;
   const noteData = {
+    ...existingNote,
+    journalCategory: document.getElementById("jdNoteKind").value,
     id,
     date,
     title,
@@ -9057,6 +8966,7 @@ function saveNote(e) {
   state.expandedNoteId = String(id);
   saveNotes();
   closeNoteForm();
+  JournalUI.showCategory(noteData.journalCategory, true);
   renderNotes();
   showToast(existingIndex >= 0 ? "Catatan diperbarui" : "Catatan disimpan");
 }
@@ -9115,14 +9025,15 @@ function renderNotes() {
 
   state.personalNotes = sortNotes(state.personalNotes);
   const query = String(state.notesQuery || "").trim().toLowerCase();
-  const visibleNotes = query
+  const matches = query
     ? state.personalNotes.filter((n) =>
         `${n.title || ""} ${n.content || ""} ${n.date || ""}`.toLowerCase().includes(query)
       )
     : state.personalNotes;
 
+  const visibleNotes = matches.filter(JournalUI.matchesCategory);
   if (dom.notesCount) {
-    dom.notesCount.textContent = query
+    dom.notesCount.textContent = query || visibleNotes.length !== state.personalNotes.length
       ? `${visibleNotes.length} / ${state.personalNotes.length} catatan`
       : `${state.personalNotes.length} catatan`;
   }
@@ -9133,7 +9044,7 @@ function renderNotes() {
     empty.className = "empty-state jl-empty-state";
     empty.innerHTML = query
       ? `<h3>Catatan tidak ditemukan</h3>`
-      : `<h3>Belum ada catatan</h3><button class="jl-primary-btn empty-new-note-btn" type="button">+ Tulis Catatan</button>`;
+      : `<h3>Belum ada catatan</h3><p class="jl-empty-sub">Ketuk + untuk membuat rencana atau catatan.</p>`;
     dom.notesList.append(empty);
     return;
   }
@@ -9151,6 +9062,7 @@ function renderNotes() {
     article.dataset.id = String(note.id);
     article.innerHTML = `
       <button class="jl-note-trigger" type="button" aria-expanded="${isOpen ? "true" : "false"}">
+        <small class="jd-kind">${JournalUI.categoryTitle(note)}</small>
         <div class="jl-note-top">
           <strong class="jl-note-title">${escapeHtml(note.title || "Tanpa judul")}</strong>
           <span class="jl-note-date jp-tabular">${escapeHtml(note.date || "")}</span>
