@@ -1,8 +1,8 @@
-# Amy FX Academy · Kurikulum 70 bab
+# Amy FX Academy · Kurikulum 78 bab
 
 [Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md) · [Progres](ACADEMY_PROGRESS.md)
 
-Ini peta belajar. Lihat [progres penulisan](ACADEMY_PROGRESS.md) untuk mengetahui status setiap bab. Urutan, nomor dan cakupan 70 bab mengikuti rancangan sembilan level. Setiap baris menetapkan apa yang akan dilihat dan dikerjakan pembaca saat bab itu ditulis.
+Ini peta belajar. Lihat [progres penulisan](ACADEMY_PROGRESS.md) untuk mengetahui status setiap bab. Bab 01–70 mengikuti rancangan sembilan level awal. Level 10 melanjutkan urutannya sampai Bab 78. Setiap baris menetapkan apa yang akan dilihat dan dikerjakan pembaca saat bab itu ditulis.
 
 **Cara membaca.** Setiap bab memakai kemampuan pada baris sebelumnya. Pengantar level menjelaskan bekal yang dibawa dari level lain. Kolom terakhir membatasi pembahasan dan mengantar ke konsep berikutnya. Saat contoh berlanjut, pertahankan chart serta waktu pengamatan yang sama. Untuk ujian gunakan kasus baru.
 
@@ -157,11 +157,24 @@ Gunakan catatan keputusan Bab 63. Sembunyikan hasil ketika pertama kali menilai 
 
 **Uji akhir.** Tunjukkan satu kekuatan, satu kesalahan berulang dan bukti pendukungnya. Seratus sampel menjadi bahan evaluasi proses. Jumlah ini tidak menjamin keuntungan atau kelayakan memakai dana riil.
 
-## Jalur pendalaman di luar 70 bab
+## Level 10 · Pendalaman dan sistem profesional
+
+Bab 70 menutup seri dasar. Untuk menyelesaikan kurikulum lengkap, lanjutkan sampai Bab 78. Materi pendalaman tetap terpisah dari aturan Mapping Live.
+
+- 71 · [Power of Three (AMD) dan Judas Swing](bab/71-power-of-three-amd.md)
+- 72 · [Killzones serta Time and Price](bab/72-killzones-time-and-price.md)
+- 73 · [SMT Divergence sebagai Saksi Kedua](bab/73-smt-divergence.md)
+- 74 · [Jebakan Likuiditas di Balik Chart Pattern](bab/74-liquidity-trap-dan-chart-pattern.md)
+- 75 · [Financial Runway dan Scaling Bertahap](bab/75-financial-runway-dan-scaling.md)
+- 76 · [Funded Account dan Aturan Prop Firm](bab/76-funded-account-dan-prop-firm.md)
+- 77 · [Rutinitas Harian Trader Terstruktur](bab/77-rutinitas-harian-trader.md)
+- 78 · [Kerangka ICT Terpadu dan Aturan Dua Time Frame](bab/78-kerangka-ict-terpadu.md)
+
+## Jalur pendalaman di arsip
 
 - **Advanced ICT.** Pertahankan Breaker, iFVG, Unicorn, Mitigation Block, CISD, BPR, inducement lanjutan, PO3, Silver Bullet, ICT 2022, MMXM, Weekly Profile, IPDA, Standard Deviation dan CRT. Pertahankan juga materi lama seperti SMT, NWOG, NDOG, Turtle Soup dan SMR. Tandai kaitannya dengan model inti serta perbedaannya.
 - **Fundamental dan makro.** Pertahankan ekonomi emas, The Fed, indikator AS, DXY dan yield, geopolitik, ekspektasi suku bunga dan integrasi XAU/USD. Hubungkan konteksnya dengan Market Intel. Bab 61 tetap menjelaskan kapan status kalender memblokir keputusan.
 
 ## Menjaga progres pembaca lama
 
-Gunakan ID pelajaran lama sebagai acuan, lalu cocokkan kompetensinya. Jangan memindahkan tanda lulus berdasarkan kesamaan nomor. Contohnya, bab struktur lama mencakup sebagian dari Bab 07–10. Pertahankan riwayat membaca dan bookmark, tandai kemampuan yang sudah terbukti, lalu tawarkan latihan untuk bagian yang belum terukur. Simpan data lama sampai pemetaan diuji. Belum ada migrasi yang dijalankan.
+Gunakan ID pelajaran lama sebagai acuan, lalu cocokkan kompetensinya. Jangan memindahkan tanda lulus berdasarkan kesamaan nomor. Contohnya, bab struktur lama mencakup sebagian dari Bab 07–10. Pertahankan riwayat membaca dan bookmark, tandai kemampuan yang sudah terbukti, lalu tawarkan latihan untuk bagian yang belum terukur. Simpan data lama sampai pemetaan diuji. Pembaca saat ini membawa data 78 bab ke penyimpanan baru saat dibuka. Progres kurikulum arsip tetap terpisah.

@@ -2,7 +2,9 @@
 
 [Kerangka](ACADEMY_CURRICULUM.md) · [Pedoman](ACADEMY_WRITING_GUIDE.md) · [Progres](ACADEMY_PROGRESS.md)
 
-Patokan penilaian latihan model utama ialah perilaku Mapping pada [pro.499](https://github.com/suhaimitoamy/Amy-fx-pro/tree/dd54ba7d56557ba837482032f0a6dc9cfca1f82e/app/src/main/assets/apps/mapping/js/ict-workspace). Angka dan ambang di sini merupakan parameter model untuk simulasi. Jangan mengajarkannya sebagai hukum pasar, jaminan hasil, atau ketentuan universal broker.
+**Acuan pembanding latihan pada pro.514.** Gunakan kondisi saat cursor Replay berhenti. [Mesin eksekusi](../../app/src/main/assets/apps/mapping/js/ict-workspace/map-execution.js) menunggu retracement 50% body dengan batas tiga candle M5 dan syarat RR net ke TP1 minimal 1,5. Tampilkan konteks ini ketika contoh lama di Bab 44–45 membahas kandidat lain. Pembahasan kuis tetap mengikuti soal asli.
+
+Patokan historis naskah ialah perilaku Mapping pada [pro.499](https://github.com/suhaimitoamy/Amy-fx-pro/tree/dd54ba7d56557ba837482032f0a6dc9cfca1f82e/app/src/main/assets/apps/mapping/js/ict-workspace). Angka dan ambang di sini merupakan parameter model untuk simulasi. Jangan mengajarkannya sebagai hukum pasar, jaminan hasil, atau ketentuan universal broker.
 
 ## Sebelum menilai jawaban
 

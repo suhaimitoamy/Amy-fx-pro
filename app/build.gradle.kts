@@ -129,9 +129,11 @@ tasks.matching { it.name == "assembleRelease" }.configureEach {
     doLast {
         val apk = folder.get().asFile.walkTopDown().first { it.extension == "apk" }
         ZipFile(apk).use { zip ->
+            check(requireNotNull(zip.getEntry("assets/apps/shared/academy-store.js")).size > 0)
             val path = "apps/academy/belajar/"
             for (name in listOf("index.html", "reader.js", "reader.css", "chapters.js",
-                "lab/index.html", "lab/engine.js", "lab/lab.js")) {
+                "course.js", "visual.js", "replay.html", "replay.js",
+                "lab/index.html", "lab/base.css", "lab/engine.js", "lab/lab.js")) {
                 val asset = requireNotNull(zip.getEntry("assets/" + path + name))
                 require(asset.size > 0)
                 if (name == "chapters.js") {

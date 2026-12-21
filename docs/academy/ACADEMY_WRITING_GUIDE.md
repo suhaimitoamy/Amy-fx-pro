@@ -1,6 +1,8 @@
 # Pedoman penulisan Amy FX Academy
 
-[Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md) · [Progres](ACADEMY_PROGRESS.md) · [Bab 01](bab/01-mengenal-trading-emas.md)
+[Kerangka 78 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md) · [Progres](ACADEMY_PROGRESS.md) · [Bab 01](bab/01-mengenal-trading-emas.md)
+
+**Cakupan aktif 21 Desember 2026.** Pertahankan bab 01–78 dalam 10 level beserta lima soal, jawaban dan pembahasan tiap bab. Keputusan 18 Desember berlaku untuk seri dasar. Bab 71–78 adalah kelanjutan setelah seri dasar.
 
 **Keputusan editorial 18 Desember 2026.** Pertahankan 70 bab dalam sembilan level. Tulis dan periksa satu bab secara utuh sebelum mengerjakan bab berikutnya. Editor telah menyetujui Bab 01 dan 02. Mulai Bab 03, selesaikan setiap naskah tanpa menunggu persetujuan per bab atau mengirim isi lengkap untuk ditinjau, kecuali diminta. Setelah satu bab tersimpan dan terverifikasi, lanjutkan langsung secara berurutan hingga Bab 70 tanpa laporan per bab. Catat progres di repositori dan audit setiap level sebelum melanjutkan. Materi pendalaman tetap tersedia sebagai jalur terpisah. Naskah di sini belum mengganti materi pada aplikasi.
 

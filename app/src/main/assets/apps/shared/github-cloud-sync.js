@@ -439,6 +439,7 @@
       dailyLossGuard: safePayload.dailyLossGuard && typeof safePayload.dailyLossGuard === "object"
         ? stripSecretsDeep(safePayload.dailyLossGuard)
         : {},
+      ...(safePayload.academyStudy ? {academyStudy: stripSecretsDeep(safePayload.academyStudy)} : {}),
       academyProgress: safePayload.academyProgress && typeof safePayload.academyProgress === "object"
         ? stripSecretsDeep(safePayload.academyProgress)
         : {},
@@ -597,6 +598,7 @@
         simPositions: safeReadJson(storage, "amy_sim_positions_v1", [])
       },
       dailyLossGuard: safeReadJson(storage, "amy_daily_loss_guard_v1", {}),
+      academyStudy: globalScope.AmyStudyData?.collect(getDefaultStorage(storage)),
       academyProgress: safeReadJson(storage, "amy_academy_progress_v2", {}),
       academyBookmarks: safeReadJson(storage, "amy_academy_bookmarks_v1", []),
       replayBookmarks: safeReadJson(storage, "amy_replay_bookmarks_v1", []),
@@ -613,6 +615,7 @@
 
   async function applyCloudPayload(payload, { storage, openDb } = {}) {
     const safe = buildSnapshot(payload).payload;
+    if (safe.academyStudy) globalScope.AmyStudyData?.restore(safe.academyStudy, getDefaultStorage(storage));
 
     safeWriteJson(storage, "tradingLibraryManager.journals.v1", safe.journals);
     safeWriteJson(storage, "amy_journal_entries", safe.journals);
@@ -892,6 +895,9 @@
       }
 
       const payload = await collectLocalPayload({ storage, openDb });
+      if (!payload.academyStudy && remote.snapshot?.payload?.academyStudy) {
+        payload.academyStudy = remote.snapshot.payload.academyStudy;
+      }
       const nowIso = new Date().toISOString();
       const snapshot = buildSnapshot(payload, { updatedAt: nowIso, deviceId: cfg.deviceId });
       const encoded = encodeBase64Utf8(JSON.stringify(snapshot, null, 2));

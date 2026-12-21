@@ -101,6 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
       'tradingLibraryManager.items.v1', 'amy_sim_positions_v1',
       'amy_sim_cashflows_v1', 'amy_daily_loss_guard_v1',
       'amy_media_watched_v1', 'amy_replay_bookmarks_v1',
+      ...(window.AmyStudyData ? [...window.AmyStudyData.keys, window.AmyStudyData.backup] : []),
       'amy_academy_bookmarks_v1', 'amy_academy_progress_v2',
       'amy_media_items', 'amy.backtest.exportedJournalIds.v1',
       'amyfx.mapping.reaction_history.v1', 'amyfx.mapping.reset_floor.v1',
@@ -3742,6 +3743,7 @@ document.addEventListener('DOMContentLoaded', () => {
         mappingPoiHistory: readJsonSafe('amyfx.mapping.reaction_history.v1', null),
         priceAlerts: readJsonSafe('amyfx_custom_price_alerts', readJsonSafe('amy_price_alerts_v1', [])),
         guidedPracticeMastery: readJsonSafe('amy-guided-v3-mastery', null),
+        academyStudy: window.AmyStudyData?.collect(localStorage),
         academyProgress: readJsonSafe('amy_academy_progress_v2', null),
         academyBookmarks: readJsonSafe('amy_academy_bookmarks_v1', []),
         replayBookmarks: readJsonSafe('amy_replay_bookmarks_v1', []),
@@ -3777,6 +3779,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = JSON.parse(text);
         if (!data || typeof data !== 'object') throw new Error('Format file tidak valid.');
 
+        if (data.academyStudy) window.AmyStudyData?.restore(data.academyStudy, localStorage);
         if (data.traderName) localStorage.setItem('amy_trader_name', String(data.traderName));
         if (data.balance) localStorage.setItem('amy_default_balance', String(data.balance));
         if (data.risk) localStorage.setItem('amy_default_risk', String(data.risk));

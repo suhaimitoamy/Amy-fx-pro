@@ -1,8 +1,12 @@
 # Progres penulisan Amy FX Academy
 
+**21 Desember 2026 · Academy aktif** memuat 78 bab dalam 10 level, 351 bagian baca dan 390 soal. Paket Android tetap berasal dari naskah utuh di folder [bab](bab). Materi, kunci dan ID dipertahankan. Pengujian Chromium mencakup perjalanan sampai halaman hasil 78/78 dengan data simulasi. Belum ada verifikasi APK untuk perubahan ini.
+
+## Riwayat editorial seri dasar
+
 **18 Desember 2026 · Bab 01 dan 02 disetujui editor. Bab 03–70 selesai diperiksa.** Mulai Bab 03, penulisan berlanjut satu bab setiap kali tanpa menunggu tinjauan editor.
 
-[Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 70 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
+[Pedoman penulisan](ACADEMY_WRITING_GUIDE.md) · [Kerangka 78 bab](ACADEMY_CURRICULUM.md) · [Aturan Mapping](ACADEMY_TRADING_RULES.md)
 
 | Tahap | Jumlah bab |
 |---|---:|
@@ -28,6 +32,7 @@ Angka ini mengukur pengerjaan kurikulum baru. Status belajar pengguna lama tidak
 | 7 · Risiko dan posisi | 47–55 | 47–55 selesai diperiksa, audit naskah selesai |
 | 8 · Full trading model | 56–63 | 56–63 selesai diperiksa, audit naskah selesai |
 | 9 · Psikologi dan evaluasi | 64–70 | 64–70 selesai diperiksa, audit naskah selesai |
+| 10 · Pendalaman dan sistem profesional | 71–78 | Termasuk paket dan pengujian 390 soal |
 
 ## Bab 01 · Disetujui
 
