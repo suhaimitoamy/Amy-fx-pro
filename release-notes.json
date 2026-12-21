@@ -1,4 +1,9 @@
 {
+  "2.0.0-pro.514": [
+    "Jurnal kini punya empat tab untuk Trade, Performa, Disiplin dan Catatan. Ketuk tombol + untuk mencatat trade, memindai MT5 atau membuat rencana sesi.",
+    "Ketuk statistik untuk menelusuri trade terkait. Panel Disiplin memisahkan pelanggaran dari trade yang belum dinilai.",
+    "Tampilan Berita, Kalender ekonomi dan Kompas Market diperbarui dengan detail event dan penggerak pasar emas."
+  ],
   "2.0.0-pro.513": [
     "Mapping Live kini langsung membuka chart XAU/USD layar penuh dengan mode fokus.",
     "Buka panel Mapping untuk membaca struktur H4, H1, M15 dan M5, melihat zona IRL dan ERL, serta memeriksa konfirmasi setup live.",
