@@ -1,15 +1,15 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.516/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.517/AmyFX-Pro-latest.apk",
   "changelog": [
     "Jurnal kini punya empat tab untuk Trade, Performa, Disiplin dan Catatan. Ketuk tombol + untuk mencatat trade, memindai MT5 atau membuat rencana sesi.",
     "Ketuk statistik untuk menelusuri trade terkait. Panel Disiplin memisahkan pelanggaran dari trade yang belum dinilai.",
     "Tampilan Berita, Kalender ekonomi dan Kompas Market diperbarui dengan detail event dan penggerak pasar emas."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.516/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.517/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950516,
-  "latest_version_name": "2.0.0-pro.516",
+  "latest_version_code": 950517,
+  "latest_version_name": "2.0.0-pro.517",
   "mandatory": false,
   "releaseDate": "2026-12-26",
   "release_notes": [
@@ -17,7 +17,7 @@
     "Ketuk statistik untuk menelusuri trade terkait. Panel Disiplin memisahkan pelanggaran dari trade yang belum dinilai.",
     "Tampilan Berita, Kalender ekonomi dan Kompas Market diperbarui dengan detail event dan penggerak pasar emas."
   ],
-  "version": "2.0.0-pro.516",
-  "versionCode": 950516,
-  "sha256": "65c6d82dcdbc64ddf64c4a893ae3248fe7c75707711af5db19176ebe66214dc0"
+  "version": "2.0.0-pro.517",
+  "versionCode": 950517,
+  "sha256": "c1c050f3f0a673e09f56f1a6d1a546b37fab3eb255d817009a7f0cc68e0a13d3"
 }
