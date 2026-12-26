@@ -42,6 +42,7 @@
     latest = payload;
     const ticket = ++sequence;
     current = null;
+    root.AmyReplaySession=null;
     el('mapCopy').disabled = true;
     // Leave the last measured layout intact while a new decision is pending.
     if (payload.reason === 'start') {
@@ -55,6 +56,7 @@
       if (ticket!==sequence) return false;
       root.AmyReplayMap.render(result,payload);
       current = result;
+      root.AmyReplaySession={cursor:payload.cursor,sourceId:payload.sourceId,levels:result.state.sessionLevels};
       el('mapCopy').disabled = !result.snapshot.confirmed;
     } catch (error) {
       if (ticket!==sequence) return false;

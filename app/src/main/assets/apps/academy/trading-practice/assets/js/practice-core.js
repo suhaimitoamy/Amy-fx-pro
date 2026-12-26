@@ -94,14 +94,7 @@
         minute: parseInt(vals.minute, 10)
       };
     } catch (_) {
-      var d = new Date((timestampSec - 5 * 3600) * 1000);
-      return {
-        year: d.getUTCFullYear(),
-        month: d.getUTCMonth() + 1,
-        day: d.getUTCDate(),
-        hour: d.getUTCHours(),
-        minute: d.getUTCMinutes()
-      };
+      throw new Error('Zona America/New_York tidak tersedia.');
     }
   }
 
@@ -125,26 +118,26 @@
       }
       return Math.floor(guess / 1000);
     } catch (_) {
-      var off = 17 * 3600;
-      return Math.floor((timestampSec - off) / 86400) * 86400 + off;
+      throw new Error('Batas sesi NY belum tersedia.');
     }
   }
 
   // DST-aware ICT Killzone / Session classifier (America/New_York)
-  // Asia: 20:00–00:59 NY | London: 02:00–06:59 NY | New York: 07:00–15:59 NY | Other: rollover/deadzone
+  // Asia 20–00 NY, London 02–05 NY, New York 07–10 NY, London Close 10–12 NY | Other: rollover/deadzone
   function classifyIctSession(timestampSec) {
     var ts = finite(timestampSec);
     if (ts == null) return 'Other';
     var p = nyParts(ts);
     var h = p.hour;
-    if (h >= 20 || h < 2) return 'Asia';
-    if (h >= 2 && h < 7) return 'London';
-    if (h >= 7 && h < 16) return 'New York';
+    if (h >= 20) return 'Asia';
+    if (h >= 2 && h < 5) return 'London';
+    if (h >= 7 && h < 10) return 'New York';
+    if (h >= 10 && h < 12) return 'London Close';
     return 'Other';
   }
 
   // Find next cursor timestamp in timeline that enters targetSession killzone open
-  // targetSession: 'Asia' (20:00–00:00 NY), 'London' (02:00–05:00 NY), 'New York' (07:00–11:00 NY)
+  // targetSession: 'Asia' (20:00–00:00 NY), 'London' (02:00–05:00 NY), 'New York' (07:00–10:00 NY)
   function findNextKillzoneCursor(timeline, currentCursor, targetSession) {
     if (!Array.isArray(timeline) || !timeline.length) return null;
     var target = String(targetSession || 'London').toLowerCase();

@@ -45,7 +45,7 @@ test('Item 2.33: sessionCountdownPill computes dynamic active and countdown pill
   const pillAsia = sessionCountdownPill(asiaActive);
   assert.equal(pillAsia.status, 'ACTIVE');
   assert.equal(pillAsia.activeSession, 'ASIA');
-  assert.match(pillAsia.text, /🇯🇵 Sesi Asia Aktif/);
+  assert.match(pillAsia.text, /ICT Asia Range Aktif/);
 
   // 1. Summer London active (e.g. 08:00 UTC = 04:00 EDT = 16:00 WITA, London Killzone is 02:00-05:00 NY)
   const londonActive = Date.parse('2026-07-01T08:00:00Z');

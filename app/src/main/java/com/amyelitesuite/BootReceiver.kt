@@ -33,6 +33,7 @@ class BootReceiver : BroadcastReceiver() {
 
         if (action != Intent.ACTION_LOCKED_BOOT_COMPLETED) {
             try {
+                MarketReminder.schedule(context)
                 ProUpdateWorker.schedule(context)
                 ProUpdateWorker.checkSoon(context)
                 FcmDeviceRegistrar.registerCurrentToken(context, force = action == Intent.ACTION_MY_PACKAGE_REPLACED)
@@ -51,9 +52,9 @@ class BootReceiver : BroadcastReceiver() {
             LearningReminderWorker.schedule(context)
             if (!FcmDeviceRegistrar.isServerPushReady(context)) {
                 DriverSetupSyncWorker.scheduleNextCandleSync(context)
-                if (PriceAlertNativeEvaluator.hasActiveAlerts(context)) {
-                    PriceAlertSyncWorker.scheduleNext(context, delaySeconds = 30L)
-                }
+            }
+            if (!FcmDeviceRegistrar.hasAlarmEvidence(context) && PriceAlertNativeEvaluator.hasActiveAlerts(context)) {
+                PriceAlertSyncWorker.scheduleNext(context, delaySeconds = 30L)
             }
         } catch (e: Exception) {
             Log.w("AmyFX", "Failed to re-arm learning reminder or candle sync on boot", e)

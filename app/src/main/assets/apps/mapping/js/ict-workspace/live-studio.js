@@ -136,6 +136,7 @@ export function mountLiveStudio(view){
   ribbon.append(id('chart-candle-countdown'));
   nav.children[1].before(drawer,layers);
   panes.layers.append(id('chart-layer-popover'));
+  window.AmyIndicators?.button(panes.layers);
   id('chart-auto-price').querySelector('span').textContent='Kembali ke harga terbaru';
   panes.more.prepend(id('refresh'),id('chart-auto-price'));
   panes.more.append(id('cockpit-session-pill'),id('source'),id('chart-error'),id('amyfxNavForward'));
@@ -361,7 +362,7 @@ export function mountLiveStudio(view){
       const useLast=closed && tf==='H4' && result.lastHour?.time>result.candles.at(-1)?.time+10800;
       base=result.candles.at(closed && !useLast?-2:-1)?.close;
       id('lv-empty').hidden=true;
-      return {paint:args=>paintStructure(frame?.view(px??base),hits,selected,args)};
+      return {paint:args=>window.AmyIndicators?.ict(c)!==false && paintStructure(frame?.view(px??base),hits,selected,args)};
     },
     quote(value){
       px=value;

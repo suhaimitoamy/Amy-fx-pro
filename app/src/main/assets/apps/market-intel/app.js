@@ -27,6 +27,7 @@ const CALENDAR_ENDPOINTS = [
   'https://nfs.faireconomy.media/ff_calendar_thisweek.json'
 ];
 const CALENDAR_CACHE_KEY = 'amy_economic_calendar_v1';
+const RELEASE_CACHE_KEY = 'amy.market.release_history.v1';
 const NEWS_CACHE_KEY = 'amyfx.assistant.news.v1';
 const MACRO_CACHE_KEY = 'amy_macro_snapshot_v1';
 const MACRO_MEMORY_TTL_MS = 45 * 1000;
@@ -76,7 +77,8 @@ function cleanNewsContent(value) {
     .replace(/Follow\s+For\s+Real-Time\s+Company\s+Profit\s+Reports!?/gi, '')
     .replace(/Ikuti\s+Untuk\s+Laporan\s+Laba\s+Perusahaan\s+Real-Time!?/gi, '')
     .replace(/^\s*(?:Updates\s+From|Explore\s+Results\s+On|Info\s+Terbaru\s+dari|Telusuri\s+Hasil\s+Pada)\b.*$/gim, '')
-    .replace(/^\s*(?:sumber|source)\s*:\s*$/gim, '')
+    .replace(/^\s*(?:sumber|source|via)\s*[:·].*$/gim, '')
+    .replace(/^\s*[|·]\s*/gm, '')
     .replace(/[_\u2014\u2013\-]{5,}/g, '')
     .replace(/(?:[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\s*\d+\s*)+$/gmu, '')
     .replace(/[ \t]+\n/g, '\n')
@@ -149,7 +151,7 @@ function getNewsImpactLevel(item) {
 }
 
 function prepareNewsItem(item) {
-  const prepared = { ...item };
+  const prepared = { ...item, provenance:item.provenance||{source:item.source,id:item.id,link:item.link} };
   prepared.textOriginal = cleanNewsContent(prepared.textOriginal);
   prepared.text = cleanNewsContent(prepared.text) || prepared.textOriginal || 'Berita terbaru XAU/USD.';
   prepared.impact = getNewsImpactLevel(prepared);
@@ -304,7 +306,9 @@ function getCachedCalendar() {
 function saveCalendarToCache(events) {
   try {
     if (Array.isArray(events) && events.length > 0) {
-      localStorage.setItem(CALENDAR_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), events }));
+      const savedAt=Date.now();
+      localStorage.setItem(RELEASE_CACHE_KEY,JSON.stringify({savedAt,events}));
+      localStorage.setItem(CALENDAR_CACHE_KEY, JSON.stringify({ savedAt, _fetchedAt:savedAt, events }));
     }
   } catch (_) {}
 }
@@ -456,7 +460,7 @@ function renderCalendar() {
     ${filters('cal-filter', type, [['gold','Fokus Gold'], ['high','Tinggi'], ['all','Semua']], 'sliders', 'Filter dampak')}
     ${retry}<div class="mi-sub"><h2>Agenda ${type === 'gold' ? 'USD' : type === 'medium' ? 'sedang' : 'ekonomi'}</h2>${syncBadge(calendarAt, isCalendarLive)}</div>
     ${upcoming.map(agendaRow).join('') || (!past.length ? empty(calendarPending ? 'Memuat agenda…' : !calendarEvents.length ? 'Coba lagi saat koneksi tersedia.' : 'Tidak ada agenda di filter ini.') : '')}
-    ${past.length ? `<details id="mi-past" ${showHistory || !upcoming.length ? 'open' : ''}><summary>Sudah lewat · ${past.length}</summary>${past.slice().reverse().map(agendaRow).join('')}</details>` : ''}
+    ${past.length ? `<details id="mi-past" ${showHistory || !upcoming.length || past.some(ev=>now-Date.parse(ev.date)<86400000) ? 'open' : ''}><summary>Sudah lewat · ${past.length}</summary>${past.slice().reverse().map(agendaRow).join('')}</details>` : ''}
     ${!upcoming.length && next ? `<button class="mi-link" ${attr('day',model.dayKey(Date.parse(next.date)))}>Agenda berikutnya · ${model.dayLabel(Date.parse(next.date))} ${icon('arrow')}</button>` : ''}`;
   byId('mi-past')?.addEventListener('toggle', e => { if (e.target.isConnected) showHistory = e.target.open; });
 }
@@ -609,8 +613,7 @@ function basisSheet() {
 function eventSheet(ev) {
   const now = Date.now(), ts = Date.parse(ev.date);
   const due = ts <= now, released = due && ev.actual;
-  const prelim = model.preliminary(ev, latestNewsItems, now);
-  const link = prelim?.item || model.related(ev, latestNewsItems)[0];
+  const link = model.related(ev, latestNewsItems)[0];
   const lock = ev.country === 'USD' && ev.impact === 'high';
   const diff = released ? model.difference(ev) : '';
   const analysis = released && ev.country === 'USD' && ev.forecast && ev.actual ? analyzeMacroEvent(ev) : null;
@@ -618,8 +621,8 @@ function eventSheet(ev) {
   return `<h3>${escapeHtml(ev.title)}</h3>
     <p>${icon('clock')} ${dateLine(ev.date)} · Dampak ${labelImpact(ev)}</p>
     <div class="mi-box">${calendarGrid(ev)}<div class="mi-result" ${due ? '' : `data-count="${ts}"`}>${escapeHtml(status)}</div></div>
-    ${prelim ? `<h4>Laporan awal</h4><b>${escapeHtml(ev.title)} dilaporkan ${escapeHtml(prelim.value)}</b>
-      <small>Feed berita · ${dateLine(prelim.item.time)}</small><p>Angka ini belum dikonfirmasi oleh kalender dan tidak memengaruhi skor.</p>` : ''}
+    ${ev.revisions?.length ? '<p>Actual pertama '+escapeHtml(ev.firstActual)+' · Revisi '+ev.revisions.map(r=>escapeHtml(r.value)+' ('+dateLine(r.at)+')').join(' · ')+'</p>':''}
+    ${ev.initialForecast && ev.initialForecast!==ev.forecast?'<p>Forecast awal '+escapeHtml(ev.initialForecast)+'</p>':''}
     ${link ? `<button class="mi-link" ${attr('story', newsId(link))}>Baca berita terkait ${icon('arrow')}</button>` : ''}
     ${analysis?.isReleased && analysis.scenarioDesc && diff && diff !== 'Sesuai Forecast' ? `<h4>Konteks XAU/USD</h4><p>${escapeHtml(model.terms(analysis.scenarioDesc))}</p>` : ''}
     ${lock ? `<div class="mi-lock">${icon('lock')} News Lock · ${lockRange(ev)}</div>` : ''}
@@ -641,7 +644,7 @@ function storySheet(item) {
     ${lines.map(line => `<p>${escapeHtml(line)}</p>`).join('')}
     <h4>Konteks XAU/USD sekarang</h4><p>${reasoning(context)}</p>
     ${item.textOriginal && item.textOriginal !== item.text ? `<details><summary>Lihat teks asli</summary><p>${escapeHtml(item.textOriginal)}</p></details>` : ''}
-    ${item.link ? `<a class="mi-row" href="${escapeHtml(item.link)}" rel="noopener noreferrer">Buka sumber berita ${icon('external')}</a>` : '<small>Sumber · Feed berita</small>'}
+    ${item.link ? `<a class="mi-row" href="${escapeHtml(item.link)}" rel="noopener noreferrer" aria-label="Buka artikel">${icon('external')}</a>` : ''}
     ${ev ? primary('event', `${ev.title} · ${dateLine(ev.date)}`, ev.id,'calendar') : primary('compass', 'Buka Kompas')}`;
 }
 
@@ -934,9 +937,9 @@ function loadNews() {
     } catch (_) {
       newsOnline = false;
       if (list && list.children.length > 0) {
-        if (status) status.textContent = 'Gagal menyinkronkan feed baru • Menampilkan berita tersimpan';
+        if (status) status.textContent = 'Berita belum diperbarui • Menampilkan berita tersimpan';
       }
-      if (!latestNewsItems.length) status.textContent = 'Feed belum tersedia. Ketuk sinkronkan untuk mencoba lagi.';
+      if (!latestNewsItems.length) status.textContent = 'Berita belum tersedia. Ketuk sinkronkan untuk mencoba lagi.';
     } finally {
       clearTimeout(timeout);
     }
@@ -963,8 +966,8 @@ function loadCalendar() {
         calendarAt = Date.now();
         isCalendarLive = true;
         calendarPending = false;
-        calendarEvents = rows;
-        saveCalendarToCache(verified);
+        calendarEvents = model.mergeReleases(calendarEvents, rows, calendarAt);
+        saveCalendarToCache(calendarEvents);
         return;
       } catch (_) {
         // Keep the previous schedule until all fallback sources have been checked.
@@ -975,7 +978,7 @@ function loadCalendar() {
     isCalendarLive = false;
     calendarPending = false;
     if (tentative.length && (!calendarEvents.length || Date.now() - calendarAt > 86400000)) {
-      calendarEvents = tentative;
+      calendarEvents = model.mergeReleases(calendarEvents,tentative,Date.now());
       calendarAt = 0;
     }
   });
@@ -1032,8 +1035,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   try {
     model = await import('./intel-model.js');
     const cache = getCachedCalendar();
-    calendarEvents = model.calendarRows(Array.isArray(cache?.events) ? cache.events : []);
-    calendarAt = Number(cache?.savedAt) || 0;
+    const history=stored(RELEASE_CACHE_KEY);
+    const past=model.calendarRows(Array.isArray(history?.events)?history.events:[]);
+    const current=model.calendarRows(Array.isArray(cache?.events)?cache.events:[]);
+    calendarEvents=model.mergeReleases(past,current.length?current:past,Date.now());
+    calendarAt=Number(cache?.savedAt||cache?._fetchedAt||history?.savedAt)||0;
     const news = stored(NEWS_CACHE_KEY);
     latestNewsItems = Array.isArray(news?.items) ? news.items.filter(Boolean).map(prepareNewsItem) : [];
     lastSync = Date.parse(news?.updated) || 0;

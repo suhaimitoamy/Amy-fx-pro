@@ -238,7 +238,17 @@
       value.evaluatedUntil = at;
       value.checkpoints = history.concat([{ at: at, state: Object.assign({}, value) }]);
     }
-    return put(STORES.trades, value);
+    if(record.previewOnly && manualCursor==null) return record;
+    if(record.previewOnly && manualCursor!=null){
+      value.parentTradeId=record.id;
+      value.id=identifier('trade');
+      value.checkpoints?.forEach(c=>{c.state={...c.state,id:value.id}});
+    }
+    const final=eligible(value);
+    if(final) value.journalSync=removed(value)?'removed':'pending';
+    await put(STORES.trades,value);
+    if(final && value.journalSync==='pending') await syncOne(value);
+    return value;
   }
 
   async function listTrades(sessionId) {
@@ -537,7 +547,13 @@
                 ? getReq.result.value.slice()
                 : (Array.isArray(fallbackList) ? fallbackList.slice() : []);
               var idx = current.findIndex(function (item) { return item && item.id === entry.id; });
-              if (idx >= 0) current[idx] = entry;
+              if (idx >= 0) {
+                const prior=current[idx];
+                if(prior.accountMode!=='SIM' || prior.source!=='backtest-lab' ||
+                   prior.replaySession && prior.replaySession!==entry.replaySession) {tx.abort();return;}
+                if(!prior.replayTradeId && prior.entryTime===entry.entryTime && prior.date===entry.entryTime.slice(0,10))
+                  current[idx]={...prior,date:entry.date,replayTradeId:entry.replayTradeId,replaySession:entry.replaySession};
+              }
               else current.unshift(entry);
               store.put({
                 id: JOURNAL_META_RECORD,
@@ -546,8 +562,12 @@
               });
             };
             tx.oncomplete = function () {
-              try { db.close(); } catch (_) {}
-              finish(true);
+              try {
+                const verify=db.transaction(JOURNAL_META_STORE,'readonly').objectStore(JOURNAL_META_STORE).get(JOURNAL_META_RECORD);
+                verify.onsuccess=()=>finish(!!verify.result?.value?.some(x=>x.id===entry.id && x.accountMode==='SIM'));
+                verify.onerror=()=>finish(false);
+                db.close();
+              }catch(_){db.close();finish(false)}
             };
             tx.onerror = function () {
               try { db.close(); } catch (_) {}
@@ -571,13 +591,13 @@
   }
 
   function exportTradeInternal(trade) {
-    if (!trade || !['WIN', 'LOSS', 'BE'].includes(trade.result)) {
+    if(!eligible(trade) || removed(trade)) {
       throw new Error('Hanya trade tertutup (WIN / LOSS / BE) yang dapat dikirim ke Jurnal.');
     }
     var rawTs = Number(trade.tradeTime || trade.createdAt || Date.now());
     var tradeMs = rawTs < 1e12 ? rawTs * 1000 : rawTs;
     var dt = new Date(tradeMs);
-    var dateStr = dt.toISOString().slice(0, 10);
+    var dateStr = dt.toLocaleDateString('sv-SE',{timeZone:'Asia/Makassar'});
     var closeRaw = Number(trade.closedAt || rawTs);
     var closeMs = closeRaw < 1e12 ? closeRaw * 1000 : closeRaw;
     var resultLabel = trade.result === 'WIN' ? 'Win' : (trade.result === 'LOSS' ? 'Loss' : 'BE');
@@ -600,6 +620,8 @@
       id: 'bt-journal-' + String(trade.id),
       accountMode: 'SIM',
       source: 'backtest-lab',
+      replaySession: trade.sessionId || 'default',
+      replayTradeId: trade.id,
       date: dateStr,
       title: (trade.bias === 'SELL' ? 'SELL' : 'BUY') + ' XAU/USD · ' + setupLabel + ' (' + resultLabel + ')',
       market: 'XAU/USD',
@@ -635,13 +657,20 @@
     var existing = [];
     try { existing = JSON.parse(localStorage.getItem(JOURNAL_LOCAL_KEY) || '[]'); } catch (_) { existing = []; }
     if (!Array.isArray(existing)) existing = [];
-    var idx = existing.findIndex(function (item) { return item && item.id === entry.id; });
-    if (idx >= 0) existing[idx] = entry;
-    else existing.unshift(entry);
-    try { localStorage.setItem(JOURNAL_LOCAL_KEY, JSON.stringify(existing)); } catch (_) {}
-    markTradeExportedToJournal(trade.id);
-
     var idbPromise = upsertJournalIntoIndexedDb(entry, existing).then(function (ok) {
+      if(!ok && !root.indexedDB) {
+        try {
+          const old=existing.find(x=>x.id===entry.id);
+          if(!old) existing.unshift(entry);
+          if(!old || old.source==='backtest-lab' && old.accountMode==='SIM'){
+            localStorage.setItem(JOURNAL_LOCAL_KEY,JSON.stringify(existing));
+            ok=JSON.parse(localStorage.getItem(JOURNAL_LOCAL_KEY)).some(x=>x.id===entry.id && x.accountMode==='SIM');
+          }
+        }catch(_){}
+      }
+      if(!ok) return false;
+      markTradeExportedToJournal(trade.id);
+      try {localStorage.setItem('amy.sim.changed',Date.now()+'|'+trade.id)}catch(_){}
       try {
         if (typeof root.dispatchEvent === 'function' && typeof root.CustomEvent === 'function') {
           root.dispatchEvent(new root.CustomEvent('amyfx:journal-state-change', { detail: { source: 'backtest-lab', id: entry.id } }));
@@ -658,10 +687,37 @@
 
   function exportTradeToJournalAsync(trade) {
     var out = exportTradeInternal(trade);
-    return out.promise.then(function () { return out.entry; });
+    return out.promise.then(function (ok) {
+      if(!ok) throw Error('Belum tersimpan di Jurnal SIM. Coba lagi.');
+      return out.entry;
+    });
   }
 
+  function eligible(t){
+    return !!t?.id && !t.previewOnly && t.bias!=='WAIT' && t.entryStatus!=='PENDING' &&
+      ['WIN','LOSS','BE'].includes(t.result) && Number(t.tradeTime||t.createdAt)>0;
+  }
+  function removed(t){
+    try{return localStorage.getItem('amy.sim.deleted.bt-journal-'+t.id)==='1'}catch(_){return true}
+  }
+  async function syncOne(t){
+    if(removed(t)) return;
+    try{
+      await exportTradeToJournalAsync(t);
+      t.journalSync='saved';
+      const stored=await get(STORES.trades,t.id);
+      if(stored?.updatedAt===t.updatedAt) await put(STORES.trades,{...stored,journalSync:'saved'});
+    }catch(_){t.journalSync='pending'}
+  }
+  async function reconcile(){
+    const trades=await getAll(STORES.trades);
+    for(const t of trades){
+      if(!eligible(t)||t.journalSync==='saved'||removed(t))continue;
+      await syncOne(t);
+    }
+  }
   root.AmyPracticeStorage = Object.freeze({
+    reconcileJournal:reconcile,
     packId: packId,
     saveHistoricalPack: saveHistoricalPack,
     loadHistoricalPack: loadHistoricalPack,

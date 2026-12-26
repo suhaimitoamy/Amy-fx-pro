@@ -97,7 +97,7 @@ test('5, 6, 7, 8. Price alarms CROSS_ABOVE, CROSS_BELOW, edit re-arm, and delete
   const r1 = evaluateDeviceAlerts({
     device: baseDevice,
     inputs: { h1Candles: [], m15Candles: [], m5Candles: [], degraded: true },
-    livePrice: 2415.20,
+    livePrice: 2415.20, quoteAt: now,
     nowMs: now,
     marketOpen: true,
     isStale: false
@@ -111,7 +111,7 @@ test('5, 6, 7, 8. Price alarms CROSS_ABOVE, CROSS_BELOW, edit re-arm, and delete
   const r2 = evaluateDeviceAlerts({
     device: baseDevice,
     inputs: { h1Candles: [], m15Candles: [], m5Candles: [], degraded: true },
-    livePrice: 2404.80,
+    livePrice: 2404.80, quoteAt: now,
     nowMs: now,
     marketOpen: true,
     isStale: false
@@ -329,7 +329,7 @@ test('12, 13, 14, 15, 16. Handlers enforce auth, token rotation, dedup, market c
     marketOpen: true,
     isStale: false,
     nowMs: Date.now(),
-    livePrice: 2416.00,
+    livePrice: 2416.00, quoteAt: Date.now(),
     inputs: { h1Candles: [], m15Candles: [], m5Candles: [], degraded: true }
   });
   const okCron1 = mockRes();

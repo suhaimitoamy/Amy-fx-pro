@@ -72,6 +72,7 @@ class GoldWatchService : Service() {
                 val a=alarms.optJSONObject(i) ?: continue
                 if (a.optString("status")!="ACTIVE") continue
                 levels.put(JSONObject().put("index",i).put("target",a.optDouble("targetPrice"))
+                    .put("baselinePending",a.optBoolean("baselinePending"))
                     .put("prev",a.optDouble("lastCheckedPrice",a.optDouble("createdPrice",0.0)))
                     .put("above",a.optString("direction")!="CROSS_BELOW")
                     .put("since",maxOf(a.optLong("createdAt"),a.optLong("sampleAt"))))
@@ -106,6 +107,10 @@ class GoldWatchService : Service() {
                     if (kotlin.math.abs(System.currentTimeMillis()-time)>60000) continue
                     for (i in 0 until hits.length()) {
                         val a=alarms.optJSONObject(hits.optInt(i)) ?: continue
+                        val proof=msg.optJSONObject("evidence")?.optJSONObject(hits.optInt(i).toString())
+                        if (proof!=null && proof.optLong("time")<time && time-proof.optLong("time")<=90000L)
+                            PriceAlertNativeEvaluator.evaluate(this,proof.optDouble("price"),
+                                directId=a.optString("id"),directCreated=a.optLong("createdAt"),sampleMs=proof.optLong("time"))
                         PriceAlertNativeEvaluator.evaluate(this,msg.optDouble("price"),
                             directId=a.optString("id"),directCreated=a.optLong("createdAt"),sampleMs=time)
                     }
@@ -144,7 +149,8 @@ class GoldWatchService : Service() {
         fun stopIfServerActive(c: Context) {
             if (FcmDeviceRegistrar.isServerPushReady(c)) {
                 runCatching { c.stopService(Intent(c, GoldWatchService::class.java)) }
-                PriceAlertSyncWorker.cancel(c)
+                if (FcmDeviceRegistrar.hasAlarmEvidence(c)) PriceAlertSyncWorker.cancel(c)
+                else if (PriceAlertNativeEvaluator.hasActiveAlerts(c)) PriceAlertSyncWorker.scheduleNext(c)
             }
         }
         private val http=OkHttpClient.Builder().callTimeout(22,TimeUnit.SECONDS).build()

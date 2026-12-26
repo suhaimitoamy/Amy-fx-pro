@@ -1,10 +1,11 @@
+import {previousPair,tradingDate,nyHour} from '../../../shared/market-time.js';
 // NextGen Visual Indicators Engine based on AMY_ICT_NextGen.pine
 // Deterministic, zero-dependency, safe calculation on closed/active candles.
 
 export function calculateNextGenIndicators(candles = [], options = {}) {
   const opts = typeof options === 'string' ? { tf: options } : (options || {});
   const tf = opts.tf || opts.timeframe || 'M15';
-  const expectedInterval = { M1: 60, M5: 300, M15: 900, H1: 3600 }[tf] || 900;
+  const expectedInterval = { M1: 60, M5: 300, M15: 900, H1: 3600, H4:14400 }[tf] || 900;
   const nowSec = Number.isFinite(opts.nowSeconds)
     ? opts.nowSeconds
     : (Number.isFinite(opts.nowMs) ? opts.nowMs / 1000 : null);
@@ -50,41 +51,6 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
   const pdLow = Math.min(...recentSlice.map(c => c.low));
   const pdEq = Number.isFinite(pdHigh) && Number.isFinite(pdLow) ? (pdHigh + pdLow) / 2 : null;
 
-  // NY local time parts helper (DST-aware for ICT Asia 20:00–00:00 NY & 17:00 NY day rollover)
-  const nyFormatter = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'America/New_York',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23'
-  });
-  function getNyParts(timeSec) {
-    try {
-      const parts = nyFormatter.formatToParts(new Date(timeSec * 1000));
-      const p = Object.fromEntries(parts.map(x => [x.type, x.value]));
-      const hour = Number(p.hour);
-      const minute = Number(p.minute);
-      const dateStr = `${p.year}-${p.month}-${p.day}`;
-      const d = new Date(Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day)));
-      if (hour >= 17) d.setUTCDate(d.getUTCDate() + 1);
-      return {
-        dateStr,
-        tradingDayKey: d.toISOString().slice(0, 10),
-        minuteOfDay: hour * 60 + minute
-      };
-    } catch {
-      const shifted = timeSec + 7 * 3600;
-      const d = new Date(shifted * 1000);
-      return {
-        dateStr: d.toISOString().slice(0, 10),
-        tradingDayKey: d.toISOString().slice(0, 10),
-        minuteOfDay: d.getUTCHours() * 60 + d.getUTCMinutes()
-      };
-    }
-  }
-
   // Pre-compute baseline scale / ATR estimate for key-level sweep depth guard
   const sampleRanges = closedCandles.slice(-20).map(c => Math.max(0, c.high - c.low));
   const avgSampleRange = sampleRanges.length ? (sampleRanges.reduce((a, b) => a + b, 0) / sampleRanges.length) : 2.0;
@@ -106,11 +72,11 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
 
   for (let i = 0; i < closedCandles.length; i++) {
     const c = closedCandles[i];
-    const ny = getNyParts(c.time);
+    const ny = nyHour(c.time);
     // Gold trading day bucket (17:00 NY Close cutoff)
-    const tDayStr = ny.tradingDayKey;
+    const tDayStr = tradingDate(c.time);
     // ICT Asia Range: 20:00 - 00:00 America/New_York (matches amy-ict.js & market-session-clock.js)
-    const isAsia = ny.minuteOfDay >= 1200;
+    const isAsia = ny.hour >= 20;
 
     if (!dayBuckets.has(tDayStr)) dayBuckets.set(tDayStr, []);
     dayBuckets.get(tDayStr).push(c);
@@ -134,52 +100,18 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
   // Extract server / context key levels (authoritative D1 Daily source)
   const serverAmyLevels = context?.amy?.levels || {};
   const serverLiq = Array.isArray(context?.liquidity) ? context.liquidity : [];
-  const liqPdh = serverLiq.find(l => l.label === 'PDH')?.level;
-  const liqPdl = serverLiq.find(l => l.label === 'PDL')?.level;
   const liqPwh = serverLiq.find(l => l.label === 'PWH')?.level;
   const liqPwl = serverLiq.find(l => l.label === 'PWL')?.level;
 
-  const resolvedServerPdh = Number.isFinite(serverAmyLevels.pdh) && serverAmyLevels.pdh > 0
-    ? serverAmyLevels.pdh
-    : (Number.isFinite(liqPdh) && liqPdh > 0
-      ? liqPdh
-      : (Number.isFinite(context?.pd?.pdh) && context.pd.pdh > 0
-        ? context.pd.pdh
-        : (Number.isFinite(context?.levels?.pdh) && context.levels.pdh > 0 ? context.levels.pdh : null)));
-
-  const resolvedServerPdl = Number.isFinite(serverAmyLevels.pdl) && serverAmyLevels.pdl > 0
-    ? serverAmyLevels.pdl
-    : (Number.isFinite(liqPdl) && liqPdl > 0
-      ? liqPdl
-      : (Number.isFinite(context?.pd?.pdl) && context.pd.pdl > 0
-        ? context.pd.pdl
-        : (Number.isFinite(context?.levels?.pdl) && context.levels.pdl > 0 ? context.levels.pdl : null)));
-
-  // Previous Day High / Low from trading day buckets
-  const dayKeys = [...dayBuckets.keys()];
-  let localPdh = null;
-  let localPdl = null;
-  if (dayKeys.length >= 2) {
-    const prevDayKey = dayKeys[dayKeys.length - 2];
-    const prevDayCandles = dayBuckets.get(prevDayKey) || [];
-    if (prevDayCandles.length > 0) {
-      localPdh = Math.max(...prevDayCandles.map(c => c.high));
-      localPdl = Math.min(...prevDayCandles.map(c => c.low));
-    }
-  }
-
-  // Final resolution: Authoritative Daily D1 preferred directly (never merge two different trading days via max/min)
-  if (Number.isFinite(resolvedServerPdh) && Number.isFinite(resolvedServerPdl) && resolvedServerPdh > resolvedServerPdl) {
-    pdh = resolvedServerPdh;
-    pdl = resolvedServerPdl;
-  } else if (Number.isFinite(localPdh) && Number.isFinite(localPdl) && localPdh > localPdl) {
-    pdh = localPdh;
-    pdl = localPdl;
-  }
-
-  // Check PDH / PDL sweeps (require meaningful sweep depth) and consumed status in the latest day
+  const at=nowSec??closedCandles.at(-1).time+expectedInterval;
+  const daily=context.mappingDaily||context.daily||[];
+  const pair=previousPair({at,daily,bars:closedCandles,step:expectedInterval,
+    provider:context.provider,calendar:context.calendarRules});
+  pdh=pair?.high??null;
+  pdl=pair?.low??null;
+  const dayKeys=[...dayBuckets.keys()];
   if (dayKeys.length > 0 && Number.isFinite(pdh) && Number.isFinite(pdl)) {
-    const todayCandles = dayBuckets.get(dayKeys[dayKeys.length - 1]) || [];
+    const todayCandles = dayBuckets.get(tradingDate(at)) || [];
     for (const c of todayCandles) {
       if (!pdhConsumed && c.high >= pdh + minKeySweepDepth && c.close < pdh) {
         sweeps.push({ time: c.time, price: c.high, level: pdh, type: 'PDH_SWEEP', pool: 'PDH', side: 'SELL', reactionSide: 'SELL', symbol: '×', color: '#f97316' });
@@ -1139,6 +1071,7 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
     tf,
     keyLevels: {
       pdh,
+      previousSession: pair,
       pdl,
       pdhConsumed,
       pdlConsumed,

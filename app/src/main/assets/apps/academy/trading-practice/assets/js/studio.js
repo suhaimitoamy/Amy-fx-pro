@@ -169,7 +169,9 @@
     };
     syncCheck(id('rsSessions'),find('[data-indicator="sessions"]'));
     syncCheck(id('rsIct'),id('indIctCheckbox'));
-    panel('indicators','Indikator').append(id('tvIndicatorPanel'),id('labIndicators'),id('labVolume'));
+    const indicatorPanel=panel('indicators','Indikator');
+    indicatorPanel.append(id('tvIndicatorPanel'),id('labIndicators'),id('labVolume'));
+    root.AmyIndicators?.button(indicatorPanel);
     panel('appearance','Tampilan').append(id('labColor').parentElement,id('labSize').parentElement,id('themeToggleBtn'));
     const lab=find('.lab-panel');
     const cost=lab.querySelector('details:last-of-type');

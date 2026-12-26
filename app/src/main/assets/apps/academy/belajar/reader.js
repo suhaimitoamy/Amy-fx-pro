@@ -6,6 +6,9 @@
   const terms=[{id:'xau',term:'XAU/USD',fullName:'Emas terhadap dolar AS',simple:'Harga satu troy ounce emas dalam dolar AS.',example:'Jika XAU/USD bergerak dari 2.400 ke 2.401, selisihnya satu dolar per troy ounce.'},...glossary?.TERMS||[]];
   let data,readOnly=false,saveTimer,scrollTimer,current,kind,part,stats,session,replay,variant='guided',filter=0,returnQuiz=false;
   let persist=()=>{},snapshot;
+  if(typeof ResizeObserver==='function')new ResizeObserver(()=>{
+    document.documentElement.style.setProperty('--reader-nav',nav.offsetHeight+'px');
+  }).observe(nav);
   const tabs={belajar:['Belajar','book'],jalur:['Jalur','path'],praktik:['Praktik','chart'],progres:['Progres','bars']};
   const get=n=>data.chapters[n]||{};
   const done=c=>complete(get(c.n));
@@ -154,9 +157,14 @@
 
   function remember(c,p){
     const title=label(c)+' · '+c.title,url=new URL('index.html#bab/'+c.n+'/'+p.i,location.href).href;
+    const lesson={version:3,chapterId:c.n,partId:p.i,title,url,section:p.label,openedAt:Date.now()};
     try{
-      for(const [k,v] of Object.entries({title,url,section:p.label,time:Date.now()}))localStorage.setItem('amy_last_opened_'+k,String(v));
-      window.Android?.recordLastStudiedLesson?.(title,url,p.label);
+      localStorage.setItem('amy.lastLesson.v3',JSON.stringify(lesson));
+      for(const [k,v] of Object.entries({title,url,section:p.label,time:lesson.openedAt}))localStorage.setItem('amy_last_opened_'+k,String(v));
+    }catch{}
+    try{
+      if(window.Android?.recordOpenedLessonV3)window.Android.recordOpenedLessonV3(JSON.stringify(lesson));
+      else window.Android?.recordLastStudiedLesson?.(title,url,p.label);
     }catch{}
   }
   function position(t,key){
@@ -194,8 +202,8 @@
     main.innerHTML=`<span class="k">Bagian ${part+1} dari ${c.parts.length}</span>${bar(part+1,c.parts.length)}
       <h1>${esc(c.title)}</h1>${policy?'<p class="advice">'+policy+'</p>':''}
       <article>${md(p.text)}</article>
-      <div class="flex">${part?link('bab/'+c.n+'/'+(part-1),icon('back')+' Sebelumnya','plain'):''}
-      ${link('isi/'+c.n,'Isi bab','textlink')}</div>`;
+      <div class="flex">${link('isi/'+c.n,'Isi bab','textlink')}
+      ${last?(book[c.n]?link('bab/'+(c.n+1)+'/0','Bab berikutnya','textlink'):link('progres','Progres','textlink')):''}</div>`;
     if(glossary)for(const el of main.querySelectorAll('article p,article li')){
       if(!el.querySelector('a,button,li'))el.innerHTML=glossary.annotateTermsHtml(el.innerHTML)
         .replace(/\bXAU\/USD\b/,'<button class="acd-term-btn" data-glossary-term="xau">XAU/USD</button>');
@@ -203,8 +211,11 @@
     const first=$('article p')||$('article h2')||$('article');
     first.insertAdjacentHTML(first===$('article')?'beforeend':'afterend',illustration(c.n,part));
     main.querySelectorAll('[data-sim]').forEach(simulate);
-    nav.innerHTML=ib('toc','Daftar isi','list')+ib('note','Catatan','note',!!t.notes?.[part])+
-      btn(returnQuiz?'returnQuiz':review?'retry':'nextPart',(returnQuiz?'Kembali ke soal':review?'Ulangi kuis':last?'Lanjut praktik':'Bagian berikutnya')+icon('arrow'));
+    const back=part?'bab/'+c.n+'/'+(part-1):c.n>1?'bab/'+(c.n-1)+'/'+(book[c.n-2].parts.length-1):null;
+    nav.classList.add('reader-pair');
+    nav.innerHTML='<div>'+ib('toc','Daftar isi','list')+ib('note','Catatan','note',!!t.notes?.[part])+'</div>'+
+      (back?link(back,'Sebelumnya','action plain'):'<button class="action plain" disabled>Sebelumnya</button>')+
+      btn(returnQuiz?'returnQuiz':review?'retry':'nextPart',(returnQuiz?'Kembali ke soal':review?'Ulangi kuis':last?'Lanjut praktik':'Berikutnya'));
     if(returnQuiz)return;
     t.part=part;t.positions||={};t.seen=[...new Set([...(t.seen||[]),part])];
     remember(c,p);

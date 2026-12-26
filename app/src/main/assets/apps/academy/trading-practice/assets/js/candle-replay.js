@@ -373,6 +373,13 @@
       return;
     }
     var levels = (ictOverlayEnabled ? core.computeReplayIctLevels(visibleCandles, replay ? replay.cursor : null) : []);
+    levels=levels.filter(l=>l.id!=='pdh'&&l.id!=='pdl');
+    const session=window.AmyReplaySession;
+    const kl=session?.cursor===replay?.cursor && session?.sourceId===replay?.sourceId?session?.levels:null;
+    if(ictOverlayEnabled && kl?.previousSession) for(const key of ['pdh','pdl']){
+      levels.push({id:key,type:key,price:kl[key],title:key.toUpperCase()});
+    }
+    if(ictOverlayEnabled && !kl?.previousSession) ui.status('replayStatus','PDH/PDL · Data belum tersedia');
     chart.setIctLevels(levels);
     window.AmyReplayMap.refresh();
     if (secondaryChart && splitEnabled) secondaryChart.setIctLevels(levels);
@@ -498,7 +505,7 @@
         '<td><span class="bt-tag ' + resultTagClass(t.result) + '">' + escapeHtml(t.result || 'OPEN') + '</span></td>' +
         '<td class="num ' + (Number(t.r || 0) > 0 ? 'is-pos' : (Number(t.r || 0) < 0 ? 'is-neg' : '')) + '">' + escapeHtml(rStr) + '<br><span style="font-size:11px;color:var(--bt-text-muted)">' + escapeHtml(usdStr) + '</span></td>' +
         '<td><div class="bt-row-actions">' +
-          (isClosed ? '<button type="button" class="bt-btn-sm" data-export-journal="' + escapeHtml(t.id) + '">Jurnal</button>' : '') +
+          (isClosed && t.journalSync==='removed' ? '<small>Dihapus dari SIM</small>' : isClosed ? '<button type="button" class="bt-btn-sm" data-export-journal="' + escapeHtml(t.id) + '">' + (t.journalSync==='saved'?'✓ SIM':t.journalSync==='pending'?'Coba lagi · SIM':'Jurnal')+'</button>' : '') +
           '<button type="button" class="bt-btn-sm bt-btn-danger' + (isConfirm ? ' is-confirm' : '') + '" data-delete-trade="' + escapeHtml(t.id) + '">' + (isConfirm ? 'Yakin?' : 'Hapus') + '</button>' +
         '</div></td>' +
       '</tr>';
@@ -551,7 +558,7 @@
           : undefined;
         var updated = tradesApi.evaluate(t, subCandles || visibleCandles, evalOpts);
         if (updated.result !== t.result || updated.entryStatus !== t.entryStatus || updated.r !== t.r || updated.evaluatedUntil !== t.evaluatedUntil) {
-          if (!updated.previewOnly) await storage.saveTrade(updated);
+          if (!updated.previewOnly) updated=await storage.saveTrade(updated);
           sessionTrades[i] = updated;
           if (updated.previewOnly) continue;
 
@@ -1275,14 +1282,15 @@
   function bindTradesTableActions() {
     var tbody = ui.byId('replayTradesBody');
     if (!tbody) return;
-    tbody.addEventListener('click', function (evt) {
+    storage.reconcileJournal?.().catch(()=>{});
+    tbody.addEventListener('click', async function (evt) {
       var expBtn = evt.target.closest('[data-export-journal]');
       if (expBtn) {
         var tid = expBtn.dataset.exportJournal;
         var rec = sessionTrades.find(function (t) { return t.id === tid; });
         if (!rec) return;
         try {
-          storage.exportTradeToJournal(rec);
+          await storage.exportTradeToJournalAsync(rec);
           expBtn.textContent = '✓ Jurnal';
           expBtn.disabled = true;
           ui.status('tradeStatus', 'Trade dikirim ke Jurnal Trading (Mode SIM · Backtest Lab).', false, true);
@@ -2146,7 +2154,7 @@
     if (jumpBtn && jumpInput) {
       jumpBtn.addEventListener('click', async function () {
         if (!jumpInput.value) return;
-        var ts = Math.floor(Date.parse(jumpInput.value) / 1000);
+        var ts = Math.floor(Date.parse(jumpInput.value + '+08:00') / 1000);
         if (!Number.isFinite(ts)) return;
         setPlayButtonLabel(false);
         await replay.seek(ts);

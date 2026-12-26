@@ -109,9 +109,9 @@ class MainActivity : Activity() {
                     androidx.work.OneTimeWorkRequestBuilder<DriverSetupSyncWorker>().build()
                 )
                 DriverSetupSyncWorker.scheduleNextCandleSync(this)
-                if (PriceAlertNativeEvaluator.hasActiveAlerts(this)) {
-                    PriceAlertSyncWorker.scheduleNext(this, delaySeconds = 30L)
-                }
+            }
+            if (!FcmDeviceRegistrar.hasAlarmEvidence(this) && PriceAlertNativeEvaluator.hasActiveAlerts(this)) {
+                PriceAlertSyncWorker.scheduleNext(this, delaySeconds = 30L)
             }
         } catch (_: Exception) {}
 
@@ -353,6 +353,7 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
+        InstallationPresence.lifecycle(this,false)
         if (::webView.isInitialized) {
             webView.evaluateJavascript(
                 "window.AmyBackgroundVideo?.handoffFromNativeLifecycle?.();",
@@ -365,6 +366,8 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        InstallationPresence.lifecycle(this,true)
+        MarketReminder.schedule(this)
         ProUpdateWorker.checkOnResume(this)
         FcmDeviceRegistrar.registerCurrentToken(this)
         FcmDeviceRegistrar.flushPendingSync(this)
@@ -1340,8 +1343,9 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
-        fun triggerPriceAlarm(id: String, createdAt: Long, price: Double) {
-            PriceAlertNativeEvaluator.evaluate(mContext, price, directId = id, directCreated = createdAt)
+        fun evaluatePriceSample(price: Double, sampleMs: Long): Boolean {
+            if (System.currentTimeMillis() - sampleMs !in -5000L..90000L) return false
+            return PriceAlertNativeEvaluator.evaluate(mContext, price, sampleMs = sampleMs)
         }
 
         @JavascriptInterface
@@ -1433,12 +1437,33 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun recordOpenedLessonV3(raw: String): Boolean = runCatching {
+            val lesson=org.json.JSONObject(raw)
+            val title=lesson.getString("title").trim()
+            val at=lesson.getLong("openedAt")
+            val url=this@MainActivity.normalizeLocalUrl(lesson.getString("url")) ?: return false
+            val route=url.removePrefix(APP_ASSET_PREFIX)
+            if (title.isBlank() || !route.matches(Regex("apps/academy/belajar/index[.]html#bab/[1-9][0-9]*/[0-9]+")) ||
+                at !in 1L..(System.currentTimeMillis()+5000L)) return false
+            val prefs=mContext.getSharedPreferences(LearningReminderWorker.PREFS,Context.MODE_PRIVATE)
+            val old=prefs.getLong(LearningReminderWorker.KEY_LAST_TIME,0L)
+            if (old in (at+1)..(System.currentTimeMillis()+5000L) && prefs.getString(LearningReminderWorker.KEY_LAST_URL,"")?.contains("#bab/")==true) return false
+            val ok=prefs.edit().putString(LearningReminderWorker.KEY_LAST_TITLE,title)
+                .putString(LearningReminderWorker.KEY_LAST_URL,url)
+                .putString(LearningReminderWorker.KEY_LAST_SECTION,lesson.optString("section"))
+                .putLong(LearningReminderWorker.KEY_LAST_TIME,at).commit()
+            if(ok) LearningReminderWorker.refreshActiveNotificationIfShowing(mContext)
+            ok
+        }.getOrDefault(false)
+
+        @JavascriptInterface
         fun recordLastStudiedLesson(title: String?, url: String?, section: String?) {
             try {
                 val cleanTitle = title?.trim()?.takeIf { it.isNotBlank() } ?: return
                 val rawUrl = url?.trim().orEmpty()
                 val cleanUrl = this@MainActivity.normalizeLocalUrl(rawUrl)
-                    ?: if (rawUrl.startsWith("http")) rawUrl else LearningReminderWorker.DEFAULT_LESSON_URL
+                    ?: return
+                if (!cleanUrl.startsWith(APP_ASSET_PREFIX+"apps/academy/") || cleanUrl.contains("..")) return
                 val prefs = mContext.getSharedPreferences(LearningReminderWorker.PREFS, Context.MODE_PRIVATE)
                 prefs.edit().apply {
                     putString(LearningReminderWorker.KEY_LAST_TITLE, cleanTitle)
@@ -1488,6 +1513,26 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun hasSandboxedIndicators(): Boolean = runCatching {
+            androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.MULTI_PROCESS) &&
+                androidx.webkit.WebViewCompat.isMultiProcessEnabled()
+        }.getOrDefault(false)
+
+        @JavascriptInterface
+        fun marketPreferences(): String = MarketReminder.settings(mContext).toString()
+
+        @JavascriptInterface
+        fun setMarketWindows(value: String): String {
+            MarketReminder.configure(mContext, value)
+            return marketPreferences()
+        }
+
+        @JavascriptInterface
+        fun setPresenceConsent(value: Boolean) {
+            InstallationPresence.consent(mContext,value)
+        }
+
+        @JavascriptInterface
         fun getLearningReminderConfig(): String {
             return try {
                 val prefs = mContext.getSharedPreferences(LearningReminderWorker.PREFS, Context.MODE_PRIVATE)
@@ -1522,7 +1567,8 @@ class MainActivity : Activity() {
                 val title = "📚 Waktunya Tingkatkan Skill Trading-mu!"
                 val message = "Materi terakhir yang kamu pelajari: \"$lastTitle\". Yuk lanjutkan belajar sekarang!"
 
-                showNotificationWithUrl(title, message, lastUrl)
+                val section=prefs.getString(LearningReminderWorker.KEY_LAST_SECTION,"").orEmpty()
+                showNotificationWithUrl(title, if(section.isBlank()) message else "$message · $section", lastUrl)
                 true
             } catch (e: Exception) {
                 e.printStackTrace()

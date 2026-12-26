@@ -101,7 +101,7 @@ test('Item 1.26: evaluateSixDrivers with D1 candles successfully populates PDH a
 
 test('Item 1.1: buildMarketContext synthesizes D1 from H1 when d1 is omitted, closing liquidity gap', async () => {
   const { buildMarketContext, synthesizeD1FromH1 } = await import('../lib/scalper-engine/market-context.mjs');
-  const now = 1_700_000_000;
+  const now = Date.parse('2026-10-07T12:00Z')/1000;
 
   // 48 closed H1 candles spanning 2 full days
   const h1 = [];

@@ -49,7 +49,11 @@ object PriceAlertNativeEvaluator {
                 if (prev.optDouble("targetPrice", -1.0) != item.optDouble("targetPrice", -2.0)) continue
                 if (prev.optString("direction") != item.optString("direction")) continue
                 if (prev.optString("status") == "TRIGGERED") incoming.put(i, prev)
-                else if (prev.has("sampleAt")) item.put("sampleAt", prev.optLong("sampleAt"))
+                else if (prev.has("sampleAt") && prev.optLong("sampleAt") >= item.optLong("sampleAt")) {
+                    item.put("sampleAt", prev.optLong("sampleAt"))
+                    item.put("lastCheckedPrice", prev.optDouble("lastCheckedPrice", 0.0))
+                    item.put("baselinePending", prev.optBoolean("baselinePending"))
+                }
             }
             fun activeKeys(items: JSONArray) = (0 until items.length()).mapNotNull {
                 val row = items.optJSONObject(it) ?: return@mapNotNull null
@@ -61,15 +65,16 @@ object PriceAlertNativeEvaluator {
                 .commit()
             FcmDeviceRegistrar.syncAlerts(appContext, incoming.toString())
         }
-        if (!FcmDeviceRegistrar.isServerPushReady(appContext) && hasActiveAlerts(appContext)) {
+        if (!FcmDeviceRegistrar.hasAlarmEvidence(appContext) && hasActiveAlerts(appContext)) {
             PriceAlertSyncWorker.scheduleNext(appContext, delaySeconds = 45L)
         } else {
             PriceAlertSyncWorker.cancel(appContext)
         }
     }
 
-    fun markTriggeredSilently(context: Context, alertId: String, createdAt: Long, triggeredAt: Long, price: Double) {
-        if (alertId.isBlank()) return
+    fun markTriggeredSilently(context: Context, alertId: String, createdAt: Long, triggeredAt: Long, price: Double, target: Double, direction: String, sampleMs: Long): Boolean {
+        if (alertId.isBlank() || createdAt <= 0L || sampleMs <= createdAt ||
+            triggeredAt - sampleMs !in -5000L..900000L || !price.isFinite() || price <= 0) return false
         val appContext = context.applicationContext
         synchronized(lock) {
             val prefs = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -79,15 +84,14 @@ object PriceAlertNativeEvaluator {
                 val item = arr.optJSONObject(i) ?: continue
                 if (item.optString("id") != alertId) continue
                 if (createdAt > 0L && item.optLong("createdAt") != createdAt) continue
-                if (item.optString("status") == "TRIGGERED") continue
+                if (item.optString("status") != "ACTIVE" || item.optDouble("targetPrice") != target ||
+                    item.optString("direction") != direction) continue
                 item.put("status", "TRIGGERED")
                 item.put("triggeredAt", if (triggeredAt > 0L) triggeredAt else System.currentTimeMillis())
                 if (price.isFinite() && price > 0.0) item.put("lastCheckedPrice", price)
                 changed = true
             }
-            if (changed) {
-                prefs.edit().putString(KEY_ALERTS_JSON, arr.toString()).commit()
-            }
+            return changed && prefs.edit().putString(KEY_ALERTS_JSON, arr.toString()).commit()
         }
     }
 
@@ -153,7 +157,12 @@ object PriceAlertNativeEvaluator {
                 val direction = alert.optString("direction", "CROSS_ABOVE")
                 val createdAt = alert.optLong("createdAt", 0L)
                 if (directId != null && (alert.optString("id") != directId || createdAt != directCreated)) continue
-                if (sampleMs < createdAt || (directId == null && sampleMs < alert.optLong("sampleAt")) || sampleMs > nowMs + 5000L) continue
+                val previousAt = maxOf(createdAt, alert.optLong("sampleAt"))
+                if (createdAt <= 0L || sampleMs <= previousAt || sampleMs > nowMs + 5000L ||
+                    nowMs - sampleMs > (if (windowFromMs > 0L) 900000L else 90000L)) continue
+                if (windowFromMs > 0L && windowFromMs < previousAt) continue
+                val reset = alert.optBoolean("baselinePending") || sampleMs - previousAt > 90000L
+                alert.put("baselinePending", false)
                 alert.put("sampleAt", maxOf(sampleMs,alert.optLong("sampleAt")))
                 changed = true
                 val lastChecked = alert.optDouble("lastCheckedPrice", 0.0)
@@ -164,7 +173,7 @@ object PriceAlertNativeEvaluator {
                     else -> currentPrice
                 }
 
-                val canUseWindow = windowFromMs > 0L && windowFromMs >= createdAt
+                val canUseWindow = windowFromMs >= previousAt && sampleMs - windowFromMs == 60000L
                 val checkHigh = if (canUseWindow && windowHigh.isFinite() && windowHigh > 0.0) {
                     maxOf(currentPrice, windowHigh)
                 } else {
@@ -176,7 +185,7 @@ object PriceAlertNativeEvaluator {
                     currentPrice
                 }
 
-                val isTriggered = directId != null || when (direction) {
+                val isTriggered = !reset && when (direction) {
                     "CROSS_BELOW" -> prev > target && checkLow <= target
                     else -> prev < target && checkHigh >= target
                 }
@@ -194,9 +203,7 @@ object PriceAlertNativeEvaluator {
                 }
             }
 
-            if (changed) {
-                prefs.edit().putString(KEY_ALERTS_JSON, arr.toString()).commit()
-            }
+            if (changed && !prefs.edit().putString(KEY_ALERTS_JSON, arr.toString()).commit()) return false
         }
 
         for (alert in triggeredToNotify) {

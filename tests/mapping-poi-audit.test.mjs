@@ -110,7 +110,7 @@ test('nextgen-indicators ignores sub-$0.25 noise on PDH sweep and detects true s
 
   const indNoise = calculateNextGenIndicators(candles, {
     tf: 'M15',
-    context: { amy: { levels: { pdh: 3210, pdl: 3180 } } }
+    context: { daily:[{open_time:baseSec-39*3600,close_time:baseSec-15*3600,high:3210,low:3180}] }
   });
   const noiseSweep = indNoise.liquidity.sweeps.find(s => s.type === 'PDH_SWEEP');
   assert.equal(noiseSweep, undefined, '$0.05 tick above PDH must not trigger PDH_SWEEP');
@@ -119,7 +119,7 @@ test('nextgen-indicators ignores sub-$0.25 noise on PDH sweep and detects true s
   candles.push(makeBar(t, 3208.5, 3211.2, 3207.5, 3208.0));
   const indReal = calculateNextGenIndicators(candles, {
     tf: 'M15',
-    context: { amy: { levels: { pdh: 3210, pdl: 3180 } } }
+    context: { daily:[{open_time:baseSec-39*3600,close_time:baseSec-15*3600,high:3210,low:3180}] }
   });
   const realSweep = indReal.liquidity.sweeps.find(s => s.type === 'PDH_SWEEP');
   assert.ok(realSweep, 'True $1.20 sweep above PDH closing below must trigger PDH_SWEEP');

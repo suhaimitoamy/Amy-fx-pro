@@ -344,6 +344,8 @@ export function mountHomeChart(root) {
             if(data&&Number.isFinite(liveNum)&&liveNum>0){
               errorCount=0;
               const ts=Number(data.timestamp)||Date.now();
+            if(data.event==='price' && Number.isFinite(Number(data.timestamp)))
+              window.dispatchEvent(new CustomEvent('amyfx:price-tick',{detail:data}));
               window.__amyFxLiveWsStatus={status:'SUBSCRIBED',source:data.source||'TWELVE_DATA_WEBSOCKET',price:liveNum,timestamp:ts};
               handleLiveTick({detail:{price:liveNum,timestamp:ts,source:'home-sse'}});
               try{

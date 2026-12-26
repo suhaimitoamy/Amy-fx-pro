@@ -697,39 +697,16 @@ function ensureAlertStyles() {
 
 /* ── Live Price Retrieval (Mapping + Beranda) ── */
 export function getCurrentLivePrice() {
-  if (typeof window === 'undefined') return 2650.0;
+  if (typeof window === 'undefined') return 0;
 
+  if(quoteAtArm()) return quoteAtArm();
   if (parsePrice(window.amyfxCurrentPrice)) {
     return Number(window.amyfxCurrentPrice);
   }
   if (parsePrice(window.state?.price)) {
     return Number(window.state.price);
   }
-  if (window.amyfxLastCandles?.length) {
-    const c = window.amyfxLastCandles.at(-1);
-    if (parsePrice(c?.close)) return Number(c.close);
-  }
-  if (window.amyfxLastContext?.amy?.chartCandles?.M15?.length) {
-    const c = window.amyfxLastContext.amy.chartCandles.M15.at(-1);
-    if (parsePrice(c?.close)) return Number(c.close);
-  }
-
-  if (typeof document !== 'undefined') {
-    for (const id of ['chart-price', 'home-chart-price', 'hero-price']) {
-      const el = document.getElementById(id);
-      if (el) {
-        const p = parseFloat(String(el.textContent || '').replace(/[^0-9.]/g, ''));
-        if (parsePrice(p)) return p;
-      }
-    }
-  }
-
-  try {
-    const stored = parseFloat(localStorage.getItem('last_price') || '');
-    if (parsePrice(stored)) return stored;
-  } catch (_) {}
-
-  return 2650.0;
+  return 0;
 }
 
 /* ── Storage CRUD ── */
@@ -777,7 +754,7 @@ export function syncNativeTriggeredAlerts() {
     let changed = false;
     const merged = localList.map(local => {
       const nat = nativeMap.get(local?.id);
-      if (nat && nat.createdAt === local.createdAt && local.status === 'ACTIVE' && nat.status === 'TRIGGERED') {
+      if (nat && nat.createdAt === local.createdAt && nat.direction===local.direction && Number(nat.targetPrice)===Number(local.targetPrice) && local.status === 'ACTIVE' && nat.status === 'TRIGGERED') {
         changed = true;
         return {
           ...local,
@@ -889,7 +866,7 @@ export function addAlert(targetPrice, options = {}) {
     throw new Error('Target harga harus berupa angka positif yang valid.');
   }
 
-  const curPrice = parsePrice(options.currentPrice) || getCurrentLivePrice();
+  const curPrice = quoteAtArm() || parsePrice(options.currentPrice) || getCurrentLivePrice();
   let direction = options.direction;
   if (!direction || !['CROSS_ABOVE', 'CROSS_BELOW'].includes(direction)) {
     direction = target >= curPrice ? 'CROSS_ABOVE' : 'CROSS_BELOW';
@@ -899,8 +876,9 @@ export function addAlert(targetPrice, options = {}) {
     id: 'alert_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
     targetPrice: Math.round(target * 100) / 100,
     direction,
-    createdPrice: Math.round(curPrice * 100) / 100,
-    lastCheckedPrice: Math.round(curPrice * 100) / 100,
+    baselinePending: !quoteAtArm(),
+    createdPrice: quoteAtArm() ?? Math.round(curPrice * 100) / 100,
+    lastCheckedPrice: quoteAtArm() ?? Math.round(curPrice * 100) / 100,
     createdAt: Date.now(),
     triggeredAt: null,
     status: 'ACTIVE',
@@ -927,12 +905,14 @@ export function resetAlert(id, options = {}) {
   const alert = list.find(a => a.id === id);
   if (!alert) return null;
 
-  const curPrice = parsePrice(options.currentPrice) || getCurrentLivePrice();
+  const curPrice = quoteAtArm() || parsePrice(options.currentPrice) || getCurrentLivePrice();
   alert.status = 'ACTIVE';
-  alert.createdAt = Date.now();
+  alert.createdAt = Math.max(Date.now(), alert.createdAt+1);
+  alert.sampleAt = alert.createdAt;
+  alert.baselinePending = !quoteAtArm();
   alert.triggeredAt = null;
   alert.createdPrice = Math.round(curPrice * 100) / 100;
-  alert.lastCheckedPrice = Math.round(curPrice * 100) / 100;
+  alert.lastCheckedPrice = quoteAtArm() ?? Math.round(curPrice * 100) / 100;
 
   if (options.direction && ['CROSS_ABOVE', 'CROSS_BELOW'].includes(options.direction)) {
     alert.direction = options.direction;
@@ -952,12 +932,14 @@ export function updateAlertPrice(id, nextPrice, options = {}) {
   const alert = list.find(a => a.id === id);
   if (!alert) return null;
 
-  const curPrice = parsePrice(options.currentPrice) || getCurrentLivePrice();
+  const curPrice = quoteAtArm() || parsePrice(options.currentPrice) || getCurrentLivePrice();
   alert.targetPrice = Math.round(target * 100) / 100;
   alert.status = 'ACTIVE';
-  alert.createdAt = Date.now();
+  alert.createdAt = Math.max(Date.now(), alert.createdAt+1);
+  alert.sampleAt = alert.createdAt;
+  alert.baselinePending = !quoteAtArm();
   alert.triggeredAt = null;
-  alert.lastCheckedPrice = Math.round(curPrice * 100) / 100;
+  alert.lastCheckedPrice = quoteAtArm() ?? Math.round(curPrice * 100) / 100;
   if (options.note !== undefined) {
     alert.note = String(options.note || '').trim() || 'Alarm Target Harga';
   }
@@ -1261,7 +1243,23 @@ export function setPreviousPrice(price) {
 }
 
 /* ── Real-Time Price Crossing Engine ── */
-export function checkPrice(newPrice) {
+let lastTick;
+const quoteAtArm=()=>lastTick && Date.now()-lastTick.time<=90000 && lastTick.time<=Date.now()?lastTick.price:null;
+export function acceptAlarmTick(detail) {
+  const time=Number(detail?.timestamp ?? detail?.capturedAt), price=parsePrice(detail?.price);
+  if (!price || !Number.isFinite(time) || time>Date.now()+5000 || Date.now()-time>90000 ||
+      detail.synthetic || detail.staleFallback || detail.degraded || detail.amyfxSyntheticCurrent ||
+      (detail.symbol && detail.symbol.replace('/','')!=='XAUUSD') || (lastTick && time<=lastTick.time)) return false;
+  lastTick={time,price};
+  if(typeof window.Android?.evaluatePriceSample==='function'){
+    window.Android.evaluatePriceSample(price,time);
+    return syncNativeTriggeredAlerts();
+  }
+  if(window.Android?.syncPriceAlerts) return syncNativeTriggeredAlerts();
+  return checkPrice(price,time);
+}
+
+export function checkPrice(newPrice, sampleAt) {
   syncNativeTriggeredAlerts();
   const current = parsePrice(newPrice);
   if (!current) return false;
@@ -1281,7 +1279,10 @@ export function checkPrice(newPrice) {
   for (const alert of activeAlerts) {
     const target = parsePrice(alert.targetPrice);
     if (!target) continue;
-    const lastP = parsePrice(alert.lastCheckedPrice);
+    if (sampleAt!=null && (sampleAt<=Math.max(alert.createdAt,alert.sampleAt||0) || Date.now()-sampleAt>90000 || sampleAt>Date.now()+5000)) continue;
+    const reset = sampleAt!=null && (alert.baselinePending || sampleAt-(alert.sampleAt||alert.createdAt)>90000);
+    if(sampleAt!=null){alert.sampleAt=sampleAt;alert.baselinePending=false;lastCheckedDirty=true;}
+    const lastP = reset ? current : parsePrice(alert.lastCheckedPrice);
     const createdP = parsePrice(alert.createdPrice);
     const p = lastP !== null
       ? lastP
@@ -1304,8 +1305,7 @@ export function checkPrice(newPrice) {
       alert.triggeredAt = Date.now();
       triggeredAlerts.push(alert);
       hasChange = true;
-      if (typeof window === 'undefined' || !window.Android?.triggerPriceAlarm) notifyTriggeredAlert(alert, current);
-      else window.Android.triggerPriceAlarm(alert.id, Number(alert.createdAt || 0), current);
+      notifyTriggeredAlert(alert, current);
     }
   }
 
@@ -1322,7 +1322,7 @@ export function checkPrice(newPrice) {
     broadcastAlertsUpdated({ action: 'triggered', triggeredAlerts, price: current, alerts });
   } else if (lastCheckedDirty) {
     const now = Date.now();
-    if (now - lastPersistenceTime >= 3000 || typeof process !== 'undefined') {
+    if (sampleAt!=null || now - lastPersistenceTime >= 3000 || typeof process !== 'undefined') {
       saveAlerts(alerts);
       lastPersistenceTime = now;
     }
@@ -1811,6 +1811,10 @@ export function openAddAlertDialog(prefillPrice, options = {}) {
     }
 
     const dirVal = dirInput?.value;
+    if(dirVal==='AUTO'&&!quoteAtArm()){
+      showFeedback('Harga live belum tersedia. Pilih arah naik atau turun, atau tunggu tick terbaru.', 'error');
+      return;
+    }
     const direction = dirVal === 'AUTO' ? undefined : dirVal;
     const note = noteInput?.value?.trim();
 
@@ -1844,35 +1848,9 @@ export function initPriceAlertObserver() {
   if (observerInitialized || typeof window === 'undefined') return;
   observerInitialized = true;
 
-  window.addEventListener('amyfx:twelvedata-price', event => {
-    const price = event?.detail?.price;
-    if (price) checkPrice(price);
-  });
-
-  window.addEventListener('amyfx:live-price-display', event => {
-    const price = event?.detail?.price;
-    if (price) checkPrice(price);
-  });
-
-  window.addEventListener('amyfx:price-tick', event => {
-    const price = event?.detail?.price || event?.detail;
-    if (price) checkPrice(price);
-  });
-
-  window.addEventListener('amyfx:market-context', event => {
-    const detail = event?.detail;
-    if (!detail || detail.marketClosed || detail.weekendClosed) return;
-    const liveP = parsePrice(detail.price) || parsePrice(detail?.amy?.dashboard?.candle?.close);
-    if (liveP) {
-      checkPrice(liveP);
-      return;
-    }
-    const candles = detail?.amy?.chartCandles?.M15;
-    if (candles?.length) {
-      const last = candles.at(-1);
-      if (last?.close) checkPrice(last.close);
-    }
-  });
+  for(const name of ['amyfx:twelvedata-price','amyfx:price-tick']){
+    window.addEventListener(name, event=>acceptAlarmTick(event.detail));
+  }
 
   if (typeof window.Android?.syncPriceAlerts === 'function') {
     syncNativeTriggeredAlerts();
@@ -1888,40 +1866,8 @@ export function initPriceAlertObserver() {
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) syncNativeTriggeredAlerts();
     });
-    const observedEls = new WeakSet();
-    const attachDomObservers = () => {
-      syncAlertButtonBadges();
-      for (const id of ['chart-price', 'home-chart-price']) {
-        const el = document.getElementById(id);
-        if (el && !observedEls.has(el)) {
-          observedEls.add(el);
-          const obs = new MutationObserver(() => {
-            const p = parseFloat(String(el.textContent || '').replace(/[^0-9.]/g, ''));
-            if (parsePrice(p)) checkPrice(p);
-          });
-          obs.observe(el, { childList: true, characterData: true, subtree: true });
-        }
-      }
-    };
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', attachDomObservers);
-    } else {
-      attachDomObservers();
-    }
-
-    // Periodic safety check (2.5s): also catches SPA re-renders & initializes previousPrice safely
-    setInterval(() => {
-      attachDomObservers();
-      const p = getCurrentLivePrice();
-      if (p) {
-        if (previousPrice === null) {
-          previousPrice = p;
-        } else if (Math.abs(p - previousPrice) > 0.001) {
-          checkPrice(p);
-        }
-      }
-    }, 2500);
+    syncAlertButtonBadges();
+    setInterval(()=>{syncNativeTriggeredAlerts();syncAlertButtonBadges()},2500);
   }
 }
 
@@ -1947,6 +1893,7 @@ const priceAlertManager = {
   setPreviousPrice,
   getPreviousPrice: () => previousPrice,
   getCurrentLivePrice,
+  acceptAlarmTick,
   getNotificationStatus,
   requestNotificationPermission,
   unlockAlertAudio,

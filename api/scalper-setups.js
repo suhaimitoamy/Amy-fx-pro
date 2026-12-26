@@ -1,3 +1,5 @@
+import {handlePresence} from '../lib/fcm/presence.mjs';
+import {previousPair} from '../app/src/main/assets/apps/shared/market-time.js';
 import { analyzeLiquidityMap } from '../app/src/main/assets/apps/mapping/js/ict-workspace/liquidity-map.js';
 import { calculateNextGenIndicators } from '../app/src/main/assets/apps/mapping/js/ict-workspace/nextgen-indicators.js';
 import { buildMarketContext, isGoldMarketOpen, synthesizeD1FromH1 } from '../lib/scalper-engine/market-context.mjs';
@@ -54,22 +56,28 @@ async function loadWatchSnapshot(req) {
     d1 = synthesizeD1FromH1(h1, nowSec);
   }
   const calendar = Array.isArray(calRes) ? calRes : (Array.isArray(calRes?.events) ? calRes.events : []);
+  d1=sessionDays(resD1?.staleFallback?[]:d1,h1,nowSec);
   const context = buildMarketContext({ h1, m15, m5, d1, calendar, nowSeconds: nowSec });
   const degraded = [res5, res15, res60, res1m].some(r => !r || r.staleFallback ||
     /stale|offline|degraded/i.test([r.source, r.amyfxCacheState].join(' ')));
   const raw1m = Array.isArray(res1m) ? res1m : Array.isArray(res1m?.values) ? res1m.values : [];
   const recentPriceBars = raw1m
-    .filter(v => v && !v.amyfxSyntheticCurrent && !v.synthetic && v.datetime)
+    .filter(v => v && !v.amyfxSyntheticCurrent && !v.synthetic && !v.staleFallback && v.datetime)
     .map(v => {
       const rawDt = String(v.datetime).trim();
       const dt = /Z$|[+-]\d{2}:?\d{2}$/.test(rawDt) ? rawDt : `${rawDt.replace(' ', 'T')}Z`;
       const tMs = new Date(dt).getTime();
-      return { tMs, h: Number(v.high), l: Number(v.low), c: Number(v.close) };
+      return { tMs, h: Number(v.high), l: Number(v.low), c: Number(v.close), is_closed:v.is_closed!==false && v.isClosed!==false };
     })
     .filter(b => Number.isFinite(b.tMs) && b.c > 0)
     .sort((a, b) => a.tMs - b.tMs);
 
   const quote = recentPriceBars.at(-1);
+  if (res1m?.meta?.interval && res1m.meta.interval!=='1min' ||
+      res1m?.meta?.symbol && res1m.meta.symbol.replace('/','')!=='XAUUSD' ||
+      quote && (quote.tMs%60000 || recentPriceBars.some(b=>b.tMs===quote.tMs && (b.h!==quote.h||b.l!==quote.l||b.c!==quote.c)))) {
+    return {nowMs:now,marketOpen:true,isStale:true,inputs:{},livePrice:NaN,recentPriceBars:[]};
+  }
   const livePrice = quote && quote.tMs <= now + 5000 && now - quote.tMs < 90_000 ? quote.c : NaN;
   const inputs = {
     h1Candles: h1,
@@ -89,6 +97,7 @@ async function loadWatchSnapshot(req) {
     isStale,
     livePrice,
     recentPriceBars,
+    quoteAt: quote?.tMs || 0,
     inputs: { ...inputs, ngM15 }
   };
 }
@@ -133,7 +142,21 @@ function convertCandles(vals, dur, maxBars = 200) {
       is_closed: true
     });
   }
-  return mapped.reverse().slice(-maxBars);
+  const unique=new Map();
+  for(const row of mapped){
+    const old=unique.get(row.open_time);
+    if(old && ['high','low','open','close'].some(k=>old[k]!==row[k])) return [];
+    unique.set(row.open_time,row);
+  }
+  return [...unique.values()].sort((a,b)=>a.open_time-b.open_time).slice(-maxBars);
+}
+
+function sessionDays(daily,hours,now){
+  const pair=previousPair({at:now,daily,bars:hours});
+  const older=daily.filter(b=>b.close_time<=now && (!pair || b.close_time<=pair.start));
+  return pair?[...older,{...pair,open_time:pair.start,close_time:pair.end,is_closed:true,
+    open:hours.find(b=>b.open_time>=pair.start)?.open??daily.find(b=>b.open_time===pair.start)?.open,
+    close:hours.findLast(b=>b.close_time<=pair.end)?.close??daily.find(b=>b.open_time===pair.start)?.close}]:older;
 }
 
 async function fetchWithAbort(url, timeoutMs = 10000) {
@@ -160,6 +183,7 @@ export default async function handler(req, res) {
   }
 
   const fcmRoute = String(req.query?.__route || '').trim();
+  if (['presence','admin-stats'].includes(fcmRoute)) return handlePresence(req,res,fcmRoute==='admin-stats');
   if (fcmRoute === 'fcm-register') return handleFcmRegister(req, res);
   if (fcmRoute === 'alert-sync') return handleAlertSync(req, res);
   if (fcmRoute === 'fcm-test') return handleFcmTest(req, res);
@@ -224,6 +248,7 @@ export default async function handler(req, res) {
 
     const calendar = Array.isArray(calRes) ? calRes : (Array.isArray(calRes?.events) ? calRes.events : []);
 
+    d1=sessionDays(resD1?.staleFallback?[]:d1,h1,nowSec);
     const context = buildMarketContext({ h1, m15, m5, d1, calendar, nowSeconds: nowSec });
     const driverEvaluation = evaluateSixDrivers({ m15, m5, h1, d1, context, nowSeconds: nowSec });
 

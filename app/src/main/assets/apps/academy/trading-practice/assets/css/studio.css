@@ -260,3 +260,7 @@
   .rs-active #replayWorkspace .rs-pane .rs-line{gap:0}
   .rs-active #replayWorkspace #tvQuickTradeBar:not([hidden])~.rs-tools{top:92px}
 }
+
+.rs-active .practice-chart-overlay.is-selecting{pointer-events:none}
+.rs-active .practice-chart-overlay:is(.is-selecting,.is-panning) .practice-drawing{touch-action:none}
+.rs-active .practice-chart-overlay:is(.is-selecting,.is-panning) .practice-drawing:not(.is-selected) :is(line,path,polyline,polygon,rect,ellipse,text){pointer-events:visiblePainted!important;touch-action:none}

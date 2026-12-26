@@ -447,6 +447,7 @@
     if (!source.aggregatedByTf[timeframe]) {
       source.aggregatedByTf[timeframe] = core.aggregateCandles(source.candles, timeframe, {
         sourceTimeframe: source.timeframe,
+        nyCloseDst: true,
         trustedSeries: true
       });
     }

@@ -79,15 +79,10 @@ class AmyFirebaseMessagingService : FirebaseMessagingService() {
         val alarmId = data["alarm_id"].orEmpty()
         val createdAt = data["alarm_created_at"]?.toLongOrNull() ?: 0L
         val price = data["alarm_price"]?.toDoubleOrNull() ?: 0.0
-        if (alarmId.isNotBlank()) {
-            PriceAlertNativeEvaluator.markTriggeredSilently(
-                applicationContext,
-                alarmId,
-                createdAt,
-                System.currentTimeMillis(),
-                price
-            )
-        }
+        if (!PriceAlertNativeEvaluator.markTriggeredSilently(
+                applicationContext, alarmId, createdAt, System.currentTimeMillis(), price,
+                data["alarm_target"]?.toDoubleOrNull() ?: return, data["alarm_direction"] ?: return,
+                data["alarm_sample_at"]?.toLongOrNull() ?: return)) return
         val title = message.notification?.title ?: data["title"] ?: "🔔 ALARM HARGA XAU/USD"
         val body = message.notification?.body ?: data["body"] ?: "Target harga telah tersentuh."
         showNotification(

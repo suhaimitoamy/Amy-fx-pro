@@ -359,7 +359,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return { label: 'Transisi', tone: 'is-flat', detail: `Sesi Asia dalam ${eta}` };
       }
       if (nyHour >= 20) {
-        return { label: 'Sesi Asia', tone: 'is-flat', detail: 'Range likuiditas Asia' };
+        return { label: 'ICT Asia Range', tone: 'is-flat', detail: 'Range likuiditas Asia' };
       }
       if (nyHour < 2) {
         return { label: 'Pre-London', tone: 'is-warn', detail: 'Siap London Killzone' };
@@ -370,9 +370,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (nyHour < 7) {
         return { label: 'London–NY', tone: 'is-flat', detail: 'Transisi ke NY AM' };
       }
-      if (nyHour < 11) {
+      if (nyHour < 10) {
         return { label: 'NY AM Killzone', tone: 'is-pos', detail: 'Volatilitas puncak' };
       }
+      if (nyHour < 12) return { label: 'London Close', tone: 'is-pos', detail: '10.00–12.00 NY' };
       return { label: 'NY PM', tone: 'is-flat', detail: 'Momentum melambat' };
     } catch (_) {
       return { label: 'Sesi Gold', tone: 'is-flat', detail: 'Aktif' };
@@ -2828,6 +2829,7 @@ document.addEventListener('DOMContentLoaded', () => {
           </section>
         </details>
 
+        <section id="marketHours" class="profile-panel slide-up" hidden></section>
         <!-- GRUP 2: NOTIFIKASI -->
         <details class="settings-group">
           <summary class="settings-group-label">Notifikasi</summary>
@@ -2876,7 +2878,7 @@ document.addEventListener('DOMContentLoaded', () => {
               </div>
 
               <div class="profile-last-lesson profile-last-lesson--compact">
-                <div id="learningReminderLastTitle" class="profile-last-lesson-title">${escapeHtml(reminderConfig.lastTitle)}</div>
+                <div id="learningReminderLastTitle" class="profile-last-lesson-title">${escapeHtml([reminderConfig.lastTitle,reminderConfig.lastSection].filter(Boolean).join(' · '))}</div>
                 <small id="learningReminderLastTime" class="profile-last-lesson-time">${escapeHtml(reminderConfig.lastTimeText)}</small>
               </div>
 
@@ -3087,6 +3089,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Learning Reminder event bindings
+    window.AmyMarketHours?.mount(document.getElementById('marketHours'));
     const reminderToggle = document.getElementById('learningReminderEnabled');
     const reminderSettingsWrap = document.getElementById('learningReminderSettingsWrap');
 
@@ -4335,7 +4338,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (h === 'backtest' || h === 'proyek') return 'proyek';
     if (h === 'beranda' || h === 'home') return 'beranda';
     if (h === 'video' || h === 'media' || h === 'koleksi') return 'video';
-    if (h === 'profil' || h === 'profile') return 'profil';
+    if (h === 'profil' || h === 'profile' || h === 'market-hours') return 'profil';
     if (h === 'pengaturan' || h === 'settings') return 'pengaturan';
     return '';
   }
@@ -4514,53 +4517,8 @@ if (!window.amyHapticListenerAdded) {
         const rw = ctx.recentWindow || null;
         const winHigh = Number((rw && rw.high) || (ctx.candle && ctx.candle.high) || price || 0);
         const winLow = Number((rw && rw.low) || (ctx.candle && ctx.candle.low) || price || 0);
-        const rwFromMs = rw && Number.isFinite(Number(rw.fromTime))
-          ? (Number(rw.fromTime) > 1e12 ? Number(rw.fromTime) : Number(rw.fromTime) * 1000)
-          : 0;
         if (!Number.isFinite(price) || price <= 0) return;
 
-        // Sinkron & evaluasi alarm harga apabila price-alert-manager tidak aktif
-        try {
-          if (!window.AmyPriceAlertManager) {
-            const rawAlerts = localStorage.getItem('amyfx_custom_price_alerts');
-            const parsed = rawAlerts ? JSON.parse(rawAlerts) : [];
-            if (Array.isArray(parsed) && parsed.length) {
-              let changed = false;
-              const nextAlerts = parsed.map(item => {
-                if (!item || item.status !== 'ACTIVE') return item;
-                const target = Number(item.targetPrice);
-                if (!Number.isFinite(target) || target <= 0) return item;
-                const rawCreated = item.createdAt;
-                const createdNum = Number(rawCreated);
-                const createdMs = rawCreated != null && rawCreated !== '' && Number.isFinite(createdNum)
-                  ? (createdNum > 1e12 ? createdNum : createdNum * 1000)
-                  : (rawCreated ? Date.parse(rawCreated) : 0);
-                const canUseWin = Boolean(rw && rwFromMs > 0 && (!Number.isFinite(createdMs) || createdMs <= 0 || rwFromMs >= createdMs));
-                const crossedAbove = item.condition === 'CROSS_ABOVE' && (price >= target || (canUseWin && winHigh >= target));
-                const crossedBelow = item.condition === 'CROSS_BELOW' && (price <= target || (canUseWin && winLow <= target));
-                if (!crossedAbove && !crossedBelow) return item;
-                changed = true;
-                const dirText = item.condition === 'CROSS_ABOVE' ? 'menembus ke atas' : 'menembus ke bawah';
-                const labelText = item.note ? ` (${item.note})` : '';
-                dispatchPoiPopup(
-                  `🔔 Alarm Harga Gold: $${target.toFixed(2)}`,
-                  `XAU/USD ${dirText} target $${target.toFixed(2)}${labelText}. Harga saat ini: $${price.toFixed(2)}.`,
-                  'https://appassets.androidplatform.net/assets/apps/mapping/index.html',
-                  `price-alarm-${item.id || target}`
-                );
-                return { ...item, status: 'TRIGGERED', triggeredAt: now, triggeredPrice: price };
-              });
-              if (changed) {
-                localStorage.setItem('amyfx_custom_price_alerts', JSON.stringify(nextAlerts));
-                if (window.Android && typeof window.Android.syncPriceAlerts === 'function') {
-                  try { window.Android.syncPriceAlerts(JSON.stringify(nextAlerts)); } catch {}
-                }
-              }
-            }
-          }
-        } catch {}
-
-        if (ctx.news?.status === 'NEWS_LOCK' || String(ctx.session || '').trim().toUpperCase() === 'PASAR TUTUP') return;
         const nav=ctx.liquidityMap, d=nav?.decision;
         if(data.staleFallback || ctx.degraded || !d?.fresh || d.news!=='SAFE' || !(d.expiresAt>Date.now()) ||
            !['WAIT_MSS','IN_POI'].includes(d.code) || nav.poi?.role!=='POI') return;

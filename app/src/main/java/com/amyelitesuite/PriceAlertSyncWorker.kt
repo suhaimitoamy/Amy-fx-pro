@@ -33,7 +33,7 @@ class PriceAlertSyncWorker(
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         FcmDeviceRegistrar.flushPendingSync(applicationContext)
-        if (FcmDeviceRegistrar.isServerPushReady(applicationContext)) return@withContext Result.success()
+        if (FcmDeviceRegistrar.hasAlarmEvidence(applicationContext)) return@withContext Result.success()
         if (GoldWatchService.paused(applicationContext) || !PriceAlertNativeEvaluator.hasActiveAlerts(applicationContext)) {
             return@withContext Result.success()
         }
@@ -55,18 +55,24 @@ class PriceAlertSyncWorker(
                     val payload = JSONObject(response.body?.string().orEmpty())
                     val values = payload.optJSONArray("values")
                     if (values != null && values.length() > 0) {
-                        if (payload.optBoolean("staleFallback")) return@withContext Result.success()
-                        // values[0] is newest bar; evaluate oldest->newest in the 15-minute slice
-                        for (idx in (values.length() - 1) downTo 0) {
-                            val bar = values.optJSONObject(idx) ?: continue
+                        if (payload.optBoolean("staleFallback") || payload.optBoolean("degraded") ||
+                            payload.optJSONObject("meta")?.optString("interval", "1min")?.let { it != "1min" } == true ||
+                            payload.optJSONObject("meta")?.optString("symbol", "XAU/USD")?.replace("/", "")?.let { it != "XAUUSD" } == true)
+                            return@withContext Result.success()
+                        val groups = (0 until values.length()).mapNotNull { values.optJSONObject(it) }
+                            .groupBy { parseIsoUtcMillis(it.optString("datetime")) }.toSortedMap()
+                        for ((openMs, rows) in groups) {
+                            if (openMs % 60000L != 0L || rows.distinctBy { it.toString() }.size != 1) continue
+                            val bar = rows.first()
+                            if (bar.optBoolean("staleFallback") || !bar.optBoolean("isClosed", true)) continue
                             if (bar.optBoolean("amyfxSyntheticCurrent", false) || bar.optBoolean("synthetic", false)) {
                                 continue
                             }
                             val close = bar.optString("close").toDoubleOrNull() ?: continue
-                            val high = bar.optString("high").toDoubleOrNull() ?: close
-                            val low = bar.optString("low").toDoubleOrNull() ?: close
-                            val openMs = parseIsoUtcMillis(bar.optString("datetime"))
-                            if (openMs <= 0L || nowMs - openMs !in 0L..900_000L) continue
+                            val high = bar.optString("high").toDoubleOrNull() ?: continue
+                            val low = bar.optString("low").toDoubleOrNull() ?: continue
+                            if (openMs <= 0L || nowMs - openMs !in 60000L..900_000L || bar.optBoolean("is_closed", true).not() ||
+                                !high.isFinite() || !low.isFinite() || low <= 0 || high < close || low > close) continue
                             PriceAlertNativeEvaluator.evaluate(
                                 context = applicationContext,
                                 currentPrice = close,
@@ -74,7 +80,7 @@ class PriceAlertSyncWorker(
                                 windowLow = low,
                                 windowFromMs = openMs,
                                 nowMs = nowMs,
-                                sampleMs = minOf(nowMs, openMs + 59999L)
+                                sampleMs = openMs + 60000L
                             )
                         }
                     }
@@ -95,7 +101,7 @@ class PriceAlertSyncWorker(
         val text = raw?.trim().orEmpty()
         if (text.isEmpty()) return 0L
         return try {
-            val normalized = if (text.endsWith("Z") || text.contains("+")) {
+            val normalized = if (text.endsWith("Z") || Regex("[+-][0-9]{2}:?[0-9]{2}$").containsMatchIn(text)) {
                 text.replace(" ", "T")
             } else {
                 "${text.replace(" ", "T")}Z"

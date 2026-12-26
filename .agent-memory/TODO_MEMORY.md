@@ -293,3 +293,8 @@ Editor menghentikan penulisan setelah Bab 58. Bab 59–70 menunggu arahan beriku
 - [ ] Pastikan Cloud Firestore di Firebase project `amy-e6ea0` aktif dalam mode produksi (deny-all public rules; server mengakses via Service Account).
 - [ ] Tambahkan `ALERT_CRON_SECRET` ke GitHub Actions Secrets (`suhaimitoamy/Amy-fx-pro`) agar `.github/workflows/fcm-alert-monitor.yml` aktif otomatis (atau gunakan cron eksternal per 1 menit ke `POST https://amy-fx.vercel.app/api/alert-cron`).
 - [ ] Verifikasi perangkat fisik (build 502 → deteksi & pasang update 504, terima tes push `fcm-test` saat app ditutup & layar terkunci, dan uji alert live saat pasar Gold buka).
+
+
+## 2026-12-26 · Validasi lanjutan lokal · pro.515
+
+Uji WebView multiproses dan gesture fisik, cold/warm launch, penjadwalan layar terkunci dan reboot, FCM terisolasi dengan kontrak alarm baru, role Firebase dan retention. Jangan aktifkan fallback Actual dari berita tanpa lisensi dan data terstruktur. Verifikasi kalender libur dan hak tampilan tanpa atribusi sebelum rilis.

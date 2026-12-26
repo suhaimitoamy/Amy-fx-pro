@@ -687,3 +687,8 @@ Run 50504214779 gagal saat konfigurasi `:classpath` karena Maven Central mengemb
 
 - Margin header Market Intel mengikuti padding halaman agar tidak melampaui lebar layar. Tab arsip Academy dapat digulir secara horizontal di dalam bilah.
 - Pembaruan tampilan akun mempertahankan input batas harian yang sedang diedit. Tombol Atur Modal membuka bagian Modal & risiko sebelum memfokuskan kolom.
+
+
+## 2026-12-26 · Perbaikan lokal menuju verifikasi perangkat · pro.515
+
+Alarm memerlukan sampel berwaktu. Penyebab notifikasi HP 3652 belum terbukti. Pemilihan objek chart ditangani pada pointer, PDH/PDL harus satu sesi, M1 dan H4 diperiksa sesuai interval, SIM menunggu hasil tulis, Actual dipertahankan per event, materi terakhir disimpan sebagai satu record.

@@ -112,10 +112,13 @@ function updatePosition(input,now){
   if(next.events.length || p.lastClosed!==next.lastClosed) save();
 }
 
+import {LiveFrames} from './live-structure.js';
+let decisionFrames;
 export function renderMap(input,manual,newsNote){
+  if(!decisionFrames) decisionFrames=new LiveFrames({getItem:k=>localStorage.getItem(k+'.decisions'),setItem:(k,v)=>localStorage.setItem(k+'.decisions',v)});
   const now=Math.floor(input.nowMs/1000);
   updatePosition(input,now);
-  const s=analyzeLiquidityMap({...input,cost:tradingCost(),pending:store.pending});
+  const s=analyzeLiquidityMap({...input,frameStore:decisionFrames,cost:tradingCost(),pending:store.pending});
   const {decision:d,regime:r,executionPlan:ep}=s;
   const pos=store.position;
   const native=globalThis.window?.Android;

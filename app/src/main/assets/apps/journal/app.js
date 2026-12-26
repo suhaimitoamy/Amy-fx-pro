@@ -6088,6 +6088,15 @@ function closeOpenCardMenus() {
   });
 }
 
+async function refreshReplayRows(){
+  if(!Array.isArray(state.journals)) return;
+  const incoming=await loadJournals();
+  const ids=new Set(state.journals.map(x=>x.id));
+  const fresh=incoming.filter(x=>x?.source==='backtest-lab' && x.accountMode==='SIM' && !ids.has(x.id));
+  if(fresh.length){state.journals.unshift(...normalizeJournals(fresh)); renderJournals()}
+}
+window.addEventListener('pageshow',()=>refreshReplayRows().catch(()=>{}));
+window.addEventListener('storage',e=>{if(e.key==='amy.sim.changed')refreshReplayRows().catch(()=>{})});
 function loadJournals() {
   return loadMetadataArray(JOURNALS_META_RECORD, JOURNAL_STORAGE_KEY);
 }
@@ -7084,8 +7093,9 @@ async function deleteJournal(id, options = {}) {
     if (!confirmed) return;
   }
   await Promise.all((journal.attachments || []).map((attachment) => deleteFileRecord(attachment.fileId).catch(() => {})));
+  if(journal.source==='backtest-lab') localStorage.setItem('amy.sim.deleted.'+journal.id,'1');
   state.journals = state.journals.filter((entry) => entry.id !== id);
-  saveJournals();
+  await saveJournals();
   render();
 }
 
@@ -7619,7 +7629,7 @@ function createAssistantMessageNode(message) {
 
 function formatMessageTime(value) {
   try {
-    return new Date(value || Date.now()).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+    return new Date(value || Date.now()).toLocaleTimeString("id-ID", { timeZone: "Asia/Makassar", hour: "2-digit", minute: "2-digit" });
   } catch {
     return "";
   }

@@ -94,7 +94,7 @@ test('Bug 4: Telegram parser isolates posts by boundary chunk in api/news.js and
 });
 
 test('Bug 5: loadNews preserves cached news DOM on fetch failure', () => {
-  assert.match(appSource, /if\s*\(list && list\.children\.length > 0\)\s*\{\s*if\s*\(status\)\s*status\.textContent\s*=\s*'Gagal menyinkronkan feed baru • Menampilkan berita tersimpan'/);
+  assert.match(appSource, /if\s*\(list && list\.children\.length > 0\)\s*\{\s*if\s*\(status\)\s*status\.textContent\s*=\s*'Berita belum diperbarui • Menampilkan berita tersimpan'/);
 });
 
 test('Bug 6: Calendar engine enforces per-endpoint timeout and displays retry button on error', () => {

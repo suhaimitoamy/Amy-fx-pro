@@ -1,6 +1,8 @@
-import {normalizeBars,aggregateBarsByPeriod,classifyUserKillzone,computeAtrSeries} from './adaptive-playbook-engine.js';
+import {navigatorWindow} from '../../../shared/market-time.js';
+import {normalizeBars,aggregateBarsByPeriod,computeAtrSeries} from './adaptive-playbook-engine.js';
 import {completeH4,frameHealth} from './mapping-policy.js';
-import {money,structure,activeOte,dealingRange,impulseZone,navigatorPhase,poolsFor,signOf} from './map-structure.js';
+import {ReplayFrame} from '../../../academy/trading-practice/assets/js/replay-structure.js';
+import {money,structure,activeOte,impulseZone,navigatorPhase,poolsFor,signOf} from './map-structure.js';
 import {confirmation,planEntry,netRR,pendingStep} from './map-execution.js';
 
 export function checkEntry(plan,price,bars,range,bias,cost,now=bars.at(-1)?.t+300){
@@ -10,7 +12,7 @@ export function checkEntry(plan,price,bars,range,bias,cost,now=bars.at(-1)?.t+30
   if(!range || range.broken || plan.side!==bias || !bars.length || plan.method!=='50% body' ||
       !Number.isFinite(plan.expires) || plan.entry!==plan.mid || now<plan.at ||
       s*(price-plan.sl)<=0 || bars[0].t>plan.at || plan.cost!==cost) return invalid();
-  if(now>=plan.expires) return missed();
+  if(now>plan.expires || now===plan.expires && bars.at(-1)?.t!==plan.expires-300) return missed();
   const z=plan.zone;
   if(z && (z.lo<range.lo || z.hi>range.hi || (s>0?z.hi>range.eq:z.lo<range.eq) ||
       s*(price-(s>0?z.lo:z.hi))<=0 ||
@@ -35,22 +37,38 @@ export function checkEntry(plan,price,bars,range,bias,cost,now=bars.at(-1)?.t+30
     if(!near || rr<1.5-1e-9) return missed();
     return {code:'ENTRY_READY',reason:'Periksa harga broker sebelum entry.',plan:{...plan,tapped:true,rr,fillPrice:price}};
   }
+  if(now>=plan.expires) return missed();
   return {code:'WAIT_RETRACEMENT',reason:'Tunggu retracement ke '+plan.entry.toFixed(2)+'.',plan};
 }
 
 export function analyzeLiquidityMap(input={}){
   const {nowMs=Date.now(),ngM15,livePrice,newsStatus:news='UNVERIFIED',dailyGuard,
     cost=.35,pending,degraded=false}=input;
-  const closed=(rows,periodSec,n)=>normalizeBars(rows,{periodSec,nowMs,closedOnly:true}).slice(-n);
-  const h1=closed(input.h1Candles,3600,168),m15=closed(input.m15Candles,900,160),m5=closed(input.m5Candles,300,160);
-  const h4=completeH4(h1,aggregateBarsByPeriod);
-  const tf=frameHealth({h1,h4,m15,m5,nowMs});
+  const closed=(rows,periodSec)=>normalizeBars(rows,{periodSec,nowMs,closedOnly:true});
+  const frame=(tf,bars)=>{
+    if(input.frames?.[tf]) return input.frames[tf];
+    if(input.frameStore && bars.length){
+      const f=input.frameStore.update(tf,bars.map(({t,o,h,l,c})=>({time:t,open:o,high:h,low:l,close:c})),nowMs/1000);
+      if(f) return f;
+    }
+    const result=new ReplayFrame(tf);
+    for(const bar of bars) result.push(bar);
+    return result;
+  };
+  const hours=input.frames?.H1.bars??closed(input.h1Candles,3600);
+  const quarters=input.frames?.M15.bars??closed(input.m15Candles,900);
+  const f1=frame('H1',hours), f15=frame('M15',quarters);
+  const f4=frame('H4',input.frames?.H4.bars??completeH4(hours,aggregateBarsByPeriod));
+  const h1=hours.slice(-168), h4=f4.bars, m15=quarters.slice(-160);
+  const m5=(input.frames?.M5.bars??closed(input.m5Candles,300)).slice(-160);
+  const tf=frameHealth({h1,h4,m15,m5,nowMs,calendar:input.calendarRules});
   const validQuote=Number.isFinite(livePrice) && livePrice>0;
   const fresh=!degraded && validQuote && Object.values(tf).every(v=>v.valid) && tf.M5.age<300;
   const price=validQuote?livePrice:m5.at(-1)?.c;
-  const killzone=classifyUserKillzone(nowMs);
-  const p4=structure(h4,14400,true),p1=structure(h1,3600,true),p15=structure(m15,900),p5=structure(m5,300);
-  const range=dealingRange(m15,p15);
+  const killzone=navigatorWindow(nowMs/1000);
+  const higher=f=>({...f.points,dir:f.dir,label:f.dir>0?'Bullish':f.dir<0?'Bearish':'Netral'});
+  const p4=higher(f4),p1=higher(f1),p15=structure(m15,900),p5=structure(m5,300);
+  const range=f15.range?{...f15.range,high:{...f15.range.high},low:{...f15.range.low}}:null;
   const phase=navigatorPhase(p4,p1,p15,range,m15,h1);
   const bias=phase.side || (phase.name==='Ranging'?'RANGE':'NEUTRAL');
   const side=phase.side || phase.watch;
@@ -61,9 +79,12 @@ export function analyzeLiquidityMap(input={}){
   if(selected) otes[side]=selected.ote;
   const poi=selected?{...selected,role:phase.side?'POI':'WATCH'}:null;
   const zones=poi?[poi]:[];
-  const pools=poolsFor({m5,m15,p5,p15,range,price:m5.at(-1)?.c,ng:ngM15});
+  const anchors=range?{majorHigh:[range.high],majorLow:[range.low]}:{};
+  const pools=poolsFor({m5,m15,p5,p15:{...p15,...anchors},range,price:m5.at(-1)?.c,ng:ngM15});
+  if(range?.high.hit) pools.above=pools.above.filter(p=>p.name!=='ERL High');
+  if(range?.low.hit) pools.below=pools.below.filter(p=>p.name!=='ERL Low');
   const above=pools.above.filter(p=>p.price>price), below=pools.below.filter(p=>p.price<price);
-  let dol=side==='BUY'?above[0]:side==='SELL'?below[0]:null;
+  let dol=!fresh?null:side==='BUY'?above[0]:side==='SELL'?below[0]:null;
   const since=poi?.known;
   const tap=poi && m5.find(b=>b.t>=since && b.l<=poi.hi && b.h>=poi.lo);
   const touched=!!tap;
@@ -75,19 +96,20 @@ export function analyzeLiquidityMap(input={}){
   let code='NO_SETUP',reason='Belum ada OB atau FVG yang sesuai.',plan=null;
   if(!m5.length){code='SCANNING';reason='Menunggu candle tertutup.';}
   else if(!open){code='CLOSED';reason=killzone.label;}
-  else if(!fresh){code='DATA_INVALID';reason='Harga atau candle belum lengkap, terputus, atau terlambat.';}
+  else if(!fresh){code='DATA_INVALID';reason=Object.entries(tf).filter(([,v])=>!v.valid).map(([name,v])=>name+' '+({gap:'terputus · candle hilang',stale:'terlambat',future:'waktu tidak valid',warmup:'histori belum cukup'}[v.reason]||'tidak valid')).join(' / ')||'Harga atau feed belum siap.';}
   else if(!newsOk){code='NEWS_LOCK';reason=news==='UNVERIFIED'?'Kalender belum terverifikasi.':'Tunggu risiko berita mereda.';}
   else if(!guardOk){code='DAILY_GUARD';reason='Batas risiko harian aktif.';}
   else if(pending || signal?.confirmed){
     const order=pending || planEntry(signal,pools,cost);
     if(order){
       const sameZone=!pending || (poi && order.zone?.formed===poi.formed && order.zone.leg===poi.leg &&
-        order.zone.lo===poi.lo && order.zone.hi===poi.hi);
-      const result=checkEntry({...order,zone:order.zone||poi},price,m5,range,sameZone?bias:null,cost,nowMs/1000);
+        order.zone.lo===poi.lo && order.zone.hi===poi.hi && order.rangeAt===range?.formed);
+      const result=checkEntry({...order,zone:order.zone||poi,rangeAt:range?.formed},price,m5,range,sameZone?bias:null,cost,nowMs/1000);
       code=result.code;reason=result.reason;
       plan=result.plan||null;
       if(plan) dol={name:plan.first,price:plan.tp1};
-    }else{code='CONFIRMED';reason='MSS valid. Target terdekat belum memberi 1,5R net.';}
+    }else{code='CONFIRMED';reason=(signal.side==='BUY'?pools.above:pools.below).length?
+      'MSS valid. Target terdekat belum memberi 1,5R net.':'MSS valid. Target likuiditas belum tersedia.';}
   }else if(phase.name==='Breakout'){reason='Harga keluar dari range. Tunggu struktur M15 baru.';}
   else if(phase.name==='Ranging'){reason='Harga bergerak dalam range. Tunggu arah baru.';}
   else if(phase.watch){reason='Koreksi H1 masih berjalan. Tunggu H1 kembali searah H4.';}
@@ -122,8 +144,12 @@ export function analyzeLiquidityMap(input={}){
   const summary=p=>({dir:p.dir,label:p.label,high:p.high.at(-1)?.price,low:p.low.at(-1)?.price,
     majorHigh:p.majorHigh.at(-1)?.price,majorLow:p.majorLow.at(-1)?.price});
   const event=p15.events.at(-1);
-  return {liquidity:true,phase,tapTime:tap?.t,decision,executionPlan,price,range,bias,otes,zones,poi,plan,signal,dol,killzone,
-    freshPools:{above,below},regime:{code:bias,label:trend,drZone,drPct},
+  const nearest=fresh && phase.side?(phase.side==='BUY'?above[0]:below[0])||null:null;
+  const edgeTarget=phase.side==='BUY'?range?.high:range?.low;
+  const structuralTarget=fresh && phase.side && edgeTarget && !edgeTarget.hit && !range.broken &&
+    signOf(phase.side)*(edgeTarget.price-price)>0?{name:phase.side==='BUY'?'ERL High':'ERL Low',price:edgeTarget.price}:null;
+  return {liquidity:true,nearest,structuralTarget,sessionLevels:ngM15?.keyLevels,phase,tapTime:tap?.t,decision,executionPlan,price,range,bias,otes,zones,poi,plan,signal,dol,killzone,
+    freshPools:{...pools,above,below},regime:{code:bias,label:trend,drZone,drPct},
     activePlaybook:{id:'L2L',name:label,shortName:label,status:code},
     structure:{h4:summary(p4),h1:summary(p1),m15:summary(p15),m5:summary(p5)},
     event:event?{...event,side:event.dir===1?'BUY':'SELL'}:null,

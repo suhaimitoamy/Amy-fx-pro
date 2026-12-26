@@ -728,3 +728,8 @@ Academy pro.501 membuka Belajar, Praktik dan Progres untuk Bab 01–58. Tersedia
 - Mapping mengelompokkan status, area atau harga eksekusi dan dasar analisis di bawah grafik. Perbarui dan Reset ada di menu tiga titik.
 - Academy menyatukan progres baca dan tombol untuk melanjutkan bab. Backtest, Jurnal, Market Intel, Video dan Pengaturan menggunakan tema kaca yang sama.
 - Versi tetap 2.0.0-pro.509 (950509). Tidak ada rilis APK.
+
+
+## 2026-12-26 · Pekerjaan lokal belum dirilis · pro.515
+
+Panel indikator Live/Replay, reminder pasar, statistik instalasi opt-in, navigasi Academy dan sinkronisasi SIM. Lihat tests/amy-integration-515.test.mjs. Belum ada perubahan versi atau aktivasi produksi.

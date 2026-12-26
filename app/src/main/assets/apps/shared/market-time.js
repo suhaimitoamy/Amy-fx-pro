@@ -1,0 +1,90 @@
+// Epoch seconds at the candle boundary. Calendar dates never pass through device local time.
+export const NY='America/New_York', WITA='Asia/Makassar';
+const zone=new Intl.DateTimeFormat('en-GB',{timeZone:NY,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'});
+const hours=new Map();
+export function nyHour(t){
+  const key=Math.floor(t/3600);
+  if(hours.has(key)) return hours.get(key);
+  const parts=Object.fromEntries(zone.formatToParts(key*3600000).map(p=>[p.type,p.value]));
+  const day=Date.UTC(+parts.year,+parts.month-1,+parts.day)/86400000;
+  const record={hour:+parts.hour%24,day,weekday:new Date(day*86400000).getUTCDay()};
+  if(hours.size>8192) hours.clear();
+  hours.set(key,record);
+  return record;
+}
+const iso=day=>new Date(day*86400000).toISOString().slice(0,10);
+export function tradingDate(t){
+  const {hour,day}=nyHour(t);
+  return iso(day+(hour>=17?1:0));
+}
+function cutoff(day){
+  const t=day*86400+21*3600;
+  return t+(17-nyHour(t).hour)*3600;
+}
+export function previousSession(at,closures=[]){
+  if(!Number.isFinite(at)) return null;
+  const {hour,day}=nyHour(at);
+  let d=day-(hour<17?1:0);
+  while([0,6].includes(new Date(d*86400000).getUTCDay()) || closures.includes(iso(d))) d--;
+  return {tradingDate:iso(d),start:cutoff(d-1),end:cutoff(d)};
+}
+// Only confirmed full-day closures or explicit UTC intervals may excuse a missing slot.
+export function closedHour(t,calendar={}){
+  const {hour,weekday}=nyHour(t);
+  return weekday===6 || weekday===0 && hour<17 || weekday===5 && hour>=17 ||
+    weekday!==0 && hour===17 || !!calendar.closedDates?.includes(tradingDate(t)) ||
+    !!calendar.breaks?.some(([from,to])=>from<=t && t+3600<=to);
+}
+export function previousPair({at,daily=[],bars=[],step=3600,provider='XAU/USD',calendar={}}){
+  const session=previousSession(at,calendar.closedDates);
+  if(!session) return null;
+  const {start,end}=session;
+  const record=(high,low,path)=>Number.isFinite(high)&&Number.isFinite(low)&&high>low&&low>0 ?
+    {...session,provider,path,high,low,closed:true,availableAt:end} : null;
+  const valid=b=>b && !b.synthetic && !b.amyfxSyntheticCurrent && b.is_closed!==false && b.isClosed!==false &&
+    b.closed!==false && !b.staleFallback && (!b.provider||b.provider===provider) &&
+    (b.availableAt==null||b.availableAt<=at);
+  const candidates=daily.filter(b=>valid(b) && (b.time??b.open_time)===start &&
+    b.close_time===end && b.complete!==false && (!b.tradingDate||b.tradingDate===session.tradingDate));
+  if(candidates.length && candidates.every(b=>b.high===candidates[0].high && b.low===candidates[0].low)){
+    const pair=record(+candidates[0].high,+candidates[0].low,candidates[0].path||'D1');
+    if(pair) return {...pair,availableAt:candidates[0].availableAt??end};
+  }
+  if(!(step>0 && step<=3600 && 3600%step===0)) return null;
+  const slots=new Map();
+  for(const b of bars){
+    const t=b?.time??b?.open_time??b?.t;
+    if(!(t>=start && t<end) || !valid(b)) continue;
+    const h=+(b.high??b.h),l=+(b.low??b.l),prev=slots.get(t);
+    if(!Number.isFinite(h)||!Number.isFinite(l)||h<l||l<=0||prev&&(prev.h!==h||prev.l!==l)) return null;
+    slots.set(t,{h,l});
+  }
+  let high=-Infinity,low=Infinity;
+  for(let t=start;t<end;t+=step){
+    const b=slots.get(t);
+    if(!b){if(closedHour(t,calendar)) continue;return null}
+    if(closedHour(t,calendar)) continue;
+    high=Math.max(high,b.h); low=Math.min(low,b.l);
+  }
+  return record(high,low,'intraday/'+step);
+}
+
+const witaClock=new Intl.DateTimeFormat('en-GB',{timeZone:WITA,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+export function navigatorWindow(t){
+  const {hour,weekday}=nyHour(t);
+  const outside=weekday===6||weekday===0&&hour<17||weekday===5&&hour>=17;
+  const window=(id,label,from,to,active=false)=>({id,label,shortLabel:label,
+    inKillzone:active,isWeekendClosed:outside,isRollover:id==='ROLLOVER',isTransition:id==='TRANSITION',
+    witaWindow:outside?'Akhir pekan':[from,to].map(h=>witaClock.format((Math.floor(t/3600)+h-hour)*3600000)).join('–')+' WITA',
+    nyHour:hour,witaHour:Number(witaClock.format(t*1000).slice(0,2))});
+  if(outside)return window('WEEKEND_CLOSED','Pasar Tutup · Akhir Pekan');
+  if(hour===17)return window('ROLLOVER','Rollover',17,18);
+  if(hour>=20)return window('ASIA_KZ','ICT Asia Range',20,24,true);
+  if(hour>=18)return window('TRANSITION','Pra-Asia',18,20);
+  if(hour<2)return window('TRANSITION','Pra-London',0,2);
+  if(hour<5)return window('LONDON_KZ','London Killzone',2,5,true);
+  if(hour<7)return window('TRANSITION','London–NY',5,7);
+  if(hour<10)return window('NY_KZ','NY Killzone',7,10,true);
+  if(hour<12)return window('LONDON_CLOSE','London Close',10,12,true);
+  return window('ACTIVE_FLOW','Sesi Aktif',12,17);
+}

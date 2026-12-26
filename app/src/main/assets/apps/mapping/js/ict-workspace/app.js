@@ -394,9 +394,7 @@ function applyLivePrice(price, timestamp){
   window.amyfxCurrentPrice=price;
   if($('chart-price'))$('chart-price').textContent=price.toFixed(2);
   chart?.updateActiveCandle?.(price,timestamp);
-  if(typeof window.AmyPriceAlertManager?.checkPrice==='function'){
-    window.AmyPriceAlertManager.checkPrice(price);
-  }
+  window.AmyPriceAlertManager?.acceptAlarmTick?.({price,timestamp});
   studio?.quote(price);
   if(!window.__lastV6TickRender||Date.now()-window.__lastV6TickRender>2000){
     window.__lastV6TickRender=Date.now();
@@ -443,6 +441,8 @@ function startBrowserLivePriceStream(){
           if(data&&Number.isFinite(liveNum)&&liveNum>0){
             errorCount=0;
             const ts=Number(data.timestamp)||Date.now();
+            if(data.event==='price' && Number.isFinite(Number(data.timestamp)))
+              window.dispatchEvent(new CustomEvent('amyfx:price-tick',{detail:data}));
             window.__amyFxLiveWsStatus={status:'SUBSCRIBED',source:data.source||'TWELVE_DATA_WEBSOCKET',price:liveNum,timestamp:ts};
             applyLivePrice(liveNum,ts);
             window.dispatchEvent(new CustomEvent('amyfx:live-price-display',{

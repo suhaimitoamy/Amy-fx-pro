@@ -3,7 +3,7 @@ const DISPLAY_ZONE = 'Asia/Makassar';
 const SESSION_DEFINITIONS = Object.freeze({
   ASIA: Object.freeze({
     id: 'ASIA',
-    label: 'Tokyo / Asia',
+    label: 'ICT Asia Range',
     timeZone: 'America/New_York',
     startMinute: 20 * 60,
     endMinute: 24 * 60
@@ -396,9 +396,9 @@ export function resolveGoldSessionState(value = Date.now()) {
     };
   }
 
-  // New York Killzone: 07:00 - 11:00 NY
-  if (mins >= 7 * 60 && mins < 11 * 60) {
-    const remMs = (11 * 60 - mins) * 60000;
+  // New York Killzone: 07:00 - 10:00 NY
+  if (mins >= 7 * 60 && mins < 10 * 60) {
+    const remMs = (10 * 60 - mins) * 60000;
     return {
       code: 'NEW YORK',
       label: 'NY Killzone',
@@ -412,8 +412,12 @@ export function resolveGoldSessionState(value = Date.now()) {
     };
   }
 
-  // New York Afternoon: 11:00 - 17:00 NY
-  if (mins >= 11 * 60 && mins < 17 * 60) {
+  if (mins >= 10 * 60 && mins < 12 * 60) {
+    const remainingMs=(12*60-mins)*60000;
+    return {code:'LONDON CLOSE',label:'London Close',pillText:'London Close · Sisa '+formatDuration(remainingMs),
+      status:'ACTIVE',activeSession:'LONDON_CLOSE',isKillzone:true,isClosed:false,isOpen:true,remainingMs};
+  }
+  if (mins >= 12 * 60 && mins < 17 * 60) {
     const remMs = (17 * 60 - mins) * 60000;
     return {
       code: 'NEW YORK SIANG',
@@ -433,8 +437,8 @@ export function resolveGoldSessionState(value = Date.now()) {
     const remMs = (24 * 60 - mins) * 60000;
     return {
       code: 'ASIA',
-      label: 'Sesi Asia',
-      pillText: `Sesi Asia · Sisa ${formatDuration(remMs)}`,
+      label: 'ICT Asia Range',
+      pillText: `ICT Asia Range · Sisa ${formatDuration(remMs)}`,
       status: 'ACTIVE',
       activeSession: 'ASIA',
       isKillzone: false,
@@ -495,16 +499,18 @@ export function sessionCountdownPill(value = Date.now()) {
     text = `🇬🇧 London Killzone Aktif (Sisa ${remLabel})`;
   } else if (state.code === 'NEW YORK') {
     text = `🇺🇸 NY Killzone Aktif (Sisa ${remLabel})`;
+  } else if (state.code === 'LONDON CLOSE') {
+    text=state.pillText;
   } else if (state.code === 'NEW YORK SIANG') {
     text = `🇺🇸 New York Siang (Sisa ${remLabel})`;
   } else if (state.code === 'ASIA') {
-    text = `🇯🇵 Sesi Asia Aktif (Sisa ${remLabel})`;
+    text = `ICT Asia Range Aktif (Sisa ${remLabel})`;
   } else if (state.code === 'LONDON-NY PRE-OPEN') {
     text = `🇺🇸 Menuju NY Killzone dalam ${remLabel}`;
   } else if (state.code === 'TRANSISI') {
     text = nextSession === 'LONDON'
       ? `🇬🇧 Transisi · London Killzone dalam ${remLabel}`
-      : `🇯🇵 Transisi · Sesi Asia dalam ${remLabel}`;
+      : `Transisi · ICT Asia Range dalam ${remLabel}`;
   }
 
   return {

@@ -141,3 +141,43 @@ export function distinctStories(items) {
     return true;
   });
 }
+
+const numericResult=v=>/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)\s*(?:%|[KMBT]|bps?)?$/i.test(String(v??'').trim());
+const dimensions=['series','country','period','unit','variant','frequency','adjustment','releaseId'];
+export function matchPublished(event,stories,now){
+  const at=Date.parse(event.date);
+  if(numericResult(event.actual) || !Number.isFinite(at) || at>now || !dimensions.every(k=>event[k])) return null;
+  const matches=stories.filter(item=>{
+    const row=item.release, seen=Date.parse(item.time);
+    return item.resultLicensed===true && row?.kind==='actual' && numericResult(row.value) &&
+      dimensions.every(k=>row[k]===event[k]) && seen>=at && seen<=Math.min(now,at+45*MINUTE) &&
+      Date.parse(row.releaseAt)===at;
+  });
+  return matches.length===1?{value:String(matches[0].release.value),id:matches[0].id}:null;
+}
+export function mergeReleases(past,rows,now,stories=[]){
+  const key=e=>e.releaseId && dimensions.every(k=>e[k]) ? JSON.stringify(dimensions.map(k=>e[k])) :
+    JSON.stringify([e.id,e.country,e.title,e.date]);
+  const merged=new Map(past.filter(x=>x.source!=='telegram_news_feed' && Date.parse(x.date)<=now && now-Date.parse(x.date)<35*86400000).map(x=>[key(x),x]));
+  const priorRows=new Map(past.map(x=>[key(x),x]));
+  for(const item of rows){
+    const id=key(item),prior=priorRows.get(id),at=Date.parse(item.date);
+    const early=at>now;
+    const raw=!early && numericResult(item.actual)?String(item.actual):'';
+    const match=!early && !raw && !prior?.actual ? matchPublished({...item,actual:''},stories,now):null;
+    const actual=early?'':prior?.actual||raw||match?.value||'';
+    const revision=raw && prior?.actual && raw!==prior.actual && item.revisionAt &&
+      Date.parse(item.revisionAt)>Date.parse(prior.revisionAt||prior.observedAt) && Date.parse(item.revisionAt)<=now;
+    const row={...prior,...item,forecast:item.forecast||prior?.forecast||'',previous:item.previous||prior?.previous||'',
+      initialForecast:prior?.initialForecast||prior?.forecast||item.forecast,
+      initialPrevious:prior?.initialPrevious||prior?.previous||item.previous,
+      actual:revision?raw:actual,firstActual:prior?.firstActual||actual,
+      origin:prior?.actual?prior.origin:match?'matched':'calendar',evidenceId:match?.id||prior?.evidenceId,
+      observedAt:prior?.observedAt|| (actual?new Date(now).toISOString():null),
+      revisions:prior?.revisions||[],revisionAt:prior?.revisionAt||null};
+    if(revision){row.revisions=[...row.revisions,{value:raw,at:item.revisionAt}];row.revisionAt=item.revisionAt}
+    if(!revision && raw && actual && raw!==actual) row.pendingVerification=raw;
+    merged.set(id,row);
+  }
+  return [...merged.values()].sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
+}

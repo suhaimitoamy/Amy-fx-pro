@@ -40,6 +40,10 @@ object FcmDeviceRegistrar {
         .writeTimeout(15, TimeUnit.SECONDS)
         .build()
 
+    fun hasAlarmEvidence(context: Context): Boolean =
+        isServerPushReady(context) && context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean("alarm_evidence_v1", false)
+
     fun isServerPushReady(context: Context): Boolean {
         return context.applicationContext
             .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -158,6 +162,7 @@ object FcmDeviceRegistrar {
                                 .putString(KEY_SERVER_VERSION, currentVersion)
                                 .putLong(KEY_SERVER_REGISTERED_AT, System.currentTimeMillis())
                                 .putBoolean(KEY_SERVER_PUSH_READY, true)
+                                .putBoolean("alarm_evidence_v1", json?.optInt("alarmEvidence") == 1)
                                 .apply()
                             // Push current alerts & Mapping state right after registration succeeds
                             flushPendingSyncInternal(appContext, forceCurrentAlerts = true)
@@ -242,19 +247,7 @@ object FcmDeviceRegistrar {
                     val json = runCatching { JSONObject(body) }.getOrNull()
                     if (json?.optBoolean("ok") == true) {
                         prefs.edit().remove(KEY_PENDING_SYNC).apply()
-                        val triggered = json.optJSONArray("triggeredAlerts")
-                        if (triggered != null) {
-                            for (i in 0 until triggered.length()) {
-                                val t = triggered.optJSONObject(i) ?: continue
-                                PriceAlertNativeEvaluator.markTriggeredSilently(
-                                    appContext,
-                                    t.optString("id"),
-                                    t.optLong("createdAt"),
-                                    t.optLong("triggeredAt"),
-                                    t.optDouble("lastCheckedPrice", 0.0)
-                                )
-                            }
-                        }
+                        // Only validated delivery or a local crossing may claim an alarm.
                     }
                 } else if (response.code == 404) {
                     // Server doesn't have this device yet -> re-register token cleanly

@@ -13,8 +13,10 @@ test('Alarm hanya sekali, dua arah, tanpa sampel sebelum aktivasi dan tanpa tick
   tick(2397,now-60000);
   assert.deepEqual(events,[]);
   tick(2401,now);
-  tick(2397,now+1);
-  tick(2401,now+2);
+  assert.deepEqual(events,[]);
+  tick(2401,now+1);
+  tick(2397,now+2);
+  tick(2401,now+3);
   assert.deepEqual(events,[[4],[7]]);
   assert.equal(alarms[0].prev,2400);
 });

@@ -114,6 +114,7 @@ function getThemeColors() {
 // Shared presentation only; candle/model ownership remains with each caller.
 export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC = null } = {}) {
   let lastClosePrice = null, lastResult = null, activeBar = null;
+  let lastArgs;
   let activeLayers = { ...DEFAULT_CHART_LAYERS };
   let isHoveringCrosshair = false;
   let crosshairCallback = onCrosshairOHLC;
@@ -503,6 +504,11 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
     draw(result, plan = result.plan, presentation = null) {
       if (result.tf !== lastResult?.tf || activeBar?.time <= result.candles?.at(-1)?.time) activeBar = null;
       lastResult = result;
+      lastArgs=[result,plan,presentation];
+      if(surface){
+        surface.refreshIct=()=>this.draw(...lastArgs);
+        if(window.AmyIndicators?.ict(surface)===false)presentation=null;
+      }
       if (presentation?.layers) {
         activeLayers = { ...DEFAULT_CHART_LAYERS, ...presentation.layers };
       }
@@ -529,6 +535,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
         if (surface) {
           surface.options.timeframeSeconds = { M5:300, M15:900, H1:3600, H4:14400 }[result.tf];
           surface.candles = activeBar ? [...cs,activeBar] : cs.slice();
+          window.AmyIndicators?.update(surface,cs);
           surface.scheduleDrawingSync();
         }
         series.setData(result.candles);
@@ -543,10 +550,21 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
       const indicators = presentation
         ? (presentation.indicators || (getInd ? getInd(result.candles, {
             context: presentation.context || (presentation.amy ? { amy: presentation.amy } : null),
-            tf: result.tf
+            tf: result.tf, nowMs: Date.now()
           }) : null))
         : null;
       if (typeof window !== 'undefined' && indicators) window.amyfxLastIndicators = indicators;
+      if(surface && element.querySelector){
+        let badge=element.querySelector('.pd-status');
+        if(!badge){
+          badge=document.createElement('small');
+          badge.className='pd-status';
+          badge.style.cssText='position:absolute;bottom:36px;left:8px;z-index:4;pointer-events:none;background:#152941;color:#eef6ff;padding:4px 7px;border-radius:6px';
+          element.append(badge);
+        }
+        badge.textContent='PDH/PDL · Data belum tersedia';
+        badge.hidden=!activeLayers.pdhl || !!indicators?.keyLevels?.previousSession;
+      }
 
       ict?.update(presentation ? { ...presentation, layers: activeLayers, indicators, candles: result.candles, tf: result.tf } : null);
 
@@ -696,6 +714,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
         surface.followReplay = true;
         surface.candles = [];
         surface.setTool(null);
+        window.AmyIndicators?.update(surface,[]);
         series.setData([]);
         ict?.update(null);
         surface.scheduleDrawingSync();

@@ -240,6 +240,32 @@
     this.chart.timeScale().subscribeVisibleLogicalRangeChange(this.scheduleDrawingSync);
     this.chart.timeScale().subscribeSizeChange(this.scheduleDrawingSync);
     this.overlay.addEventListener('pointerdown', this.handlePointerDown);
+    this.pickInChart = event => {
+      if (!this.options.studio || event.button!==0 || event.isPrimary===false ||
+          this.activeTool && this.activeTool!=='select' || this.cutMode?.active ||
+          this.gesturePointerId!=null || this.options.waitingTap?.() || this.tradeLevelDrag ||
+          event.target.closest?.('button,input,textarea,select,[data-trade-close],[data-trade-level],[data-point-index]')) return;
+      if(!this.overlay.contains(event.target) && event.target.tagName!=='CANVAS') return;
+      const rect=this.overlay.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
+      if(x<0||y<0||x>this.plotWidth()||y>this.plotHeight()) return;
+      const hit=this.findDrawingAt(x,y);
+      const painted=event.target.closest?.('[data-drawing-id]')?.getAttribute('data-drawing-id');
+      if(!hit && !painted){
+        if(this.activeTool==='select') this.setTool(null);
+        return;
+      }
+      let picked=painted || hit.id;
+      if(this.selectedId===picked && this.lastPick && event.timeStamp-this.lastPick.time>380 &&
+          Math.hypot(x-this.lastPick.x,y-this.lastPick.y)<10){
+        const next=this.findDrawingAt(x,y,picked);
+        if(next) picked=next.id;
+      }
+      this.lastPick={x,y,time:event.timeStamp};
+      if(!this.activeTool) this.setTool('select');
+      this.pendingPick=picked;
+      try { this.handlePointerDown(event); } finally { this.pendingPick=null; }
+    };
+    this.container.addEventListener('pointerdown',this.pickInChart,true);
     this.overlay.addEventListener('pointermove', this.handlePointerMove);
     this.overlay.addEventListener('pointerup', this.handlePointerUp);
     this.overlay.addEventListener('pointercancel', this.handlePointerCancel);
@@ -868,7 +894,7 @@
 
   CandleChart.prototype.setCandles = function (candles, fit) {
     var safe = (Array.isArray(candles) ? candles : []).map(function (candle) {
-      return { time: Number(candle.time), open: Number(candle.open), high: Number(candle.high), low: Number(candle.low), close: Number(candle.close) };
+      return { time: Number(candle.time), open: Number(candle.open), high: Number(candle.high), low: Number(candle.low), close: Number(candle.close), ...(Number.isFinite(candle.volume)?{volume:candle.volume}:{}) };
     }).filter(function (candle) {
       return [candle.time, candle.open, candle.high, candle.low, candle.close].every(Number.isFinite);
     }).sort(function (a, b) { return a.time - b.time; });
@@ -894,6 +920,7 @@
         (old.open !== next.open || old.high !== next.high || old.low !== next.low || old.close !== next.close))) incremental = false;
     }
     this.candles = safe;
+    root.AmyIndicators?.update(this);
     if (incremental) {
       // The native scale already follows appended bars. A second range write here
       // used to periodically jump several bars, especially with zero right margin.
@@ -1675,6 +1702,7 @@
   };
 
   CandleChart.prototype.renderDrawings = function () {
+    root.AmyIndicators?.paint(this);
     if (!this.overlay || !this.series) return;
     this.syncOverlaySize();
     var target = this.staticLayer || this.overlay;
@@ -1922,12 +1950,12 @@
     (this.staticLayer || this.overlay).appendChild(group);
   };
 
-  CandleChart.prototype.findDrawingAt = function (x, y) {
+  CandleChart.prototype.findDrawingAt = function (x, y, skipId) {
     if (this.drawingsHidden) return null;
     var hit = { x: x, y: y };
     for (var index = this.drawings.length - 1; index >= 0; index -= 1) {
       var drawing = this.drawings[index];
-      if (drawing.visible === false || !this.isDrawingVisible(drawing)) continue;
+      if (drawing.id===skipId || drawing.visible === false || !this.isDrawingVisible(drawing)) continue;
       var points = drawing.points.map(this.screenPoint.bind(this));
       var a = points[0];
       var b = points[1];
@@ -2092,9 +2120,9 @@
     if (this.activeTool === 'select') {
       var handle = event.target.closest && event.target.closest('[data-point-index]');
       var painted = event.target.closest && event.target.closest('[data-drawing-id]');
-      var targetId = (handle || painted) && (handle || painted).getAttribute('data-drawing-id');
+      var targetId = this.pendingPick || ((handle || painted) && (handle || painted).getAttribute('data-drawing-id'));
       var drawing = targetId ? this.drawings.find(function (item) { return item.id === targetId; }) : null;
-      if (!drawing) drawing = this.findDrawingAt(point.x, point.y);
+      if (!drawing || drawing.visible===false || !this.isDrawingVisible(drawing)) drawing = this.findDrawingAt(point.x, point.y);
       this.selectedId = drawing ? drawing.id : null;
       var canDrag = drawing && !this.drawingsLocked && !drawing.locked;
       this.dragState = canDrag ? {
@@ -2437,6 +2465,7 @@
     this.lastIctLevels = Array.isArray(levels) ? levels.slice() : [];
     this.ictPriceLines.forEach(function (line) { try { self.series.removePriceLine(line); } catch (_) {} });
     this.ictPriceLines = [];
+    if (root.AmyIndicators?.ict(this) === false) return;
     this.lastIctLevels.forEach(function (level) {
       if (!Number.isFinite(Number(level.price))) return;
       var color = level.type === 'pdh' ? '#f59e0b' : (level.type === 'pdl' ? '#f59e0b' : '#38bdf8');
@@ -2674,6 +2703,7 @@
   };
 
   CandleChart.prototype.destroy = function () {
+    root.AmyIndicators?.dispose(this);
     if (this.liveSyncFrame != null) {
       var cancelFrame = root.cancelAnimationFrame || clearTimeout;
       cancelFrame(this.liveSyncFrame);
@@ -2683,6 +2713,7 @@
     root.removeEventListener('resize', this.renderDrawings);
     if (this.handleThemeChange) root.removeEventListener('amyfx:theme-change', this.handleThemeChange);
     document.removeEventListener('keydown', this.handleKeyDown);
+    this.container.removeEventListener('pointerdown',this.pickInChart,true);
     this.overlay.removeEventListener('pointerdown', this.handlePointerDown);
     this.overlay.removeEventListener('pointermove', this.handlePointerMove);
     this.overlay.removeEventListener('pointerup', this.handlePointerUp);

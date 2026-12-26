@@ -415,12 +415,12 @@ test('replay-engine: pause() aborts in-flight autoplay advance and preserves cur
   assert.deepEqual(emittedCursors, [1000]);
 });
 
-test('storage: exportTradeToJournal produces schema compatible with AmyAccountSimEngine', () => {
+test('storage: exportTradeToJournal produces schema compatible with AmyAccountSimEngine', async () => {
   const { sandbox } = loadStorageEnv();
   const storage = sandbox.AmyPracticeStorage;
   const sim = sandbox.AmyAccountSimEngine;
 
-  const entry = storage.exportTradeToJournal({
+  const entry = await storage.exportTradeToJournalAsync({
     id: 'tr-101',
     bias: 'BUY',
     result: 'WIN',

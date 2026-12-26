@@ -265,7 +265,7 @@ test('calculateNextGenIndicators prioritizes server D1 PDH/PDL and respects NY 1
     bar(t0 + 86400, 4175, 4180, 4172, 4178)
   ];
   const indServer = calculateNextGenIndicators(cs1, {
-    context: { amy: { levels: { pdh: 4184, pdl: 4150 } } }
+    context: { daily:[{open_time:t0-15*3600,close_time:t0+9*3600,high:4184,low:4150}] }
   });
   assert.equal(indServer.keyLevels.pdh, 4184, 'PDH must be 4184 from server authoritative level');
   assert.equal(indServer.keyLevels.pdl, 4150, 'PDL must be 4150 from server authoritative level');
@@ -276,6 +276,7 @@ test('calculateNextGenIndicators prioritizes server D1 PDH/PDL and respects NY 1
   const usAfternoon = Date.parse('2026-10-06T18:00:00Z') / 1000;
   const nextTradingDay = Date.parse('2026-10-06T22:00:00Z') / 1000;
   const cs2 = [
+    ...Array.from({length:92},(_,i)=>bar(t0-14*3600+i*900,4175,4178,4170,4173)).filter(x=>x.time!==usAfternoon),
     bar(usAfternoon, 4175, 4184, 4170, 4182),
     bar(nextTradingDay, 4182, 4183, 4180, 4181)
   ];

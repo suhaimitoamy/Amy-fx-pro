@@ -2033,3 +2033,8 @@ Rombakan Mapping mengganti tiga tab lama dengan satu keputusan di atas Chart Gol
 ## 2026-12-20 — Antarmuka kaca Amy FX Pro
 
 Sebelas halaman WebView memuat `luxury-glass.css` dan satu stylesheet modul. Warna, font Inter lokal, permukaan kaca dan garis dekoratif dipakai bersama. Kontrol memakai ID dan sumber data yang sama. Chart Gold tampil sebelum satu kartu keputusan Mapping. Mesin analisis tetap mengatur visibilitas harga eksekusi.
+
+
+## 2026-12-26 · Keputusan integrasi lokal · pro.515
+
+Keputusan Navigator memakai snapshot candle tertutup. Tanggal sesi NY 17.00 dan waktu tampilan Makassar terpisah dari jam bursa lokal. Tidak mengubah RR. Indikator bersifat visual dan script ekspresi hanya menerima seri terbatas. Presence perlu persetujuan dan konfigurasi server.

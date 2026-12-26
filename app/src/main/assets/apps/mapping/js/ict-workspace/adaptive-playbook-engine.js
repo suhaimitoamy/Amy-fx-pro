@@ -301,7 +301,7 @@ export function normalizeBars(rawBars = [], options = {}) {
       if (periodSec > 0 && t + periodSec > nowSec) continue;
       let rawCloseT = Number(b.close_time ?? b.closeTime);
       if (!Number.isFinite(rawCloseT) && typeof b.close_datetime === 'string' && b.close_datetime.trim()) {
-        const parsedCloseMs = Date.parse(b.close_datetime);
+        const parsedCloseMs = Date.parse(/Z$|[+-]\d\d:?\d\d$/i.test(b.close_datetime) ? b.close_datetime : b.close_datetime.replace(' ','T')+'Z');
         if (Number.isFinite(parsedCloseMs)) rawCloseT = parsedCloseMs;
       }
       if (Number.isFinite(rawCloseT) && rawCloseT > 0) {

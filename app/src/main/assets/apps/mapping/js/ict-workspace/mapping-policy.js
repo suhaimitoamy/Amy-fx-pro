@@ -1,12 +1,26 @@
-export function frameHealth({m5,m15,h1,h4,nowMs}) {
+import {closedHour} from '../../../shared/market-time.js';
+export function frameHealth({m5,m15,h1,h4,nowMs,calendar={}}) {
   const tf = {};
   for (const [key,bars,period,maxAge,min] of [
     ['M5',m5,300,900,20],['M15',m15,900,2100,22],['H1',h1,3600,10800,12],['H4',h4,14400,21600,12]
   ]) {
-    const end = bars.at(-1)?.t + period;
-    const age = Math.floor(nowMs/1000) - end;
-    const gap = bars.length > 1 && bars.at(-1).t - bars.at(-2).t !== period;
-    tf[key] = { end, age, gap, valid: bars.length >= min && age >= 0 && age <= maxAge && !gap };
+    const end=bars.at(-1)?.t+period,now=Math.floor(nowMs/1000);
+    const age=now-end;
+    let gap=false,missingAt=null,activeAge=age;
+    const skipped=t=>period===14400?[0,3600,7200,10800].some(d=>closedHour(t+d,calendar)):closedHour(t,calendar);
+    for(let i=Math.max(1,bars.length-min+1);i<bars.length;i++){
+      const previous=bars[i-1].t, next=bars[i].t;
+      if(next-previous===period) continue;
+      if(next<=previous || (next-previous)%period || next-previous>10*86400){gap=true;break}
+      for(let t=previous+period;t<next;t+=period) if(!skipped(t)){gap=true;missingAt=t;break}
+      if(gap) break;
+    }
+    if(age>0 && age<10*86400){
+      for(let t=end;t<now;t+=3600-t%3600) if(closedHour(t,calendar)) activeAge-=Math.min(now-t,3600-t%3600);
+    }
+    const reason=bars.length<min?'warmup':gap?'gap':age<0?'future':
+      activeAge>maxAge || (key==='M5' && age>=300)?'stale':'';
+    tf[key]={end,age,activeAge,gap,missingAt,valid:!reason,reason};
   }
   return tf;
 }

@@ -90,42 +90,24 @@
 
       // Last studied lesson details from Academy reading history
       var lastRead = readJson('amy_academy_last_read_v2', null);
-      var lastReadTime = Number((lastRead && lastRead.updatedAt) || 0);
-      var openedTitle = localStorage.getItem('amy_last_opened_title') || '';
-      var openedUrl = localStorage.getItem('amy_last_opened_url') || '';
-      var openedTime = Number(localStorage.getItem('amy_last_opened_time') || 0);
-
-      var useOpened = Boolean(openedTitle && (!lastRead || !lastRead.title || openedTime > lastReadTime));
-      var lastTitle = useOpened ? openedTitle : ((lastRead && lastRead.title) || openedTitle || '');
-      var lastUrl = useOpened
-        ? (openedUrl || (lastRead && lastRead.path) || DEFAULT_URL)
-        : ((lastRead && lastRead.path) || openedUrl || DEFAULT_URL);
-      var lastTime = Math.max(lastReadTime, openedTime);
-      var lastSection = useOpened
-        ? (localStorage.getItem('amy_last_opened_section') || (lastRead && lastRead.section) || '')
-        : ((lastRead && lastRead.section) || localStorage.getItem('amy_last_opened_section') || '');
-
-      // Check native config if available
-      if (global.Android && typeof global.Android.getLearningReminderConfig === 'function') {
-        try {
-          var nativeConfig = JSON.parse(global.Android.getLearningReminderConfig() || '{}');
-          if (nativeConfig.enabled !== undefined) enabled = Boolean(nativeConfig.enabled);
-          if (nativeConfig.time) time = nativeConfig.time;
-          var localTime = lastTime;
-          var nativeTime = Number(nativeConfig.lastTime || nativeConfig.timestamp || 0);
-          var adoptNative = nativeTime >= localTime;
-          if (nativeConfig.lastTitle && (adoptNative || !lastTitle)) {
-            lastTitle = nativeConfig.lastTitle;
-            if (nativeTime) lastTime = nativeTime;
-          } else if (lastTitle && localTime > nativeTime && typeof global.Android.recordLastStudiedLesson === 'function') {
-            try {
-              global.Android.recordLastStudiedLesson(lastTitle, lastUrl, lastSection);
-            } catch (_) {}
-          }
-          if (nativeConfig.lastUrl && (adoptNative || !lastUrl || lastUrl === DEFAULT_URL)) {
-            lastUrl = nativeConfig.lastUrl;
-          }
-        } catch (_) {}
+      const canonical=readJson('amy.lastLesson.v3',null);
+      const opened={title:localStorage.getItem('amy_last_opened_title'),url:localStorage.getItem('amy_last_opened_url'),
+        openedAt:Number(localStorage.getItem('amy_last_opened_time')),section:localStorage.getItem('amy_last_opened_section')};
+      let nativeConfig={};
+      try{nativeConfig=JSON.parse(global.Android?.getLearningReminderConfig?.()||'{}')}catch(_){}
+      if(nativeConfig.enabled!==undefined) enabled=!!nativeConfig.enabled;
+      if(nativeConfig.time) time=nativeConfig.time;
+      const native={title:nativeConfig.lastTitle,url:nativeConfig.lastUrl,section:nativeConfig.lastSection,openedAt:Number(nativeConfig.lastTime)};
+      const legacy={title:lastRead?.title,url:lastRead?.path,section:lastRead?.section,openedAt:Number(lastRead?.updatedAt)};
+      const valid=x=>x?.title && x.openedAt>0 && x.openedAt<=Date.now()+5000 && typeof x.url==='string' &&
+        !/(?:\.\.|%2e|\\)/i.test(x.url) &&
+        /^(?:(?:https:\/\/appassets\.androidplatform\.net\/assets\/|file:\/\/\/android_asset\/|\/?assets\/)?(?:\/?apps\/academy\/)?)(?:index\.html#ch=[1-9]\d*|belajar\/index\.html#bab\/[1-9]\d*\/\d+|(?:modul|bagian)-[\w-]+\/[\w.-]+\.html)$/.test(x.url);
+      const all=[canonical,native,opened,legacy].filter(valid).sort((x,y)=>y.openedAt-x.openedAt);
+      const best=all.find(x=>x.url.includes('#bab/'))||all[0];
+      const lastTitle=best?.title||DEFAULT_TITLE,lastUrl=best?.url||DEFAULT_URL;
+      const lastSection=best?.section||'', lastTime=best?.openedAt||0;
+      if(best && best!==native && (!valid(native)||lastTime>native.openedAt)){
+        try{global.Android?.recordOpenedLessonV3?.(JSON.stringify({...best,version:3}))}catch(_){}
       }
 
       var lastTimeText = 'Belum ada riwayat belajar';
@@ -146,6 +128,7 @@
         time: time,
         slots: slots,
         lastTitle: lastTitle || DEFAULT_TITLE,
+        lastSection,
         lastUrl: lastUrl,
         lastTime: lastTime,
         lastTimeText: lastTimeText

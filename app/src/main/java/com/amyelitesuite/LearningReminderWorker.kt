@@ -96,7 +96,9 @@ class LearningReminderWorker(
             val lastTitle = prefs.getString(KEY_LAST_TITLE, null)?.trim()
             val lastUrl = prefs.getString(KEY_LAST_URL, null)?.trim()
 
-            val resolvedTitle = if (!lastTitle.isNullOrBlank()) lastTitle else DEFAULT_LESSON_TITLE
+            val resolvedTitle = if (!lastTitle.isNullOrBlank() && !lastUrl.isNullOrBlank())
+                    listOfNotNull(lastTitle, prefs.getString(LearningReminderWorker.KEY_LAST_SECTION,null)?.takeIf { it.isNotBlank() }).joinToString(" · ")
+                else DEFAULT_LESSON_TITLE
             val resolvedUrl = if (!lastUrl.isNullOrBlank()) lastUrl else DEFAULT_LESSON_URL
 
             val title = "📚 Waktunya Tingkatkan Skill Trading-mu!"
@@ -280,7 +282,9 @@ class LearningReminderWorker(
                 val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 val lastTitle = prefs.getString(KEY_LAST_TITLE, null)?.trim()
                 val lastUrl = prefs.getString(KEY_LAST_URL, null)?.trim()
-                val resolvedTitle = if (!lastTitle.isNullOrBlank()) lastTitle else DEFAULT_LESSON_TITLE
+                val resolvedTitle = if (!lastTitle.isNullOrBlank() && !lastUrl.isNullOrBlank())
+                    listOfNotNull(lastTitle, prefs.getString(LearningReminderWorker.KEY_LAST_SECTION,null)?.takeIf { it.isNotBlank() }).joinToString(" · ")
+                else DEFAULT_LESSON_TITLE
                 val resolvedUrl = if (!lastUrl.isNullOrBlank()) lastUrl else DEFAULT_LESSON_URL
                 val title = "📚 Waktunya Tingkatkan Skill Trading-mu!"
                 val message = "Materi terakhir yang kamu pelajari: \"$resolvedTitle\". Yuk lanjutkan belajar sekarang!"

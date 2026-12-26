@@ -203,6 +203,7 @@
     refresh();
   }
   function inspect(chart,point){
+    if(root.AmyIndicators?.ict(chart)===false)return false;
     if(!allowed()) return false;
     const item=hits.get(chart)?.find(h=>h.model===model && point.x>=h.left && point.x<=h.right &&
       point.y>=h.top && point.y<=h.bottom);
@@ -217,7 +218,7 @@
   function draw(chart){
     const targets=[];
     hits.set(chart,targets);
-    if(!allowed() || !charts().includes(chart) || !chart.candles.length ||
+    if(root.AmyIndicators?.ict(chart)===false || !allowed() || !charts().includes(chart) || !chart.candles.length ||
         chart.drawingTimeBoundary!==model.snapshot.cursor) return;
     const tf=frame(chart.options.timeframeSeconds);
     const v=model.views[tf],r=v.range;
