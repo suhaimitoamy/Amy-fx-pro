@@ -1,4 +1,9 @@
 {
+  "2.0.0-pro.520": [
+    "Mapping Live dan Candle Replay menampilkan fase market, struktur dan alasan per timeframe.",
+    "Level PWH/PWL memerlukan data minggu sebelumnya yang lengkap. Pemulihan struktur setelah refresh diperbaiki.",
+    "Custom Indicator mendukung sebagian Pine Script v5 dan v6. Tempel source, periksa pratinjau dan atur input langsung di chart."
+  ],
   "2.0.0-pro.519": [
     "Kalender menyimpan laporan awal Actual saat berita berganti dan membedakannya dari Actual resmi.",
     "Perhitungan indikator dioptimalkan tanpa mengubah hasil perhitungan fixture pengujian.",
