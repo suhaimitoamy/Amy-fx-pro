@@ -1,3 +1,4 @@
+import {isGoldHoliday} from '../app/src/main/assets/apps/shared/market-time.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -8,7 +9,7 @@ function mount(touchAxes){
   const chart={applyOptions:o=>applied.push(o),priceScale:()=>({applyOptions:o=>priceOptions.push(o)}),
     addCandlestickSeries:()=>({setData:()=>updates++,setMarkers(){},removePriceLine(){}}),
     timeScale:()=>({fitContent:()=>fit++}),remove(){}};
-  const context={window:{LightweightCharts:{createChart:(_,options)=>{config=options;return chart;}},addEventListener(){},removeEventListener(){}},
+  const context={isGoldHoliday,window:{LightweightCharts:{createChart:(_,options)=>{config=options;return chart;}},addEventListener(){},removeEventListener(){}},
     document:{documentElement:{dataset:{}}},createIctCanvas:()=>({update(){},invalidate(){},destroy(){}})};
   const source=readFileSync('app/src/main/assets/apps/mapping/js/ict-workspace/chart-view.js','utf8').replace(/^import .*;\n/gm,'').replace(/export function/g,'function').replace(/export const/g,'const');
   vm.runInNewContext(source,context);
@@ -86,7 +87,7 @@ test('Item 2.35: Auto-Clamping Bounded Y-Axis Visualizer clamps outlier ranges a
     },
     timeScale:()=>({fitContent(){}}), remove(){}
   };
-  const context = {
+  const context = {isGoldHoliday,
     window: { LightweightCharts: { createChart: () => chart }, addEventListener(){}, removeEventListener(){} },
     document: { documentElement: { dataset: {} } },
     createIctCanvas: () => ({ update(){}, invalidate(){}, destroy(){} })

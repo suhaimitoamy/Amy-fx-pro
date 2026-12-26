@@ -1,4 +1,4 @@
-import {closedHour} from '../../../shared/market-time.js';
+import {closedHour,isGoldHoliday,goldHolidaySeconds} from '../../../shared/market-time.js';
 export function frameHealth({m5,m15,h1,h4,nowMs,calendar={}}) {
   const tf = {};
   for (const [key,bars,period,maxAge,min] of [
@@ -7,7 +7,7 @@ export function frameHealth({m5,m15,h1,h4,nowMs,calendar={}}) {
     const end=bars.at(-1)?.t+period,now=Math.floor(nowMs/1000);
     const age=now-end;
     let gap=false,missingAt=null,activeAge=age;
-    const skipped=t=>period===14400?[0,3600,7200,10800].some(d=>closedHour(t+d,calendar)):closedHour(t,calendar);
+    const skipped=t=>isGoldHoliday(t,period)||(period===14400?[0,3600,7200,10800].some(d=>closedHour(t+d,calendar)):closedHour(t,calendar));
     for(let i=Math.max(1,bars.length-min+1);i<bars.length;i++){
       const previous=bars[i-1].t, next=bars[i].t;
       if(next-previous===period) continue;
@@ -16,7 +16,10 @@ export function frameHealth({m5,m15,h1,h4,nowMs,calendar={}}) {
       if(gap) break;
     }
     if(age>0 && age<10*86400){
-      for(let t=end;t<now;t+=3600-t%3600) if(closedHour(t,calendar)) activeAge-=Math.min(now-t,3600-t%3600);
+      for(let t=end;t<now;t+=3600-t%3600){
+        const span=Math.min(now-t,3600-t%3600);
+        activeAge-=closedHour(t,calendar)?span:goldHolidaySeconds(t,t+span);
+      }
     }
     const reason=bars.length<min?'warmup':gap?'gap':age<0?'future':
       activeAge>maxAge || (key==='M5' && age>=300)?'stale':'';

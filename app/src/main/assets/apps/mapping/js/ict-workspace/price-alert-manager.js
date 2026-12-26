@@ -1,3 +1,4 @@
+import {isGoldHoliday} from '../../../shared/market-time.js';
 /**
  * Amy FX Pro — Custom Price Alert Manager (Alarm Harga Kustom)
  * Real-time XAU/USD price alert engine with:
@@ -1193,6 +1194,7 @@ export const ICT_COOLDOWN_MS = 300000;
 const ictAlertCooldowns = new Map();
 
 export function isGoldMarketOpen(nowSeconds = Math.floor(Date.now() / 1000)) {
+  if(isGoldHoliday(nowSeconds))return false;
   if (typeof window !== 'undefined' && typeof window.__amyfxMarketOpen === 'boolean') {
     return window.__amyfxMarketOpen;
   }
@@ -1248,6 +1250,7 @@ const quoteAtArm=()=>lastTick && Date.now()-lastTick.time<=90000 && lastTick.tim
 export function acceptAlarmTick(detail) {
   const time=Number(detail?.timestamp ?? detail?.capturedAt), price=parsePrice(detail?.price);
   if (!price || !Number.isFinite(time) || time>Date.now()+5000 || Date.now()-time>90000 ||
+      isGoldHoliday(time/1000) || isGoldHoliday(Date.now()/1000) ||
       detail.synthetic || detail.staleFallback || detail.degraded || detail.amyfxSyntheticCurrent ||
       (detail.symbol && detail.symbol.replace('/','')!=='XAUUSD') || (lastTick && time<=lastTick.time)) return false;
   lastTick={time,price};

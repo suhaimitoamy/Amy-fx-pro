@@ -1,3 +1,4 @@
+import {isGoldHoliday} from '../../../shared/market-time.js';
 import { completeH4, assessMapping } from './mapping-policy.js';
 /**
  * Amy FX Pro — Adaptive Multi-Playbook Engine (v11)
@@ -181,16 +182,17 @@ export function classifyUserKillzone(nowMs = Date.now()) {
   const ts = Number(nowMs);
   const witaH = getWitaHourFromMs(ts);
   const ny = getNyClockInfo(ts);
-  if (ny.isWeekendClosed) {
+  const holiday=isGoldHoliday(ts/1000);
+  if (holiday || ny.isWeekendClosed) {
     return {
-      id: 'WEEKEND_CLOSED',
-      label: 'Pasar Tutup · Akhir Pekan',
+      id: holiday?'HOLIDAY_CLOSED':'WEEKEND_CLOSED',
+      label: holiday?'Pasar Tutup · Hari Libur':'Pasar Tutup · Akhir Pekan',
       shortLabel: 'Pasar Tutup',
       inKillzone: false,
       isRollover: false,
       isWeekendClosed: true,
       isTransition: false,
-      witaWindow: 'Buka kembali Senin pagi WITA',
+      witaWindow: holiday?'Hari libur':'Buka kembali Senin pagi WITA',
       witaHour: witaH,
       nyHour: ny.nyHour
     };
@@ -297,6 +299,7 @@ export function normalizeBars(rawBars = [], options = {}) {
       if (Number.isFinite(parsedMs)) rawT = parsedMs;
     }
     const t = rawT > 1e11 ? Math.floor(rawT / 1000) : Math.floor(rawT);
+    if(periodSec>0 && periodSec<86400 && isGoldHoliday(t,periodSec))continue;
     if (Number.isFinite(nowSec)) {
       if (periodSec > 0 && t + periodSec > nowSec) continue;
       let rawCloseT = Number(b.close_time ?? b.closeTime);

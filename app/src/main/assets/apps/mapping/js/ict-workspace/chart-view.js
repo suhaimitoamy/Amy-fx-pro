@@ -1,3 +1,4 @@
+import {isGoldHoliday} from '../../../shared/market-time.js';
 import { nextLiveBar } from './live-bar.js';
 import {createIctCanvas} from './ict-canvas.js';
 import {calculateNextGenIndicators} from './nextgen-indicators.js';
@@ -502,7 +503,8 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
       crosshairCallback = fn;
     },
     draw(result, plan = result.plan, presentation = null) {
-      if (result.tf !== lastResult?.tf || activeBar?.time <= result.candles?.at(-1)?.time) activeBar = null;
+      const dropHolidayBar = activeBar && isGoldHoliday(activeBar.time,{M1:60,M5:300,M15:900,H1:3600,H4:14400}[result.tf]||900);
+      if (result.tf !== lastResult?.tf || activeBar?.time <= result.candles?.at(-1)?.time || dropHolidayBar) activeBar = null;
       lastResult = result;
       lastArgs=[result,plan,presentation];
       if(surface){
@@ -530,7 +532,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
         const old=surface.candles[i];
         return !old || ['time','open','high','low','close'].some(field=>old[field]!==bar[field]);
       });
-      if (next !== key || corrected) {
+      if (next !== key || corrected || dropHolidayBar) {
         const initial = !key;
         if (surface) {
           surface.options.timeframeSeconds = { M5:300, M15:900, H1:3600, H4:14400 }[result.tf];
@@ -742,7 +744,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
       const nowSec = Math.floor((Number(timeMs) || Date.now()) / 1000);
 
       // Do not synthesize weekend bars (Weekend Anti-Spam)
-      if (isWeekendClosure(nowSec)) return;
+      if (isWeekendClosure(nowSec) || isGoldHoliday(nowSec) || isGoldHoliday(Math.floor(nowSec/duration)*duration,duration)) return;
 
       const next = nextLiveBar(activeBar, price, Number(timeMs), duration, lastClosed.time, seed);
       if (!next) return;

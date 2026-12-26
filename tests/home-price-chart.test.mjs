@@ -1,3 +1,4 @@
+import {isGoldHoliday} from '../app/src/main/assets/apps/shared/market-time.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -13,7 +14,7 @@ function mount(loader){
   const nodes=new Map(),events=new Map(),timers=new Map(),draws=[];let serial=0,destroyed=0;
   const node=id=>{if(!nodes.has(id))nodes.set(id,{value:'M15',textContent:'',disabled:false,addEventListener(n,f){this[n]=f;},removeEventListener(n){delete this[n];}});return nodes.get(id);};
   const eventTarget={addEventListener:(n,f)=>events.set(n,f),removeEventListener:n=>events.delete(n)};
-  const context={window:{...eventTarget},document:{hidden:false,...eventTarget},Date:OpenMarketDate,AbortController,
+  const context={isGoldHoliday,window:{...eventTarget},document:{hidden:false,...eventTarget},Date:OpenMarketDate,AbortController,
     setTimeout:(f,ms)=>{timers.set(++serial,{f,ms});return serial;},clearTimeout:id=>timers.delete(id),
     loadCandles:loader,analyze:r=>({...r,sourceTime:r.candles.at(-1)?.time||null,fresh:!r.degraded,plan:null}),
     updateDealingRangeBadge:()=>{},
@@ -54,7 +55,7 @@ test('older provider data is refused; cold offline state has no fabricated price
 test('shared chart renders actual candles and levels; teardown releases theme listener',()=>{
   const data=[],lines=[],removed=[];let fit=0,deleted=false;const events=new Map();
   const chart={applyOptions(){},addCandlestickSeries:()=>({setData:v=>data.push(v),createPriceLine:v=>{lines.push(v);return v;},removePriceLine:v=>removed.push(v)}),timeScale:()=>({fitContent(){fit++;}}),remove(){deleted=true;}};
-  const context={window:{LightweightCharts:{createChart:()=>chart},addEventListener:(n,f)=>events.set(n,f),removeEventListener:n=>events.delete(n)},document:{documentElement:{dataset:{amyfxTheme:'light'}}}};
+  const context={isGoldHoliday,window:{LightweightCharts:{createChart:()=>chart},addEventListener:(n,f)=>events.set(n,f),removeEventListener:n=>events.delete(n)},document:{documentElement:{dataset:{amyfxTheme:'light'}}}};
   vm.runInNewContext(read('apps/mapping/js/ict-workspace/chart-view.js').replace(/^import .*;\n/gm,'').replace(/export function/g,'function').replace(/export const/g,'const'),context);
   const view=context.createPriceChart({}),candles=[{time:1,open:100,high:102,low:99,close:101}];
   view.draw({tf:'M5',candles,plan:{entry:100,sl:95,tp:110}});assert.equal(data[0],candles);assert.equal(fit,1);assert.equal(lines.length,3);
@@ -68,7 +69,7 @@ test('shared chart renders actual candles and levels; teardown releases theme li
 });
 test('home mount/dispose lifecycle runs through actual navigation and menus remain available',()=>{
   const listeners={},nav={},main={innerHTML:'',querySelector:()=>({addEventListener(){},removeEventListener(){}})};let mounted=0,disposed=0;
-  const context={document:{addEventListener:(n,f)=>(listeners[n]??=[]).push(f),getElementById:id=>id==='main-content'?main:null,
+  const context={isGoldHoliday,document:{addEventListener:(n,f)=>(listeners[n]??=[]).push(f),getElementById:id=>id==='main-content'?main:null,
     querySelectorAll:()=>['beranda','proyek','koleksi','profil'].map(target=>({dataset:{target},classList:{toggle(){}},addEventListener:(_,f)=>nav[target]=f}))},
     localStorage:{getItem:()=>null,setItem(){}},fetch:()=>new Promise(()=>{}),addEventListener(){},setInterval(){},setTimeout(){},console,location:{},
     AmyHomeChart:{mount(){mounted++;return ()=>disposed++;}}};context.window=context;
@@ -90,7 +91,7 @@ test('Item 1.44: home-price-chart.js implements isWeekendClosure, filters weeken
   assert.match(code, /300000/);
 
   // Evaluate helpers in VM
-  const context = {
+  const context = {isGoldHoliday,
     window: {},
     Date,
     Intl,
@@ -136,3 +137,13 @@ test('Item 1.44: home-price-chart.js implements isWeekendClosure, filters weeken
   assert.equal(filteredClosed[0].time, tuesdaySec);
 });
 
+
+test('Home chart never reintroduces weekend/holiday rows after market reopens',()=>{
+  const context={isGoldHoliday,window:{},Date,Intl,console};
+  const code=read('home-price-chart.js').replace(/^import .*;\n/gm,'').replace('export function','function');
+  vm.runInNewContext(code,context);
+  const bar=iso=>({time:Date.parse(iso)/1000,open:100,high:101,low:99,close:100});
+  const pre=bar('2026-12-24T18:30Z'),holiday=bar('2026-12-25T12:00Z'),weekend=bar('2026-12-26T12:00Z'),open=bar('2026-12-27T22:00Z');
+  const clean=context.filterCandles([pre,holiday,weekend,open],false,'M15');
+  assert.equal(clean.length,2);assert.equal(clean[0].time,pre.time);assert.equal(clean[1].time,open.time);
+});

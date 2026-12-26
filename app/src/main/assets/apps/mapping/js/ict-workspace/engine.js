@@ -1,3 +1,4 @@
+import {isGoldHoliday} from '../../../shared/market-time.js';
 // ICT-inspired operational model. Thresholds are explicit engineering choices,
 // not claims of an official ICT formula or historically proven profitability.
 export const MODEL = Object.freeze({ id: 'ICT-SWEEP-MSS-FVG-1', pivot: 2, atr: 14,
@@ -20,7 +21,7 @@ export function normalize(input, tf, now) {
     if (raw.isClosed === false || raw.closed === false || raw.synthetic || raw.amyfxSyntheticCurrent ||
         !Object.values(c).every(Number.isFinite) || c.time <= 0 || c.low <= 0 ||
         c.high < Math.max(c.open, c.close, c.low) || c.low > Math.min(c.open, c.close) ||
-        c.time + duration > now - 10) { rejected++; continue; }
+        isGoldHoliday(c.time,duration) || c.time + duration > now - 10) { rejected++; continue; }
     if (seen.has(c.time) && JSON.stringify(seen.get(c.time)) !== JSON.stringify(c)) {
       throw new Error('Candle duplikat memiliki OHLC berbeda');
     }
@@ -29,6 +30,7 @@ export function normalize(input, tf, now) {
   return { candles: [...seen.values()].sort((a,b) => a.time-b.time), rejected };
 }
 export function session(time) {
+  if(isGoldHoliday(time))return 'CLOSED';
   const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23',
     hour: '2-digit', minute: '2-digit', weekday: 'short' }).formatToParts(new Date(time * 1000));
   const p = Object.fromEntries(parts.map(x => [x.type, x.value]));

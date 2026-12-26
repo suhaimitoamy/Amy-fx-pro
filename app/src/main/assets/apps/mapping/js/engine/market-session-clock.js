@@ -1,3 +1,4 @@
+import {isGoldHoliday} from '../../../shared/market-time.js';
 const DISPLAY_ZONE = 'Asia/Makassar';
 
 const SESSION_DEFINITIONS = Object.freeze({
@@ -185,6 +186,7 @@ function sessionDetail(definition, timestamp) {
 function isGoldClosedAt(timestamp) {
   const ny = nyClockParts(timestamp);
   const mins = ny.totalMinutes;
+  if(isGoldHoliday(timestamp/1000))return {isClosed:true,reason:'HOLIDAY',remainingMs:0,ny};
   const isWeekend =
     ny.weekday === 'Sat' ||
     (ny.weekday === 'Fri' && mins >= 17 * 60) ||
@@ -335,11 +337,11 @@ export function resolveGoldSessionState(value = Date.now()) {
   const mins = marketClosure.ny.totalMinutes;
 
   // Weekend closure: Fri 17:00 NY -> Sun 17:00 NY
-  if (marketClosure.isClosed && marketClosure.reason === 'WEEKEND') {
+  if (marketClosure.isClosed && ['WEEKEND','HOLIDAY'].includes(marketClosure.reason)) {
     return {
       code: 'PASAR TUTUP',
-      label: 'Pasar Tutup · Akhir Pekan',
-      pillText: 'Pasar Tutup · Akhir Pekan',
+      label: marketClosure.reason==='HOLIDAY'?'Pasar Tutup · Hari Libur':'Pasar Tutup · Akhir Pekan',
+      pillText: marketClosure.reason==='HOLIDAY'?'Pasar Tutup · Hari Libur':'Pasar Tutup · Akhir Pekan',
       status: 'CLOSED',
       isKillzone: false,
       isClosed: true,

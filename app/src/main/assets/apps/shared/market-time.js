@@ -2,6 +2,27 @@
 export const NY='America/New_York', WITA='Asia/Makassar';
 const zone=new Intl.DateTimeFormat('en-GB',{timeZone:NY,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'});
 const hours=new Map();
+
+// Amy FX Pro XAU/USD trading-session policy, separate from Twelve Data's 24/7 composite quotes.
+// Explicit, dated exceptions; do not infer recurring holiday hours or erase source data.
+// Reference: Pepperstone Dec 2026 published XAUUSD hours (GMT+2); Christmas close corroborated by D Prime.
+// https://tradewithpepperstone.com/en-gb/about-us/trading-hours
+// https://www.dooprime.com/media-center/trading-guides-education/trading-hours-update-christmas-holiday-schedule
+// End at the usual Friday NY close; existing weekend logic handles the remaining closure.
+const GOLD_HOLIDAYS=Object.freeze([
+  ['2026-12-24T18:45:00Z','2026-12-25T22:00:00Z'],
+  ['2026-12-31T19:55:00Z','2027-01-01T22:00:00Z']
+].map(([from,to])=>Object.freeze([Date.parse(from)/1000,Date.parse(to)/1000])));
+const GOLD_CLOSED_DATES=Object.freeze(['2026-12-25','2027-01-01']);
+// For OHLC, reject a bucket overlapping a closure, even if its open precedes early close.
+export function isGoldHoliday(t,period=0){
+  return Number.isFinite(t) && GOLD_HOLIDAYS.some(([from,to])=>t<to && (period>0?t+period>from:t>=from));
+}
+export function goldHolidaySeconds(from,to){
+  if(!Number.isFinite(from)||!Number.isFinite(to)||to<=from)return 0;
+  return GOLD_HOLIDAYS.reduce((sum,[start,end])=>sum+Math.max(0,Math.min(to,end)-Math.max(from,start)),0);
+}
+
 export function nyHour(t){
   const key=Math.floor(t/3600);
   if(hours.has(key)) return hours.get(key);
@@ -25,13 +46,13 @@ export function previousSession(at,closures=[]){
   if(!Number.isFinite(at)) return null;
   const {hour,day}=nyHour(at);
   let d=day-(hour<17?1:0);
-  while([0,6].includes(new Date(d*86400000).getUTCDay()) || closures.includes(iso(d))) d--;
+  while([0,6].includes(new Date(d*86400000).getUTCDay()) || closures.includes(iso(d)) || GOLD_CLOSED_DATES.includes(iso(d))) d--;
   return {tradingDate:iso(d),start:cutoff(d-1),end:cutoff(d)};
 }
 // Only confirmed full-day closures or explicit UTC intervals may excuse a missing slot.
 export function closedHour(t,calendar={}){
   const {hour,weekday}=nyHour(t);
-  return weekday===6 || weekday===0 && hour<17 || weekday===5 && hour>=17 ||
+  return isGoldHoliday(t) || weekday===6 || weekday===0 && hour<17 || weekday===5 && hour>=17 ||
     weekday!==0 && hour===17 || !!calendar.closedDates?.includes(tradingDate(t)) ||
     !!calendar.breaks?.some(([from,to])=>from<=t && t+3600<=to);
 }
@@ -44,7 +65,7 @@ export function previousPair({at,daily=[],bars=[],step=3600,provider='XAU/USD',c
   const valid=b=>b && !b.synthetic && !b.amyfxSyntheticCurrent && b.is_closed!==false && b.isClosed!==false &&
     b.closed!==false && !b.staleFallback && (!b.provider||b.provider===provider) &&
     (b.availableAt==null||b.availableAt<=at);
-  const candidates=daily.filter(b=>valid(b) && (b.time??b.open_time)===start &&
+  const candidates=isGoldHoliday(start,end-start)?[]:daily.filter(b=>valid(b) && (b.time??b.open_time)===start &&
     b.close_time===end && b.complete!==false && (!b.tradingDate||b.tradingDate===session.tradingDate));
   if(candidates.length && candidates.every(b=>b.high===candidates[0].high && b.low===candidates[0].low)){
     const pair=record(+candidates[0].high,+candidates[0].low,candidates[0].path||'D1');
@@ -61,9 +82,9 @@ export function previousPair({at,daily=[],bars=[],step=3600,provider='XAU/USD',c
   }
   let high=-Infinity,low=Infinity;
   for(let t=start;t<end;t+=step){
+    if(isGoldHoliday(t,step)||closedHour(t,calendar)) continue;
     const b=slots.get(t);
-    if(!b){if(closedHour(t,calendar)) continue;return null}
-    if(closedHour(t,calendar)) continue;
+    if(!b)return null;
     high=Math.max(high,b.h); low=Math.min(low,b.l);
   }
   return record(high,low,'intraday/'+step);
@@ -72,11 +93,13 @@ export function previousPair({at,daily=[],bars=[],step=3600,provider='XAU/USD',c
 const witaClock=new Intl.DateTimeFormat('en-GB',{timeZone:WITA,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 export function navigatorWindow(t){
   const {hour,weekday}=nyHour(t);
-  const outside=weekday===6||weekday===0&&hour<17||weekday===5&&hour>=17;
+  const holiday=isGoldHoliday(t);
+  const outside=holiday||weekday===6||weekday===0&&hour<17||weekday===5&&hour>=17;
   const window=(id,label,from,to,active=false)=>({id,label,shortLabel:label,
-    inKillzone:active,isWeekendClosed:outside,isRollover:id==='ROLLOVER',isTransition:id==='TRANSITION',
-    witaWindow:outside?'Akhir pekan':[from,to].map(h=>witaClock.format((Math.floor(t/3600)+h-hour)*3600000)).join('–')+' WITA',
+    inKillzone:active,isWeekendClosed:outside,isHolidayClosed:holiday,isRollover:id==='ROLLOVER',isTransition:id==='TRANSITION',
+    witaWindow:outside?(holiday?'Hari libur':'Akhir pekan'):[from,to].map(h=>witaClock.format((Math.floor(t/3600)+h-hour)*3600000)).join('–')+' WITA',
     nyHour:hour,witaHour:Number(witaClock.format(t*1000).slice(0,2))});
+  if(holiday)return window('HOLIDAY_CLOSED','Pasar Tutup · Hari Libur');
   if(outside)return window('WEEKEND_CLOSED','Pasar Tutup · Akhir Pekan');
   if(hour===17)return window('ROLLOVER','Rollover',17,18);
   if(hour>=20)return window('ASIA_KZ','ICT Asia Range',20,24,true);

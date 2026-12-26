@@ -1,3 +1,4 @@
+import {isGoldHoliday} from '../app/src/main/assets/apps/shared/market-time.js';
 import {nextLiveBar} from '../app/src/main/assets/apps/mapping/js/ict-workspace/live-bar.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -22,7 +23,7 @@ test('chart-view updateActiveCandle tracks live price ticks into forming bar and
     remove() {}
   };
 
-  const context = {
+  const context = {isGoldHoliday,
     window: {
       LightweightCharts: { createChart: () => chart },
       addEventListener() {},
@@ -117,7 +118,7 @@ test('chart-view updateActiveCandle suppresses active candle synthesis during we
     remove() {}
   };
 
-  const context = {
+  const context = {isGoldHoliday,
     window: { LightweightCharts: { createChart: () => chart }, addEventListener() {}, removeEventListener() {} },
     document: { documentElement: { dataset: {} } },
     createIctCanvas: () => ({ update() {}, invalidate() {}, destroy() {} }),
@@ -143,4 +144,18 @@ test('chart-view updateActiveCandle suppresses active candle synthesis during we
   view.updateActiveCandle(4175.00, saturdayTimestampMs);
 
   assert.equal(updates.length, 0, 'Must not synthesize or update active candle on weekend');
+});
+
+test('chart-view rejects live samples in the Christmas closure and accepts the next open session', () => {
+  const updates=[];
+  const chart={applyOptions(){},addCandlestickSeries:()=>({setData(){},update:v=>updates.push({...v}),createPriceLine:()=>({}),removePriceLine(){}}),timeScale:()=>({fitContent(){}}),priceScale:()=>({applyOptions(){}}),remove(){}};
+  const context={isGoldHoliday,window:{LightweightCharts:{createChart:()=>chart},addEventListener(){},removeEventListener(){}},document:{documentElement:{dataset:{}}},createIctCanvas:()=>({update(){},invalidate(){},destroy(){}}),nextLiveBar:(prev,price,stamp,period,last,seed)=>nextLiveBar(prev,price,stamp,period,last,seed,stamp),Date};
+  vm.runInNewContext(read('apps/mapping/js/ict-workspace/chart-view.js').replace(/^import .*;\n/gm,'').replace(/export function/g,'function').replace(/export const/g,'const'),context);
+  const view=context.createPriceChart({});
+  view.draw({tf:'M15',candles:[{time:Date.parse('2026-12-24T18:30Z')/1000,open:100,high:102,low:99,close:101}]});
+  view.updateActiveCandle(105,Date.parse('2026-12-24T18:45Z'));
+  view.updateActiveCandle(106,Date.parse('2026-12-25T12:00Z'));
+  assert.equal(updates.length,0);
+  view.updateActiveCandle(107,Date.parse('2026-12-27T22:00Z'));
+  assert.equal(updates.length,1);assert.equal(updates[0].time,Date.parse('2026-12-27T22:00Z')/1000);
 });

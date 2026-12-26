@@ -17,7 +17,7 @@ function readSnapshotFallback(symbol, interval, limit = 300) {
       const safeInterval = String(interval || '').toLowerCase();
       const rows = parsed?.snapshots?.[`${safeSymbol}_${safeInterval}`];
       if (Array.isArray(rows) && rows.length) {
-        const values = rows.filter(row => validClosedRow(row, interval)).slice(0, limit).map(row => ({
+        const values = rows.filter(row => validClosedRow(row, interval, undefined, symbol)).slice(0, limit).map(row => ({
           datetime: new Date(Number(row.open_time) * 1000).toISOString().replace('.000Z', 'Z'),
           open: String(row.open),
           high: String(row.high),

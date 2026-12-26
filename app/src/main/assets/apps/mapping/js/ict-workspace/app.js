@@ -1,3 +1,4 @@
+import {isGoldHoliday} from '../../../shared/market-time.js';
 import {mountLiveStudio} from './live-studio.js';
 import {fourHours} from './live-structure.js';
 import {mountChartFullscreen} from './chart-fullscreen.js';
@@ -251,12 +252,12 @@ function isWeekendClosure(timeSec){
     return day===6||day===0;
   }
 }
-function filterCandles(values,closed){
+function filterCandles(values,closed,tf='M15'){
   if(!Array.isArray(values))return [];
   return values.filter(c=>{
     if(c?.amyfxSyntheticCurrent||c?.synthetic)return false;
     const t=timestamp(c.time??c.datetime??c.open_time);
-    return !isWeekendClosure(t);
+    return !isWeekendClosure(t) && !isGoldHoliday(t,{M1:60,M5:300,M15:900,H1:3600,H4:3600}[tf]||900);
   });
 }
 // Lenient fallback so one duplicate/odd provider row cannot blank the whole chart.
@@ -266,7 +267,8 @@ function lenientCandles(values){
   for(const c of values||[]){
     if(c?.amyfxSyntheticCurrent||c?.synthetic)continue;
     const t=timestamp(c.time??c.datetime??c.open_time);
-    if(isWeekendClosure(t) || t+({M1:60,M5:300,M15:900,H1:3600}[$('timeframe').value]||900)>Date.now()/1000)continue;
+    const duration={M1:60,M5:300,M15:900,H1:3600}[$('timeframe').value]||900;
+    if(isWeekendClosure(t) || isGoldHoliday(t,duration) || t+duration>Date.now()/1000)continue;
     const o={time:t,open:Number(c.open),high:Number(c.high),low:Number(c.low),close:Number(c.close)};
     if(Object.values(o).every(Number.isFinite)&&o.low>0)map.set(t,o);
   }
@@ -283,8 +285,8 @@ function draw(degraded=false){
   let result=null;
   const closed=!isGoldMarketOpen(Date.now()/1000);
   if(raw?.tf===tf&&raw.candles?.length){
-    const safeCandles=filterCandles(raw.candles,closed);
-    const safeContext=filterCandles(raw.context||[],closed);
+    const safeCandles=filterCandles(raw.candles,closed,tf);
+    const safeContext=filterCandles(raw.context||[],closed,'H1');
     try{
       result=analyzeChart({...raw,candles:safeCandles,context:safeContext,tf,now:Date.now()/1000,degraded:degraded||raw.degraded||false});
     }catch{
@@ -295,7 +297,7 @@ function draw(degraded=false){
     const rawCandles=context.amy.chartCandles[tf==='H4'?'H1':tf]
       .filter(c=>c.is_closed!==false && c.closed!==false && c.isClosed!==false)
       .map(c=>({...c,time:c.open_time}));
-    let candles=filterCandles(rawCandles,closed);
+    let candles=filterCandles(rawCandles,closed,tf);
     if(tf!=='H4'){
       try{candles=normalize(candles,tf,Date.now()/1000).candles;}
       catch{candles=lenientCandles(candles);}
@@ -347,7 +349,7 @@ function draw(degraded=false){
   if($('source')){
     const timeStr=new Date((result.lastHour?.time||result.sourceTime||last.time)*1000).toLocaleString('id-ID',{timeZone:'Asia/Makassar',hour12:false});
     if(closed){
-      const statusText=isWeekendClosure(Date.now()/1000)?'Pasar Tutup (Akhir Pekan)':'Pasar Tutup';
+      const statusText=isGoldHoliday(Date.now()/1000)?'Pasar Tutup (Hari Libur)':isWeekendClosure(Date.now()/1000)?'Pasar Tutup (Akhir Pekan)':'Pasar Tutup';
       $('source').textContent=`${statusText} · Candle Terakhir ${timeStr} WITA`;
     }else{
       $('source').textContent=result.fresh?'Candle terkini':'Referensi lama';
@@ -526,10 +528,10 @@ async function refresh(){
     if(id!==generation)return;
     const h1Context=tf==='H1'||tf==='H4'?response:(h1Loaded||{candles:[],degraded:true});
     const closed=!isGoldMarketOpen(Date.now()/1000);
-    const candles=filterCandles(response.candles,closed);
-    const contextCandles=filterCandles(h1Context.candles,closed);
+    const candles=filterCandles(response.candles,closed,tf);
+    const contextCandles=filterCandles(h1Context.candles,closed,'H1');
     if(m5Response?.candles?.length){
-      window.amyfxLastCandlesM5=filterCandles(m5Response.candles,closed);
+      window.amyfxLastCandlesM5=filterCandles(m5Response.candles,closed,'M5');
     }else if(tf==='M5'){
       window.amyfxLastCandlesM5=candles;
     }
@@ -556,7 +558,7 @@ async function refresh(){
     if(!raw||!raw.candles?.length){
       if(storedInfo?.candles&&storedInfo.candles.length>0){
         const closed=!isGoldMarketOpen(Date.now()/1000);
-        raw={candles:filterCandles(storedInfo.candles,closed),context:filterCandles(getStoredCandles('H1')||[],closed),tf,degraded:true};
+        raw={candles:filterCandles(storedInfo.candles,closed,tf),context:filterCandles(getStoredCandles('H1')||[],closed,'H1'),tf,degraded:true};
       }
     }
     if(raw)raw.degraded=true;
@@ -623,7 +625,7 @@ $('timeframe').addEventListener('change',()=>{
   const stored=getStoredCandles(newTf);
   if(stored&&stored.length>0){
     const closed=!isGoldMarketOpen(Date.now()/1000);
-    raw={candles:filterCandles(stored,closed),context:filterCandles(getStoredCandles('H1')||[],closed),tf:newTf,degraded:true};
+    raw={candles:filterCandles(stored,closed,newTf),context:filterCandles(getStoredCandles('H1')||[],closed,'H1'),tf:newTf,degraded:true};
   }else{
     raw=null;
   }
@@ -647,7 +649,7 @@ window.setTab(new URLSearchParams(location.search).get('route')||location.hash.s
 const initialStored=getStoredCandles($('timeframe')?.value||'M15');
 if(initialStored&&initialStored.length>0){
   const closed=!isGoldMarketOpen(Date.now()/1000);
-  raw={candles:filterCandles(initialStored,closed),context:filterCandles(getStoredCandles('H1')||[],closed),tf:$('timeframe')?.value||'M15',degraded:true};
+  raw={candles:filterCandles(initialStored,closed,$('timeframe')?.value||'M15'),context:filterCandles(getStoredCandles('H1')||[],closed,'H1'),tf:$('timeframe')?.value||'M15',degraded:true};
 }
 import('./details-persistence.js')
   .then(mod=>mod?.initDetailsPersistence?.())

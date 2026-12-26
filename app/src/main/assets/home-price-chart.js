@@ -1,3 +1,4 @@
+import {isGoldHoliday} from './apps/shared/market-time.js';
 import {analyze} from './apps/mapping/js/ict-workspace/engine.js';
 import {loadCandles} from './apps/mapping/js/ict-workspace/data.js';
 import {createPriceChart} from './apps/mapping/js/ict-workspace/chart-view.js';
@@ -111,6 +112,7 @@ function isWeekendClosure(timeSec) {
 }
 
 function isGoldMarketOpen(nowSeconds = Math.floor(Date.now() / 1000)) {
+  if(isGoldHoliday(nowSeconds))return false;
   try {
     const parts = new Intl.DateTimeFormat('en-US', {
       timeZone: 'America/New_York', hourCycle: 'h23', hour: '2-digit', minute: '2-digit', weekday: 'short'
@@ -134,22 +136,22 @@ function toTimestamp(time) {
   return Number.isFinite(ms) ? Math.floor(ms / 1000) : 0;
 }
 
-function filterCandles(values, closed) {
-  if (!closed || !Array.isArray(values)) return values || [];
+function filterCandles(values, closed, tf = 'M15') {
+  if (!Array.isArray(values)) return [];
   return values.filter(c => {
     if (c?.amyfxSyntheticCurrent || c?.synthetic) return false;
     const t = toTimestamp(c.time ?? c.datetime ?? c.open_time);
-    return !isWeekendClosure(t);
+    return !isGoldHoliday(t,{M1:60,M5:300,M15:900,H1:3600}[tf]||900) && !isWeekendClosure(t);
   });
 }
 
-function lenientCandles(values) {
+function lenientCandles(values, tf = 'M15') {
   const closed = !isGoldMarketOpen(Date.now() / 1000);
   const map = new Map();
   for (const c of values || []) {
     if (c?.amyfxSyntheticCurrent || c?.synthetic) continue;
     const t = toTimestamp(c.time ?? c.datetime ?? c.open_time);
-    if (closed && isWeekendClosure(t)) continue;
+    if (isGoldHoliday(t,{M1:60,M5:300,M15:900,H1:3600}[tf]||900) || isWeekendClosure(t)) continue;
     const o = { time: t, open: Number(c.open), high: Number(c.high), low: Number(c.low), close: Number(c.close) };
     if (Object.values(o).every(Number.isFinite) && o.low > 0) map.set(t, o);
   }
@@ -306,7 +308,7 @@ export function mountHomeChart(root) {
         chart:view.chart,
         series:view.series,
         getTf:()=>$('home-chart-tf')?.value||'M15',
-        getCandles:()=>filterCandles(raw?.candles||[],!isGoldMarketOpen(Date.now()/1000))
+        getCandles:()=>filterCandles(raw?.candles||[],!isGoldMarketOpen(Date.now()/1000),$('home-chart-tf')?.value||'M15')
       });
     }catch(_){}
   }
@@ -370,13 +372,13 @@ export function mountHomeChart(root) {
   function render(degraded=false){
     const tf=$('home-chart-tf').value;
     const closed=!isGoldMarketOpen(Date.now()/1000);
-    const safeCandles=filterCandles(raw?.candles||[],closed);
-    const safeContext=filterCandles(raw?.context||[],closed);
+    const safeCandles=filterCandles(raw?.candles||[],closed,tf);
+    const safeContext=filterCandles(raw?.context||[],closed,'H1');
     let result=null;
     try {
       result=analyze({...raw,candles:safeCandles,context:safeContext,tf,now:Date.now()/1000,degraded:degraded||raw?.degraded||false});
     } catch (_) {
-      const candles=lenientCandles(safeCandles);
+      const candles=lenientCandles(safeCandles,tf);
       result={candles,tf,plan:null,sourceTime:candles.at(-1)?.time||null,fresh:!raw?.degraded};
     }
     view.draw(result,null);
@@ -444,8 +446,8 @@ export function mountHomeChart(root) {
       }
       const actualContext = isH1 ? entry : (context || h1Cache || { candles: [], degraded: true });
       const closed=!isGoldMarketOpen(Date.now()/1000);
-      const safeEntryCandles=filterCandles(entry.candles,closed);
-      const safeContextCandles=filterCandles(actualContext.candles,closed);
+      const safeEntryCandles=filterCandles(entry.candles,closed,tf);
+      const safeContextCandles=filterCandles(actualContext.candles,closed,'H1');
       const next={candles:safeEntryCandles,context:safeContextCandles,tf,degraded:entry.degraded||actualContext.degraded};
       const result=analyze({...next,now:Date.now()/1000});
       const previous=raw?analyze({...raw,now:Date.now()/1000}):null;
@@ -482,7 +484,7 @@ export function mountHomeChart(root) {
           if (Array.isArray(parsed?.values) && parsed.values.length > 0) {
             const closed = !isGoldMarketOpen(Date.now() / 1000);
             raw = {
-              candles: filterCandles(parsed.values, closed),
+              candles: filterCandles(parsed.values, closed, newTf),
               context: raw?.context || h1Cache?.candles || [],
               tf: newTf,
               degraded: true
