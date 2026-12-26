@@ -405,18 +405,35 @@ function filters(kind, value, options, extra, title) {
     <button class="mi-icon" ${attr(extra)} aria-label="${title}" aria-pressed="${value === extra}">${icon(extra, value === extra)}</button></div>`;
 }
 
-function calendarGrid(ev) {
-  const released = Date.parse(ev.date) <= Date.now() && ev.actual;
+function resolveCalendarActual(ev, now = Date.now()) {
+  const ts = Date.parse(ev?.date);
+  if (!Number.isFinite(ts) || ts > now) return { value: '', preliminary: false, item: null };
+  if (ev.actual) return { value: ev.actual, preliminary: false, item: null };
+  const prelim = model.preliminary(ev, latestNewsItems, now);
+  if (prelim?.value) return { value: prelim.value, preliminary: true, item: prelim.item || null };
+  return { value: '', preliminary: false, item: null };
+}
+
+function calendarGrid(ev, now = Date.now()) {
+  const actual = resolveCalendarActual(ev, now);
+  const label = actual.preliminary ? 'Actual <small>(SM News)</small>' : 'Actual';
+  const rendered = ev.actual && !actual.preliminary ? escapeHtml(ev.actual) : actual.value ? escapeHtml(actual.value) : '—';
   return `<span class="mi-grid">
-    <span>Actual<strong>${released ? escapeHtml(ev.actual) : '—'}</strong></span>
+    <span>${label}<strong>${rendered}</strong></span>
     <span>Forecast<strong>${escapeHtml(ev.forecast || '—')}</strong></span>
     <span>Previous<strong>${escapeHtml(ev.previous || '—')}</strong></span>
   </span>`;
 }
 
 function agendaRow(ev) {
-  const due = Date.parse(ev.date) <= Date.now();
-  const result = due ? ev.actual ? ' · ' + escapeHtml(ev.actual) : ' · Hasil belum tersedia' : '';
+  const now = Date.now();
+  const due = Date.parse(ev.date) <= now;
+  const actual = due ? resolveCalendarActual(ev, now) : { value: '', preliminary: false };
+  const result = due
+    ? actual.value
+      ? ' · ' + escapeHtml(actual.value) + (actual.preliminary ? ' (SM News)' : '')
+      : ' · Hasil belum tersedia'
+    : '';
   return `<button class="mi-row" ${attr('event', ev.id)}><span class="mi-tile">${icon('calendar')}</span>
     <span class="mi-grow"><b>${escapeHtml(ev.title)}</b><small><i class="mi-dot ${escapeHtml(ev.impact)}"></i>${escapeHtml(ev.country)} · ${labelImpact(ev)}${result}</small></span>
     <b>${model.wita(Date.parse(ev.date))}</b>${icon('next')}</button>`;
@@ -426,13 +443,14 @@ function calendarHero(ev, now) {
   if (!ev) return '';
   const ts = Date.parse(ev.date);
   const scheduled = ts > now;
-  const wait = !scheduled && !ev.actual;
+  const actual = resolveCalendarActual(ev, now);
+  const wait = !scheduled && !actual.value;
   return `<button class="mi-hero mi-agenda" ${attr('event', ev.id)}>${artwork('watch')}
     <span class="mi-kicker">${escapeHtml(ev.country)} &nbsp;/&nbsp; Dampak ${labelImpact(ev)}${ev.source === 'telegram_news_feed' ? ' · Tentatif' : ''}</span>
     <strong class="mi-title">${escapeHtml(ev.title)}</strong>
-    <span class="mi-count"><strong ${scheduled ? `data-count="${ts}"` : ''}>${scheduled ? model.countdown(ev.date, now) : wait ? (now - ts > 60 * minute ? 'Belum tersedia' : 'Menunggu hasil') : 'Dirilis'}</strong>
+    <span class="mi-count"><strong ${scheduled ? `data-count="${ts}"` : ''}>${scheduled ? model.countdown(ev.date, now) : wait ? (now - ts > 60 * minute ? 'Belum tersedia' : 'Menunggu hasil') : actual.preliminary ? 'Laporan awal · SM News' : 'Dirilis'}</strong>
     <span>${icon('clock')} ${model.wita(ts)} WITA</span></span>
-    ${calendarGrid(ev)}</button>`;
+    ${calendarGrid(ev, now)}</button>`;
 }
 
 function dayTitle(key) {
@@ -612,15 +630,21 @@ function basisSheet() {
 
 function eventSheet(ev) {
   const now = Date.now(), ts = Date.parse(ev.date);
-  const due = ts <= now, released = due && ev.actual;
-  const link = model.related(ev, latestNewsItems)[0];
+  const due = ts <= now;
+  const actual = due ? resolveCalendarActual(ev, now) : { value: '', preliminary: false, item: null };
+  const released = due && Boolean(actual.value);
+  const link = actual.item || model.related(ev, latestNewsItems)[0];
   const lock = ev.country === 'USD' && ev.impact === 'high';
-  const diff = released ? model.difference(ev) : '';
-  const analysis = released && ev.country === 'USD' && ev.forecast && ev.actual ? analyzeMacroEvent(ev) : null;
-  const status = released ? diff || 'Actual tersedia' : due ? (now - ts > 60 * minute ? 'Hasil belum tersedia' : 'Menunggu data kalender') : model.countdown(ev.date, now);
+  const diff = released ? model.difference({ ...ev, actual: actual.value }) : '';
+  const analysis = due && ev.actual && ev.country === 'USD' && ev.forecast ? analyzeMacroEvent(ev) : null;
+  const status = released
+    ? (actual.preliminary ? `${diff ? diff + ' · ' : ''}Laporan awal SM News` : diff || 'Actual tersedia')
+    : due
+      ? (now - ts > 60 * minute ? 'Hasil belum tersedia' : 'Menunggu data kalender')
+      : model.countdown(ev.date, now);
   return `<h3>${escapeHtml(ev.title)}</h3>
     <p>${icon('clock')} ${dateLine(ev.date)} · Dampak ${labelImpact(ev)}</p>
-    <div class="mi-box">${calendarGrid(ev)}<div class="mi-result" ${due ? '' : `data-count="${ts}"`}>${escapeHtml(status)}</div></div>
+    <div class="mi-box">${calendarGrid(ev, now)}<div class="mi-result" ${due ? '' : `data-count="${ts}"`}>${escapeHtml(status)}</div></div>
     ${ev.revisions?.length ? '<p>Actual pertama '+escapeHtml(ev.firstActual)+' · Revisi '+ev.revisions.map(r=>escapeHtml(r.value)+' ('+dateLine(r.at)+')').join(' · ')+'</p>':''}
     ${ev.initialForecast && ev.initialForecast!==ev.forecast?'<p>Forecast awal '+escapeHtml(ev.initialForecast)+'</p>':''}
     ${link ? `<button class="mi-link" ${attr('story', newsId(link))}>Baca berita terkait ${icon('arrow')}</button>` : ''}

@@ -183,6 +183,14 @@
     }
     return {lo,step,values,poc:lo+poc*step,val:lo+a*step,vah:lo+z*step};
   }
+  function nyHour(sec){
+    const d=new Date(sec*1000),y=d.getUTCFullYear();
+    const mar1=Date.UTC(y,2,1)/1000,nov1=Date.UTC(y,10,1)/1000;
+    const dstStart=mar1+((7-new Date(mar1*1000).getUTCDay())%7+7)*86400+7*3600;
+    const dstEnd=nov1+((7-new Date(nov1*1000).getUTCDay())%7)*86400+6*3600;
+    const offset=sec>=dstStart&&sec<dstEnd?-4:-5;
+    return ((d.getUTCHours()+offset)%24+24)%24;
+  }
   function calculate({id,bars:b,step=300,param=14,source='',bin=.5,volumeType='belum terverifikasi'}){
     const out={lines:[],zones:[],note:''};
     if(!b.length && id!=='custom')return out;
@@ -260,10 +268,9 @@
       }
     }
     if(id==='AMD'){
-      const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'America/New_York',hour:'2-digit',hourCycle:'h23'});
       let hi,lo,start,d=0,complete=false;
       for(let i=0;i<=end;i++){
-        const x=b[i],h=+fmt.format(x.time*1000);
+        const x=b[i],h=nyHour(x.time);
         if(h>=20){
           if(h===20 && x.time%3600===0){start=x.time;hi=x.high;lo=x.low;d=0;complete=false}
           hi=Math.max(hi,x.high);lo=Math.min(lo,x.low);continue;
