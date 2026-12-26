@@ -1,23 +1,23 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.518/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.519/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Jurnal kini punya empat tab untuk Trade, Performa, Disiplin dan Catatan. Ketuk tombol + untuk mencatat trade, memindai MT5 atau membuat rencana sesi.",
-    "Ketuk statistik untuk menelusuri trade terkait. Panel Disiplin memisahkan pelanggaran dari trade yang belum dinilai.",
-    "Tampilan Berita, Kalender ekonomi dan Kompas Market diperbarui dengan detail event dan penggerak pasar emas."
+    "Kalender menyimpan laporan awal Actual saat berita berganti dan membedakannya dari Actual resmi.",
+    "Perhitungan indikator dioptimalkan tanpa mengubah hasil perhitungan fixture pengujian.",
+    "Pemrosesan hasil kalender menolak data ambigu atau satuan yang tidak sesuai."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.518/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.519/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950518,
-  "latest_version_name": "2.0.0-pro.518",
+  "latest_version_code": 950519,
+  "latest_version_name": "2.0.0-pro.519",
   "mandatory": false,
   "releaseDate": "2026-12-26",
   "release_notes": [
-    "Jurnal kini punya empat tab untuk Trade, Performa, Disiplin dan Catatan. Ketuk tombol + untuk mencatat trade, memindai MT5 atau membuat rencana sesi.",
-    "Ketuk statistik untuk menelusuri trade terkait. Panel Disiplin memisahkan pelanggaran dari trade yang belum dinilai.",
-    "Tampilan Berita, Kalender ekonomi dan Kompas Market diperbarui dengan detail event dan penggerak pasar emas."
+    "Kalender menyimpan laporan awal Actual saat berita berganti dan membedakannya dari Actual resmi.",
+    "Perhitungan indikator dioptimalkan tanpa mengubah hasil perhitungan fixture pengujian.",
+    "Pemrosesan hasil kalender menolak data ambigu atau satuan yang tidak sesuai."
   ],
-  "version": "2.0.0-pro.518",
-  "versionCode": 950518,
-  "sha256": "824a558a697292c436084ab196ef559db0f9b987f6d58b1c01d8c8ca087418fd"
+  "version": "2.0.0-pro.519",
+  "versionCode": 950519,
+  "sha256": "5c6c58920d3b92ca3b64194e09bd8e311d590f12f213c66a7f4275ee5736004f"
 }
