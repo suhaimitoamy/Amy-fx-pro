@@ -207,9 +207,9 @@
       out.note=v.some(ok)?'Volume · '+volumeType:'Volume tidak tersedia';
       line(out.note,v,'hist');line('MA '+param,smooth(v,param));return out;
     }
-    const tr=atr(b,14);
-    const swings=pivots(b,Math.min(param,Math.max(1,b.length)));
-    const p=alternating(swings);
+    const tr=['SNR','SND','NeoWave','Chart Pattern'].includes(id)?atr(b,14):[];
+    const swings=['Fibonacci','SNR','Elliott Wave','Chart Pattern'].includes(id)?pivots(b,Math.min(param,Math.max(1,b.length))):[];
+    const p=['Fibonacci','Elliott Wave','Chart Pattern'].includes(id)?alternating(swings):[];
     const end=b.length-1;
     const note=(txt)=>out.note=txt;
     if(id==='Fibonacci' && p.length>=2){

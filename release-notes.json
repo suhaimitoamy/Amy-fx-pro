@@ -1,4 +1,9 @@
 {
+  "2.0.0-pro.519": [
+    "Kalender menyimpan laporan awal Actual saat berita berganti dan membedakannya dari Actual resmi.",
+    "Perhitungan indikator dioptimalkan tanpa mengubah hasil perhitungan fixture pengujian.",
+    "Pemrosesan hasil kalender menolak data ambigu atau satuan yang tidak sesuai."
+  ],
   "2.0.0-pro.514": [
     "Jurnal kini punya empat tab untuk Trade, Performa, Disiplin dan Catatan. Ketuk tombol + untuk mencatat trade, memindai MT5 atau membuat rencana sesi.",
     "Ketuk statistik untuk menelusuri trade terkait. Panel Disiplin memisahkan pelanggaran dari trade yang belum dinilai.",

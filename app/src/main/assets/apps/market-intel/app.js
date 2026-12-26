@@ -303,12 +303,12 @@ function getCachedCalendar() {
   }
 }
 
-function saveCalendarToCache(events) {
+function saveCalendarToCache(events, fetchedAt = Date.now()) {
   try {
     if (Array.isArray(events) && events.length > 0) {
       const savedAt=Date.now();
       localStorage.setItem(RELEASE_CACHE_KEY,JSON.stringify({savedAt,events}));
-      localStorage.setItem(CALENDAR_CACHE_KEY, JSON.stringify({ savedAt, _fetchedAt:savedAt, events }));
+      localStorage.setItem(CALENDAR_CACHE_KEY, JSON.stringify({ savedAt:fetchedAt, _fetchedAt:fetchedAt, events }));
     }
   } catch (_) {}
 }
@@ -406,18 +406,20 @@ function filters(kind, value, options, extra, title) {
 }
 
 function resolveCalendarActual(ev, now = Date.now()) {
-  const ts = Date.parse(ev?.date);
-  if (!Number.isFinite(ts) || ts > now) return { value: '', preliminary: false, item: null };
-  if (ev.actual) return { value: ev.actual, preliminary: false, item: null };
-  const prelim = model.preliminary(ev, latestNewsItems, now);
-  if (prelim?.value) return { value: prelim.value, preliminary: true, item: prelim.item || null };
-  return { value: '', preliminary: false, item: null };
+  return model.calendarActual(ev, latestNewsItems, now);
+}
+
+function retainCalendarPreliminary(news = latestNewsItems, now = Date.now()) {
+  const retained = model.retainPreliminary(calendarEvents, news, now);
+  if (retained === calendarEvents) return;
+  calendarEvents = retained;
+  saveCalendarToCache(calendarEvents, calendarAt);
 }
 
 function calendarGrid(ev, now = Date.now()) {
   const actual = resolveCalendarActual(ev, now);
   const label = actual.preliminary ? 'Actual <small>(SM News)</small>' : 'Actual';
-  const rendered = ev.actual && !actual.preliminary ? escapeHtml(ev.actual) : actual.value ? escapeHtml(actual.value) : '—';
+  const rendered = actual.value ? (actual.preliminary ? escapeHtml(actual.value) : escapeHtml(ev.actual)) : '—';
   return `<span class="mi-grid">
     <span>${label}<strong>${rendered}</strong></span>
     <span>Forecast<strong>${escapeHtml(ev.forecast || '—')}</strong></span>
@@ -950,6 +952,7 @@ function loadNews() {
           }));
         } catch (_) {}
 
+        retainCalendarPreliminary(sortedNews);
         const hasNew = latestNewsItems.length && sortedNews.some(n => !latestNewsItems.some(old => newsId(old) === newsId(n)));
         if (hasNew && !pendingNewsId && (queued || openSheet || currentTab === 'news' && window.scrollY > 64)) queued = sortedNews;
         else { latestNewsItems = sortedNews; queued = null; }
@@ -990,7 +993,8 @@ function loadCalendar() {
         calendarAt = Date.now();
         isCalendarLive = true;
         calendarPending = false;
-        calendarEvents = model.mergeReleases(calendarEvents, rows, calendarAt);
+        calendarEvents = model.mergeReleases(calendarEvents, rows, calendarAt, latestNewsItems);
+        retainCalendarPreliminary(latestNewsItems, calendarAt);
         saveCalendarToCache(calendarEvents);
         return;
       } catch (_) {
@@ -1066,6 +1070,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     calendarAt=Number(cache?.savedAt||cache?._fetchedAt||history?.savedAt)||0;
     const news = stored(NEWS_CACHE_KEY);
     latestNewsItems = Array.isArray(news?.items) ? news.items.filter(Boolean).map(prepareNewsItem) : [];
+    retainCalendarPreliminary();
     lastSync = Date.parse(news?.updated) || 0;
     const bookmarks = stored(savedKey), seen = stored(readKey);
     saved = Array.isArray(bookmarks) ? bookmarks.filter(Boolean).map(prepareNewsItem) : [];

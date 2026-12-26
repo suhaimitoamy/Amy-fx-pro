@@ -174,3 +174,15 @@ test('real pack adapter trims a running H1 to the requested M5 cursor on rewind 
     }
   }
 });
+
+test('AMD marks the NY 20:00–00:00 window in EST and EDT; incomplete windows are not asserted',()=>{
+  for(const utc of ['2026-12-21T01:00:00Z','2027-03-15T00:00:00Z','2027-11-08T01:00:00Z']){
+    const t=Date.parse(utc)/1000;
+    const bars=Array.from({length:49},(_,i)=>({time:t+i*300,open:101,high:102,low:100,close:101}));
+    const get=b=>calculate({id:'AMD',bars:b,param:14,step:300}).zones.filter(z=>z.name==='Akumulasi');
+    const z=get(bars);
+    assert.equal(z.length,1);assert.deepEqual([z[0].at,z[0].lo,z[0].hi],[48,100,102]);
+    assert.equal(get(bars.filter((_,i)=>i!==20)).length,0);
+    assert.equal(get(bars.slice(1)).length,0);
+  }
+});

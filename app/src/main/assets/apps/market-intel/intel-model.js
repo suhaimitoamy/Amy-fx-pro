@@ -63,18 +63,55 @@ export function related(ev, news) {
 
 export function preliminary(ev, items, now) {
   const ts = Date.parse(ev.date);
-  if (ev.actual || now < ts || !Number.isFinite(ts)) return null;
+  if (ev.actual || ev.source === 'telegram_news_feed' || now < ts || !Number.isFinite(ts)) return null;
+  const matches = [];
   for (const item of related(ev, items)) {
     const time = Date.parse(item.time);
     if (time < ts || time > Math.min(now, ts + 45 * MINUTE)) continue;
     const text = item.textOriginal || item.text;
-    const period = ev.title.match(/\b([myq])\/\1\b/i);
+    const period = ev.title.match(/\b([myq])[/o]\1\b/i);
     if (period && !new RegExp(period[1] + '[/o]' + period[1], 'i').test(text)) continue;
+    if (topic(ev.title) === 'PCE' && /\b(?:price index|deflator|inflation)\b/i.test(ev.title) &&
+        (/\b(?:spending|outlays|income)\b/i.test(text) || !/\b(?:price index|deflator|inflation|core pce)\b/i.test(text))) continue;
     if ((text.match(/\bactual\b/gi) || []).length !== 1 || topics.filter(([, r]) => r.test(text)).length !== 1) continue;
     const number = text.match(/\bactual\s*[:=]?\s*([-+]?\d+(?:[.,]\d+)?\s*[%KMB]?)(?![\d.,a-z])/i);
-    if (number && !/^\d{4}$/.test(number[1].trim())) return { value: number[1].trim(), item };
+    if (!number || /^\d{4}$/.test(number[1].trim())) continue;
+    const value = number[1].trim();
+    const expectedUnit = String(ev.forecast || ev.previous || '').trim().match(/[%KMB]$/i)?.[0].toUpperCase();
+    const actualUnit = value.match(/[%KMB]$/i)?.[0].toUpperCase();
+    if (expectedUnit && actualUnit !== expectedUnit) continue;
+    matches.push({value, item});
   }
-  return null;
+  return matches.length && new Set(matches.map(x=>x.value)).size === 1 ? matches[0] : null;
+}
+
+function storedPreliminary(ev, now) {
+  const record = ev.preliminaryActual, ts = Date.parse(ev.date), seen = Date.parse(record?.publishedAt);
+  return record && record.eventId === ev.id && numericResult(record.value) && Number.isFinite(ts) &&
+    Number.isFinite(seen) && ts <= seen && seen <= Math.min(now, ts + 45 * MINUTE) ? record : null;
+}
+
+// Store the news estimate separately: it must never become an official Actual or a Kompas signal.
+export function retainPreliminary(events, news, now) {
+  let changed = false;
+  const rows = events.map(ev => {
+    if (ev.actual || ev.source === 'telegram_news_feed' || !ev.id || storedPreliminary(ev, now)) return ev;
+    const match = preliminary(ev, news, now);
+    if (!match) return ev;
+    changed = true;
+    return {...ev, preliminaryActual:{eventId:ev.id,value:match.value,publishedAt:match.item.time,evidenceId:String(match.item.id ?? '')}};
+  });
+  return changed ? rows : events;
+}
+
+export function calendarActual(ev, news, now) {
+  const ts = Date.parse(ev?.date);
+  if (!Number.isFinite(ts) || ts > now) return {value:'',preliminary:false,item:null};
+  if (numericResult(ev.actual)) return {value:String(ev.actual),preliminary:false,item:null};
+  const stored = storedPreliminary(ev, now);
+  if (stored) return {value:stored.value,preliminary:true,item:news.find(n=>stored.evidenceId && String(n.id)===stored.evidenceId) || null};
+  const match = preliminary(ev, news, now);
+  return match ? {value:match.value,preliminary:true,item:match.item} : {value:'',preliminary:false,item:null};
 }
 
 export function calendarRows(rows) {

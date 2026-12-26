@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { distinctStories, terms, sourceLink, calendarRows, preliminary, newsLock, countdown, difference, dayKey, startOfDay, related, recentQuotes } from '../app/src/main/assets/apps/market-intel/intel-model.js';
+import { distinctStories, terms, sourceLink, calendarRows, preliminary, retainPreliminary, calendarActual, mergeReleases, newsLock, countdown, difference, dayKey, startOfDay, related, recentQuotes } from '../app/src/main/assets/apps/market-intel/intel-model.js';
 import '../app/src/main/assets/apps/market-intel/kompas-engine.js';
 
 const now = Date.parse('2026-06-12T16:00:00Z');
@@ -82,4 +82,54 @@ test('A duplicated post collapses only on the same WITA day, updated figures sta
   const rows = distinctStories([item, {...item, time:date(19)}, {...item,text:'Core CPI m/m Actual 0.5%'}, {...item,time:date(-1)}]);
   assert.equal(rows.length,3);
   assert.equal(rows[0],item);
+});
+
+
+test('Preliminary result survives news rotation and cache reopen without changing official Actual', () => {
+  const row=calendarRows([cpi])[0];
+  const news={id:'p1',time:date(-1),text:'US Core CPI m/m Actual: 0.4% Forecast 0.3%'};
+  const recorded=retainPreliminary([row],[news],now);
+  assert.equal(recorded[0].actual,'');
+  assert.equal(recorded[0].preliminaryActual.value,'0.4%');
+  const recovered=mergeReleases(calendarRows(JSON.parse(JSON.stringify(recorded))),[row],now+60*60000);
+  assert.deepEqual(calendarActual(recovered[0],[],now+60*60000),{value:'0.4%',preliminary:true,item:null});
+  assert.equal(AmyKompasEngine.evaluateReleasedEvent(recovered[0],now),null);
+  const official=mergeReleases(recovered,[{...row,actual:'0%'}],now+61*60000);
+  assert.deepEqual(calendarActual(official[0],[],now+61*60000),{value:'0%',preliminary:false,item:null});
+  assert.equal(calendarActual({...row,date:date(1),actual:'0%'} ,[news],now).value,'');
+});
+test('Reject ambiguous, mismatched-unit and spending stories for a PCE price release', () => {
+  const pce=calendarRows([{...cpi,title:'PCE Price Index m/m'}])[0];
+  const story=text=>({time:date(-1),text});
+  const good=story('US PCE Price Index m/m Actual: 0.1%');
+  assert.equal(preliminary(pce,[good],now).value,'0.1%');
+  for(const text of ['US PCE spending m/m Actual: 0.4%', 'US PCE Price Index m/m Actual: 0.1K', 'US PCE Price Index y/y Actual: 3.8%']){
+    assert.equal(preliminary(pce,[story(text)],now),null);
+  }
+  assert.equal(preliminary(pce,[good,story('US PCE Price Index m/m Actual: 0.2%')],now),null);
+});
+
+test('Market Intel app persists the preliminary cache without refreshing calendar freshness', async () => {
+  const {readFileSync}=await import('node:fs');
+  const {createContext,runInContext}=await import('node:vm');
+  const model=await import('../app/src/main/assets/apps/market-intel/intel-model.js');
+  const storage=new Map();
+  const ctx=createContext({window:{},document:{querySelector(){return null},addEventListener(){}},
+    localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},
+    __model:model,__ev:cpi,__now:now,__news:{id:'p1',time:date(-1),text:'US Core CPI m/m Actual: 0.4%'}});
+  runInContext(readFileSync(new URL('../app/src/main/assets/apps/market-intel/app.js',import.meta.url),'utf8'),ctx);
+  const capture=runInContext(`model=__model; calendarEvents=model.calendarRows([__ev]); calendarAt=__now-300000;
+    latestNewsItems=[__news]; retainCalendarPreliminary(latestNewsItems,__now);
+    calendarGrid(calendarEvents[0],__now)`,ctx);
+  assert.match(capture,/0\.4%/);assert.match(capture,/SM News/);
+  const cache=JSON.parse(storage.get('amy_economic_calendar_v1'));
+  assert.equal(cache.savedAt,now-300000);assert.equal(cache.events[0].actual,'');
+  ctx.__cached=cache.events;
+  const reopened=runInContext(`latestNewsItems=[]; calendarEvents=model.mergeReleases(model.calendarRows(__cached),[],__now+3600000);
+    calendarGrid(calendarEvents[0],__now+3600000)`,ctx);
+  assert.match(reopened,/0\.4%/);assert.match(reopened,/SM News/);
+  const official=runInContext(`calendarEvents=model.mergeReleases(calendarEvents,[{...calendarEvents[0],actual:'0%'}],__now+3600001);
+    calendarGrid(calendarEvents[0],__now+3600001)`,ctx);
+  assert.match(official,/<strong>0%<\/strong>/);assert.doesNotMatch(official,/SM News/);
+  assert.doesNotMatch(runInContext(`calendarGrid({...calendarEvents[0],date:new Date(__now+86400000).toISOString(),actual:'99%'},__now)`,ctx),/99%/);
 });
