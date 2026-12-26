@@ -1,23 +1,23 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.519/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.520/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Kalender menyimpan laporan awal Actual saat berita berganti dan membedakannya dari Actual resmi.",
-    "Perhitungan indikator dioptimalkan tanpa mengubah hasil perhitungan fixture pengujian.",
-    "Pemrosesan hasil kalender menolak data ambigu atau satuan yang tidak sesuai."
+    "Mapping Live dan Candle Replay menampilkan fase market, struktur dan alasan per timeframe.",
+    "Level PWH/PWL memerlukan data minggu sebelumnya yang lengkap. Pemulihan struktur setelah refresh diperbaiki.",
+    "Custom Indicator mendukung sebagian Pine Script v5 dan v6. Tempel source, periksa pratinjau dan atur input langsung di chart."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.519/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.520/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950519,
-  "latest_version_name": "2.0.0-pro.519",
+  "latest_version_code": 950520,
+  "latest_version_name": "2.0.0-pro.520",
   "mandatory": false,
   "releaseDate": "2026-12-26",
   "release_notes": [
-    "Kalender menyimpan laporan awal Actual saat berita berganti dan membedakannya dari Actual resmi.",
-    "Perhitungan indikator dioptimalkan tanpa mengubah hasil perhitungan fixture pengujian.",
-    "Pemrosesan hasil kalender menolak data ambigu atau satuan yang tidak sesuai."
+    "Mapping Live dan Candle Replay menampilkan fase market, struktur dan alasan per timeframe.",
+    "Level PWH/PWL memerlukan data minggu sebelumnya yang lengkap. Pemulihan struktur setelah refresh diperbaiki.",
+    "Custom Indicator mendukung sebagian Pine Script v5 dan v6. Tempel source, periksa pratinjau dan atur input langsung di chart."
   ],
-  "version": "2.0.0-pro.519",
-  "versionCode": 950519,
-  "sha256": "5c6c58920d3b92ca3b64194e09bd8e311d590f12f213c66a7f4275ee5736004f"
+  "version": "2.0.0-pro.520",
+  "versionCode": 950520,
+  "sha256": "160ec2529a384197b570e088eefd6f52bb8fa39ffe84d40dfca893c79331e4a1"
 }
