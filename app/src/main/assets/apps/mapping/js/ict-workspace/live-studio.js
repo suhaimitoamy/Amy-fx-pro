@@ -28,7 +28,7 @@ const button=(k,label,content=label)=>`<button type="button" data-r="${k}" aria-
 const icon=(k,label,key=k)=>button(k,label,svg(key));
 const titles={map:'Mapping Live',draw:'Alat gambar',editor:'Properti objek',tree:'Daftar objek',tf:'Timeframe',layers:'Layer chart',more:'Lainnya'};
 const times={H4:'4j',H1:'1j',M15:'15m',M5:'5m'};
-const roles={H4:'Arah utama',H1:'Struktur intraday',M15:'Area pantau',M5:'Konfirmasi'};
+const roles={H4:'Arah utama',H1:'Struktur intraday',M15:'Area pantau',M5:'Reaksi lokal'};
 const localTime=t=>new Date(t*1000).toLocaleString('id-ID',{timeZone:'Asia/Makassar',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})+' WITA';
 const row=(name,value)=>`<div class="lv-row"><span>${name}</span><strong>${value}</strong></div>`;
 const pill=(dir,label)=>`<span class="lv-tone" data-dir="${dir}">${label}</span>`;
@@ -39,26 +39,20 @@ function describe(v,selected){
   const {tf,dir,range:r,event:e,pct}=v;
   const area=pct==null?'':pct>100?'Di atas range':pct<0?'Di bawah range':pct>50?'Premium':pct<50?'Discount':'Equilibrium';
   const s=window.AmyAdaptivePlaybook;
-  const ready=s?.decision?.fresh && !['DAILY_GUARD','CLOSED','NEWS_LOCK','INVALIDATED','MISSED'].includes(s.decision.code);
-  const direction=dir>0?'naik':dir<0?'turun':'belum jelas';
-  const note={H4:v.guard?'Struktur utama '+direction+'. Swing di '+price(v.guard)+' menjadi acuan perubahan arah.':'Tunggu swing mayor untuk membaca arah besar.',
-    H1:ready && dir && s.structure?.h4?.dir ? (dir===s.structure.h4.dir?
-      'H1 searah dengan H4. Lihat lokasi harga pada M15.':
-      'Pergerakan H1 berlawanan dengan H4. Ini bisa menjadi koreksi intraday.'):'Arah intraday '+direction+'. Tunggu konfirmasi arah utama pada H4.',
-    M15:ready && s.poi && !s.position?'Area pantau live '+s.poi.kind+' di '+band(s.poi)+'. Periksa konfirmasi M5 pada Setup.':
-      'Struktur lokal '+direction+'. Buka Setup untuk memeriksa apakah ada area yang memenuhi syarat.',
-    M5:ready && s.plan?'MSS M5 di '+price(s.plan.level)+'. Lihat status retracement di Setup.':
-      'Perubahan struktur lokal perlu diperiksa bersama sentuhan POI dan displacement di Setup.'}[tf];
+  const c=v.context;
+  const note=c.phase+' · '+c.reason;
   let html=`<div class="lv-intro"><small>${roles[tf]} · ${tf}</small>
-    <div>${pill(dir,side(dir))} <span>${v.trend}</span></div><p>${note}</p></div>`;
-  if(e)html+=row(e.type+' '+tf,pill(e.dir,side(e.dir))+' · '+price(e.level));
-  if(Number.isFinite(v.guard))html+=row('Swing terlindungi',price(v.guard));
+    <div>${pill(dir,side(dir))} <span>${c.detail}</span></div><p>${note}</p><small>${s?.context?.narrative||''}</small></div>`;
+  if(e)html+=row(e.type+' '+tf+' · '+c.impulse,pill(e.dir,side(e.dir))+' · '+price(e.level));
+  if(Number.isFinite(v.guard))html+=row(dir>0?'Protected Low':'Protected High',price(v.guard));
+  if(c.candidates.length)html+=row('Kandidat',c.candidates.map(p=>p.kind+' '+price(p.price)).join(' · '));
+  if(c.ote)html+=row('OTE '+tf,c.ote.map(price).join(' – '));
   if(!r || r.broken)html+=`<p class="lv-wait">${r?'Range ditembus oleh penutupan candle.':'Range belum terbentuk.'} Menunggu pasangan swing mayor baru.</p>`;
   else {
     html+=`<h3>Range terkunci · ${tf}</h3>`+row('ERL · '+edgeName(r.high),price(r.hi))+
       `<div class="lv-meter"><i style="left:${Math.max(0,Math.min(100,pct))}%"></i></div>`+
       row(area+' · '+pct.toFixed(0)+'%','EQ '+price(r.eq))+row('ERL · '+edgeName(r.low),price(r.lo));
-    if(v.dol)html+=row('Tujuan struktur',v.dol.name+' · '+price(v.dol.price));
+    if(v.dol&&c.valid&&s?.decision?.fresh)html+=row('Potensi DOL',v.dol.name+' · '+price(v.dol.price));
     html+=`<h3>IRL · Zona di dalam range</h3>`;
     if(!v.zones.length)html+='<p>Belum ada OB, FVG, BB atau IFVG di dalam range ini.</p>';
     for(const z of v.zones){
@@ -69,6 +63,13 @@ function describe(v,selected){
       if(on)html+=`<p>Terbentuk ${localTime(z.formed)} · ${z.kind==='BB'?'OB berbalik setelah sweep':z.kind==='IFVG'?'FVG ditembus dan berbalik':z.kind==='OB'?'Order block':'Fair value gap'}. ${z.touch?'Sentuhan pada '+localTime(z.touch)+'.':''}</p>`;
     }
     if(v.minor.length)html+='<h3>Likuiditas minor</h3>'+v.minor.slice(0,3).map(p=>row(p.label,price(p.price))).join('');
+  }
+  if(s?.context){
+    html+='<details><summary>Level sesi dan periode</summary>';
+    for(const p of s.context.sessions)html+=row(p.label,price(p.price)+(p.used?' · terambil':''));
+    if(!s.context.weekSource)html+=row('PWH / PWL','Tidak tersedia');
+    if(!s.context.levels.pdh)html+=row('PDH / PDL','Tidak tersedia');
+    html+='</details>';
   }
   if(v.sweeps.length)html+='<h3>Sweep terakhir</h3>'+v.sweeps.slice(0,2).map(p=>row(p.label+' · '+price(p.price),localTime(p.at))).join('');
   return html+`<small>Penutupan terakhir · ${localTime(v.end)}</small>`;
@@ -190,10 +191,15 @@ export function mountLiveStudio(view){
       if(!ok)waiting=true;
     }
   }
+  function currentView(quote){
+    const context=window.AmyAdaptivePlaybook?.context;
+    if(frame&&context?.view&&context.frames[tf]?.end===frame.bars.at(-1)?.t+frame.sec)return context.view(tf,quote);
+    return frame?.view(quote);
+  }
   function renderFrame(){
     const el=id('lv-read');
-    const v=frame?.view(px??frame.bars.at(-1).c);
-    const html=describe(v,selected);
+    const v=currentView(px??frame?.bars.at(-1)?.c);
+    const html=(frame?.cacheFailed?'<p>Histori lokal gagal disimpan.</p>':'')+describe(v,selected);
     if(el.lastMarkup!==html){el.innerHTML=html;el.lastMarkup=html;}
   }
   function switchTab(next){
@@ -362,7 +368,7 @@ export function mountLiveStudio(view){
       const useLast=closed && tf==='H4' && result.lastHour?.time>result.candles.at(-1)?.time+10800;
       base=result.candles.at(closed && !useLast?-2:-1)?.close;
       id('lv-empty').hidden=true;
-      return {paint:args=>window.AmyIndicators?.ict(c)!==false && paintStructure(frame?.view(px??base),hits,selected,args)};
+      return {paint:args=>window.AmyIndicators?.ict(c)!==false && paintStructure(currentView(px??base),hits,selected,args)};
     },
     quote(value){
       px=value;

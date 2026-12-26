@@ -894,7 +894,7 @@
 
   CandleChart.prototype.setCandles = function (candles, fit) {
     var safe = (Array.isArray(candles) ? candles : []).map(function (candle) {
-      return { time: Number(candle.time), open: Number(candle.open), high: Number(candle.high), low: Number(candle.low), close: Number(candle.close), ...(Number.isFinite(candle.volume)?{volume:candle.volume}:{}) };
+      return { ...(Number.isFinite(candle.lastSourceTime)?{lastSourceTime:candle.lastSourceTime}:{}),time: Number(candle.time), open: Number(candle.open), high: Number(candle.high), low: Number(candle.low), close: Number(candle.close), ...(Number.isFinite(candle.volume)?{volume:candle.volume}:{}) };
     }).filter(function (candle) {
       return [candle.time, candle.open, candle.high, candle.low, candle.close].every(Number.isFinite);
     }).sort(function (a, b) { return a.time - b.time; });

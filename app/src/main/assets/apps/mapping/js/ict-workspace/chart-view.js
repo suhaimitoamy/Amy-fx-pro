@@ -537,7 +537,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
         if (surface) {
           surface.options.timeframeSeconds = { M5:300, M15:900, H1:3600, H4:14400 }[result.tf];
           surface.candles = activeBar ? [...cs,activeBar] : cs.slice();
-          window.AmyIndicators?.update(surface,cs);
+          window.AmyIndicators?.update(surface,surface.candles);
           surface.scheduleDrawingSync();
         }
         series.setData(result.candles);
@@ -564,8 +564,11 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
           badge.style.cssText='position:absolute;bottom:36px;left:8px;z-index:4;pointer-events:none;background:#152941;color:#eef6ff;padding:4px 7px;border-radius:6px';
           element.append(badge);
         }
-        badge.textContent='PDH/PDL · Data belum tersedia';
-        badge.hidden=!activeLayers.pdhl || !!indicators?.keyLevels?.previousSession;
+        const missing=[];
+        if(activeLayers.pdhl&&!indicators?.keyLevels?.previousSession)missing.push('PDH/PDL');
+        if(activeLayers.pwhl&&!Number.isFinite(indicators?.keyLevels?.pwh))missing.push('PWH/PWL');
+        badge.textContent=missing.join(' · ')+' · Data belum tersedia';
+        badge.hidden=!missing.length;
       }
 
       ict?.update(presentation ? { ...presentation, layers: activeLayers, indicators, candles: result.candles, tf: result.tf } : null);
@@ -751,6 +754,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
       activeBar = next;
       if (surface) {
         surface.candles = [...cs,activeBar];
+        window.AmyIndicators?.tick(surface);
         surface.scheduleDrawingSync();
       }
 

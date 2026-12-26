@@ -103,6 +103,8 @@
           if(ticket!==seq) return;
           chart.options.timeframeSeconds=root.AmyPracticeCore.timeframeSeconds(timeframe);
           chart.setWatermark('XAU/USD · '+timeframe);
+          chart.indicatorSource=p.sourceId;
+          chart.indicatorBase=root.AmyPracticeCore.timeframeSeconds(result.sourceTimeframe);
           chart.setDrawingTimeBoundary(p.cursor);
           chart.setCandles(result.candles,!['advance','previous'].includes(p.reason));
         }catch(_){

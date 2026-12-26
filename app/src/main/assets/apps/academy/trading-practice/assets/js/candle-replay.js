@@ -1665,6 +1665,8 @@
         secondaryVisibleCandles = (res && res.candles) ? res.candles : [];
         sec.options.timeframeSeconds = core.timeframeSeconds(targetTf) || 3600;
         sec.setWatermark('XAU/USD · ' + targetTf);
+        sec.indicatorSource=replay.sourceId;
+        sec.indicatorBase=core.timeframeSeconds(res?.sourceTimeframe);
         sec.setDrawingTimeBoundary(replay.cursor);
         var shouldFrame = reason === 'split-open' || reason === 'tf2' || reason === 'start' || reason === 'seek';
         sec.setCandles(secondaryVisibleCandles, shouldFrame);
@@ -1960,6 +1962,8 @@
         executionBar = payload.baseCandle || currentBar();
         chart.options.timeframeSeconds = core.timeframeSeconds(payload.timeframe) || 900;
         chart.setWatermark('XAU/USD · ' + payload.timeframe + (payload.isIntraBar ? (' (' + payload.effectiveStepTimeframe + ')') : ''));
+        chart.indicatorSource=payload.sourceId;
+        chart.indicatorBase=core.timeframeSeconds(payload.sourceTimeframe);
         chart.setDrawingTimeBoundary(payload.cursor);
         chart.setCandles(visibleCandles, payload.reason === 'start' || payload.reason === 'timeframe' || payload.reason === 'seek');
 

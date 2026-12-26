@@ -18,13 +18,15 @@ export function normalize(input, tf, now) {
   for (const raw of input || []) {
     const c = { time: timestamp(raw.time ?? raw.datetime ?? raw.open_time),
       open: Number(raw.open), high: Number(raw.high), low: Number(raw.low), close: Number(raw.close) };
-    if (raw.isClosed === false || raw.closed === false || raw.synthetic || raw.amyfxSyntheticCurrent ||
+    if (raw.is_closed === false || raw.isClosed === false || raw.closed === false || raw.synthetic || raw.amyfxSyntheticCurrent ||
         !Object.values(c).every(Number.isFinite) || c.time <= 0 || c.low <= 0 ||
         c.high < Math.max(c.open, c.close, c.low) || c.low > Math.min(c.open, c.close) ||
         isGoldHoliday(c.time,duration) || c.time + duration > now - 10) { rejected++; continue; }
-    if (seen.has(c.time) && JSON.stringify(seen.get(c.time)) !== JSON.stringify(c)) {
+    if (seen.has(c.time) && ['open','high','low','close'].some(k=>seen.get(c.time)[k]!==c[k])) {
       throw new Error('Candle duplikat memiliki OHLC berbeda');
     }
+    const volume=raw.volume??raw.volume_tick;
+    if(volume!=null&&volume!==''&&Number.isFinite(+volume)&&+volume>=0)c.volume=+volume;
     seen.set(c.time, c);
   }
   return { candles: [...seen.values()].sort((a,b) => a.time-b.time), rejected };

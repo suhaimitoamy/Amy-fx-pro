@@ -1,8 +1,9 @@
 import {ReplayFrame,periods} from '../../../academy/trading-practice/assets/js/replay-structure.js';
+import {isGoldHoliday} from '../../../shared/market-time.js';
 import {normalize} from './engine.js';
 
 function combine(group){
-  return {time:group[0].time,open:group[0].open,close:group.at(-1).close,
+  return {...(group.every(b=>Number.isFinite(b.volume))?{volume:group.reduce((s,b)=>s+b.volume,0)}:{}),time:group[0].time,open:group[0].open,close:group.at(-1).close,
     high:Math.max(...group.map(c=>c.high)),low:Math.min(...group.map(c=>c.low))};
 }
 
@@ -31,7 +32,7 @@ function valid(c,tf,now){
   return c && [c.time,c.open,c.high,c.low,c.close].every(Number.isFinite)
     && c.time>0 && c.time%periods[tf]===0 && c.time+periods[tf]<=now
     && c.low>0 && c.low<=Math.min(c.open,c.close) && c.high>=Math.max(c.open,c.close)
-    && !c.synthetic && !c.amyfxSyntheticCurrent && c.closed!==false && c.isClosed!==false;
+    && !isGoldHoliday(c.time,periods[tf]) && c.is_closed!==false && !c.synthetic && !c.amyfxSyntheticCurrent && c.closed!==false && c.isClosed!==false;
 }
 const equal=(a,b)=>a.time===b.time && a.open===b.open && a.high===b.high && a.low===b.low && a.close===b.close;
 export class LiveFrames {
@@ -40,34 +41,53 @@ export class LiveFrames {
     this.storage=storage;
   }
   update(tf,rows,now=Date.now()/1000){
-    const bars=rows.filter(c=>valid(c,tf,now));
+    const bars=[...new Map(rows.filter(c=>valid(c,tf,now)).map(c=>[c.time,c])).values()].sort((a,b)=>a.time-b.time);
     if(!bars.length) return null;
     const key='amyfx.live.structure.v1.'+tf;
     let state=this.frames.get(tf);
     if(!state){
-      state={frame:new ReplayFrame(tf),bars:[]};
+      state={frame:new ReplayFrame(tf),bars:[],base:null};
       try{
         const cache=JSON.parse(this.storage.getItem(key));
-        if(Array.isArray(cache)) state.bars=cache.filter(c=>valid(c,tf,now));
+        const rows=Array.isArray(cache)?cache:cache?.rows;
+        if(Array.isArray(rows)){
+          state.bars=rows.filter(c=>valid(c,tf,now));
+          if(cache.version===2&&cache.base?.tf===tf&&cache.base.bars?.at(-1)?.t<state.bars[0]?.time)state.base=cache.base;
+        }
       }catch{}
       this.frames.set(tf,state);
     }
     const start=bars[0].time,end=bars.at(-1).time;
-    const prefix=state.bars.at(-1)?.time>=start && state.bars.at(-1).time<=end ?
+    if(start<=state.base?.bars.at(-1)?.t)state.base=null;
+    const prefix=state.bars.at(-1)?.time<=end ?
       state.bars.filter(c=>c.time<start) : [];
     const merged=prefix.concat(bars);
     let skip=state.frame.count?state.bars.length:0;
     if(skip>merged.length || !state.bars.every((c,i)=>merged[i] && equal(c,merged[i]))){
-      state.frame=new ReplayFrame(tf);
       skip=0;
     }
+    const restore=()=>{
+      const f=new ReplayFrame(tf);
+      if(state.base){
+        Object.assign(f,JSON.parse(JSON.stringify(state.base)));
+        f.seen={high:new Set(f.seen.high),low:new Set(f.seen.low)};
+      }
+      return f;
+    };
+    if(!skip)state.frame=restore();
     for(let i=skip;i<merged.length;i++){
       const {time:t,open:o,high:h,low:l,close:c}=merged[i];
       state.frame.push({t,o,h,l,c});
     }
     if(skip!==merged.length){
-      state.bars=merged.slice(-2400);
-      try{this.storage.setItem(key,JSON.stringify(state.bars));}catch{}
+      const drop=Math.max(0,merged.length-2400);
+      if(drop){
+        const base=restore();
+        for(const {time:t,open:o,high:h,low:l,close:c} of merged.slice(0,drop))base.push({t,o,h,l,c});
+        state.base={...base,seen:{high:[...base.seen.high],low:[...base.seen.low]}};
+      }
+      state.bars=merged.slice(drop);
+      try{this.storage?.setItem(key,JSON.stringify({version:2,rows:state.bars,base:state.base}));}catch{state.frame.cacheFailed=true;}
     }
     return state.frame;
   }
@@ -98,7 +118,7 @@ export function paintStructure(v,hits,selected,{ctx,y,leftAt,line,label,plotBott
   }
   if(layers.idm && !inTrade) for(const p of v.minor.slice(0,3)) line(p.price,p.label+' minor',neutral,p.time,null,true);
   const e=v.event;
-  if(layers.structure && e && !inTrade) line(e.level,e.type+' '+v.tf,color(e.dir),e.from,e.time);
+  if(layers.structure && e && !inTrade) line(e.level,e.type+' '+v.tf+(e.displacement?' · D':''),color(e.dir),e.from,e.time);
   const zones=v.zones.filter(z=>['IFVG','BB'].includes(z.kind)?layers.inverse:layers.poi);
   const picked=zones.find(z=>zoneKey(z)===selected);
   const shown=zones.filter(z=>z.status!=='Termitigasi' && z!==picked &&

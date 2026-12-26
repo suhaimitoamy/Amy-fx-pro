@@ -1,4 +1,5 @@
-// Replay-only state. Each call to push consumes exactly one completed candle.
+import {trackStructure,describeFrame} from '../../../../mapping/js/ict-workspace/market-context.js';
+// Shared closed-bar state. Each call to push consumes exactly one completed candle.
 export const periods={H4:14400,H1:3600,M15:900,M5:300};
 const last=a=>a.at(-1);
 const money=n=>Math.round(n*100);
@@ -88,7 +89,7 @@ export class ReplayFrame {
     if(r && (r.out==='high'?high:low).time<r.breakAt-this.sec) return;
     if(high.breach || low.breach || bar.c>high.price || bar.c<low.price) return;
     const formed=bar.t+this.sec;
-    this.range={high:{...high},low:{...low},hi:high.price,lo:low.price,
+    this.range={reason:r?'Close di luar range dan swing mayor baru':'Dua swing mayor terkonfirmasi',high:{...high},low:{...low},hi:high.price,lo:low.price,
       eq:(high.price+low.price)/2,formed,from:Math.min(high.time,low.time),broken:false};
   }
 
@@ -149,7 +150,7 @@ export class ReplayFrame {
   push(bar){
     this.count++;
     const a=this.bars.at(-2),b=last(this.bars);
-    keep(this.bars,bar,200);
+    keep(this.bars,bar,this.tf==='H1'?300:200);
     const contiguous=a && bar.t-b.t===this.sec && b.t-a.t===this.sec;
     this.liquidity(bar);
     this.updateZones(bar);
@@ -163,19 +164,14 @@ export class ReplayFrame {
       const p=last(key==='high'?this.points.majorHigh:this.points.majorLow);
       if(p) this.markEdge(p,key,bar);
     }
-    if(b) this.event(bar,b);
+    if(b){trackStructure(this,bar,b);this.event(bar,b);}
     this.lock(bar);
   }
 
-  view(price){
-    const {tf,points:p,dir,range:r}=this;
+  view(price,context=describeFrame(this)){
+    const {tf,points:p,range:r}=this;
+    const {dir,event,guard,trend}=context;
     const active=r && !r.broken;
-    const event=last(p.events);
-    const guard=p.events.findLast(e=>e.dir===dir && e.origin)?.origin ||
-      (dir>0?last(p.majorLow):last(p.majorHigh));
-    const extremes=(list,up)=>list.length<2?'':list.at(-1).price===list.at(-2).price?
-      (up?'EQH':'EQL'):list.at(-1).price>list.at(-2).price?(up?'HH':'HL'):(up?'LH':'LL');
-    const major=this.sec>=3600;
     const byDistance=(a,b)=>Math.abs(price-a.price)-Math.abs(price-b.price);
     const minor=this.pools.filter(x=>active && between(x.price,r)).sort(byDistance).slice(0,16);
     const external=this.pools.filter(x=>active && (x.price<r.lo || x.price>r.hi)).sort(byDistance).slice(0,6);
@@ -187,8 +183,8 @@ export class ReplayFrame {
     const dol=active && dir && !r[target].hit && dir*(r[target].price-price)>0?
       {name:dir>0?'ERL High':'ERL Low',price:r[target].price}:null;
     const pct=active?100*(price-r.lo)/(r.hi-r.lo):null;
-    return {tf,dir,price,guard:dir?guard?.price:null,end:last(this.bars)?.t+this.sec,
-      trend:[extremes(major?p.majorHigh:p.high,true),extremes(major?p.majorLow:p.low,false)].filter(Boolean).join(' · '),
+    return {tf,dir,price,guard,context,end:last(this.bars)?.t+this.sec,
+      trend,
       event:event && {...event},range:r && {...r,high:{...r.high},low:{...r.low}},pct,dol,
       minor,external,zones:zones.map(z=>({...z})),history:this.history.slice().reverse(),sweeps:this.sweeps.slice().reverse(),
       previous:last(this.broken),lastHigh:last(p.high)?.price,lastLow:last(p.low)?.price};

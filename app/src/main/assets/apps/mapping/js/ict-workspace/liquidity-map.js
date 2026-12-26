@@ -1,3 +1,4 @@
+import {marketContext} from './market-context.js';
 import {navigatorWindow} from '../../../shared/market-time.js';
 import {normalizeBars,aggregateBarsByPeriod,computeAtrSeries} from './adaptive-playbook-engine.js';
 import {completeH4,frameHealth} from './mapping-policy.js';
@@ -60,7 +61,8 @@ export function analyzeLiquidityMap(input={}){
   const f1=frame('H1',hours), f15=frame('M15',quarters);
   const f4=frame('H4',input.frames?.H4.bars??completeH4(hours,aggregateBarsByPeriod));
   const h1=hours.slice(-168), h4=f4.bars, m15=quarters.slice(-160);
-  const m5=(input.frames?.M5.bars??closed(input.m5Candles,300)).slice(-160);
+  const all5=input.frames?.M5.bars??closed(input.m5Candles,300);
+  const m5=all5.slice(-160);
   const tf=frameHealth({h1,h4,m15,m5,nowMs,calendar:input.calendarRules});
   const validQuote=Number.isFinite(livePrice) && livePrice>0;
   const fresh=!degraded && validQuote && Object.values(tf).every(v=>v.valid) && tf.M5.age<300;
@@ -148,7 +150,30 @@ export function analyzeLiquidityMap(input={}){
   const edgeTarget=phase.side==='BUY'?range?.high:range?.low;
   const structuralTarget=fresh && phase.side && edgeTarget && !edgeTarget.hit && !range.broken &&
     signOf(phase.side)*(edgeTarget.price-price)>0?{name:phase.side==='BUY'?'ERL High':'ERL Low',price:edgeTarget.price}:null;
-  return {liquidity:true,nearest,structuralTarget,sessionLevels:ngM15?.keyLevels,phase,tapTime:tap?.t,decision,executionPlan,price,range,bias,otes,zones,poi,plan,signal,dol,killzone,
+  const sources={H4:f4,H1:f1,M15:f15,M5:frame('M5',all5)};
+  if(input.warmup&&!input.frames){
+    const history=(key,step,current)=>{
+      const older=closed(input.warmup[key],step).filter(b=>b.t<current[0]?.t);
+      return older.concat(current);
+    };
+    const full=history('H1',3600,hours);
+    const install=(key,rows)=>{
+      if(!rows.length)return;
+      let f=input.contextStore?.update(key,rows.map(({t,o,h,l,c})=>({time:t,open:o,high:h,low:l,close:c})),nowMs/1000);
+      if(!f){
+        f=new ReplayFrame(key);
+        for(const b of rows)f.push(b);
+      }
+      sources[key]=f;
+    };
+    install('H1',full);
+    install('H4',completeH4(full,aggregateBarsByPeriod));
+    install('M15',history('M15',900,quarters));
+    install('M5',history('M5',300,all5));
+  }
+  const context=marketContext(sources,tf,nowMs/1000,price,input.daily,input.calendarRules,degraded);
+  if(input.frameStore)Object.defineProperty(context,'view',{value:(key,quote)=>sources[key].view(quote,context.frames[key])});
+  return {context,liquidity:true,nearest,structuralTarget,sessionLevels:ngM15?.keyLevels,phase,tapTime:tap?.t,decision,executionPlan,price,range,bias,otes,zones,poi,plan,signal,dol,killzone,
     freshPools:{...pools,above,below},regime:{code:bias,label:trend,drZone,drPct},
     activePlaybook:{id:'L2L',name:label,shortName:label,status:code},
     structure:{h4:summary(p4),h1:summary(p1),m15:summary(p15),m5:summary(p5)},

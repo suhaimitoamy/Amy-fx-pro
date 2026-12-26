@@ -33,7 +33,7 @@ function syncAlarm(){
 function refresh(){
   const nowMs=Date.now(),tickAt=window.amyfxTickAt;
   const candles=context?.amy?.chartCandles||{};
-  const inputs={nowMs,daily:context?.mappingDaily,h1Candles:candles.H1,m15Candles:candles.M15,m5Candles:candles.M5};
+  const inputs={nowMs,warmup:context?.mappingHistory,daily:context?.mappingDaily,h1Candles:candles.H1,m15Candles:candles.M15,m5Candles:candles.M5};
   const {ngM15}=read({...inputs,h1Candles:[],m5Candles:[]});
   const daily=readDailyCircuitBreaker();
   const news=evaluateMappingNewsLock(stored('amy_economic_calendar_v1')?.events||[],nowMs);

@@ -191,7 +191,12 @@
     const offset=sec>=dstStart&&sec<dstEnd?-4:-5;
     return ((d.getUTCHours()+offset)%24+24)%24;
   }
-  function calculate({id,bars:b,step=300,param=14,source='',bin=.5,volumeType='belum terverifikasi'}){
+  function calculate(job,compiled){
+    const {id,bars:b,step=300,param=14,source='',bin=.5,volumeType='belum terverifikasi'}=job;
+    if(id==='custom'&&(job.pine||/^\s*\/\/@version\s*=|^\s*(?:indicator|strategy|library)\s*\(/m.test(source))){
+      if(!root.AmyPine)throw Error('Runtime Pine tidak tersedia dalam sandbox.');
+      return root.AmyPine.run(job,compiled);
+    }
     const out={lines:[],zones:[],note:''};
     if(!b.length && id!=='custom')return out;
     integer(param);

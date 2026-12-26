@@ -1,4 +1,4 @@
-import {previousPair,tradingDate,nyHour} from '../../../shared/market-time.js';
+import {previousPair,previousWeekPair,sessionPair,tradingDate} from '../../../shared/market-time.js';
 // NextGen Visual Indicators Engine based on AMY_ICT_NextGen.pine
 // Deterministic, zero-dependency, safe calculation on closed/active candles.
 
@@ -14,7 +14,8 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
     : [];
   const isBarClosed = (c) => {
     if (c.isClosed === false || c.is_closed === false || c.closed === false) return false;
-    if (opts.closedOnly && nowSec != null) {
+    if (c.synthetic||c.amyfxSyntheticCurrent||c.staleFallback) return false;
+    if (nowSec != null) {
       const barClose = Number.isFinite(c.closeTime)
         ? c.closeTime
         : (Number.isFinite(c.close_time) ? c.close_time : c.time + expectedInterval);
@@ -43,7 +44,7 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
   const obSearchBars = opts.obSearchBars || 12;
   const obUseBody = opts.obUseBody !== false;
   const context = opts.context || {};
-  const serverLevels = context?.amy?.levels || {};
+
 
   // 1. Dealing Range: 80-bar lookback PD EQ
   const recentSlice = closedCandles.slice(-pdLookback);
@@ -67,45 +68,15 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
   const sweeps = [];
 
   const dayBuckets = new Map();
-  const weekBuckets = new Map();
-  const asiaBuckets = new Map();
-
-  for (let i = 0; i < closedCandles.length; i++) {
-    const c = closedCandles[i];
-    const ny = nyHour(c.time);
-    // Gold trading day bucket (17:00 NY Close cutoff)
-    const tDayStr = tradingDate(c.time);
-    // ICT Asia Range: 20:00 - 00:00 America/New_York (matches amy-ict.js & market-session-clock.js)
-    const isAsia = ny.hour >= 20;
-
-    if (!dayBuckets.has(tDayStr)) dayBuckets.set(tDayStr, []);
-    dayBuckets.get(tDayStr).push(c);
-
-    if (isAsia) {
-      if (!asiaBuckets.has(tDayStr)) asiaBuckets.set(tDayStr, []);
-      asiaBuckets.get(tDayStr).push(c);
-    }
-
-    // Week bucket: ISO week string anchored to NY tradingDayKey (17:00 America/New_York rollover)
-    const [nyY, nyM, nyD] = tDayStr.split('-').map(Number);
-    const wd = new Date(Date.UTC(nyY, nyM - 1, nyD));
-    wd.setUTCDate(wd.getUTCDate() + 4 - (wd.getUTCDay() || 7));
-    const yearStart = new Date(Date.UTC(wd.getUTCFullYear(), 0, 1));
-    const weekNo = Math.ceil((((wd - yearStart) / 86400000) + 1) / 7);
-    const weekStr = `${wd.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
-    if (!weekBuckets.has(weekStr)) weekBuckets.set(weekStr, []);
-    weekBuckets.get(weekStr).push(c);
+  for(const c of closedCandles){
+    const day=tradingDate(c.time);
+    if(!dayBuckets.has(day))dayBuckets.set(day,[]);
+    dayBuckets.get(day).push(c);
   }
-
-  // Extract server / context key levels (authoritative D1 Daily source)
-  const serverAmyLevels = context?.amy?.levels || {};
-  const serverLiq = Array.isArray(context?.liquidity) ? context.liquidity : [];
-  const liqPwh = serverLiq.find(l => l.label === 'PWH')?.level;
-  const liqPwl = serverLiq.find(l => l.label === 'PWL')?.level;
-
   const at=nowSec??closedCandles.at(-1).time+expectedInterval;
   const daily=context.mappingDaily||context.daily||[];
-  const pair=previousPair({at,daily,bars:closedCandles,step:expectedInterval,
+  const archived={at,daily,bars:context.mappingHistory?.H1||[],provider:context.provider,calendar:context.calendarRules};
+  const pair=previousPair(archived)||previousPair({at,daily,bars:closedCandles,step:expectedInterval,
     provider:context.provider,calendar:context.calendarRules});
   pdh=pair?.high??null;
   pdl=pair?.low??null;
@@ -126,37 +97,12 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
     }
   }
 
-  // Previous Week High / Low (strictly genuine prior-week extremes; never substitute Pivot R1/S1)
-  const weekKeys = [...weekBuckets.keys()];
-  let localPwh = null;
-  let localPwl = null;
-  if (weekKeys.length >= 2) {
-    const prevWeekCandles = weekBuckets.get(weekKeys[weekKeys.length - 2]) || [];
-    if (prevWeekCandles.length > 0) {
-      localPwh = Math.max(...prevWeekCandles.map(c => c.high));
-      localPwl = Math.min(...prevWeekCandles.map(c => c.low));
-    }
-  }
-
-  const resolvedServerPwh = Number.isFinite(serverAmyLevels.pwh) && serverAmyLevels.pwh > 0
-    ? serverAmyLevels.pwh
-    : (Number.isFinite(liqPwh) && liqPwh > 0 ? liqPwh : null);
-
-  const resolvedServerPwl = Number.isFinite(serverAmyLevels.pwl) && serverAmyLevels.pwl > 0
-    ? serverAmyLevels.pwl
-    : (Number.isFinite(liqPwl) && liqPwl > 0 ? liqPwl : null);
-
-  if (Number.isFinite(resolvedServerPwh) && Number.isFinite(resolvedServerPwl) && resolvedServerPwh > resolvedServerPwl) {
-    pwh = resolvedServerPwh;
-    pwl = resolvedServerPwl;
-  } else if (Number.isFinite(localPwh) && Number.isFinite(localPwl) && localPwh > localPwl) {
-    pwh = localPwh;
-    pwl = localPwl;
-  }
-
-  // Check PWH / PWL sweeps with meaningful depth
-  if (weekKeys.length > 0 && Number.isFinite(pwh) && Number.isFinite(pwl)) {
-    const currentWeekCandles = weekBuckets.get(weekKeys[weekKeys.length - 1]) || [];
+  const week=previousWeekPair(archived)||previousWeekPair({at,daily,bars:closedCandles,step:expectedInterval,
+    provider:context.provider,calendar:context.calendarRules});
+  if(week){
+    pwh=week.high;
+    pwl=week.low;
+    const currentWeekCandles=closedCandles.filter(c=>c.time>=week.current);
     for (const c of currentWeekCandles) {
       if (!pwhConsumed && c.high >= pwh + minKeySweepDepth && c.close < pwh) {
         sweeps.push({ time: c.time, price: c.high, level: pwh, type: 'PWH_SWEEP', pool: 'PWH', side: 'SELL', reactionSide: 'SELL', symbol: '×', color: '#d946ef' });
@@ -171,40 +117,16 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
     }
   }
 
-  // Asia Session High / Low (authoritative locked server Asia or latest local 20:00–00:00 NY session)
-  const asiaDayKeys = [...asiaBuckets.keys()];
-  if (asiaDayKeys.length > 0) {
-    const latestAsiaCandles = asiaBuckets.get(asiaDayKeys[asiaDayKeys.length - 1]);
-    asiaHigh = Math.max(...latestAsiaCandles.map(c => c.high));
-    asiaLow = Math.min(...latestAsiaCandles.map(c => c.low));
-    asiaStart = latestAsiaCandles[0].time;
-    asiaEnd = latestAsiaCandles[latestAsiaCandles.length - 1].time;
-    // Prefer authoritative server locked Asia range if close in time and valid
-    if (serverLevels.asiaStatus === 'LOCKED' && Number.isFinite(serverLevels.asiaHigh) && Number.isFinite(serverLevels.asiaLow) && serverLevels.asiaHigh > serverLevels.asiaLow) {
-      asiaHigh = serverLevels.asiaHigh;
-      asiaLow = serverLevels.asiaLow;
-    }
-
+  const asia=sessionPair(at,context.mappingHistory?.M15||[],900,-4,0,context.calendarRules)||
+    sessionPair(at,closedCandles,expectedInterval,-4,0,context.calendarRules);
+  if(asia){
+    asiaHigh=asia.high;
+    asiaLow=asia.low;
+    asiaStart=asia.start;
+    asiaEnd=asia.end-expectedInterval;
     // Check subsequent candles for Asia sweeps
     const afterAsia = closedCandles.filter(c => c.time > asiaEnd);
     for (const c of afterAsia) {
-      if (!asiaHighConsumed && c.high >= asiaHigh + minKeySweepDepth && c.close < asiaHigh) {
-        sweeps.push({ time: c.time, price: c.high, level: asiaHigh, type: 'ASIA_HIGH_SWEEP', pool: 'Asia High', side: 'SELL', reactionSide: 'SELL', symbol: '◆', color: '#a855f7' });
-        asiaHighConsumed = true;
-      }
-      if (!asiaLowConsumed && c.low <= asiaLow - minKeySweepDepth && c.close > asiaLow) {
-        sweeps.push({ time: c.time, price: c.low, level: asiaLow, type: 'ASIA_LOW_SWEEP', pool: 'Asia Low', side: 'BUY', reactionSide: 'BUY', symbol: '◆', color: '#a855f7' });
-        asiaLowConsumed = true;
-      }
-      if (c.close > asiaHigh || c.high >= asiaHigh + minKeySweepDepth) asiaHighConsumed = true;
-      if (c.close < asiaLow || c.low <= asiaLow - minKeySweepDepth) asiaLowConsumed = true;
-    }
-  } else if (Number.isFinite(serverLevels.asiaHigh) && Number.isFinite(serverLevels.asiaLow) && serverLevels.asiaHigh > serverLevels.asiaLow) {
-    asiaHigh = serverLevels.asiaHigh;
-    asiaLow = serverLevels.asiaLow;
-    const minCheckTime = Number(serverLevels.asiaTime || 0) + 4 * 3600;
-    for (const c of closedCandles) {
-      if (minCheckTime > 4 * 3600 && c.time < minCheckTime) continue;
       if (!asiaHighConsumed && c.high >= asiaHigh + minKeySweepDepth && c.close < asiaHigh) {
         sweeps.push({ time: c.time, price: c.high, level: asiaHigh, type: 'ASIA_HIGH_SWEEP', pool: 'Asia High', side: 'SELL', reactionSide: 'SELL', symbol: '◆', color: '#a855f7' });
         asiaHighConsumed = true;
@@ -1075,6 +997,7 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
       pdl,
       pdhConsumed,
       pdlConsumed,
+      weekStatus:week?week.path:"Tidak tersedia",
       pwh,
       pwl,
       pwhConsumed,

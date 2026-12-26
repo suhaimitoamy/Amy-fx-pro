@@ -53,7 +53,7 @@ export function previousSession(at,closures=[]){
 export function closedHour(t,calendar={}){
   const {hour,weekday}=nyHour(t);
   return isGoldHoliday(t) || weekday===6 || weekday===0 && hour<17 || weekday===5 && hour>=17 ||
-    weekday!==0 && hour===17 || !!calendar.closedDates?.includes(tradingDate(t)) ||
+    hour===17 && (weekday!==0||calendar.sundayOpenNY===18) || !!calendar.closedDates?.includes(tradingDate(t)) ||
     !!calendar.breaks?.some(([from,to])=>from<=t && t+3600<=to);
 }
 export function previousPair({at,daily=[],bars=[],step=3600,provider='XAU/USD',calendar={}}){
@@ -110,4 +110,42 @@ export function navigatorWindow(t){
   if(hour<10)return window('NY_KZ','NY Killzone',7,10,true);
   if(hour<12)return window('LONDON_CLOSE','London Close',10,12,true);
   return window('ACTIVE_FLOW','Sesi Aktif',12,17);
+}
+
+// Anchor to the current NY trading week, even when no current-week bar has arrived.
+export function previousWeekPair({at,daily=[],bars=[],step=3600,provider='XAU/USD',calendar={}}){
+  if(!Number.isFinite(at))return null;
+  const day=Date.parse(tradingDate(at))/86400000;
+  const monday=day-(new Date(day*86400000).getUTCDay()+6)%7;
+  const start=cutoff(monday-8),end=cutoff(monday-3),current=cutoff(monday-1);
+  const sessions=[];
+  for(let d=monday-7;d<=monday-3;d++){
+    if(GOLD_CLOSED_DATES.includes(iso(d))||calendar.closedDates?.includes(iso(d)))continue;
+    sessions.push(cutoff(d));
+  }
+  if(!sessions.length)return null;
+  for(const useDaily of [true,false]){
+    if(useDaily&&!daily.length)continue;
+    const pairs=sessions.map(close=>previousPair({at:close,provider,calendar,step,
+      daily:useDaily?daily:[],bars:useDaily?[]:bars}));
+    if(pairs.some(p=>!p||p.path!==pairs[0].path))continue;
+    return {start,end,current,provider,path:pairs[0].path,high:Math.max(...pairs.map(p=>p.high)),low:Math.min(...pairs.map(p=>p.low))};
+  }
+  return null;
+}
+
+export function sessionPair(at,bars,step,from,to,calendar={}){
+  if(!Number.isFinite(at)||!(step>0&&step<=3600&&3600%step===0))return null;
+  const day=Date.parse(tradingDate(at))/86400000;
+  const midnight=cutoff(day-1)+7*3600;
+  const start=midnight+from*3600,end=midnight+to*3600;
+  if(at<end)return null;
+  const group=bars.filter(b=>(b.time??b.t)>=start&&(b.time??b.t)<end);
+  if(group.length!==(end-start)/step||group.some((b,i)=>{
+    const t=b.time??b.t;
+    return t!==start+i*step||closedHour(t,calendar)||isGoldHoliday(t,step)||b.synthetic||b.amyfxSyntheticCurrent||
+      b.isClosed===false||b.closed===false||b.is_closed===false||b.staleFallback||b.availableAt>at||
+      !((b.high??b.h)>=(b.low??b.l)&&(b.low??b.l)>0);
+  }))return null;
+  return {start,end,high:Math.max(...group.map(b=>b.high??b.h)),low:Math.min(...group.map(b=>b.low??b.l))};
 }

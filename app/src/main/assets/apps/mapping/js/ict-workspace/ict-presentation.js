@@ -766,7 +766,9 @@ export function dashboardContextV6Rows(amy, context = null) {
 
   const bslVal = Number(ind?.liquidity?.bsl?.[0]?.level ?? levels?.bsl ?? d?.bsl ?? rHigh);
   const pdhVal = Number(ind?.keyLevels?.pdh ?? levels?.pdh ?? ctx?.keyLevels?.pdh);
-  const pwhVal = Number(ind?.keyLevels?.pwh ?? levels?.pwh ?? ctx?.keyLevels?.pwh);
+  const week=ind?.keyLevels;
+  const completeWeek=Number.isFinite(week?.pwh)&&Number.isFinite(week?.pwl)&&week.pwh>week.pwl;
+  const pwhVal = completeWeek?week.pwh:NaN;
   const pwhSwept = (Number.isFinite(pwhVal) && currentPrice > 0 && pwhVal <= currentPrice) || Boolean(ind?.keyLevels?.pwhConsumed);
   const pwhTag = Number.isFinite(pwhVal) ? `  |  PWH: ${n(pwhVal)}${pwhSwept ? ' [SWEPT]' : ''}` : '';
   const bslInfo = `M15 BSL: ${n(bslVal)}${bslSwept ? ' [SWEPT]' : ''}  |  PDH: ${n(pdhVal)}${pdhSwept ? ' [SWEPT]' : ''}${pwhTag}`;
@@ -774,7 +776,7 @@ export function dashboardContextV6Rows(amy, context = null) {
 
   const sslVal = Number(ind?.liquidity?.ssl?.[0]?.level ?? levels?.ssl ?? d?.ssl ?? rLow);
   const pdlVal = Number(ind?.keyLevels?.pdl ?? levels?.pdl ?? ctx?.keyLevels?.pdl);
-  const pwlVal = Number(ind?.keyLevels?.pwl ?? levels?.pwl ?? ctx?.keyLevels?.pwl);
+  const pwlVal = completeWeek?week.pwl:NaN;
   const sslInfo = `M15 SSL: ${n(sslVal)}${sslSwept ? ' [SWEPT]' : ''}  |  PDL: ${n(pdlVal)}${pdlSwept ? ' [SWEPT]' : ''}  |  PWL: ${n(pwlVal)}`;
   const sslClass = (sslSwept || pdlSwept) ? 'bias-val-gold' : (!isHtfBull ? 'bias-val-cyan' : '');
 

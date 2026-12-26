@@ -217,17 +217,24 @@ export default async function handler(req, res) {
     const size15 = closedOrWeekend ? 350 : 160;
     const size5 = closedOrWeekend ? 800 : 160;
     const size60 = closedOrWeekend ? 200 : 168;
+    // A single request per interval. Preserve the original execution windows below.
+    const history={M5:800,M15:600,H1:720};
     const [res15, res5, res60, resD1, calRes] = await Promise.all([
-      fetchWithAbort(`${baseUrl}/api/twelvedata?symbol=XAU/USD&interval=15min&outputsize=${size15}`),
-      fetchWithAbort(`${baseUrl}/api/twelvedata?symbol=XAU/USD&interval=5min&outputsize=${size5}`),
-      fetchWithAbort(`${baseUrl}/api/twelvedata?symbol=XAU/USD&interval=1h&outputsize=${size60}`),
+      fetchWithAbort(`${baseUrl}/api/twelvedata?symbol=XAU/USD&interval=15min&outputsize=${history.M15}`),
+      fetchWithAbort(`${baseUrl}/api/twelvedata?symbol=XAU/USD&interval=5min&outputsize=${history.M5}`),
+      fetchWithAbort(`${baseUrl}/api/twelvedata?symbol=XAU/USD&interval=1h&outputsize=${history.H1}`),
       fetchWithAbort(`${baseUrl}/api/twelvedata?symbol=XAU/USD&interval=1day&outputsize=10`),
       fetchWithAbort(`${baseUrl}/api/calendar`)
     ]);
 
-    const m15 = convertCandles(res15?.values || res15, 900, 180);
-    const m5 = convertCandles(res5?.values || res5, 300, 180);
-    const h1 = convertCandles(res60?.values || res60, 3600, 180);
+    const recent=(response,n)=>{
+      const list=Array.isArray(response)?response:response?.values;
+      if(!Array.isArray(list))return [];
+      return list[0]?.datetime<list.at(-1)?.datetime?list.slice(-n):list.slice(0,n);
+    };
+    const m15 = convertCandles(recent(res15,size15), 900, 180);
+    const m5 = convertCandles(recent(res5,size5), 300, 180);
+    const h1 = convertCandles(recent(res60,size60), 3600, 180);
     let d1 = convertCandles(resD1?.values || resD1, 86400, 180);
     if ((!d1 || !d1.length) && h1 && h1.length >= 12) {
       d1 = synthesizeD1FromH1(h1, nowSec);
@@ -257,6 +264,9 @@ export default async function handler(req, res) {
       /stale|offline|degraded/i.test([r.source,r.amyfxCacheState].join(' ')));
     context.degraded = degraded;
     context.mappingDaily = d1.slice(-10);
+    const pack=(response,sec,count)=>convertCandles(recent(response,count),sec,count)
+      .map(({open_time:t,open:o,high:h,low:l,close:c})=>({t,o,h,l,c}));
+    context.mappingHistory={H1:pack(res60,3600,history.H1),M15:pack(res15,900,history.M15),M5:pack(res5,300,history.M5)};
     const inputs = {h1Candles:h1,m15Candles:m15,m5Candles:m5,nowMs:now,daily:context.mappingDaily};
     const {ngH1,ngM15,ngM5} = createIndicatorReader(calculateNextGenIndicators)(inputs);
     const adaptivePlaybook = analyzeAdaptivePlaybook({

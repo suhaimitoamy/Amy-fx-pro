@@ -325,10 +325,12 @@
       text = await stored.blob.text();
       candles = core.parseCsv(compatibleCsv(text));
     }
+    const dukascopy=/dukascopy/i.test([meta.source,meta.fileName,meta.entryPath,meta.provenance].join(' '));
+    if(dukascopy)candles=candles.filter(b=>!(b.volume===0&&b.high===b.low));
     if (candles.length < 20) throw new Error('Pack historis rusak atau tidak lagi memiliki candle valid.');
     return cachePut(id, {
       id: id, kind: 'pack', symbol: meta.symbol, timeframe: meta.timeframe,
-      source: meta.source, sampleOnly: false, start: meta.start, end: meta.end,
+      dukascopy,source: meta.source, sampleOnly: false, start: meta.start, end: meta.end,
       rowCount: meta.rowCount, candles: candles, aggregatedByTf: {}
     });
   }
@@ -367,6 +369,7 @@
       kind: 'stitched',
       symbol: requested,
       timeframe: finestTf,
+      dukascopy:packs.every(p=>/dukascopy/i.test([p.source,p.fileName,p.entryPath,p.provenance].join(' '))),
       source: 'Lintas Bulan ' + startYm + ' → ' + endYm + ' (' + packs.length + ' pack)',
       sampleOnly: false,
       start: startTs,
@@ -538,6 +541,7 @@
       timeframe: timeframe,
       sourceTimeframe: source.timeframe,
       source: source.source,
+      dukascopy:source.dukascopy,
       sampleOnly: Boolean(source.sampleOnly),
       start: source.start,
       end: source.end,

@@ -6,7 +6,7 @@
   const direction=n=>n>0?'naik':n<0?'turun':'belum jelas';
   const label=n=>n>0?'Bullish':n<0?'Bearish':'Netral';
   const periods={H4:14400,H1:3600,M15:900,M5:300};
-  const roles={H4:'Arah utama',H1:'Koreksi dan kelanjutan',M15:'Lokasi dan zona',M5:'Konfirmasi entry'};
+  const roles={H4:'Arah utama',H1:'Koreksi dan kelanjutan',M15:'Lokasi dan zona',M5:'Reaksi lokal'};
   const frame=sec=>sec>=14400?'H4':sec>=3600?'H1':sec>=900?'M15':'M5';
   const tone=d=>d>0?'up':d<0?'down':'';
   const status=p=>p.breach?'Ditembus':p.sweep?'Tersapu':p.hit?'Tersentuh':'Utuh';
@@ -39,28 +39,10 @@
   const allowed=()=>model && !pending && id('mapOverlay').checked && !id('labBlind').checked;
   const refresh=()=>charts().forEach(c=>c.scheduleDrawingSync());
 
-  function narrative(v,s,all){
-    const d=direction(v.dir);
-    if(!s.decision.tf[v.tf].valid) return 'Bacaan terakhir belum dapat dikonfirmasi. Periksa kesinambungan candle '+v.tf+'.';
-    if(v.range?.broken) return 'Candle '+v.tf+' ditutup di luar range. Tunggu swing mayor baru sebelum menentukan zona berikutnya.';
-    if(v.tf==='H4') return 'Struktur besar '+d+'. '+(v.guard?
-      'Pantau swing terlindungi di '+price(v.guard)+' untuk menilai perubahan arah.':'Tunggu konfirmasi swing mayor.');
-    if(v.tf==='H1'){
-      if(!s.decision.tf.H4.valid) return 'H1 '+d+'. Hubungan dengan H4 belum dapat dinilai.';
-      if(s.phase.watch || (all.H4.dir && v.dir===-all.H4.dir))
-        return 'H1 bergerak '+d+' melawan arah H4. Tunggu H1 kembali searah atau struktur besar berubah.';
-      return all.H4.dir && v.dir===all.H4.dir?'Gerak H1 searah H4. Periksa lokasi harga pada M15.':'Struktur H1 belum selaras dengan H4.';
-    }
-    if(v.tf==='M15'){
-      const context=v.dir && v.dir===all.H1.dir && s.phase.watch?' mengikuti koreksi H1':'';
-      return 'Struktur lokal '+d+context+'. '+(s.poi?
-        (s.poi.role==='WATCH'?'Pantau ':'Zona terpilih ')+s.poi.kind+' di '+limits(s.poi)+'.':
-        'Belum ada OB atau FVG yang memenuhi syarat entry.')+
-        (v.event?' '+v.event.type+' '+direction(v.event.dir)+' perlu konfirmasi terpisah di M5.':'');
-    }
-    return s.decision.fresh?s.decision.reason:'Konfirmasi ditahan sampai seluruh data tersedia.';
+  function narrative(v,s){
+    const c=v.context;
+    return c.phase+' · '+c.reason+' '+s.context.narrative;
   }
-
   function describe(v,obj){
     const when=time(obj.at);
     return '<aside class="rm-inspect"><button type="button" data-clear aria-label="Tutup detail">'+icon('close')+
@@ -100,7 +82,7 @@
       '" aria-pressed="'+(selected===tf)+'">'+tf+'</button>').join('');
     const invalid=!s.decision.fresh;
     const text=invalid?'Evaluasi ditahan':m.confirmed?'Konfirmasi '+m.side+' · M5':
-      m.code==='CLOSED'?'Sesi tutup':s.phase.watch?'Koreksi '+direction(views.H1.dir)+' dalam tren '+direction(views.H4.dir):
+      m.code==='CLOSED'?'Sesi tutup':s.context.frames.H1.correction?'Koreksi '+direction(views.H1.dir)+' dalam tren '+direction(views.H4.dir):
       m.code==='WAIT_RETRACEMENT'?'Menunggu retracement M5':m.code==='WAIT_MSS'?'Menunggu konfirmasi M5':
       m.scenario+' · '+(s.poi?'Pantau '+s.poi.kind+' M15':'Observasi');
     if(id('mapHeadline').textContent!==text) id('mapHeadline').textContent=text;
@@ -110,7 +92,7 @@
         reference!==chartTf?'<small>Chart '+chartTf+' memakai acuan '+reference+'.</small>':'')+
       (focus?describe(v,focus):'')+
       '<section class="rm-mentor">'+title('trend',roles[selected])+
-      '<div class="rm-direction rm-'+tone(v.dir)+'">'+label(v.dir)+' <small>'+v.trend+'</small></div>'+
+      '<div class="rm-direction rm-'+tone(v.dir)+'">'+label(v.dir)+' <small>'+v.context.detail+'</small></div>'+
       '<p>'+narrative(v,s,views)+'</p><small>Penutupan '+time(v.end)+'</small></section>';
     const location=v.pct==null?'':v.pct<0 || v.pct>100?'Di luar · tunggu close '+selected:
       v.pct===50?'Equilibrium':(v.pct>50?'Premium':'Discount')+' · '+v.pct.toFixed(1)+'%';
@@ -120,9 +102,11 @@
       (r.broken?row('Breakout',time(r.breakAt)):row('Harga '+price(v.price),location)+
         '<div class="rm-meter"><i style="left:'+Math.max(0,Math.min(100,v.pct))+'%"></i></div>')+
       row('Dikunci',time(r.formed));
-    if(e) body+=row(e.type+' '+direction(e.dir),price(e.level),tone(e.dir));
-    if(v.guard) body+=row('Swing terlindungi',price(v.guard));
-    body+=row('Tujuan utama',v.dol?v.dol.name+' · '+price(v.dol.price):'Belum aktif');
+    if(e) body+=row(e.type+' '+direction(e.dir)+' · '+v.context.impulse,price(e.level),tone(e.dir));
+    if(v.guard) body+=row(v.dir>0?'Protected Low':'Protected High',price(v.guard));
+    if(v.context.candidates.length)body+=row('Kandidat',v.context.candidates.map(p=>p.kind+' '+price(p.price)).join(' · '));
+    if(v.context.ote)body+=row('OTE '+v.tf,v.context.ote.map(price).join(' – '));
+    body+=row('Potensi DOL',v.dol?v.dol.name+' · '+price(v.dol.price):'Belum aktif');
     if(v.previous && !r?.broken) body+=fold('previous','Range sebelumnya',row(limits(v.previous),time(v.previous.breakAt)));
     html+=block('range','Dealing range · '+v.tf,body);
     const visible=v.zones.filter(z=>z.status!=='Termitigasi');
@@ -135,7 +119,7 @@
     html+=block('zone','Zona IRL · '+v.tf,zones);
     const minor=v.minor.map(p=>row(p.label+' · '+(p.key==='high'?'atas':'bawah'),price(p.price))).join('');
     const external=v.external.map(p=>row(p.label+' · eksternal',price(p.price))).join('');
-    const sessions=v.sessions.map(p=>row(p.label+' · '+p.location,price(p.price)+(p.used?' · terambil':''))).join('');
+    const sessions=(s.context.weekSource?'':row('PWH / PWL','Tidak tersedia'))+(s.context.levels.pdh?'':row('PDH / PDL','Tidak tersedia'))+v.sessions.map(p=>row(p.label+' · '+p.location,price(p.price)+(p.used?' · terambil':''))).join('');
     const sweeps=v.sweeps.slice(0,5).map(p=>row('Sweep '+p.label+' '+price(p.price),time(p.at))).join('');
     html+=block('target','Likuiditas · '+v.tf,
       (v.minor.length?row('Minor terdekat',v.minor[0].label+' · '+price(v.minor[0].price)):'<p>Belum ada likuiditas minor dalam range.</p>')+
@@ -310,9 +294,9 @@
     }
     if(layer.events){
       const e=v.event;
-      if(e && chart.timeToX(e.time)>0) line(x(e.from),x(e.time),e.level,e.type,e.dir>0?up:down,
+      if(e && chart.timeToX(e.time)>0) line(x(e.from),x(e.time),e.level,e.type+(e.displacement?' · D':''),e.dir>0?up:down,
         {name:e.type+' '+direction(e.dir)+' · '+price(e.level),at:e.time+periods[tf],
-          note:'Candle '+tf+' ditutup melewati swing '+time(e.from)+'. Periksa konteks sebelum menilai setup.'},'4 3');
+          note:'Candle '+tf+' ditutup melewati swing '+time(e.from)+'. '+v.context.impulse+'.'},'4 3');
       const shown=[];
       for(const p of v.sweeps.slice(0,4)){
         const cx=chart.timeToX(p.at),cy=y(p.price);
