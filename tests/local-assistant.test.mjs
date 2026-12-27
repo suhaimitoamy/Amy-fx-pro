@@ -121,16 +121,27 @@ test('Local Assistant: FAB button displays AMY label and accessibility aria-labe
   assert.doesNotMatch(code, /<span>CS<\/span>/, 'CS label must be removed to avoid confusion with Customer Service');
 });
 
-test('Mapping answers follow Navigator instead of reviving a legacy counter-scenario',()=>{
+test('Mapping answers use observed zones and never revive cached automatic entry plans',()=>{
   const c=runtime(),now=Date.now();
   c.AmyMarketContext={version:'amyfx-gold-context-v1',primary:{label:'SELL LAMA'}};
   const decision={code:'WAIT_RETRACEMENT',stage:'Terkonfirmasi',reason:'Tunggu retracement.',fresh:true,expiresAt:now+1000};
   c.AmyAdaptivePlaybook={liquidity:true,price:2405,decision,plan:{side:'BUY',fillPrice:2402,sl:2399,tp1:2410}};
   const answer=()=>c.AmyLocalAssistant.mapping('entry mapping',null,now);
-  assert.match(answer(),/Tunggu retracement/);
-  assert.doesNotMatch(answer(),/SELL LAMA|SL|TP1/);
+  // Both a waiting and an apparently confirmed legacy ticket must be ignored.
+  assert.match(answer(),/Konteks Mapping lama/);
   Object.assign(decision,{code:'ENTRY_READY',confirmed:true,stage:'Siap dievaluasi',reason:'Periksa harga broker.'});
-  assert.match(answer(),/BUY .*SL .*TP1/);
+  assert.match(answer(),/Konteks Mapping lama/);
+  assert.doesNotMatch(answer(),/SELL LAMA|Tunggu retracement|Entry 2|SL|TP1/);
+  // Current observation is descriptive, even if the old plan is still present.
+  Object.assign(decision,{code:'OBSERVING',confirmed:false,reason:'H1 bullish, M15 koreksi.'});
+  const observation={fresh:true,price:2405,closest:{kind:'FVG',lo:2403,hi:2406,status:'Tested',position:'Di dalam',location:'Discount'}};
+  c.AmyAdaptivePlaybook.observation=observation;
+  assert.match(answer(),/Area potensi FVG M15/);
+  assert.match(answer(),/Di dalam/);
+  assert.match(answer(),/bukan sinyal entry/);
+  assert.doesNotMatch(answer(),/SELL LAMA|SL|TP1/);
   decision.expiresAt=now;
+  assert.match(answer(),/tertunda/);
+  decision.expiresAt=now+1000;observation.fresh=false;
   assert.match(answer(),/tertunda/);
 });
