@@ -1,4 +1,9 @@
 {
+  "2.0.0-pro.521": [
+    "Android dan iOS/PWA memakai satu sumber kode Amy FX Pro; satu workflow menghasilkan APK dan artefak web dari commit yang sama.",
+    "PWA menggunakan adapter browser, layanan Web Push dan pembaruan service worker terpisah dari Android.",
+    "Build PWA memakai engine Mapping, Pine, Jurnal, Market Intel dan 78 bab Academy yang sama; publikasi situs iOS memerlukan aktivasi GitHub Pages."
+  ],
   "2.0.0-pro.520": [
     "Mapping Live dan Candle Replay menampilkan fase market, struktur dan alasan per timeframe.",
     "Level PWH/PWL memerlukan data minggu sebelumnya yang lengkap. Pemulihan struktur setelah refresh diperbaiki.",
