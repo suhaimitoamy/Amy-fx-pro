@@ -28,13 +28,14 @@
       return Math.round(100*(fx.spreadUsd+fx.slippagePips*.1+
         Math.max(0,Number(el('labFee').value)||0)/root.AmyPracticeTrades.CONTRACT_OZ))/100;
     }
-    const {state,views,trace}=await replayDecision(payload,provider,base,end,costFor);
+    const {state,views,trace,visit,focusM5}=await replayDecision({...payload,observationOnly:true},provider,base,end,costFor);
+    const {observationLines}=await import('../../../../mapping/js/ict-workspace/market-observation.js');
     const {decision:d,executionPlan:p}=state;
     const snapshot={cursor,sourceId,code:d.code,confirmed:d.confirmed,side:p.side,reason:d.reason,
       playbook:'Mapping Replay',entry:p.entry,sl:p.sl,tp:p.swingTp,tp2:p.maxRunnerPrice,
       plan:state.plan,base,end,invalidation:d.invalidation,scenario:d.scenario,
-      killzone:state.killzone.shortLabel,checks:d.checks,news:'REPLAY'};
-    return {snapshot,state,views,trace};
+      killzone:state.killzone.shortLabel,checks:d.checks,news:'REPLAY',visit,observationOnly:true};
+    return {snapshot,state,views,trace,visit,focusM5,observationLines:observationLines(state.observation,visit)};
   }
 
   async function update(payload) {
@@ -57,7 +58,7 @@
       root.AmyReplayMap.render(result,payload);
       current = result;
       root.AmyReplaySession={cursor:payload.cursor,sourceId:payload.sourceId,levels:result.state.sessionLevels};
-      el('mapCopy').disabled = !result.snapshot.confirmed;
+      el('mapCopy').disabled = true;
     } catch (error) {
       if (ticket!==sequence) return false;
       el('mapDetail').textContent = '';
@@ -135,7 +136,7 @@
     const s = stats(sample);
     const max = Math.max(0.1,Number(el('labDD').value)||5);
     const opposed = closed.filter(t=>t.mappingAtEntry?.confirmed && t.bias!==t.mappingAtEntry.side);
-    const waiting = closed.filter(t=>t.mappingAtEntry && !t.mappingAtEntry.confirmed);
+    const waiting = closed.filter(t=>t.mappingAtEntry && !t.mappingAtEntry.observationOnly && !t.mappingAtEntry.confirmed);
     const last = closed.slice().sort((a,b)=>a.closedAt-b.closedAt).at(-1);
     const feedback = s.dd>max ? 'Batas drawdown terlewati. Tinjau ukuran risiko sebelum meneruskan.' :
       opposed.length ? 'Periksa '+opposed.length+' entry yang melawan arah Mapping.' :
@@ -147,7 +148,7 @@
         (s.dd>max?'Batas terlewati':sample.length===20?'Selesai dalam batas':'Berjalan'),
       feedback,
       last && 'Terakhir · '+last.bias+' '+last.result+' · '+(last.mappingAtEntry?.reason || 'Tanpa snapshot Mapping'),
-      'Perbandingan '+matched.length+' pasang tertutup dari '+pairs.length+' konfirmasi',
+      pairs.length?'Arsip perbandingan lama · '+matched.length+' pasang tertutup dari '+pairs.length+' konfirmasi':'Mapping sekarang hanya menyajikan konteks pasar.',
       matched.length && 'Trader · '+score(matched),
       matched.length && 'Mapping · '+score(benchmark)
     ].filter(Boolean).join('\n');

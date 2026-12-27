@@ -339,17 +339,13 @@
     const nav=live||context?.liquidityMap;
     if(nav?.decision){
       const d=nav.decision;
-      if(live?.position)return 'Posisi '+live.position.side+' sedang dipantau. Periksa posisi di broker.';
-      if(d.code==='CLOSED')return d.reason;
-      if(!d.fresh || !(d.expiresAt>now) || (!live && (context.degraded || !context.fresh)))
-        return 'Data Mapping tertunda. Buka Mapping untuk memeriksa harga terkini.';
-      if(!live)return 'Konteks terakhir XAU/USD · '+number(context.price)+'. Buka Mapping untuk memeriksa status terbaru.';
-      const lines=['XAU/USD · '+number(live.price),d.stage+' · '+d.reason];
-      if(nav.poi && ['WATCH','APPROACHING','IN_POI','WAIT_MSS'].includes(d.code))
-        lines.push(nav.poi.kind+' M15 · '+number(nav.poi.lo)+'–'+number(nav.poi.hi));
-      if(d.confirmed && nav.plan)
-        lines.push(nav.plan.side+' · Entry '+number(nav.plan.fillPrice)+' · SL '+number(nav.plan.sl)+' · TP1 '+number(nav.plan.tp1));
-      return lines.join('\n');
+      if(nav.observation){
+        if(!nav.observation.fresh||!(d.expiresAt>now)||!live&&(context.degraded||!context.fresh))return 'Data Mapping tertunda. Buka Mapping untuk konteks terbaru.';
+        const z=nav.observation.closest;
+        return ['XAU/USD · '+number(nav.observation.price),d.reason,z&&('Area potensi '+z.kind+' M15 · '+number(z.lo)+'–'+number(z.hi)+' · '+z.status+' · '+z.position+' · '+z.location), 'Ini konteks pasar, bukan sinyal entry.'].filter(Boolean).join('\n');
+      }
+      if(live?.position)return 'Posisi lama '+live.position.side+' sedang dipantau. Periksa posisi di broker.';
+      return 'Konteks Mapping lama tidak lagi digunakan sebagai sinyal. Buka Mapping untuk memperoleh area potensi terbaru.';
     }
     const cockpit=root.AmyMappingLiveCockpit||read('amyfx.mapping.cockpit_snapshot.v1');
     const weekend=isWeekendClosureWita(new Date(now||Date.now()));

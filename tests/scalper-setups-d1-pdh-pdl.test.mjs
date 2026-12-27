@@ -14,8 +14,8 @@ test('Item 1.26: api/scalper-setups.js includes 1day interval in fetch list', ()
     'buildMarketContext must receive d1 candles'
   );
   assert.ok(
-    source.includes("evaluateSixDrivers({ m15, m5, h1, d1, context, nowSeconds: nowSec })"),
-    'evaluateSixDrivers must receive d1 candles'
+    source.includes("daily:context.mappingDaily") && source.includes("observationOnly:true"),
+    'Observation context must receive daily candles without six-driver setup execution'
   );
 });
 
@@ -255,6 +255,7 @@ test('NY 17:00 rollover, sixSession killzones, sixRiskAllowed NY reset, and api/
   const apiSrc = fs.readFileSync('api/scalper-setups.js', 'utf8');
   assert.match(apiSrc, /calculateNextGenIndicators/);
   assert.match(apiSrc, /ngM15/);
-  assert.match(apiSrc, /driver\.state === 'CONFIRMED'/);
+  assert.match(apiSrc, /observationOnly:true/);
+  assert.match(apiSrc,/const active = \[\]/);
 });
 

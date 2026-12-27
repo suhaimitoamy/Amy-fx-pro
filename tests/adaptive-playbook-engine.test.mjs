@@ -595,31 +595,23 @@ test('v13 Regression: Manual SELL in H4/H1 Bear + M15 Bull + DR 47% (Discount) +
   }
 });
 
-test('Phone & Web/API notification pipeline (api/scalper-setups, dashboard-v2, DriverSetupSyncWorker, NotificationGate, MainActivity) uses closed M5 liquidity decisions and retains the old API payload', () => {
-  const apiSrc = fs.readFileSync('api/scalper-setups.js', 'utf8');
-  assert.match(apiSrc, /analyzeAdaptivePlaybook/);
-  assert.match(apiSrc, /adaptivePlaybook/);
-
-  const dashSrc = fs.readFileSync('app/src/main/assets/apps/mapping/js/ict-workspace/dashboard-v2.js', 'utf8');
+test('Phone & Web/API retire automatic setups while retaining Mapping history and manual alarm infrastructure', () => {
+  const apiSrc=fs.readFileSync('api/scalper-setups.js','utf8');
+  assert.match(apiSrc,/observationOnly:true/);
   assert.match(apiSrc,/context\.liquidityMap/);
+  assert.match(apiSrc,/context\.mappingHistory/);
+  assert.match(apiSrc,/const active = \[\]/);
+  const dashSrc=fs.readFileSync('app/src/main/assets/apps/mapping/js/ict-workspace/dashboard-v2.js','utf8');
   assert.match(dashSrc,/renderMap\(/);
   assert.match(dashSrc,/bindMapScreen/);
-  const workerSrc = fs.readFileSync('app/src/main/java/com/amyelitesuite/GoldWatchService.kt', 'utf8');
-  assert.match(workerSrc,/pref\.contains\(key\)/);
-  assert.match(workerSrc,/optString\("news"\)!="SAFE"/);
-  assert.match(workerSrc,/optJSONObject\("liquidityMap"\)/);
-  assert.match(workerSrc,/optLong\("expiresAt"\)\s*<=\s*now/);
-  assert.match(workerSrc,/WAIT_RETRACEMENT/);
-  assert.match(workerSrc,/ENTRY_READY/);
-  assert.doesNotMatch(workerSrc,/processAdaptivePlaybookAlerts|active_adaptive_setup_json/);
-
-  const gateSrc = fs.readFileSync('app/src/main/java/com/amyelitesuite/AmyFxNotificationGate.java', 'utf8');
-  assert.match(gateSrc, /terkonfirmasi m5/);
-  assert.match(gateSrc, /pullback m15/);
-
-  const actSrc = fs.readFileSync('app/src/main/java/com/amyelitesuite/MainActivity.kt', 'utf8');
-  assert.match(actSrc, /terkonfirmasi m5/);
-  assert.match(actSrc, /siaga di lokasi/);
+  const workerSrc=fs.readFileSync('app/src/main/java/com/amyelitesuite/GoldWatchService.kt','utf8');
+  assert.match(workerSrc,/PriceAlertNativeEvaluator/);
+  assert.match(workerSrc,/remove\("pending"\)/);
+  assert.doesNotMatch(workerSrc,/WAIT_RETRACEMENT|ENTRY_READY/);
+  const gateSrc=fs.readFileSync('app/src/main/java/com/amyelitesuite/AmyFxNotificationGate.java','utf8');
+  assert.match(gateSrc,/terkonfirmasi m5/);
+  const actSrc=fs.readFileSync('app/src/main/java/com/amyelitesuite/MainActivity.kt','utf8');
+  assert.match(actSrc,/siaga di lokasi/);
 });
 
 test('Regression 1: Closed-candle discipline ignores forming M5 bar (isClosed: false / closedOnly) for breaks, RUN, and SWEEP', () => {

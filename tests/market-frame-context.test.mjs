@@ -79,7 +79,13 @@ for(const [tf,sec] of Object.entries(periods)){
     assert.deepEqual([weak.phase,weak.event.type,weak.event.displacement],['Transisi','MSS',false]);
     assert.ok(weak.event.close<weak.event.level);
     assert.equal(big.event.type,'BOS');
-    assert.equal(next(94,95,92,93).phase,'Tren bearish');
+    const opposed=next(94,95,92,93);
+    assert.equal(opposed.phase,'Transisi · swing belum selaras');
+    assert.equal(opposed.dir,-1);
+    assert.equal(opposed.trend,'HH · HL');
+    assert.equal(opposed.sequenceConflict,true);
+    assert.match(opposed.reason,/urutan swing|Urutan swing/);
+    assert.equal(opposed.event.type,'MSS');
     assert.equal(describeFrame(f,null,{tf:'H4',dir:1,guard:89,valid:true}).phase,'Koreksi');
     assert.equal(describeFrame(f,null,{tf:'H4',dir:1,guard:95,valid:true}).correction,false);
   });
@@ -127,4 +133,74 @@ test('a minor bearish leg cannot reverse an intact external bullish guard',()=>{
   assert.equal(reading.dir,1);
   assert.equal(reading.guard,95);
   assert.equal(describeFrame(new ReplayFrame('M5')).phase,'Belum pasti');
+});
+
+
+test('context-only checkpoint preserves the locked range, cold startup stays provisional; decision cache unchanged',()=>{
+  const cache=new Map(),storage={getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v)};
+  const rows=Array.from({length:2460},(_,i)=>{
+    const high=[101,104,101,110,101,105,101][i]??102;
+    return {time:start+i*300,open:100,close:100,high,low:200-high};
+  });
+  const at=rows.at(-1).time+300,key='amyfx.live.structure.v1.M5';
+  const initial=new LiveFrames(storage,{contextOnly:true}).update('M5',rows,at);
+  assert.equal(initial.range.hi,110);
+  assert.equal(initial.view(100).context.rangeEvidence.status,'provisional');
+  const encoded=JSON.parse(cache.get(key));
+  assert.equal(encoded.version,3);
+  assert.equal(encoded.identity.symbol,'XAU/USD');
+  assert.equal(encoded.identity.tf,'M5');
+  assert.equal(encoded.identity.lastTime,at-300);
+  assert.ok(encoded.rangeProof);
+  const restored=new LiveFrames(storage,{contextOnly:true}).update('M5',rows.slice(-800),at);
+  const cold=new LiveFrames(null,{contextOnly:true}).update('M5',rows.slice(-800),at);
+  assert.equal(restored.view(100).context.rangeEvidence.status,'checkpoint');
+  assert.deepEqual(restored.range,initial.range);
+  assert.equal(cold.range,null);
+  assert.equal(describeFrame(restored,{valid:false,reason:'stale'}).rangeEvidence.status,'provisional');
+
+  const corrupt={...encoded,rangeProof:'not-the-stored-range'};
+  cache.set(key,JSON.stringify(corrupt));
+  const rejected=new LiveFrames(storage,{contextOnly:true}).update('M5',rows.slice(-800),at);
+  assert.equal(rejected.contextHistory.checkpointVerified,false);
+  assert.equal(rejected.range,null);
+  cache.set(key,JSON.stringify({...encoded,identity:{...encoded.identity,symbol:'BTC/USD'}}));
+  const foreign=new LiveFrames(storage,{contextOnly:true}).update('M5',rows.slice(-800),at);
+  assert.equal(foreign.contextHistory.checkpointVerified,false);
+  assert.equal(foreign.range,null);
+
+  cache.set(key,JSON.stringify(encoded));
+  const existing=new LiveFrames(storage,{contextOnly:true});
+  existing.update('M5',rows.slice(-800),at);
+  const corrected=rows.slice(-800).map(x=>({...x}));
+  corrected[20].high+=1;
+  const after=existing.update('M5',corrected,at);
+  assert.equal(after.contextHistory.checkpointVerified,false);
+
+  cache.set(key,JSON.stringify(encoded));
+  const gapped=new LiveFrames(storage,{contextOnly:true});
+  const afterGap=gapped.update('M5',[...rows.slice(-800),{time:at+300,open:100,high:102,low:98,close:100}],at+600);
+  assert.equal(afterGap.contextHistory.checkpointVerified,false);
+
+  const decisionStore=new Map();
+  new LiveFrames({getItem:k=>decisionStore.get(k),setItem:(k,v)=>decisionStore.set(k,v)}).update('M5',rows,at);
+  assert.equal(JSON.parse(decisionStore.get(key)).version,2);
+});
+test('descriptive uncertainty never changes direction, protected boundary or stored close event',()=>{
+  const f=new ReplayFrame('H4');
+  f.bars=[{t:start,o:100,h:105,l:98,c:103}];
+  const event={type:'BOS',dir:1,level:101,time:start-14400,confirmed:start,displacement:false};
+  f.major={dir:1,guard:{price:95},events:[event]};
+  f.points.majorHigh=[{price:120},{price:110}];f.points.majorLow=[{price:94},{price:90}];
+  const c=describeFrame(f,{valid:true});
+  assert.equal(c.dir,1);assert.equal(c.guard,95);assert.deepEqual(c.event,event);
+  assert.equal(c.trend,'LH · LL');assert.ok(c.sequenceConflict);
+  assert.equal(c.phase,'Transisi · swing belum selaras');
+  assert.match(c.directionText,/Break terakhir bullish/);
+  assert.match(c.reason,/LH · LL/);assert.match(c.reason,/Protected Low 95.00/);
+  const stale=describeFrame(f,{valid:false,reason:'stale'});
+  assert.equal(stale.dir,1);assert.equal(stale.displayDir,0);assert.match(stale.directionText,/data belum valid/);
+  f.major.guard=null;
+  const missing=describeFrame(f,{valid:true});
+  assert.ok(missing.guardMissing);assert.match(missing.reason,/Protected swing belum tersedia/);
 });

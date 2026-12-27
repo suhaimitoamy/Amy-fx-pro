@@ -110,24 +110,29 @@ const provider={getCandles:({timeframe})=>({candles:({M5,M15,H1,H4,D1:[]})[timef
 const read=(end,previous,src=provider)=>AmyLab.analyze({cursor:end-300,sourceId:'x',sourceTimeframe:'M5',
   baseCandle:M5.find(b=>b.time===end-300),previous,reason:previous?'advance':'seek'},src);
 
-test('M15 step evaluates every intermediate M5, preserving trigger, cost, TP and rewind',async()=>{
+test('M15 step evaluates every intermediate M5, preserving context-only output and rewind',async()=>{
   const start=await read(now-300);
   const jumped=await read(now+600,start.snapshot);
-  assert.deepEqual(jumped.trace.map(s=>s.code),['WAIT_RETRACEMENT','WAIT_RETRACEMENT','ENTRY_READY']);
+  assert.equal(jumped.trace.length,3);
+  assert.ok(jumped.trace.every(s=>['CONTEXT','OBSERVING'].includes(s.code)));
   const signal=await read(now,start.snapshot);
   const wait=await read(now+300,signal.snapshot);
   const filled=await read(now+600,wait.snapshot);
   assert.deepEqual(filled.snapshot,jumped.snapshot);
   assert.deepEqual(filled.views,jumped.views);
-  assert.deepEqual([filled.snapshot.entry,filled.snapshot.tp,filled.snapshot.tp2],[103.75,110,112.56]);
-  assert.equal(filled.snapshot.plan.cost,.35);
-  assert.ok(filled.snapshot.plan.rr>=1.5);
+  assert.equal(filled.snapshot.confirmed,false);
+  assert.equal(filled.snapshot.plan,null);
+  for(const k of ['entry','sl','tp','tp2'])assert.equal(filled.snapshot[k],undefined);
   const rewind=await read(now-300);
   assert.deepEqual(rewind.views,start.views);
   assert.deepEqual(rewind.snapshot,start.snapshot);
-  assert.deepEqual((await read(now+600)).snapshot,filled.snapshot);
+  const cold=await read(now+600);
+  const {visit:_a,...snapshotA}=cold.snapshot,{visit:_b,...snapshotB}=filled.snapshot;
+  assert.deepEqual(snapshotA,snapshotB);
+  assert.deepEqual(cold.state.observation,filled.state.observation);
+  if(cold.visit)assert.equal(cold.visit.historyLimited,true);
 });
-test('A missing H4 pauses the ticket and identifies only H4',async()=>{
+test('A missing H4 pauses active observation and identifies only H4',async()=>{
   const broken={getCandles(o){
     return o.timeframe==='H4'?{candles:H4.filter((_,i)=>i!==H4.length-2)}:provider.getCandles(o);
   }};

@@ -196,7 +196,7 @@ test('AmyFxNotificationGate code guarantees strict market closure silence', asyn
   const workerCode = fs.readFileSync('app/src/main/java/com/amyelitesuite/DriverSetupSyncWorker.kt', 'utf8');
   const service = fs.readFileSync('app/src/main/java/com/amyelitesuite/GoldWatchService.kt', 'utf8');
   assert.match(service,/fun open\(\)=SessionClock\.isGoldMarketOpen\(\) && AmyFxNotificationGate\.isGoldMarketOpen/);
-  assert.match(service,/optString\("session"\)=="PASAR TUTUP"\) return/);
+  assert.match(service,/remove\("pending"\)/);
   assert.match(workerCode,/if \(GoldWatchService\.open\(\)\) GoldWatchService\.poll/);
   assert.match(workerCode,/finally\s*\{\s*scheduleNextCandleSync/);
   assert.match(service,/if \(!open\(\)\) \{ delay=60; return \}/);

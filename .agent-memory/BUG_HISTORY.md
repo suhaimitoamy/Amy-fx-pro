@@ -695,3 +695,6 @@ Alarm memerlukan sampel berwaktu. Penyebab notifikasi HP 3652 belum terbukti. Pe
 
 ## 2026-12-27 — Pengingat Academy dan migrasi
 Pengingat tidak lagi mengandalkan nomor bab lama atau judul lama. Rute dan judul materi diselesaikan dari identitas semantik. Edisi lama diarsipkan tanpa memberi kelulusan baru yang salah.
+
+## 2026-12-27 — Narasi dan asal range
+Audit 11.510 snapshot Februari/Juni 2026 (arsip historis Dukascopy, bukan feed produksi): event 1.666 break dan 3.709 sweep valid, pasangan sesi lengkap tepat. 44 snapshot H4 menyebut tren penuh dengan swing mayor berlawanan; 13/958 sampel M5 cold start tidak memiliki state range yang sama dengan sesi kontinu. Perbaikan lokal menandai transisi/bukti guard dan status range sementara, menjaga kondisi range tersimpan yang valid. 34 tes terarah dan PWA lokal lulus. Pengujian ulang 11.510 snapshot selesai: seluruh penghitung validasi sebelum/sesudah identik dan tidak ada contoh discrepansi baru. Semua 13 cold-start berbeda ditandai sementara; checkpoint yang valid mengembalikan range persis. Tidak ada push.

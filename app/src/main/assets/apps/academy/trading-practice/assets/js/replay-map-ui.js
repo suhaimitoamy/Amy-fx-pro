@@ -35,7 +35,8 @@
   const fold=(k,t,html)=>'<details data-fold="'+k+'"><summary>'+t+'</summary>'+html+'</details>';
   const layer={};
   const hits=new WeakMap();
-  let charts=()=>[],openPanel,model,selected,focus,chartTf,objects=[],pending=false;
+  let charts=()=>[],openPanel,model,selected,focus,chartTf,objects=[],pending=false,autoM5=true;
+  try{autoM5=JSON.parse(localStorage.getItem('amy.replay.observation.autoM5')||'true');}catch{}
   const allowed=()=>model && !pending && id('mapOverlay').checked && !id('labBlind').checked;
   const refresh=()=>charts().forEach(c=>c.scheduleDrawingSync());
 
@@ -81,10 +82,7 @@
     const tabs=Object.keys(roles).map(tf=>'<button type="button" data-tf-map="'+tf+
       '" aria-pressed="'+(selected===tf)+'">'+tf+'</button>').join('');
     const invalid=!s.decision.fresh;
-    const text=invalid?'Evaluasi ditahan':m.confirmed?'Konfirmasi '+m.side+' · M5':
-      m.code==='CLOSED'?'Sesi tutup':s.context.frames.H1.correction?'Koreksi '+direction(views.H1.dir)+' dalam tren '+direction(views.H4.dir):
-      m.code==='WAIT_RETRACEMENT'?'Menunggu retracement M5':m.code==='WAIT_MSS'?'Menunggu konfirmasi M5':
-      m.scenario+' · '+(s.poi?'Pantau '+s.poi.kind+' M15':'Observasi');
+    const text=invalid?'Data tertunda / histori belum cukup':s.observation?.areas.some(z=>z.inZone)?'Harga di area potensi M15':'Konteks pasar · '+m.scenario;
     if(id('mapHeadline').textContent!==text) id('mapHeadline').textContent=text;
     let html=(invalid?'<p class="rm-warning">'+m.reason+'</p>':'')+
       '<nav class="rm-tabs" aria-label="Timeframe analisis">'+tabs+'</nav>'+
@@ -92,7 +90,7 @@
         reference!==chartTf?'<small>Chart '+chartTf+' memakai acuan '+reference+'.</small>':'')+
       (focus?describe(v,focus):'')+
       '<section class="rm-mentor">'+title('trend',roles[selected])+
-      '<div class="rm-direction rm-'+tone(v.dir)+'">'+label(v.dir)+' <small>'+v.context.detail+'</small></div>'+
+      '<div class="rm-direction rm-'+tone(v.context.displayDir??v.dir)+'">'+(v.context.directionText||label(v.dir))+' <small>'+v.context.detail+'</small></div>'+
       '<p>'+narrative(v,s,views)+'</p><small>Penutupan '+time(v.end)+'</small></section>';
     const location=v.pct==null?'':v.pct<0 || v.pct>100?'Di luar · tunggu close '+selected:
       v.pct===50?'Equilibrium':(v.pct>50?'Premium':'Discount')+' · '+v.pct.toFixed(1)+'%';
@@ -102,19 +100,23 @@
       (r.broken?row('Breakout',time(r.breakAt)):row('Harga '+price(v.price),location)+
         '<div class="rm-meter"><i style="left:'+Math.max(0,Math.min(100,v.pct))+'%"></i></div>')+
       row('Dikunci',time(r.formed));
-    if(e) body+=row(e.type+' '+direction(e.dir)+' · '+v.context.impulse,price(e.level),tone(e.dir));
+    if(v.context.rangeEvidence)body+=row('Bukti range',v.context.rangeEvidence.label);
+    if(e) body+=row('Break terakhir · '+e.type+' '+direction(e.dir)+' · '+v.context.impulse,price(e.level),tone(e.dir));
     if(v.guard) body+=row(v.dir>0?'Protected Low':'Protected High',price(v.guard));
     if(v.context.candidates.length)body+=row('Kandidat',v.context.candidates.map(p=>p.kind+' '+price(p.price)).join(' · '));
     if(v.context.ote)body+=row('OTE '+v.tf,v.context.ote.map(price).join(' – '));
-    body+=row('Potensi DOL',v.dol?v.dol.name+' · '+price(v.dol.price):'Belum aktif');
+    body+=row(v.context.rangeEvidence?.status==='provisional'?'Potensi DOL · range sementara':'Potensi DOL',v.dol?v.dol.name+' · '+price(v.dol.price):'Belum aktif');
     if(v.previous && !r?.broken) body+=fold('previous','Range sebelumnya',row(limits(v.previous),time(v.previous.breakAt)));
-    html+=block('range','Dealing range · '+v.tf,body);
-    const visible=v.zones.filter(z=>z.status!=='Termitigasi');
+    html+=block('range',(v.context.rangeEvidence?.status==='provisional'?'Range sementara':'Dealing range')+' · '+v.tf,body);
+    const visible=v.zones.filter(z=>z.status!=='Termitigasi'&&!(v.tf==='M15'&&s.observation&&['OB','FVG'].includes(z.kind)));
     const old=[...v.zones.filter(z=>z.status==='Termitigasi'),...v.history];
-    let zones=v.tf==='M15' && s.poi?row((s.poi.role==='WATCH'?'Pantau ':'POI ')+s.poi.kind+
-      (s.poi.inOte?' + OTE':''),limits(s.poi),'gold'):'';
+    let zones=v.tf==='M15'&&s.observation?block('zone','Area Potensi Reaksi · M15',
+      (!s.observation.fresh?'<p>Data tertunda. Zona bukan rekomendasi aktif.</p>':'')+
+      s.observation.nearby.map(z=>row(z.kind+' · '+z.status+' · '+z.position,limits(z)+' · $'+price(z.distance)+' · '+z.location)+
+        '<p>'+z.explanation+'</p>').join('')):'';
     zones+=visible.length?zoneList(visible.slice(0,3)):'<p>Belum ada zona internal aktif.</p>';
     if(visible.length>3) zones+=fold('more','Zona lainnya · '+(visible.length-3),zoneList(visible.slice(3)));
+    if(v.tf==='M15'&&s.observation?.inactive.length)zones+=fold('inactive','Area potensi tidak aktif',s.observation.inactive.map(z=>row(z.kind+' · '+z.status,limits(z))).join(''));
     if(old.length) zones+=fold('past','Riwayat zona · '+old.length,zoneList(old));
     html+=block('zone','Zona IRL · '+v.tf,zones);
     const minor=v.minor.map(p=>row(p.label+' · '+(p.key==='high'?'atas':'bawah'),price(p.price))).join('');
@@ -124,17 +126,11 @@
     html+=block('target','Likuiditas · '+v.tf,
       (v.minor.length?row('Minor terdekat',v.minor[0].label+' · '+price(v.minor[0].price)):'<p>Belum ada likuiditas minor dalam range.</p>')+
       (minor||external||sessions||sweeps?fold('pools','Level dan sapuan',minor+external+sessions+sweeps):''));
-    if(selected==='M5'){
-      const events=trace.filter(x=>['ENTRY_READY','WAIT_RETRACEMENT','CONFIRMED','MISSED','INVALIDATED'].includes(x.code));
-      const names={ENTRY_READY:'Terkonfirmasi',WAIT_RETRACEMENT:'Tunggu retest',CONFIRMED:'RR belum cukup',MISSED:'Terlewat',INVALIDATED:'Batal'};
-      html+=block('check','Konfirmasi M5',checks(s)+
-        (s.nearest && s.decision.fresh?row('Target terdekat',price(s.nearest.price)):'')+
-        (m.invalidation!=null?row('Invalidasi POI',price(m.invalidation)):'')+
-        (events.length?fold('trace','Peristiwa langkah ini',events.map(x=>row(time(x.at),names[x.code])).join('')):''));
-    }else html+='<button type="button" class="rm-next" data-tf-map="M5">Lihat konfirmasi M5 <span>→</span></button>';
-    if(m.confirmed) html+=block('check','Tiket simulasi · '+m.side,row('Entry',price(m.entry))+row('SL',price(m.sl))+
-      row('TP1',price(m.tp))+row('TP2',price(m.tp2))+row('Risiko / imbal hasil',price(m.plan.rr)+'R net'));
+    html+='<label class="rm-row">Otomatis buka M5 saat zona tersentuh <input type="checkbox" id="rmAutoM5" '+(autoM5?'checked':'')+'></label>';
+    if(selected==='M5') html+=block('check','Observasi M5',model.observationLines.map(line=>'<p>'+line+'</p>').join(''));
+    else html+='<button type="button" class="rm-next" data-observe-m5>Lihat observasi M5 <span>→</span></button>';
     host.innerHTML=html;
+    id('rmAutoM5').onchange=e=>{autoM5=e.target.checked;try{localStorage.setItem('amy.replay.observation.autoM5',JSON.stringify(autoM5));}catch{}};
     for(const fold of host.querySelectorAll('details')) fold.open=expanded.includes(fold.dataset.fold);
     if(active) host.querySelector('[data-tf-map="'+active+'"]')?.focus({preventScroll:true});
   }
@@ -169,6 +165,7 @@
       const b=ev.target.closest('button');
       if(!b || !model) return;
       if(b.hasAttribute('data-follow')) return follow();
+      if(b.hasAttribute('data-observe-m5')){selected='M5';focus=null;panel();root.dispatchEvent(new CustomEvent('amyfx:replay-observe-m5'));return;}
       focus=b.dataset.zone!=null?objects[+b.dataset.zone]:null;
       selected=b.dataset.tfMap||selected;
       panel();
@@ -183,6 +180,9 @@
     model=result;
     chartTf=payload.timeframe||'M15';
     pending=false;
+    if(result.focusM5&&autoM5&&allowed()&&payload.reason!=='timeframe'&&payload.reason!=='seek'){
+      selected='M5';root.dispatchEvent(new CustomEvent('amyfx:replay-observe-m5',{detail:{cursor:payload.cursor,sourceId:payload.sourceId}}));
+    }
     panel();
     refresh();
   }
@@ -263,15 +263,15 @@
         line(start,w,r.eq,compact?'EQ':'EQ '+price(r.eq),grey,{name:'Equilibrium · '+price(r.eq),
           at:r.formed,note:'Titik tengah antara ERL High dan ERL Low. Premium di atas, discount di bawah.'},'5 5');
       }
-      const zones=v.zones.filter(z=>z.status!=='Termitigasi' &&
+      const zones=v.zones.filter(z=>z.status!=='Termitigasi' && !(tf==='M15'&&model.state.observation&&['OB','FVG'].includes(z.kind)) &&
         (['OB','FVG'].includes(z.kind)?layer.zones:layer.inverse));
       const drawn=new Set();
-      const poi=tf==='M15'?model.state.poi:null;
-      if(poi && layer.zones) zones.unshift({...poi,dir:poi.side==='BUY'?1:-1,origin:poi.leg,formed:poi.known,
-        status:model.state.tapTime?'Tersentuh':'Fresh',selected:true});
+      const observed=['M15','M5'].includes(tf)&&layer.zones&&model.state.observation?.fresh?model.state.observation.nearby:[];
+      const poi=null;
+      zones.unshift(...observed.map(z=>({...z,selected:true})));
       for(const z of zones){
         if(drawn.size>=(compact?2:4)) break;
-        const key=z.kind+z.dir;
+        const key=z.tf?z.id:z.kind+z.dir;
         if(drawn.has(key) || (!z.selected && poi && poi.kind.includes(z.kind) && z.hi>=poi.lo && z.lo<=poi.hi)) continue;
         const color=z.kind==='BB'?'#e99340':z.kind==='IFVG'?'#a58bfa':z.kind.includes('FVG')?'#589cf5':z.dir>0?up:down;
         const left=x(z.formed-periods[tf]);
@@ -279,7 +279,7 @@
         if(!area) continue;
         drawn.add(key);
         const info=zoneObject(z);
-        tag((z.selected?(z.role==='WATCH'?'Pantau ':'POI '):'')+z.kind+(z.dir>0?' ↑':' ↓'),
+        tag((z.selected?'Area ':'')+z.kind+(z.tf?' '+z.tf:'')+(z.dir>0?' ↑':' ↓'),
           left+4,(area.top+area.bottom)/2,color,info);
         touch(left,area.top-2,w,area.bottom+2,info);
       }
@@ -290,6 +290,13 @@
       if(layer.sessions) for(const p of v.sessions.filter(a=>!a.used)){
         line(start,w,p.price,p.label,grey,{name:p.label+' · '+price(p.price),at:v.end,
           note:p.location+' terhadap batas '+tf+'.'},'6 4');
+      }
+    }
+    if((!r||r.broken)&&['M15','M5'].includes(tf)&&layer.zones&&model.state.observation?.fresh){
+      for(const z of model.state.observation.nearby.slice(0,4)){
+        const left=x(z.formed-900),color=z.dir>0?up:down;
+        const area=band(left,z.lo,z.hi,color,.12,true);
+        if(area){tag('Area '+z.kind+' M15',left+4,(area.top+area.bottom)/2,color,zoneObject(z));touch(left,area.top,w,area.bottom,zoneObject(z));}
       }
     }
     if(layer.events){
@@ -306,16 +313,6 @@
         touch(cx-10,cy-10,cx+10,cy+10,{name:'Sweep '+p.label+' · '+price(p.price),at:p.at,
           note:'Wick melewati swing lalu candle kembali ditutup di sisi dalam.'});
       }
-    }
-    if(tf==='M15' && model.state.poi && layer.zones && model.state.decision.fresh){
-      const poi=model.state.poi;
-      line(x(poi.known-900),w,model.snapshot.invalidation,'Invalidasi',down,
-        {name:'Invalidasi '+poi.kind,at:poi.known,note:'Batas terluar zona M15 yang sedang dipantau.'},'3 4');
-    }
-    if(tf==='M5' && model.state.plan){
-      const p=model.state.plan;
-      line(x(p.at-300),w,p.level,'MSS M5',grey,{name:'MSS minor',at:p.at,note:'Konfirmasi setelah sentuhan POI M15.'});
-      line(x(p.at-300),w,p.entry,'Retest',gold,{name:'Retest · '+price(p.entry),at:p.at,note:'Titik tengah badan candle displacement.'},'5 4');
     }
     targets.sort((a,b)=>(a.bottom-a.top)*(a.right-a.left)-(b.bottom-b.top)*(b.right-b.left));
     chart.staticLayer.append(group);

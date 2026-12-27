@@ -36,7 +36,7 @@ class AmyFirebaseMessagingService : FirebaseMessagingService() {
             "mapping_m5" -> runCatching {
                 GoldWatchService.setup(this, org.json.JSONObject(data["mapping"] ?: return))
             }
-            "mapping_setup" -> handleMappingSetupMessage(message)
+            "mapping_setup" -> Unit // Automatic setup output retired; manual alarms remain active.
             "price_alarm" -> handlePriceAlarmMessage(message)
             "position_update" -> handlePositionUpdateMessage(message)
             "pro_update" -> handleProUpdateMessage(message)

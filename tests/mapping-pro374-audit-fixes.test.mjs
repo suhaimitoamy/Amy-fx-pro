@@ -19,11 +19,11 @@ const input=(drift=-.18)=>({nowSeconds:now,h1:candles(3600,60,3300,.25,2),m15:ca
   m5:candles(300,80,3325,-.04,.7),d1:candles(86400,10,3290,1,2)});
 const calendar=date=>[{country:'USD',impact:'High',title:'CPI',date}];
 
-function panel(context,storage=new Map()) {
+function panel(context,storage=new Map(),modern=false) {
   const nodes=new Map(),events=[],listeners=new Map();
   const node=id=>{if(!nodes.has(id))nodes.set(id,{textContent:'',innerHTML:'',style:{}});return nodes.get(id);};
   const FixedDate=class extends Date{constructor(...a){super(...(a.length?a:[now*1000]));}static now(){return now*1000;}};
-  const sandbox={document:{getElementById:node,addEventListener(){},hidden:false},Date:FixedDate,
+  const sandbox={document:{getElementById:id=>id==='lm-status'&&!modern?null:node(id),addEventListener(){},hidden:false},Date:FixedDate,
     window:{addEventListener:(name,fn)=>listeners.set(name,fn),dispatchEvent:e=>events.push(e)},
     localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},
     CustomEvent:class {constructor(type,opts){this.type=type;this.detail=opts.detail;}},
@@ -99,6 +99,15 @@ test('unconfirmed market is never labeled Grade A+',()=>{
   const complete={...c,confluence:{score:90,grade:'STRONG'},execution:{status:'READY TO REVIEW',aPlusReady:true}};
   assert.match(panel(complete).node('m15-risk').textContent,/Grade A\+/);
   assert.doesNotMatch(panel({...complete,execution:{status:'NOT READY',aPlusReady:true}}).node('m15-risk').textContent,/Grade A\+/);
+});
+
+test('Current Mapping publishes context even if older server response includes a READY ticket',()=>{
+  const c=buildMarketContext(input(.18));
+  c.execution={status:'READY TO REVIEW',aPlusReady:true};
+  const ui=panel(c,new Map(),true);
+  assert.ok(ui.sandbox.window.AmyMarketContext);
+  assert.notEqual(ui.node('execution-status').textContent,'SIAP DITINJAU');
+  assert.doesNotMatch(ui.node('driver-tournament-list').innerHTML,/TRIGGERED|CONFIRMED/);
 });
 
 test('missing bars cannot fabricate FVGs, while contiguous BUY and SELL gaps remain valid',()=>{

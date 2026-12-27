@@ -301,3 +301,6 @@ Uji WebView multiproses dan gesture fisik, cold/warm launch, penjadwalan layar t
 
 ## 2026-12-27 — Academy pro.522
 - [ ] Verifikasi build APK via CI; kompilasi lokal terkendala unduhan dependensi Gradle. Verifikasi pengingat dan migrasi di perangkat fisik setelah rilis.
+
+## 2026-12-27 — Observation-only Mapping verification
+- Local changes only, no push/deploy/bump. If Amy authorizes release, verify current main head and preserve update.json manifest. Validate Android compile and real UI M5 auto-focus, optional setting, drawing controls and manual alarm on a physical device; browser executable was unavailable in this local run. Verify no legacy setup push after backend deployment, while manual price alarms and existing positions remain functional.

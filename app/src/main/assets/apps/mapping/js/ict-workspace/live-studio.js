@@ -1,3 +1,4 @@
+import {observationVisit,observationLines} from './market-observation.js';
 import {LiveFrames,paintStructure,zoneKey,side,price,edgeName} from './live-structure.js';
 import {resolveSyncedProfileAccount} from './lot-calculator.js';
 import {isGoldMarketOpen} from './ict-presentation.js';
@@ -42,17 +43,18 @@ function describe(v,selected){
   const c=v.context;
   const note=c.phase+' · '+c.reason;
   let html=`<div class="lv-intro"><small>${roles[tf]} · ${tf}</small>
-    <div>${pill(dir,side(dir))} <span>${c.detail}</span></div><p>${note}</p><small>${s?.context?.narrative||''}</small></div>`;
-  if(e)html+=row(e.type+' '+tf+' · '+c.impulse,pill(e.dir,side(e.dir))+' · '+price(e.level));
+    <div>${pill(c.displayDir??dir,c.directionText||side(dir))} <span>${c.detail}</span></div><p>${note}</p><small>${s?.context?.narrative||''}</small></div>`;
+  if(e)html+=row('Break terakhir · '+e.type+' '+tf+' · '+c.impulse,pill(e.dir,side(e.dir))+' · '+price(e.level));
   if(Number.isFinite(v.guard))html+=row(dir>0?'Protected Low':'Protected High',price(v.guard));
   if(c.candidates.length)html+=row('Kandidat',c.candidates.map(p=>p.kind+' '+price(p.price)).join(' · '));
   if(c.ote)html+=row('OTE '+tf,c.ote.map(price).join(' – '));
+  if(c.rangeEvidence)html+=row('Bukti range',c.rangeEvidence.label);
   if(!r || r.broken)html+=`<p class="lv-wait">${r?'Range ditembus oleh penutupan candle.':'Range belum terbentuk.'} Menunggu pasangan swing mayor baru.</p>`;
   else {
-    html+=`<h3>Range terkunci · ${tf}</h3>`+row('ERL · '+edgeName(r.high),price(r.hi))+
+    html+=`<h3>${c.rangeEvidence?.status==='provisional'?'Range sementara':'Range terkunci'} · ${tf}</h3>`+row('ERL · '+edgeName(r.high),price(r.hi))+
       `<div class="lv-meter"><i style="left:${Math.max(0,Math.min(100,pct))}%"></i></div>`+
       row(area+' · '+pct.toFixed(0)+'%','EQ '+price(r.eq))+row('ERL · '+edgeName(r.low),price(r.lo));
-    if(v.dol&&c.valid&&s?.decision?.fresh)html+=row('Potensi DOL',v.dol.name+' · '+price(v.dol.price));
+    if(v.dol&&c.valid&&s?.decision?.fresh)html+=row(c.rangeEvidence?.status==='provisional'?'Potensi DOL · range sementara':'Potensi DOL',v.dol.name+' · '+price(v.dol.price));
     html+=`<h3>IRL · Zona di dalam range</h3>`;
     if(!v.zones.length)html+='<p>Belum ada OB, FVG, BB atau IFVG di dalam range ini.</p>';
     for(const z of v.zones){
@@ -105,8 +107,8 @@ export function mountLiveStudio(view){
   try{storage=window.localStorage;importDrawings(c,storage);}catch{}
   const read=(k,fallback)=>{try{return JSON.parse(storage.getItem('amyfx.live.tools.'+k))??fallback;}catch{return fallback;}};
   const save=(k,v)=>{try{storage.setItem('amyfx.live.tools.'+k,JSON.stringify(v));}catch{}};
-  const frames=new LiveFrames(storage),hits=[];
-  let frame,targetMode=false,tf='M15',selected=null,tab='frame',sheet=null,focus=false,base,px,fresh=false,tools,notifier,origin;
+  const frames=new LiveFrames(storage,{contextOnly:true}),hits=[];
+  let visit=null,autoM5=read('autoM5',true),frame,targetMode=false,tf='M15',selected=null,tab='frame',sheet=null,focus=false,base,px,fresh=false,tools,notifier,origin;
   const header=node('rs-header',`<div class="lv-pair">
     <div><i></i>Emas / Dolar AS · <span id="lv-interval">15m</span></div>
     <div class="lv-ticker"><span id="lv-move"></span><span id="lv-feed">Memuat</span></div></div>`);
@@ -124,8 +126,8 @@ export function mountLiveStudio(view){
     const pane=panes[key]=node('rs-pane lv-'+key);
     pane.hidden=true;body.append(pane);
   }
-  panes.map.innerHTML=`<div class="lv-tabs">${button('frame','Struktur')+button('setup','Setup')}</div>
-    <div id="lv-frames"></div><div id="lv-read"></div><div id="lv-setup" hidden><div id="lv-checks"></div></div>`;
+  panes.map.innerHTML=`<div class="lv-tabs">${button('frame','Struktur')+button('setup','Area potensi')}</div>
+    <div id="lv-frames"></div><div id="lv-read"></div><div id="lv-setup" hidden><label class="lv-row">Otomatis buka M5 saat zona tersentuh <input id="lv-auto-m5" type="checkbox"></label><div id="lv-checks"></div></div>`;
   panes.more.innerHTML=button('tree','Daftar objek',svg('tree')+'Daftar objek')+button('assistant','Asisten Amy',svg('assistant')+'Asisten Amy');
   const tfSeg=root.querySelector('.gold-tf-seg');
   const alarm=id('btn-chart-custom-price-alert'),expand=id('chart-fullscreen'),drawer=id('btn-chart-draw'),layers=id('btn-chart-layers');
@@ -151,15 +153,31 @@ export function mountLiveStudio(view){
   old.hidden=true;old.append(...root.children);
   root.append(header,stage,ribbon,nav,shade,old);
   id('app').append(root);
+  id('lv-auto-m5').checked=autoM5;
+  id('lv-auto-m5').onchange=e=>{autoM5=e.target.checked;save('autoM5',autoM5);};
   id('lv-setup').prepend(document.querySelector('.nav-decision'));
-  id('nav-details').querySelector('summary').after(node('lv-note','Setup live menggunakan range kerja M15 dan konfirmasi M5. Range terkunci di tab Struktur menggambarkan swing mayor pada timeframe yang dipilih.'));
+  id('nav-details').querySelector('summary').after(node('lv-note','Area OB/FVG M15 merupakan lokasi observasi, bukan sinyal. Panel M5 mencatat reaksi harga berdasarkan candle tertutup.'));
   id('lv-frames').append(tfSeg);
   document.body.classList.add('rs-active','lv-active');
   function toast(text){
     const box=id('lv-message');box.textContent=text;box.hidden=false;
     clearTimeout(notifier);notifier=setTimeout(()=>box.hidden=true,2400);
   }
+  function focusM5(){
+    if((c.activeTool&&c.activeTool!=='select') || c.selectedId || targetMode || (sheet && sheet!=='map'))return false;
+    tab='setup';
+    if(tf!=='M5')tfSeg.querySelector('[data-gold-tf=M5]')?.click();
+    open('map');return true;
+  }
+  function syncObservation(){
+    const obs=window.AmyAdaptivePlaybook?.observation;
+    if(!obs)return;
+    const next=observationVisit(visit,obs);
+    visit=next.visit;
+    if(next.focus&&autoM5&&!document.hidden)focusM5();
+  }
   function syncStatus(){
+    syncObservation();
     const market=isGoldMarketOpen(Date.now()/1000);
     const age=Date.now()-Number(window.amyfxTickAt);
     const streaming=market && fresh && age>=-5000 && age<90000;
@@ -173,23 +191,26 @@ export function mountLiveStudio(view){
     if(sheet==='map' && tab==='frame')renderFrame();
   }
   function renderChecks(){
-    const checks=window.AmyAdaptivePlaybook?.decision?.checks;
+    const obs=window.AmyAdaptivePlaybook?.observation;
     const el=id('lv-checks');
-    if(!checks){el.replaceChildren();return;}
-    const key=JSON.stringify(checks);
+    if(!obs){el.replaceChildren();return;}
+    const lines=observationLines(obs,visit);
+    const key=JSON.stringify([obs.nearby.map(z=>[z.id,z.status,z.position,price(z.distance),z.location,z.explanation]),obs.inactive,obs.fresh,lines,tf]);
     if(el.dataset.key===key)return;
     el.dataset.key=key;
-    const heading=document.createElement('h3');
-    heading.textContent='Konfirmasi setup live';
-    el.replaceChildren(heading);
-    let waiting=false;
-    for(const [name,ok] of Object.entries(checks)){
-      const line=node('lv-row'),status=document.createElement('strong');
-      status.textContent=waiting?'Menunggu':ok?'Terpenuhi':'Belum';
-      status.dataset.dir=waiting?0:ok?1:-1;
-      line.append(name,status);el.append(line);
-      if(!ok)waiting=true;
+    const historyOpen=el.querySelector('details')?.open||false;
+    el.replaceChildren(node('lv-note','Area valid terdekat · M15'));
+    if(!obs.fresh)el.append(node('lv-note','Data tertunda / histori terbatas; zona tidak menjadi rekomendasi aktif.'));
+    const proof=window.AmyAdaptivePlaybook?.context?.frames?.M5?.rangeEvidence;
+    if(proof){const note=node('lv-note');note.textContent=proof.label;el.append(note);}
+    const near=obs.nearby;
+    for(const z of near){
+      const line=node('lv-zone');line.textContent=z.kind+' · '+band(z)+' · '+z.status+' · '+z.position+' · Jarak $'+price(z.distance)+' · '+z.location;
+      el.append(line,node('lv-note',z.explanation));
     }
+    if(obs.inactive.length){const history=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Riwayat area tidak aktif';history.open=historyOpen;history.append(summary);for(const z of obs.inactive){const p=node('lv-note');p.textContent=z.kind+' M15 '+band(z)+' · '+z.status;history.append(p);}el.append(history);}
+    const m5=document.createElement('button');m5.type='button';m5.textContent='Lihat M5';m5.onclick=()=>focusM5();el.append(m5);
+    for(const line of lines){const p=node('lv-note');p.textContent=line;el.append(p);}
   }
   function currentView(quote){
     const context=window.AmyAdaptivePlaybook?.context;
@@ -336,7 +357,7 @@ export function mountLiveStudio(view){
     }
     if(k==='map'){
       const s=window.AmyAdaptivePlaybook;
-      tab=s?.position || s?.decision?.confirmed || s?.plan?'setup':'frame';
+      tab=s?.position || s?.observation?.closest?'setup':'frame';
     }
     if(k==='setup'||k==='frame')switchTab(k);
     if(Object.hasOwn(titles,k))open(k);

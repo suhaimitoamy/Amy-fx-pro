@@ -1,3 +1,4 @@
+import {observationVisit} from '../../../../mapping/js/ict-workspace/market-observation.js';
 import {periods,ReplayFrame} from './replay-structure.js';
 import {analyzeLiquidityMap} from '../../../../mapping/js/ict-workspace/liquidity-map.js';
 import {isGoldHoliday,previousPair} from '../../../../shared/market-time.js';
@@ -16,12 +17,12 @@ export function healthMessage(tf){
   }).join(' · ');
 }
 
-function evaluate(frames,end,price,cost,pending,calendarRules){
+function evaluate(frames,end,price,cost,pending,calendarRules,observationOnly,observationSample){
   const m15=frames.M15.bars.slice(-160),nowMs=end*1000;
   const previous=previousPair({at:end,bars:frames.H1.bars,calendar:calendarRules});
   const daily=previous?[{...previous,open_time:previous.start,close_time:previous.end}]:[];
   const {ngM15}=reader({m15Candles:m15,h1Candles:[],m5Candles:[],nowMs,daily});
-  return analyzeLiquidityMap({frames,calendarRules,nowMs,livePrice:price,newsStatus:'REPLAY',ngM15,pending,cost});
+  return analyzeLiquidityMap({frames,calendarRules,nowMs,livePrice:price,newsStatus:'REPLAY',ngM15,pending,cost,observationOnly,observationSample});
 }
 
 function advance(frames,rows,at){
@@ -59,7 +60,7 @@ export async function replayDecision(payload,provider,base,end,costFor){
   if(missing.length) throw Error('Candle lengkap '+missing.map(([tf,n])=>tf+' '+rows[tf].length+'/'+n).join(' · ')+'. Majukan Replay.');
   const continuing=previous?.sourceId===sourceId && previous.base===base && previous.end<=end;
   // A pending retracement expires after three M5 closes. Seek restores that horizon.
-  const since=continuing && payload.reason!=='seek'?previous.end:end-1200;
+  const since=continuing && payload.reason!=='seek'?previous.end:end-(payload.observationOnly?3600:1200);
   const steps=[];
   for(let i=rows.M5.length-1;i>=0;i--){
     const bar=rows.M5[i],at=bar.time+300;
@@ -81,7 +82,7 @@ export async function replayDecision(payload,provider,base,end,costFor){
   const frames=reuse?saved.frames:mapFrames(k=>new ReplayFrame(k));
   cache.delete(provider);
   let pending=continuing && payload.reason!=='seek'?previous.plan:null;
-  let state;
+  let state,visit=continuing&&payload.reason!=='seek'?previous.visit:null,focusM5=false;
   const trace=[];
   for(const {at,bar} of steps){
     if(trace.length && trace.length%16===0){
@@ -91,8 +92,13 @@ export async function replayDecision(payload,provider,base,end,costFor){
     advance(frames,rows,at);
     if(!frames.M5.count || !frames.M15.count || !frames.H1.count) continue;
     if(pending && at>pending.expires) pending=null;
-    state=evaluate(frames,at,bar.close,pending?.cost??costFor(bar),pending,calendarRules);
+    const sample=base<300&&bar.time+base===at?{start:bar.time,end:at,tf:'M1',h:bar.high,l:bar.low}:null;
+    state=evaluate(frames,at,bar.close,pending?.cost??costFor(bar),pending,calendarRules,payload.observationOnly,sample);
     pending=state.plan;
+    if(state.observation){
+      const next=observationVisit(visit,state.observation);
+      visit=next.visit;focusM5||=next.focus;
+    }
     if(at%300===0) trace.push({at,code:state.decision.code,side:state.executionPlan.side});
   }
   cache.set(provider,{key,frames,end,prefix:mapFrames(k=>signature(k,frames[k].count))});
@@ -103,5 +109,6 @@ export async function replayDecision(payload,provider,base,end,costFor){
 
     views[k].sessions=state.context.sessions.map(p=>({...p,location:!r||r.broken?'Sesi':p.price>r.lo&&p.price<r.hi?'Internal':'Eksternal'}));
   }
-  return {state,views,trace};
+  if(visit&&(!continuing || payload.reason==='seek'))visit={...visit,historyLimited:true};
+  return {state,views,trace,visit,focusM5};
 }

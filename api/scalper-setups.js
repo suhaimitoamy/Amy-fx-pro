@@ -3,8 +3,6 @@ import {previousPair} from '../app/src/main/assets/apps/shared/market-time.js';
 import { analyzeLiquidityMap } from '../app/src/main/assets/apps/mapping/js/ict-workspace/liquidity-map.js';
 import { calculateNextGenIndicators } from '../app/src/main/assets/apps/mapping/js/ict-workspace/nextgen-indicators.js';
 import { buildMarketContext, isGoldMarketOpen, synthesizeD1FromH1 } from '../lib/scalper-engine/market-context.mjs';
-import { evaluateSixDrivers, SIX_ENGINE_VERSION } from '../lib/scalper-engine/six-drivers.mjs';
-import { analyzeAdaptivePlaybook, ADAPTIVE_TRAIL_MODES } from '../app/src/main/assets/apps/mapping/js/ict-workspace/adaptive-playbook-engine.js';
 import { createIndicatorReader } from '../app/src/main/assets/apps/mapping/js/ict-workspace/mapping-inputs.js';
 import {
   handleFcmRegister,
@@ -20,10 +18,9 @@ function sendWatch(req,res,payload,inputs) {
   const cost=Number(req.query?.cost ?? 0.35);
   if (!Number.isFinite(cost) || cost<0 || !inputs) return res.status(400).end();
   const {fresh,degraded,session}=payload.context;
-  const map=analyzeLiquidityMap({...inputs,cost,nowMs:Date.now()});
+  const map=analyzeLiquidityMap({...inputs,cost,nowMs:Date.now(),observationOnly:true});
   const liquidityMap={decision:map.decision,bias:map.bias,cost,range:map.range,
-    pending:map.decision.code==='WAIT_RETRACEMENT'?map.plan:null,
-    executionPlan:map.decision.confirmed?map.executionPlan:null};
+    pending:null,executionPlan:null,observation:map.observation};
   res.setHeader('Cache-Control','private, no-store');
   return res.status(200).json({ok:true,context:{fresh,degraded,session,liquidityMap}});
 }
@@ -248,7 +245,7 @@ export default async function handler(req, res) {
       res.status(200).json({
         ...cachePayload,
         staleFallback: true,
-        warning: 'TwelveData rate limit / temporary failure, serving cached setups'
+        warning: 'TwelveData rate limit / temporary failure, serving cached market context'
       });
       return;
     }
@@ -257,36 +254,38 @@ export default async function handler(req, res) {
 
     d1=sessionDays(resD1?.staleFallback?[]:d1,h1,nowSec);
     const context = buildMarketContext({ h1, m15, m5, d1, calendar, nowSeconds: nowSec });
-    const driverEvaluation = evaluateSixDrivers({ m15, m5, h1, d1, context, nowSeconds: nowSec });
+    const driverEvaluation = null;
 
     const liveTickPrice = m5.at(-1)?.close || Number(context?.price) || m15.at(-1)?.close || NaN;
     const degraded = [res5,res15,res60].some(r => !r || r.staleFallback ||
       /stale|offline|degraded/i.test([r.source,r.amyfxCacheState].join(' ')));
     context.degraded = degraded;
+    context.observationOnly = true;
     context.mappingDaily = d1.slice(-10);
     const pack=(response,sec,count)=>convertCandles(recent(response,count),sec,count)
       .map(({open_time:t,open:o,high:h,low:l,close:c})=>({t,o,h,l,c}));
     context.mappingHistory={H1:pack(res60,3600,history.H1),M15:pack(res15,900,history.M15),M5:pack(res5,300,history.M5)};
     const inputs = {h1Candles:h1,m15Candles:m15,m5Candles:m5,nowMs:now,daily:context.mappingDaily};
     const {ngH1,ngM15,ngM5} = createIndicatorReader(calculateNextGenIndicators)(inputs);
-    const adaptivePlaybook = analyzeAdaptivePlaybook({
-      ...inputs, ngH1, ngM15, ngM5, livePrice: liveTickPrice,
-      newsStatus: context.news?.status, degraded: degraded || !context.fresh,
-      trailMode: ADAPTIVE_TRAIL_MODES.R_STEP
-    });
-    context.adaptivePlaybook = adaptivePlaybook;
+    const adaptivePlaybook = null;
+    context.adaptivePlaybook = null;
     const map = analyzeLiquidityMap({...inputs,ngM15,livePrice:liveTickPrice,
-      newsStatus:context.news?.status,degraded:degraded || !context.fresh});
+      warmup:context.mappingHistory,newsStatus:context.news?.status,degraded:degraded || !context.fresh,observationOnly:true});
     context.liquidityMap = {decision:map.decision,poi:map.poi,bias:map.bias,range:map.range,phase:map.phase,
-      dol:map.dol,tapTime:map.tapTime,
-      executionPlan:map.decision.confirmed ? map.executionPlan : null};
-
-    const z=map.poi;
-    const poiList=z?.role==='POI' && ['IN_POI','WAIT_MSS'].includes(map.decision.code) &&
-      (map.decision.code==='IN_POI' || map.tapTime===m5.at(-1)?.open_time)
-      ? [{id:map.decision.id,tf:'M15',kind:z.kind,side:z.side,low:z.lo,high:z.hi,ce:z.ce,label:z.kind+' M15'}] : [];
-    context.poiList = poiList;
-    if (context.amy) context.amy.poiList = poiList;
+      dol:map.dol,observation:map.observation,executionPlan:null};
+    // Keep the candle/history and descriptive context contract; retire executable outputs.
+    context.primary=null;context.alternative=null;context.plan=null;
+    context.execution={status:'OBSERVATION',aPlusReady:false,entryReady:false,checklist:[],reason:map.decision.reason,plan:null};
+    context.narrative=map.context.narrative;
+    context.marketState=map.decision.stage;
+    context.confluence={score:null,grade:'CONTEXT'};
+    if(context.news?.status!=='NEWS_LOCK')context.event=null;
+    if(context.amy){
+      context.amy.plan=null;context.amy.assistant=null;
+      context.amy.entry={text:map.context.narrative,grade:'CONTEXT',score:null,breakdown:{buy:{},sell:{}}};
+    }
+    context.poiList = [];
+    if (context.amy) context.amy.poiList = [];
 
     // 15-minute high/low envelope so background workers never miss intrabar touches between M15 polls
     const latestM15Bar = m15.at(-1) || null;
@@ -304,67 +303,7 @@ export default async function handler(req, res) {
       if (context.amy) context.amy.recentWindow = recentWindow;
     }
 
-    const isMarketClosed = context.session === 'PASAR TUTUP' || !isGoldMarketOpen(nowSec);
     const active = [];
-    if (!isMarketClosed) {
-      // 1. Sinyal engine legacy (amy_entry_v3 / Pullback CISD) dinonaktifkan permanen
-      // Sistem notifikasi kini 100% didedikasikan untuk siklus POI M5 & M15 (FVG & OB)
-
-      // 2. Evaluasi Six Drivers Turnamen (Silent server policy: hanya emit setup CONFIRMED)
-      for (const driver of driverEvaluation.drivers || []) {
-        if (driver.plan && driver.state === 'CONFIRMED') {
-          const rawFormedAt = driver.plan.formedAt;
-          const formedAtNum = Number(rawFormedAt);
-          const parsedFormedSec = rawFormedAt != null && rawFormedAt !== '' && Number.isFinite(formedAtNum)
-            ? (formedAtNum > 1e12 ? Math.floor(formedAtNum / 1000) : Math.floor(formedAtNum))
-            : (rawFormedAt ? Math.floor(new Date(rawFormedAt).getTime() / 1000) : NaN);
-          const formedAtSec = Number.isFinite(parsedFormedSec) && parsedFormedSec > 0
-            ? parsedFormedSec
-            : (m15.at(-1)?.close_time || m15[0]?.close_time || nowSec);
-          const setupId = driver.setupId || `${driver.id}_${driver.plan.direction}_${formedAtSec}`;
-          const isConfirmed = true;
-          const actualEntry = driver.plan.confirmedEntry
-            ? driver.plan.confirmedEntry
-            : driver.plan.entry;
-          const actualRisk = Math.abs(actualEntry - driver.plan.stopLoss);
-          const dirSign = driver.plan.direction === 'BUY' ? 1 : -1;
-          const actualTarget = actualRisk > 0
-            ? Math.round((actualEntry + dirSign * actualRisk * driver.rr) * 10000) / 10000
-            : driver.plan.target;
-
-          active.push({
-            id: setupId,
-            engineVersion: SIX_ENGINE_VERSION,
-            schemaVersion: 3,
-            model: driver.id,
-            driverId: driver.id,
-            driverName: driver.name,
-            timeframe: 'M15',
-            symbol: 'XAU/USD',
-            direction: driver.plan.direction,
-            status: 'ACTIVE',
-            recommendationStatus: 'VALID',
-            entry: actualEntry,
-            stopLoss: driver.plan.stopLoss,
-            sl: driver.plan.stopLoss,
-            target: actualTarget,
-            tp1: actualTarget,
-            target2: driver.plan.tp2 || null,
-            tp2: driver.plan.tp2 || null,
-            realRr: driver.plan.rrReal || driver.rr,
-            limitEntry: driver.plan.entry,
-            marketEntry: driver.plan.marketEntry || actualEntry,
-            dualEntry: driver.plan.dualEntry || null,
-            risk: actualRisk > 0 ? Math.round(actualRisk * 100) / 100 : 1.5,
-            priority: 2,
-            note: 'Konfirmasi M5 close terpicu · Market Execution',
-            createdAt: new Date(formedAtSec * 1000).toISOString()
-          });
-        }
-      }
-
-      active.sort((a, b) => (a.priority || 99) - (b.priority || 99));
-    }
 
     const payload = {
       ok: true,
@@ -413,7 +352,7 @@ export default async function handler(req, res) {
       res.status(200).json({
         ...cachePayload,
         staleFallback: true,
-        warning: 'Engine error, serving cached setups'
+        warning: 'Engine error, serving cached market context'
       });
       return;
     }

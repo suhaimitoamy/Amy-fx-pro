@@ -1,3 +1,4 @@
+import {buildObservation} from './market-observation.js';
 import {marketContext} from './market-context.js';
 import {navigatorWindow} from '../../../shared/market-time.js';
 import {normalizeBars,aggregateBarsByPeriod,computeAtrSeries} from './adaptive-playbook-engine.js';
@@ -76,6 +77,54 @@ export function analyzeLiquidityMap(input={}){
   const side=phase.side || phase.watch;
   const drPct=range?money(100*(price-range.lo)/(range.hi-range.lo)):null;
   const drZone=!range?'—':range.broken?'Di luar range':drPct===50?'EQ':drPct<50?'Discount':'Premium';
+  const sources={H4:f4,H1:f1,M15:f15,M5:frame('M5',all5)};
+  if(input.warmup&&!input.frames){
+    const history=(key,step,current)=>{
+      const older=closed(input.warmup[key],step).filter(b=>b.t<current[0]?.t);
+      return older.concat(current);
+    };
+    const full=history('H1',3600,hours);
+    const install=(key,rows)=>{
+      if(!rows.length)return;
+      let f=input.contextStore?.update(key,rows.map(({t,o,h,l,c})=>({time:t,open:o,high:h,low:l,close:c})),nowMs/1000);
+      if(!f){
+        f=new ReplayFrame(key);
+        for(const b of rows)f.push(b);
+      }
+      sources[key]=f;
+    };
+    install('H1',full);
+    install('H4',completeH4(full,aggregateBarsByPeriod));
+    install('M15',history('M15',900,quarters));
+    install('M5',history('M5',300,all5));
+  }
+  const context=marketContext(sources,tf,nowMs/1000,price,input.daily,input.calendarRules,degraded);
+  if(input.frameStore)Object.defineProperty(context,'view',{value:(key,quote)=>sources[key].view(quote,context.frames[key])});
+  if(input.observationOnly){
+    const open=!killzone.isWeekendClosed&&!killzone.isRollover;
+    const usable=fresh&&open;
+    const observation=buildObservation(sources,context,price,nowMs/1000,usable,input.observationSample);
+    const oi=observation.closest;
+    const observedRange=sources.M15.range?{...sources.M15.range,high:{...sources.M15.range.high},low:{...sources.M15.range.low}}:null;
+    const direction=context.frames.H4.valid&&context.frames.H1.valid&&context.frames.H4.dir===context.frames.H1.dir?context.frames.H4.dir:0;
+    const pools=sources.M15.pools.filter(p=>p.known<=nowMs/1000&&!sources.M5.bars.some(b=>b.t>=p.known&&(p.key==='high'?b.h>=p.price:b.l<=p.price)));
+    const above=pools.filter(p=>p.key==='high'&&p.price>price).sort((a,b)=>a.price-b.price);
+    const below=pools.filter(p=>p.key==='low'&&p.price<price).sort((a,b)=>b.price-a.price);
+    const target=direction>0?above[0]:direction<0?below[0]:null;
+    const dol=usable&&target?{name:target.label+' M15',price:target.price}:null;
+    const code=!open?'CLOSED':!usable?'DATA_INVALID':observation.areas.some(z=>z.inZone)?'OBSERVING':'CONTEXT';
+    const contextPhase={name:context.frames.M15.phase,boundary:context.frames.H4.guard};
+    const contextBias=direction>0?'BULLISH':direction<0?'BEARISH':'NEUTRAL';
+    const decision={id:'CONTEXT_'+(tf.M5.end||0),code,stage:code==='OBSERVING'?'Di area potensi':code==='CLOSED'?'Pasar tutup':code==='DATA_INVALID'?'Data tertunda':'Observasi',
+      reason:!usable?Object.entries(tf).filter(([,v])=>!v.valid).map(([name,v])=>name+' '+({gap:'terputus',stale:'terlambat',future:'waktu tidak valid',warmup:'histori belum cukup'}[v.reason]||'tidak valid')).join(' · ')+(context.narrative?' · '+context.narrative:''):context.narrative,checks:{},tf,news,fresh:usable,confirmed:false,expiresAt:(tf.M5.end+300)*1000,scenario:contextPhase.name};
+    const summary=p=>({dir:p.dir,label:p.label,high:p.high.at(-1)?.price,low:p.low.at(-1)?.price,
+      majorHigh:p.majorHigh.at(-1)?.price,majorLow:p.majorLow.at(-1)?.price});
+    return {context,observation,liquidity:true,nearest:dol,structuralTarget:null,sessionLevels:ngM15?.keyLevels,phase:contextPhase,decision,
+      executionPlan:{hasSetup:false,mode:'OBSERVATION',alarm:null},price,range:observedRange,bias:contextBias,
+      otes:{},zones:observation.areas,poi:oi,plan:null,signal:null,dol,killzone,
+      freshPools:{above,below,taken:[]},regime:{code:contextBias,label:direction>0?'Bullish':direction<0?'Bearish':'Netral',drZone,drPct},
+      structure:{h4:summary(p4),h1:summary(p1),m15:summary(p15),m5:summary(p5)}};
+  }
   const otes={BUY:activeOte(m15,p15.events,'BUY'),SELL:activeOte(m15,p15.events,'SELL')};
   const selected=impulseZone(m15,p15,m5,range,side,price);
   if(selected) otes[side]=selected.ote;
@@ -150,29 +199,6 @@ export function analyzeLiquidityMap(input={}){
   const edgeTarget=phase.side==='BUY'?range?.high:range?.low;
   const structuralTarget=fresh && phase.side && edgeTarget && !edgeTarget.hit && !range.broken &&
     signOf(phase.side)*(edgeTarget.price-price)>0?{name:phase.side==='BUY'?'ERL High':'ERL Low',price:edgeTarget.price}:null;
-  const sources={H4:f4,H1:f1,M15:f15,M5:frame('M5',all5)};
-  if(input.warmup&&!input.frames){
-    const history=(key,step,current)=>{
-      const older=closed(input.warmup[key],step).filter(b=>b.t<current[0]?.t);
-      return older.concat(current);
-    };
-    const full=history('H1',3600,hours);
-    const install=(key,rows)=>{
-      if(!rows.length)return;
-      let f=input.contextStore?.update(key,rows.map(({t,o,h,l,c})=>({time:t,open:o,high:h,low:l,close:c})),nowMs/1000);
-      if(!f){
-        f=new ReplayFrame(key);
-        for(const b of rows)f.push(b);
-      }
-      sources[key]=f;
-    };
-    install('H1',full);
-    install('H4',completeH4(full,aggregateBarsByPeriod));
-    install('M15',history('M15',900,quarters));
-    install('M5',history('M5',300,all5));
-  }
-  const context=marketContext(sources,tf,nowMs/1000,price,input.daily,input.calendarRules,degraded);
-  if(input.frameStore)Object.defineProperty(context,'view',{value:(key,quote)=>sources[key].view(quote,context.frames[key])});
   return {context,liquidity:true,nearest,structuralTarget,sessionLevels:ngM15?.keyLevels,phase,tapTime:tap?.t,decision,executionPlan,price,range,bias,otes,zones,poi,plan,signal,dol,killzone,
     freshPools:{...pools,above,below},regime:{code:bias,label:trend,drZone,drPct},
     activePlaybook:{id:'L2L',name:label,shortName:label,status:code},

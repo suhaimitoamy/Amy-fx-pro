@@ -85,11 +85,34 @@ export function describeFrame(f,health,parent){
     phase=dir>0?'Tren bullish':'Tren bearish';
     reason=event?event.type+' '+side(event.dir)+' pada '+fmt(event.level)+'.':'Urutan swing '+trend+'.';
   }
+  // A confirmed close-break and the last confirmed pivot sequence are distinct evidence.
+  // Keep structural direction, guard and events untouched; only qualify the displayed phase.
+  const sequenceDir=trend==='HH · HL'?1:trend==='LH · LL'?-1:0;
+  const sequenceConflict=!!(valid&&dir&&sequenceDir===-dir);
+  const guardMissing=!!(valid&&dir&&!Number.isFinite(guard));
+  const directionText=!valid?(dir?'Arah terakhir '+side(dir)+' · data belum valid':'Arah belum valid'):
+    !dir?'Arah belum terbentuk':event?'Break terakhir '+side(event.dir):'Arah struktur '+side(dir);
+  if(sequenceConflict){
+    if(phase==='Tren bullish'||phase==='Tren bearish')phase='Transisi · swing belum selaras';
+    reason+=' Urutan swing '+(major?'mayor':'minor')+' '+trend+' masih berbeda dari arah break terakhir.';
+    if(Number.isFinite(guard))reason+=' Protected '+(dir>0?'Low ':'High ')+fmt(guard)+' masih bertahan.';
+  }
+  if(guardMissing){
+    if(phase==='Tren bullish'||phase==='Tren bearish')phase='Belum pasti · protected swing belum tersedia';
+    reason+=' Protected swing belum tersedia; arah belum dapat dinilai sebagai tren penuh.';
+  }
+  const basis=f.contextHistory;
+  const rangeEvidence=f.tf==='M5'&&r?{
+    status:valid&&basis?.checkpointVerified?'checkpoint':'provisional',
+    label:valid&&basis?.checkpointVerified?'Range tersimpan · checkpoint cocok (histori awal terbatas)':'Range sementara · riwayat awal terbatas',
+    historyLimited:true,start:basis?.start??f.bars[0]?.t??null
+  }:null;
   const active=r&&!r.broken;
   const retrace=n=>dir>0?r.hi-n*(r.hi-r.lo):r.lo+n*(r.hi-r.lo);
   const ote=active&&dir?[retrace(.618),retrace(.786)].sort((a,b)=>a-b):null;
   const impulse=event?(event.displacement==null?'impuls belum terukur':event.displacement?'displacement':'tanpa displacement kuat'):'';
   return {tf:f.tf,valid,dir,external,internal,trend,guard,phase,reason,correction,impulse,candidates,ote,
+    sequenceDir,sequenceConflict,guardMissing,directionText,displayDir:valid?dir:0,rangeEvidence,
     event:event&&{...event},end:b?.t+f.sec,majorDir:f.major?.dir||0,minorDir:f.minor?.dir||0,
     detail:'Major '+(external||'—')+' / Minor '+(internal||'—')};
 }
@@ -127,8 +150,8 @@ export function marketContext(frames,health,at,price,daily,calendar,degraded){
     (p.key==='low'?p.price<price:p.price>price)&&!frames.M5.bars.some(b=>b.t>=p.known&&(p.key==='low'?b.l<=p.price:b.h>=p.price)))
     .sort((a,b)=>Math.abs(price-a.price)-Math.abs(price-b.price))[0];
   const narrative=[degraded?'Feed tertunda. Konteks close terakhir.':'',
-    'H4 '+(H4.valid?side(H4.dir):H4.reason)+'.',
-    'H1 '+(H1.valid?(H1.correction?'koreksi ':'')+side(H1.dir):H1.reason)+'.',
+    'H4 '+(H4.valid?(H4.sequenceConflict?'break '+side(H4.dir)+'; swing mayor '+H4.trend:H4.guardMissing?'arah '+side(H4.dir)+'; protected swing belum tersedia':side(H4.dir)):H4.reason)+'.',
+    'H1 '+(H1.valid?(H1.sequenceConflict?'break '+side(H1.dir)+'; swing mayor '+H1.trend:H1.guardMissing?'arah '+side(H1.dir)+'; protected swing belum tersedia':(H1.correction?'koreksi ':'')+side(H1.dir)):H1.reason)+'.',
     active?'M15 '+location+(pool?', '+pool.label+' '+fmt(pool.price)+' belum tersapu':'')+'.':''].filter(Boolean).join(' ');
   return {frames:{H4,H1,M15,M5},levels,sessions,narrative,weekSource:week?.path??null};
 }

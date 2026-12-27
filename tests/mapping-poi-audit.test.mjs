@@ -331,12 +331,10 @@ test('collectFreshBackfillAlerts emits ZONE_TOUCH for fresh backfill POIs withou
   assert.equal(second.alerts.length, 0);
 });
 
-test('background POI alert follows only the active M15 area and its current tap', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'api/scalper-setups.js'), 'utf8');
-  assert.doesNotMatch(src, /extractActivePoiList/);
-  assert.match(src, /const z=map.poi/);
-  assert.match(src, /z\?\.role==='POI'/);
-  assert.match(src, /'IN_POI','WAIT_MSS'/);
-  assert.match(src, /map.tapTime===m5.at\(-1\)\?\.open_time/);
-  assert.match(src, /recentWindow/);
+test('Automatic POI notices retired, shared mapping history and manual alarm evidence retained', () => {
+  const src=fs.readFileSync(path.join(ROOT,'api/scalper-setups.js'),'utf8');
+  assert.match(src,/observationOnly:true/);
+  assert.match(src,/context\.poiList = \[\]/);
+  assert.match(src,/mappingHistory/);
+  assert.match(src,/recentWindow/);
 });

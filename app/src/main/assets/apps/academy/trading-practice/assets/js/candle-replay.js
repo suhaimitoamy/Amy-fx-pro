@@ -1919,25 +1919,18 @@
       if (!blind.checked) blind.click();
       ui.byId('replayRandomBtn').click();
     };
-    ui.byId('mapCopy').onclick = function () {
-      var m = window.AmyLab.snapshot(replay.cursor,replay.sourceId);
-      if (!m?.confirmed) return;
-      replay.pause();
-      setPlayButtonLabel(false);
-      applyOrderPanelState(true);
-      document.querySelector('#biasSeg [data-bias="'+m.side+'"]').click();
-      syncOrderTypeButtons('MARKET');
-      var ticket=ui.byId('tradeForm');
-      ticket.elements.entry.value=currentPrice().toFixed(2);
-      ticket.elements.stopLoss.value=m.sl.toFixed(2);
-      ticket.elements.takeProfit.value=m.tp.toFixed(2);
-      ui.byId('labTp1').value='';
-      slTpPinnedByUser=true;
-      autoCalculateLot();
-      updateOrderPreview();
-      studio?.open('order');
-      ticket.scrollIntoView({block:'nearest'});
-    };
+    ui.byId('mapCopy').hidden=true;
+    window.addEventListener('amyfx:replay-observe-m5',function(event){
+      const detail=event.detail;
+      if(!replay || ui.byId('labBlind').checked || !ui.byId('mapOverlay').checked || pendingTfSwitch ||
+          (chart.activeTool&&chart.activeTool!=='select') || chart.selectedId || detail&&(detail.cursor!==replay.cursor||detail.sourceId!==replay.sourceId))return;
+      replay.pause();setPlayButtonLabel(false);studio?.open('mapping');
+      // Change timeframe on the next event turn, not from inside the mapping render.
+      setTimeout(function(){
+        if(!replay||replay.timeframe==='M5'||pendingTfSwitch||detail&&(detail.cursor!==replay.cursor||detail.sourceId!==replay.sourceId))return;
+        ui.byId('tfSegBar').querySelector('[data-tf="M5"]')?.click();
+      },0);
+    });
     var initialSourceId = await populateSources(savedState && savedState.sourceId);
     var initialTf = (savedState && savedState.timeframe && core.timeframeSeconds(savedState.timeframe)) ? savedState.timeframe : 'M15';
     syncTimeframeButtons(initialTf);

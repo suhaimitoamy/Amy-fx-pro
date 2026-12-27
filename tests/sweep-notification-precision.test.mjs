@@ -188,7 +188,8 @@ test('Obsolete sweep and scalper messages cannot surface as new setups', () => {
   assert.doesNotMatch(worker + watch, /Swept!|resolveSweepDetails|Siapkan eksekusi!/);
   assert.match(fcm, /"scalper" -> return/);
   assert.match(fcm, /"market_context" -> return/);
-  assert.match(watch, /if \(!ready && code!="WAIT_RETRACEMENT"\) return/);
+  assert.match(watch, /remove\("pending"\)/);
+  assert.match(fcm,/"mapping_setup" -> Unit/);
 });
 
 test('detectLiquiditySweep uses dynamic active candle/market price instead of hardcoded 2642.50/2665.30', () => {
@@ -204,9 +205,9 @@ test('detectLiquiditySweep uses dynamic active candle/market price instead of ha
   assert.notEqual(sweep.level, 2642.50);
 });
 
-test('Setup uses actual entry, SL and liquidity targets from Mapping', () => {
+test('Background watch never publishes automated entry, SL or profit targets', () => {
   const watch = fs.readFileSync('app/src/main/java/com/amyelitesuite/GoldWatchService.kt', 'utf8');
   assert.doesNotMatch(watch,/100 Pips/);
-  for (const key of ['entry','sl','swingTp','maxRunnerPrice']) assert.ok(watch.includes('price("'+key+'")'));
-  assert.match(watch,/plan\.optDouble\("maxRunnerPrice"\)>0\.0/);
+  for (const key of ['entry','sl','swingTp','maxRunnerPrice']) assert.ok(!watch.includes('price("'+key+'")'));
+  assert.doesNotMatch(watch,/WAIT_RETRACEMENT|ENTRY_READY/);
 });

@@ -1129,7 +1129,7 @@ export function notifyTriggeredAlert(alert, currentPrice) {
     message = `Level Likuiditas ${targetStr} telah tersapu (Sweep)! Pantau reaksi konfirmasi di chart.`;
   } else if (isPoi) {
     title = `${noteStr.split('(')[0].trim()}: XAU/USD $${priceStr}`;
-    message = `Harga menyentuh area POI $${targetStr}. Cek konfirmasi entry.`;
+    message = `Harga menyentuh area POI $${targetStr}. Amati reaksi harga M5.`;
   } else if (noteStr && noteStr !== 'Alarm Target Harga') {
     title = `${noteStr}: XAU/USD $${priceStr}`;
   }
@@ -1492,8 +1492,12 @@ export function getAvailableIctLevels() {
     if (!bslVal && Number.isFinite(Number(ctx.amy?.dashboard?.bsl))) bslVal = Number(ctx.amy.dashboard.bsl);
     if (bslVal) pushLevel({ id: 'bsl', label: '⚡ BSL Sweep', price: bslVal, direction: 'CROSS_ABOVE', note: '⚡ BSL Sweep (Likuiditas Atas)' });
 
+    const observation=globalThis.window?.AmyAdaptivePlaybook?.observation||ctx.liquidityMap?.observation;
+    const observed=observation?.fresh?observation.closest:null;
     const sp = typeof window !== 'undefined' ? window.amyfxScalperPlan : null;
-    const poi = sp?.area
+    const poi = observation||ctx.observationOnly
+      ? observed?{high:observed.hi,low:observed.lo,kind:observed.kind,label:'Area potensi '+observed.kind+' M15'}:null
+      : sp?.area
       ? { high: sp.area.high, low: sp.area.low, ce: sp.area.ce, kind: sp.kind || 'OB', label: `${sp.side} ${sp.label || 'POI'}` }
       : (ctx.m15?.poi || ctx.amy?.dashboard?.poi || (ctx.primary?.area ? { ...ctx.primary.area, label: ctx.primary.label || ctx.primary.side } : null));
     if (poi) {
@@ -1530,7 +1534,7 @@ export function getAvailableIctLevels() {
 
     const execPlan = ctx.plan || ctx.amy?.assistant?.plan || ctx.execution?.plan || ctx.execution || ctx.primary;
     const execEntry = Number(execPlan?.entry ?? execPlan?.area?.ce);
-    if (execPlan && Number.isFinite(execEntry) && execEntry > 0) {
+    if (!ctx.observationOnly && !ctx.liquidityMap?.observation && !globalThis.window?.AmyAdaptivePlaybook?.observation && execPlan && Number.isFinite(execEntry) && execEntry > 0) {
       pushLevel({
         id: 'plan_entry',
         label: `🎯 Entry: ${execPlan.signalName || execPlan.label || 'Plan'}`,

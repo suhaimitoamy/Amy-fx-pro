@@ -532,15 +532,15 @@ export function createIctCanvas(element, chart, series) {
           level(map.position?p.entry:p.fillPrice,'Entry',gold);
           level(p.sl,'SL',red);level(p.tp1,'TP1',green);level(p.tp2,'TP2',green);
         }else if(map.plan) level(map.plan.entry,'Retest',gold);
-        for(const z of p || (state.live && !['M5','M15'].includes(tf))?[]:map.zones){
+        for(const z of p || (state.live && !['M5','M15'].includes(tf)) || (map.observation&&!map.observation.fresh)?[]:map.zones){
           const top=y(z.hi),bottom=y(z.lo);
           if(top==null || bottom==null || bottom<0 || top>plotBottom) continue;
-          const color=z.role==='REACTION'?'#f58a31':z.role==='WATCH'?neutral:z.side==='BUY'?green:red;
+          const color=z.role==='REACTION'?'#f58a31':z.role==='WATCH'?neutral:(z.side==='BUY'||z.dir>0)?green:red;
           const start=Math.max(0,leftAt(z.formed)??0);
           if(start>=lineRight) continue;
           ctx.fillStyle=color+'24';ctx.fillRect(start,top,lineRight-start,Math.max(2,bottom-top));
           ctx.strokeStyle=color;ctx.strokeRect(start,top,lineRight-start,Math.max(2,bottom-top));
-          label(z.role==='REACTION'?'Reaksi':z.role==='WATCH'?'Pantau':'POI '+z.side,
+          label(map.observation?'Area '+z.kind+' M15':z.role==='REACTION'?'Reaksi':z.role==='WATCH'?'Pantau':'POI '+z.side,
             Math.max(4,Math.min(start+4,plotRight-85)),(top+bottom)/2,color);
         }
       }
@@ -548,7 +548,7 @@ export function createIctCanvas(element, chart, series) {
         if(map.phase.name==='Ranging'){
           level(map.range?.hi,'Batas atas',neutral);
           level(map.range?.lo,'Batas bawah',neutral);
-        }else if(map.poi) level(map.dol?.price,'Tujuan',gold);
+        }else if(map.poi) level(map.dol?.price,map.observation?'Potensi DOL':'Tujuan',gold);
       }
       if((!state.live || tf==='M5' || tf==='M15') && !map.position && layers.touches!==false && map.tapTime && map.poi){
         const xx=leftAt(map.tapTime),yy=y(map.poi.ce);

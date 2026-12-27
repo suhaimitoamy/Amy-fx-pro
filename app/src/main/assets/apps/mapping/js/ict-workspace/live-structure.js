@@ -1,5 +1,5 @@
 import {ReplayFrame,periods} from '../../../academy/trading-practice/assets/js/replay-structure.js';
-import {isGoldHoliday} from '../../../shared/market-time.js';
+import {isGoldHoliday,closedHour} from '../../../shared/market-time.js';
 import {normalize} from './engine.js';
 
 function combine(group){
@@ -35,10 +35,45 @@ function valid(c,tf,now){
     && !isGoldHoliday(c.time,periods[tf]) && c.is_closed!==false && !c.synthetic && !c.amyfxSyntheticCurrent && c.closed!==false && c.isClosed!==false;
 }
 const equal=(a,b)=>a.time===b.time && a.open===b.open && a.high===b.high && a.low===b.low && a.close===b.close;
+const signature=r=>r?JSON.stringify([r.hi,r.lo,r.formed,!!r.broken,r.breakAt??null]):null;
+const restoreFrame=(tf,base)=>{
+  const f=new ReplayFrame(tf);
+  if(base){
+    Object.assign(f,JSON.parse(JSON.stringify(base)));
+    f.seen={high:new Set(f.seen.high),low:new Set(f.seen.low)};
+  }
+  return f;
+};
+const appendRows=(frame,rows)=>{for(const {time:t,open:o,high:h,low:l,close:c} of rows)frame.push({t,o,h,l,c});return frame;};
+function knownGap(from,to,tf){
+  if(to<=from||(to-from)%periods[tf]||to-from>10*86400)return false;
+  for(let t=from+periods[tf];t<to;t+=periods[tf]){
+    const closed=tf==='H4'?[0,3600,7200,10800].some(d=>closedHour(t+d)):closedHour(t);
+    if(!closed&&!isGoldHoliday(t,periods[tf]))return false;
+  }
+  return true;
+}
+function reconciles(previous,incoming,tf){
+  if(!previous.length||!incoming.length||incoming.at(-1).time<previous.at(-1).time)return false;
+  const start=incoming[0].time,last=previous.at(-1).time;
+  if(start<=last){
+    const map=new Map(incoming.map(x=>[x.time,x]));
+    const overlap=previous.filter(x=>x.time>=start);
+    if(!overlap.length||!overlap.every(x=>map.has(x.time)&&equal(x,map.get(x.time))))return false;
+  }
+  let cursor=last;
+  for(const b of incoming){
+    if(b.time<=last)continue;
+    if(!knownGap(cursor,b.time,tf))return false;
+    cursor=b.time;
+  }
+  return true;
+}
 export class LiveFrames {
-  constructor(storage){
+  constructor(storage,{contextOnly=false}={}){
     this.frames=new Map();
     this.storage=storage;
+    this.contextOnly=contextOnly;
   }
   update(tf,rows,now=Date.now()/1000){
     const bars=[...new Map(rows.filter(c=>valid(c,tf,now)).map(c=>[c.time,c])).values()].sort((a,b)=>a.time-b.time);
@@ -46,34 +81,45 @@ export class LiveFrames {
     const key='amyfx.live.structure.v1.'+tf;
     let state=this.frames.get(tf);
     if(!state){
-      state={frame:new ReplayFrame(tf),bars:[],base:null};
+      state={frame:new ReplayFrame(tf),bars:[],base:null,checkpointVerified:false};
       try{
         const cache=JSON.parse(this.storage.getItem(key));
         const rows=Array.isArray(cache)?cache:cache?.rows;
         if(Array.isArray(rows)){
           state.bars=rows.filter(c=>valid(c,tf,now));
-          if(cache.version===2&&cache.base?.tf===tf&&cache.base.bars?.at(-1)?.t<state.bars[0]?.time)state.base=cache.base;
+          const sealed=this.contextOnly&&cache.version===3&&cache.identity?.symbol==='XAU/USD'&&
+            cache.identity?.tf===tf&&cache.identity?.revision===1&&cache.identity?.lastTime===rows.at(-1)?.time&&
+            cache.identity?.firstTime===rows[0]?.time&&state.bars.length===rows.length&&
+            rows.every((b,i)=>i===0||b.time>rows[i-1].time);
+          // A context checkpoint is accepted only against its identified input, never on a foreign symbol/timeframe.
+          if(this.contextOnly&&cache.version===3&&!sealed)state.bars=[];
+          const baseOK=cache.base?.tf===tf&&cache.base.bars?.at(-1)?.t<state.bars[0]?.time;
+          if((cache.version===2||sealed)&&baseOK)state.base=cache.base;
+          if(sealed){
+            const restored=appendRows(restoreFrame(tf,state.base),state.bars);
+            const proofOK=cache.rangeProof===signature(restored.range)&&restored.bars.at(-1)?.t===cache.identity.lastTime;
+            if(proofOK){
+              state.frame=restored;
+              state.checkpointVerified=reconciles(state.bars,bars,tf);
+            }else{
+              state.bars=[];state.base=null;
+            }
+          }
         }
-      }catch{}
+      }catch{if(this.contextOnly){state.bars=[];state.base=null;state.checkpointVerified=false;state.frame=new ReplayFrame(tf);}}
       this.frames.set(tf,state);
     }
     const start=bars[0].time,end=bars.at(-1).time;
-    if(start<=state.base?.bars.at(-1)?.t)state.base=null;
+    if(start<=state.base?.bars.at(-1)?.t){state.base=null;state.checkpointVerified=false;}
     const prefix=state.bars.at(-1)?.time<=end ?
       state.bars.filter(c=>c.time<start) : [];
     const merged=prefix.concat(bars);
+    if(this.contextOnly&&state.checkpointVerified&&!reconciles(state.bars,bars,tf))state.checkpointVerified=false;
     let skip=state.frame.count?state.bars.length:0;
     if(skip>merged.length || !state.bars.every((c,i)=>merged[i] && equal(c,merged[i]))){
       skip=0;
     }
-    const restore=()=>{
-      const f=new ReplayFrame(tf);
-      if(state.base){
-        Object.assign(f,JSON.parse(JSON.stringify(state.base)));
-        f.seen={high:new Set(f.seen.high),low:new Set(f.seen.low)};
-      }
-      return f;
-    };
+    const restore=()=>restoreFrame(tf,state.base);
     if(!skip)state.frame=restore();
     for(let i=skip;i<merged.length;i++){
       const {time:t,open:o,high:h,low:l,close:c}=merged[i];
@@ -87,8 +133,13 @@ export class LiveFrames {
         state.base={...base,seen:{high:[...base.seen.high],low:[...base.seen.low]}};
       }
       state.bars=merged.slice(drop);
-      try{this.storage?.setItem(key,JSON.stringify({version:2,rows:state.bars,base:state.base}));}catch{state.frame.cacheFailed=true;}
+      try{
+        const identity={symbol:'XAU/USD',tf,revision:1,firstTime:state.bars[0]?.time,lastTime:state.bars.at(-1)?.time};
+        const checkpoint=this.contextOnly?{version:3,identity,rangeProof:signature(state.frame.range),rows:state.bars,base:state.base}:{version:2,rows:state.bars,base:state.base};
+        this.storage?.setItem(key,JSON.stringify(checkpoint));
+      }catch{state.frame.cacheFailed=true;}
     }
+    if(this.contextOnly)state.frame.contextHistory={checkpointVerified:state.checkpointVerified,start:state.base?.bars[0]?.t??state.bars[0]?.time??null};
     return state.frame;
   }
 }
@@ -119,7 +170,8 @@ export function paintStructure(v,hits,selected,{ctx,y,leftAt,line,label,plotBott
   if(layers.idm && !inTrade) for(const p of v.minor.slice(0,3)) line(p.price,p.label+' minor',neutral,p.time,null,true);
   const e=v.event;
   if(layers.structure && e && !inTrade) line(e.level,e.type+' '+v.tf+(e.displacement?' · D':''),color(e.dir),e.from,e.time);
-  const zones=v.zones.filter(z=>['IFVG','BB'].includes(z.kind)?layers.inverse:layers.poi);
+  const observed=map?.observation?.fresh&&['M15','M5'].includes(v.tf)&&layers.poi?map.observation.nearby:[];
+  const zones=[...observed,...v.zones.filter(z=>!(map?.observation&&v.tf==='M15'&&['OB','FVG'].includes(z.kind))&&!observed.some(o=>zoneKey(o)===zoneKey(z)))].filter(z=>['IFVG','BB'].includes(z.kind)?layers.inverse:layers.poi);
   const picked=zones.find(z=>zoneKey(z)===selected);
   const shown=zones.filter(z=>z.status!=='Termitigasi' && z!==picked &&
     y(z.lo)>=0 && y(z.hi)<=plotBottom).slice(0,inTrade?0:2).reverse();
@@ -133,7 +185,7 @@ export function paintStructure(v,hits,selected,{ctx,y,leftAt,line,label,plotBott
     ctx.lineWidth=1;
     ctx.strokeStyle=tint+(z===picked?'ff':'80');
     ctx.strokeRect(x,top,lineRight-x,h);
-    label('IRL · '+z.kind,Math.min(x+5,lineRight-72),Math.max(10,(top+bottom)/2),tint);
+    label(z.tf?'Area '+z.kind+' '+z.tf:'IRL · '+z.kind,Math.min(x+5,lineRight-72),Math.max(10,(top+bottom)/2),tint);
     hits.unshift({x,right:lineRight,top:top-5,bottom:bottom+5,key:zoneKey(z)});
     if(z.touch && layers.touches){
       const at=leftAt(z.touch);

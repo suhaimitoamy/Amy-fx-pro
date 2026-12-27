@@ -2041,3 +2041,9 @@ Keputusan Navigator memakai snapshot candle tertutup. Tanggal sesi NY 17.00 dan 
 
 ## 2026-12-27 — Academy pro.522
 Gunakan 78 bab dalam 10 level, identitas lesson semantik dan revisi. Kelulusan memerlukan membaca, praktik objektif minimal 80%, dan kuis minimal 4/5. Catatan/progres lama diarsipkan tanpa menyamakan mastery antar kurikulum. Android dan PWA tetap satu repo/sumber.
+
+## 2026-12-27 — Penyempurnaan konteks pro.522 (lokal)
+Pisahkan arah break terakhir, urutan swing mayor/minor, protected swing dan fase narasi. Ketidaksesuaian urutan swing tidak mengubah arah struktural, event atau keputusan eksekusi. Checkpoint konteks M5 mempunyai identitas, revisi, timestamp dan bukti range yang direkonstruksi; checkpoint salah atau histori tidak cukup diberi status range sementara. Cache keputusan tetap v2; konteks v3. Tidak ada penambahan kuota API, reset periodik, perubahan setup, push atau bump.
+
+## 2026-12-27 — Mapping observation-only (approved concept; local)
+Amy approved replacing executable setup recommendations with descriptive nearby OB/FVG M15 reaction areas in Live and Candle Replay (Work High concept review). Direct closed-bar zone lifecycle, both sides regardless of bias, range position, distance to edge (zero inside), invalid/fully mitigated zones inactive, and DOL only from untaken liquidity. M5 reaction observation optionally focuses chart and panel once per visit, using healthy ticks or available closed candle evidence; M5 sweep, close-confirmed structure event and actual displacement remain distinct. Intrabar sequence unknown, stale/incomplete history visible. No automatic entry/SL/TP/RR or new signal notifications. Retain legacy pure calculations only for Academy examples, research/archive and already-tracked positions; preserve mappingHistory, price alarms, manual Replay and Journal. Work High accepted implementation concept based on Dot's report, not an independent technical audit. No push/deploy/bump authorized.

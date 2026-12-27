@@ -27,7 +27,7 @@ test('2. MainActivity.kt contains triggerPatternHaptic and playNativeChime bridg
   assert.match(content, /longArrayOf\(0, 80, 50, 80, 50, 120\)/, 'Must define TARGET rhythmic haptic pattern');
 });
 
-test('3. AmyFxApplication.kt and GoldWatchService.kt configure alert channels with chime sound', () => {
+test('3. AmyFxApplication and manual price alarms retain chime and vibration; automatic setup retired', () => {
   const appPath = path.join(ROOT, 'app/src/main/java/com/amyelitesuite/AmyFxApplication.kt');
   const workerPath = path.join(ROOT, 'app/src/main/java/com/amyelitesuite/GoldWatchService.kt');
   const appContent = fs.readFileSync(appPath, 'utf8');
@@ -35,9 +35,10 @@ test('3. AmyFxApplication.kt and GoldWatchService.kt configure alert channels wi
 
   assert.match(appContent, /GOLD_SIGNAL_CHANNEL_ID\s*=\s*"amy_gold_signal_channel"/, 'App must define channel ID');
   assert.match(appContent, /R\.raw\.amy_gold_chime/, 'App must set chime audio resource');
-  assert.match(workerContent, /NotificationChannel\(channel,"Setup Mapping M5",NotificationManager\.IMPORTANCE_HIGH\)/);
-  assert.match(workerContent, /enableVibration\(true\)/);
-  assert.match(workerContent, /R\.raw\.amy_gold_chime/);
+  assert.doesNotMatch(workerContent,/Setup Mapping M5/);
+  const manual=fs.readFileSync(path.join(ROOT,'app/src/main/java/com/amyelitesuite/PriceAlertNativeEvaluator.kt'),'utf8');
+  assert.match(manual,/enableVibration\(true\)/);
+  assert.match(manual,/R\.raw\.amy_gold_chime/);
 });
 
 test('4. price-alert-manager.js and context-panel.js forward to playNativeChime and triggerPatternHaptic', () => {

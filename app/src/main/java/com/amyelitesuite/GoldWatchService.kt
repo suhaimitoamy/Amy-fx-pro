@@ -77,12 +77,9 @@ class GoldWatchService : Service() {
                     .put("above",a.optString("direction")!="CROSS_BELOW")
                     .put("since",maxOf(a.optLong("createdAt"),a.optLong("sampleAt"))))
             }
-            val raw=prefs(this).getString("pending",null)?.takeIf {
-                JSONObject(it).getJSONObject("decision").optLong("expiresAt")>System.currentTimeMillis()
-            }
-            if (levels.length()==0 && raw==null) return
+            // Automatic Mapping plans are retired; keep only manually configured price alerts.
+            if (levels.length()==0) return
             val payload=JSONObject().put("alarms",levels)
-            if (raw!=null) payload.put("mapping",JSONObject(raw))
             val request=Request.Builder().url(BASE+"live-price?mode=watch")
                 .post(payload.toString().toRequestBody("application/json".toMediaType())).build()
             val call=network.newCall(request)
@@ -184,16 +181,8 @@ class GoldWatchService : Service() {
         }
 
         fun poll(c:Context) {
-            val cost=prefs(c).getString("cost","0.35")?.toDoubleOrNull() ?: 0.35
-            val request=Request.Builder().url(BASE+"scalper-setups?mode=watch&cost="+cost).build()
-            http.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) return
-                val data=JSONObject(response.body?.string() ?: return)
-                val ctx=data.optJSONObject("context") ?: return
-                if (!data.optBoolean("ok") || data.optBoolean("staleFallback") || !ctx.optBoolean("fresh") ||
-                    ctx.optBoolean("degraded") || ctx.optString("session")=="PASAR TUTUP") return
-                setup(c,ctx.optJSONObject("liquidityMap") ?: return)
-            }
+            // Preserve the worker entry point for older app schedules, without setup polling.
+            prefs(c).edit().remove("pending").apply()
         }
 
         private fun mappingIntent(c:Context)=PendingIntent.getActivity(c,50302,
@@ -204,61 +193,8 @@ class GoldWatchService : Service() {
             },PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
         @Synchronized fun setup(c:Context,m:JSONObject) {
-            val d=m.optJSONObject("decision") ?: return
-            val now=System.currentTimeMillis()
-            val pref=prefs(c)
-            if (!allowed(c) || paused(c) || !open() || pref.getBoolean("blocked",false) ||
-                !d.optBoolean("fresh") || d.optLong("expiresAt")<=now || d.optString("news")!="SAFE") return
-            val id=d.optString("id")
-            if (!id.startsWith("L2L_")) return
-            val code=d.optString("code")
-            val cost=pref.getString("cost","0.35")?.toDoubleOrNull() ?: 0.35
-            if (kotlin.math.abs(cost-m.optDouble("cost",0.35))>0.00001) return
-            val end="end_"+id
-            if (code=="INVALIDATED" || code=="MISSED") {
-                pref.edit().putLong(end,now).remove("pending").apply()
-                return
-            }
-            if (pref.contains(end)) return
-            val ready=code=="ENTRY_READY" && d.optBoolean("confirmed")
-            if (!ready && code!="WAIT_RETRACEMENT") return
-            if (!ready && m.optJSONObject("pending")!=null) pref.edit().putString("pending",m.toString()).apply()
-            val key="seen_"+id+"_"+code
-            if (pref.contains(key)) return
-            if (!ready) refresh()
-            val title:String
-            val body:String
-            if (ready) {
-                val plan=m.optJSONObject("executionPlan") ?: return
-                val side=plan.optString("side")
-                if (!plan.optBoolean("hasSetup") || side !in listOf("BUY","SELL")) return
-                fun price(k:String)=String.format(Locale.US,"%.2f",plan.optDouble(k))
-                if (!listOf("entry","sl","swingTp").all { plan.optDouble(it)>0.0 }) return
-                title="Setup "+side+" · XAU/USD M5"
-                body="Entry "+price("entry")+" · SL "+price("sl")+" · TP1 "+price("swingTp")+
-                    (if (plan.optDouble("maxRunnerPrice")>0.0) " · TP2 "+price("maxRunnerPrice") else "")
-            } else {
-                title="XAU/USD M5 · Tunggu retracement"
-                body=d.optString("reason","Konfirmasi M5 terbentuk. Periksa Mapping.")
-            }
-            val manager=c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            val channel="amy_mapping_m5_v2"
-            manager.createNotificationChannel(NotificationChannel(channel,"Setup Mapping M5",NotificationManager.IMPORTANCE_HIGH).apply {
-                enableVibration(true)
-                setSound(android.net.Uri.parse("android.resource://"+c.packageName+"/"+R.raw.amy_gold_chime),
-                    android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION_EVENT).build())
-            })
-            if (manager.getNotificationChannel(channel)?.importance==NotificationManager.IMPORTANCE_NONE) return
-            val notification=NotificationCompat.Builder(c,channel)
-                .setSmallIcon(R.drawable.ic_stat_amy_fx).setContentTitle(title).setContentText(body)
-                .setStyle(NotificationCompat.BigTextStyle().bigText(body)).setContentIntent(mappingIntent(c))
-                .setPriority(NotificationCompat.PRIORITY_HIGH).setCategory(NotificationCompat.CATEGORY_EVENT)
-                .setAutoCancel(true).build()
-            manager.notify(id,50303,notification)
-            val edit=pref.edit().putLong(key,now)
-            if (ready) edit.putLong(end,now).remove("pending")
-            for ((k,v) in pref.all) if (v is Long && now-v>86400000L) edit.remove(k)
-            edit.apply()
+            // Compatibility bridge: automatic setup notifications are no longer emitted.
+            prefs(c).edit().remove("pending").apply()
         }
     }
 }

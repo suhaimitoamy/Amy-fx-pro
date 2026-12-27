@@ -1349,6 +1349,13 @@ export function renderEntryAssistantPlan(amy,context=null){
 }
 
 export function renderAmy(amy,settings,news=null,context=null){
+  if(document.getElementById('lm-status')||context?.observationOnly){
+    // Current Mapping uses Market Context and Observation instead of legacy assistant tickets.
+    for(const id of ['amy-dashboard','amy-assistant','amy-score-panel','mapping-alert','amy-live-assistant','amy-entry-assistant-plan']){
+      const el=document.getElementById(id);if(el)el.hidden=true;
+    }
+    return;
+  }
   const dash=document.getElementById('amy-dashboard'),assistant=document.getElementById('amy-assistant'),score=document.getElementById('amy-score-panel');
   const alert=document.getElementById('mapping-alert');if(alert){const warnings=mappingWarnings(amy,news);alert.hidden=!warnings.length;alert.textContent=warnings.join(' ');}
   if(dash){

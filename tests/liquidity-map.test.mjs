@@ -166,42 +166,28 @@ test('Closed-bar audit does not use future rows and waits for an actual retracem
   assert.equal(stopped.trades[0].exitReason,'SL_HIT');
 });
 
-test('Market keeps POI visible, simulation cannot change live bias, tracking requires explicit broker entry',()=>{
+test('Live Mapping shows observation only and never opens a new automatic position',()=>{
   const nodes={};
   const element=()=>({dataset:{},children:[],append(v){this.children.push(v)},replaceChildren(){this.children=[]}});
   globalThis.document={getElementById:id=>nodes[id]??=element(),createElement:element};
-  globalThis.localStorage={setItem(){}};
+  globalThis.localStorage={getItem(){return null},setItem(){}};
   const alerts=[];
   let live=inputs.livePrice,clock=inputs.nowMs;
   mock.method(Date,'now',()=>clock);
   function draw(){return renderMap({...inputs,livePrice:live,tickAt:clock,nowMs:clock},'SELL');}
   bindMapScreen(draw,rows=>alerts.push(...rows));
   const st=draw();
-  assert.equal(st.bias,'BUY');
+  assert.ok(st.observation);
+  assert.equal(st.plan,null);
   assert.ok(nodes['lm-order'].hidden);
-  assert.equal(nodes['lm-status'].textContent,'Terkonfirmasi');
-  assert.equal(nodes['nav-area'].textContent,'103.75');
-  live=st.plan.entry;
-  const ready=draw();
-  assert.ok(ready.decision.confirmed);
-  assert.ok(!nodes['lm-order'].hidden);
-  const prices=nodes['lm-prices'].children;
-  assert.deepEqual(prices.map(cell=>cell.children[0].textContent),['Entry','SL','TP1','TP2']);
-  assert.deepEqual(prices.map(cell=>cell.children[1].textContent),
-    [ready.plan.fillPrice,ready.plan.sl,ready.plan.tp1,ready.plan.tp2].map(n=>n.toFixed(2)));
-  assert.ok(!ready.position);
-  nodes['lm-fill'].value=live;
+  assert.ok(nodes['lm-start'].hidden);
+  assert.ok(!st.decision.confirmed);
+  live=analyze().plan.entry;
+  assert.equal(draw().executionPlan.hasSetup,false);
   nodes['lm-start'].onsubmit({preventDefault(){}});
-  assert.equal(draw().position.status,'RUNNING');
-  clock+=5000;live=110;
-  assert.equal(draw().position.status,'BREAKEVEN');
-  clock+=5000;live=113;
-  assert.ok(!draw().position);
-  assert.equal(nodes['lm-status'].textContent,'TP2 tersentuh');
-  assert.equal(nodes['lm-prices'].textContent,'');
+  assert.equal(draw().position,null);
+  assert.equal(alerts.length,0);
   mock.restoreAll();
-  assert.ok(nodes['lm-order'].hidden);
-  assert.equal(alerts.filter(a=>a.type==='ADAPTIVE_ENTRY_READY').length,1);
   delete globalThis.document;delete globalThis.localStorage;
 });
 

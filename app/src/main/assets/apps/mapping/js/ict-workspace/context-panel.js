@@ -136,7 +136,7 @@ function render(){
   }
   const setTxt=(i,v)=>{const el=$(i);if(el)el.textContent=v;};
   const setHtml=(i,v)=>{const el=$(i);if(el)el.innerHTML=v;};
-  if(window.AmyAdaptivePlaybook?.liquidity) return publish(c);
+  if($('lm-status')||window.AmyAdaptivePlaybook?.liquidity) return publish(c);
   const tf=c.source?.M15?'M15':(c.source?.M5?'M5':'M1');
   const confTime=c.source?.M15||c.source?.M5||c.source?.M1;
   const confObj=c.m15||c.m5||c.m1;

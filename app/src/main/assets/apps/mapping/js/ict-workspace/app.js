@@ -469,7 +469,7 @@ window.addEventListener('amyfx:driver-plan',event=>{driverPlan=event.detail||nul
 window.addEventListener('amyfx:assistant-plan',event=>{driverPlan=event.detail||null;draw();});
 window.addEventListener('amyfx:scalper-plan-updated',event=>{scalperPlan=event.detail||null;if(lastDrawnCandles.length)draw();});
 window.addEventListener('amyfx:driver-setups',event=>{if(driverPlan){const s=(event.detail||[]).find(s=>s.id===driverPlan.id);driverPlan=s?{id:s.id,entry:s.entry,sl:s.stopLoss,tp:s.target,label:s.driverName}:null;draw();}});
-window.addEventListener('amyfx:market-context',event=>{context=event.detail;window.amyfxLastContext=context;if(!context)driverPlan=null;renderAmy(context?.amy,display,context?.news,context);const scenario=context?.primary;
+window.addEventListener('amyfx:market-context',event=>{context=event.detail;window.amyfxLastContext=context;if(!context)driverPlan=null;renderAmy(context?.amy,display,context?.news,context);const scenario=$('lm-status')?null:context?.primary;
   overlay=scenario?.area?{area:scenario.area,invalidation:scenario.invalidation,target:scenario.target}:null;
   const currentDr = window.amyfxLastDealingRange || context?.m15?.dealingRange || context?.amy?.levels?.dealingRange || context?.dealingRange;
   const currentPrice = Number(window.amyfxCurrentPrice) || parseFloat($('chart-price')?.textContent) || 0;
