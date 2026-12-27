@@ -89,6 +89,16 @@ try{
   patch('apps/shared/market-preferences.js',t=>t.replace('function mount(host){','function mount(host){\n    if(window.AmyPlatform?.isPWA && window.AmyPwaMarketHours)return window.AmyPwaMarketHours.mount(host);'));
   patch('app.js',t=>t.replace('location.assign(project.target)','location.assign(new URL(project.target,document.baseURI).href)'));
   patch('apps/academy/trading-practice/assets/js/indicator-studio.js',t=>t.replace("job.id==='custom'&&root.Android&&!root.Android.hasSandboxedIndicators?.()","job.id==='custom'&&root.Android&&!root.AmyPlatform?.isPWA&&!root.Android.hasSandboxedIndicators?.()"));
+  // Pages is hosted under a repository path, not the domain root. Keep Android
+  // unchanged and fix both the actual Journal popstate guard and header back.
+  patch('apps/shared/amyfx-universal-nav.js',t=>t
+    .replace("return String(pathname || '').startsWith('/assets/') ? '/assets' : '';", "const p=String(pathname || ''); const i=p.indexOf('/assets/apps/'); return i>=0?p.slice(0,i+7):p.startsWith('/assets/')?'/assets':'';")
+    .replace('    if (tryCloseActiveOverlay()) return;', `    if (tryCloseActiveOverlay()) return;
+    if (pathname.endsWith('/assets/apps/journal/index.html') || pathname.endsWith('/assets/apps/journal/')) {
+      window.location.replace(new URL('../../../',window.location.href).href);
+      return;
+    }`));
+  patch('apps/journal/app.js',t=>t.replace("window.location.assign('/index.html');", "window.location.replace(new URL('../../../',window.location.href).href);"));
   // Journal's native-web cleanup must never unregister the PWA root service worker.
   patch('apps/journal/app.js',t=>t.replace('function disableServiceWorkerForWebPage() {','function disableServiceWorkerForWebPage() {\n  if(window.AmyPlatform?.isPWA)return;'));
   fs.renameSync(path.join(staging,'apps/journal/app.js'),path.join(staging,'apps/journal/app-core.js'));

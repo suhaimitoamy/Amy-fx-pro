@@ -109,3 +109,23 @@ test('PWA Journal reuses its back arrow instead of covering the bottom navigatio
   if(hasBack)assert.equal(attrs['data-back-fallback'],root);
  }
 });
+
+test('PWA Journal header and browser back stay inside the GitHub Pages project',()=>{
+ const nav=readFileSync(new URL(url('assets/apps/shared/amyfx-universal-nav.js')),'utf8');
+ const core=readFileSync(new URL(url('assets/apps/journal/app-core.js')),'utf8');
+ const root='https://example.test/Amy-fx-pro/';
+ const pathname='/Amy-fx-pro/assets/apps/journal/index.html';
+ const location={href:'https://example.test'+pathname,pathname,replace(u){this.target=u},assign(u){this.target=u}};
+ const window={location,history:{length:10,back(){throw Error('Must not follow domain-root browser history')}},__amyfxPageBackHandler:()=>false};
+ const ctx={window,URL,setTimeout(){},setInterval(){}};
+ vm.runInNewContext(nav,ctx);
+ assert.equal(window.AmyUniversalNav.getHomeUrl(pathname),'/Amy-fx-pro/assets/index.html');
+ window.__amyfxGoBack();
+ assert.equal(location.target,root);
+ location.target=null;window.__amyfxPageBackHandler=()=>true;window.__amyfxGoBack();
+ assert.equal(location.target,null);
+ window.__amyfxPageBackHandler=()=>false;
+ const guard=core.slice(core.indexOf('function handleAppBack()'),core.indexOf('function pushBackGuard()'));
+ vm.runInNewContext(guard+'\nhandleAppBack()', {window,URL,closeTopLayerForBack:()=>false,pushBackGuard:()=>{throw Error('Unexpected guard')}});
+ assert.equal(location.target,root);
+});
