@@ -41,8 +41,10 @@
       .amy-pwa-install,.amy-pwa-notify{position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:2147482000;max-width:560px;margin:auto;padding:13px 14px;border:1px solid rgba(212,175,55,.45);border-radius:15px;background:rgba(8,8,8,.96);box-shadow:0 16px 42px rgba(0,0,0,.55);color:#fff;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;backdrop-filter:blur(14px)}
       .amy-pwa-install strong,.amy-pwa-notify strong{display:block;color:#f9f1c8;font-size:14px;margin-bottom:3px}.amy-pwa-install p,.amy-pwa-notify p{margin:0;color:#bdb7a8;font-size:12px;line-height:1.45}.amy-pwa-install-actions,.amy-pwa-notify-actions{display:flex;gap:8px;margin-top:10px}.amy-pwa-install button,.amy-pwa-notify button{border:1px solid rgba(212,175,55,.45);border-radius:10px;padding:9px 12px;background:#17140c;color:#f9f1c8;font-weight:800;font-size:12px}.amy-pwa-install button.primary,.amy-pwa-notify button.primary{background:#d4af37;color:#080808}.amy-pwa-install button.dismiss,.amy-pwa-notify button.dismiss{margin-left:auto;background:transparent;color:#aaa}
       .amy-pwa-notify.is-busy button{pointer-events:none;opacity:.6}.amy-pwa-notify-status{display:block;min-height:16px;margin-top:7px;color:#e5d28d;font-size:11px}
-      .amy-pwa-update{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147482500;max-width:560px;margin:auto;padding:11px 12px;border:1px solid rgba(212,175,55,.55);border-radius:13px;background:rgba(8,8,8,.96);color:#fff;font:700 12px/1.4 system-ui,sans-serif;display:flex;align-items:center;gap:10px;box-shadow:0 14px 36px rgba(0,0,0,.48)}
-      .amy-pwa-update button{margin-left:auto;border:0;border-radius:9px;padding:8px 10px;background:#d4af37;color:#080808;font-weight:900}
+      .amy-pwa-update{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147483647!important;pointer-events:auto!important;max-width:560px;margin:auto;padding:11px 12px;border:1px solid rgba(212,175,55,.55);border-radius:13px;background:rgba(8,8,8,.96);color:#fff;font:700 12px/1.4 system-ui,sans-serif;display:flex;align-items:center;gap:10px;box-shadow:0 14px 36px rgba(0,0,0,.48)}
+      .amy-pwa-update button{margin-left:auto;flex-shrink:0;min-height:44px;pointer-events:auto!important;border:0;border-radius:9px;padding:8px 10px;background:#d4af37;color:#080808;font-weight:900}
+      .amy-pwa-update button:disabled{opacity:.65;cursor:wait}
+      body.amy-pwa-update-visible #amy-local-root #amy-local-fab{visibility:hidden!important;pointer-events:none!important}
     `;
     document.head.appendChild(style);
   }
@@ -119,21 +121,58 @@
     return result && result.outcome === 'accepted';
   }
 
+  function reloadForUpdate() {
+    if (refreshing) return;
+    refreshing = true;
+    window.clearTimeout(updateActivationTimer);
+    location.reload();
+  }
+
+  function activateWaitingUpdate(registration, button) {
+    if (refreshing || button.disabled) return;
+    const worker = registration.waiting;
+    // The worker can auto-activate between displaying the banner and a tap.
+    if (!worker) { reloadForUpdate(); return; }
+    button.disabled = true;
+    button.textContent = 'Memperbarui…';
+    const retry = () => {
+      button.disabled = false;
+      button.textContent = 'Perbarui';
+    };
+    try {
+      worker.postMessage({ type: 'SKIP_WAITING' });
+    } catch (_) {
+      if (!registration.waiting) reloadForUpdate();
+      else retry();
+      return;
+    }
+    window.clearTimeout(updateActivationTimer);
+    updateActivationTimer = window.setTimeout(() => {
+      if (!registration.waiting && registration.active?.state === 'activated') reloadForUpdate();
+      else retry();
+    }, 10000);
+  }
+
   function showUpdateReady(registration) {
     if (state.updateReady || !registration || !registration.waiting) return;
+    if (!document.body) {
+      document.addEventListener('DOMContentLoaded', () => showUpdateReady(registration), { once: true });
+      return;
+    }
     state.updateReady = true;
     injectInstallStyles();
 
     const banner = document.createElement('div');
     banner.className = 'amy-pwa-update';
+    banner.setAttribute('role', 'status');
+    banner.setAttribute('aria-live', 'polite');
     banner.innerHTML = '<span>Versi Amy FX terbaru sudah siap.</span>';
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = 'Perbarui';
-    button.addEventListener('click', function () {
-      registration.waiting.postMessage({ type: 'SKIP_WAITING' });
-    });
+    button.addEventListener('click', function () { activateWaitingUpdate(registration, button); });
     banner.appendChild(button);
+    document.body.classList.add('amy-pwa-update-visible');
     document.body.appendChild(banner);
   }
 
@@ -402,14 +441,13 @@
   window.addEventListener('offline', function () { toast('Koneksi terputus. Data cache tetap dapat digunakan.', 'error'); });
 
   let refreshing = false;
+  let updateActivationTimer = 0;
   let hasController = Boolean(navigator.serviceWorker?.controller);
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('controllerchange', function () {
       // The first installation must not reload a page the user just opened.
       if (!hasController) { hasController = true; return; }
-      if (refreshing) return;
-      refreshing = true;
-      location.reload();
+      reloadForUpdate();
     });
   }
 

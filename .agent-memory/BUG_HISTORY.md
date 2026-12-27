@@ -709,3 +709,7 @@ Audit 11.510 snapshot Februari/Juni 2026 (arsip historis Dukascopy, bukan feed p
 - Beranda no longer shows a blocking transition overlay; pageshow clears a restored overlay. PWA guest startup reads the current build's public configuration without waiting for a network fetch.
 - Public assets and known static pages use release-scoped cache-first; initial SW install fetches only a small shell and does not force a first-install reload. Update manifest and live/authorized provider traffic remain outside the public asset cache. Android sources, version, personal data and public video configuration unchanged.
 - Device-specific network speed and physical iOS behavior still require user verification.
+
+## 2026-12-27 — PWA update banner
+- Mobile screenshot confirmed the assistant FAB overlapping Perbarui (assistant z-index 2147483640 above banner 2147482500).
+- PWA banner now uses the highest stacking level and temporarily hides the FAB while visible. Update activation handles a worker that has already activated, prevents duplicate taps, shows progress, and permits retry on delay. Android unchanged.
