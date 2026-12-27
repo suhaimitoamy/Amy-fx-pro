@@ -249,18 +249,11 @@
     try{
       if(root.AmyAccountSimEngine?.computeAccountSnapshot){
         const sim=root.AmyAccountSimEngine;
-        const params=sim.readParams();
-        const cashflows=sim.readCashflows?sim.readCashflows():[];
-        const poiRecords=sim.readPoiHistoryRecords?sim.readPoiHistoryRecords():[];
-        const snap=sim.computeAccountSnapshot({params,cashflows,poiRecords,journals:[],openPositions:[]});
+        const snap=sim.readAccountSnapshot(null,{openPositions:[]});
+        const params=snap.params;
         const balStr=sim.formatMoney(snap.balanceUsd,{currency:params.currency,usdIdrRate:params.usdIdrRate,signed:false});
-        const poiStr=snap.poiClosedCount>0?` | Riwayat POI: ${snap.poiClosedCount} selesai (${sim.formatMoney(snap.poiRealizedAllUsd,{currency:params.currency,usdIdrRate:params.usdIdrRate,signed:true})})`:'';
-        return {
-          balanceUsd:snap.balanceUsd,
-          riskPct:params.riskPct,
-          poiClosedCount:snap.poiClosedCount,
-          line:`• Saldo Aktif Profil: ${balStr} (Risiko ${params.riskPct}%/setup${poiStr})`
-        };
+        return {balanceUsd:snap.balanceUsd,riskPct:params.riskPct,poiClosedCount:0,
+          line:`• Saldo Akun Simulasi Profil: ${balStr} (Risiko ${params.riskPct}%/trade)`};
       }
     }catch{}
     const baseBal=Number(raw('amy_default_balance')||5000);

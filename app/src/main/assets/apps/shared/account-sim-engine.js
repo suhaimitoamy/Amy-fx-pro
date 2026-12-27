@@ -23,7 +23,11 @@
     positions: "amy_sim_positions_v1",
     cashflows: "amy_sim_cashflows_v1",
     activeMode: "amy_account_view_mode_v1",
-    poiHistory: "amyfx.mapping.reaction_history.v1"
+    poiHistory: "amyfx.mapping.reaction_history.v1",
+    journalMirror: "tradingLibraryManager.journals.v1",
+    generation: "amy_sim_generation_v2",
+    archives: "amy_sim_account_archives_v2",
+    capitalAdjustments: "amy_sim_capital_adjustments_v2"
   });
 
   const DEFAULT_PARAMS = Object.freeze({
@@ -101,21 +105,35 @@
     }
   }
 
+  function readSimGeneration(storage) {
+    const store=storage || (typeof localStorage!=="undefined"?localStorage:null);
+    try{return String(store?.getItem(STORAGE_KEYS.generation)||"legacy");}catch{return "legacy";}
+  }
+  function inGeneration(record,generation) {return String(record?.simGeneration||"legacy")===generation;}
   function saveParams(partial = {}, storage) {
     const store = storage || (typeof localStorage !== "undefined" ? localStorage : null);
     const current = readParams(store);
     const next = sanitizeParams({ ...current, ...partial });
     if (store) {
       try {
+        if(next.baseBalanceUsd!==current.baseBalanceUsd){
+          const rawAdjustments=store.getItem(STORAGE_KEYS.capitalAdjustments);
+          const adjustments=rawAdjustments===null?[]:JSON.parse(rawAdjustments);
+          if(!Array.isArray(adjustments))return current;
+          const entry={id:"capital_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),simGeneration:readSimGeneration(store),previousUsd:current.baseBalanceUsd,nextUsd:next.baseBalanceUsd,deltaUsd:round2(next.baseBalanceUsd-current.baseBalanceUsd),at:new Date().toISOString()};
+          const encoded=JSON.stringify([...adjustments,entry]);
+          store.setItem(STORAGE_KEYS.capitalAdjustments,encoded);
+          if(store.getItem(STORAGE_KEYS.capitalAdjustments)!==encoded)return current;
+        }
         store.setItem(STORAGE_KEYS.baseBalance, String(next.baseBalanceUsd));
         store.setItem(STORAGE_KEYS.riskPct, String(next.riskPct));
         store.setItem(STORAGE_KEYS.currency, next.currency);
         store.setItem(STORAGE_KEYS.usdIdrRate, String(next.usdIdrRate));
         store.setItem(STORAGE_KEYS.leverage, String(next.leverage));
         store.setItem(STORAGE_KEYS.spreadUsd, String(next.spreadUsd));
-      } catch (_) {}
+      } catch (_) {return readParams(store);}
     }
-    return next;
+    return store?readParams(store):next;
   }
 
   function readJsonArray(key, storage) {
@@ -142,7 +160,7 @@
 
   function readPositions(storage) {
     return readJsonArray(STORAGE_KEYS.positions, storage).filter(
-      (p) => p && (p.side === "BUY" || p.side === "SELL") && Number(p.lot) > 0 && Number(p.entryPrice) > 0
+      (p) => p && inGeneration(p,readSimGeneration(storage)) && (p.side === "BUY" || p.side === "SELL") && Number(p.lot) > 0 && Number(p.entryPrice) > 0
     );
   }
 
@@ -152,7 +170,7 @@
 
   function readCashflows(storage) {
     return readJsonArray(STORAGE_KEYS.cashflows, storage).filter(
-      (c) => c && Number.isFinite(Number(c.amountUsd)) && Number(c.amountUsd) !== 0
+      (c) => c && inGeneration(c,readSimGeneration(storage)) && Number.isFinite(Number(c.amountUsd)) && Number(c.amountUsd) !== 0
     );
   }
 
@@ -166,6 +184,7 @@
     const signedUsd = type === "withdraw" ? -round2(raw) : round2(raw);
     const entry = {
       id: `cf_${nowMs}_${Math.random().toString(36).slice(2, 7)}`,
+      simGeneration:readSimGeneration(storage),
       type: type === "withdraw" ? "withdraw" : "deposit",
       amountUsd: signedUsd,
       note: String(note || "").trim(),
@@ -288,6 +307,7 @@
       tp: parsedTp,
       setup: String(setup || "").trim(),
       note: String(note || "").trim(),
+      simGeneration:readSimGeneration(),
       openedAt: new Date(nowMs).toISOString()
     };
   }
@@ -400,6 +420,7 @@
       accountMode: "SIM",
       source: "sim-cockpit",
       positionId: pos.id,
+      simGeneration:String(pos.simGeneration||"legacy"),
       date: dateStr,
       title,
       market: pos.symbol || "XAU/USD",
@@ -435,6 +456,53 @@
 
   function isBacktestJournal(entry) {
     return String(entry?.source || "").trim().toLowerCase() === "backtest-lab";
+  }
+
+  // Only orders actually executed by the simulation cockpit affect this ledger.
+  // Generic SIM journal notes, Replay/Backtest, REAL and POI observations remain
+  // visible in their own history, but never create money in the active account.
+  function isAccountSimJournal(entry,generation=readSimGeneration()) {
+    return !!entry&&getEntryAccountMode(entry)==="SIM"&&entry.source==="sim-cockpit"&&
+      typeof entry.positionId==="string"&&entry.positionId.trim()!==""&&inGeneration(entry,generation)&&
+      isClosedJournal(entry)&&entry.pnlMoney!==null&&entry.pnlMoney!==undefined&&String(entry.pnlMoney).trim()!==""&&Number.isFinite(Number(entry.pnlMoney));
+  }
+  function readAccountJournals(storage) {return readJsonArray(STORAGE_KEYS.journalMirror,storage);}
+  function uniqueAccountTrades(journals,generation=readSimGeneration()) {
+    const seen=new Set();
+    return (Array.isArray(journals)?journals:[]).filter(e=>{
+      if(!isAccountSimJournal(e,generation)||seen.has(e.positionId))return false;
+      seen.add(e.positionId);return true;
+    });
+  }
+  function startNewSimulationGeneration(journals=[],storage) {
+    const store=storage||(typeof localStorage!=="undefined"?localStorage:null);
+    if(!store)return {ok:false,reason:"storage_unavailable"};
+    try{
+      const generation=readSimGeneration(store);
+      const nextGeneration="sim_"+Date.now()+"_"+Math.random().toString(36).slice(2,9);
+      const rawArchives=store.getItem(STORAGE_KEYS.archives);
+      const archives=rawArchives===null?[]:JSON.parse(rawArchives);
+      if(!Array.isArray(archives))return {ok:false,reason:"archive_invalid"};
+      const positions=readPositions(store),cashflows=readCashflows(store);
+      const archived={generation,at:new Date().toISOString(),params:readParams(store),positions,cashflows,
+        accountJournalIds:uniqueAccountTrades(journals,generation).map(e=>({id:e.id,positionId:e.positionId})),
+        capitalAdjustments:readJsonArray(STORAGE_KEYS.capitalAdjustments,store).filter(e=>inGeneration(e,generation))};
+      const encoded=JSON.stringify([...archives,archived]);
+      store.setItem(STORAGE_KEYS.archives,encoded);
+      if(store.getItem(STORAGE_KEYS.archives)!==encoded)return {ok:false,reason:"archive_write_failed"};
+      // Commit point is just the generation key; no journal or POI deletion.
+      store.setItem(STORAGE_KEYS.generation,nextGeneration);
+      if(store.getItem(STORAGE_KEYS.generation)!==nextGeneration)return {ok:false,reason:"generation_write_failed"};
+      return {ok:true,generation:nextGeneration,archivedPositions:positions.length,archivedCashflows:cashflows.length,
+        archivedTrades:archived.accountJournalIds.length};
+    }catch(_){return {ok:false,reason:"storage_error"};}
+  }
+  function readAccountSnapshot(storage,overrides={}) {
+    const params=overrides.params||readParams(storage);
+    const generation=readSimGeneration(storage);
+    return computeAccountSnapshot({params,generation,cashflows:readCashflows(storage),
+      journals:overrides.journals||readAccountJournals(storage),openPositions:overrides.openPositions||readPositions(storage),
+      marketPrice:overrides.marketPrice??null,poiRecords:readPoiHistoryRecords(storage),nowMs:overrides.nowMs??Date.now()});
   }
 
   function readPoiHistoryRecords(storage) {
@@ -535,18 +603,23 @@
     openPositions = [],
     marketPrice = null,
     poiRecords = [],
+    generation = readSimGeneration(),
     nowMs = Date.now()
   } = {}) {
     const safeParams = sanitizeParams(params);
     const todayWita = getWitaDateString(nowMs);
 
-    const cashflowTotalUsd = round2(
-      (Array.isArray(cashflows) ? cashflows : []).reduce((acc, item) => acc + (Number(item?.amountUsd) || 0), 0)
-    );
+    const cashflowIds=new Set();
+    const cashflowTotalUsd=round2((Array.isArray(cashflows)?cashflows:[]).reduce((acc,item)=>{
+      if(!item||!inGeneration(item,generation)||!Number.isFinite(Number(item.amountUsd)))return acc;
+      if(item.id&&cashflowIds.has(item.id))return acc;
+      if(item.id)cashflowIds.add(item.id);
+      return acc+Number(item.amountUsd);
+    },0));
     const initialCapitalUsd = Math.max(0, round2(safeParams.baseBalanceUsd + cashflowTotalUsd));
 
-    const simJournals = filterJournalsByMode(journals, "SIM").filter((e) => !isBacktestJournal(e));
-    const closedSim = simJournals.filter(isClosedJournal);
+    const closedSim=uniqueAccountTrades(journals,generation);
+    const ambiguousSimCount=(Array.isArray(journals)?journals:[]).filter(e=>e&&inGeneration(e,generation)&&getEntryAccountMode(e)==="SIM"&&!isBacktestJournal(e)&&isClosedJournal(e)&&!isAccountSimJournal(e,generation)).length;
 
     let simRealizedAllUsd = 0;
     let simTodayRealizedUsd = 0;
@@ -574,19 +647,12 @@
       }
     }
 
-    const poiImpact = computePoiHistoryImpact(
-      poiRecords,
-      { baseBalanceUsd: initialCapitalUsd, riskPct: safeParams.riskPct },
-      nowMs
-    );
+    const poiObservationCount=(Array.isArray(poiRecords)?poiRecords:[]).filter(r=>r&&["SL_HIT","TP1_HIT","TP2_HIT"].includes(r.status)).length;
+    const realizedAllUsd=round2(simRealizedAllUsd);
+    const todayRealizedUsd=round2(simTodayRealizedUsd);
+    netPipsClosed=round1(netPipsClosed);
 
-    const realizedAllUsd = round2(simRealizedAllUsd + poiImpact.realizedAllUsd);
-    const todayRealizedUsd = round2(simTodayRealizedUsd + poiImpact.realizedTodayUsd);
-    tpCount += poiImpact.tpCount;
-    slCount += poiImpact.slCount;
-    netPipsClosed = round1(netPipsClosed + poiImpact.netPips);
-
-    const evaluatedPositions = (Array.isArray(openPositions) ? openPositions : []).map((pos) =>
+    const evaluatedPositions = (Array.isArray(openPositions) ? openPositions : []).filter(pos=>inGeneration(pos,generation)&&!closedSim.some(e=>e.positionId===pos.id)).map((pos) =>
       evaluatePosition(pos, marketPrice, safeParams)
     );
 
@@ -612,12 +678,12 @@
       cashflowTotalUsd,
       realizedAllUsd,
       simRealizedAllUsd: round2(simRealizedAllUsd),
-      poiRealizedAllUsd: poiImpact.realizedAllUsd,
-      poiRealizedTodayUsd: poiImpact.realizedTodayUsd,
-      poiClosedCount: poiImpact.closedCount,
-      poiTpCount: poiImpact.tpCount,
-      poiSlCount: poiImpact.slCount,
-      poiNetPips: poiImpact.netPips,
+      generation,
+      ambiguousSimCount,
+      poiObservationCount,
+      // Backward compatible account fields intentionally exclude non-executed POI.
+      poiRealizedAllUsd:0,poiRealizedTodayUsd:0,poiClosedCount:0,
+      poiTpCount:0,poiSlCount:0,poiNetPips:0,
       balanceUsd,
       floatingUsd,
       floatingPips,
@@ -632,7 +698,7 @@
       tpCount,
       slCount,
       beCount,
-      closedCount: closedSim.length + poiImpact.closedCount,
+      closedCount: closedSim.length,
       simClosedCount: closedSim.length,
       winRate,
       netPipsClosed: round1(netPipsClosed),
@@ -695,6 +761,12 @@
     sanitizeParams,
     readParams,
     saveParams,
+    readSimGeneration,
+    isAccountSimJournal,
+    uniqueAccountTrades,
+    readAccountJournals,
+    readAccountSnapshot,
+    startNewSimulationGeneration,
     readPositions,
     savePositions,
     readCashflows,

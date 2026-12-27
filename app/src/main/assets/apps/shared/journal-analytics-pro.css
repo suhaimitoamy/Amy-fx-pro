@@ -1242,3 +1242,23 @@ nav.bottom-nav.bottom-nav--focused {
 }
 
 
+
+/* Calendar-month journal analytics: preserve the existing filter and card language. */
+.jp-pro-root .jp-seg[aria-label="Filter rentang waktu"]{flex-wrap:wrap;max-width:100%;min-width:0}
+.jp-pro-root .jp-seg[aria-label="Filter rentang waktu"] .jp-seg-btn{padding-inline:clamp(6px,1.7vw,12px)}
+.jp-monthly-root .jp-month-card{padding:13px;margin:12px 0;border:1px solid var(--jp-border);border-radius:16px;background:var(--jp-surface);color:var(--jp-text);min-width:0}
+.jp-monthly-root .jp-month-card h4{margin:0 0 12px;font-size:1rem}
+.jp-month-nav{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.jp-month-nav>label{display:grid;gap:5px;min-width:0;flex:1;text-align:center;font-weight:700}
+.jp-month-nav input{width:100%;box-sizing:border-box;min-height:40px;background:var(--jp-surface-soft);border:1px solid var(--jp-border);border-radius:8px;color:inherit;font:inherit;padding:7px}
+.jp-month-nav button{min-width:44px;min-height:44px;border:1px solid var(--jp-border);border-radius:9px;background:var(--jp-surface-soft);font-size:1.4rem;color:inherit}
+.jp-month-nav button:disabled{opacity:.42}
+.jp-month-period,.jp-month-note{color:var(--jp-muted);font-size:.78rem;line-height:1.5;margin:9px 0 4px}
+.jp-month-empty{padding:14px 0;color:var(--jp-muted);text-align:center}
+.jp-month-trend{display:grid;gap:12px}
+.jp-month-trend-row{display:grid;grid-template-columns:minmax(65px,1fr) minmax(35px,1.2fr) minmax(40px,auto);gap:5px 10px;align-items:center;font-size:.8rem}
+.jp-month-trend-row small{grid-column:2/-1;text-align:right;color:var(--jp-muted);font-size:.7rem}
+.jp-month-trend-row strong{text-align:right;font-variant-numeric:tabular-nums}
+.jp-month-bar-track{height:8px;border-radius:5px;overflow:hidden;background:var(--jp-surface-soft)}
+.jp-month-bar-track i{display:block;height:100%;border-radius:5px;background:var(--jp-accent,#e8b955)}
+.jp-monthly-root .jp-month-kpis{margin-top:12px}

@@ -301,7 +301,7 @@
           this.navigationOrigin = null;
         }
       }
-      if (this.followReplay) { this.followReplay = false; this.chart.applyOptions({ timeScale: { shiftVisibleRangeOnNewBar: false } }); this.notify('Posisi chart bebas. Tekan Ke cursor untuk mengikuti replay.'); }
+      if (this.followReplay) { this.followReplay = false; this.chart.applyOptions({ timeScale: { shiftVisibleRangeOnNewBar: false } }); this.notify(this.options.mode==='home'?'Posisi chart bebas. Tekan Reset untuk kembali.':'Posisi chart bebas. Tekan Ke cursor untuk mengikuti replay.'); }
     }.bind(this);
     this.host.addEventListener('pointerdown', this.handleNavigationStart, { passive: true });
     this.host.addEventListener('touchstart', this.handleNavigationStart, { passive: true });
@@ -882,12 +882,14 @@
     var height = compact ? Math.max(1,ch) : document.body.classList.contains('replay-fullscreen')
       ? Math.max(100, ch || 320)
       : Math.max(200, Number(this.options.height || ch || 480));
+    var homeViewport=this.options.mode==='home'&&this.options.captureViewport?.(this.chart);
     this.chart.applyOptions({
       width: width,
       height: height,
       layout: { fontSize: compact && width < 270 ? 10 : 12 },
       rightPriceScale: { minimumWidth: compact ? (width < 270 ? 52 : 68) : width <= 420 ? 84 : 92, entireTextOnly: true, visible: true }
     });
+    if(homeViewport)this.options.restoreViewport?.(this.chart,homeViewport);
     this.syncOverlaySize();
     this.renderDrawings();
   };
@@ -2014,7 +2016,10 @@
     cancel.type = 'button'; cancel.textContent = 'Batal';
     actions.appendChild(save); actions.appendChild(cancel);
     form.appendChild(label); form.appendChild(input); form.appendChild(actions);
-    (document.fullscreenElement || document.body || this.container).appendChild(form);
+    // Home fullscreen hides siblings of its reparented panel; keep its
+    // annotation editor inside that panel, not under the hidden body siblings.
+    var homePanel=this.options.mode==='home'&&this.container.closest?.('.home-price-panel');
+    (homePanel || document.fullscreenElement || document.body || this.container).appendChild(form);
     this.textEditor = form;
     var self = this;
     this.setTool(null);

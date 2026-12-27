@@ -297,7 +297,9 @@
 
       var rawCashflows = JSON.parse(localStorage.getItem('amy_sim_cashflows_v1') || '[]');
       if (Array.isArray(rawCashflows)) {
+        var activeGeneration=String(localStorage.getItem('amy_sim_generation_v2')||'legacy');
         cashflowTotalUsd = rawCashflows.reduce(function (acc, item) {
+          if(!item||String(item.simGeneration||'legacy')!==activeGeneration)return acc;
           var amt = Number(item && item.amountUsd);
           return acc + (Number.isFinite(amt) ? amt : 0);
         }, 0);
@@ -452,15 +454,19 @@
     if (targetId === 'default') {
       var prof = readProfileAccountParams();
       var adjustedBase = Math.round((cleanBal - prof.cashflowTotalUsd) * 100) / 100;
-      try {
-        if (adjustedBase > 0) {
-          localStorage.setItem('amy_default_balance', String(adjustedBase));
-        } else {
-          localStorage.setItem('amy_default_balance', String(cleanBal));
-          localStorage.setItem('amy_sim_cashflows_v1', '[]');
-        }
-        localStorage.setItem('amy_default_risk', String(cleanRisk));
-      } catch (_) {}
+      if(adjustedBase<=0)throw new Error('Modal tidak dapat lebih rendah dari kas masuk aktif. Ubah modal atau tarik dana di Profil, tanpa menghapus riwayat kas.');
+      var currentBase=prof.baseBalanceUsd;
+      if(adjustedBase!==currentBase){
+        var adjustmentKey='amy_sim_capital_adjustments_v2';
+        var adjustments=JSON.parse(localStorage.getItem(adjustmentKey)||'[]');
+        if(!Array.isArray(adjustments))throw new Error('Riwayat penyesuaian modal belum valid.');
+        adjustments.push({id:'capital_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),simGeneration:String(localStorage.getItem('amy_sim_generation_v2')||'legacy'),previousUsd:currentBase,nextUsd:adjustedBase,deltaUsd:Math.round((adjustedBase-currentBase)*100)/100,at:new Date().toISOString()});
+        var encoded=JSON.stringify(adjustments);
+        localStorage.setItem(adjustmentKey,encoded);
+        if(localStorage.getItem(adjustmentKey)!==encoded)throw new Error('Penyesuaian modal belum tersimpan dengan aman.');
+      }
+      localStorage.setItem('amy_default_balance',String(adjustedBase));
+      localStorage.setItem('amy_default_risk',String(cleanRisk));
       return getActiveSession();
     }
 

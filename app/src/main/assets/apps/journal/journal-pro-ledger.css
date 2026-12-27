@@ -3049,3 +3049,10 @@ body.amyfx-module--journal .jl-ghost-btn {
   background: #f8fafc;
   border-color: rgba(15, 23, 42, 0.15);
 }
+
+/* Local Discipline reminder */
+.jl-discipline-reminder { padding:12px 14px; border:1px solid var(--amy-border,rgba(128,145,166,.25)); border-radius:12px; }
+.jl-discipline-setting { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:5px 0; font-size:.86rem; }
+.jl-discipline-setting input[type="checkbox"] { width:22px; height:22px; accent-color:#38bdf8; }
+.jl-discipline-setting input[type="time"] { max-width:130px; min-width:92px; font:inherit; }
+.jl-discipline-reminder p { margin:4px 0; font-size:.75rem; color:var(--amy-text-muted,inherit); line-height:1.45; }

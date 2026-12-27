@@ -3,7 +3,7 @@ import {analyze} from './apps/mapping/js/ict-workspace/engine.js';
 import {loadCandles} from './apps/mapping/js/ict-workspace/data.js';
 import {createPriceChart} from './apps/mapping/js/ict-workspace/chart-view.js';
 import {updateDealingRangeBadge} from './apps/mapping/js/ict-workspace/dealing-range-badge.js';
-import {createManualDrawingTool} from './manual-drawing-tool.js?v=backtest-svg-2';
+import {migrateHomeDrawings,mountHomeDrawingControls} from './home-chart-interaction.js';
 
 function mountHomeFullscreen(panel, view, drawingTool) {
   const button = panel?.querySelector('#home-chart-fullscreen');
@@ -16,11 +16,13 @@ function mountHomeFullscreen(panel, view, drawingTool) {
   let active = false;
   let scrollY = 0;
   let pendingBack = false;
+  let destroyed = false;
 
   const ownsHistory = () => history.state?.amyfxHomeFullscreen === token;
 
   function layout(enabled, restore = true) {
     if (active === enabled) return;
+    const viewport=view?.captureViewport?.();
     active = enabled;
     if (enabled) {
       scrollY = window.scrollY;
@@ -46,7 +48,9 @@ function mountHomeFullscreen(panel, view, drawingTool) {
     drawingTool?.setFullscreen(enabled);
 
     requestAnimationFrame(() => {
+      if(destroyed)return;
       view?.resize();
+      view?.restoreViewport?.(viewport);
       drawingTool?.repaint();
       if (restore && !enabled) window.scrollTo(0, scrollY);
       if (restore) button.focus({ preventScroll: true });
@@ -85,6 +89,7 @@ function mountHomeFullscreen(panel, view, drawingTool) {
   window.addEventListener('popstate', onPopState);
 
   return () => {
+    destroyed=true;
     button.removeEventListener('click', onButtonClick);
     window.removeEventListener('popstate', onPopState);
     if (active) {
@@ -246,7 +251,13 @@ export function mountHomeChart(root) {
     }catch(_){}
     finally{drSyncInFlight=false;}
   }
-  try { view=createPriceChart($('home-price-chart')); }
+  let migration={ready:false};
+  if(window.AmyCandleChart&&window.AmyPracticeDrawing&&window.AmyStudioTools){
+    try{migration=migrateHomeDrawings(window.localStorage,window.AmyPracticeDrawing.normalizeDrawing);}catch(_){}
+  }
+  try {
+    view=createPriceChart($('home-price-chart'),{touchAxes:true,mode:'home',storageKey:'amyfx.home.drawings.v1',allowHomeStudio:migration.ready});
+  }
   catch { $('home-price-chart').textContent='Chart tidak tersedia. Coba muat ulang aplikasi.';return ()=>{}; }
   function clearSimPriceLines(){
     if(!view?.series)return;
@@ -301,16 +312,11 @@ export function mountHomeChart(root) {
   function handleSimPositionsEvent(event){
     renderSimPriceLines(event?.detail?.positions||[]);
   }
-  if(view?.chart&&view?.series){
-    try{
-      drawingTool=createManualDrawingTool({
-        container:$('home-price-chart'),
-        chart:view.chart,
-        series:view.series,
-        getTf:()=>$('home-chart-tf')?.value||'M15',
-        getCandles:()=>filterCandles(raw?.candles||[],!isGoldMarketOpen(Date.now()/1000),$('home-chart-tf')?.value||'M15')
-      });
-    }catch(_){}
+  if(view?.surface&&migration.ready){
+    try{drawingTool=mountHomeDrawingControls(root,view,migration);}catch(_){}
+  }
+  if(!drawingTool&&migration.reason&&$('home-chart-drawing-status')){
+    $('home-chart-drawing-status').textContent='Drawing tidak tersedia; data gambar lama tetap tersimpan.';
   }
   const fsTeardown=mountHomeFullscreen(root,view,drawingTool);
   function startBrowserLivePriceStream(){
@@ -527,9 +533,10 @@ export function mountHomeChart(root) {
   }
   refresh();
   startBrowserLivePriceStream();
-  return ()=>{disposed=true;stop();clearSimPriceLines();view.destroy();
+  return ()=>{disposed=true;stop();clearSimPriceLines();
     fsTeardown?.();
     drawingTool?.destroy();
+    view.destroy();
     if(es){
       try{es.close();}catch(_){}
       es=null;

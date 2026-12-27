@@ -133,6 +133,7 @@
         const req = tx.objectStore(META_STORE).get(JOURNALS_RECORD);
         req.onsuccess = () => {
           const val = req.result?.value;
+          if(Array.isArray(val)){try{localStorage.setItem(LEGACY_JOURNAL_KEY,JSON.stringify(val));}catch(_){}}
           finish(Array.isArray(val) ? val : legacy);
         };
         req.onerror = () => finish(legacy);
@@ -188,23 +189,14 @@
   }
 
   async function resetSimulationAccount() {
-    const sim = engine();
-    if (!sim) return { removedTrades: 0, removedSimCount: 0, keptRealCount: 0 };
-    sim.savePositions([]);
-    sim.saveCashflows([]);
-    const current = await readAllJournals();
-    const realOnly = current.filter((entry) => sim.getEntryAccountMode(entry) !== "SIM");
-    const removedTrades = current.length - realOnly.length;
-    await writeAllJournals(realOnly);
-    try {
-      window.dispatchEvent(new CustomEvent("amyfx:sim-state-change", { detail: { reset: true } }));
-    } catch (_) {}
+    const sim=engine();
+    if(!sim?.startNewSimulationGeneration)return {ok:false,reason:"engine_unavailable"};
+    const journals=await readAllJournals();
+    const result=sim.startNewSimulationGeneration(journals);
+    if(!result.ok)return result;
+    try {window.dispatchEvent(new CustomEvent("amyfx:sim-state-change",{detail:{reset:true}}));}catch(_){}
     renderCockpit();
-    return {
-      removedTrades,
-      removedSimCount: removedTrades,
-      keptRealCount: realOnly.length
-    };
+    return result;
   }
 
   function broadcastChartLines(snap) {
@@ -363,22 +355,9 @@
       : (snap.realizedAllUsd > 0.004 ? "is-profit" : snap.realizedAllUsd < -0.004 ? "is-loss" : "");
 
     const heroLabel = hasOpen ? "PROFIT BERJALAN" : "BALANCE AKUN PRO";
-    const heroCount = hasOpen
-      ? `${snap.positions.length} posisi aktif`
-      : (snap.poiClosedCount > 0 && snap.simClosedCount === 0
-          ? `${snap.poiClosedCount} riwayat POI`
-          : (snap.poiClosedCount > 0 && snap.simClosedCount > 0
-              ? `${snap.simClosedCount} trade · ${snap.poiClosedCount} POI`
-              : `${snap.closedCount} trade simulasi`));
-    const heroMainVal = hasOpen
-      ? fmt(snap.floatingUsd, { signed: true })
-      : fmt(snap.balanceUsd);
-    const heroMainClass = hasOpen ? toneClass(snap.floatingUsd) : "acc-flat";
-
-    const poiSubTag = snap.poiClosedCount > 0
-      ? `<span aria-hidden="true">·</span>
-         <span class="${toneClass(snap.poiRealizedAllUsd)}">POI ${escapeHtml(fmt(snap.poiRealizedAllUsd, { signed: true }))}</span>`
-      : "";
+    const heroCount=hasOpen?`${snap.positions.length} posisi aktif`:`${snap.closedCount} trade simulasi`;
+    const heroMainVal=hasOpen?fmt(snap.floatingUsd,{signed:true}):fmt(snap.balanceUsd);
+    const heroMainClass=hasOpen?toneClass(snap.floatingUsd):"acc-flat";
 
     const heroSubHtml = hasOpen
       ? `<span class="${toneClass(snap.floatingUsd)}">${escapeHtml(sim.formatPips(snap.floatingPips))}</span>
@@ -387,7 +366,7 @@
       : `<span>Modal ${escapeHtml(fmt(snap.initialCapitalUsd))}</span>
          <span aria-hidden="true">·</span>
          <span class="${toneClass(snap.realizedAllUsd)}">${snap.returnPct >= 0 ? "+" : ""}${snap.returnPct.toFixed(2)}%</span>
-         ${poiSubTag}`;
+         `;
 
     const todayValText = fmt(snap.todayTotalUsd, { signed: true });
     const todayValClass = toneClass(snap.todayTotalUsd);
@@ -445,9 +424,7 @@
     const winRateDisplay = snap.closedCount > 0 ? `${snap.winRate}%` : "—";
 
     const guardApi = window.AmyTraderInsights;
-    const simClosedToday = cachedJournals.filter(
-      (e) => sim.getEntryAccountMode(e) === "SIM" && !(sim.isBacktestJournal && sim.isBacktestJournal(e))
-    );
+    const simClosedToday=sim.uniqueAccountTrades(cachedJournals,snap.generation);
     const guardState = guardApi
       ? guardApi.evaluateDailyLossGuard(simClosedToday, {
           balanceUsd: snap.initialCapitalUsd || snap.balanceUsd,
@@ -512,6 +489,7 @@
     const performancePanel = document.getElementById("lux-performance");
     if (performancePanel) performancePanel.innerHTML = `
         <div class="lux-performance-meta">${escapeHtml(statusMeta)} · ${escapeHtml(heroCount)}</div>
+        ${snap.ambiguousSimCount>0?`<p class="lux-performance-meta" role="note">${snap.ambiguousSimCount} catatan SIM lama tanpa bukti order akun yang lengkap tidak masuk saldo. Catatan tetap tersedia di Jurnal.</p>`:""}
         ${hasOpen ? "" : `<div class="acc-hero-sub" data-acc-hero-sub>${heroSubHtml}</div>`}
         <div class="acc-stats-grid" aria-label="Ringkasan akun dan statistik simulasi">
           <div class="acc-stat-cell">

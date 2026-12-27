@@ -756,6 +756,142 @@
     }).join("");
   }
 
+  // The calendar-month view measures only recorded, closed journal trades,
+  // independently of the legacy rolling-window analytics and today's capital.
+  const MONTH_ZONE_MS=8*60*60*1000;
+  function monthKeyWita(ms){return new Date(ms+MONTH_ZONE_MS).toISOString().slice(0,7);}
+  function shiftMonth(key,delta){
+    const [y,m]=String(key).split("-").map(Number);
+    if(!Number.isInteger(y)||y<1900||y>2100||!Number.isInteger(m)||m<1||m>12)return null;
+    return new Date(Date.UTC(y,m-1+delta,1)).toISOString().slice(0,7);
+  }
+  function monthStart(key){
+    if(shiftMonth(key,0)!==key)return NaN;
+    return Date.parse(key+"-01T00:00:00+08:00");
+  }
+  function monthLabel(key,short=false){
+    const ms=monthStart(key);
+    if(!Number.isFinite(ms))return "—";
+    return new Intl.DateTimeFormat("id-ID",{month:short?"short":"long",year:"numeric",timeZone:"Asia/Makassar"}).format(new Date(ms));
+  }
+  function recordedClose(entry){
+    // Do not use createdAt/updatedAt as trade date. Manual date is an honest
+    // date-only fallback when the user's close timestamp was not recorded.
+    for(const [raw,explicit] of [[entry?.actualExitTime,true],[entry?.exitTime,true],[entry?.closeTime,true],[entry?.closedAt,true],[entry?.date,false]]){
+      if(raw==null||raw==="")continue;
+      let ms,precise=explicit;
+      if(typeof raw==="number")ms=raw>1e11?raw:raw*1000;
+      else{
+        const value=String(raw).trim();
+        if(/^\d{4}-\d{2}-\d{2}$/.test(value)){
+          ms=Date.parse(value+"T00:00:00+08:00");precise=false;
+          if(!Number.isFinite(ms)||new Date(ms+MONTH_ZONE_MS).toISOString().slice(0,10)!==value)continue;
+        }else{
+          ms=Date.parse(/^\d{4}-\d\d-\d\d[T ]\d\d:\d\d(:\d\d(\.\d+)?)?$/.test(value)?value.replace(" ","T")+"+08:00":value);
+        }
+      }
+      if(Number.isFinite(ms)&&ms>=Date.UTC(1900,0,1)&&ms<Date.UTC(2101,0,1))return {ms,precise};
+    }
+    return null;
+  }
+  function monthlyScope(raw,mode){
+    const source=String(raw?.source||"").toLowerCase();
+    const type=String(raw?.accountMode||"").toUpperCase();
+    const isObservation=/(?:^|[-_.])poi(?:[-_.]|$)|reaction_history|mapping-observation/i.test(source);
+    const isOther=/(?:replay|backtest|sim-cockpit)/i.test(source)||/^(SIM|SIMULASI|PAPER)$/.test(type);
+    return !isObservation&&(mode==="REAL"?!isOther:mode==="SIM"?isOther:true);
+  }
+  function monthlyRows(entries,mode){
+    const rows=[],seen=new Set();let undated=0,duplicate=0;
+    (Array.isArray(entries)?entries:[]).forEach((raw,i)=>{
+      if(!monthlyScope(raw,mode))return;
+      const n=normalizeEntry(raw,i,{defaultBalance:0,defaultRisk:0});
+      if(!n.result)return;
+      const id=raw.positionId!=null&&String(raw.positionId).trim()?String(raw.source||"position")+":"+String(raw.positionId):
+        raw?.id!=null&&String(raw.id).trim()?String(raw.source||"journal")+":"+String(raw.id):null;
+      const ts=recordedClose(raw);
+      if(!ts){undated++;return;}
+      if(id&&seen.has(id)){duplicate++;return;}
+      if(id)seen.add(id);
+      const moneyKnown=n.hasMoney&&Number.isFinite(n.deltaMoney);
+      const money=moneyKnown?Math.round(n.deltaMoney*100)/100:null;
+      const result=moneyKnown?(money>0?"Win":money<0?"Loss":"BE"):n.result;
+      rows.push({timestamp:ts.ms,precise:ts.precise,result,money,moneyKnown,index:i,label:n.title});
+    });
+    rows.sort((a,b)=>a.timestamp-b.timestamp||a.index-b.index);
+    return {rows,undated,duplicate};
+  }
+  function aggregateMonth(rows,key,endOverride=null){
+    const start=monthStart(key),monthEnd=monthStart(shiftMonth(key,1)),end=endOverride==null?monthEnd:Math.min(monthEnd,endOverride);
+    const selected=rows.filter(r=>r.timestamp>=start&&r.timestamp<end);
+    let wins=0,losses=0,breakevens=0,known=0,net=0,peak=0,dd=0,approxDate=0;
+    for(const row of selected){
+      if(row.result==="Win")wins++;else if(row.result==="Loss")losses++;else breakevens++;
+      if(!row.precise)approxDate++;
+      if(!row.moneyKnown)continue;
+      known++;net=Math.round((net+row.money)*100)/100;peak=Math.max(peak,net);dd=Math.max(dd,peak-net);
+    }
+    const decided=wins+losses;
+    return {month:key,count:selected.length,wins,losses,breakevens,decided,winRate:decided?+(wins/decided*100).toFixed(1):null,
+      moneyKnown:known,net:known?net:null,maxDrawdown:selected.length&&known===selected.length?+dd.toFixed(2):null,approxDate,
+      limited:decided>0&&decided<10};
+  }
+  function analyzeMonthly(entries,{month,nowMs=Date.now(),accountMode="REAL"}={}){
+    const current=monthKeyWita(nowMs),selected=shiftMonth(month,0)===month&&month<=current?month:current;
+    const {rows,undated,duplicate}=monthlyRows(entries,accountMode);
+    const prev=shiftMonth(selected,-1);
+    const ongoing=selected===current;
+    const selectionEnd=ongoing?nowMs+1:null;
+    const prevEnd=ongoing?monthStart(prev)+(nowMs+1-monthStart(selected)):null;
+    const summary=aggregateMonth(rows,selected,selectionEnd),previous=aggregateMonth(rows,prev,prevEnd);
+    const delta=summary.winRate!==null&&previous.winRate!==null?+(summary.winRate-previous.winRate).toFixed(1):null;
+    const trend=Array.from({length:6},(_,i)=>{const key=shiftMonth(selected,i-5);return aggregateMonth(rows,key,key===current?nowMs+1:null);});
+    return {summary,previous,delta,trend,ongoing,current,accountMode,undated,duplicate};
+  }
+
+  function renderMonthlyView(container,entries,state,options,renderView){
+    const result=analyzeMonthly(entries,{month:state.month,accountMode:options.accountMode||"ALL"});
+    const {summary:s,previous:p}=result;state.month=s.month;
+    const rate=s.winRate===null?"—":s.winRate.toFixed(1)+"%";
+    const delta=result.delta===null?"—":(result.delta>0?"+":"")+result.delta.toFixed(1)+" pp";
+    const displayMoney=v=>v===null?"—":formatValue(v,"money",options.fmtOpts);
+    const moneyNote=s.count&&s.moneyKnown<s.count?`P/L sebagian: ${s.moneyKnown} dari ${s.count} trade memiliki nominal; drawdown tidak tersedia bila P/L belum lengkap.`:"";
+    const periodNote=result.ongoing?"Bulan berjalan · pembanding periode setara bulan sebelumnya":"Bulan kalender WITA · pembanding bulan sebelumnya";
+    const nav=[["7d","7H"],["30d","30H"],["90d","90H"],["all","Semua"],["month","Bulanan"]];
+    const modeLabel=options.accountMode==="REAL"?"REAL":options.accountMode==="SIM"?"SIM":"Semua catatan";
+    container.innerHTML=`<div class="jp-pro-root jp-pro-ledger jp-monthly-root">
+      <div class="jp-toolbar"><p class="jp-meta-line">${escapeHtml(modeLabel)} · ${s.count} trade tertutup tercatat</p>
+        <div class="jp-controls"><div class="jp-seg jp-month-ranges" role="group" aria-label="Filter rentang waktu">${nav.map(([id,label])=>`<button type="button" class="jp-seg-btn ${id==="month"?"is-active":""}" data-jp-month-range="${id}">${label}</button>`).join("")}</div>
+        <button type="button" class="jp-amy-btn" data-jp-month-ask>Evaluasi Amy</button></div></div>
+      <section class="jp-month-card" aria-label="Performa bulanan">
+        <div class="jp-month-nav"><button type="button" data-jp-month-step="-1" aria-label="Bulan sebelumnya">‹</button>
+          <label><span>Performa Bulanan</span><input type="month" data-jp-month-input aria-label="Pilih bulan dan tahun" value="${s.month}" min="1900-01" max="${result.current}"></label>
+          <button type="button" data-jp-month-step="1" aria-label="Bulan berikutnya" ${s.month===result.current?"disabled":""}>›</button></div>
+        <p class="jp-month-period">${escapeHtml(monthLabel(s.month))} · ${escapeHtml(periodNote)}</p>
+        ${s.count===0?'<div class="jp-month-empty">Belum ada trade tertutup tercatat bulan ini.</div>':""}
+        <section class="jp-kpi-strip jp-month-kpis" aria-label="Statistik jurnal tercatat">
+          <article class="jp-kpi-cell"><span class="jp-kpi-label">Win Rate tercatat</span><strong class="jp-kpi-val jp-tabular">${rate}</strong><span class="jp-kpi-sub">${s.wins}W · ${s.losses}L · ${s.breakevens}BE</span></article>
+          <article class="jp-kpi-cell"><span class="jp-kpi-label">Perubahan WR</span><strong class="jp-kpi-val jp-tabular ${result.delta>0?"is-pos":result.delta<0?"is-neg":""}">${delta}</strong><span class="jp-kpi-sub">vs ${escapeHtml(monthLabel(p.month,true))} · ${p.count} trade</span></article>
+          <article class="jp-kpi-cell"><span class="jp-kpi-label">${s.moneyKnown<s.count?"P/L sebagian":"Net P/L tercatat"}</span><strong class="jp-kpi-val jp-tabular ${s.net>0?"is-pos":s.net<0?"is-neg":""}">${escapeHtml(displayMoney(s.net))}</strong><span class="jp-kpi-sub">${s.moneyKnown}/${s.count} P/L tercatat</span></article>
+          <article class="jp-kpi-cell"><span class="jp-kpi-label">Drawdown tercatat</span><strong class="jp-kpi-val jp-tabular ${s.maxDrawdown>0?"is-neg":""}">${s.maxDrawdown===null?"—":escapeHtml(displayMoney(-s.maxDrawdown))}</strong><span class="jp-kpi-sub">Nominal, bukan DD akun</span></article>
+        </section>
+        <p class="jp-month-note">Pembanding ${escapeHtml(monthLabel(p.month,true))}: ${p.count} trade · ${p.moneyKnown<p.count?"P/L sebagian":"P/L"} ${escapeHtml(displayMoney(p.net))} (${p.moneyKnown}/${p.count}) · DD ${p.maxDrawdown===null?"—":escapeHtml(displayMoney(-p.maxDrawdown))}.</p>
+        ${s.limited?'<p class="jp-warn-text">Sampel terbatas (kurang dari 10 Win/Loss).</p>':""}
+        ${moneyNote?`<p class="jp-month-note">${moneyNote}</p>`:""}
+        ${s.approxDate?`<p class="jp-month-note">${s.approxDate} trade hanya memiliki tanggal catatan; urutan intrahari dan drawdown bisa berbeda.</p>`:""}
+        ${result.undated?`<p class="jp-month-note">${result.undated} trade tertutup tidak memiliki tanggal transaksi yang valid; tidak dimasukkan per bulan.</p>`:""}
+      </section>
+      <section class="jp-month-card" aria-label="Tren enam bulan">
+        <h4>Tren 6 bulan terakhir</h4><div class="jp-month-trend">
+        ${result.trend.map(t=>`<div class="jp-month-trend-row"><span>${escapeHtml(monthLabel(t.month,true))}</span><div class="jp-month-bar-track">${t.winRate!==null?`<i style="width:${Math.max(0,Math.min(100,t.winRate))}%"></i>`:""}</div><strong>${t.winRate===null?"—":t.winRate.toFixed(1)+"%"}</strong><small>${t.count} trade${t.limited?" · terbatas":""}</small></div>`).join("")}
+        </div><p class="jp-month-note">WR = Win ÷ (Win + Loss); BE terpisah. Hasil berdasarkan transaksi yang dicatat, bukan seluruh trade akun. Persentase return/DD tidak dihitung tanpa modal historis yang sah. Kenaikan WR saja bukan bukti performa membaik.</p>
+      </section></div>`;
+    container.querySelectorAll("[data-jp-month-range]").forEach(b=>b.addEventListener("click",()=>{state.range=b.getAttribute("data-jp-month-range");renderView();}));
+    container.querySelectorAll("[data-jp-month-step]").forEach(b=>b.addEventListener("click",()=>{const next=shiftMonth(state.month,Number(b.getAttribute("data-jp-month-step")));if(next&&next<=result.current&&monthStart(next)>=monthStart("1900-01")){state.month=next;renderView();}}));
+    container.querySelector("[data-jp-month-input]")?.addEventListener("change",e=>{const next=e.target.value;if(shiftMonth(next,0)===next&&next<=result.current){state.month=next;renderView();}else e.target.value=state.month;});
+    container.querySelector("[data-jp-month-ask]")?.addEventListener("click",()=>askAmyWithPrompt(`Evaluasi jurnal tercatat ${modeLabel} bulan ${s.month}: ${s.count} trade; W/L/BE ${s.wins}/${s.losses}/${s.breakevens}; WR ${rate}; perubahan WR ${delta}; P/L ${displayMoney(s.net)} dari ${s.moneyKnown} trade; drawdown tercatat ${displayMoney(s.maxDrawdown===null?null:-s.maxDrawdown)}. Ini bukan keseluruhan akun. Jangan janjikan profit/sinyal; bandingkan sampel, konsistensi dan risiko saja.`));
+  }
+
   function mountProAnalytics(container, entries, options = {}) {
     if (!container) return;
     const defaultBalance = Number(options.defaultBalance ?? (typeof localStorage !== "undefined" ? localStorage.getItem("amy_default_balance") : 0)) || 0;
@@ -773,6 +909,7 @@
     container.__jpState = uiState;
 
     const renderView = () => {
+      if(uiState.range==="month"){renderMonthlyView(container,entries,uiState,{fmtOpts,accountMode:options.accountMode},renderView);return;}
       const data = analyzePro(entries, {
         range: uiState.range,
         unit: uiState.unit,
@@ -789,7 +926,8 @@
         { id: "7d", label: "7H" },
         { id: "30d", label: "30H" },
         { id: "90d", label: "90H" },
-        { id: "all", label: "Semua" }
+        { id: "all", label: "Semua" },
+        { id: "month", label: "Bulanan" }
       ];
 
       const toolbarHtml = `
@@ -1926,6 +2064,7 @@
     classifySession,
     extractLeaks,
     analyzePro,
+    analyzeMonthly,
     computeWeeklySnapshot,
     computePlaybookScorecard,
     detectTradingLeaks,

@@ -32,6 +32,7 @@ class BootReceiver : BroadcastReceiver() {
         Log.d("AmyFX", "Legacy local Mapping scanner remains disabled")
 
         if (action != Intent.ACTION_LOCKED_BOOT_COMPLETED) {
+            runCatching { DisciplineReminder.schedule(context) }
             try {
                 MarketReminder.schedule(context)
                 ProUpdateWorker.schedule(context)

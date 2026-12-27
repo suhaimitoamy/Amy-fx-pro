@@ -452,3 +452,15 @@ test('storage: exportTradeToJournal produces schema compatible with AmyAccountSi
 });
 
 
+
+test('Profile-synced Replay parameters preserve existing cashflows when user requests a lower balance',()=>{
+  const {sandbox,store}=loadStorageEnv({amy_default_balance:'1000',amy_default_risk:'1.5',amy_sim_cashflows_v1:JSON.stringify([{id:'cf1',amountUsd:250}])});
+  const st=sandbox.AmyPracticeStorage;
+  const before=store.get('amy_sim_cashflows_v1');
+  assert.throws(()=>st.updateSessionParams('default',100,1),/kas masuk aktif/);
+  assert.equal(store.get('amy_sim_cashflows_v1'),before);
+  assert.equal(store.get('amy_default_balance'),'1000');
+  st.updateSessionParams('default',1500,2);assert.equal(store.get('amy_default_balance'),'1250');
+  assert.equal(store.get('amy_sim_cashflows_v1'),before);
+  assert.equal(JSON.parse(store.get('amy_sim_capital_adjustments_v2')).at(-1).deltaUsd,250);
+});

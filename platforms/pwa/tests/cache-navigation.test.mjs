@@ -62,7 +62,9 @@ test('build has no fullscreen navigation spinner and restored history clears loa
  const app=readFileSync(new URL('../../../build/pwa/assets/app.js',import.meta.url),'utf8');
  const open=app.slice(app.indexOf('function openProject('),app.indexOf('function navigate('));
  assert.doesNotMatch(open,/showLoadingOverlay\(|setTimeout/);
- assert.match(open,/location.assign\(new URL\(project.target,document.baseURI\).href\)/);
+ assert.match(open,/location.assign\(new URL\(project.target \+ suffix,document.baseURI\).href\)/);
+ assert.match(app,/openProject\('intel', calendarDay === null \? '#calendar'/);
+ assert.equal(new URL('apps/market-intel/index.html#calendar=20820','https://suhaimitoamy.github.io/Amy-fx-pro/assets/').href,'https://suhaimitoamy.github.io/Amy-fx-pro/assets/apps/market-intel/index.html#calendar=20820');
  const loading=readFileSync(new URL('../../../build/pwa/assets/apps/shared/amyfx-loading.js',import.meta.url),'utf8');
  assert.match(loading,/addEventListener\('pageshow', \(\) => stop\(\)\)/);
 });

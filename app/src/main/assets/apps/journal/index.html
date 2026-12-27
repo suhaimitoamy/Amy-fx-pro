@@ -444,6 +444,12 @@
               <div id="jdCompliance"></div>
               <button type="button" class="jd-link" data-panel="violations">Riwayat pelanggaran <i data-glyph="next"></i></button>
             </section>
+            <section class="jl-discipline-reminder" aria-label="Pengingat disiplin">
+              <label class="jl-discipline-setting"><strong>Pengingat Disiplin</strong><input type="checkbox" id="jDisciplineReminderEnabled"></label>
+              <label class="jl-discipline-setting">Setiap hari (WITA)<input type="time" id="jDisciplineReminderTime" value="20:00"></label>
+              <p>Hanya saat checklist hari ini belum lengkap.</p>
+              <p id="jDisciplineReminderStatus" role="status">Nonaktif.</p>
+            </section>
             <section class="jl-checklist-section" aria-label="Checklist rutinitas harian">
               <div class="jl-section-bar">
                 <h3>Checklist</h3><button type="button" id="journalNewHabitBtn" class="jd-link">+ Rutinitas</button>
@@ -452,33 +458,7 @@
               <div class="jl-checklist-rows" id="jHabitsCardsList"></div>
             </section>
 
-            <!-- Collapsible Quick Lot Calculator -->
-            <details class="jl-disclosure jl-calc-disclosure" id="jHabitCalcDisclosure">
-              <summary class="jl-disclosure-summary">
-                <span>Kalkulator Lot XAU/USD</span>
-                <span class="jl-disclosure-meta jp-tabular" id="jCalcSummaryMeta">Risiko 1.5% · 0.09 Lot</span>
-              </summary>
-              <div class="jl-disclosure-body">
-                <div class="jl-calc-grid">
-                  <label class="jl-calc-field">
-                    <span>Modal ($)</span>
-                    <input id="jCalcBal" type="number" inputmode="decimal" value="5000" step="100">
-                  </label>
-                  <label class="jl-calc-field">
-                    <span>Risiko (%)</span>
-                    <input id="jCalcRisk" type="number" inputmode="decimal" value="1.5" step="0.25">
-                  </label>
-                  <label class="jl-calc-field">
-                    <span>Jarak SL ($)</span>
-                    <input id="jCalcSL" type="number" inputmode="decimal" value="8" step="0.5">
-                  </label>
-                  <div class="jl-calc-result">
-                    <span>Ukuran Lot</span>
-                    <strong id="jCalcLotResult" class="jp-tabular">0.09 Lot</strong>
-                  </div>
-                </div>
-              </div>
-            </details>
+
           </div>
         </section>
       </main>
@@ -1006,6 +986,7 @@
     <script src="./journal-analytics.js?v=20261120-1" defer></script>
     <script src="./journal-export.js?v=20261125-1" defer></script>
     <script src="./journal-ui.js" defer></script>
+    <script src="../shared/discipline-reminder.js" defer></script>
     <script src="./app.js?v=20261121-sim1" defer></script>
     <script src="./mt5-scan-ui.js?v=20261123-v3" defer></script>
     <script src="./background-video.js?v=20260725-bg1" defer></script>

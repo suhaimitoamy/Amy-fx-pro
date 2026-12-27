@@ -778,6 +778,14 @@ function focusNewsItem(id) {
 }
 
 function routeNews() {
+  const calendarRoute = /^#calendar(?:=(\d+))?$/.exec(location.hash || '');
+  if (calendarRoute) {
+    pendingNewsId = '';
+    const day = calendarRoute[1] ? Number(calendarRoute[1]) : today;
+    if(Number.isSafeInteger(day) && day >= today - 35 && day <= today + 370) selectedDay = day;
+    activateTab('calendar');
+    return;
+  }
   pendingNewsId = readNewsRoute();
   if (pendingNewsId) {
     activateTab('news');
@@ -1020,7 +1028,8 @@ function refresh(force = false) {
   const due = (key, age) => force || Date.now() - (lastAttempt[key] || 0) >= age;
   const near = calendarEvents.some(ev => ev.country === 'USD' && ev.impact === 'high' && Math.abs(Date.parse(ev.date) - Date.now()) <= 30 * minute);
   if (due('news', REFRESH_INTERVAL)) loadNews();
-  if (due('calendar', near || !isCalendarLive ? minute : 15 * minute)) loadCalendar();
+  const freshCalendarCache = calendarAt > 0 && Date.now() - calendarAt < 15 * minute;
+  if (due('calendar', near || (!isCalendarLive && !freshCalendarCache) ? minute : 15 * minute)) loadCalendar();
   if ((currentTab === 'sentiment' || ['factor','story','basis'].includes(openSheet?.type)) && due('macro', minute)) {
     request('macro', async () => {
       macro = await fetchMacroSnapshot(force);
@@ -1071,6 +1080,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     const current=model.calendarRows(Array.isArray(cache?.events)?cache.events:[]);
     calendarEvents=model.mergeReleases(past,current.length?current:past,Date.now());
     calendarAt=Number(cache?.savedAt||cache?._fetchedAt||history?.savedAt)||0;
+    if(current.length && calendarAt > 0 && Date.now()-calendarAt < 15*minute) {
+      calendarPending = false; lastAttempt.calendar = calendarAt;
+    }
     const news = stored(NEWS_CACHE_KEY);
     latestNewsItems = Array.isArray(news?.items) ? news.items.filter(Boolean).map(prepareNewsItem) : [];
     retainCalendarPreliminary();

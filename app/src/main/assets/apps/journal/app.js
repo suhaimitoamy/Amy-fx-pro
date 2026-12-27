@@ -348,6 +348,7 @@ async function boot() {
     if (initialView === "assistant") {
       setTimeout(() => window.AmyLocalAssistant?.openWithPrompt(''), 80);
     } else if (initialView) {
+      if (initialView === "habits") jHabitsCurrentDate = new Date();
       setView(initialView);
     }
     if (urlParams.get("action") === "new" || hash === "#new-trade") {
@@ -1236,7 +1237,8 @@ function getStoredCompletedHabits() {
 }
 
 function formatJDate(d) {
-  return d.toISOString().split('T')[0];
+  return window.AmyDisciplineReminder?.witaParts(d.getTime()).day ||
+    new Date(d.getTime() + 8 * 3600000).toISOString().slice(0, 10);
 }
 
 function getDisciplineStartDate() {
@@ -1283,13 +1285,14 @@ function renderJournalHabits() {
 
   if (!monthLabel || !cardsList) return;
 
-  const monthYear = jHabitsCurrentDate.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }).toUpperCase();
-  const dayDate = jHabitsCurrentDate.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short' });
+  const monthYear = jHabitsCurrentDate.toLocaleDateString('id-ID', { timeZone: 'Asia/Makassar', month: 'long', year: 'numeric' }).toUpperCase();
+  const dayDate = jHabitsCurrentDate.toLocaleDateString('id-ID', { timeZone: 'Asia/Makassar', weekday: 'long', day: 'numeric', month: 'short' });
   monthLabel.textContent = monthYear;
   if (dayLabel) dayLabel.textContent = dayDate;
 
   const habits = getStoredJournalHabits();
   const completedMap = getStoredCompletedHabits();
+  window.AmyDisciplineReminder?.sync();
   const curDateStr = formatJDate(jHabitsCurrentDate);
   JournalUI.compliance(curDateStr);
   const curCompleted = completedMap[curDateStr] || [];
@@ -1572,6 +1575,8 @@ function toggleJournalHabit(id) {
 }
 
 function initJournalHabitsListeners() {
+  getStoredJournalHabits();
+  window.AmyDisciplineReminder?.mount();
   const prevBtn = document.getElementById('jHabitPrevDay');
   const nextBtn = document.getElementById('jHabitNextDay');
   const todayBtn = document.getElementById('jHabitTodayBtn');
@@ -1620,39 +1625,6 @@ function initJournalHabitsListeners() {
     dialog?.close ? dialog.close() : dialog?.removeAttribute('open');
     renderJournalHabits();
   });
-
-  // Lot Calculator listeners (persists default balance & risk + updates collapsible summary)
-  function updateJCalc(persist = false) {
-    const balEl = document.getElementById('jCalcBal');
-    const riskEl = document.getElementById('jCalcRisk');
-    const slEl = document.getElementById('jCalcSL');
-    const bal = parseFloat(balEl?.value) || 5000;
-    const risk = parseFloat(riskEl?.value) || 1.5;
-    const sl = parseFloat(slEl?.value) || 8;
-    const res = document.getElementById('jCalcLotResult');
-    const summaryMeta = document.getElementById('jCalcSummaryMeta');
-    const riskAmt = (bal * risk) / 100;
-    const lot = sl > 0 ? Math.max(0.01, Number((riskAmt / (sl * 100)).toFixed(2))) : 0.01;
-    const lotLabel = `${lot.toFixed(2)} Lot`;
-    if (res) res.textContent = lotLabel;
-    if (summaryMeta) summaryMeta.textContent = `Risiko ${risk}% · ${lotLabel}`;
-    if (persist) {
-      if (bal > 0) localStorage.setItem('amy_default_balance', String(bal));
-      if (risk > 0) localStorage.setItem('amy_default_risk', String(risk));
-    }
-  }
-
-  const savedBal = localStorage.getItem('amy_default_balance');
-  const savedRisk = localStorage.getItem('amy_default_risk');
-  const balInput = document.getElementById('jCalcBal');
-  const riskInput = document.getElementById('jCalcRisk');
-  if (balInput && savedBal) balInput.value = savedBal;
-  if (riskInput && savedRisk) riskInput.value = savedRisk;
-
-  balInput?.addEventListener('input', () => updateJCalc(true));
-  riskInput?.addEventListener('input', () => updateJCalc(true));
-  document.getElementById('jCalcSL')?.addEventListener('input', () => updateJCalc(false));
-  updateJCalc(false);
 
   const subtabHabitsBtn = document.getElementById('subtabHabitsBtn');
   const subtabStatsBtn = document.getElementById('subtabStatsBtn');
@@ -2281,6 +2253,7 @@ function renderStatistics() {
       window.AmyJournalAnalyticsPro.mountProAnalytics(proMount, scopedJournals, {
         currency: currencyCtx.currency,
         usdIdrRate: currencyCtx.usdIdrRate,
+        accountMode: String(state.journalAccountFilter||"REAL").toUpperCase(),
         renderCalendar: () => buildPerformaCalendarPane(),
         onBindCalendar: () => bindStatisticsCalendarEvents(),
         onLogFirst: () => {
@@ -6620,8 +6593,8 @@ function renderJournalDailyGuard(entries) {
     ? insights.toWitaDateKey(Date.now())
     : new Date().toISOString().slice(0, 10);
 
-  const guardEntries = state.journalAccountFilter === "SIM" && simApi?.isBacktestJournal
-    ? entries.filter((e) => !simApi.isBacktestJournal(e))
+  const guardEntries=state.journalAccountFilter==="SIM"&&simApi?.uniqueAccountTrades
+    ? simApi.uniqueAccountTrades(entries,simApi.readSimGeneration())
     : entries;
 
   const guard = insights.evaluateDailyLossGuard(guardEntries, {

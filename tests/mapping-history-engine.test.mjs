@@ -541,7 +541,7 @@ test('summarizePoiBreakdown & classifyWitaSession group POIs accurately by Zone 
   assert.equal(bd.bestSession?.key, 'London');
 });
 
-test('resolveSyncedProfileAccount syncs Lot Calculator with Profile balance, cashflows, and Riwayat POI PnL', () => {
+test('resolveSyncedProfileAccount excludes POI observations from active Profile balance and cashflows', () => {
   const store = new Map();
   const mockStorage = {
     getItem: k => (store.has(k) ? store.get(k) : null),
@@ -561,9 +561,9 @@ test('resolveSyncedProfileAccount syncs Lot Calculator with Profile balance, cas
   const synced = resolveSyncedProfileAccount(mockStorage);
   assert.equal(synced.source, 'profile-synced');
   assert.equal(synced.riskPct, 2);
-  assert.equal(synced.poiClosedCount, 1);
-  // Base $4000 + Deposit $1000 = $5000; 2% SL = -$100 => $4900 active balance
-  assert.equal(synced.balanceUsd, 4900);
+  assert.equal(synced.poiClosedCount, 0);
+  // Base $4000 + Deposit $1000 = $5000; hypothetical POI SL cannot change account.
+  assert.equal(synced.balanceUsd, 5000);
 });
 
 test('recordLivePoiProgress checks SL_HIT before maxFavorable and classifyWitaSession adjusts for EST vs EDT DST', () => {

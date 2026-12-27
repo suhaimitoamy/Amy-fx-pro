@@ -12,7 +12,7 @@
  * - Rasio Risk/Reward: RR1 = |TP1 - Entry| / |Entry - SL|
  */
 
-import { computePoiPortfolioLedger, HISTORY_STORAGE_KEY } from './mapping-history-engine.js';
+import '../../../shared/account-sim-engine.js';
 
 export const BALANCE_KEY = 'amy_account_balance';
 export const RISK_PERCENT_KEY = 'amy_risk_percent';
@@ -109,7 +109,7 @@ export function calculateLotAndRisk({
 }
 
 /**
- * Resolve Profile's live Active Balance & Risk % (base modal + cashflows + Riwayat POI realized PnL).
+ * Resolve Profile's active SIM balance & risk from executed orders and cashflows.
  * Falls back cleanly to saved calculator values only if Profile keys are absent.
  */
 export function resolveSyncedProfileAccount(storage = typeof localStorage !== 'undefined' ? localStorage : null) {
@@ -117,65 +117,16 @@ export function resolveSyncedProfileAccount(storage = typeof localStorage !== 'u
     return { balanceUsd: 5000, riskPct: 1.5, source: 'default', poiClosedCount: 0 };
   }
   try {
-    // Prefer unified AmyAccountSimEngine snapshot if loaded on page
-    if (typeof window !== 'undefined' && window.AmyAccountSimEngine?.computeAccountSnapshot) {
-      const sim = window.AmyAccountSimEngine;
-      const params = sim.readParams(storage);
-      const cashflows = sim.readCashflows ? sim.readCashflows(storage) : [];
-      const poiRecords = sim.readPoiHistoryRecords ? sim.readPoiHistoryRecords(storage) : [];
-      const snap = sim.computeAccountSnapshot({ params, cashflows, poiRecords, journals: [], openPositions: [] });
-      if (snap && Number.isFinite(snap.balanceUsd) && snap.balanceUsd > 0) {
-        return {
-          balanceUsd: Number(snap.balanceUsd.toFixed(2)),
-          riskPct: Number(params.riskPct.toFixed(2)),
-          source: 'profile-synced',
-          poiClosedCount: Number(snap.poiClosedCount || 0)
-        };
-      }
+    const sim=(typeof window!=='undefined'&&window.AmyAccountSimEngine)||globalThis.AmyAccountSimEngine;
+    if(sim?.readAccountSnapshot){
+      const snap=sim.readAccountSnapshot(storage,{openPositions:[]});
+      const hasProfile=storage.getItem(PROFILE_BALANCE_KEY)!=null||storage.getItem(PROFILE_RISK_KEY)!=null||snap.closedCount>0||sim.readCashflows(storage).length>0;
+      if(Number.isFinite(snap.balanceUsd))return {balanceUsd:Number(snap.balanceUsd.toFixed(2)),
+        riskPct:Number(snap.params.riskPct.toFixed(2)),source:hasProfile?'profile-synced':'default',poiClosedCount:0};
     }
   } catch (_) {}
-
-  try {
-    const rawBase = parseFloat(storage.getItem(PROFILE_BALANCE_KEY) || '');
-    const rawRisk = parseFloat(storage.getItem(PROFILE_RISK_KEY) || '');
-    const hasProfileBase = Number.isFinite(rawBase) && rawBase > 0;
-    const baseBalanceUsd = hasProfileBase ? rawBase : 5000;
-    const riskPct = Number.isFinite(rawRisk) && rawRisk > 0 ? Math.min(25, Math.max(0.1, rawRisk)) : 1.5;
-
-    let netCashflow = 0;
-    try {
-      const cf = JSON.parse(storage.getItem(PROFILE_CASHFLOW_KEY) || '[]');
-      if (Array.isArray(cf)) {
-        for (const item of cf) {
-          const amt = Number(item?.amountUsd || 0);
-          if (!Number.isFinite(amt) || amt === 0) continue;
-          const kind = String(item?.type || '').toUpperCase();
-          if (amt < 0) {
-            netCashflow += amt;
-          } else {
-            netCashflow += kind === 'WITHDRAW' ? -amt : amt;
-          }
-        }
-      }
-    } catch (_) {}
-
-    let poiRecords = [];
-    try {
-      const rawHist = JSON.parse(storage.getItem(HISTORY_STORAGE_KEY) || 'null');
-      if (Array.isArray(rawHist?.poiRecords)) poiRecords = rawHist.poiRecords;
-    } catch (_) {}
-
-    const initialCapitalUsd = Math.max(0, Number((baseBalanceUsd + netCashflow).toFixed(2)));
-    const ledger = computePoiPortfolioLedger(poiRecords, { baseBalanceUsd: initialCapitalUsd, riskPct });
-    return {
-      balanceUsd: Number((ledger.endingBalanceUsd > 0 ? ledger.endingBalanceUsd : initialCapitalUsd).toFixed(2)),
-      riskPct: Number(riskPct.toFixed(2)),
-      source: hasProfileBase || ledger.closedCount > 0 ? 'profile-synced' : 'default',
-      poiClosedCount: ledger.closedCount
-    };
-  } catch (_) {
-    return { balanceUsd: 5000, riskPct: 1.5, source: 'default', poiClosedCount: 0 };
-  }
+  // Fail closed rather than synthesizing a balance from Mapping observations.
+  return {balanceUsd:0,riskPct:1.5,source:'unavailable',poiClosedCount:0};
 }
 
 /**
@@ -184,7 +135,7 @@ export function resolveSyncedProfileAccount(storage = typeof localStorage !== 'u
 export function getSavedBalance() {
   if (typeof localStorage === 'undefined') return 5000;
   const synced = resolveSyncedProfileAccount(localStorage);
-  if (synced.source === 'profile-synced' && synced.balanceUsd > 0) {
+  if (synced.source === 'profile-synced' && Number.isFinite(synced.balanceUsd)) {
     return synced.balanceUsd;
   }
   const val = parseFloat(localStorage.getItem(BALANCE_KEY) || '');
@@ -712,7 +663,7 @@ function updateSyncBanner(synced) {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
   });
-  const poiTxt = synced.poiClosedCount > 0 ? ` · ${synced.poiClosedCount} POI` : '';
+  const poiTxt = '';
   el.textContent = `Saldo Aktif Profil: $${balTxt} · Risiko ${Number(synced.riskPct || 1.5).toFixed(1)}%${poiTxt}`;
 }
 

@@ -81,8 +81,8 @@ test("computeAccountSnapshot isolates SIM trades from REAL journals and computes
     // Explicit REAL trade MUST NOT affect SIM balance
     { id: "real-2", accountMode: "REAL", date: todayWita, result: "Loss", profit: 0, loss: 500, pnlMoney: -500 },
     // SIM trades
-    { id: "sim-1", accountMode: "SIM", date: "2026-11-19", result: "Win", profit: 250, loss: 0, pnlMoney: 250, pnlPips: 50 },
-    { id: "sim-2", accountMode: "SIM", date: todayWita, result: "Loss", profit: 0, loss: 100, pnlMoney: -100, pnlPips: -20 }
+    { id: "sim-1", accountMode: "SIM", source:"sim-cockpit",positionId:"p-sim-1",date: "2026-11-19", result: "Win", profit: 250, loss: 0, pnlMoney: 250, pnlPips: 50 },
+    { id: "sim-2", accountMode: "SIM", source:"sim-cockpit",positionId:"p-sim-2",date: todayWita, result: "Loss", profit: 0, loss: 100, pnlMoney: -100, pnlPips: -20 }
   ];
 
   const pos = sim.openPosition({
@@ -177,7 +177,7 @@ test("suggestAutoLot compounds with updated live balance and formatMoney renders
 test("computeAccountSnapshot excludes backtest-lab historical exports from live SIM balance", () => {
   const nowMs = Date.UTC(2026, 10, 20, 14, 0, 0);
   const journals = [
-    { id: "sim-live-1", accountMode: "SIM", source: "sim-cockpit", date: "2026-11-20", result: "Win", profit: 100, loss: 0, pnlMoney: 100 },
+    { id: "sim-live-1", accountMode: "SIM", source: "sim-cockpit", positionId:"sim-live-position",date: "2026-11-20", result: "Win", profit: 100, loss: 0, pnlMoney: 100 },
     { id: "bt-journal-tr-1", accountMode: "SIM", source: "backtest-lab", date: "2024-03-10", result: "Win", profit: 950, loss: 0, pnlMoney: 950 }
   ];
   assert.equal(sim.isBacktestJournal(journals[1]), true);
@@ -192,55 +192,47 @@ test("computeAccountSnapshot excludes backtest-lab historical exports from live 
   assert.equal(snap.closedCount, 1);
 });
 
-test("computeAccountSnapshot adjusts Profile balance up on POI TP and down on POI SL, and resets cleanly when POI history is cleared", () => {
-  const nowMs = Date.UTC(2026, 10, 25, 8, 0, 0); // 16:00 WITA
-  const store = createMemoryStorage({
-    [sim.STORAGE_KEYS.poiHistory]: JSON.stringify({
-      version: 2,
-      poiRecords: [
-        { id: "poi-sl-1", side: "SELL", tf: "M5", ce: 3520, sl: 3527, tp1: 3509.5, tp2: 3502.5, status: "SL_HIT", touchedAt: nowMs - 3600_000, resolvedAt: nowMs - 3000_000 },
-        { id: "poi-tp2-1", side: "BUY", tf: "M15", ce: 3500, sl: 3492, tp1: 3512, tp2: 3520, status: "TP2_HIT", touchedAt: nowMs - 1800_000, resolvedAt: nowMs - 600_000 },
-        { id: "poi-open-1", side: "BUY", tf: "M15", ce: 3530, sl: 3522, tp1: 3542, tp2: 3550, status: "TESTING", touchedAt: nowMs }
-      ]
-    })
-  });
-
-  const poiRecords = sim.readPoiHistoryRecords(store);
-  assert.equal(poiRecords.length, 3);
-
-  // SL only -> balance MUST decrease
-  const slOnly = sim.computeAccountSnapshot({
-    params: { baseBalanceUsd: 5000, riskPct: 1.5, currency: "USD" },
-    poiRecords: [poiRecords[0]],
-    nowMs
-  });
-  assert.equal(slOnly.poiRealizedAllUsd, -75);
-  assert.equal(slOnly.balanceUsd, 4925);
-  assert.equal(slOnly.slCount, 1);
-  assert.equal(slOnly.netPipsClosed, -70);
-
-  // SL (-$75 -> $4925) followed by TP2 (+2.5R on $73.88 = +$184.70 -> $5109.70)
-  const combined = sim.computeAccountSnapshot({
-    params: { baseBalanceUsd: 5000, riskPct: 1.5, currency: "USD" },
-    poiRecords,
-    nowMs
-  });
-  assert.equal(combined.poiRealizedAllUsd, 109.7);
-  assert.equal(combined.poiRealizedTodayUsd, 109.7);
-  assert.equal(combined.balanceUsd, 5109.7);
-  assert.equal(combined.poiClosedCount, 2);
-  assert.equal(combined.tpCount, 1);
-  assert.equal(combined.slCount, 1);
-  assert.equal(combined.netPipsClosed, 130); // -70p + 200p
-
-  // Cleared Riwayat POI -> restores cleanly to baseBalanceUsd
-  const resetSnap = sim.computeAccountSnapshot({
-    params: { baseBalanceUsd: 5000, riskPct: 1.5, currency: "USD" },
-    poiRecords: [],
-    nowMs
-  });
-  assert.equal(resetSnap.balanceUsd, 5000);
-  assert.equal(resetSnap.poiRealizedAllUsd, 0);
+test("222 archived POI outcomes never change Profile simulation balance or risk",()=>{
+  const records=Array.from({length:222},(_,i)=>({id:"poi-"+i,status:i%3===0?"SL_HIT":"TP2_HIT",ce:3500,sl:3499,tp2:3510,resolvedAt:Date.now()+i}));
+  const st=createMemoryStorage({[sim.STORAGE_KEYS.poiHistory]:JSON.stringify({poiRecords:records}),amy_default_balance:"1100",amy_default_risk:"10"});
+  const before=st.getItem(sim.STORAGE_KEYS.poiHistory);
+  const snap=sim.readAccountSnapshot(st);
+  assert.equal(snap.balanceUsd,1100);assert.equal(snap.equityUsd,1100);assert.equal(snap.riskPerTradeUsd,110);
+  assert.equal(snap.realizedAllUsd,0);assert.equal(snap.closedCount,0);assert.equal(snap.poiClosedCount,0);assert.equal(snap.poiObservationCount,222);
+  assert.equal(st.getItem(sim.STORAGE_KEYS.poiHistory),before);
+  sim.saveParams({riskPct:2},st);const after=sim.readAccountSnapshot(st);assert.equal(after.balanceUsd,1100);assert.equal(after.riskPerTradeUsd,22);
 });
 
 
+
+test("SIM ledger uses executed unique orders only and does not reprice closed trades when modal/risk changes",()=>{
+  const legacy=[{id:"one",source:"sim-cockpit",accountMode:"SIM",positionId:"p1",result:"Win",pnlMoney:100},{id:"dupe",source:"sim-cockpit",positionId:"p1",result:"Win",pnlMoney:100},
+    {id:"manual-note",accountMode:"SIM",result:"Win",pnlMoney:99999},{id:"replay",accountMode:"SIM",source:"backtest-lab",result:"Win",pnlMoney:99999},
+    {id:"real",accountMode:"REAL",result:"Win",pnlMoney:99999},{id:"old",source:"sim-cockpit",positionId:"p2",result:"Win",pnlMoney:200,simGeneration:"old"}];
+  const store=createMemoryStorage({amy_default_balance:"1100",amy_default_risk:"10",[sim.STORAGE_KEYS.journalMirror]:JSON.stringify(legacy)});
+  const snap=sim.readAccountSnapshot(store);assert.equal(snap.balanceUsd,1200);assert.equal(snap.closedCount,1);assert.equal(snap.riskPerTradeUsd,120);
+  sim.saveParams({baseBalanceUsd:1000,riskPct:2},store);
+  const after=sim.readAccountSnapshot(store);assert.equal(after.realizedAllUsd,100);assert.equal(after.balanceUsd,1100);assert.equal(after.riskPerTradeUsd,22);
+  const adjustment=JSON.parse(store.getItem(sim.STORAGE_KEYS.capitalAdjustments)).at(-1);
+  assert.equal(adjustment.deltaUsd,-100);assert.equal(adjustment.nextUsd,1000);
+});
+test("Reset archives positions and cashflows, preserves all journals/POI and rejects restored legacy activity",()=>{
+  const journals=[{id:"one",source:"sim-cockpit",positionId:"p1",result:"Win",pnlMoney:100},{id:"real",accountMode:"REAL",result:"Win"},{id:"replay",accountMode:"SIM",source:"backtest-lab",result:"Win"}];
+  const poi=JSON.stringify({poiRecords:[{id:"x",status:"TP2_HIT"}]});
+  const store=createMemoryStorage({amy_default_balance:"1100",amy_default_risk:"10",
+    [sim.STORAGE_KEYS.journalMirror]:JSON.stringify(journals),[sim.STORAGE_KEYS.poiHistory]:poi,
+    [sim.STORAGE_KEYS.positions]:JSON.stringify([{id:"open",side:"BUY",lot:.1,entryPrice:100}]),
+    [sim.STORAGE_KEYS.cashflows]:JSON.stringify([{id:"deposit",type:"deposit",amountUsd:500}])});
+  const r=sim.startNewSimulationGeneration(journals,store);assert.equal(r.ok,true);assert.equal(r.archivedPositions,1);assert.equal(r.archivedTrades,1);
+  assert.equal(store.getItem(sim.STORAGE_KEYS.journalMirror),JSON.stringify(journals));assert.equal(store.getItem(sim.STORAGE_KEYS.poiHistory),poi);
+  const archive=JSON.parse(store.getItem(sim.STORAGE_KEYS.archives))[0];assert.equal(archive.positions.length,1);assert.equal(archive.cashflows[0].amountUsd,500);
+  const snap=sim.readAccountSnapshot(store);assert.equal(snap.balanceUsd,1100);assert.equal(snap.closedCount,0);assert.equal(snap.positions.length,0);
+  sim.addCashflow({type:"deposit",amountUsd:25},store);assert.equal(sim.readAccountSnapshot(store).balanceUsd,1125);
+  store.setItem(sim.STORAGE_KEYS.journalMirror,JSON.stringify([...journals,{id:"new",source:"sim-cockpit",positionId:"newp",result:"Win",pnlMoney:20,simGeneration:r.generation}]));
+  assert.equal(sim.readAccountSnapshot(store).balanceUsd,1145);
+});
+test("Reset refuses to start new generation when archive cannot be written",()=>{
+  const st=createMemoryStorage({amy_default_balance:"1100"});
+  const set=st.setItem;st.setItem=(k,v)=>{if(k===sim.STORAGE_KEYS.archives)throw Error("storage full");set(k,v);};
+  assert.equal(sim.startNewSimulationGeneration([],st).ok,false);assert.equal(sim.readSimGeneration(st),"legacy");
+});

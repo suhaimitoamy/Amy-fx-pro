@@ -200,10 +200,12 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   let disposeHomeChart=null;
+  let disposeHomeCalendar=null;
   let currentRootView = 'beranda';
   let lastMainTab = 'beranda';
   function setActive(target) {
     disposeHomeChart?.();disposeHomeChart=null;
+    disposeHomeCalendar?.();disposeHomeCalendar=null;
     currentRootView = target;
     const pageTitle = document.getElementById('lux-page-title');
     if (pageTitle) pageTitle.textContent = ({profil:'Profil', proyek:'Backtest', video:'Video', pengaturan:'Pengaturan'})[target] || 'Amy FX Pro';
@@ -274,20 +276,26 @@ document.addEventListener('DOMContentLoaded', () => {
           </button>
         </div>
       </div>
+      <div id="home-chart-drawing-tools" class="home-chart-tools" role="toolbar" aria-label="Alat gambar Peta Harga" hidden>
+        <select aria-label="Alat gambar"><option value="">Alat gambar…</option></select>
+        <button type="button" data-home-chart="pan" aria-label="Geser chart">Geser</button>
+        <button type="button" data-home-chart="select" aria-label="Pilih atau edit gambar">Pilih</button>
+        <button type="button" data-home-chart="undo" aria-label="Urungkan">↶</button>
+        <button type="button" data-home-chart="redo" aria-label="Ulangi">↷</button>
+        <button type="button" data-home-chart="delete" aria-label="Hapus gambar terpilih" disabled>Hapus</button>
+        <button type="button" data-home-chart="reset" aria-label="Reset tampilan harga">Reset</button>
+        <span id="home-chart-drawing-status" role="status" aria-live="polite"></span>
+      </div>
       <p id="home-chart-error" role="alert"></p>
       <div id="home-price-chart" aria-label="Chart candlestick XAU/USD dengan level model ICT"></div>
       <p id="home-chart-note"></p>
     </section>
     <section class="home-cmd-strip" id="home-cmd-strip" aria-label="Ringkasan Hari Ini">
-      <button type="button" class="home-cmd-cell" id="home-cmd-balance" data-cmd-nav="profil">
-        <span class="home-cmd-label"><svg class="lux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a7 3 0 1 0 14 0 7 3 0 1 0-14 0M3 7v9c0 3 8 4 12 2M3 12q6 5 14 0V7M20 12v6q-3 4-11 3"/></svg>Saldo Aktif</span>
-        <strong class="home-cmd-val" id="home-cmd-balance-val">—</strong>
-        <span class="home-cmd-sub" id="home-cmd-balance-sub">Sinkron Profil &amp; POI</span>
-      </button>
-      <button type="button" class="home-cmd-cell" id="home-cmd-session" data-cmd-open="mapping">
+      <button type="button" class="home-cmd-cell" id="home-cmd-session" data-cmd-open="calendar">
         <span class="home-cmd-label"><svg class="lux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 15h2m4 0h2"/></svg>Sesi &amp; berita</span>
         <strong class="home-cmd-val" id="home-cmd-session-val">Memuat…</strong>
-        <span class="home-cmd-sub" id="home-cmd-session-sub">Kalender USD</span>
+        <span class="home-cmd-news-title" id="home-cmd-news-title">Memuat kalender…</span>
+        <span class="home-cmd-sub" id="home-cmd-session-sub"></span>
       </button>
       <button type="button" class="home-cmd-cell" id="home-cmd-macro" data-cmd-open="news">
         <span class="home-cmd-label"><svg class="lux-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M7 17l3-7 7-3-3 7z"/></svg>Kompas XAU</span>
@@ -408,39 +416,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function resolveHomeNewsGuardNote() {
-    try {
-      const raw = localStorage.getItem('amyfx.market.calendar.v1') || localStorage.getItem('amy_economic_calendar_v1');
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      const events = Array.isArray(parsed?.events) ? parsed.events : (Array.isArray(parsed?.items) ? parsed.items : (Array.isArray(parsed) ? parsed : []));
-      const nowMs = Date.now();
-      const upcomingHigh = events
-        .filter((ev) => {
-          const cur = String(ev?.currency || ev?.country || 'USD').toUpperCase();
-          return !cur || cur.includes('USD') || cur === 'US';
-        })
-        .map((ev) => {
-          const ts = Number.isFinite(Number(ev?.timestampMs)) && Number(ev.timestampMs) > 0
-            ? Number(ev.timestampMs)
-            : (ev?.dateIso ? Date.parse(ev.dateIso) : (ev?.date ? Date.parse(ev.date) : NaN));
-          return { ...ev, _ts: ts };
-        })
-        .filter((ev) => Number.isFinite(ev._ts) && ev._ts >= nowMs - 15 * 60000 && ev._ts <= nowMs + 12 * 3600000)
-        .filter((ev) => /high|tinggi|3/i.test(String(ev.impact || 'HIGH')))
-        .sort((a, b) => a._ts - b._ts);
-      if (!upcomingHigh.length) return 'News Guard: Aman';
-      const next = upcomingHigh[0];
-      const diffMin = Math.round((next._ts - nowMs) / 60000);
-      const title = String(next.title || next.event || 'USD High').slice(0, 22);
-      if (diffMin <= 30 && diffMin >= -15) return `News Lock: ${title}`;
-      if (diffMin < 60) return `${title} (${diffMin}m lagi)`;
-      return `${title} (${Math.floor(diffMin / 60)}j ${diffMin % 60}m)`;
-    } catch (_) {
-      return 'News Guard: Aman';
-    }
-  }
-
   function summarizeMacroSnapshotForHome(snap) {
     const q = snap?.quotes || {};
     const dxy = q.dxy;
@@ -476,110 +451,42 @@ document.addEventListener('DOMContentLoaded', () => {
     const strip = document.getElementById('home-cmd-strip');
     if (!strip) return;
 
-    // Bind navigation clicks
-    strip.querySelector('#home-cmd-balance')?.addEventListener('click', () => {
-      const profileBtn = document.querySelector('.nav-btn[data-target="profil"]');
-      if (profileBtn) profileBtn.click();
-    });
+    let calendarDay = null;
     strip.querySelector('#home-cmd-session')?.addEventListener('click', () => {
-      openProject('mapping');
+      openProject('intel', calendarDay === null ? '#calendar' : `#calendar=${calendarDay}`);
     });
     strip.querySelector('#home-cmd-macro')?.addEventListener('click', () => {
       openProject('intel');
     });
-
-    // Cell 1: Active Balance (Synced with Profile + Riwayat POI + Daily Circuit Breaker)
-    const balValEl = document.getElementById('home-cmd-balance-val');
-    const balSubEl = document.getElementById('home-cmd-balance-sub');
-    if (balValEl && balSubEl) {
-      try {
-        const guardNote = readHomeDailyGuardNote();
-        const sim = window.AmyAccountSimEngine;
-        if (sim && typeof sim.computeAccountSnapshot === 'function') {
-          const params = sim.readParams();
-          const cashflows = sim.readCashflows();
-          const positions = sim.readPositions();
-          const poiRecords = sim.readPoiHistoryRecords ? sim.readPoiHistoryRecords() : [];
-          let journals = [];
-          try {
-            const rawJ = JSON.parse(localStorage.getItem('tradingLibraryManager.journals.v1') || '[]');
-            if (Array.isArray(rawJ)) journals = rawJ;
-          } catch (_) {}
-          const snap = sim.computeAccountSnapshot({ params, cashflows, journals, openPositions: positions, poiRecords });
-          const fmtMoney = (usd, signed = false) => sim.formatMoney(usd, {
-            currency: params.currency,
-            usdIdrRate: params.usdIdrRate,
-            signed
-          });
-          balValEl.textContent = fmtMoney(snap.balanceUsd, false);
-          balValEl.className = `home-cmd-val ${guardNote?.status === 'LOCKED' ? 'is-neg' : (snap.realizedAllUsd > 0 ? 'is-pos' : (snap.realizedAllUsd < 0 ? 'is-neg' : ''))}`;
-          const todayTxt = fmtMoney(snap.todayTotalUsd, true);
-          if (guardNote) {
-            balSubEl.textContent = `${guardNote.text} · Hari ini ${todayTxt}`;
-          } else {
-            balSubEl.textContent = snap.poiClosedCount > 0
-              ? `Hari ini ${todayTxt} · ${snap.poiClosedCount} POI`
-              : `Hari ini ${todayTxt} · Risiko ${params.riskPct}%`;
-          }
-        } else {
-          const rawBal = Number(localStorage.getItem('amy_default_balance') || 5000);
-          balValEl.textContent = `$${rawBal.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
-          balSubEl.textContent = guardNote
-            ? guardNote.text
-            : `Risiko ${localStorage.getItem('amy_default_risk') || '1.5'}% · Profil`;
-        }
-      } catch (_) {}
-    }
-
-    // Cell 2: Gold Session & News Guard (with non-blocking /api/calendar refresh)
-    const sessValEl = document.getElementById('home-cmd-session-val');
-    const sessSubEl = document.getElementById('home-cmd-session-sub');
-    if (sessValEl && sessSubEl) {
-      const sess = resolveHomeGoldSessionSummary();
-      sessValEl.textContent = sess.label;
-      sessValEl.className = `home-cmd-val ${sess.tone}`;
-      const renderSessionSub = () => {
-        const el = document.getElementById('home-cmd-session-sub');
-        if (!el) return;
-        const newsNote = resolveHomeNewsGuardNote();
-        if (sess.tone === 'is-muted' || sess.label === 'Transisi' || sess.label === 'Rollover') {
-          el.textContent = newsNote && newsNote.startsWith('News Lock:') ? newsNote : sess.detail;
-        } else {
-          el.textContent = newsNote || sess.detail;
-        }
+    const sessValEl = strip.querySelector('#home-cmd-session-val');
+    const sessSubEl = strip.querySelector('#home-cmd-session-sub');
+    const agendaEl = strip.querySelector('#home-cmd-news-title');
+    let stopped = false, timer;
+    disposeHomeCalendar = () => { stopped = true; clearInterval(timer); };
+    import('./home-calendar.js').then(async calendar => {
+      if (stopped || !strip.isConnected) return;
+      let cache = calendar.readCalendar(localStorage), state = cache ? 'ready' : 'loading';
+      const render = () => {
+        if (stopped || !strip.isConnected) return;
+        const sess = resolveHomeGoldSessionSummary(), agenda = calendar.describeAgenda(cache, Date.now(), state);
+        sessValEl.textContent = sess.label;
+        sessValEl.className = `home-cmd-val ${sess.tone}`;
+        agendaEl.textContent = agenda.title;
+        agendaEl.classList.toggle('is-warn', agenda.lock);
+        sessSubEl.textContent = agenda.detail;
+        calendarDay = agenda.day;
       };
-      renderSessionSub();
-
-      let calStale = true;
-      try {
-        const cachedCal = JSON.parse(localStorage.getItem('amy_economic_calendar_v1') || localStorage.getItem('amyfx.market.calendar.v1') || 'null');
-        const fetchedAt = Number(cachedCal?._fetchedAt || Date.parse(cachedCal?.updatedAt || '') || 0);
-        if (cachedCal && Array.isArray(cachedCal.events) && (Date.now() - fetchedAt) < 30 * 60 * 1000) {
-          calStale = false;
-        }
-      } catch (_) {}
-      if (calStale) {
-        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const tId = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
-        const calUrl = (typeof location !== 'undefined'
-          && !String(location.protocol || '').startsWith('file')
-          && String(location.hostname || '').toLowerCase() !== 'appassets.androidplatform.net')
-          ? '/api/calendar'
-          : 'https://amy-fx.vercel.app/api/calendar';
-        fetch(calUrl, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
-          .then((r) => (r.ok ? r.json() : null))
-          .then((data) => {
-            const events = Array.isArray(data?.events) ? data.events : (Array.isArray(data) ? data : []);
-            if (!events.length) return;
-            try {
-              localStorage.setItem('amy_economic_calendar_v1', JSON.stringify({ events, _fetchedAt: Date.now() }));
-            } catch (_) {}
-            renderSessionSub();
-          })
-          .catch(() => {})
-          .finally(() => { if (tId) clearTimeout(tId); });
-      }
-    }
+      const update = async () => {
+        if (stopped || document.hidden || !strip.isConnected) return;
+        const latest = calendar.readCalendar(localStorage);
+        if (latest && (!cache || latest.fetchedAt > cache.fetchedAt)) cache = latest;
+        render();
+        const result = await calendar.refreshCalendar(localStorage, location.hostname);
+        if(stopped)return;
+        cache = result.cache || cache; state = result.state; render();
+      };
+      render(); update(); timer=setInterval(update,30_000);
+    }).catch(() => { if(!stopped && agendaEl) agendaEl.textContent = 'Kalender tidak tersedia'; });
 
     // Cell 3: Kompas Makro XAU (instant cache + non-blocking refresh)
     const macroValEl = document.getElementById('home-cmd-macro-val');
@@ -2246,32 +2153,14 @@ document.addEventListener('DOMContentLoaded', () => {
       return ((b * r) / 100).toFixed(2);
     };
 
-    const computePoiAdjustedState = (baseBalUsd, riskPctVal, currency, rate) => {
-      const baseNum = Math.max(0, Number(baseBalUsd) || 0);
-      const riskNum = Math.max(0.1, Math.min(25, Number(riskPctVal) || 1.5));
-      if (!simEngine?.computeAccountSnapshot) {
-        return { activeBalUsd: baseNum, poiPnlUsd: 0, poiClosedCount: 0 };
-      }
-      const cashflows = simEngine.readCashflows ? simEngine.readCashflows() : [];
-      const poiRecords = simEngine.readPoiHistoryRecords ? simEngine.readPoiHistoryRecords() : [];
-      const snap = simEngine.computeAccountSnapshot({
-        params: {
-          ...simParams,
-          baseBalanceUsd: baseNum,
-          riskPct: riskNum,
-          currency: currency || simParams.currency,
-          usdIdrRate: Number(rate) >= 1000 ? Number(rate) : simParams.usdIdrRate
-        },
-        cashflows,
-        journals: [],
-        openPositions: [],
-        poiRecords
-      });
-      return {
-        activeBalUsd: snap.balanceUsd,
-        poiPnlUsd: snap.poiRealizedAllUsd || 0,
-        poiClosedCount: snap.poiClosedCount || 0
-      };
+    const computeSimAdjustedState=(baseBalUsd,riskPctVal,currency,rate)=>{
+      const baseNum=Math.max(0,Number(baseBalUsd)||0);
+      const riskNum=Math.max(0.1,Math.min(25,Number(riskPctVal)||1.5));
+      if(!simEngine?.readAccountSnapshot)return {activeBalUsd:baseNum};
+      const current=simEngine.readParams();
+      const snap=simEngine.readAccountSnapshot(null,{params:{...current,baseBalanceUsd:baseNum,riskPct:riskNum,
+        currency:currency||current.currency,usdIdrRate:Number(rate)>=1000?Number(rate):current.usdIdrRate}});
+      return {activeBalUsd:snap.balanceUsd};
     };
 
     const buildIdentityBalanceText = (balUsd, currency, rate) => {
@@ -2289,22 +2178,19 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const buildRiskSummaryText = (balUsd, riskPct, currency, rate) => {
-      const adj = computePoiAdjustedState(balUsd, riskPct, currency, rate);
+      const adj = computeSimAdjustedState(balUsd, riskPct, currency, rate);
       const effectiveBal = adj.activeBalUsd;
       const riskUsd = Number(calcRiskUsd(effectiveBal, riskPct));
       const riskIdrText = formatIdrQuick(riskUsd, rate);
       const riskPart = currency === 'IDR'
         ? `Risiko ${riskIdrText} ($${riskUsd.toFixed(2)}) / trade`
         : `Risiko $${riskUsd.toFixed(2)} (${riskIdrText}) / trade`;
-      if (adj.poiClosedCount > 0) {
-        const activeStr = buildIdentityBalanceText(effectiveBal, currency, rate);
-        const poiStr = formatSignedQuick(adj.poiPnlUsd, currency, rate);
-        return `Saldo Aktif ${activeStr} (POI ${poiStr}) · ${riskPart}`;
-      }
-      return riskPart;
+      const persisted=simEngine?.readParams?.()||simParams;
+      const edited=Number(balUsd)!==persisted.baseBalanceUsd||Number(riskPct)!==persisted.riskPct||Number(rate)!==persisted.usdIdrRate;
+      return `${edited?'Perkiraan setelah Simpan':'Saldo Aktif'} ${buildIdentityBalanceText(effectiveBal,currency,rate)} · ${riskPart}`;
     };
 
-    const initialAdj = computePoiAdjustedState(userBalance, userRisk, simParams.currency, simParams.usdIdrRate);
+    const initialAdj = computeSimAdjustedState(userBalance, userRisk, simParams.currency, simParams.usdIdrRate);
 
     mainContent.innerHTML = `
       <div class="profile-page profile-page--clean">
@@ -2420,7 +2306,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
                 <ul id="lux-cash-history"></ul>
                 <div class="profile-sim-reset-row profile-sim-reset-row--compact">
-                  <span class="profile-sublabel" style="margin-bottom:0;">Reset simulasi <button type="button" class="amy-info-btn" data-info-tip="Menghapus saldo, cashflow, dan riwayat trade Simulasi saja. Jurnal Real tetap aman." aria-label="Info reset simulasi" aria-expanded="false">i</button></span>
+                  <span class="profile-sublabel" style="margin-bottom:0;">Reset simulasi <button type="button" class="amy-info-btn" data-info-tip="Mulai periode SIM baru. Posisi, cashflow dan trade SIM lama diarsipkan; jurnal REAL, Replay serta histori POI tetap aman." aria-label="Info reset simulasi" aria-expanded="false">i</button></span>
                   <button type="button" id="profileResetSimBtn" class="profile-btn-danger-ghost profile-btn-sm" data-confirm-arm="0">Reset</button>
                 </div>
               </div>
@@ -2500,7 +2386,7 @@ document.addEventListener('DOMContentLoaded', () => {
         riskSummaryEl.textContent = buildRiskSummaryText(bal, r, selectedCurrency, rate);
       }
       if (identityMetaEl) {
-        const adj = computePoiAdjustedState(bal, r, selectedCurrency, rate);
+        const adj = computeSimAdjustedState(bal, r, selectedCurrency, rate);
         identityMetaEl.innerHTML = `<span>XAU/USD</span><span aria-hidden="true">·</span><span>${escapeHtml(buildIdentityBalanceText(adj.activeBalUsd, selectedCurrency, rate))}</span><span aria-hidden="true">·</span><span>${escapeHtml(r)}%</span>`;
       }
     }
@@ -2523,7 +2409,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (window.__amyProfileSimSyncHandler) {
       window.removeEventListener('amyfx:sim-state-change', window.__amyProfileSimSyncHandler);
-      window.removeEventListener('amyfx:poi-history-updated', window.__amyProfileSimSyncHandler);
+      window.removeEventListener('amyfx:journal-state-change', window.__amyProfileSimSyncHandler);
     }
     window.__amyProfileSimSyncHandler = (ev) => {
       if (!document.getElementById('profileTradingParamsPanel')) return;
@@ -2536,7 +2422,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     };
     window.addEventListener('amyfx:sim-state-change', window.__amyProfileSimSyncHandler);
-    window.addEventListener('amyfx:poi-history-updated', window.__amyProfileSimSyncHandler);
+    window.addEventListener('amyfx:journal-state-change', window.__amyProfileSimSyncHandler);
 
     balanceInput?.addEventListener('input', refreshRiskPreview);
     riskInput?.addEventListener('input', refreshRiskPreview);
@@ -2569,7 +2455,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (spreadInput) spreadInput.value = String(saved.spreadUsd);
       refreshRiskPreview();
       try { window.dispatchEvent(new CustomEvent('amyfx:sim-state-change')); } catch (_) {}
-      showToast('Parameter Akun Pro tersimpan.');
+      const expected = simEngine?.sanitizeParams ? simEngine.sanitizeParams(nextRaw) : nextRaw;
+      const savedCorrectly=Object.keys(expected).every(k=>saved[k]===expected[k]);
+      showToast(savedCorrectly?'Parameter Akun Pro tersimpan.':'Parameter belum tersimpan penuh; periksa penyimpanan perangkat.');
     });
 
     const cashflowInput = document.getElementById('profileCashflowUsd');
@@ -2615,7 +2503,8 @@ document.addEventListener('DOMContentLoaded', () => {
     resetSimBtn?.addEventListener('click', async () => {
       if (resetSimBtn.dataset.confirmArm !== '1') {
         resetSimBtn.dataset.confirmArm = '1';
-        resetSimBtn.textContent = 'Ketuk Lagi: Yakin?';
+        resetSimBtn.textContent = 'Arsip & Reset?';
+        showToast('Reset mengarsipkan posisi SIM terbuka, cashflow dan periode lama. Ketuk lagi untuk konfirmasi. Jurnal dan Replay tidak dihapus.');
         resetSimBtn.classList.add('is-armed');
         clearTimeout(resetSimTimer);
         resetSimTimer = setTimeout(() => {
@@ -2629,14 +2518,12 @@ document.addEventListener('DOMContentLoaded', () => {
       resetSimBtn.dataset.confirmArm = '0';
       resetSimBtn.textContent = 'Reset';
       resetSimBtn.classList.remove('is-armed');
-      if (typeof window.AmyHomeAccountCockpit?.resetSimulationAccount === 'function') {
-        const res = await window.AmyHomeAccountCockpit.resetSimulationAccount();
-        showToast(`Akun Simulasi direset (${res?.removedSimCount || 0} trade SIM dibersihkan · ${res?.keptRealCount || 0} jurnal REAL aman).`);
-      } else {
-        localStorage.setItem('amy_sim_positions_v1', '[]');
-        localStorage.setItem('amy_sim_cashflows_v1', '[]');
-        try { window.dispatchEvent(new CustomEvent('amyfx:sim-state-change')); } catch (_) {}
-        showToast('Akun Simulasi direset. Jurnal REAL tetap aman.');
+      if(typeof window.AmyHomeAccountCockpit?.resetSimulationAccount==='function'){
+        const res=await window.AmyHomeAccountCockpit.resetSimulationAccount();
+        if(res?.ok)showToast(`Akun SIM periode baru. ${res.archivedTrades||0} trade dan ${res.archivedPositions||0} posisi lama diarsipkan; seluruh jurnal aman.`);
+        else showToast('Reset dibatalkan: arsip belum tersimpan dengan aman.');
+      }else{
+        showToast('Reset belum tersedia. Data lama tidak diubah.');
       }
     });
 
@@ -4034,7 +3921,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function openProject(id) {
+  function openProject(id, suffix = '') {
     const project = [...projects, ...practiceItems].find(item => item.id === id);
     if (!project) return;
     const recent = readJsonArray('amy_recent_projects').filter(item => item !== id);
@@ -4043,7 +3930,7 @@ document.addEventListener('DOMContentLoaded', () => {
       renderIndikator();
     } else {
       showLoadingOverlay();
-      setTimeout(() => location.assign(project.target), 100);
+      setTimeout(() => location.assign(project.target + suffix), 100);
     }
   }
 

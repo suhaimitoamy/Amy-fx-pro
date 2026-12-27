@@ -117,11 +117,13 @@ test("apps/journal/index.html has zero duplicate IDs, preserves legacy & drawer 
     "jHabitProgressPct",
     "jHabitWeekStrip",
     "jHabitMatrixDisclosure",
-    "jHabitCalcDisclosure",
-    "jCalcSummaryMeta"
+    "jDisciplineReminderEnabled",
+    "jDisciplineReminderTime"
   ]) {
     assert.ok(idCounts.has(requiredId), `Missing new Pro Ledger ID #${requiredId}`);
   }
+
+  assert.ok(!idCounts.has("jHabitCalcDisclosure") && !idCounts.has("jCalcSummaryMeta"), "Lot calculator must not remain in Journal Discipline");
 
   // Legacy data & script compatibility IDs preserved
   for (const legacyId of [
@@ -139,14 +141,12 @@ test("apps/journal/index.html has zero duplicate IDs, preserves legacy & drawer 
     "jHabitMonthLabel",
     "jHabitDayLabel",
     "jHabitHeatmapGrid",
-    "jHabitsCardsList",
-    "jCalcBal",
-    "jCalcRisk",
-    "jCalcSL",
-    "jCalcLotResult"
+    "jHabitsCardsList"
   ]) {
     assert.ok(idCounts.has(legacyId), `Missing preserved legacy ID #${legacyId}`);
   }
+
+  for (const removedId of ["jCalcBal", "jCalcRisk", "jCalcSL", "jCalcLotResult"]) assert.ok(!idCounts.has(removedId), `Removed calculator ID #${removedId} still exists`);
 
   // User-restored side-drawer views preserved
   assert.match(html, /data-view="journal"/);

@@ -368,6 +368,7 @@ class MainActivity : Activity() {
         super.onResume()
         InstallationPresence.lifecycle(this,true)
         MarketReminder.schedule(this)
+        runCatching { DisciplineReminder.schedule(this) }
         ProUpdateWorker.checkOnResume(this)
         FcmDeviceRegistrar.registerCurrentToken(this)
         FcmDeviceRegistrar.flushPendingSync(this)
@@ -1521,6 +1522,16 @@ class MainActivity : Activity() {
             androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.MULTI_PROCESS) &&
                 androidx.webkit.WebViewCompat.isMultiProcessEnabled()
         }.getOrDefault(false)
+
+        @JavascriptInterface
+        fun disciplineReminderSettings(): String = DisciplineReminder.settings(mContext).toString()
+
+        @JavascriptInterface
+        fun configureDisciplineReminder(enabled: Boolean, timeOfDay: String?): String =
+            DisciplineReminder.configure(mContext, enabled, timeOfDay).toString()
+
+        @JavascriptInterface
+        fun syncDisciplineReminder(json: String): Boolean = DisciplineReminder.sync(mContext, json)
 
         @JavascriptInterface
         fun marketPreferences(): String = MarketReminder.settings(mContext).toString()

@@ -113,7 +113,34 @@ function getThemeColors() {
 }
 
 // Shared presentation only; candle/model ownership remains with each caller.
-export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC = null } = {}) {
+// Portable viewport state uses public chart APIs only; unsupported manual price
+// ranges remain owned by the chart instance rather than being guessed.
+export function captureChartViewport(chart) {
+  try {
+    const scale=chart.timeScale(), range=scale.getVisibleLogicalRange?.();
+    const price=chart.priceScale?.('right'), options=price?.options?.();
+    const priceRange=options?.autoScale===false ? price?.getVisibleRange?.() : null;
+    return {range:range&&Number.isFinite(range.from)&&Number.isFinite(range.to)&&range.to>range.from?{from:range.from,to:range.to}:null,
+      autoScale:typeof options?.autoScale==='boolean'?options.autoScale:null,priceRange};
+  } catch (_) { return null; }
+}
+export function restoreChartViewport(chart, snapshot) {
+  if(!snapshot)return;
+  try {
+    const scale=chart.timeScale(), current=scale.getVisibleLogicalRange?.();
+    if(snapshot.range&&(!current||current.from!==snapshot.range.from||current.to!==snapshot.range.to))
+      scale.setVisibleLogicalRange?.(snapshot.range);
+    const price=chart.priceScale?.('right'), autoScale=price?.options?.()?.autoScale;
+    if(snapshot.autoScale!==null&&typeof autoScale==='boolean'&&autoScale!==snapshot.autoScale)
+      price.applyOptions?.({autoScale:snapshot.autoScale});
+    if(snapshot.autoScale===false&&snapshot.priceRange&&typeof price?.setVisibleRange==='function')
+      price.setVisibleRange(snapshot.priceRange);
+  } catch (_) {}
+}
+export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC = null, mode = 'mapping', storageKey = null, allowHomeStudio = true } = {}) {
+  const homeMode=mode==='home';
+  if(homeMode && storageKey!=='amyfx.home.drawings.v1')throw new Error('Home drawing storage must be isolated');
+  const normalVerticalTouch=homeMode?false:Boolean(touchAxes);
   let lastClosePrice = null, lastResult = null, activeBar = null;
   let lastArgs;
   let activeLayers = { ...DEFAULT_CHART_LAYERS };
@@ -121,10 +148,11 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
   let crosshairCallback = onCrosshairOHLC;
 
   const palette = getThemeColors();
-  const surface = element.dataset?.liveStudio && window.AmyCandleChart && window.AmyStudioTools
+  const surface = (homeMode ? allowHomeStudio : element.dataset?.liveStudio) && window.AmyCandleChart && window.AmyStudioTools
     ? new window.AmyCandleChart.CandleChart(element, {
       storageKey: 'amyfx.live.drawings.v1', timeframeSeconds: 900, studio: true,
-      followReplay: true, allowDrawingProjection: true
+      followReplay: true, allowDrawingProjection: true,
+      ...(homeMode ? { mode:'home', storageKey, captureViewport:captureChartViewport, restoreViewport:restoreChartViewport } : {})
     }) : null;
   const chart = surface?.chart || window.LightweightCharts.createChart(element, {
     autoSize: true,
@@ -163,7 +191,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
       axisDoubleClickReset: { time: true, price: true }
     },
     handleScroll: {
-      vertTouchDrag: touchAxes,
+      vertTouchDrag: normalVerticalTouch,
       horzTouchDrag: true,
       pressedMouseMove: true,
       mouseWheel: true
@@ -173,7 +201,8 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
   if (surface) {
     surface.setTool(null);
     chart.applyOptions({localization:{timeFormatter:formatWitaCrosshairTime},
-      timeScale:{tickMarkFormatter:formatWitaTickMark,shiftVisibleRangeOnNewBar:true}});
+      timeScale:{tickMarkFormatter:formatWitaTickMark,shiftVisibleRangeOnNewBar:true},
+      ...(homeMode?{handleScroll:{vertTouchDrag:false,horzTouchDrag:true,pressedMouseMove:true,mouseWheel:true}}:{})});
   }
   const series = surface?.series || chart.addCandlestickSeries({
     upColor: palette.up,
@@ -333,7 +362,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
     if (typeof chart.applyOptions !== 'function') return;
     chart.applyOptions({
       handleScroll: {
-        vertTouchDrag: fullscreenActive ? true : Boolean(touchAxes),
+        vertTouchDrag: fullscreenActive ? true : normalVerticalTouch,
         horzTouchDrag: true,
         pressedMouseMove: true,
         mouseWheel: true
@@ -503,6 +532,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
       crosshairCallback = fn;
     },
     draw(result, plan = result.plan, presentation = null) {
+      const homeFrameChanged=homeMode&&lastResult&&result.tf!==lastResult.tf;
       const dropHolidayBar = activeBar && isGoldHoliday(activeBar.time,{M1:60,M5:300,M15:900,H1:3600,H4:14400}[result.tf]||900);
       if (result.tf !== lastResult?.tf || activeBar?.time <= result.candles?.at(-1)?.time || dropHolidayBar) activeBar = null;
       lastResult = result;
@@ -533,7 +563,8 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
         return !old || ['time','open','high','low','close'].some(field=>old[field]!==bar[field]);
       });
       if (next !== key || corrected || dropHolidayBar) {
-        const initial = !key;
+        const initial = !key || homeFrameChanged;
+        const savedHomeViewport=homeMode&&!initial?captureChartViewport(chart):null;
         if (surface) {
           surface.options.timeframeSeconds = { M5:300, M15:900, H1:3600, H4:14400 }[result.tf];
           surface.candles = activeBar ? [...cs,activeBar] : cs.slice();
@@ -544,7 +575,10 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
         if (activeBar && result.candles.length) series.update(activeBar);
         key = result.candles.length ? next : '';
         if (initial && result.candles.length) {
+          if(homeMode&&surface){surface.followReplay=true;chart.applyOptions({timeScale:{shiftVisibleRangeOnNewBar:true}});}
           fitRecentCandles();
+        } else if(savedHomeViewport && (!surface || !surface.followReplay)) {
+          restoreChartViewport(chart,savedHomeViewport);
         }
       }
 
@@ -768,6 +802,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
     autoPrice() {
       if (surface) {
         surface.followReplay = true;
+        if(homeMode)chart.applyOptions({timeScale:{shiftVisibleRangeOnNewBar:true}});
         fitRecentCandles();
       }
       if (typeof chart.priceScale === 'function') {
@@ -778,12 +813,19 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
     chart,
     series,
     element,
+    captureViewport:()=>captureChartViewport(chart),
+    restoreViewport:snapshot=>restoreChartViewport(chart,snapshot),
     resize() {
       if (surface) { surface.resize(); ict?.invalidate(); return; }
+      const snapshot=homeMode?captureChartViewport(chart):null;
       chart.applyOptions({ autoSize: true });
       const w = element?.clientWidth || 0;
       if (w && chart.resize) chart.resize(w, element.clientHeight || 340);
-      if (w && Math.abs(w - lastMeasuredWidth) > 100) {
+      if (homeMode) {
+        lastMeasuredWidth = w;
+        restoreChartViewport(chart,snapshot);
+        ict?.invalidate();
+      } else if (w && Math.abs(w - lastMeasuredWidth) > 100) {
         lastMeasuredWidth = w;
         fitRecentCandles();
       } else {
@@ -795,7 +837,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
       chart.applyOptions({
         layout: { fontSize: enabled ? 16 : 12 },
         rightPriceScale: { minimumWidth: enabled ? 90 : 65 },
-        handleScroll: { vertTouchDrag: enabled ? true : Boolean(touchAxes), horzTouchDrag: true, pressedMouseMove: true, mouseWheel: true },
+        handleScroll: { vertTouchDrag: enabled ? true : normalVerticalTouch, horzTouchDrag: true, pressedMouseMove: true, mouseWheel: true },
         handleScale: { pinch: true, mouseWheel: true, axisPressedMouseMove: { time: true, price: true }, axisDoubleClickReset: { time: true, price: true } }
       });
       syncSessionBreaksPlugin();
@@ -825,7 +867,8 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
       ict?.destroy();
       indicatorLines.forEach(line => { try { series.removePriceLine(line); } catch (_) {} });
       alertLines.forEach(line => { try { series.removePriceLine(line); } catch (_) {} });
-      chart.remove();
+      if(homeMode&&surface) surface.destroy();
+      else chart.remove();
     }
   };
 }
