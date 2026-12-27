@@ -1,4 +1,9 @@
 {
+  "2.0.0-pro.523": [
+    "Mapping Live dan Candle Replay berfokus pada konteks market dan area potensi reaksi OB/FVG, tanpa rekomendasi entry atau sinyal setup otomatis.",
+    "Saat area M15 tersentuh, observasi M5 dapat dibuka otomatis. Panel mencatat sweep, BOS/MSS dan displacement; alarm harga manual dan simulasi manual tetap tersedia.",
+    "Narasi struktur mayor dan minor serta pemulihan range saat membuka ulang Mapping diperjelas berdasarkan bukti candle yang tersedia."
+  ],
   "2.0.0-pro.522": [
     "Academy diperbarui menjadi 78 bab dalam 10 level dengan penjelasan bergaya mentor, latihan objektif, dan kuis berpenjelasan.",
     "Navigasi bagian, contoh chart ilustratif, simulasi interaktif, serta evaluasi praktik dan kuis diperbarui.",
