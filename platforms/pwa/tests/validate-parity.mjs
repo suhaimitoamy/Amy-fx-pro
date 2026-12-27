@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
+import {isolatePersonalStorage,disabledCloudSync} from '../../../tools/pwa-personal-isolation.mjs';
 const src=path.resolve(process.env.AMYFX_SOURCE_ROOT||process.argv[2]||'../../app/src/main/assets');
 const repo=path.resolve(src,'../../../..');
 const read=p=>fs.readFileSync(p);
@@ -14,7 +15,10 @@ const expectedOverlay=new Set(['update-checker.js','app-version.js','app.js','ap
 let compared=0;
 for(const rel of files){
  if(rel.endsWith('.html')||expectedOverlay.has(rel))continue;
- assert.deepEqual(read(path.join('assets',rel)),read(path.join(src,rel)),'asset drift: '+rel);
+ const canonical=read(path.join(src,rel));
+ const expected=rel==='apps/shared/github-cloud-sync.js'?Buffer.from(disabledCloudSync):
+   rel.endsWith('.js')&&!rel.endsWith('.min.js')?Buffer.from(isolatePersonalStorage(canonical.toString('utf8'))):canonical;
+ assert.deepEqual(read(path.join('assets',rel)),expected,'asset drift: '+rel);
  compared++;
 }
 for(let i=1;i<=meta.academyChapters;i++){
@@ -22,4 +26,4 @@ for(let i=1;i<=meta.academyChapters;i++){
  const names=fs.readdirSync(path.join(repo,'docs/academy/bab')).filter(x=>x.startsWith(p+'-')&&x.endsWith('.md'));
  assert.equal(names.length,1);
 }
-console.log(`${compared} Pro source assets match byte-for-byte; HTML and intentional platform overlays excluded.`);
+console.log(`${compared} Pro source assets verified against canonical source and guest storage overlay; HTML and other intentional overlays excluded.`);

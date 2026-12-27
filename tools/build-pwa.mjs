@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import {isolatePersonalStorage,disabledCloudSync} from './pwa-personal-isolation.mjs';
 
 const repo=path.resolve(import.meta.dirname,'..');
 const src=path.join(repo,'app/src/main/assets');
@@ -61,6 +62,10 @@ try{
     const target=path.join(staging,rel);
     fs.mkdirSync(path.dirname(target),{recursive:true});
     fs.copyFileSync(path.join(src,rel),target);
+    if(/\.(js|html)$/.test(rel)&&!rel.endsWith('.min.js')){
+      const original=read(target),isolated=isolatePersonalStorage(original);
+      if(isolated!==original)write(target,isolated);
+    }
   }
   // Keep the original Academy text exactly as packaged in the Android build.
   const book=path.join(repo,'docs/academy/bab');
@@ -76,6 +81,9 @@ try{
     return "'"+Buffer.from(lesson,'utf8').toString('base64')+"'";
   });
   write(path.join(staging,'apps/academy/belajar/chapters.js'),'window.academyChapters = ['+chapters.join(',\n')+'];\n');
+  // Never load or expose private cloud backup controls in public PWA.
+  write(path.join(staging,'apps/shared/github-cloud-sync.js'),disabledCloudSync);
+  patch('app.js',t=>t.replace(/<section class="profile-panel gh-sync-panel slide-up" aria-label="Sinkronisasi Cloud GitHub">[\s\S]*?<\/section>/,'<section class="profile-panel slide-up"><p>Cloud Sync pribadi dinonaktifkan di PWA. Jurnal tersimpan hanya di browser ini.</p></section>'));
   // Pro implementations remain identical, with narrow web-only adapters.
   patch('app-version.js',t=>t.replace(/window\.AmyFXUpdateManifestUrl = [^;]+;/,'window.AmyFXUpdateManifestUrl = null;').replaceAll('Amy FX Pro · v','Amy FX Pro PWA · v'));
   patch('apps/shared/market-preferences.js',t=>t.replace('function mount(host){','function mount(host){\n    if(window.AmyPlatform?.isPWA && window.AmyPwaMarketHours)return window.AmyPwaMarketHours.mount(host);'));
@@ -91,7 +99,7 @@ try{
   }
   fs.copyFileSync(path.join(template,'pwa-overlays/academy-auth.js'),path.join(staging,'apps/academy/assets/js/auth.js'));
   // Use the base-bearing root and a working assets/index.html for return routes.
-  const home=read(path.join(src,'index.html'));
+  const home=isolatePersonalStorage(read(path.join(src,'index.html')));
   for(const file of walk(staging).filter(x=>x.endsWith('.html'))){
     const finalPath=path.join(root,'assets',path.relative(staging,file));
     const prefix=path.relative(path.dirname(finalPath),root).split(path.sep).join('/')+'/';

@@ -72,3 +72,21 @@ test('PWA guest access works with config online and offline without creating a s
   assert.deepEqual(calls,['https://example.test/Amy-fx-pro/pwa-config.json']);
  }
 });
+
+test('PWA journal ignores legacy device records and retains guest records in separate storage',async()=>{
+ const source=readFileSync(new URL(url('assets/apps/journal/app-core.js')),'utf8');
+ const constants=source.match(/const DB_NAME = [^;]+;|const JOURNAL_STORAGE_KEY = [^;]+;|const JOURNALS_META_RECORD = [^;]+;/g).join('\n');
+ const helpers=source.slice(source.indexOf('function parseLegacyArrayStorage('),source.indexOf('async function saveMetadataArray('));
+ const readJournal=source.match(/function loadJournals\(\) \{[\s\S]*?\n\}/)[0];
+ const old=[{id:'synthetic-old-record'}],fresh=[{id:'synthetic-guest-record'}];
+ const local=new Map([['tradingLibraryManager.journals.v1',JSON.stringify(old)]]);
+ const db=new Map([['tradingLibraryManager.files',old]]);
+ const ctx={console,localStorage:{getItem:k=>local.get(k),removeItem:k=>local.delete(k)},db,
+  putMetadataRecord:async()=>{throw Error('No implicit migration expected')}};
+ vm.runInNewContext(constants+'\nconst getMetadataRecord=async()=>({value:db.get(DB_NAME)});\n'+helpers+'\n'+readJournal,ctx);
+ assert.deepEqual(Array.from(await ctx.loadJournals()),[]);
+ db.set('amyfx.pwa.guest.v1.tradingLibraryManager.files',fresh);
+ assert.deepEqual(Array.from(await ctx.loadJournals()),fresh);
+ assert.deepEqual(db.get('tradingLibraryManager.files'),old);
+ assert.equal(local.get('tradingLibraryManager.journals.v1'),JSON.stringify(old));
+});

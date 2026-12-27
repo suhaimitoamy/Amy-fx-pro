@@ -36,6 +36,16 @@ assert.ok(sw.includes("const CACHE_PREFIX = 'amyfx-pro-pwa-'") && r('platform-ad
 assert.ok(!sw.includes("const CACHE_PREFIX = 'amyfx-pwa-'"));
 assert.ok(!fs.existsSync('pwa-overlays')&&!fs.existsSync('tests')&&!fs.existsSync('.git'));
 assert.ok(r('assets/apps/journal/app-core.js').includes('if(window.AmyPlatform?.isPWA)return;'));
+assert.ok(r('assets/apps/shared/github-cloud-sync.js').includes('Personal cloud sync is disabled'));
+assert.doesNotMatch(r('assets/apps/shared/github-cloud-sync.js'),/api\.github\.com|fetch\(/);
+assert.doesNotMatch(r('assets/app.js'),/id="ghSyncTokenInput"/);
+for(const rel of ['apps/journal/app-core.js','apps/academy/trading-practice/assets/js/storage.js','apps/shared/home-account-cockpit.js','app.js']){
+ const source=r('assets/'+rel);
+ assert.ok(source.includes('amyfx.pwa.guest.v1.tradingLibraryManager.'),rel);
+ assert.doesNotMatch(source,/["']tradingLibraryManager\./,rel);
+}
+assert.ok(r('assets/apps/journal/app-core.js').includes('amyfx.pwa.guest.v1.tradingLibraryManager.files'));
+assert.ok(r('assets/apps/academy/trading-practice/assets/js/storage.js').includes('amyfx.pwa.guest.v1.amy_fx_trading_practice_v1'));
 assert.ok(r('assets/apps/journal/app.js').includes('AmyFXAuth.requireAuth'));
 assert.ok(r('assets/apps/academy/assets/js/auth.js').includes('AmyFXAuth.requireAuth'));
 assert.ok(r('assets/apps/academy/trading-practice/assets/js/indicator-studio.js').includes('!root.AmyPlatform?.isPWA'));
