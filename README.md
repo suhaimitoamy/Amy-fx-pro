@@ -11,7 +11,7 @@ Amy FX Pro adalah **hybrid trading workspace untuk XAU/USD (Gold)** yang menggab
 | Properti | Nilai |
 |---|---|
 | **Source Branch** | `main` |
-| **Source Version** | `2.0.0-pro.497` / `950497` |
+| **Source Version** | [app-version.js](app/src/main/assets/app-version.js) |
 | **Published Version** | [update.json](update.json) |
 | **Update Channel** | `main/update.json` |
 | **Android Package** | `com.amyelitesuite.learningpreview` |
@@ -19,6 +19,12 @@ Amy FX Pro adalah **hybrid trading workspace untuk XAU/USD (Gold)** yang menggab
 | **Runtime** | Android WebView + HTML/CSS/JS + Vercel Serverless + Local Termux (Port 8080) |
 
 > Paket Android `com.amyelitesuite.learningpreview` dipertahankan dari baseline `Amy FX Preview` pada `personal/amyfx-private` (`2.0.0-pro.316`) agar pembaruan tetap kompatibel. Kanal pembaruan sumber: `Amy-fx-pro/main/update.json`.
+
+---
+
+## Android dan iOS
+
+Satu kode inti di `app/src/main/assets`, dua platform: APK Android dan PWA iOS/Safari. Jalankan `npm run build:pwa` untuk menghasilkan aplikasi web; workflow **Amy FX Pro Build and Release** menyiapkan kedua platform dari commit yang sama. Publikasi PWA di GitHub Pages diaktifkan terpisah setelah pengujian. Lihat [panduan build dan migrasi](docs/UNIFIED_ANDROID_IOS.md) dan [catatan arsitektur repo](.agent-memory/UNIFIED_PLATFORM.md).
 
 ---
 

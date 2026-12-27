@@ -1,0 +1,18 @@
+# Android dan iOS dari satu repository (2026-12-27)
+
+## Keputusan arsitektur
+- Repository utama dan sumber tunggal: suhaimitoamy/Amy-fx-pro, branch main.
+- Kode inti: app/src/main/assets; naskah Academy: docs/academy/bab. Jangan membuat salinan engine kedua untuk iOS.
+- Android: Kotlin/WebView, APK, signing identity dan Firebase/FCM tetap sama.
+- iOS/browser: PWA yang dihasilkan tools/build-pwa.mjs dengan adapter di platforms/pwa. PWA mendukung instalasi dari Safari, bukan IPA/App Store.
+- Satu workflow build-apk.yml membangun APK dan PWA dari commit yang sama; job APK dan signing lama tidak diubah. Web update dengan service worker, bukan manifest APK.
+- Repo Amy-fX-pwa lama tetap sebagai kanal migrasi sampai website baru dan Safari/iPhone nyata terverifikasi. Jangan hapus repo/data lama.
+
+## Validasi dan rilis
+- Baseline Pro 520, 3b1922c647e71006e180afd13640777642ed42a2. Sinkronisasi PWA lokal: 78 bab, 422 aset non-HTML cocok byte-for-byte, 11 fixture Pine/DST/SSE, 8 halaman dan 125 resource HTTP, 259 file regresi Pro lulus.
+- Rilis berikutnya menaikkan fallback Gradle, app-version.js, update-checker.js secara bersamaan; builder PWA membaca versi, versionCode dan jumlah bab langsung dari sumber yang sama.
+- GitHub Pages di repo utama bersifat opt-in melalui AMYFX_PWA_PAGES_ENABLED=true setelah sumber Pages diatur ke GitHub Actions. Jangan mengklaim website live hanya berdasarkan build artifact atau APK publish.
+- Link rencana PWA: https://suhaimitoamy.github.io/Amy-fx-pro/ (verifikasi setelah deploy). URL lama https://suhaimitoamy.github.io/Amy-fX-pwa/ tetap terpisah.
+- Uji Safari/iPhone fisik, member authentication, Web Push ketika app tertutup, dan backend live sebelum mengklaim paritas penuh. Jadwal foreground PWA bukan pengganti native Android background alarm.
+
+Dokumentasi: docs/UNIFIED_ANDROID_IOS.md. Tidak ada token, data pribadi atau catatan eksternal dalam memori ini.

@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/build-apk.yml'
+      - 'platforms/pwa/**'
+      - 'tools/build-pwa.mjs'
+      - 'package.json'
+      - 'docs/academy/bab/**'
       - 'settings.gradle.kts'
       - 'app/build.gradle.kts'
       - 'app/src/main/java/**'
@@ -36,6 +40,46 @@ env:
   TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
 
 jobs:
+  build-ios-pwa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: read
+    env:
+      # Public web assets never need market secrets or Android signing credentials.
+      TWELVEDATA_API_KEY: ''
+    steps:
+      - name: Checkout the same Pro revision
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and validate iOS PWA
+        run: |
+          npm run test:pwa
+          npm run test:pwa:http
+          node -e "const fs=require('fs'); const meta=JSON.parse(fs.readFileSync('build/pwa/update.json')); if(meta.sourceCommit!==process.env.GITHUB_SHA) throw Error('PWA commit mismatch'); if(meta.platform!=='pwa') throw Error('Not a PWA'); fs.appendFileSync(process.env.GITHUB_ENV,'PWA_VERSION='+meta.version+'\n')"
+      - name: Upload validated PWA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Amy-FX-Pro-${{ env.PWA_VERSION }}-ios-pwa
+          path: build/pwa
+          if-no-files-found: error
+          retention-days: 30
+      - name: Configure GitHub Pages
+        if: github.ref == 'refs/heads/main' && vars.AMYFX_PWA_PAGES_ENABLED == 'true'
+        uses: actions/configure-pages@v5
+      - name: Prepare GitHub Pages artifact
+        if: github.ref == 'refs/heads/main' && vars.AMYFX_PWA_PAGES_ENABLED == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/pwa
+
   build-release:
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -246,3 +290,34 @@ jobs:
             git commit -m "Activate published Amy FX Pro $AMYFX_VERSION_NAME"
             git push origin HEAD:main
           fi
+
+  publish-ios-pwa:
+    # Pages opt-in is deliberate: don't replace the old public PWA until the owner
+    # chooses this repository's Pages source. Existing APK release remains independent.
+    if: github.ref == 'refs/heads/main' && vars.AMYFX_PWA_PAGES_ENABLED == 'true'
+    needs: [build-ios-pwa, build-release]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    env:
+      TWELVEDATA_API_KEY: ''
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Verify main still matches the built source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Reject stale publication
+        shell: bash
+        run: |
+          git fetch origin main
+          # APK activation is allowed to change only the published manifest.
+          git diff --quiet "${GITHUB_SHA}" origin/main -- . ':!update.json'
+      - name: Publish the verified iOS PWA
+        id: deployment
+        uses: actions/deploy-pages@v4
