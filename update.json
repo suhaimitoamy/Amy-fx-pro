@@ -1,23 +1,23 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.520/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.521/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Mapping Live dan Candle Replay menampilkan fase market, struktur dan alasan per timeframe.",
-    "Level PWH/PWL memerlukan data minggu sebelumnya yang lengkap. Pemulihan struktur setelah refresh diperbaiki.",
-    "Custom Indicator mendukung sebagian Pine Script v5 dan v6. Tempel source, periksa pratinjau dan atur input langsung di chart."
+    "Android dan iOS/PWA memakai satu sumber kode Amy FX Pro; satu workflow menghasilkan APK dan artefak web dari commit yang sama.",
+    "PWA menggunakan adapter browser, layanan Web Push dan pembaruan service worker terpisah dari Android.",
+    "Build PWA memakai engine Mapping, Pine, Jurnal, Market Intel dan 78 bab Academy yang sama; publikasi situs iOS memerlukan aktivasi GitHub Pages."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.520/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.521/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950520,
-  "latest_version_name": "2.0.0-pro.520",
+  "latest_version_code": 950521,
+  "latest_version_name": "2.0.0-pro.521",
   "mandatory": false,
-  "releaseDate": "2026-12-26",
+  "releaseDate": "2026-12-27",
   "release_notes": [
-    "Mapping Live dan Candle Replay menampilkan fase market, struktur dan alasan per timeframe.",
-    "Level PWH/PWL memerlukan data minggu sebelumnya yang lengkap. Pemulihan struktur setelah refresh diperbaiki.",
-    "Custom Indicator mendukung sebagian Pine Script v5 dan v6. Tempel source, periksa pratinjau dan atur input langsung di chart."
+    "Android dan iOS/PWA memakai satu sumber kode Amy FX Pro; satu workflow menghasilkan APK dan artefak web dari commit yang sama.",
+    "PWA menggunakan adapter browser, layanan Web Push dan pembaruan service worker terpisah dari Android.",
+    "Build PWA memakai engine Mapping, Pine, Jurnal, Market Intel dan 78 bab Academy yang sama; publikasi situs iOS memerlukan aktivasi GitHub Pages."
   ],
-  "version": "2.0.0-pro.520",
-  "versionCode": 950520,
-  "sha256": "160ec2529a384197b570e088eefd6f52bb8fa39ffe84d40dfca893c79331e4a1"
+  "version": "2.0.0-pro.521",
+  "versionCode": 950521,
+  "sha256": "ff6b87ef21fb0abf2f4ab926eef05d389292f4ead5e4c348a9d47228916adcdc"
 }
