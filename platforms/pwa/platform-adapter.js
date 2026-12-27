@@ -311,9 +311,10 @@
     },
     triggerLearningReminderNotification: () => {
       const title = '📚 Waktunya Tingkatkan Skill Trading-mu!';
-      const last = localStorage.getItem('amy_last_opened_title') || 'Fondasi ICT & Market Structure Dasar';
+      const config = window.AmyLearningReminder?.getConfig();
+      const last = config?.lastTitle || 'Academy · mulai belajar';
       const msg = `Materi terakhir yang kamu pelajari: "${last}". Yuk lanjutkan belajar sekarang!`;
-      const url = localStorage.getItem('amy_last_opened_url') || './apps/academy/index.html';
+      const url = config?.lastUrl || new URL('apps/academy/belajar/index.html', document.baseURI).href;
       return notify(title, msg, { url, requestPermission: true });
     },
     notify: (title, body) => notify(title, body, { requestPermission: false }),

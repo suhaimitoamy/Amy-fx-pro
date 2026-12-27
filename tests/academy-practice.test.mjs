@@ -59,6 +59,8 @@ test('Lab UI locks repeated taps and hides the blind result to the last step',as
  const context={...api,window:{addEventListener:(k,fn)=>events[k]=fn,scrollTo(){}},
    document:{querySelector:node,querySelectorAll:()=>[node('choice')]},
    location:{hash:''},localStorage:{getItem:k=>saved[k],setItem:(k,v)=>saved[k]=v}};
+ for(const f of ['academy-catalog.js','academy-store.js']) runInNewContext(readFileSync('app/src/main/assets/apps/shared/'+f,'utf8'),context);
+ context.window.AmyStudyData=context.AmyStudyData;
  const js=readFileSync('app/src/main/assets/apps/academy/belajar/lab/lab.js','utf8').replace(/^import .*$/m,'');
  runInNewContext(js,context);
  assert.match(node('main').innerHTML,/Latihan adaptif/);
@@ -85,4 +87,5 @@ test('Lab UI locks repeated taps and hides the blind result to the last step',as
  node('choice').textContent='Tunggu MSS';
  node('choice').onclick();
  assert.equal(node('#result').innerHTML.match(/Jawabanmu/g).length,4);
+ assert.match(node('#result').innerHTML,/#bab\/[^"/]+/);
 });

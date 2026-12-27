@@ -77,6 +77,7 @@ test('AmyLearningReminder JS module handles configuration, recording, and notifi
   };
   context.window = context;
 
+  vm.runInNewContext(readFileSync("app/src/main/assets/apps/shared/academy-catalog.js","utf8"),context);
   vm.runInNewContext(jsSource, context);
   const reminder = context.AmyLearningReminder;
   assert.ok(reminder, 'AmyLearningReminder must be defined on window');
@@ -95,15 +96,15 @@ test('AmyLearningReminder JS module handles configuration, recording, and notifi
   assert.equal(updatedConfig.time, '19:30');
 
   // Test recording a lesson
-  reminder.recordLesson('01 Bias Harian: Formasi Candlestick Daily', 'https://appassets.androidplatform.net/assets/apps/academy/bagian-07/01.html', 'Bagian 07');
-  assert.equal(storage.get('amy_last_opened_title'), '01 Bias Harian: Formasi Candlestick Daily');
+  reminder.recordLesson('Bab 09 · Swing', 'https://appassets.androidplatform.net/assets/apps/academy/belajar/index.html#bab/swing/0', 'Swing');
+  assert.equal(storage.get('amy_last_opened_title'), 'Bab 09 · Swing');
 
   // Test notification format (WITA label suppressed per user constraint)
   const notif = reminder.formatNotification();
   assert.match(notif.title, /Waktunya Tingkatkan Skill Trading-mu!/);
-  assert.match(notif.message, /01 Bias Harian: Formasi Candlestick Daily/);
+  assert.match(notif.message, /Bab 09 · .*swing/);
   assert.doesNotMatch(notif.message, /WITA/);
-  assert.equal(notif.url, 'https://appassets.androidplatform.net/assets/apps/academy/bagian-07/01.html');
+  assert.equal(notif.url, 'https://appassets.androidplatform.net/assets/apps/academy/belajar/index.html#bab/swing/0');
 
   // Test multi-slot configuration (Pagi, Siang, Malam)
   reminder.saveSlots(true, {
@@ -190,15 +191,16 @@ test('Learning notification updates with newest studied lesson (recordLesson, ac
   };
   ctx.global = ctx;
   ctx.window = ctx;
+  vm.runInNewContext(readFileSync("app/src/main/assets/apps/shared/academy-catalog.js","utf8"),ctx);
   vm.runInNewContext(jsSource, ctx);
   ctx.AmyLearningReminder.recordLesson(
     'Bab Baru: Liquidity Sweep M15',
-    'https://appassets.androidplatform.net/assets/apps/academy/index.html#ch=24',
+    'https://appassets.androidplatform.net/assets/apps/academy/belajar/index.html#bab/swing/0',
     'Bab 24'
   );
   const cfg = ctx.AmyLearningReminder.getConfig();
-  assert.equal(cfg.lastTitle, 'Bab Baru: Liquidity Sweep M15');
-  assert.match(cfg.lastUrl, /ch=24/);
+  assert.match(cfg.lastTitle, /Bab 09 · .*swing/);
+  assert.match(cfg.lastUrl, /#bab\/swing\/0/);
 
   // 2. Main Academy app must sync studied chapter and refresh active notification in MainActivity/Worker
   const academyHtml = readFileSync(new URL('../app/src/main/assets/apps/academy/index.html', import.meta.url), 'utf8');

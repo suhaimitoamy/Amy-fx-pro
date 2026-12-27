@@ -298,3 +298,6 @@ Editor menghentikan penulisan setelah Bab 58. Bab 59–70 menunggu arahan beriku
 ## 2026-12-26 · Validasi lanjutan lokal · pro.515
 
 Uji WebView multiproses dan gesture fisik, cold/warm launch, penjadwalan layar terkunci dan reboot, FCM terisolasi dengan kontrak alarm baru, role Firebase dan retention. Jangan aktifkan fallback Actual dari berita tanpa lisensi dan data terstruktur. Verifikasi kalender libur dan hak tampilan tanpa atribusi sebelum rilis.
+
+## 2026-12-27 — Academy pro.522
+- [ ] Verifikasi build APK via CI; kompilasi lokal terkendala unduhan dependensi Gradle. Verifikasi pengingat dan migrasi di perangkat fisik setelah rilis.

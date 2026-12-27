@@ -48,7 +48,7 @@ try{
    stats[id]=s;
  }
 }catch{writable=false;warn()}
-const lesson=id=>'<a href="../index.html#bab/'+modes[id][1]+'">Baca Bab '+modes[id][1]+'</a>';
+const lesson=id=>'<a href="../index.html#bab/'+AmyStudyData.fromOrdinal(modes[id][1]).id+'">Baca Bab '+modes[id][1]+'</a>';
 const launch=id=>'<a class="btn primary" href="#'+id+'">'+modes[id][0]+' →</a>';
 function menu(){
  const next=recommend(stats);
@@ -159,7 +159,7 @@ function render(){
    const end=index===steps.length-1;
    $('#result').innerHTML=(delayed()?(end?results.join(''):'Pilihan dikunci. Pembahasan muncul di akhir.'):results.at(-1))+
      '<div class="row"><button class="primary" id="next">'+(end?'Skenario lain':delayed()?'Lanjut':'Buka candle berikutnya')+'</button>'+(end?'<a class="btn" href="../index.html#progres">Progres latihan</a>':'')+'</div>'+
-     (end&&from?'<a class="btn" href="../index.html#isi/'+from+'">Kembali ke Bab '+from+'</a>':'');
+     (end&&from?'<a class="btn" href="../index.html#isi/'+AmyStudyData.fromOrdinal(from).id+'">Kembali ke Bab '+from+'</a>':'');
    $('#next').onclick=()=>end?start((n+1)%4):show(index+1);
    $('#result').scrollIntoView({block:'start'});
  }

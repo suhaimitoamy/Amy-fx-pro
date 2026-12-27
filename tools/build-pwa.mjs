@@ -71,8 +71,9 @@ try{
     const body=read(path.join(book,names[0])).replace(/\r\n/g,'\n');
     if(!body.startsWith('# Bab '+prefix)||!body.includes('## Uji paham'))throw Error('Invalid Academy chapter '+prefix);
     const end=body.lastIndexOf('<details>\n<summary>Catatan untuk');
-    if(end<0)throw Error('Chapter lesson marker missing');
-    return "'"+Buffer.from(body.slice(0,end),'utf8').toString('base64')+"'";
+    const lesson=end<0?body:body.slice(0,end);
+    if(!/<!-- [a-z0-9-]+@[0-9]+ -->/.test(lesson))throw Error('Chapter identity missing');
+    return "'"+Buffer.from(lesson,'utf8').toString('base64')+"'";
   });
   write(path.join(staging,'apps/academy/belajar/chapters.js'),'window.academyChapters = ['+chapters.join(',\n')+'];\n');
   // Pro implementations remain identical, with narrow web-only adapters.

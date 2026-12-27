@@ -93,13 +93,9 @@ class LearningReminderWorker(
                 return@withContext Result.success()
             }
 
-            val lastTitle = prefs.getString(KEY_LAST_TITLE, null)?.trim()
-            val lastUrl = prefs.getString(KEY_LAST_URL, null)?.trim()
-
-            val resolvedTitle = if (!lastTitle.isNullOrBlank() && !lastUrl.isNullOrBlank())
-                    listOfNotNull(lastTitle, prefs.getString(LearningReminderWorker.KEY_LAST_SECTION,null)?.takeIf { it.isNotBlank() }).joinToString(" · ")
-                else DEFAULT_LESSON_TITLE
-            val resolvedUrl = if (!lastUrl.isNullOrBlank()) lastUrl else DEFAULT_LESSON_URL
+            val lesson = AcademyReminderRoute.read(applicationContext, prefs)
+            val resolvedTitle = lesson.display
+            val resolvedUrl = lesson.url
 
             val title = "📚 Waktunya Tingkatkan Skill Trading-mu!"
             val message = "Materi terakhir yang kamu pelajari: \"$resolvedTitle\". Yuk lanjutkan belajar sekarang! (Jadwal: $slotTimeStr)"
@@ -199,8 +195,8 @@ class LearningReminderWorker(
         const val KEY_LAST_NOTIFIED_DATE = "last_notified_date"
         const val NOTIFICATION_ID = 88219
 
-        const val DEFAULT_LESSON_TITLE = "Fondasi ICT & Market Structure Dasar"
-        const val DEFAULT_LESSON_URL = "https://appassets.androidplatform.net/assets/apps/academy/index.html"
+        const val DEFAULT_LESSON_TITLE = "Academy · mulai belajar"
+        const val DEFAULT_LESSON_URL = "https://appassets.androidplatform.net/assets/apps/academy/belajar/index.html"
         const val DEFAULT_TIME = "20:00"
 
         val WITA_TIME_ZONE: TimeZone = TimeZone.getTimeZone("Asia/Makassar")
@@ -280,12 +276,9 @@ class LearningReminderWorker(
                 if (!isShowing) return
 
                 val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                val lastTitle = prefs.getString(KEY_LAST_TITLE, null)?.trim()
-                val lastUrl = prefs.getString(KEY_LAST_URL, null)?.trim()
-                val resolvedTitle = if (!lastTitle.isNullOrBlank() && !lastUrl.isNullOrBlank())
-                    listOfNotNull(lastTitle, prefs.getString(LearningReminderWorker.KEY_LAST_SECTION,null)?.takeIf { it.isNotBlank() }).joinToString(" · ")
-                else DEFAULT_LESSON_TITLE
-                val resolvedUrl = if (!lastUrl.isNullOrBlank()) lastUrl else DEFAULT_LESSON_URL
+                val lesson = AcademyReminderRoute.read(context, prefs)
+            val resolvedTitle = lesson.display
+            val resolvedUrl = lesson.url
                 val title = "📚 Waktunya Tingkatkan Skill Trading-mu!"
                 val message = "Materi terakhir yang kamu pelajari: \"$resolvedTitle\". Yuk lanjutkan belajar sekarang!"
 

@@ -4,9 +4,9 @@ import {openPosition,advancePosition} from '../../../mapping/js/ict-workspace/ma
 import {aggregateBarsByPeriod} from '../../../mapping/js/ict-workspace/adaptive-playbook-engine.js';
 
 export const modes={
- tap:['Tap to Identify',7], structure:['Draw the Structure',9], zone:['Draw the Zone',30],
- hunt:['Liquidity Hunt',22], fib:['Fibonacci dan OTE',28], replay:['Candle-by-Candle Decision',59],
- manage:['Trade Management Simulator',52], blind:['Blind Mapping Challenge',56]
+ tap:['Tap to Identify',9], structure:['Draw the Structure',13], zone:['Draw the Zone',35],
+ hunt:['Liquidity Hunt',24], fib:['Fibonacci dan OTE',29], replay:['Candle-by-Candle Decision',62],
+ manage:['Trade Management Simulator',56], blind:['Blind Mapping Challenge',32]
 };
 export const key='amyfx.academy.chart.v1';
 export function record(stats,id,ok){

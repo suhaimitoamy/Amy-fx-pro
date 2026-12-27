@@ -34,51 +34,40 @@
       ${interactive?rows.map((r,i)=>[1,2].map(k=>{const mid=(y(r[1])+y(r[2]))/2;return `<rect data-point="${i},${k}" x="${x(i)-dx/2}" y="${k===1?0:mid}" height="${k===1?mid:190-mid}" width="${dx}" fill="transparent"/>`}).join('')).join(''):''}
     </svg>`;
   }
-  const examples={
-    5:[[2400,2406,2398,2404],[2404,2405,2396,2399]],
-    7:[[2401,2404,2400,2403],[2403,2408,2402,2405],[2405,2406,2401,2402]],
-    11:[[10,14,9,13],[13,16,12,15],[15,15,11,12],[12,18,12,17]],
-    12:[[15,16,10,11],[11,14,11,13],[13,13,8,9],[9,16,9,15]],
-    21:[[10,12,8,11],[11,14,10,12],[12,13,10,11],[11,16,11,13]],
-    31:[[2410,2411,2407,2408],[2408,2415,2408,2414],[2414,2419,2413,2418]],
-    42:[[2400,2405,2399,2404],[2404,2412,2403,2406]]
+  function chart(rows,interactive=false){
+    const labels=rows.map((_,i)=>String.fromCharCode(65+i));
+    return `<figure class="lesson-chart"><div class="flex"><small>Chart ilustratif · OHLC</small><button class="icon" data-do="expand" aria-label="Perbesar chart">${icon('expand')}</button></div>${candles(rows,labels,[],[],interactive)}
+      <details><summary>Lihat data OHLC</summary><div class="scroll"><table><thead><tr><th>Batang</th><th>O</th><th>H</th><th>L</th><th>C</th></tr></thead><tbody>${rows.map((r,i)=>'<tr><th>'+labels[i]+'</th>'+r.map(v=>'<td>'+price(v)+'</td>').join('')+'</tr>').join('')}</tbody></table></div></details><figcaption>Simulasi pendidikan, bukan harga real-time.</figcaption></figure>`;
+  }
+  const sims={
+    price:['Harga keluar · masuk 2.400',2395,2405,2403,.5,v=>`Harga ${price(v)} · BUY ${price(v-2400)} USD/oz · SELL ${price(2400-v)} USD/oz sebelum biaya.`],
+    spread:['Spread · Bid tetap 2.400',.05,1,.25,.05,v=>`Bid 2.400 · Ask ${price(2400+v)} · spread $${price(v)}/oz.`],
+    leverage:['Leverage · kontrak satu oz, nilai $2.400',50,500,100,50,v=>`1:${v} · Margin $${price(2400/v)} · P/L saat harga bergerak $1 tetap $1 (lot tetap, sebelum biaya).`],
+    order:['Harga pemicu · Bid 2.400 dan Ask 2.400,25',2396,2404,2398,.25,v=>`${price(v)} · BUY: ${v===2400.25?'Market':v>2400.25?'Stop':'Limit'} · SELL: ${v===2400?'Market':v>2400?'Limit':'Stop'}.`],
+    clock:['Jumlah M5 tertutup dalam M15',0,3,2,1,v=>`${v*5} menit · ${v===3?'M15 selesai':'M15 masih berjalan'}.`],
+    equilibrium:['Harga dalam range 2.410–2.430',2410,2430,2422,.5,v=>`EQ 2.420 · ${price((v-2410)*5)}% · ${v===2420?'Equilibrium':v<2420?'Discount':'Premium'}.`],
+    ote:['Kedalaman retracement impuls naik 2.410→2.430',0,100,61.8,.1,v=>`${price(v)}% · Harga ${price(2430-20*v/100)} · ${v>=61.8&&v<=78.6?'Di dalam pita OTE':'Di luar pita OTE'} (pita 2.414,28–2.417,64).`],
+    'nested-range':['Harga: H4 2.420–2.480; M15 2.430–2.440',2430,2440,2437,.1,v=>`H4: ${price((v-2420)/60*100)}% discount · M15: ${price((v-2430)*10)}% ${v===2435?'EQ':v<2435?'discount':'premium'}.`],
+    'capstone-range':['Harga: H4 2.420–2.480; M15 2.430–2.440',2430,2440,2437,.1,v=>`H4 EQ 2.450, discount · M15 EQ 2.435, ${v===2435?'EQ':v<2435?'discount':'premium'}. Dua range, satu harga.`],
+    timezone:['Waktu New York (0=EDT, 1=EST)',0,1,1,1,v=>v?`EST UTC−5: 03.00 NY = 16.00 WITA (+13 jam).`:`EDT UTC−4: 03.00 NY = 15.00 WITA (+12 jam).`],
+    overlap:['Tepi atas OB · bawah 2.471; FVG 2.473–2.476',2471,2477,2474,.1,v=>`OB 2.471–${price(v)} · FVG 2.473–2.476 · ${Math.min(v,2476)>2473?'Irisan 2.473–'+price(Math.min(v,2476)):'Tidak ada irisan berlebar positif'}.`],
+    'atr-buffer':['ATR sebelumnya',.5,7,2,.1,v=>`30% × ATR = ${price(v*.3)}; buffer dibatasi 0,40–1,50 = ${price(Math.max(.4,Math.min(1.5,v*.3)))}.`],
+    rr:['Biaya sebelum harga eksekusi · reward $4, risiko $2',0,1,.35,.05,v=>`Risiko net $${price(2+v)} · Reward net $${price(4-v)} · RR ${price((4-v)/(2+v))}R.`],
+    'position-size':['Jarak stop · risiko $25; biaya $0,35/oz',.5,6,2,.1,v=>{const oz=Math.floor(25/(v+.35));return `Risiko/oz $${price(v+.35)} · Lot maksimum ${price(oz/100)} · Risiko estimasi $${price(oz*(v+.35))}.`;}],
+    scaling:['Volume tambahan dalam oz · tiket A 2 oz; anggaran $20',0,3,1,1,v=>`A $12,60 + B $${price(v*4.3)} = $${price(12.6+v*4.3)} · ${12.6+v*4.3<=20?'Dalam anggaran':'Di atas anggaran'}.`],
+    breakeven:['Harga exit sisa BUY 5 oz, entry 2.400',2399.8,2400.8,2400.35,.05,v=>`Gerak $${price(v-2400)}/oz · P/L bersih sisa $${price(5*(v-2400-.35))}, biaya contoh $0,35/oz.`],
+    equity:['Equity setelah puncak $110',80,110,94,1,v=>`Drawdown $${price(110-v)} atau ${price((110-v)/110*100)}% dari puncak $110.`],
+    compounding:['Penurunan dari modal $1.000 (%)',0,90,20,5,v=>`Sisa $${price(1000*(1-v/100))} · Kenaikan yang diperlukan untuk kembali ${price(100*v/(100-v))}%.`]
   };
-  const describe={5:'Baca open, high, low dan close pada dua candle.',7:'Bandingkan high di tengah dengan dua tetangganya.',11:'Dalam tren naik, amati close terakhir terhadap high 16.',12:'Cari close di atas LH 14 setelah low 8.',21:'Harga melewati 14. Di mana close terakhir?',31:'Mulai dari dorongan naik. Cari candle turun terakhir.',42:'Bandingkan panjang body dan wick pada dua candle.'};
-  function illustration(n,i){
-    let rows=i===0?examples[n]:null,labels=[],caption=describe[n];
-    if(n===30&&[1,4].includes(i)){
-      rows=i===1?[[2484,2485,2482.4,2483],[2483,2483.5,2477.5,2478],[2478,2481.2,2476,2477]]:[[2411.8,2413.2,2411,2412.6],[2412.6,2417.9,2412.3,2417.4],[2417.4,2418.1,2414.7,2415.1]];
-      labels=i===1?['14.00','14.15','14.30']:['09.00','09.15','09.30'];
-      caption='XAU/USD · M15 · WITA';
-    }
-    if(rows)return `<figure><div class="flex"><small>${caption}</small><button class="icon" data-do="expand" aria-label="Perbesar chart">${icon('expand')}</button></div>${candles(rows,labels)}
-      <details><summary>Lihat data OHLC</summary>${rows.map((r,j)=>`<small>${labels[j]||j+1} · ${r.map((v,k)=>'OHLC'[k]+' '+price(v)).join(' · ')}</small>`).join('')}</details>
-      <figcaption>Simulasi · ${n===30?'Waktu buka candle':'Contoh terpisah dari naskah'}</figcaption></figure>`;
-    if(i>0)return '';
-    const type=['','price','spread','leverage','order'][n]||(n===6?'clock':n>=24&&n<=29?'range':n>=47&&n<=51?'risk':n>=52&&n<=54?'partial':null);
-    if(!type)return '';
-    const [title,min,max,value,step]={
-      price:['Harga tutup · masuk 2.400',2395,2405,2403,.5],clock:['Jumlah M5 tertutup',1,3,2,1],
-      spread:['Spread · Bid 2.400',.05,1,.25,.05],
-      leverage:['Leverage · 0,10 lot (10 oz) di 2.400',50,500,100,50],
-      order:['Harga pemicu · Bid 2.400 dan Ask 2.400,25',2396,2404,2398,.25],
-      range:['Harga · impuls naik 2.400 → 2.420',2400,2420,2406,.1],
-      risk:['Jarak SL · risiko $10, biaya $0,35/oz',.5,6,2,.1],partial:['Persentase ditutup · 10 oz',0,100,50,10]
-    }[type];
-    return `<figure><small>Simulasi terpisah · XAU/USD</small><label>${title}<input type="range" data-sim="${type}" min="${min}" max="${max}" value="${value}" step="${step}"></label><output></output></figure>`;
+  function demo(type){
+    const spec=sims[type]; if(!spec)return '';
+    const [title,min,max,value,step,output]=spec;
+    return `<figure class="lesson-sim"><small>Simulasi interaktif · bukan data real-time</small><label>${esc(title)}<input type="range" data-sim="${esc(type)}" min="${min}" max="${max}" value="${value}" step="${step}" aria-label="${esc(title)}"></label><output aria-live="polite">${esc(output(value))}</output></figure>`;
   }
   function simulate(el){
-    const v=Number(el.value),p=price;
-    el.parentElement.nextElementSibling.textContent=({
-      price:`${p(v)} · BUY ${p(v-2400)} USD · SELL ${p(2400-v)} USD per oz sebelum biaya`,
-      spread:`Bid 2.400 · Ask ${p(2400+v)} · BUY di Ask, tutup di Bid. Selisih awal −$${p(v)} per oz.`,
-      leverage:`1:${v} · Margin $${p(24000/v)} · Perubahan $1 per oz tetap bernilai $10.`,
-      order:`${p(v)} · ${v===2400.25?'BUY Market':v>2400.25?'BUY Stop':'BUY Limit'} · ${v===2400?'SELL Market':v>2400?'SELL Limit':'SELL Stop'}`,
-      clock:`${v*5} menit · ${v===3?'M15 selesai':'M15 masih berjalan'}`,
-      range:`${p(v)} · ${v===2410?'EQ':v<2410?'Discount':'Premium'} · Retracement ${p((2420-v)*5)}% · OTE 2.404,28–2.407,64`,
-      risk:`SL ${p(v)} · RR net ke target $4 = ${p(3.65/(v+.35))}R · Batas volume ${p(Math.floor(1000/(v+.35))/100)} oz`,
-      partial:`Tutup ${v}% · Sisa ${p(10-v/10)} oz`
-    })[el.dataset.sim];
+    const spec=sims[el.dataset.sim]; if(spec && el.parentElement.nextElementSibling)el.parentElement.nextElementSibling.textContent=spec[6](Number(el.value));
   }
-  root.StudyVisual={icon,candles,illustration,simulate};
+  // Chapter-authored directives have replaced illustrations tied to old chapter numbers.
+  function illustration(){return '';}
+  root.StudyVisual={icon,candles,chart,demo,illustration,simulate};
 })(globalThis);

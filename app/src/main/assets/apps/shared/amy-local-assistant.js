@@ -566,13 +566,14 @@
     return text;
   }
   function academy(){
-    const active=read('amyfx.academy.study.v2',null)||read('amyfx.academy.liquidity.v1',null);
+    let active;try{active=window.AmyStudyData?.load(localStorage)}catch{}
+    active=active||read('amyfx.academy.study.v3',null);
     if(active?.chapters){
       const chapters=Object.values(active.chapters).filter(Boolean);
-      const done=chapters.filter(c=>c.read&&c.practiced&&Math.max(c.best??-1,c.score??-1)>=4).length;
+      const done=chapters.filter(c=>c.read&&c.practiced&&c.grade>=80&&Math.max(c.best??-1,c.score??-1)>=4).length;
       const passed=chapters.filter(c=>Math.max(c.best??-1,c.score??-1)>=4).length;
       return ['Progres Amy FX Academy · 10 level',done+'/78 bab selesai · '+chapters.filter(c=>c.read).length+' dibaca · '+passed+' kuis lulus',
-        'Terakhir dipelajari · Bab '+String(active.last).padStart(2,'0')+' '+(active.chapters[active.last]?.title||''),
+        'Terakhir dipelajari · Bab '+String(active.last).padStart(2,'0')+' '+(active.chapters[active.lastId]?.title||window.AmyAcademyCatalog?.chapters.find(c=>c.id===active.lastId)?.title||''),
         'Progres arsip dihitung terpisah.'].join('\n');
     }
     const progV2=read('amy_academy_progress_v2',{})||{};

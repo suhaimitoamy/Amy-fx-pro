@@ -10,7 +10,7 @@
     document.documentElement.style.setProperty('--reader-nav',nav.offsetHeight+'px');
   }).observe(nav);
   const tabs={belajar:['Belajar','book'],jalur:['Jalur','path'],praktik:['Praktik','chart'],progres:['Progres','bars']};
-  const get=n=>data.chapters[n]||{};
+  const get=n=>data.chapters[book[n-1]?.id]||{};
   const done=c=>complete(get(c.n));
   const count=(list=book)=>list.filter(done).length;
   const group=i=>book.filter(c=>c.level===i);
@@ -18,10 +18,16 @@
   const bar=(a,b)=>`<progress max="${b}" value="${a}" aria-label="${a} dari ${b}"></progress>`;
   const label=c=>'Bab '+pad(c.n);
   const tier=c=>'Level '+(c.level+1)+' · '+label(c);
-  const link=(path,name,cls='action primary')=>`<a class="${cls}" href="#${path}">${name}</a>`;
+  const chapterRoutes=['bab','isi','latihan','kuis','selesai'];
+  const canonical=path=>{
+    const [route,id,...tail]=path.split('/');
+    const c=chapterRoutes.includes(route)&&/^\d+$/.test(id||'')?book[Number(id)-1]:null;
+    return c?[route,c.id,...tail].join('/'):path;
+  };
+  const link=(path,name,cls='action primary')=>`<a class="${cls}" href="#${canonical(path)}">${name}</a>`;
   const btn=(act,name,cls='action primary',extra='')=>`<button class="${cls}" data-do="${act}" ${extra}>${name}</button>`;
   const ib=(act,name,id,on=false)=>btn(act,icon(id),'icon'+(on?' gold':''),'aria-label="'+esc(name)+'"');
-  const jump=path=>path.startsWith('!')?'data-do="'+path.slice(1)+'"':'href="'+(path.startsWith('.')?path:'#'+path)+'"';
+  const jump=path=>path.startsWith('!')?'data-do="'+path.slice(1)+'"':'href="'+(path.startsWith('.')?path:'#'+canonical(path))+'"';
   const item=(path,id,title,sub='',active=false)=>`<${path.startsWith('!')?'button':'a'} class="item${active?' activeRow':''}" ${jump(path)}>
     ${id}<span class="fill"><b>${title}</b>${sub?'<small>'+sub+'</small>':''}</span>${icon('next')}</${path.startsWith('!')?'button':'a'}>`;
   const num=(v,ok,active)=>`<span class="number ${ok?'done good':active?'gold':''}">${ok?icon('check'):pad(v)}</span>`;
@@ -54,7 +60,7 @@
   function flush(){clearTimeout(scrollTimer);persist();save()}
   function go(route,replace=false){
     if(dialog.open){dialog.close();replace=true}
-    history[replace?'replaceState':'pushState']({},'','#'+route);
+    history[replace?'replaceState':'pushState']({},'','#'+canonical(route));
     render();
   }
   function closeSheet(){
@@ -71,12 +77,12 @@
   }
   function frame(title,back='belajar',eyebrow='Amy FX Pro',tools=''){
     const home=kind==='belajar';
-    $('header').innerHTML=`<div><a class="icon" href="${home?'../../../index.html':'#'+back}" aria-label="${home?'Beranda':'Kembali'}">${icon('back')}</a>
+    $('header').innerHTML=`<div><a class="icon" href="${home?'../../../index.html':'#'+canonical(back)}" aria-label="${home?'Beranda':'Kembali'}">${icon('back')}</a>
       <div class="brand"><span class="k">${esc(eyebrow)}</span><strong>${esc(title)}</strong></div>
       ${tools||ib('search','Cari bab','search')}${ib('menu','Menu Academy','more')}</div>`;
     const tab=kind==='level'?'jalur':kind;
     nav.className=tabs[tab]?'':'tools';
-    nav.innerHTML=tabs[tab]?Object.entries(tabs).map(([path,[name,id]])=>`<a href="#${path}" class="tab" ${path===tab?'aria-current="page"':''}>${icon(id)}${name}</a>`).join(''):'';
+    nav.innerHTML=tabs[tab]?Object.entries(tabs).map(([path,[name,id]])=>`<a href="#${canonical(path)}" class="tab" ${path===tab?'aria-current="page"':''}>${icon(id)}${name}</a>`).join(''):'';
   }
   const bookmarks=t=>Object.keys(t.marks||{}).filter(k=>t.marks[k]);
   const marked=t=>t.mark||bookmarks(t).length;
@@ -156,10 +162,10 @@
 
 
   function remember(c,p){
-    const title=label(c)+' · '+c.title,url=new URL('index.html#bab/'+c.n+'/'+p.i,location.href).href;
-    const lesson={version:3,chapterId:c.n,partId:p.i,title,url,section:p.label,openedAt:Date.now()};
+    const title=label(c)+' · '+c.title,url=new URL('index.html#bab/'+c.id+'/'+p.i,location.href).href;
+    const lesson={version:4,chapterId:c.id,revision:c.revision,number:c.n,partId:p.i,title,url,section:p.label,openedAt:Date.now()};
     try{
-      localStorage.setItem('amy.lastLesson.v3',JSON.stringify(lesson));
+      localStorage.setItem('amy.lastLesson.v4',JSON.stringify(lesson));
       for(const [k,v] of Object.entries({title,url,section:p.label,time:lesson.openedAt}))localStorage.setItem('amy_last_opened_'+k,String(v));
     }catch{}
     try{
@@ -197,8 +203,7 @@
     const mark=!!(t.marks?.[part]||part===0&&t.mark);
     frame(label(c),returnQuiz?'kuis/'+c.n:'level/'+(c.level+1),'Level '+(c.level+1),
       ib('mark',mark?'Hapus penanda':'Tandai bagian','mark',mark)+ib('settings','Tampilan baca','layers'));
-    const policy=[44,45].includes(c.n)?'Contoh kandidat di naskah perlu dibedakan dari Mapping saat ini. Mesin menunggu retracement ke 50% body dan membatasi masa tunggu hingga tiga candle M5 tertutup.':
-      c.level===9?'Pendalaman ini untuk latihan. Aturan Mapping Live tetap sama.':'';
+    const policy='';
     main.innerHTML=`<span class="k">Bagian ${part+1} dari ${c.parts.length}</span>${bar(part+1,c.parts.length)}
       <h1>${esc(c.title)}</h1>${policy?'<p class="advice">'+policy+'</p>':''}
       <article>${md(p.text)}</article>
@@ -208,8 +213,6 @@
       if(!el.querySelector('a,button,li'))el.innerHTML=glossary.annotateTermsHtml(el.innerHTML)
         .replace(/\bXAU\/USD\b/,'<button class="acd-term-btn" data-glossary-term="xau">XAU/USD</button>');
     }
-    const first=$('article p')||$('article h2')||$('article');
-    first.insertAdjacentHTML(first===$('article')?'beforeend':'afterend',illustration(c.n,part));
     main.querySelectorAll('[data-sim]').forEach(simulate);
     const back=part?'bab/'+c.n+'/'+(part-1):c.n>1?'bab/'+(c.n-1)+'/'+(book[c.n-2].parts.length-1):null;
     nav.classList.add('reader-pair');
@@ -221,57 +224,30 @@
     remember(c,p);
     position(t.positions,part);
   }
-  const exercises={
-    38:['Harga masuk POI saat M5 berjalan lalu meninggalkan zona. Apakah kontak sudah terbukti?','Tunggu candle tertutup. Bandingkan high dan low lengkap dengan batas POI. Kontak saja belum mengizinkan entry.'],
-    40:['Untuk SELL, harga melewati swing high internal lalu close kembali di bawahnya. Bukti apa yang masih diperlukan?','Periksa batas jauh POI dan urutan kontak. Sweep hanya konteks. Cari MSS dan Displacement M5 yang sah.'],
-    41:['Dua LH sudah terlihat. Hanya LH pertama yang menghasilkan LL terkonfirmasi. Mana garis pemicu BUY?','Pilih LH pertama yang menghasilkan LL. Bekukan garis sebelum candle penembus muncul.'],
-    43:['Candle M5 pertama menyentuh POI dan menutup melewati garis pemicu. Apakah urutannya cukup?','Belum. Kontak harus terbukti pada candle tertutup lebih dulu. Periksa MSS dan Displacement sesudahnya.']
-  };
-  const stages={13:1,17:1,18:2,20:1,21:1,22:1,23:2,26:1,29:2,33:1,34:1,35:1,37:3,39:1,46:5,54:1,55:2,56:1,63:3};
-  function task(c){
-    if(c.practice)return c.practice;
-    const [q,a]=exercises[c.n];
-    return '## Uji keputusan M5\n'+q+'\n<details>\n<summary>Cocokkan alasanmu</summary>\n'+a+'\n</details>';
-  }
-  const chartRows=[[2453,2454,2451,2452],[2452,2458,2451,2457],[2457,2459,2455,2456],[2456,2457,2450,2451],[2451,2453,2449,2452]];
-  const windowKeys=['0,1|2,2','none','0,2|2,1'];
-  const chartReasons=['High J 2.454 di bawah low L 2.455. FVG BUY terbentuk pukul 15.45.','High M 2.457 melewati low K 2.451. Kedua rentang bertumpang tindih.','High N 2.453 di bawah low L 2.455. FVG SELL terbentuk pukul 16.15.'];
-  function visual(t){
-    const v=t.visual||={answers:[],pins:[],style:variant};
-    const i=v.answers.length;
-    if(i===3)return `<h2>Hasil chart · ${v.answers.filter(a=>a.ok).length}/3</h2>${v.answers.map((a,k)=>'<p class="'+(a.ok?'good':'bad')+'">'+(a.ok?'Tepat':'Periksa lagi')+' · '+chartReasons[k]+'</p>').join('')}`;
-    const rows=chartRows.slice(i,i+3),letters='JKLMN'.slice(i,i+3).split('');
-    const hint=v.style==='guided'?'<p class="advice">Bandingkan wick candle pertama dan ketiga. Perhatikan arah candle tengah.</p>':'';
-    const names=rows.flatMap((r,j)=>[1,2].map(k=>`<option value="${j},${k}">${letters[j]} · ${k===1?'High':'Low'} ${r[k].toLocaleString('id-ID')}</option>`));
-    return `<span class="k">XAU/USD · M15 · ${i+1}/3</span><h1>Temukan batas FVG</h1>
-      <p>Ketuk dua ujung wick atau pilih tanpa celah.</p>${candles(rows,letters,v.pins,[],true)}
-      <p aria-live="polite">${v.pins.map(([j,k])=>letters[j]+(k===1?' High ':' Low ')+rows[j][k].toLocaleString('id-ID')).join(' → ')||'Belum ada titik'}</p>
-      <div class="flex"><select aria-label="Pilih harga">${names}</select>${btn('addPin','Tambah','plain')}</div>
-      <div class="flex">${btn('undo','Urungkan','plain')}${btn('noGap','Tanpa celah','action')}</div>${hint}
-      ${i&&v.style!=='blind'?'<small>Jendela sebelumnya · '+(v.answers[i-1].ok?'Tepat. ':'Periksa lagi. ')+chartReasons[i-1]+'</small>':''}`;
-  }
   function practice(c,t){
     frame('Praktik','isi/'+c.n,tier(c),ib('note','Catatan','note'));
-    const withChart=c.n===30&&(!t.practiced||t.redo)&&!t.revealed;
-    const challenge=withChart?visual(t):'';
-    if(withChart&&t.visual.answers.length<3){
-      main.innerHTML=challenge;
-      nav.innerHTML=btn('checkPins','Kunci pilihan'+icon('arrow'),'action primary',t.visual.pins.length===2?'':'disabled');
-      return;
-    }
-    const sections=task(c).split(/(?=<details>)/);
-    const split=(stages[c.n]||0)+1;
-    const revealed=t.revealed||t.practiced&&!t.redo;
-    main.innerHTML=`${challenge}<article>${md(sections.slice(0,split).join(''))}</article>
-      <label>Jawaban dan alasanmu<textarea id="draft" placeholder="Tulis bukti dari contoh di atas…" ${revealed?'readonly':''}>${esc(t.draft??t.note??'')}</textarea></label>
-      ${revealed?`<section id="checklist"><h2>Bandingkan pekerjaanmu</h2><article>${md(sections.slice(split).join(''))}</article>
-        <label>Nilai mandiri · persentase bukti yang benar<input id="grade" inputmode="numeric" type="number" min="0" max="100" placeholder="0–100" value="${Number.isInteger(t.grade)?t.grade:''}"></label>
-        <small>Contoh 4 dari 5 = 80%. Di bawah 80%, ulangi bagian yang terlewat.</small>
-        ${btn('redo','Kerjakan ulang','textlink')}</section>`:'<small>Simpan keputusanmu sebelum melihat pembahasan.</small>'}
-      ${t.attempts?.length?'<details><summary>Riwayat praktik</summary>'+t.attempts.filter(Boolean).map(a=>'<p>'+esc(a.draft||'')+'</p><small>'+esc(gradeLine(a))+'</small>').join('')+'</details>':''}
+    const answers=t.practiceAnswers||={};
+    const locked=!!t.practiceLocked&&!t.redo;
+    const questions=c.practiceQuestions;
+    const choiceText=(q,value)=>q.options.find(o=>o.key===value)?.v||String(value??'—');
+    main.innerHTML=`<article>${md(c.practice)}</article>
+      <form id="practiceForm" autocomplete="off">
+        ${questions.map(q=>{
+          const value=answers[q.id];
+          const correct=AmyCourse.checkPractice(q,value);
+          const field=q.type==='number'?`<label>Jawaban (${esc(q.unit)})<input name="practice-${q.id}" data-practice="${q.id}" inputmode="decimal" placeholder="Masukkan angka" type="text" value="${esc(value??'')}" ${locked?'disabled':''} required></label>`:
+            q.options.map(o=>`<label class="option ${locked?o.key===q.answer?'good':o.key===value?'bad':'':''}"><b>${esc(o.key)}</b><span>${inline(o.v)}</span><input type="radio" name="practice-${q.id}" data-practice="${q.id}" value="${esc(o.key)}" ${o.key===value?'checked':''} ${locked?'disabled':''} required></label>`).join('');
+          return `<fieldset class="practice-question"><legend>${q.id}. ${inline(q.prompt)}</legend>
+             ${q.type==='chart'?'<div data-practice-chart="'+q.id+'">'+StudyVisual.chart(c.practiceRows,!locked)+'</div>':''}
+             ${field}
+             ${locked?`<p class="${correct?'good':'bad'}" role="status">${correct?'Tepat':'Jawaban tepat: '+esc(choiceText(q,q.answer))} · ${inline(q.reason)}</p>`:''}
+          </fieldset>`;
+        }).join('')}
+      </form>
+      ${locked?`<section id="checklist" class="panel"><h2>Hasil praktik: ${t.grade}%</h2><p>${t.practiced?'Lulus. Kamu bisa melanjutkan ke kuis.':'Belum mencapai 80%. Tinjau pembahasan dan kerjakan ulang.'}</p>${btn('redo','Kerjakan ulang','textlink')}</section>`:'<small>Jawab seluruh soal; kunci jawaban dan pembahasan muncul setelah kamu mengunci hasil.</small>'}
+      ${t.attempts?.length?'<details><summary>Riwayat praktik</summary>'+t.attempts.map(a=>'<p>'+esc(gradeLine(a))+'</p>').join('')+'</details>':''}
       ${c.lab?item(labLink(c.lab,c),icon('chart'),'Latihan chart tambahan',skills[c.lab]):''}`;
-    nav.innerHTML=ib('toc','Daftar isi','list')+(revealed?btn('grade','Selesai praktik'+icon('arrow')):btn('lock','Kunci jawaban'+icon('check')));
-    if(revealed&&t.revealed&&!t.practiced&&$('#checklist details'))$('#checklist details').open=true;
+    nav.innerHTML=ib('toc','Daftar isi','list')+(locked?(t.practiced?btn('grade','Lanjut ke kuis'+icon('arrow')):btn('redo','Ulangi praktik')):btn('lockPractice','Kunci jawaban'+icon('check')));
     position(t,'exercise');
   }
   function quiz(c,t){
@@ -301,7 +277,7 @@
   }
 
 
-  const gradeLine=t=>t.grade!=null?t.grade+'% · mandiri':t.practiced?'Tercatat':'Belum dinilai';
+  const gradeLine=t=>t.grade!=null?t.grade+'% · objektif':t.practiced?'Tercatat':'Belum dinilai';
   function result(c,t){
     frame('Hasil bab','isi/'+c.n,tier(c));
     const ok=complete(t),all=count(group(c.level))===group(c.level).length;
@@ -320,7 +296,7 @@
       ${previous?`<h2>Pembahasan kuis</h2>${c.questions.map(q=>`<details><summary class="${q.answer===previous.answers?.[q.id]?'good':'bad'}">Soal ${q.id} · ${q.answer===previous.answers?.[q.id]?'Benar':'Tinjau lagi'}</summary>
         ${md(q.prompt)}<p>Jawabanmu · ${esc(previous.answers?.[q.id]||'—')}</p>${md(q.reason)}
         ${link('bab/'+c.n+'/'+q.part,esc(c.parts[q.part].label),'textlink')}</details>`).join('')}
-        <article>${md(c.closing)}</article>${c.n===70?mentor('Berlanjut ke Level 10','Seri dasar 70 bab berakhir di sini. Bab 71–78 melanjutkan pendalaman hingga sistem profesional.'):''}`:''}
+        <article>${md(c.closing)}</article>${c.n===72?mentor('Berlanjut ke Level 10','Level 10 melanjutkan perkembangan kebiasaan dan sistem mandiri.'):''}`:''}
       ${btn('replay','Latih di Backtest','action')}
       ${item('latihan/'+c.n,icon('chart'),'Tinjau praktik')+item('bab/'+c.n+'/0',icon('book'),'Baca dari awal')}
       ${t.quizActive?link('kuis/'+c.n,'Lanjutkan kuis','textlink'):previous?btn('retry','Ulangi kuis','textlink'):''}`;
@@ -378,7 +354,7 @@
       ${bar(total,78)}<small>${read} dibaca · ${quiz} kuis lulus · ${book.filter(c=>get(c.n).practiced).length} praktik</small>
       ${total===78?link('tamat','Hasil akhir'):''}</section>
       ${weak?item(labLink(weak,book[references[weak]-1]),icon('focus'),'Perkuat '+skills[weak],Number(stats[weak].debt)+' koreksi tersisa'):redo?row(redo):!total?mentor('Mulai dari satu bab','Baca materinya, coba praktik, lalu jawab lima soal. Nilai akan muncul setelah ada hasil.'):''}
-      <h2>Pemahaman</h2><div class="panel">${['Teori · kuis terbaik','Visual · chart','Praktik · nilai mandiri','Keputusan · simulasi'].map((name,k)=>`<div class="flex"><span>${name}</span><b>${values[k]==null?'Belum dinilai':values[k]+'%'}</b></div>${bar(values[k]||0,100)}`).join('')}
+      <h2>Pemahaman</h2><div class="panel">${['Teori · kuis terbaik','Visual · chart','Praktik · hasil objektif','Keputusan · simulasi'].map((name,k)=>`<div class="flex"><span>${name}</span><b>${values[k]==null?'Belum dinilai':values[k]+'%'}</b></div>${bar(values[k]||0,100)}`).join('')}
       <b>Indeks belajar · ${ready?Math.round(index)+'%':'Belum dinilai'}</b>
       <small>Bobot 20% teori, 25% visual, 35% praktik dan 20% keputusan. Hanya hasil yang tersedia dihitung per kategori. Indeks membutuhkan empat kategori dan rata-rata praktik minimal 80%.</small></div>
       <details><summary>Rincian keterampilan</summary>${Object.keys(skills).map(id=>item(labLink(id,book[references[id]-1]),icon('chart'),skills[id],metrics(id))).join('')}</details>
@@ -417,6 +393,12 @@
         (t.note||t.mark?item('bab/'+c.n,icon('mark'),'Penanda dan catatan bab',esc(t.note||'')):'')+
         c.parts.filter(p=>t.marks?.[p.i]||t.notes?.[p.i]).map(p=>item('bab/'+c.n+'/'+p.i,icon(t.marks?.[p.i]?'mark':'note'),esc(p.label),esc(t.notes?.[p.i]||''))).join('');
     });
+    const archives=Object.entries(data.legacy||{}).map(([n,a])=>{
+      const e=a.evidence||{}, mapped=book.find(c=>c.id===a.lessonId);
+      return '<details><summary>Bab lama '+esc(n)+' · '+esc(a.title)+'</summary><p>Arsip riwayat: '+(e.read?'pernah dibaca':'belum selesai')+'; kuis terbaik '+esc(e.best??e.score??'—')+'/5.</p>'+
+      (mapped?link('bab/'+mapped.id+'/0','Baca materi baru','textlink'):'')+'</details>';
+    });
+    if(archives.length)entries.push('<h3>Riwayat kurikulum lama (tidak dihitung sebagai kelulusan baru)</h3>'+archives.join(''));
     sheet('Tersimpan',entries.join('')||'<p class="empty">Gunakan ikon penanda atau catatan saat membaca. Semuanya akan muncul di sini.</p>');
   }
   function showTerm(id){
@@ -473,33 +455,29 @@
       case 'nextPart':
         if(part<c.parts.length-1)go('bab/'+c.n+'/'+(part+1),true);
         else{t.read=true;go('latihan/'+c.n)}break;
-      case 'addPin':case 'undo':case 'pin':{
-        const v=t.visual;
-        if(key==='undo')v.pins.pop();
-        else{
-          const pin=(arg||$('main select').value).split(',').map(Number);
-          if(v.pins.length===2)v.pins=[];
-          if(!v.pins.some(p=>p.join()===pin.join()))v.pins.push(pin);
-        }
-        save();practice(c,t);break;
+      case 'pin':{
+        const chart=element.closest('[data-practice-chart]');
+        if(!chart||t.practiceLocked)return;
+        const qid=Number(chart.dataset.practiceChart);
+        const candidate=String.fromCharCode(65+Number(arg.split(',')[0]));
+        const input=document.querySelector('input[name="practice-'+qid+'"][value="'+candidate+'"]');
+        if(input){input.checked=true;(t.practiceAnswers||={})[qid]=candidate;save();}
+        break;
       }
-      case 'noGap':case 'checkPins':{
-        const v=t.visual,pick=key==='noGap'?'none':v.pins.map(p=>p.join()).sort().join('|');
-        v.answers.push({pick,ok:pick===windowKeys[v.answers.length]});v.pins=[];save();render();break;
+      case 'lockPractice':{
+        const form=$('#practiceForm');if(!form.reportValidity())return;
+        const values=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k.replace('practice-',''),v]));
+        if(c.practiceQuestions.some(q=>String(values[q.id]??'').trim()===''))return;
+        t.practiceAnswers=values;t.grade=AmyCourse.scorePractice(c,values);
+        t.practiceLocked=true;t.practiced=t.grade>=80;t.redo=false;
+        save();render();$('#checklist')?.scrollIntoView({block:'nearest'});break;
       }
-      case 'lock':
-        t.draft=$('#draft').value;
-        if(!t.draft.trim()){$('#draft').focus();return}
-        t.revealed=true;render();$('#checklist').scrollIntoView();break;
       case 'redo':
-        (t.attempts||=[]).push({draft:t.draft,grade:t.grade,visual:t.visual,at:Date.now()});
-        delete t.grade;delete t.visual;t.revealed=false;t.redo=true;t.draft='';render();break;
-      case 'grade':{
-        const input=$('#grade');
-        if(input.value===''||!input.checkValidity()){input.required=true;input.reportValidity();return}
-        t.grade=input.valueAsNumber;t.practiced=true;t.redo=false;t.revealed=true;
-        go((t.score!=null?'selesai/':'kuis/')+c.n);break;
-      }
+        (t.attempts||=[]).push({answers:{...t.practiceAnswers},grade:t.grade,at:Date.now()});
+        t.practiceAnswers={};delete t.grade;t.practiceLocked=false;t.practiced=false;t.redo=true;
+        delete t.exercise;render();break;
+      case 'grade':
+        if(t.practiced&&t.grade>=80&&t.practiceLocked)go((t.score!=null?'selesai/':'kuis/')+c.n);break;
       case 'answer':
         if(!t.choice||t.answers[t.question])break;
         t.answers[t.question]=t.choice;delete t.choice;t.reviewing=t.question;
@@ -517,9 +495,14 @@
   }
   function render(){
     persist();persist=()=>{};clearTimeout(scrollTimer);extras();
-    const [route,id,section,context]=location.hash.slice(1).split('/');
+    let [route,id,section,context]=location.hash.slice(1).split('/');
+    if(chapterRoutes.includes(route)&&/^\d+$/.test(id||'')){
+      const c=Store.fromLegacy(id);
+      if(c){id=c.id;section='0';context=undefined;history.replaceState({},'','#'+route+'/'+id+(route==='bab'?'/0':''))}
+      else {route='belajar';history.replaceState({},'','#belajar')}
+    }
     if(kind!==route)filter=0;
-    kind=route;current=['bab','isi','latihan','kuis','selesai'].includes(route)?book[+id-1]:null;returnQuiz=context==='soal';
+    kind=route;current=chapterRoutes.includes(route)?book.find(c=>c.id===id):null;returnQuiz=context==='soal';
     scrollTo(0,0);main.classList.remove('in');
     if(kind==='jalur')roadmap();
     else if(kind==='level'&&levels[+id-1])level(+id-1);
@@ -528,12 +511,12 @@
     else if(kind==='lulus'&&levels[+id-1])passedLevel(+id-1);
     else if(kind==='tamat')passedLevel(9,true);
     else if(current&&['bab','isi','latihan','kuis','selesai'].includes(kind)){
-      const c=current,t=data.chapters[c.n]||={answers:{},history:[],best:-1};
-      if(!returnQuiz&&kind!=='isi'){data.last=c.n;data.at=t.at=Date.now();t.visited=true;t.title=c.title}
+      const c=current,t=data.chapters[c.id]||=Store.newChapter(c);
+      if(!returnQuiz&&kind!=='isi'){data.last=c.n;data.lastId=c.id;data.at=t.at=Date.now();t.visited=true;t.title=c.title}
       if(kind==='isi')contents(c,t);
       if(kind==='bab')reader(c,t,section);
       if(kind==='latihan')practice(c,t);
-      if(kind==='kuis'&&t.score!=null&&!t.quizActive){kind='selesai';history.replaceState({},'','#selesai/'+c.n)}
+      if(kind==='kuis'&&t.score!=null&&!t.quizActive){kind='selesai';history.replaceState({},'','#selesai/'+c.id)}
       if(kind==='kuis')quiz(c,t);
       if(kind==='selesai')result(c,t);
     }else{kind='belajar';home()}
@@ -545,7 +528,15 @@
     main.innerHTML='<h1>Materi belum tersedia</h1><p>Paket bab belum lengkap. Progres tetap tersimpan.</p><button class="action primary">Coba lagi</button><a class="plain" href="../index.html?legacy=1">Buka arsip</a>';
     $('main button').onclick=()=>location.reload();return;
   }
-  try{snapshot=localStorage.getItem(Store.study);data=Store.load(localStorage)}
+  try{snapshot=localStorage.getItem(Store.study);data=Store.load(localStorage);
+    for(const c of book){const t=data.chapters[c.id];if(!t)continue;
+      t.history=(t.history||[]).filter(h=>c.questions.every(q=>h.answers?.[q.id])).map(h=>({...h,score:c.questions.filter(q=>h.answers[q.id]===q.answer).length}));
+      t.best=t.history.reduce((best,h)=>Math.max(best,h.score),-1);
+      if(t.score!=null)t.score=c.questions.filter(q=>t.answers?.[q.id]===q.answer).length;
+      if(t.practiceLocked){t.grade=AmyCourse.scorePractice(c,t.practiceAnswers||{});t.practiced=t.grade>=80&&c.practiceQuestions.every(q=>String(t.practiceAnswers?.[q.id]??'').trim()!=='');}
+      else t.practiced=false;
+    }
+  }
   catch{readOnly=true;data={last:1,chapters:{}};message('Data belum bisa dibaca. Mode sementara aktif agar data lama tetap aman.')}
   history.scrollRestoration='manual';
   document.addEventListener('click',e=>{
@@ -563,7 +554,7 @@
     const t=get(current.n);
     if(el.id==='chapterNote')t.note=el.value;
     else if(el.id==='partNote'){(t.notes||={})[part]=el.value;$('nav [data-do="note"]').classList.toggle('gold',!!el.value)}
-    else if(el.id==='draft')t.draft=el.value;
+    else if(el.dataset.practice){if(!t.practiceLocked)(t.practiceAnswers||={})[el.dataset.practice]=el.value;}
     else if(el.name==='answer'){t.choice=el.value;$('[data-do="answer"]').disabled=false}
     else return;
     later();

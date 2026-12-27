@@ -2038,3 +2038,6 @@ Sebelas halaman WebView memuat `luxury-glass.css` dan satu stylesheet modul. War
 ## 2026-12-26 · Keputusan integrasi lokal · pro.515
 
 Keputusan Navigator memakai snapshot candle tertutup. Tanggal sesi NY 17.00 dan waktu tampilan Makassar terpisah dari jam bursa lokal. Tidak mengubah RR. Indikator bersifat visual dan script ekspresi hanya menerima seri terbatas. Presence perlu persetujuan dan konfigurasi server.
+
+## 2026-12-27 — Academy pro.522
+Gunakan 78 bab dalam 10 level, identitas lesson semantik dan revisi. Kelulusan memerlukan membaca, praktik objektif minimal 80%, dan kuis minimal 4/5. Catatan/progres lama diarsipkan tanpa menyamakan mastery antar kurikulum. Android dan PWA tetap satu repo/sumber.

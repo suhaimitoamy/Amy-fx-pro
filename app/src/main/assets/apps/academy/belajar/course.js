@@ -1,8 +1,8 @@
 (function(root){
   "use strict";
   const pad = n => String(n).padStart(2, '0');
-  const levels = ['Fondasi trading','Market structure','Liquidity','Dealing range dan OTE','Point of Interest','Konfirmasi entry M5','Risiko dan pengelolaan posisi','Full trading model','Psikologi dan evaluasi','Pendalaman dan sistem profesional'];
-  const ends = [6,14,23,29,37,46,55,63,70,78];
+  const levels = ['Fondasi trading','Market structure','Liquidity','Dealing range dan bias','Point of Interest','Waktu dan konteks','Risiko dan pengelolaan posisi','Model eksekusi','Latihan dan evaluasi','Trader mandiri'];
+  const ends = [8,16,25,34,42,49,58,66,72,78];
   const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
   function formula(text){
     if(!text.startsWith('$$'))return text;
@@ -15,7 +15,7 @@
     .replace(/\*\*\*([^*\n]+)\*\*\*/g,'<strong><em>$1</em></strong>')
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_,label,href) => {
       const id = href.match(/^(?:\.\/)?(\d\d)-/);
-      return id && +id[1]<=book.length ? '<a href="#bab/'+Number(id[1])+'">'+label+'</a>' : label;
+      return id && +id[1]<=book.length ? '<a href="#bab/'+book[Number(id[1])-1].id+'">'+label+'</a>' : label;
     })
     .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>').replace(/`([^`]+)`/g,'<code>$1</code>');
   function renderText(text) {
@@ -23,7 +23,9 @@
     const out=[];
     for(let i=0;i<lines.length;i++){
       const line=lines[i].trim();
-      if(!line || line==='---') continue;
+      if(!line || line==='---' || line.startsWith('<!--')) continue;
+      if(line.startsWith('!chart ')){const rows=chartData(line);out.push(root.StudyVisual?.chart(rows)||'');continue;}
+      if(line.startsWith('!sim ')){out.push(root.StudyVisual?.demo(line.slice(5).trim())||'');continue;}
       if(['<details>','</details>'].includes(line)){out.push(line);continue}
       if(line.startsWith('<summary>')){out.push('<summary>'+inline(line.slice(9,-10))+'</summary>');continue}
       if(line.startsWith('|')){
@@ -45,139 +47,78 @@
     }
     return out.join('');
   }
-  const goals=[
-    'Kita mulai dari dua harga di layar. Coba lihat apa yang berubah saat kamu memilih BUY atau SELL.',
-    'Periksa harga pembukaan dan penutupan pada sisi Bid dan Ask.',
-    'Pertahankan lot, lalu ubah leverage. Kolom mana yang ikut berubah?',
-    'Tentukan jenis order dari arah dan posisi harga pemicu.',
-    'Tunjukkan OHLC dan bedakan candle berjalan dari candle tertutup.',
-    'Cocokkan jam WITA dan susun satu M15 dari tiga M5.',
-    'Bandingkan candle tengah dengan kedua tetangganya.',
-    'Kapan swing minor di sebelah kanan sudah bisa kita pastikan?',
-    'Hubungkan dua high, lalu dua low. Apa label untuk masing-masing?',
-    'Pisahkan tren yang jelas dari struktur yang masih bercampur.',
-    'Cari close yang melewati batas searah struktur.',
-    'Temukan swing yang menghasilkan ekstrem baru sebelum MSS.',
-    'Bandingkan wick, close dan bukti setelah break.',
-    'Hentikan keempat timeframe pada waktu yang sama dan baca perannya.',
-    'Bedakan harga yang terlihat dari dugaan tentang order.',
-    'Tandai BSL di atas high dan SSL di bawah low.',
-    'Periksa apakah dua ekstrem setara pada presisi harga yang sama.',
-    'Tandai PDH, PDL serta batas Asia yang sudah diketahui.',
-    'Pilih level yang berada di dalam range acuan.',
-    'Periksa kedua batas luar range. Mana yang masih utuh?',
-    'Amati reaksi dan kelanjutan setelah harga melewati level.',
-    'Coret liquidity yang sudah terambil sebelum memilih tujuan.',
-    'Ceritakan perjalanan dari IRL ke ERL dan alasan perubahan tujuan.',
-    'Pilih pasangan batas mayor M15 yang sudah diketahui.',
-    'Geser harga melewati EQ. Kapan lokasinya berubah?',
-    'Hubungkan impuls dengan break struktur yang tepat.',
-    'Tentukan arah pengukuran dan baca pita OTE.',
-    'Temukan asal dan ujung impuls yang mematahkan struktur.',
-    'Pisahkan pembatalan impuls dari patahnya range.',
-    'Coba bandingkan low candle pertama dengan high candle ketiga. Masih ada celah?',
-    'Telusuri dorongan kembali ke candle berlawanan yang relevan.',
-    'Hitung kunjungan sebelum menetapkan status zona.',
-    'Tandai bagian OB dan FVG yang benar-benar beririsan.',
-    'Nyalakan OTE setelah menentukan batas kandidat.',
-    'Periksa arah dan lokasi setiap kandidat terhadap bias.',
-    'Apakah pullback ini cukup untuk mengubah arah utama?',
-    'Pilih satu POI M15 dan jelaskan kapan area itu batal.',
-    'Bedakan lokasi harga sekarang dari konfirmasi M5.',
-    'Tentukan sentuhan pertama setelah zona dan range diketahui.',
-    'Bandingkan reaksi di dalam POI dengan dan tanpa sweep.',
-    'Temukan LH atau HL yang menjadi pemicu MSS minor.',
-    'Ukur body, proporsi dan wick pada candle penembus.',
-    'Susun waktu sentuhan dan close M5 sebelum menyimpulkan.',
-    'Uji jarak dan RR pada harga yang tersedia di tiket contoh.',
-    'Periksa kapan setiap kandidat retracement tersedia.',
-    'Jelaskan mengapa skenario batal, terlewat atau belum ada.',
-    'Tandai ekstrem yang membatalkan alasan entry.',
-    'Hitung buffer SL dengan ATR sebelum break.',
-    'Urutkan liquidity yang masih tersedia untuk TP1 dan TP2.',
-    'Hitung kembali risiko dan hasil net setelah biaya.',
-    'Uji dampak jarak SL terhadap ukuran posisi simulasi.',
-    'Periksa sisa volume setelah partial di TP1.',
-    'Di mana BE setelah memasukkan biaya?',
-    'Periksa swing dan close BOS sebelum memindahkan SL.',
-    'Periksa batas risiko dari riwayat sesi simulasi.',
-    'Sinkronkan H4 dan H1 sebelum menentukan bias.',
-    'Tandai batas range, lokasi dan tujuan yang masih tersedia.',
-    'Pilih satu POI M15 sebelum membuka pembanding.',
-    'Kunci urutan sentuhan, MSS dan Displacement M5.',
-    'Lengkapi tiket simulasi beserta syarat pembatalannya.',
-    'Kenali penghalang pertama dari berita, data dan batas risiko.',
-    'Mulai dengan chart kosong dan simpan alasan setiap tanda.',
-    'Kunci keputusan K, L dan M sebelum membuka hasilnya.',
-    'Nilai kualitas keputusan sebelum melihat hasil transaksi.',
-    'Bandingkan rencana awal dengan perubahan akibat FOMO.',
-    'Urutkan waktu dan ukuran transaksi setelah rugi.',
-    'Tunjukkan bukti yang tersedia saat rencana diubah.',
-    'Hubungkan catatan entry dan setiap partial dengan satu posisi.',
-    'Bandingkan distribusi hasil dan drawdown pada win rate yang sama.',
-    'Pisahkan transaksi, keputusan menunggu dan data tidak lengkap.',
-    'Telusuri fase AMD dalam satu rentang waktu.',
-    'Sesuaikan Killzone dengan tanggal dan waktu WITA.',
-    'Bandingkan dua aset pada waktu dan level yang sama.',
-    'Baca liquidity di balik bentuk pola chart.',
-    'Bedakan dana hidup dan modal dalam studi kasus scaling.',
-    'Periksa syarat evaluasi dan batas drawdown contoh akun.',
-    'Susun rutinitas sebelum, selama dan sesudah sesi.',
-    'Hubungkan kedua timeframe dan jelaskan kapan skenario batal.'
-  ];
-  const targets=[goals[5],goals[13],goals[22],goals[28],goals[36],goals[45],goals[54],goals[62],goals[69],goals[77]];
-  const labs={7:'tap',8:'tap',9:'structure',10:'structure',11:'structure',12:'structure',14:'structure',
-    15:'hunt',16:'hunt',17:'hunt',18:'hunt',19:'hunt',20:'hunt',21:'hunt',22:'hunt',23:'hunt',
-    24:'fib',25:'fib',26:'fib',27:'fib',28:'fib',29:'fib',30:'zone',32:'zone',33:'zone',34:'fib',
-    38:'replay',39:'replay',40:'replay',41:'replay',42:'replay',43:'replay',45:'replay',46:'replay',
-    47:'manage',49:'manage',52:'manage',53:'manage',54:'manage',56:'blind',57:'hunt',58:'zone',59:'replay',60:'blind',62:'blind',63:'blind'};
-  const skills={tap:'Menentukan swing',structure:'Menghubungkan struktur',zone:'Menandai FVG',hunt:'Menentukan Liquidity',
-    fib:'Menarik Fibonacci dan OTE',replay:'Keputusan M5',manage:'Kelola posisi',blind:'Bias H4 dan H1'};
-  const references={tap:7,structure:9,zone:30,hunt:22,fib:28,replay:59,manage:52,blind:56};
-  const subjects=['Harga dan akun','Struktur','Liquidity','Range dan OTE','POI','Konfirmasi M5','Manajemen posisi','Full model','Disiplin','Pendalaman'];
+  const goals=[];
+  const targets=['Pahami transaksi dan akun demo.','Baca swing, arah dan bukti break.','Peta lokasi likuiditas dan perubahan status.','Hubungkan range, posisi, bias dan narasi.','Nilai bentuk, lokasi dan status zona.','Gunakan waktu dan konteks tanpa memaksa entry.','Tentukan risiko sebelum volume dan kelola posisi.','Susun rencana eksekusi terukur.','Uji proses pada sampel dan data yang tersedia.','Bangun kebiasaan dan sistem mandiri.'];
+  const labs={5:'tap',9:'tap',10:'tap',11:'structure',12:'structure',13:'structure',14:'structure',15:'structure',17:'hunt',18:'hunt',19:'hunt',20:'hunt',21:'hunt',22:'hunt',23:'hunt',24:'hunt',25:'hunt',26:'fib',27:'fib',28:'fib',29:'fib',30:'fib',31:'fib',35:'zone',36:'zone',38:'zone',39:'zone',40:'zone',41:'zone',42:'zone',50:'manage',52:'manage',56:'manage',57:'manage',59:'blind',60:'replay',61:'replay',62:'replay',63:'replay',64:'replay',65:'replay',66:'blind',67:'blind',68:'blind'};
+  const skills={tap:'Menentukan swing',structure:'Menghubungkan struktur',zone:'Menandai FVG',hunt:'Menentukan Liquidity',fib:'Menarik Fibonacci dan OTE',replay:'Keputusan M5',manage:'Kelola posisi',blind:'Bias H4 dan H1'};
+  const references={tap:9,structure:13,zone:35,hunt:24,fib:29,replay:62,manage:56,blind:32};
+  const subjects=['Harga dan akun','Struktur','Liquidity','Range dan bias','POI','Waktu dan konteks','Manajemen posisi','Model eksekusi','Latihan dan evaluasi','Kemandirian'];
   const clean=t=>t.replace(/[*`]/g,'').replace(/^\d+\.\s*/,'');
   const book=[];
+  function chartData(text){
+    const line=text.split('\n').find(x=>x.startsWith('!chart '));
+    if(!line)return [];
+    const rows=line.slice(7).trim().split(/\s+/).map(x=>x.split('/').map(Number));
+    if(rows.some(r=>r.length!==4||!r.every(Number.isFinite)||r[1]<Math.max(r[0],r[3])||r[2]>Math.min(r[0],r[3])))throw Error('OHLC tidak valid');
+    return rows;
+  }
+  function questionBlock(text, mode, n){
+    const answerBlock=/<details>\s*<summary>[^]*?<\/summary>([^]*?)<\/details>/.exec(text);
+    if(!answerBlock)throw Error('Kunci '+mode+' Bab '+n+' belum lengkap');
+    const promptBlock=text.slice(0,answerBlock.index),reasonBlock=answerBlock[1];
+    const matches=[...promptBlock.matchAll(/^(\d+)\. (.+?) \| (.+)$/gm)];
+    const answers=[...reasonBlock.matchAll(/^(\d+)\. ([^·\n]+?) · (.+)$/gm)];
+    const rows=chartData(promptBlock);
+    let last=0;
+    const questions=matches.map((m,i)=>{
+      const [,id,prompt,raw]=m, key=answers[i]?.[2].trim(), a=/^([ABC])(?:\/(\d+))?$/.exec(key||'');
+      let options,answer,type='choice';
+      if(raw.startsWith('#')){type='number';answer=Number(key);options=[];if(!Number.isFinite(answer))throw Error('Kunci angka Bab '+n);}
+      else if(raw.startsWith('@')){type='chart';answer=key;options=rows.map((r,k)=>({key:String.fromCharCode(65+k),v:'Batang '+String.fromCharCode(65+k)+(raw==='@high'?' · High '+r[1]:raw==='@low'?' · Low '+r[2]:'')}));if(!options.some(o=>o.key===answer))throw Error('Kunci chart Bab '+n);}
+      else{options=raw.split(' | ').map((v,k)=>({key:String.fromCharCode(65+k),v:v.trim()}));answer=a?.[1];if(!options.some(o=>o.key===answer))throw Error('Kunci pilihan Bab '+n);}
+      if(+id!==i+1||+answers[i]?.[1]!==+id)throw Error('Urutan soal Bab '+n);
+      const before=promptBlock.slice(last,m.index).replace(/^## .*$/m,'').trim();last=m.index+m[0].length;
+      return {id:+id,prompt,options,answer,type,unit:type==='number'?raw.slice(1):'',reason:answers[i][3],part:Math.max(0,Number(a?.[2]||1)-1),before};
+    });
+    if(!questions.length||answers.length!==questions.length||mode==='quiz'&&(questions.length!==5||questions.some(q=>q.type!=='choice'||q.options.length!==3)))throw Error('Soal '+mode+' Bab '+n+' belum lengkap');
+    return {questions, intro:promptBlock.slice(0,matches[0].index).trim(), rows, closing:text.slice(answerBlock.index+answerBlock[0].length).trim()};
+  }
   function parse(text,n){
     const title=text.split('\n')[0].split(' · ').slice(1).join(' · ');
-    const body=text.slice(text.indexOf('\n',text.indexOf('[Belajar]'))).trim();
-    const ix=body.indexOf('## Uji paham');
-    const chapters=body.slice(0,ix).trim().split(/(?=^## )/m);
-    const practice=[38,40,41,43].includes(n)?'':chapters.pop();
+    const ident=text.match(/^<!-- ([a-z0-9-]+)@(\d+) -->$/m);
+    const goal=text.match(/^> (.+)$/m)?.[1]||'';
+    const practiceHeading=/^## (?:Ujian praktik|Praktik)(?:\s|$)/mi.exec(text),quizHeading=/^## Uji paham(?:\s|$)/mi.exec(text);
+    if(!ident||!practiceHeading||!quizHeading||quizHeading.index<=practiceHeading.index)throw Error('Struktur Bab '+pad(n));
+    const body=text.slice(text.indexOf('\n',text.indexOf(ident[0]))+1,practiceHeading.index).trim();
+    const practiceText=text.slice(practiceHeading.index,quizHeading.index), quizText=text.slice(quizHeading.index);
+    const exercise=questionBlock(practiceText,'praktik',n),quiz=questionBlock(quizText,'quiz',n);
+    const chapters=(body+(exercise.closing?'\n\n'+exercise.closing:'')).trim().split(/(?=^## )/m).map(x=>x.trim()).filter(Boolean);
     const parts=chapters.map((text,i)=>({text,label:clean(text.split('\n')[0].replace(/^## /,''))||'Pengantar',i}));
-    const quiz=body.slice(ix);
-    const pattern=/^\*\*([1-5])\.\*\* ([^\n]+)\s+(- \*\*A\.[\s\S]*?)<details>\s*<summary>.*?<\/summary>\s*(\*\*([ABC])\.\*\*[\s\S]*?)<\/details>/gm;
-    const questions=[];let pos=0;
-    for(const match of quiz.matchAll(pattern)){
-      const [,id,prompt,choices,reason,answer]=match;
-      const options=[...choices.matchAll(/^- \*\*([ABC])\.\*\* (.*)$/gm)].map(([,key,v])=>({key,v}));
-      const words=s=>new Set(clean(s).toLowerCase().match(/[a-z]{3,}/g)?.filter(w=>!['yang','dan','itu','dari','pada','ada','atau','untuk','dengan'].includes(w)));
-      const terms=words(prompt+' '+reason);
-      const score=p=>[...words(p.label+' '+p.text)].filter(t=>terms.has(t)).length;
-      const part=n===30?[0,2,2,4,0][id-1]:[...parts].sort((a,b)=>score(b)-score(a))[0].i;
-      questions.push({id:+id,prompt,options,reason,answer,part,before:quiz.slice(pos,match.index).replace(/^## Uji paham.*$/m,'').trim()});
-      pos=match.index+match[0].length;
-    }
-    if(!title||ix<0||!parts.length||questions.length!==5||questions.some((q,i)=>q.id!==i+1||q.options.map(o=>o.key).join('')!=='ABC'))throw Error('Periksa paket Bab '+pad(n));
-    return {n,title,level:ends.findIndex(end=>n<=end),parts,practice,questions,closing:quiz.slice(pos).trim(),goal:goals[n-1],lab:labs[n]};
+    if(!title||!parts.length)throw Error('Materi Bab '+pad(n));
+    quiz.questions.forEach(q=>q.part=Math.min(q.part,parts.length-1));
+    goals[n-1]=goal;
+    return {n,id:ident[1],revision:+ident[2],title,level:ends.findIndex(end=>n<=end),parts,practice:exercise.intro,practiceQuestions:exercise.questions,practiceRows:exercise.rows,questions:quiz.questions,closing:quiz.closing.replace(/<details>\s*<summary>Catatan untuk peninjau<\/summary>[^]*?<\/details>/gi,'').trim(),goal,lab:labs[n]};
   }
   function open(raw){
     if(!Array.isArray(raw)||raw.length!==78)throw Error('Materi belum lengkap.');
-    const decode=new TextDecoder();
-    book.length=0;
+    const decode=new TextDecoder();book.length=0;
     raw.forEach((v,i)=>book.push(parse(decode.decode(Uint8Array.from(atob(v),c=>c.charCodeAt(0))),i+1)));
+    if(new Set(book.map(c=>c.id)).size!==78)throw Error('Identitas materi ganda.');
     return book;
   }
+  const checkPractice=(q,value)=>q.type==='number'?String(value??'').trim()!==''&&Number.isFinite(Number(String(value).replace(',','.')))&&Math.abs(Number(String(value).replace(',','.'))-q.answer)<1e-6:value===q.answer;
+  const scorePractice=(c,answers)=>Math.round(c.practiceQuestions.filter(q=>checkPractice(q,answers[q.id])).length*100/c.practiceQuestions.length);
   const passed=t=>Math.max(t.best??-1,t.score??-1)>=4;
-  const complete=t=>!!(t.read&&t.practiced&&passed(t));
+  const complete=t=>!!(t.read&&t.practiced&&t.grade>=80&&passed(t));
   function next(c,t){
     if(t.pendingReview!=null)return ['bab/'+c.n+'/'+t.pendingReview,'Ulangi bagian '+(t.pendingReview+1)];
     if(t.quizActive)return ['kuis/'+c.n,'Lanjutkan kuis'];
-    if(t.redo||!t.practiced&&(t.draft||t.revealed||t.visual))return ['latihan/'+c.n,'Lanjutkan praktik'];
+    if(t.redo||!t.practiced&&(t.practiceAnswers||t.draft||t.revealed||t.visual))return ['latihan/'+c.n,'Lanjutkan praktik'];
     if(!t.read)return ['bab/'+c.n,t.visited?'Lanjutkan membaca':'Mulai belajar'];
     if(!t.practiced)return ['latihan/'+c.n,'Mulai praktik'];
     if(t.score!=null&&!passed(t))return ['selesai/'+c.n,'Tinjau kuis'];
     if(!passed(t))return ['kuis/'+c.n,'Mulai kuis'];
     return ['selesai/'+c.n,'Lihat hasil bab'];
   }
-  root.AmyCourse={goals,open,parse,book,levels,ends,targets,skills,subjects,references,passed,complete,next,esc,pad,inline,clean,renderText};
+  root.AmyCourse={goals,open,parse,book,levels,ends,targets,skills,subjects,references,passed,complete,next,esc,pad,inline,clean,renderText,chartData,checkPractice,scorePractice};
 })(globalThis);

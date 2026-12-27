@@ -6,10 +6,10 @@
   const chapter=Number.isInteger(id)&&id>0&&id<=78?id:59;
   const frames=['H4','H1','M15','M5'],options=['WAIT','NO TRADE','BUY','SELL'];
   const time=ts=>new Date((ts+28800)*1000).toISOString().slice(0,16).replace('T',' ')+' WITA';
-  const back='<a class="action" href="index.html#isi/'+chapter+'">Kembali ke Bab '+pad(chapter)+'</a>';
+  const back='<a class="action" href="index.html#isi/'+AmyStudyData.fromOrdinal(chapter).id+'">Kembali ke Bab '+pad(chapter)+'</a>';
   const lab='<a class="textlink" href="lab/index.html?from='+chapter+'#replay">Latihan M5 offline</a>';
   let store={},run={},sources=[],engine,payload,busy=false,readonly=false;
-  $('#return').href='index.html#isi/'+chapter;$('#return').textContent='Bab '+pad(chapter);
+  $('#return').href='index.html#isi/'+AmyStudyData.fromOrdinal(chapter).id;$('#return').textContent='Bab '+pad(chapter);
   function save(){
     if(readonly)return;
     try{

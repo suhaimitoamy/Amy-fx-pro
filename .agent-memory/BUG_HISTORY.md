@@ -692,3 +692,6 @@ Run 50504214779 gagal saat konfigurasi `:classpath` karena Maven Central mengemb
 ## 2026-12-26 · Perbaikan lokal menuju verifikasi perangkat · pro.515
 
 Alarm memerlukan sampel berwaktu. Penyebab notifikasi HP 3652 belum terbukti. Pemilihan objek chart ditangani pada pointer, PDH/PDL harus satu sesi, M1 dan H4 diperiksa sesuai interval, SIM menunggu hasil tulis, Actual dipertahankan per event, materi terakhir disimpan sebagai satu record.
+
+## 2026-12-27 — Pengingat Academy dan migrasi
+Pengingat tidak lagi mengandalkan nomor bab lama atau judul lama. Rute dan judul materi diselesaikan dari identitas semantik. Edisi lama diarsipkan tanpa memberi kelulusan baru yang salah.

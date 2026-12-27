@@ -1441,16 +1441,18 @@ class MainActivity : Activity() {
             val lesson=org.json.JSONObject(raw)
             val title=lesson.getString("title").trim()
             val at=lesson.getLong("openedAt")
-            val url=this@MainActivity.normalizeLocalUrl(lesson.getString("url")) ?: return false
-            val route=url.removePrefix(APP_ASSET_PREFIX)
-            if (title.isBlank() || !route.matches(Regex("apps/academy/belajar/index[.]html#bab/[1-9][0-9]*/[0-9]+")) ||
-                at !in 1L..(System.currentTimeMillis()+5000L)) return false
+            val url=this@MainActivity.normalizeLocalUrl(lesson.getString("url")) ?: return@runCatching false
+            val resolved=AcademyReminderRoute.resolve(mContext,url,lesson.optString("section"))
+            if (title.isBlank() || resolved==AcademyReminderRoute.fallback ||
+                at !in 1L..(System.currentTimeMillis()+5000L)) return@runCatching false
             val prefs=mContext.getSharedPreferences(LearningReminderWorker.PREFS,Context.MODE_PRIVATE)
             val old=prefs.getLong(LearningReminderWorker.KEY_LAST_TIME,0L)
-            if (old in (at+1)..(System.currentTimeMillis()+5000L) && prefs.getString(LearningReminderWorker.KEY_LAST_URL,"")?.contains("#bab/")==true) return false
-            val ok=prefs.edit().putString(LearningReminderWorker.KEY_LAST_TITLE,title)
-                .putString(LearningReminderWorker.KEY_LAST_URL,url)
-                .putString(LearningReminderWorker.KEY_LAST_SECTION,lesson.optString("section"))
+            if (old in (at+1)..(System.currentTimeMillis()+5000L) && prefs.getString(LearningReminderWorker.KEY_LAST_URL,"")?.contains("#bab/")==true) return@runCatching false
+            val previous=AcademyReminderRoute.read(mContext,prefs)
+            if(previous.current&&!resolved.current) return@runCatching false
+            val ok=prefs.edit().putString(LearningReminderWorker.KEY_LAST_TITLE,resolved.title)
+                .putString(LearningReminderWorker.KEY_LAST_URL,resolved.url)
+                .putString(LearningReminderWorker.KEY_LAST_SECTION,resolved.section)
                 .putLong(LearningReminderWorker.KEY_LAST_TIME,at).commit()
             if(ok) LearningReminderWorker.refreshActiveNotificationIfShowing(mContext)
             ok
@@ -1465,10 +1467,12 @@ class MainActivity : Activity() {
                     ?: return
                 if (!cleanUrl.startsWith(APP_ASSET_PREFIX+"apps/academy/") || cleanUrl.contains("..")) return
                 val prefs = mContext.getSharedPreferences(LearningReminderWorker.PREFS, Context.MODE_PRIVATE)
+                val resolved=AcademyReminderRoute.resolve(mContext,cleanUrl,section)
+                if(resolved==AcademyReminderRoute.fallback || (AcademyReminderRoute.read(mContext,prefs).current&&!resolved.current)) return
                 prefs.edit().apply {
-                    putString(LearningReminderWorker.KEY_LAST_TITLE, cleanTitle)
-                    putString(LearningReminderWorker.KEY_LAST_URL, cleanUrl)
-                    putString(LearningReminderWorker.KEY_LAST_SECTION, section?.trim().orEmpty())
+                    putString(LearningReminderWorker.KEY_LAST_TITLE, resolved.title)
+                    putString(LearningReminderWorker.KEY_LAST_URL, resolved.url)
+                    putString(LearningReminderWorker.KEY_LAST_SECTION, resolved.section)
                     putLong(LearningReminderWorker.KEY_LAST_TIME, System.currentTimeMillis())
                 }.apply()
                 LearningReminderWorker.refreshActiveNotificationIfShowing(mContext)
@@ -1538,9 +1542,10 @@ class MainActivity : Activity() {
                 val prefs = mContext.getSharedPreferences(LearningReminderWorker.PREFS, Context.MODE_PRIVATE)
                 val enabled = prefs.getBoolean(LearningReminderWorker.KEY_ENABLED, true)
                 val time = prefs.getString(LearningReminderWorker.KEY_TIME, "20:00") ?: "20:00"
-                val lastTitle = prefs.getString(LearningReminderWorker.KEY_LAST_TITLE, "") ?: ""
-                val lastUrl = prefs.getString(LearningReminderWorker.KEY_LAST_URL, "") ?: ""
-                val lastSection = prefs.getString(LearningReminderWorker.KEY_LAST_SECTION, "") ?: ""
+                val resolved=AcademyReminderRoute.read(mContext,prefs)
+                val lastTitle=resolved.title
+                val lastUrl=resolved.url
+                val lastSection=resolved.section
                 val lastTime = prefs.getLong(LearningReminderWorker.KEY_LAST_TIME, 0L)
                 JSONObject().apply {
                     put("enabled", enabled)
@@ -1559,15 +1564,14 @@ class MainActivity : Activity() {
         fun triggerLearningReminderNotification(): Boolean {
             return try {
                 val prefs = mContext.getSharedPreferences(LearningReminderWorker.PREFS, Context.MODE_PRIVATE)
-                val lastTitle = prefs.getString(LearningReminderWorker.KEY_LAST_TITLE, null)?.trim()
-                    ?: LearningReminderWorker.DEFAULT_LESSON_TITLE
-                val lastUrl = prefs.getString(LearningReminderWorker.KEY_LAST_URL, null)?.trim()
-                    ?: LearningReminderWorker.DEFAULT_LESSON_URL
+                val resolved=AcademyReminderRoute.read(mContext,prefs)
+                val lastTitle=resolved.title
+                val lastUrl=resolved.url
 
                 val title = "📚 Waktunya Tingkatkan Skill Trading-mu!"
                 val message = "Materi terakhir yang kamu pelajari: \"$lastTitle\". Yuk lanjutkan belajar sekarang!"
 
-                val section=prefs.getString(LearningReminderWorker.KEY_LAST_SECTION,"").orEmpty()
+                val section=resolved.section
                 showNotificationWithUrl(title, if(section.isBlank()) message else "$message · $section", lastUrl)
                 true
             } catch (e: Exception) {

@@ -96,13 +96,9 @@ class LearningReminderReceiver : BroadcastReceiver() {
                 return
             }
 
-            val lastTitle = prefs.getString(LearningReminderWorker.KEY_LAST_TITLE, null)?.trim()
-            val lastUrl = prefs.getString(LearningReminderWorker.KEY_LAST_URL, null)?.trim()
-
-            val resolvedTitle = if (!lastTitle.isNullOrBlank() && !lastUrl.isNullOrBlank())
-                    listOfNotNull(lastTitle, prefs.getString(LearningReminderWorker.KEY_LAST_SECTION,null)?.takeIf { it.isNotBlank() }).joinToString(" · ")
-                else LearningReminderWorker.DEFAULT_LESSON_TITLE
-            val resolvedUrl = if (!lastUrl.isNullOrBlank()) lastUrl else LearningReminderWorker.DEFAULT_LESSON_URL
+            val lesson = AcademyReminderRoute.read(context, prefs)
+            val resolvedTitle = lesson.display
+            val resolvedUrl = lesson.url
 
             val title = "📚 Waktunya Tingkatkan Skill Trading-mu!"
             val message = "Materi terakhir yang kamu pelajari: \"$resolvedTitle\". Yuk lanjutkan belajar sekarang! (Jadwal: $slotTimeStr)"

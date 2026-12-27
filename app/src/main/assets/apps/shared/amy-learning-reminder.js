@@ -16,8 +16,29 @@
     afternoon: { enabled: true, time: '13:00', label: 'Siang' },
     night: { enabled: true, time: '20:00', label: 'Malam' }
   };
-  var DEFAULT_TITLE = 'Fondasi ICT & Market Structure Dasar';
-  var DEFAULT_URL = 'https://appassets.androidplatform.net/assets/apps/academy/index.html';
+  var DEFAULT_TITLE = 'Academy · mulai belajar';
+  var DEFAULT_URL = (function(){
+    try { var url=new URL(global.location.href), i=url.pathname.indexOf('/assets/');
+      if(i>=0) return url.origin+url.pathname.slice(0,i)+'/assets/apps/academy/belajar/index.html';
+      return new URL('apps/academy/belajar/index.html',global.document?.baseURI||url).href;
+    } catch (_) { return 'https://appassets.androidplatform.net/assets/apps/academy/belajar/index.html'; }
+  })();
+  function resolveLesson(record) {
+    const cat=global.AmyAcademyCatalog;
+    if(!cat||!record||typeof record.url!=='string')return null;
+    const base='apps/academy/belajar/index.html#bab/';
+    const match=record.url.match(/(?:^|\/)apps\/academy\/belajar\/index\.html#bab\/([a-z0-9-]+)(?:\/(\d+))?$/);
+    if(!match||/(?:\.\.|%2e|\\)/i.test(record.url))return null;
+    const numeric=/^\d+$/.test(match[1]);
+    const id=numeric?cat.legacy[match[1]]?.id:match[1];
+    const c=cat.chapters.find(x=>x.id===id);
+    if(!c)return null;
+    const current=!numeric&&(!record.revision||record.revision===c.revision);
+    const part=current?Number(match[2]||0):0;
+    return {version:4,chapterId:c.id,revision:c.revision,number:c.n,partId:part,
+      title:'Bab '+String(c.n).padStart(2,'0')+' · '+c.title,url:DEFAULT_URL+'#bab/'+c.id+'/'+part,
+      section:current?record.section||'':'',openedAt:Number(record.openedAt)||0};
+  }
   var WITA_TIMEZONE = 'Asia/Makassar';
 
   function getWitaTimeHHMM() {
@@ -90,7 +111,8 @@
 
       // Last studied lesson details from Academy reading history
       var lastRead = readJson('amy_academy_last_read_v2', null);
-      const canonical=readJson('amy.lastLesson.v3',null);
+      const canonical=readJson('amy.lastLesson.v4',null);
+      const previous=readJson('amy.lastLesson.v3',null);
       const opened={title:localStorage.getItem('amy_last_opened_title'),url:localStorage.getItem('amy_last_opened_url'),
         openedAt:Number(localStorage.getItem('amy_last_opened_time')),section:localStorage.getItem('amy_last_opened_section')};
       let nativeConfig={};
@@ -99,15 +121,14 @@
       if(nativeConfig.time) time=nativeConfig.time;
       const native={title:nativeConfig.lastTitle,url:nativeConfig.lastUrl,section:nativeConfig.lastSection,openedAt:Number(nativeConfig.lastTime)};
       const legacy={title:lastRead?.title,url:lastRead?.path,section:lastRead?.section,openedAt:Number(lastRead?.updatedAt)};
-      const valid=x=>x?.title && x.openedAt>0 && x.openedAt<=Date.now()+5000 && typeof x.url==='string' &&
-        !/(?:\.\.|%2e|\\)/i.test(x.url) &&
-        /^(?:(?:https:\/\/appassets\.androidplatform\.net\/assets\/|file:\/\/\/android_asset\/|\/?assets\/)?(?:\/?apps\/academy\/)?)(?:index\.html#ch=[1-9]\d*|belajar\/index\.html#bab\/[1-9]\d*\/\d+|(?:modul|bagian)-[\w-]+\/[\w.-]+\.html)$/.test(x.url);
-      const all=[canonical,native,opened,legacy].filter(valid).sort((x,y)=>y.openedAt-x.openedAt);
-      const best=all.find(x=>x.url.includes('#bab/'))||all[0];
+      const candidates=[canonical,native,previous,opened,legacy].filter(x=>x?.openedAt>0&&x.openedAt<=Date.now()+5000);
+      const current=candidates.filter(x=>/#bab\/[a-z][a-z0-9-]*\//.test(x.url||'')).map(resolveLesson).filter(Boolean);
+      const migrated=candidates.map(resolveLesson).filter(Boolean);
+      const best=(current.length?current:migrated).sort((x,y)=>y.openedAt-x.openedAt)[0];
       const lastTitle=best?.title||DEFAULT_TITLE,lastUrl=best?.url||DEFAULT_URL;
       const lastSection=best?.section||'', lastTime=best?.openedAt||0;
-      if(best && best!==native && (!valid(native)||lastTime>native.openedAt)){
-        try{global.Android?.recordOpenedLessonV3?.(JSON.stringify({...best,version:3}))}catch(_){}
+      if(best&&(!native.url||native.url!==lastUrl||native.title!==lastTitle||native.section!==lastSection)){
+        try{global.Android?.recordOpenedLessonV3?.(JSON.stringify(best))}catch(_){}
       }
 
       var lastTimeText = 'Belum ada riwayat belajar';
@@ -150,7 +171,7 @@
 
       if (global.Android && typeof global.Android.saveLearningReminderConfig === 'function') {
         try {
-          global.Android.saveLearningReminderConfig(Boolean(enabled), timeString);
+          global.Android.saveLearningReminderConfig(Boolean(enabled && activeTimes.length), timeString);
         } catch (e) {
           console.warn('Android saveLearningReminderConfig failed', e);
         }
@@ -221,8 +242,8 @@
       };
     },
 
-    triggerReminderNotification: function () {
-      var notif = this.formatNotification();
+    triggerReminderNotification: function (customTitle,customTime) {
+      var notif = this.formatNotification(customTitle,customTime);
 
       // Native notification route
       if (global.Android && typeof global.Android.triggerLearningReminderNotification === 'function') {
@@ -245,10 +266,11 @@
       // Browser Notification fallback
       if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
         try {
-          new Notification(notif.title, {
+          var note=new Notification(notif.title, {
             body: notif.message,
             icon: '/favicon.ico'
           });
+          note.onclick=()=>{global.location.href=notif.url;note.close();};
           return true;
         } catch (_) {}
       }

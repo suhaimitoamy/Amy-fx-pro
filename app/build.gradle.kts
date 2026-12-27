@@ -41,7 +41,7 @@ val packageAcademy by tasks.registering {
             val body = file.readText().replace("\r\n", "\n")
             require(body.startsWith("# Bab " + prefix.take(2)) && body.contains("## Uji paham"))
             val lesson = body.substringBeforeLast("<details>\n<summary>Catatan untuk")
-            require(lesson.length < body.length)
+            require(Regex("<!-- [a-z0-9-]+@[0-9]+ -->").containsMatchIn(lesson))
             val encoded = Base64.getEncoder().encodeToString(lesson.toByteArray(Charsets.UTF_8))
             "'" + encoded + "'"
         }
@@ -61,8 +61,8 @@ android {
         applicationId = configuredApplicationId
         minSdk = 26
         targetSdk = 35
-        versionCode = (System.getenv("AMYFX_VERSION_CODE")?.toIntOrNull() ?: 950521)
-        versionName = System.getenv("AMYFX_VERSION_NAME") ?: "2.0.0-pro.521"
+        versionCode = (System.getenv("AMYFX_VERSION_CODE")?.toIntOrNull() ?: 950522)
+        versionName = System.getenv("AMYFX_VERSION_NAME") ?: "2.0.0-pro.522"
         manifestPlaceholders["appLabel"] = configuredAppLabel
         manifestPlaceholders["amyFxScheme"] = configuredUriScheme
         buildConfigField("String", "UPDATE_MANIFEST_URL", buildConfigString(configuredUpdateManifestUrl))

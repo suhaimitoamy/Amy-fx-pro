@@ -733,3 +733,6 @@ Academy pro.501 membuka Belajar, Praktik dan Progres untuk Bab 01–58. Tersedia
 ## 2026-12-26 · Pekerjaan lokal belum dirilis · pro.515
 
 Panel indikator Live/Replay, reminder pasar, statistik instalasi opt-in, navigasi Academy dan sinkronisasi SIM. Lihat tests/amy-integration-515.test.mjs. Belum ada perubahan versi atau aktivasi produksi.
+
+## 2026-12-27 — Academy pro.522
+Naskah 78 bab ditulis ulang bergaya mentor, 319 bagian, 378 praktik dan 390 kuis. Ilustrasi chart, simulasi, navigasi, pengingat, dan penyimpanan progres diselaraskan; koreksi Work High (kunci, distraktor dan kasus blind) diterapkan oleh Dot.

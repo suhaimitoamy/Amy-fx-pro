@@ -1,82 +1,33 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-
-const source = readFileSync('app/src/main/assets/apps/shared/amy-learning-reminder.js', 'utf8');
-
-function createReminderContext(initialStorage = {}, androidMock = null) {
-  const storage = new Map(Object.entries(initialStorage));
-  const localStorageMock = {
-    getItem: key => storage.has(key) ? storage.get(key) : null,
-    setItem: (key, val) => storage.set(key, String(val)),
-    removeItem: key => storage.delete(key)
-  };
-
-  const context = {
-    localStorage: localStorageMock,
-    document: { readyState: 'complete', addEventListener: () => {} },
-    window: {},
-    console,
-    Android: androidMock
-  };
-  context.global = context;
-  context.window = context;
-  vm.createContext(context);
-  vm.runInContext(source, context);
-  return context.AmyLearningReminder;
+const source=readFileSync('app/src/main/assets/apps/shared/amy-learning-reminder.js','utf8');
+const catalog=readFileSync('app/src/main/assets/apps/shared/academy-catalog.js','utf8');
+const path='https://appassets.androidplatform.net/assets/apps/academy/belajar/index.html';
+const now=Date.now();
+function create(initial={},android=null,href='https://appassets.androidplatform.net/assets/index.html',baseURI=href){
+ const storage=new Map(Object.entries(initial));
+ const c={URL,Date,Intl,console,location:{href},document:{readyState:'complete',baseURI,addEventListener(){}},
+  localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v))},Android:android};
+ c.window=c;vm.runInNewContext(catalog,c);vm.runInNewContext(source,c);
+ return c.AmyLearningReminder;
 }
-
-test('Item 1.77: native SharedPreferences overrides stale localStorage lesson when native has newer timestamp', () => {
-  const staleData = JSON.stringify({
-    title: 'Materi Lama 2025',
-    path: 'modul-1/lesson-old.html',
-    updatedAt: 1700000000000
-  });
-
-  const androidMock = {
-    getLearningReminderConfig: () => JSON.stringify({
-      enabled: true,
-      time: '20:30',
-      lastTitle: 'Materi Baru Terkini 2026',
-      lastUrl: 'modul-9/lesson-fresh.html',
-      lastTime: 1790000000000
-    })
-  };
-
-  const reminder = createReminderContext({
-    'amy_academy_last_read_v2': staleData
-  }, androidMock);
-
-  const config = reminder.getConfig();
-  assert.equal(config.lastTitle, 'Materi Baru Terkini 2026', 'Must adopt newer native title');
-  assert.equal(config.lastUrl, 'modul-9/lesson-fresh.html', 'Must adopt newer native url');
-  assert.equal(config.time, '20:30');
-  assert.equal(config.lastTime, 1790000000000);
+test('Old numeric route maps to new topic, does not reuse wrong section or title',()=>{
+ const r=create({'amy.lastLesson.v3':JSON.stringify({title:'Bab 7 lama',url:path+'#bab/7/3',section:'Bagian lama',openedAt:now-1000})});
+ const cfg=r.getConfig();assert.match(cfg.lastTitle,/Bab 09 · .*swing/);assert.equal(cfg.lastUrl,path+'#bab/swing/0');assert.equal(cfg.lastSection,'');
 });
-
-test('Item 1.77: preserves localStorage when native timestamp is older', () => {
-  const freshLocalData = JSON.stringify({
-    title: 'Materi Fresh Local 2026',
-    path: 'modul-10/fresh.html',
-    updatedAt: 1795000000000
-  });
-
-  const androidMock = {
-    getLearningReminderConfig: () => JSON.stringify({
-      enabled: true,
-      time: '20:00',
-      lastTitle: 'Materi Lama Native',
-      lastUrl: 'modul-1/old.html',
-      lastTime: 1790000000000
-    })
-  };
-
-  const reminder = createReminderContext({
-    'amy_academy_last_read_v2': freshLocalData
-  }, androidMock);
-
-  const config = reminder.getConfig();
-  assert.equal(config.lastTitle, 'Materi Fresh Local 2026', 'Must keep newer local title');
-  assert.equal(config.lastUrl, 'modul-10/fresh.html');
+test('New topic wins over later legacy reads; native and current canonical timestamp are respected',()=>{
+ const a={getLearningReminderConfig:()=>JSON.stringify({enabled:true,time:'20:30',lastTitle:'Judul usang',lastUrl:path+'#bab/7/3',lastTime:now-10})};
+ const r=create({'amy.lastLesson.v4':JSON.stringify({title:'old',url:path+'#bab/lot-margin/1',revision:1,section:'Margin',openedAt:now-50})},a);
+ assert.match(r.getConfig().lastTitle,/Bab 03 · Lot/);assert.equal(r.getConfig().lastUrl,path+'#bab/lot-margin/1');assert.equal(r.getConfig().time,'20:30');
+ const native={getLearningReminderConfig:()=>JSON.stringify({enabled:true,time:'20:30',lastTitle:'native',lastUrl:path+'#bab/swing/1',lastSection:'Swing',lastTime:now-1})};
+ assert.equal(create({'amy.lastLesson.v4':JSON.stringify({url:path+'#bab/lot-margin/1',openedAt:now-50})},native).getConfig().lastUrl,path+'#bab/swing/1');
+});
+test('PWA URL retains repository and assets base path; stale archived pages cannot become reminder',()=>{
+ const host='https://example.github.io/Amy-fx-pro/';
+ const r=create({'amy.lastLesson.v4':JSON.stringify({url:host+'assets/apps/academy/belajar/index.html#bab/swing/1',openedAt:now-1})},null,host,host+'assets/');
+ assert.equal(r.getConfig().lastUrl,host+'assets/apps/academy/belajar/index.html#bab/swing/1');
+ const old=create({'amy_last_opened_title':'materi lama','amy_last_opened_url':path.replace('belajar/index.html','modul-1/old.html'),'amy_last_opened_time':String(now-1)});
+ assert.equal(old.getConfig().lastTitle,'Academy · mulai belajar');assert.equal(old.getConfig().lastUrl,path);
 });

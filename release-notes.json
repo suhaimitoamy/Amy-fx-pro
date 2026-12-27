@@ -1,4 +1,9 @@
 {
+  "2.0.0-pro.522": [
+    "Academy diperbarui menjadi 78 bab dalam 10 level dengan penjelasan bergaya mentor, latihan objektif, dan kuis berpenjelasan.",
+    "Navigasi bagian, contoh chart ilustratif, simulasi interaktif, serta evaluasi praktik dan kuis diperbarui.",
+    "Pengingat belajar mengarah ke materi terbaru; progres, catatan dan penanda edisi lama tetap tersedia sebagai arsip."
+  ],
   "2.0.0-pro.521": [
     "Android dan iOS/PWA memakai satu sumber kode Amy FX Pro; satu workflow menghasilkan APK dan artefak web dari commit yang sama.",
     "PWA menggunakan adapter browser, layanan Web Push dan pembaruan service worker terpisah dari Android.",
