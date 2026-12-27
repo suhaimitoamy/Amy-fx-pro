@@ -69,7 +69,7 @@ test('PWA guest access works with config online and offline without creating a s
   assert.equal(auth.isAuthenticated(),false);
   assert.equal(auth.openLogin(),false);
   assert.equal(stored.size,0);
-  assert.deepEqual(calls,['https://example.test/Amy-fx-pro/pwa-config.json']);
+  assert.deepEqual(calls,[]); // build-time config: no guest startup wait
  }
 });
 

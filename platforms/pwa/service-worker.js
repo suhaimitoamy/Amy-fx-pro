@@ -10,51 +10,17 @@ const BASE_URL = new URL('./', self.location.href);
 const BASE_PATH = BASE_URL.pathname.endsWith('/') ? BASE_URL.pathname : `${BASE_URL.pathname}/`;
 const appUrl = path => new URL(path, BASE_URL).href;
 
-const SHELL = [
-  appUrl('./'),
-  appUrl('index.html'),
-  appUrl('offline.html'),
-  appUrl('manifest.webmanifest'),
-  appUrl('pwa-config.json'),
-  appUrl('platform-adapter.js'),
-  appUrl('member-auth.js'),
-  appUrl('pwa-bootstrap.js'),
-  appUrl('pwa-live-price-bridge.js'),
-  appUrl('pwa-update-bridge.js'),
-  appUrl('pwa-navigation.js'),
-  appUrl('pwa-market-reminders.js'),
-  appUrl('pwa-push-test.js'),
-  appUrl('icons/amy-fx.svg'),
-  appUrl('icons/amy-fx-maskable.svg'),
-  appUrl('icons/amy-fx-180.png'),
-  appUrl('icons/amy-fx-192.png'),
-  appUrl('icons/amy-fx-512.png'),
-  appUrl('assets/styles.css'),
-  appUrl('assets/app.js'),
-  appUrl('assets/app-version.js'),
-  appUrl('assets/index.html'),
-  appUrl('assets/apps/academy/belajar/index.html'),
-  appUrl('assets/apps/academy/belajar/chapters.js'),
-  appUrl('assets/apps/shared/academy-catalog.js'),
-  appUrl('assets/apps/shared/academy-catalog.json'),
-  appUrl('assets/apps/shared/academy-store.js'),
-  appUrl('assets/apps/academy/belajar/course.js'),
-  appUrl('assets/apps/academy/belajar/reader.js'),
-  appUrl('assets/apps/academy/belajar/reader.css'),
-  appUrl('assets/apps/academy/belajar/visual.js'),
-  appUrl('assets/apps/shared/amy-learning-reminder.js'),
-  appUrl('assets/apps/mapping/index.html'),
-  appUrl('assets/apps/market-intel/index.html'),
-  appUrl('assets/apps/journal/index.html'),
-  appUrl('assets/apps/academy/index.html'),
-  appUrl('assets/apps/shared/market-intelligence.css'),
-  appUrl('assets/apps/shared/market-intelligence.js')
-];
+// Exact public files from this release. Dynamic data and personal storage are
+// never looked up by this new cache policy.
+const PUBLIC_FILES = [];
+const publicFiles = new Set(PUBLIC_FILES);
+const SHELL = ['index.html','offline.html','manifest.webmanifest','platform-adapter.js',
+  'member-auth.js','pwa-bootstrap.js','pwa-navigation.js','pwa-push-test.js'].map(appUrl);
 
 async function precacheIndividually() {
   const cache = await caches.open(SHELL_CACHE);
   await Promise.allSettled(SHELL.map(async (url) => {
-    const request = new Request(url, { cache: 'reload' });
+    const request = new Request(url, { cache: 'reload', credentials: 'omit' });
     const response = await fetch(request);
     if (response.ok) await cache.put(request, response);
   }));
@@ -117,70 +83,45 @@ async function networkFirst(request, cacheName, timeoutMs) {
   }
 }
 
-async function staleWhileRevalidate(request, cacheName) {
-  const cache = await caches.open(cacheName);
-  const cached = await cache.match(request);
-  const update = fetch(request).then(response => {
-    if (response && (response.ok || response.type === 'opaque')) {
-      cache.put(request, response.clone()).catch(() => {});
-    }
-    return response;
-  }).catch(() => null);
-  return cached || update || fetch(request);
+function publicPath(url) {
+  if (url.origin !== BASE_URL.origin || !url.pathname.startsWith(BASE_PATH)) return null;
+  let relative = url.pathname.slice(BASE_PATH.length);
+  if (!relative || relative.endsWith('/')) relative += 'index.html';
+  return publicFiles.has(relative) ? relative : null;
 }
 
-function isRootNavigation(url) {
-  const path = url.pathname.replace(/index\.html$/, '');
-  return path === BASE_PATH || path === BASE_PATH.replace(/\/$/, '');
-}
-
-async function withPwaScripts(response, request) {
-  if (!response || !response.ok) return response;
-  const contentType = response.headers.get('content-type') || '';
-  if (!contentType.includes('text/html')) return response;
-
+async function publicCacheFirst(relative, event) {
+  const key = appUrl(relative);
+  let cache;
   try {
-    const url = new URL(request.url);
-    const html = await response.clone().text();
-    const scripts = [];
-
-    if (!isRootNavigation(url) && !html.includes('pwa-navigation.js')) {
-      scripts.push(`<script src="${appUrl('pwa-navigation.js')}"></script>`);
-    }
-    if (!html.includes('pwa-push-test.js')) {
-      scripts.push(`<script src="${appUrl('pwa-push-test.js')}"></script>`);
-    }
-    if (!scripts.length) return response;
-
-    const injection = scripts.join('');
-    const body = html.includes('</body>')
-      ? html.replace('</body>', `${injection}</body>`)
-      : `${html}${injection}`;
-    const headers = new Headers(response.headers);
-    headers.delete('content-length');
-    headers.delete('content-encoding');
-    headers.delete('etag');
-
-    return new Response(body, {
-      status: response.status,
-      statusText: response.statusText,
-      headers
-    });
-  } catch (_) {
-    return response;
+    cache = await caches.open(relative.endsWith('.html') ? SHELL_CACHE : STATIC_CACHE);
+    const cached = await cache.match(key);
+    if (cached) return cached;
+    // An install may have already downloaded the small public shell.
+    const shell = await caches.open(SHELL_CACHE);
+    const installed = await shell.match(key);
+    if (installed) return installed;
+  } catch (_) { /* Storage disabled/full: load directly from network. */ }
+  const response = await fetch(key, {cache:'reload', credentials:'omit'});
+  if (cache && response.ok && !response.redirected) {
+    // Do not wait for a full download/cache write before the browser renders.
+    event.waitUntil(cache.put(key, response.clone()).catch(() => {}));
   }
+  return response;
 }
 
-async function handleNavigation(request) {
-  let response;
+async function handleNavigation(request, relative, event) {
   try {
-    response = await networkFirst(request, SHELL_CACHE, 6500);
+    // Only known build pages are cacheable. Unknown paths keep their real 404.
+    return relative ? await publicCacheFirst(relative, event) : await fetch(request);
   } catch (_) {
-    const cache = await caches.open(SHELL_CACHE);
-    response = (await cache.match(request)) ||
-      (await cache.match(appUrl('offline.html')));
+    try {
+      const cache = await caches.open(SHELL_CACHE);
+      const offline = await cache.match(appUrl('offline.html'));
+      if (offline) return offline;
+    } catch (_) {}
+    return new Response('Koneksi terputus.', {status:503});
   }
-  return withPwaScripts(response, request);
 }
 
 self.addEventListener('fetch', event => {
@@ -189,8 +130,10 @@ self.addEventListener('fetch', event => {
 
   const url = new URL(request.url);
 
+  if (request.headers.has('Authorization')) return;
+
   if (request.mode === 'navigate' && url.origin === self.location.origin && url.pathname.startsWith(BASE_PATH)) {
-    event.respondWith(handleNavigation(request));
+    event.respondWith(handleNavigation(request, publicPath(url), event));
     return;
   }
 
@@ -201,7 +144,7 @@ self.addEventListener('fetch', event => {
   }
 
   // Authenticated data and provider responses must not be saved in a shared cache.
-  if (request.headers.has('Authorization') || url.hostname.endsWith('.supabase.co')) {
+  if (url.hostname.endsWith('.supabase.co')) {
     event.respondWith(fetch(request));return;
   }
   if (isDataRequest(url)) {
@@ -209,8 +152,9 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  if (url.origin === self.location.origin && url.pathname.startsWith(BASE_PATH) && isStaticAsset(request, url)) {
-    event.respondWith(networkFirst(request, STATIC_CACHE, 10000).catch(()=>fetch(request)));
+  const relative = publicPath(url);
+  if (relative && isStaticAsset(request, url)) {
+    event.respondWith(publicCacheFirst(relative, event));
   }
 });
 

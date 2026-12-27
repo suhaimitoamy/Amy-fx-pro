@@ -160,7 +160,6 @@
         updateViaCache: 'none'
       });
       watchRegistration(registration);
-      window.setTimeout(function () { registration.update().catch(function () {}); }, 1500);
       return registration;
     } catch (error) {
       console.error('Amy FX service worker gagal didaftarkan', error);
@@ -403,8 +402,11 @@
   window.addEventListener('offline', function () { toast('Koneksi terputus. Data cache tetap dapat digunakan.', 'error'); });
 
   let refreshing = false;
+  let hasController = Boolean(navigator.serviceWorker?.controller);
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('controllerchange', function () {
+      // The first installation must not reload a page the user just opened.
+      if (!hasController) { hasController = true; return; }
       if (refreshing) return;
       refreshing = true;
       location.reload();

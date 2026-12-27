@@ -704,3 +704,8 @@ Audit 11.510 snapshot Februari/Juni 2026 (arsip historis Dukascopy, bukan feed p
 - Work reproduced the pro.523 missing footer after opening interactive simulations: visual.js called spec[6], but the six-element specification has its calculator at index 5. The exception stopped reader.js before nav creation and progress recording.
 - Fixed calculator selection and guarded local output for malformed values or calculator exceptions; reader creates navigation and records the lesson before initializing sliders, then restores scroll. Existing lesson IDs, content, grades, bookmarks, notes and reminders unchanged.
 - Regression executes 319 sections across 78 chapters, initializes and moves all 18 sliders through min/mid/max, verifies previous/next, invalid input recovery, lesson recording, quiz return and practice. Real Android/iOS visual and update receipt not yet observed.
+
+## 2026-12-27 — PWA navigation and loading only
+- Beranda no longer shows a blocking transition overlay; pageshow clears a restored overlay. PWA guest startup reads the current build's public configuration without waiting for a network fetch.
+- Public assets and known static pages use release-scoped cache-first; initial SW install fetches only a small shell and does not force a first-install reload. Update manifest and live/authorized provider traffic remain outside the public asset cache. Android sources, version, personal data and public video configuration unchanged.
+- Device-specific network speed and physical iOS behavior still require user verification.

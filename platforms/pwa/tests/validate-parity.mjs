@@ -11,7 +11,7 @@ const read=p=>fs.readFileSync(p);
 const meta=JSON.parse(read('assets/amyfx-source.json'));
 assert.equal(execFileSync('git',['-C',repo,'rev-parse','HEAD'],{encoding:'utf8'}).trim(),meta.commit);
 const files=execFileSync('git',['-C',repo,'ls-files','-z','app/src/main/assets'],{encoding:'utf8',maxBuffer:10*1024*1024}).split('\0').filter(Boolean).map(x=>x.slice('app/src/main/assets/'.length));
-const expectedOverlay=new Set(['update-checker.js','app-version.js','app.js','apps/academy/trading-practice/assets/js/indicator-studio.js','apps/journal/app.js','apps/journal/amy-journal-final-fix.js','apps/academy/assets/js/auth.js','apps/shared/market-preferences.js','apps/shared/amyfx-universal-nav.js']);
+const expectedOverlay=new Set(['update-checker.js','app-version.js','app.js','apps/academy/trading-practice/assets/js/indicator-studio.js','apps/journal/app.js','apps/journal/amy-journal-final-fix.js','apps/academy/assets/js/auth.js','apps/shared/market-preferences.js','apps/shared/amyfx-universal-nav.js','apps/shared/amyfx-loading.js']);
 let compared=0;
 for(const rel of files){
  if(rel.endsWith('.html')||expectedOverlay.has(rel))continue;

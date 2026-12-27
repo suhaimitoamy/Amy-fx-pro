@@ -15,7 +15,8 @@
     webPushEnabled: false
   };
 
-  let config = CONFIG_FALLBACK;
+  const RELEASE_CONFIG = null; // populated from the public config by build-pwa.mjs
+  let config = RELEASE_CONFIG ? { ...CONFIG_FALLBACK, ...RELEASE_CONFIG } : CONFIG_FALLBACK;
   let session = readSession();
   let currentUser = session?.user || null;
   let readyResolve;
@@ -43,6 +44,7 @@
   }
 
   async function loadConfig() {
+    if (RELEASE_CONFIG) { window.AMYFX_PWA_CONFIG = config; return config; }
     try {
       const response = await fetch(CONFIG_URL, { cache: 'no-store' });
       if (response.ok) config = { ...CONFIG_FALLBACK, ...(await response.json()) };

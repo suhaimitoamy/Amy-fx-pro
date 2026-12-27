@@ -47,6 +47,10 @@ function overlayHtml(text,prefix,{home=false,base=false}={}){
   ].filter(Boolean).join('\n');
   let html=actual.replace(/<head(?:\s[^>]*?)?>/i,m=>m+'\n<!-- PWA platform overlay -->\n'+head+'\n');
   if(html===actual)throw Error('Missing HTML head');
+  // Inject these at build time so navigation behaves the same before SW control,
+  // after a cold launch, and on cached pages.
+  const endScripts=['pwa-navigation.js','pwa-push-test.js'].filter(x=>!html.includes(x)).map(x=>`<script defer src="${prefix}${x}"></script>`).join('');
+  html=html.replace(/<\/body>/i,endScripts+'</body>');
   if(home)html=html.replace(/<title>[^<]*<\/title>/i,'<title>Amy FX Pro · PWA</title>');
   return html.split(/\r?\n/).map(line=>line.replace(/[ \t]+$/,'')).join('\n');
 }
@@ -87,7 +91,12 @@ try{
   // Pro implementations remain identical, with narrow web-only adapters.
   patch('app-version.js',t=>t.replace(/window\.AmyFXUpdateManifestUrl = [^;]+;/,'window.AmyFXUpdateManifestUrl = null;').replaceAll('Amy FX Pro · v','Amy FX Pro PWA · v'));
   patch('apps/shared/market-preferences.js',t=>t.replace('function mount(host){','function mount(host){\n    if(window.AmyPlatform?.isPWA && window.AmyPwaMarketHours)return window.AmyPwaMarketHours.mount(host);'));
-  patch('app.js',t=>t.replace('location.assign(project.target)','location.assign(new URL(project.target,document.baseURI).href)'));
+  patch('app.js',t=>t.replace("      showLoadingOverlay();\n      setTimeout(() => location.assign(project.target), 100);", "      location.assign(new URL(project.target,document.baseURI).href);"));
+  // A document restored from browser history must never retain a navigation spinner.
+  patch('apps/shared/amyfx-loading.js',t=>t.replace('  window.AmyFXLoading =', "  window.addEventListener('pageshow', () => stop());\n  window.AmyFXLoading ="));
+  // Configuration is part of this same public build, not a network prerequisite.
+  const auth=path.join(temp,'member-auth.js');
+  write(auth,read(auth).replace('const RELEASE_CONFIG = null;', 'const RELEASE_CONFIG = '+JSON.stringify(JSON.parse(read(path.join(temp,'pwa-config.json'))))+';'));
   patch('apps/academy/trading-practice/assets/js/indicator-studio.js',t=>t.replace("job.id==='custom'&&root.Android&&!root.Android.hasSandboxedIndicators?.()","job.id==='custom'&&root.Android&&!root.AmyPlatform?.isPWA&&!root.Android.hasSandboxedIndicators?.()"));
   // Pages is hosted under a repository path, not the domain root. Keep Android
   // unchanged and fix both the actual Journal popstate guard and header back.
@@ -121,7 +130,12 @@ try{
   write(path.join(staging,'amyfx-source.json'),JSON.stringify({repository:'suhaimitoamy/Amy-fx-pro',branch,commit:sha,version:name,versionCode:Number(code),academyChapters:chapterCount,strategy:'pro-parity-with-pwa-runtime-overlay'},null,2)+'\n');
   write(path.join(temp,'index.html'),rootHtml);
   const worker=path.join(temp,'service-worker.js');
-  write(worker,read(worker).replace(/const VERSION = ['"][^'"]+['"];/,`const VERSION = 'amyfx-${sha.slice(0,12)}-pro-pwa-v2';`));
+  const publicFiles=walk(temp).map(f=>path.relative(temp,f).split(path.sep).map(encodeURIComponent).join('/'))
+    .filter(f=>/\.(html|css|js|mjs|png|jpe?g|gif|svg|webp|ico|woff2?|ttf|otf|json|txt|pine|webmanifest)$/i.test(f))
+    .filter(f=>!['service-worker.js','update.json','assets/amyfx-source.json'].includes(f)).sort();
+  write(worker,read(worker)
+    .replace(/const VERSION = ['"][^'"]+['"];/,`const VERSION = 'amyfx-${sha.slice(0,12)}-pro-pwa-v3';`)
+    .replace('const PUBLIC_FILES = [];','const PUBLIC_FILES = '+JSON.stringify(publicFiles)+';'));
   const manifest={version:name,versionCode:Number(code),platform:'pwa',sourceCommit:sha,updateChannel:'service-worker'};
   write(path.join(temp,'update.json'),JSON.stringify(manifest,null,2)+'\n');
   // Replace only a generated output, and only after the complete new build is ready.
