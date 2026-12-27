@@ -3207,6 +3207,7 @@ document.addEventListener('DOMContentLoaded', () => {
           ghPrivacyBadge.textContent = '';
         }
       }
+      if (ghAutoToggle) ghAutoToggle.checked = Boolean(cfg.autoSync);
       if (ghDisconnectBtn) {
         ghDisconnectBtn.hidden = !(cfg.token || cfg.connected);
       }
@@ -3267,12 +3268,18 @@ document.addEventListener('DOMContentLoaded', () => {
         showToast('Isi Token PAT dan tes koneksi dulu.');
         return;
       }
-      ghSyncApi.saveConfig({
+      const saved = ghSyncApi.saveConfig({
         repo: ghRepoInput?.value || current.repo,
         branch: ghBranchInput?.value || current.branch,
         token: tokenNow,
         autoSync: wantOn
       });
+      if (wantOn && !saved.autoSync) {
+        ghAutoToggle.checked = false;
+        setGhFeedback('Tes koneksi ke repositori Private terlebih dahulu.', 'is-error');
+        showToast('Auto-Sync diblokir sampai repo Private terverifikasi.');
+        return;
+      }
       if (!wantOn) ghSyncApi.cancelAutoSync?.();
       setGhFeedback(wantOn ? 'Auto-Sync aktif (jeda 5 detik setelah perubahan Jurnal/Catatan).' : 'Auto-Sync nonaktif.', wantOn ? 'is-ok' : '');
       showToast(wantOn ? 'Auto-Sync GitHub diaktifkan.' : 'Auto-Sync GitHub dinonaktifkan.');

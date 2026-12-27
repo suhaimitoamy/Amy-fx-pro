@@ -713,3 +713,14 @@ Audit 11.510 snapshot Februari/Juni 2026 (arsip historis Dukascopy, bukan feed p
 ## 2026-12-27 — PWA update banner
 - Mobile screenshot confirmed the assistant FAB overlapping Perbarui (assistant z-index 2147483640 above banner 2147482500).
 - PWA banner now uses the highest stacking level and temporarily hides the FAB while visible. Update activation handles a worker that has already activated, prevents duplicate taps, shows progress, and permits retry on delay. Android unchanged.
+
+## 2026-12-27 — Audit pro.524: follow-up 2–7 (local)
+- Production Vercel was still pro.519. Release must target the newly approved commit, not redeploy the stale build.
+- Private journal GitHub backup now requires verified private repo and fresh consent for legacy autosync; recheck visibility before reading or writing snapshots. Public video sharing and local records are unchanged.
+- Legacy public candle-refresh RPC retired locally, preserving its signature and unrelated cron statements; private non-writing NY-session comparison added. Isolated SQL tests passed; no production migration or market data write.
+- Replay lists actual release archive coverage, source and gaps; September 2026 ZIP imported successfully (36,716 M1). Official coverage through September only at audit time.
+- Guest PWA notifications require explicit consent, per-installation ownership and isolated public news delivery; existing account notifications preserved. Local RLS/ownership tests passed; real delivery not yet tested.
+- Removed redundant floating navigation when native back exists and corrected generic holiday greeting false positive in Focus Gold.
+- Local verification: 262 regression files, 28 PWA tests, 8 entrypoints and 128 assets passed. No production deployment, push, or version bump in this step.
+
+- Rilis disetujui 27 Desember 2026; tiga migrasi terpasang, pembatasan RPC dan RLS guest terverifikasi; fungsi guest, register dan delivery berstatus ACTIVE. API edge mengembalikan HTTP 402 karena batas egress; guest flag dinonaktifkan sementara, tidak ada upgrade/biaya atau push uji nyata. Data Dukascopy dan simulasi sintetis tidak dimasukkan Cloud.

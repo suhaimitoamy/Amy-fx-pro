@@ -95,3 +95,9 @@ test('all SM News posts are kept while relevance only gates notifications', asyn
   assert.match(syncSource, /isRelevantNews\(row\.text_original \|\| row\.text_indonesian \|\| ''\)/);
   assert.match(syncSource, /getNewsImpact\(post\.text\)/);
 });
+
+test('holiday greetings are excluded but actual market holiday news is retained', () => {
+  assert.equal(isRelevantNews('Merry Christmas! Wishing peace, joy and good health. Warmest regards.'), false);
+  assert.equal(isRelevantNews('Selamat Natal! Semoga semua merayakan dengan damai, kedamaian dan kebahagiaan.'), false);
+  assert.equal(isRelevantNews('Merry Christmas: Gold and Treasury markets close early today.'), true);
+});

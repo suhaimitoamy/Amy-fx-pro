@@ -105,19 +105,22 @@ const GOLD_CORE_KEYWORDS = [
   'gold', 'xau', 'emas', 'bullion', 'fed', 'fomc', 'powell', 'warsh',
   'inflation', 'inflasi', 'cpi', 'pce', 'ppi', 'treasury', 'yield', 'obligasi',
   'dxy', 'dollar', 'dolar', 'nfp', 'payroll', 'jobless', 'unemployment', 'klaim pengangguran',
-  'war', 'perang', 'geopolit', 'iran', 'israel', 'hormuz', 'russia', 'rusia', 'ukraine', 'ukraina',
-  'putin', 'gencatan senjata', 'ceasefire', 'nuklir', 'nuclear', 'serangan', 'attack', 'strike',
-  'rudal', 'missile', 'safe haven', 'central bank', 'bank sentral', 'suku bunga', 'interest rate',
-  'rate cut', 'rate hike', 'tariff', 'tarif', 'sanctions', 'sanksi', 'oil', 'minyak', 'brent', 'opec',
+  'war', 'wars', 'perang', 'geopolit', 'iran', 'israel', 'hormuz', 'russia', 'rusia', 'ukraine', 'ukraina',
+  'putin', 'gencatan senjata', 'ceasefire', 'nuklir', 'nuclear', 'serangan', 'attack', 'attacks', 'strike', 'strikes',
+  'rudal', 'missile', 'missiles', 'safe haven', 'central bank', 'bank sentral', 'suku bunga', 'interest rate',
+  'rate cut', 'rate hike', 'tariff', 'tariffs', 'tarif', 'sanctions', 'sanksi', 'oil', 'minyak', 'brent', 'opec',
   'gdp', 'pdb', 'retail sales', 'pmi', 'recession', 'resesi', 'sofr', 'financing rate'
 ];
 
 function isNewsRelevantForGold(item) {
   if (!item) return false;
   const text = `${item.text || ''} ${item.textOriginal || ''}`.toLowerCase();
-  const hasCoreKeyword = GOLD_CORE_KEYWORDS.some(kw => text.includes(kw));
+  const words = ' ' + text.replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+  const hasCoreKeyword = GOLD_CORE_KEYWORDS.some(kw => words.includes(' ' + kw + ' ')) ||
+    /\bgeopolit(?:ik|ical|ics)\b/i.test(text);
   if (isStockNoise(text) && !hasCoreKeyword) return false;
   if (hasCoreKeyword) return true;
+  if (/\b(?:merry christmas|selamat natal|happy new year|selamat tahun baru|season.s greetings)\b/i.test(text)) return false;
   return item.relevant === true && !isStockNoise(text);
 }
 

@@ -1,4 +1,10 @@
 {
+  "2.0.0-pro.525": [
+    "Cloud Sync pribadi memverifikasi repository privat dan meminta persetujuan ulang untuk autosync lama. Sinkronisasi video publik tetap terpisah.",
+    "Candle Replay menampilkan cakupan arsip, bulan tersedia, asal data dan gap historis sesuai sumber.",
+    "PWA memperbaiki navigasi yang bertumpuk. Infrastruktur Web Push guest disiapkan; aktivasi menunggu pemulihan kuota layanan Supabase.",
+    "Filter Focus Gold diperbaiki agar ucapan hari raya umum tidak dianggap sebagai berita pasar. Pembacaan konteks market tetap tanpa sinyal setup otomatis."
+  ],
   "2.0.0-pro.524": [
     "Memperbaiki tombol Sebelumnya dan Berikutnya yang hilang pada materi Academy dengan simulasi interaktif.",
     "Seluruh 18 simulasi kini memperbarui hasil saat slider digeser; navigasi tetap tersedia jika simulasi gagal.",

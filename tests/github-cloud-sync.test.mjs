@@ -256,14 +256,15 @@ test('error handling for 401 unauthorized and debounced scheduleAutoSync behavio
   assert.match(res401.error, /401/);
 
   // Auto-sync OFF by default -> scheduleAutoSync returns false
-  Sync.saveConfig({ connected: true, token: 'good_tok', autoSync: false }, storage);
+  Sync.saveConfig({ connected: true, token: 'good_tok', isPrivate: true, autoSync: false }, storage);
   assert.equal(Sync.scheduleAutoSync('journal', { delayMs: 20, storage }), false);
 
   // Auto-sync ON -> debounces rapid calls into a single push
-  Sync.saveConfig({ connected: true, token: 'good_tok', autoSync: true }, storage);
+  Sync.saveConfig({ connected: true, token: 'good_tok', isPrivate: true, autoSync: true }, storage);
   let putCalls = 0;
   const mockDebounceFetch = async (url, init = {}) => {
     const method = (init.method || 'GET').toUpperCase();
+    if (method === 'GET' && !url.includes('/contents/')) return {ok:true,status:200,json:async()=>({private:true})};
     if (method === 'GET') return { ok: false, status: 404, json: async () => ({}) };
     if (method === 'PUT') {
       putCalls += 1;
@@ -371,3 +372,44 @@ test('GitHub Cloud Sync persists and union-merges Mapping Reaction & POI History
   assert.ok(restored.dailyArchive['2026-05-10'], 'must merge remote archived date');
 });
 
+
+test('public, changed-visibility and unverifiable repositories never receive private journal payloads', async () => {
+  for (const mode of ['public', 'changed', 'unverified']) {
+    const storage = createMemoryStorage({'tradingLibraryManager.journals.v1': JSON.stringify([{id:'synthetic-only'}])});
+    Sync.saveConfig({repo:'fixture/backup',token:'test-only',connected:true,isPrivate:true,autoSync:true},storage);
+    let metadataCalls=0, contentCalls=0, putCalls=0;
+    const fetchImpl=async(url,opts={})=>{
+      if (!url.includes('/contents/') && !url.includes('/branches/')) {
+        metadataCalls++;
+        if (mode==='unverified') return {ok:false,status:403,json:async()=>({})};
+        return {ok:true,status:200,json:async()=>({private:mode==='changed' && metadataCalls===1})};
+      }
+      if (opts.method==='PUT') putCalls++;
+      else contentCalls++;
+      return {ok:false,status:404,json:async()=>({})};
+    };
+    const result=await Sync.pushToCloud({fetchImpl,storage,openDb:async()=>null});
+    assert.equal(result.ok,false,mode);
+    assert.equal(putCalls,0,mode);
+    if(mode!=='changed') assert.equal(contentCalls,0,mode);
+    else assert.equal(metadataCalls,2);
+    assert.equal(JSON.parse(storage.getItem('tradingLibraryManager.journals.v1'))[0].id,'synthetic-only');
+  }
+  const storage=createMemoryStorage();
+  const connected = await Sync.testConnection({repo:'fixture/public',token:'test-only'},{
+    storage,fetchImpl:async()=>({ok:true,status:200,json:async()=>({private:false})})
+  });
+  assert.equal(connected.ok,false);
+  assert.equal(Sync.loadConfig(storage).connected,false);
+  assert.equal(Sync.loadConfig(storage).autoSync,false);
+});
+
+test('old auto-sync setting cannot recreate a deleted backup without explicit re-enable',()=>{
+ const storage=createMemoryStorage({amy_github_sync_config_v1:JSON.stringify({repo:'fixture/private',token:'test-only',isPrivate:true,connected:true,autoSync:true,deviceId:'fixture'})});
+ assert.equal(Sync.loadConfig(storage).autoSync,false);
+ assert.equal(Sync.scheduleAutoSync('journal',{storage}),false);
+ const confirmed=Sync.saveConfig({autoSync:true},storage);
+ assert.equal(confirmed.privateSyncConsentVersion,1);
+ assert.equal(Sync.loadConfig(storage).autoSync,true);
+ Sync.cancelAutoSync();
+});

@@ -17,15 +17,14 @@
     return (n / (1024 * 1024)).toFixed(1) + ' MB';
   }
 
-  function dateYm(ts) {
+  function dayLabel(ts) {
     var v = Number(ts || 0);
-    if (!v) return '—';
-    return new Date(v * 1000).toISOString().slice(0, 7);
+    return v ? new Date(v * 1000).toISOString().slice(0, 10) : '—';
   }
 
   function optionLabel(item) {
     if (item && item.sampleOnly) return item.label || 'Sample · Jan 2025';
-    return dateYm(item.start) + ' · ' + Number(item.rowCount || 0).toLocaleString('id-ID') + ' bar M1' + (item.repairedAudited ? ' · audited' : '');
+    return dayLabel(item.start) + ' — ' + dayLabel(item.end || item.start) + ' · ' + Number(item.rowCount || 0).toLocaleString('id-ID') + ' bar M1' + (item.repairedAudited ? ' · audited' : '');
   }
 
   function mount(options) {
@@ -50,12 +49,24 @@
     var closeBtn = document.getElementById('closeDataManager');
     var manifest = null;
     var pendingDeletePackId = null;
+    if (installBtn) installBtn.disabled = true;
 
     function setStatus(node, msg, isError, isSuccess) {
       if (!node) return;
       node.textContent = msg;
       node.classList.toggle('error', Boolean(isError));
       node.classList.toggle('success', !isError && Boolean(isSuccess));
+    }
+
+    var monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+    function coverageLabel(year, items) {
+      var months = items.map(function (item) { return Number(item.month); });
+      var available = monthNames.filter(function (_, i) { return months.indexOf(i + 1) !== -1; });
+      var missing = monthNames.filter(function (_, i) { return months.indexOf(i + 1) === -1; });
+      return year + ': ' + available.length + '/12 arsip bulan tersedia (' + available.join(', ') + ').' +
+        (missing.length ? ' Belum tersedia: ' + missing.join(', ') + '. Bisa impor lokal jika memiliki data.' : '') +
+        ' Rentang tanggal aktual terlihat setelah arsip dipasang; katalog tidak menjamin data satu bulan penuh.';
     }
 
     function updateMonths() {
@@ -71,12 +82,15 @@
         });
         var allOpt = document.createElement('option');
         allOpt.value = 'ALL';
-        allOpt.textContent = 'Semua Bulan ' + y + ' (' + manifest[y].length + ' pack bertahap)';
+        allOpt.textContent = 'Semua bulan tersedia ' + y + ' (' + manifest[y].length + ' pack bertahap)';
         monthSelect.appendChild(allOpt);
+        if (installBtn) installBtn.disabled = false;
+        setStatus(cloudStatus, coverageLabel(y, manifest[y]), false);
       } else {
         var opt0 = document.createElement('option');
         opt0.value = 'ALL';
-        opt0.textContent = 'Memuat daftar bulan…';
+        opt0.textContent = 'Belum ada daftar bulan';
+        if (installBtn) installBtn.disabled = true;
         monthSelect.appendChild(opt0);
       }
     }
@@ -85,7 +99,7 @@
       try {
         manifest = await provider.loadCloudManifest();
         if (manifest) {
-          var years = Object.keys(manifest).sort(function (a, b) { return Number(b) - Number(a); });
+          var years = Object.keys(manifest).filter(function (year) { return /^\d{4}$/.test(year) && Array.isArray(manifest[year]) && manifest[year].length; }).sort(function (a, b) { return Number(b) - Number(a); });
           if (yearSelect && years.length) {
             var prev = yearSelect.value;
             yearSelect.innerHTML = years.map(function (y) {
@@ -95,9 +109,10 @@
             if (years.includes(prev)) yearSelect.value = prev;
           }
           updateMonths();
-          setStatus(cloudStatus, 'Cloud siap (2019–2026 XAU/USD M1 audited). Pilih bulan lalu pasang.', false, false);
+
         } else {
-          setStatus(cloudStatus, 'Daftar cloud belum dapat dijangkau. Cek koneksi atau gunakan impor lokal.', true);
+          updateMonths();
+          setStatus(cloudStatus, 'Daftar cloud belum dapat dijangkau. Buka kembali katalog untuk mencoba lagi, atau impor lokal.', true);
         }
       } catch (err) {
         setStatus(cloudStatus, 'Cloud offline: ' + (err && err.message || 'gagal memuat manifest'), true);
@@ -123,7 +138,7 @@
         return '<div class="bt-pack-row' + (isSelected ? ' is-active' : '') + '">' +
           '<div class="bt-pack-meta">' +
             '<strong>' + escapeHtml(optionLabel(item)) + '</strong>' +
-            '<span>' + escapeHtml(item.fileName || item.source || '') + ' · ' + formatBytes(item.size) + '</span>' +
+            '<span>' + escapeHtml(item.fileName || item.source || '') + ' · ' + formatBytes(item.size) + (item.provenance ? ' · ' + escapeHtml(item.provenance) : '') + '</span>' +
           '</div>' +
           '<div class="bt-pack-actions">' +
             '<button type="button" class="bt-btn-sm" data-use-pack="' + escapeHtml(item.id) + '">' + (isSelected ? 'Aktif' : 'Pakai') + '</button>' +
@@ -153,6 +168,7 @@
           var targetId = results[0] ? results[0].id : null;
           await onDatasetChanged(targetId);
         } catch (err) {
+          try { await renderPacks(); } catch (_) {} // Keep completed monthly packs visible even if a later download fails.
           setStatus(cloudStatus, 'Gagal: ' + (err && err.message || 'unduhan gagal'), true);
         } finally {
           installBtn.disabled = false;
@@ -234,7 +250,7 @@
     function open() {
       pendingDeletePackId = null;
       renderPacks();
-      if (!manifest) loadManifest();
+      loadManifest();
       if (typeof dialog.showModal === 'function' && !dialog.open) dialog.showModal();
       else dialog.setAttribute('open', '');
     }

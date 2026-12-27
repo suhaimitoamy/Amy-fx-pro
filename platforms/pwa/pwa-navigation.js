@@ -13,15 +13,20 @@
 
   if (isRoot || document.querySelector('.amy-pwa-home-button')) return;
 
-  // Journal already has a dedicated header back button and five bottom controls.
-  // Reuse the header button instead of covering Trade/Performa with a floating link.
-  if (currentPath === new URL('assets/apps/journal/', appRootUrl).pathname) {
-    const back = document.querySelector('#amyfxNavBack[data-amyfx-nav="back"]');
-    if (back) {
+  // Modules with their own header or persistent navigation must not get
+  // a second fixed button over their bottom controls.
+  const back = document.querySelector('#amyfxNavBack[data-amyfx-nav="back"]');
+  if (back) {
+    if (currentPath === new URL('assets/apps/journal/', appRootUrl).pathname) {
       back.setAttribute('data-back-fallback', appRootUrl.href);
-      return;
     }
+    return;
   }
+  const nativeRoutes = [
+    'assets/apps/mapping/', 'assets/apps/market-intel/',
+    'assets/apps/academy/belajar/', 'assets/apps/academy/trading-practice/candle-replay.html'
+  ];
+  if (nativeRoutes.some(route => currentPath === new URL(route, appRootUrl).pathname)) return;
 
   const style = document.createElement('style');
   style.id = 'amy-pwa-home-button-style';

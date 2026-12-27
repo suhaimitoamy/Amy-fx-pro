@@ -96,7 +96,11 @@ test('PWA Journal reuses its back arrow instead of covering the bottom navigatio
  for(const [path,hasBack,expected] of [
   ['/Amy-fx-pro/',false,0],['/Amy-fx-pro/assets/index.html',false,0],
   ['/Amy-fx-pro/assets/apps/journal/index.html',true,0],
-  ['/Amy-fx-pro/assets/apps/academy/index.html',false,1]
+  ['/Amy-fx-pro/assets/apps/academy/index.html',false,1],
+  ['/Amy-fx-pro/assets/apps/mapping/index.html',true,0],
+  ['/Amy-fx-pro/assets/apps/market-intel/index.html',true,0],
+  ['/Amy-fx-pro/assets/apps/academy/belajar/index.html',false,0],
+  ['/Amy-fx-pro/assets/apps/academy/trading-practice/candle-replay.html',false,0]
  ]){
   const links=[],attrs={};
   const root='https://example.test/Amy-fx-pro/';
@@ -106,7 +110,7 @@ test('PWA Journal reuses its back arrow instead of covering the bottom navigatio
   }};
   vm.runInNewContext(script,ctx);
   assert.equal(links.length,expected,path);
-  if(hasBack)assert.equal(attrs['data-back-fallback'],root);
+  if(hasBack&&path.includes('/journal/'))assert.equal(attrs['data-back-fallback'],root);
  }
 });
 

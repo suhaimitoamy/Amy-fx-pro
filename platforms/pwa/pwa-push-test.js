@@ -69,6 +69,10 @@
     const config = window.AmyFXAuth?.getConfig?.() || window.AMYFX_PWA_CONFIG || {};
     const session = window.AmyFXAuth?.getSession?.();
 
+    if (await window.AmyPWA?.guestNotificationStatus?.()) {
+      setStatus(node,'Notifikasi berita tamu terdaftar. Tes pengiriman server hanya tersedia untuk member.');
+      return false;
+    }
     if (!session?.access_token) {
       if (config.authRequired) window.AmyFXAuth?.openLogin?.();
       setStatus(node, config.authRequired ? 'Masuk kembali ke akun Amy FX.' : 'Tes Web Push background memerlukan akun member.');
@@ -120,7 +124,7 @@
   async function canTest() {
     if (!('serviceWorker' in navigator) || !('Notification' in window) || Notification.permission !== 'granted') return false;
     if (window.AmyFXAuth?.ready) await window.AmyFXAuth.ready;
-    if (!window.AmyFXAuth?.isAuthenticated?.()) return false;
+    if (!window.AmyFXAuth?.isAuthenticated?.() || await window.AmyPWA?.guestNotificationStatus?.()) return false;
     const registration = await navigator.serviceWorker.ready.catch(() => null);
     const subscription = await registration?.pushManager?.getSubscription().catch(() => null);
     return Boolean(subscription);

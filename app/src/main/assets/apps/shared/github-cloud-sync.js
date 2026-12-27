@@ -193,10 +193,13 @@
       branch: typeof base.branch === "string" && base.branch.trim() ? base.branch.trim() : DEFAULT_BRANCH,
       filePath: typeof base.filePath === "string" && base.filePath.trim() ? base.filePath.trim() : DEFAULT_FILE_PATH,
       token: typeof base.token === "string" ? base.token.trim() : "",
-      autoSync: Boolean(base.autoSync),
+      // Older auto-sync settings predate the private-only protection; do not
+      // silently recreate a deleted backup on upgrade.
+      autoSync: Boolean(base.autoSync && base.privateSyncConsentVersion === 1),
+      privateSyncConsentVersion: base.privateSyncConsentVersion === 1 ? 1 : 0,
       deviceId,
       isPrivate: typeof base.isPrivate === "boolean" ? base.isPrivate : null,
-      connected: Boolean(base.connected && base.token),
+      connected: Boolean(base.connected && base.token && base.isPrivate === true),
       lastSyncAt: typeof base.lastSyncAt === "string" ? base.lastSyncAt : "",
       lastRemoteSha: typeof base.lastRemoteSha === "string" ? base.lastRemoteSha : "",
       lastRemoteUpdatedAt: typeof base.lastRemoteUpdatedAt === "string" ? base.lastRemoteUpdatedAt : ""
@@ -219,10 +222,19 @@
     next.filePath = String(next.filePath || DEFAULT_FILE_PATH).trim();
     next.token = String(next.token || "").trim();
     next.autoSync = Boolean(next.autoSync);
-    if (!next.token) {
-      next.connected = false;
-      next.isPrivate = null;
+    if (!next.token || next.repo !== current.repo || next.token !== current.token) {
+      if (patch?.isPrivate !== true) {
+        next.connected = false;
+        next.isPrivate = null;
+      }
     }
+    if (next.isPrivate !== true) {
+      next.connected = false;
+      next.autoSync = false;
+      next.privateSyncConsentVersion = 0;
+    }
+    if (patch?.autoSync === true && next.isPrivate === true && next.connected) next.privateSyncConsentVersion = 1;
+    if (patch?.autoSync === false) next.privateSyncConsentVersion = 0;
     safeWriteJson(storage, CONFIG_STORAGE_KEY, next);
     return next;
   }
@@ -237,6 +249,7 @@
       filePath: DEFAULT_FILE_PATH,
       token: "",
       autoSync: false,
+      privateSyncConsentVersion: 0,
       deviceId: current.deviceId || generateDeviceId(),
       isPrivate: null,
       connected: false,
@@ -723,7 +736,8 @@
   function emitStatusEvent(type, detail) {
     try {
       if (typeof globalScope.dispatchEvent === "function" && typeof CustomEvent === "function") {
-        globalScope.dispatchEvent(new CustomEvent("amyfx:cloud-sync-status", { detail: { type, ...(detail || {}) } }));
+        const { token: _privateToken, ...publicDetail } = detail || {};
+        globalScope.dispatchEvent(new CustomEvent("amyfx:cloud-sync-status", { detail: { type, ...publicDetail } }));
       }
     } catch (_) {}
   }
@@ -754,7 +768,12 @@
         return { ok: false, status: repoRes.status, error: mapGithubError(repoRes.status) };
       }
       const repoData = await repoRes.json();
-      const isPrivate = Boolean(repoData?.private);
+      const isPrivate = repoData?.private === true;
+      if (!isPrivate) {
+        cancelAutoSync();
+        saveConfig({ connected: false, isPrivate: false, autoSync: false }, storage);
+        return { ok: false, isPrivate: false, error: "Cloud Sync pribadi hanya diizinkan untuk repositori Private. Tidak ada data yang dikirim." };
+      }
 
       const branchUrl = `${GITHUB_API_BASE}/repos/${encodeURIComponent(repoCheck.owner)}/${encodeURIComponent(repoCheck.name)}/branches/${encodeURIComponent(branchCheck.branch)}`;
       const branchRes = await doFetch(branchUrl, { method: "GET", headers, cache: "no-store" });
@@ -786,15 +805,30 @@
         branch: branchCheck.branch,
         isPrivate,
         defaultBranch: repoData?.default_branch || branchCheck.branch,
-        message: isPrivate
-          ? "Terhubung ke repo Private GitHub."
-          : "Terhubung, namun repo berstatus Publik! Sebaiknya ubah ke Private."
+        message: "Terhubung ke repo Private GitHub."
       };
     } catch (err) {
       return {
         ok: false,
         error: "Tidak dapat terhubung ke GitHub. Periksa koneksi internet Anda."
       };
+    }
+  }
+
+  async function verifyPrivateRepository(cfg, repoCheck, doFetch, storage) {
+    try {
+      const repoUrl = `${GITHUB_API_BASE}/repos/${encodeURIComponent(repoCheck.owner)}/${encodeURIComponent(repoCheck.name)}`;
+      const res = await doFetch(repoUrl, { method: "GET", headers: buildGithubHeaders(cfg.token), cache: "no-store" });
+      if (!res.ok) return { ok: false, status: res.status, error: "Status Private repositori tidak dapat diverifikasi. Sinkronisasi dibatalkan." };
+      const data = await res.json();
+      if (data?.private !== true) {
+        cancelAutoSync();
+        saveConfig({ connected: false, isPrivate: false, autoSync: false }, storage);
+        return { ok: false, isPrivate: false, error: "Repositori bukan Private. Sinkronisasi data pribadi diblokir." };
+      }
+      return { ok: true };
+    } catch (_) {
+      return { ok: false, error: "Status Private repositori tidak dapat diverifikasi. Sinkronisasi dibatalkan." };
     }
   }
 
@@ -812,6 +846,9 @@
     if (!cfg.token) return { ok: false, error: "Token PAT GitHub belum diisi." };
 
     const doFetch = resolveFetch(fetchImpl);
+    // Do not rely on a stored privacy badge: repository visibility may have changed.
+    const privacy = await verifyPrivateRepository(cfg, repoCheck, doFetch, storage);
+    if (!privacy.ok) return privacy;
     const url = buildContentsUrl(repoCheck.owner, repoCheck.name, fileCheck.filePath, branchCheck.branch);
 
     try {
@@ -912,6 +949,9 @@
       }
 
       const doFetch = resolveFetch(fetchImpl);
+      // Recheck immediately before the write; never send a snapshot to a known public destination.
+      const privacy = await verifyPrivateRepository(cfg, repoCheck, doFetch, storage);
+      if (!privacy.ok) return privacy;
       const putUrl = buildContentsUrl(repoCheck.owner, repoCheck.name, fileCheck.filePath, "");
       const res = await doFetch(putUrl, {
         method: "PUT",
@@ -1045,7 +1085,7 @@
 
   function scheduleAutoSync(source = "local", { delayMs = AUTO_SYNC_DEBOUNCE_MS, fetchImpl, storage, openDb } = {}) {
     const cfg = loadConfig(storage);
-    if (!cfg.autoSync || !cfg.token || !cfg.connected) return false;
+    if (!cfg.autoSync || !cfg.token || !cfg.connected || cfg.isPrivate !== true) return false;
     if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
 
     cancelAutoSync();

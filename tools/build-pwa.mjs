@@ -91,6 +91,7 @@ try{
   // Pro implementations remain identical, with narrow web-only adapters.
   patch('app-version.js',t=>t.replace(/window\.AmyFXUpdateManifestUrl = [^;]+;/,'window.AmyFXUpdateManifestUrl = null;').replaceAll('Amy FX Pro · v','Amy FX Pro PWA · v'));
   patch('apps/shared/market-preferences.js',t=>t.replace('function mount(host){','function mount(host){\n    if(window.AmyPlatform?.isPWA && window.AmyPwaMarketHours)return window.AmyPwaMarketHours.mount(host);'));
+  patch('app.js',t=>t.replace('<summary class="settings-group-label">Notifikasi</summary>', '<summary class="settings-group-label">Notifikasi</summary><section id="amy-pwa-guest-control-host" class="profile-panel" hidden></section>'));
   patch('app.js',t=>t.replace("      showLoadingOverlay();\n      setTimeout(() => location.assign(project.target), 100);", "      location.assign(new URL(project.target,document.baseURI).href);"));
   // A document restored from browser history must never retain a navigation spinner.
   patch('apps/shared/amyfx-loading.js',t=>t.replace('  window.AmyFXLoading =', "  window.addEventListener('pageshow', () => stop());\n  window.AmyFXLoading ="));

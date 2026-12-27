@@ -1,3 +1,4 @@
+import vm from 'node:vm';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -149,4 +150,12 @@ test('api/calendar uses explicit +07:00 WIB timezone offset for fallback macro e
   const parsed = new Date(testDateStr);
   assert.equal(parsed.getUTCHours(), 13);
   assert.equal(parsed.getUTCMinutes(), 30);
+});
+
+test('Focus Gold suppresses festive greeting despite upstream relevant flag; retains real gold news', ()=>{
+  const code=appSource.slice(appSource.indexOf('function isStockNoise('),appSource.indexOf('function classifyNewsCategory('));
+  const ctx={};vm.runInNewContext(code,ctx);
+  assert.equal(ctx.isNewsRelevantForGold({text:'SELAMAT NATAL! Semoga penuh kedamaian dan kebahagiaan.',textOriginal:'Merry Christmas! Warmest regards, wishing peace',relevant:true}),false);
+  assert.equal(ctx.isNewsRelevantForGold({text:'Merry Christmas: Gold and Treasury yields fall',relevant:false}),true);
+  assert.equal(ctx.isNewsRelevantForGold({text:'Iran warns of strikes',relevant:false}),true);
 });

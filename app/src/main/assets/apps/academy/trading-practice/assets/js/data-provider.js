@@ -16,6 +16,8 @@
   var candleCache = new Map();
   var CACHE_LIMIT = 4;
   var cloudManifestCache = null;
+  var cloudManifestFetchedAt = 0;
+  var cloudManifestPending = null;
 
   function formatMonthLabel(timestampSec) {
     var ts = Number(timestampSec || 0);
@@ -610,65 +612,68 @@
   }
 
   async function loadCloudManifest() {
-    if (cloudManifestCache) return cloudManifestCache;
-    try {
-      var resp = await fetch(cloudApiBase() + '?manifest=1');
-      if (resp.ok) {
-        cloudManifestCache = await resp.json();
+    if (cloudManifestCache && Date.now() - cloudManifestFetchedAt < 300000) return cloudManifestCache;
+    if (cloudManifestPending) return cloudManifestPending;
+    cloudManifestPending = (async function () {
+      try {
+        var resp = await fetch(cloudApiBase() + '?manifest=1', { cache: 'no-cache' });
+        if (!resp.ok) return null;
+        var data = await resp.json();
+        if (!data || typeof data !== 'object' || !Object.keys(data).some(function (year) {
+          return /^\d{4}$/.test(year) && Array.isArray(data[year]) && data[year].length;
+        })) return null;
+        cloudManifestCache = data;
+        cloudManifestFetchedAt = Date.now();
         return cloudManifestCache;
-      }
-    } catch (_) {}
-    return null;
+      } catch (_) { return null; }
+    })();
+    try { return await cloudManifestPending; }
+    finally { cloudManifestPending = null; }
   }
 
-  async function downloadSingleCloudZip(fileName, provenance, onProgress, results) {
-    var resp = await fetch(cloudApiBase() + '?file=' + encodeURIComponent(fileName));
+  async function downloadSingleCloudZip(item, year, onProgress, results) {
+    var fileName = item.file;
+    var sourceId = item.sourceId === 'legacy' || item.sourceId === 'pro' ? item.sourceId : null;
+    var query = '?file=' + encodeURIComponent(fileName) + (sourceId ? '&source=' + sourceId : '');
+    var resp = await fetch(cloudApiBase() + query);
     if (!resp.ok) {
+      cloudManifestCache = null;
       throw new Error('Gagal mengunduh ' + fileName + ' dari Cloud (HTTP ' + resp.status + ').');
     }
     var blob = await resp.blob();
+    if (item.size && blob.size !== item.size) {
+      cloudManifestCache = null;
+      throw new Error('Ukuran arsip berubah sejak katalog dimuat. Buka kembali katalog Cloud atau impor file lokal.');
+    }
+    var provenance = 'Cloud XAUUSD ' + year + ' (' + fileName + ')' +
+      (sourceId === 'pro' ? ' · GitHub Amy-fx-pro' : sourceId === 'legacy' ? ' · GitHub Amy-fx' : '');
     try { Object.defineProperty(blob, 'name', { value: fileName }); } catch (_) {}
     await scanZip(blob, { name: fileName, provenance: provenance }, 0, results, onProgress, 'M1');
   }
 
-  // Safe cloud pack installer: for ALL months, downloads monthly ZIPs sequentially (~425KB each)
-  // so it NEVER exceeds Vercel's 4.5MB serverless payload limit!
+  // Download only the monthly archives listed in the latest available catalogue.
+  // The full-year archive can exceed the serverless proxy payload limit.
   async function installCloudPack(year, monthOption, onProgress) {
     if (!root.AmyZipArchive) throw new Error('ZIP reader belum dimuat.');
     var results = [];
     var y = String(year || '2025');
+    var manifest = await loadCloudManifest();
+    var months = manifest && Array.isArray(manifest[y]) ? manifest[y] : [];
+    if (!months.length) throw new Error('Daftar arsip bulanan belum tersedia. Coba buka kembali katalog atau gunakan impor ZIP/CSV lokal.');
 
-    if (!monthOption || monthOption === 'ALL') {
-      var manifest = await loadCloudManifest();
-      var months = manifest && Array.isArray(manifest[y]) ? manifest[y] : null;
-      if (months && months.length) {
-        for (var i = 0; i < months.length; i += 1) {
-          var item = months[i];
-          if (onProgress) {
-            onProgress({
-              stage: 'download',
-              index: i + 1,
-              total: months.length,
-              message: 'Mengunduh bulan ' + (i + 1) + '/' + months.length + ': ' + item.label + ' (' + item.sizeKb + ' KB)…'
-            });
-          }
-          await downloadSingleCloudZip(item.file, 'Cloud XAUUSD ' + y + ' (' + item.label + ')', onProgress, results);
-          await new Promise(function (resolve) { setTimeout(resolve, 25); });
-        }
-        if (onProgress) onProgress({ stage: 'done', packCount: results.length, message: results.length + ' pack bulanan ' + y + ' berhasil dipasang!' });
-        return results;
-      }
-      // Fallback if manifest unavailable
-      var fallbackFile = 'XAUUSD_' + y + '_MONTHLY_ARCHIVES_REPAIRED_AUDITED.zip';
-      if (onProgress) onProgress({ stage: 'download', message: 'Mengunduh ' + fallbackFile + '…' });
-      await downloadSingleCloudZip(fallbackFile, 'Cloud XAUUSD ' + y + ' (Tahun Penuh)', onProgress, results);
-      if (onProgress) onProgress({ stage: 'done', packCount: results.length, message: results.length + ' pack berhasil dipasang!' });
-      return results;
+    var selected = !monthOption || monthOption === 'ALL' ? months : months.filter(function (item) {
+      return item.file === String(monthOption);
+    });
+    if (!selected.length) throw new Error('Arsip bulan ini belum tersedia di Cloud. Gunakan impor file lokal jika memilikinya.');
+    for (var i = 0; i < selected.length; i += 1) {
+      var item = selected[i];
+      if (onProgress) onProgress({
+        stage: 'download', index: i + 1, total: selected.length,
+        message: 'Mengunduh ' + (i + 1) + '/' + selected.length + ': ' + item.label + ' (' + item.sizeKb + ' KB)…'
+      });
+      await downloadSingleCloudZip(item, y, onProgress, results);
+      await new Promise(function (resolve) { setTimeout(resolve, 25); });
     }
-
-    var fileName = String(monthOption);
-    if (onProgress) onProgress({ stage: 'download', message: 'Mengunduh ' + fileName + ' dari Cloud…' });
-    await downloadSingleCloudZip(fileName, 'Cloud XAUUSD ' + y + ' (' + fileName + ')', onProgress, results);
     if (onProgress) onProgress({ stage: 'done', packCount: results.length, message: results.length + ' pack berhasil dipasang!' });
     return results;
   }
