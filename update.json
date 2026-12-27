@@ -1,23 +1,23 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.522/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.523/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Academy diperbarui menjadi 78 bab dalam 10 level dengan penjelasan bergaya mentor, latihan objektif, dan kuis berpenjelasan.",
-    "Navigasi bagian, contoh chart ilustratif, simulasi interaktif, serta evaluasi praktik dan kuis diperbarui.",
-    "Pengingat belajar mengarah ke materi terbaru; progres, catatan dan penanda edisi lama tetap tersedia sebagai arsip."
+    "Mapping Live dan Candle Replay berfokus pada konteks market dan area potensi reaksi OB/FVG, tanpa rekomendasi entry atau sinyal setup otomatis.",
+    "Saat area M15 tersentuh, observasi M5 dapat dibuka otomatis. Panel mencatat sweep, BOS/MSS dan displacement; alarm harga manual dan simulasi manual tetap tersedia.",
+    "Narasi struktur mayor dan minor serta pemulihan range saat membuka ulang Mapping diperjelas berdasarkan bukti candle yang tersedia."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.522/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.523/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950522,
-  "latest_version_name": "2.0.0-pro.522",
+  "latest_version_code": 950523,
+  "latest_version_name": "2.0.0-pro.523",
   "mandatory": false,
   "releaseDate": "2026-12-27",
   "release_notes": [
-    "Academy diperbarui menjadi 78 bab dalam 10 level dengan penjelasan bergaya mentor, latihan objektif, dan kuis berpenjelasan.",
-    "Navigasi bagian, contoh chart ilustratif, simulasi interaktif, serta evaluasi praktik dan kuis diperbarui.",
-    "Pengingat belajar mengarah ke materi terbaru; progres, catatan dan penanda edisi lama tetap tersedia sebagai arsip."
+    "Mapping Live dan Candle Replay berfokus pada konteks market dan area potensi reaksi OB/FVG, tanpa rekomendasi entry atau sinyal setup otomatis.",
+    "Saat area M15 tersentuh, observasi M5 dapat dibuka otomatis. Panel mencatat sweep, BOS/MSS dan displacement; alarm harga manual dan simulasi manual tetap tersedia.",
+    "Narasi struktur mayor dan minor serta pemulihan range saat membuka ulang Mapping diperjelas berdasarkan bukti candle yang tersedia."
   ],
-  "version": "2.0.0-pro.522",
-  "versionCode": 950522,
-  "sha256": "6e73fe8e0adfbebdee41eb50ee039870f47a671958d9861f6076fd4297dd290c"
+  "version": "2.0.0-pro.523",
+  "versionCode": 950523,
+  "sha256": "ba48c44b83a44a4c2f3265e6928b4ec142e15e606b6dfe3088ee8d7eb6ab8a4c"
 }
