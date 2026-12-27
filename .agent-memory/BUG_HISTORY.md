@@ -698,3 +698,9 @@ Pengingat tidak lagi mengandalkan nomor bab lama atau judul lama. Rute dan judul
 
 ## 2026-12-27 — Narasi dan asal range
 Audit 11.510 snapshot Februari/Juni 2026 (arsip historis Dukascopy, bukan feed produksi): event 1.666 break dan 3.709 sweep valid, pasangan sesi lengkap tepat. 44 snapshot H4 menyebut tren penuh dengan swing mayor berlawanan; 13/958 sampel M5 cold start tidak memiliki state range yang sama dengan sesi kontinu. Perbaikan lokal menandai transisi/bukti guard dan status range sementara, menjaga kondisi range tersimpan yang valid. 34 tes terarah dan PWA lokal lulus. Pengujian ulang 11.510 snapshot selesai: seluruh penghitung validasi sebelum/sesudah identik dan tidak ada contoh discrepansi baru. Semua 13 cold-start berbeda ditandai sementara; checkpoint yang valid mengembalikan range persis. Tidak ada push.
+
+
+## 2026-12-27 — Academy reader navigation (pro.524)
+- Work reproduced the pro.523 missing footer after opening interactive simulations: visual.js called spec[6], but the six-element specification has its calculator at index 5. The exception stopped reader.js before nav creation and progress recording.
+- Fixed calculator selection and guarded local output for malformed values or calculator exceptions; reader creates navigation and records the lesson before initializing sliders, then restores scroll. Existing lesson IDs, content, grades, bookmarks, notes and reminders unchanged.
+- Regression executes 319 sections across 78 chapters, initializes and moves all 18 sliders through min/mid/max, verifies previous/next, invalid input recovery, lesson recording, quiz return and practice. Real Android/iOS visual and update receipt not yet observed.

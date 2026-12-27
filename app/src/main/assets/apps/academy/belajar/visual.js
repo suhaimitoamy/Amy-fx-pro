@@ -62,10 +62,19 @@
   function demo(type){
     const spec=sims[type]; if(!spec)return '';
     const [title,min,max,value,step,output]=spec;
-    return `<figure class="lesson-sim"><small>Simulasi interaktif · bukan data real-time</small><label>${esc(title)}<input type="range" data-sim="${esc(type)}" min="${min}" max="${max}" value="${value}" step="${step}" aria-label="${esc(title)}"></label><output aria-live="polite">${esc(output(value))}</output></figure>`;
+    return `<figure class="lesson-sim"><small>Simulasi interaktif · bukan data real-time</small><label>${esc(title)}<input type="range" data-sim="${esc(type)}" min="${min}" max="${max}" value="${value}" step="${step}" aria-label="${esc(title)}"></label><output aria-live="polite">${esc(simOutput(output,value))}</output></figure>`;
+  }
+  function simOutput(output,value){
+    try{
+      if(typeof output==='function'&&Number.isFinite(value))return output(value);
+    }catch{}
+    return 'Simulasi belum tersedia. Kamu tetap bisa melanjutkan membaca.';
   }
   function simulate(el){
-    const spec=sims[el.dataset.sim]; if(spec && el.parentElement.nextElementSibling)el.parentElement.nextElementSibling.textContent=spec[6](Number(el.value));
+    const spec=sims[el.dataset.sim], target=el.parentElement?.nextElementSibling;
+    if(!target)return;
+    const [,,,,,output]=spec||[];
+    target.textContent=simOutput(output,Number(el.value));
   }
   // Chapter-authored directives have replaced illustrations tied to old chapter numbers.
   function illustration(){return '';}

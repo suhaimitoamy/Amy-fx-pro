@@ -75,10 +75,16 @@ test('Quota error restores original study record',()=>{
 });
 test('Reader navigates all 78 new lessons and renders each quiz, then locks objective practice',()=>{
  const ctx=api(),nodes=new Map(),handlers={},events={},store=storage();
- let formAnswers={};
+ let formAnswers={},renderedSims=[],brokenSim=false;
  function node(k){
   if(!nodes.has(k))nodes.set(k,{innerHTML:'',classList:{add(){},remove(){}},style:{setProperty(){}},
-    querySelectorAll:()=>[],querySelector:node,focus(){},insertAdjacentHTML(){},scrollIntoView(){},addEventListener(){},replaceChildren(){},reportValidity:()=>true});
+    querySelectorAll(sel){
+      if(k!=='main'||sel!=='[data-sim]')return [];
+      renderedSims=[...this.innerHTML.matchAll(/data-sim="([^"]+)" min="([^"]+)" max="([^"]+)" value="([^"]+)" step="([^"]+)"/g)].map(([,type,min,max,value,step])=>({
+        dataset:{sim:type},min,max,value:brokenSim?'invalid':value,step,parentElement:{nextElementSibling:{textContent:''}}
+      }));
+      return renderedSims;
+    },querySelector:node,focus(){},insertAdjacentHTML(){},scrollIntoView(){},addEventListener(){},replaceChildren(){},reportValidity:()=>true});
   return nodes.get(k);
  }
  const location={hash:'#belajar',href:'https://example.org/assets/apps/academy/belajar/index.html'};
@@ -92,12 +98,49 @@ test('Reader navigates all 78 new lessons and renders each quiz, then locks obje
  function go(path){location.hash='#'+path;events.popstate();return main.innerHTML}
  function click(act){handlers.click({target:{closest:()=>({dataset:{do:act},getAttribute:()=>null})}})}
  const C=ctx.AmyCourse;
+ const simulations=new Set();let renderedParts=0;
  for(const c of C.book){
   const toc=go('isi/'+c.id);assert.match(toc,/Praktik/);
-  for(const part of c.parts){assert.match(go('bab/'+c.id+'/'+part.i),/<article>/);assert.doesNotMatch(main.innerHTML,/Catatan untuk peninjau/);}
+  for(const part of c.parts){
+   renderedSims=[];assert.match(go('bab/'+c.id+'/'+part.i),/<article>/);assert.doesNotMatch(main.innerHTML,/Catatan untuk peninjau/);
+   assert.match(nav.innerHTML,/Sebelumnya/);assert.match(nav.innerHTML,part.i===c.parts.length-1?/Lanjut praktik/:/Berikutnya/);
+   assert.match(nav.innerHTML,/data-do="note"/);assert.match(nav.innerHTML,/data-do="toc"/);
+   if(part.i===0&&c.n===1)assert.match(nav.innerHTML,/disabled>Sebelumnya/);
+   else{
+    const previous=part.i?c:C.book[c.n-2],index=part.i?part.i-1:previous.parts.length-1;
+    assert.ok(nav.innerHTML.includes('href="#bab/'+previous.id+'/'+index+'"'));
+   }
+   for(const el of renderedSims){
+    simulations.add(el.dataset.sim);
+    const output=el.parentElement.nextElementSibling;
+    assert.ok(output.textContent);assert.doesNotMatch(output.textContent,/belum tersedia/);
+    const results=[];
+    for(const v of [Number(el.min),(Number(el.min)+Number(el.max))/2,Number(el.max)]){
+     el.value=String(v);handlers.input({target:el});assert.ok(output.textContent);assert.doesNotMatch(output.textContent,/belum tersedia|NaN|Infinity/);results.push(output.textContent);
+    }
+    assert.notEqual(results[0],results[2],el.dataset.sim);
+   }
+   const state=ctx.AmyStudyData.load(store);
+   assert.equal(state.chapters[c.id].part,part.i);
+   assert.equal(JSON.parse(store.getItem('amy.lastLesson.v4')).partId,part.i);
+   renderedParts++;
+  }
   assert.match(go('latihan/'+c.id),/practiceForm/);assert.doesNotMatch(main.innerHTML,/Jawaban tepat:/);
   go('kuis/'+c.id);assert.equal((main.innerHTML.match(/type="radio"/g)||[]).length,3);
  }
+ assert.equal(simulations.size,18);assert.equal(renderedParts,C.book.reduce((sum,c)=>sum+c.parts.length,0));
+ console.log({renderedParts,simulations:simulations.size});
+ const first=C.book[0],simPart=first.parts.find(p=>p.text.includes('!sim'));
+ assert.ok(simPart);
+ brokenSim=true;go('bab/'+first.id+'/'+simPart.i);
+ assert.match(renderedSims[0].parentElement.nextElementSibling.textContent,/tetap bisa melanjutkan membaca/);
+ assert.match(nav.innerHTML,/Berikutnya/);
+ assert.equal(ctx.AmyStudyData.load(store).chapters[first.id].part,simPart.i);
+ click('nextPart');assert.equal(location.hash,'#bab/'+first.id+'/'+(simPart.i+1));
+ brokenSim=false;
+ go('bab/'+first.id+'/'+simPart.i);
+ go('bab/'+first.id+'/'+simPart.i+'/soal');assert.match(nav.innerHTML,/Kembali ke soal/);
+ click('returnQuiz');assert.equal(location.hash,'#kuis/'+first.id);
  const c=C.book[2];
  go('bab/'+c.id+'/'+(c.parts.length-1));click('nextPart');assert.equal(location.hash,'#latihan/'+c.id);
  formAnswers=Object.fromEntries(c.practiceQuestions.map(q=>[q.id,'999999']));click('lockPractice');

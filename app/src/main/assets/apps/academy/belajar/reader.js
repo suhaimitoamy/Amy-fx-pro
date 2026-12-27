@@ -213,16 +213,17 @@
       if(!el.querySelector('a,button,li'))el.innerHTML=glossary.annotateTermsHtml(el.innerHTML)
         .replace(/\bXAU\/USD\b/,'<button class="acd-term-btn" data-glossary-term="xau">XAU/USD</button>');
     }
-    main.querySelectorAll('[data-sim]').forEach(simulate);
     const back=part?'bab/'+c.n+'/'+(part-1):c.n>1?'bab/'+(c.n-1)+'/'+(book[c.n-2].parts.length-1):null;
     nav.classList.add('reader-pair');
     nav.innerHTML='<div>'+ib('toc','Daftar isi','list')+ib('note','Catatan','note',!!t.notes?.[part])+'</div>'+
       (back?link(back,'Sebelumnya','action plain'):'<button class="action plain" disabled>Sebelumnya</button>')+
       btn(returnQuiz?'returnQuiz':review?'retry':'nextPart',(returnQuiz?'Kembali ke soal':review?'Ulangi kuis':last?'Lanjut praktik':'Berikutnya'));
-    if(returnQuiz)return;
-    t.part=part;t.positions||={};t.seen=[...new Set([...(t.seen||[]),part])];
-    remember(c,p);
-    position(t.positions,part);
+    if(!returnQuiz){
+      t.part=part;t.positions||={};t.seen=[...new Set([...(t.seen||[]),part])];
+      remember(c,p);
+    }
+    main.querySelectorAll('[data-sim]').forEach(simulate);
+    if(!returnQuiz)position(t.positions,part);
   }
   function practice(c,t){
     frame('Praktik','isi/'+c.n,tier(c),ib('note','Catatan','note'));

@@ -1,4 +1,9 @@
 {
+  "2.0.0-pro.524": [
+    "Memperbaiki tombol Sebelumnya dan Berikutnya yang hilang pada materi Academy dengan simulasi interaktif.",
+    "Seluruh 18 simulasi kini memperbarui hasil saat slider digeser; navigasi tetap tersedia jika simulasi gagal.",
+    "Materi, catatan, penanda, progres, praktik, kuis dan pengingat belajar dipertahankan."
+  ],
   "2.0.0-pro.523": [
     "Mapping Live dan Candle Replay berfokus pada konteks market dan area potensi reaksi OB/FVG, tanpa rekomendasi entry atau sinyal setup otomatis.",
     "Saat area M15 tersentuh, observasi M5 dapat dibuka otomatis. Panel mencatat sweep, BOS/MSS dan displacement; alarm harga manual dan simulasi manual tetap tersedia.",
