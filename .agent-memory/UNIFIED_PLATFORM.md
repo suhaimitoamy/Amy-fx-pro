@@ -16,3 +16,5 @@
 - Uji Safari/iPhone fisik, member authentication, Web Push ketika app tertutup, dan backend live sebelum mengklaim paritas penuh. Jadwal foreground PWA bukan pengganti native Android background alarm.
 
 Dokumentasi: docs/UNIFIED_ANDROID_IOS.md. Tidak ada token, data pribadi atau catatan eksternal dalam memori ini.
+
+- 27 Des 2026 — PWA pro.524: atas permintaan owner, aplikasi web terbuka langsung tanpa member login; fallback config juga guest. Academy dan Jurnal tetap menyimpan data perangkat. Live SSE publik menggunakan endpoint yang sama tanpa token; pengingat foreground tersedia untuk guest. Tidak membuat token/user palsu; Web Push server tetap membutuhkan sesi member valid, tanpa login paksa untuk guest. Supabase, Vercel, Android APK, versi dan manifest Android tidak diubah; publikasikan memakai [pwa-only].

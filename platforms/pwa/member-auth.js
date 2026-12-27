@@ -9,7 +9,7 @@
   const CONFIG_URL = new URL('pwa-config.json', appRootUrl).href;
   const SESSION_KEY = 'amyfx.pwa.auth.session.v1';
   const CONFIG_FALLBACK = {
-    authRequired: true,
+    authRequired: false,
     authEndpoint: 'https://wliecyxzlwhmtftnfnps.supabase.co/functions/v1/pwa-auth',
     apiBaseUrl: 'https://amy-fx.vercel.app',
     webPushEnabled: false
@@ -184,7 +184,9 @@
   }
 
   function openLogin() {
+    if (!config.authRequired) return false;
     ensureOverlay().hidden = false;
+    return true;
   }
 
   window.AmyFXAuth = {

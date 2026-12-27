@@ -125,6 +125,7 @@
 
   async function authenticatedSession() {
     if (window.AmyFXAuth?.ready) await window.AmyFXAuth.ready;
+    if (window.AmyFXAuth?.getConfig?.().authRequired === false) return null;
     let session = window.AmyFXAuth?.getSession?.();
     if (!session?.access_token && window.AmyFXAuth?.requireAuth) {
       await window.AmyFXAuth.requireAuth().catch(function () {});
@@ -141,7 +142,8 @@
       await readyClock;
       if(!marketOpen()){dispatchStatus('MARKET_CLOSED','Market tutup');return false;}
       const session = await authenticatedSession();
-      if (!session?.access_token) {
+      const guestAccess = window.AmyFXAuth?.getConfig?.().authRequired === false;
+      if (!guestAccess && !session?.access_token) {
         dispatchStatus('AUTH_REQUIRED', 'Masuk ke akun Amy FX untuk mengaktifkan harga live.');
         return false;
       }
@@ -232,7 +234,7 @@
     dispatchStatus('OFFLINE', 'Koneksi internet terputus.');
   });
   window.addEventListener('amyfx:auth-change', function (event) {
-    if (event.detail?.authenticated) connect();
+    if (event.detail?.authenticated || window.AmyFXAuth?.getConfig?.().authRequired === false) connect();
     else disconnect();
   });
   document.addEventListener('visibilitychange', function () {

@@ -5,7 +5,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 const r=p=>fs.readFileSync(p,'utf8');
 const config=JSON.parse(r('pwa-config.json')),manifest=JSON.parse(r('manifest.webmanifest'));
-assert.equal(config.authRequired,true);
+assert.equal(config.authRequired,false);
 assert.equal(config.webPushEnabled,true);
 assert.equal(config.apiBaseUrl,'https://amy-fx.vercel.app');
 assert.equal(config.livePriceStreamEndpoint,'https://amy-fx.vercel.app/api/live-price');

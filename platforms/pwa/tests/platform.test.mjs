@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
 const url=name=>new URL('../../../build/pwa/'+name,import.meta.url).href;
 globalThis.location={href:url("index.html")};
 test('PWA market windows match Pro New York and local session time with DST',async()=>{
@@ -20,11 +22,11 @@ test('PWA market windows match Pro New York and local session time with DST',asy
   }
  }finally{globalThis.setInterval=oldInterval;delete globalThis.window;delete globalThis.document;}
 });
-test('PWA Pro SSE parses message payload, gates auth and rejects stale timestamps',async()=>{
+for (const guest of [false,true]) test('PWA Pro SSE parses fresh prices as '+(guest?'guest':'member'),async()=>{
  const oldNow=Date.now,oldFetch=globalThis.fetch,oldTimeout=globalThis.setTimeout;
  const fixture=Date.parse('2026-02-02T14:00:00Z'),calls=[],events=[];
  Date.now=()=>fixture;
- globalThis.window={AmyFXAuth:{ready:Promise.resolve(),getSession:()=>({access_token:'local-test-token'}),getConfig:()=>({})},addEventListener(){},dispatchEvent(e){events.push(e)}};
+ globalThis.window={AmyFXAuth:{ready:Promise.resolve(),getSession:()=>guest?null:({access_token:'local-test-token'}),getConfig:()=>({authRequired:!guest}),requireAuth:()=>{throw Error('Unexpected login')}},addEventListener(){},dispatchEvent(e){events.push(e)}};
  globalThis.document={currentScript:{src:url('pwa-live-price-bridge.js')},hidden:false,addEventListener(){}};
  Object.defineProperty(globalThis,'navigator',{configurable:true,value:{onLine:true}});
  globalThis.fetch=async(u,opts)=>{
@@ -38,7 +40,7 @@ test('PWA Pro SSE parses message payload, gates auth and rejects stale timestamp
   return new Response(body,{status:200,headers:{'content-type':'text/event-stream'}});
  };
  try{
-  await import('../../../build/pwa/pwa-live-price-bridge.js');
+  await import('../../../build/pwa/pwa-live-price-bridge.js?guest='+guest);
   window.AmyLivePrice.connect();
   for(let i=0;i<30&&!events.some(x=>x.type==='amyfx:price-tick');i++)await new Promise(r=>oldTimeout(r,10));
   window.AmyLivePrice.disconnect();
@@ -47,4 +49,26 @@ test('PWA Pro SSE parses message payload, gates auth and rejects stale timestamp
   assert.equal(calls.length,1);assert.equal(calls[0].u,'https://amy-fx.vercel.app/api/live-price');
   assert.equal(calls[0].opts.headers.Authorization,undefined);
  }finally{Date.now=oldNow;globalThis.fetch=oldFetch;delete globalThis.window;delete globalThis.document;delete globalThis.navigator;}
+});
+
+test('PWA guest access works with config online and offline without creating a session',async()=>{
+ const source=readFileSync(new URL(url('member-auth.js')),'utf8');
+ const config=JSON.parse(readFileSync(new URL(url('pwa-config.json')),'utf8'));
+ for(const offline of [false,true]){
+  const calls=[],stored=new Map();
+  const window={dispatchEvent(){}};const ctx={window,URL,location:{href:'https://example.test/Amy-fx-pro/'},document:{
+   readyState:'complete',currentScript:{src:'https://example.test/Amy-fx-pro/member-auth.js'},
+   createElement(){throw Error('Unexpected login overlay')},getElementById(){return null}
+  },localStorage:{getItem:k=>stored.get(k)||null,setItem:(k,v)=>stored.set(k,v),removeItem:k=>stored.delete(k)},
+  fetch:async(u)=>{calls.push(u);if(offline)throw Error('offline');return {ok:true,json:async()=>config};}};
+  vm.runInNewContext(source,ctx);
+  const auth=window.AmyFXAuth;
+  await auth.ready;
+  assert.equal(await auth.requireAuth(),true);
+  assert.equal(auth.getSession(),null);assert.equal(auth.getUser(),null);
+  assert.equal(auth.isAuthenticated(),false);
+  assert.equal(auth.openLogin(),false);
+  assert.equal(stored.size,0);
+  assert.deepEqual(calls,['https://example.test/Amy-fx-pro/pwa-config.json']);
+ }
 });

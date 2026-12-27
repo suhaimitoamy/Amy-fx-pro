@@ -71,7 +71,9 @@ function mount(host){
  redraw();
 }
 async function check(){
- if(document.hidden||!window.AmyFXAuth?.isAuthenticated?.())return;
+ if(document.hidden)return;
+ if(window.AmyFXAuth?.ready)await window.AmyFXAuth.ready;
+ if(window.AmyFXAuth?.getConfig?.().authRequired!==false&&!window.AmyFXAuth?.isAuthenticated?.())return;
  const now=Date.now(),{closedHour}=await clock;
  if(closedHour(now/1000))return;
  const active=read(key,[]);if(!active.length)return;

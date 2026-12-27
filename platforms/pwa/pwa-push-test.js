@@ -70,8 +70,8 @@
     const session = window.AmyFXAuth?.getSession?.();
 
     if (!session?.access_token) {
-      window.AmyFXAuth?.openLogin?.();
-      setStatus(node, 'Masuk kembali ke akun Amy FX.');
+      if (config.authRequired) window.AmyFXAuth?.openLogin?.();
+      setStatus(node, config.authRequired ? 'Masuk kembali ke akun Amy FX.' : 'Tes Web Push background memerlukan akun member.');
       return false;
     }
     if (!String(config.webPushRegisterEndpoint || '').startsWith('https://')) {

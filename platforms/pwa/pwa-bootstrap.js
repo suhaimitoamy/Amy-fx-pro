@@ -260,8 +260,8 @@
 
     if (window.AmyFXAuth?.ready) await window.AmyFXAuth.ready;
     if (!window.AmyFXAuth?.isAuthenticated?.()) {
-      window.AmyFXAuth?.openLogin?.();
-      toast('Masuk ke akun Amy FX terlebih dahulu.');
+      if (config.authRequired) window.AmyFXAuth?.openLogin?.();
+      toast(config.authRequired ? 'Masuk ke akun Amy FX terlebih dahulu.' : 'Web Push background membutuhkan akun member. Pengingat lokal tetap dapat digunakan tanpa login.');
       return false;
     }
 
