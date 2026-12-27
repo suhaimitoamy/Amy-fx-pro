@@ -90,3 +90,22 @@ test('PWA journal ignores legacy device records and retains guest records in sep
  assert.deepEqual(db.get('tradingLibraryManager.files'),old);
  assert.equal(local.get('tradingLibraryManager.journals.v1'),JSON.stringify(old));
 });
+
+test('PWA Journal reuses its back arrow instead of covering the bottom navigation',()=>{
+ const script=readFileSync(new URL(url('pwa-navigation.js')),'utf8');
+ for(const [path,hasBack,expected] of [
+  ['/Amy-fx-pro/',false,0],['/Amy-fx-pro/assets/index.html',false,0],
+  ['/Amy-fx-pro/assets/apps/journal/index.html',true,0],
+  ['/Amy-fx-pro/assets/apps/academy/index.html',false,1]
+ ]){
+  const links=[],attrs={};
+  const root='https://example.test/Amy-fx-pro/';
+  const ctx={window:{},URL,location:{href:'https://example.test'+path,pathname:path},document:{
+   currentScript:{src:root+'pwa-navigation.js'},querySelector:sel=>hasBack&&sel.startsWith('#amyfxNavBack')?{setAttribute:(k,v)=>attrs[k]=v}:null,
+   createElement:()=>({setAttribute(){}}),head:{appendChild(){}},body:{appendChild:el=>links.push(el)}
+  }};
+  vm.runInNewContext(script,ctx);
+  assert.equal(links.length,expected,path);
+  if(hasBack)assert.equal(attrs['data-back-fallback'],root);
+ }
+});

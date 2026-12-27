@@ -9,9 +9,19 @@
   const appRootUrl = new URL('./', scriptUrl);
   const appRootPath = appRootUrl.pathname.endsWith('/') ? appRootUrl.pathname : `${appRootUrl.pathname}/`;
   const currentPath = location.pathname.replace(/index\.html$/, '');
-  const isRoot = currentPath === appRootPath || currentPath === appRootPath.replace(/\/$/, '');
+  const isRoot = currentPath === appRootPath || currentPath === appRootPath.replace(/\/$/, '') || currentPath === new URL('assets/', appRootUrl).pathname;
 
   if (isRoot || document.querySelector('.amy-pwa-home-button')) return;
+
+  // Journal already has a dedicated header back button and five bottom controls.
+  // Reuse the header button instead of covering Trade/Performa with a floating link.
+  if (currentPath === new URL('assets/apps/journal/', appRootUrl).pathname) {
+    const back = document.querySelector('#amyfxNavBack[data-amyfx-nav="back"]');
+    if (back) {
+      back.setAttribute('data-back-fallback', appRootUrl.href);
+      return;
+    }
+  }
 
   const style = document.createElement('style');
   style.id = 'amy-pwa-home-button-style';
