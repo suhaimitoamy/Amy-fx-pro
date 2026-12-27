@@ -72,15 +72,17 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Configure GitHub Pages
-        if: github.ref == 'refs/heads/main' && vars.AMYFX_PWA_PAGES_ENABLED == 'true'
+        if: github.ref == 'refs/heads/main' && vars.AMYFX_PWA_PAGES_ENABLED != 'false'
         uses: actions/configure-pages@v5
       - name: Prepare GitHub Pages artifact
-        if: github.ref == 'refs/heads/main' && vars.AMYFX_PWA_PAGES_ENABLED == 'true'
+        if: github.ref == 'refs/heads/main' && vars.AMYFX_PWA_PAGES_ENABLED != 'false'
         uses: actions/upload-pages-artifact@v3
         with:
           path: build/pwa
 
   build-release:
+    # A deliberate Pages-only rollout of an already published version must not overwrite the APK.
+    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, '[pwa-only] ')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -292,9 +294,9 @@ jobs:
           fi
 
   publish-ios-pwa:
-    # Pages opt-in is deliberate: don't replace the old public PWA until the owner
-    # chooses this repository's Pages source. Existing APK release remains independent.
-    if: github.ref == 'refs/heads/main' && vars.AMYFX_PWA_PAGES_ENABLED == 'true'
+    # Pages is enabled by owner approval; explicit false disables publication.
+    # Normal releases require both builds; Pages-only pushes require an existing active APK version.
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && vars.AMYFX_PWA_PAGES_ENABLED != 'false' && needs.build-ios-pwa.result == 'success' && (needs.build-release.result == 'success' || (needs.build-release.result == 'skipped' && github.event_name == 'push' && startsWith(github.event.head_commit.message, '[pwa-only] '))) }}
     needs: [build-ios-pwa, build-release]
     runs-on: ubuntu-latest
     permissions:
@@ -318,6 +320,15 @@ jobs:
           git fetch origin main
           # APK activation is allowed to change only the published manifest.
           git diff --quiet "${GITHUB_SHA}" origin/main -- . ':!update.json'
+      - name: Verify published Android version for PWA-only run
+        if: needs.build-release.result == 'skipped'
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const app = fs.readFileSync('app/src/main/assets/app-version.js', 'utf8');
+          const manifest = JSON.parse(fs.readFileSync('update.json', 'utf8'));
+          if (!manifest.enabled || !manifest.sha256 || !app.includes(`name: '${manifest.latest_version_name}', code: ${manifest.latest_version_code}`)) throw Error('PWA-only publication requires a matching active signed APK version');
+          NODE
       - name: Publish the verified iOS PWA
         id: deployment
         uses: actions/deploy-pages@v4

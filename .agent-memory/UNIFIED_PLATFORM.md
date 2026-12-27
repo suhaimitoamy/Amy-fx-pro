@@ -11,7 +11,7 @@
 ## Validasi dan rilis
 - Baseline Pro 520, 3b1922c647e71006e180afd13640777642ed42a2. Sinkronisasi PWA lokal: 78 bab, 422 aset non-HTML cocok byte-for-byte, 11 fixture Pine/DST/SSE, 8 halaman dan 125 resource HTTP, 259 file regresi Pro lulus.
 - Rilis berikutnya menaikkan fallback Gradle, app-version.js, update-checker.js secara bersamaan; builder PWA membaca versi, versionCode dan jumlah bab langsung dari sumber yang sama.
-- GitHub Pages di repo utama bersifat opt-in melalui AMYFX_PWA_PAGES_ENABLED=true setelah sumber Pages diatur ke GitHub Actions. Jangan mengklaim website live hanya berdasarkan build artifact atau APK publish.
+- Owner mengaktifkan GitHub Pages pada 27 Desember 2026. Publikasi aktif secara default setelah Pages diatur ke GitHub Actions; variabel opsional AMYFX_PWA_PAGES_ENABLED=false menghentikannya. Push berawalan [pwa-only] hanya untuk publikasi versi APK yang sudah aktif, bukan rilis Android baru. Jangan mengklaim website live hanya berdasarkan build artifact atau APK publish.
 - Link rencana PWA: https://suhaimitoamy.github.io/Amy-fx-pro/ (verifikasi setelah deploy). URL lama https://suhaimitoamy.github.io/Amy-fX-pwa/ tetap terpisah.
 - Uji Safari/iPhone fisik, member authentication, Web Push ketika app tertutup, dan backend live sebelum mengklaim paritas penuh. Jadwal foreground PWA bukan pengganti native Android background alarm.
 

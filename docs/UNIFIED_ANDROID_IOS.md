@@ -22,7 +22,7 @@ The existing **Amy FX Pro Build and Release** workflow now runs two independent 
 
 ## Publishing the iOS PWA
 
-After the owner approves publication, configure **Settings → Pages → Build and deployment → Source: GitHub Actions** in `suhaimitoamy/Amy-fx-pro`, and set repository Actions variable `AMYFX_PWA_PAGES_ENABLED=true`. The Pages job is intentionally opt-in and only publishes from main after both builds succeed; it rejects an advanced source commit (the Android activation-only change to update.json is allowed). The default expected Pages URL is:
+After the owner approves publication, configure **Settings → Pages → Build and deployment → Source: GitHub Actions** in `suhaimitoamy/Amy-fx-pro`. The owner enabled Pages on 27 December 2026. Publication is enabled by default; set the optional repository Actions variable `AMYFX_PWA_PAGES_ENABLED=false` to suspend it. Normal releases publish after both builds succeed. A deliberate `[pwa-only] ` push can publish the already active version without rebuilding or replacing its APK; the workflow checks the published Android version. It rejects an advanced source commit (the Android activation-only change to update.json is allowed). The default expected Pages URL is:
 
 https://suhaimitoamy.github.io/Amy-fx-pro/
 
