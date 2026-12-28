@@ -55,32 +55,30 @@ class PriceAlertSyncWorker(
                     val payload = JSONObject(response.body?.string().orEmpty())
                     val values = payload.optJSONArray("values")
                     if (values != null && values.length() > 0) {
-                        if (payload.optBoolean("staleFallback") || payload.optBoolean("degraded") ||
-                            payload.optJSONObject("meta")?.optString("interval", "1min")?.let { it != "1min" } == true ||
-                            payload.optJSONObject("meta")?.optString("symbol", "XAU/USD")?.replace("/", "")?.let { it != "XAUUSD" } == true)
-                            return@withContext Result.success()
-                        val groups = (0 until values.length()).mapNotNull { values.optJSONObject(it) }
-                            .groupBy { parseIsoUtcMillis(it.optString("datetime")) }.toSortedMap()
-                        for ((openMs, rows) in groups) {
-                            if (openMs % 60000L != 0L || rows.distinctBy { it.toString() }.size != 1) continue
-                            val bar = rows.first()
-                            if (bar.optBoolean("staleFallback") || !bar.optBoolean("isClosed", true)) continue
-                            if (bar.optBoolean("amyfxSyntheticCurrent", false) || bar.optBoolean("synthetic", false)) {
-                                continue
+                        val checkedAt = System.currentTimeMillis()
+                        if (rejected(payload) || !matchesMeta(payload.optJSONObject("meta"))) return@withContext Result.success()
+                        val active = payload.optJSONObject("activeCandle")?.let { parseIsoUtcMillis(it.optString("datetime")) }
+                        if (active == 0L || !payload.optBoolean("closedOnly", true) && active == null) return@withContext Result.success()
+                        val bars = (0 until values.length()).mapNotNull { values.optJSONObject(it) }
+                            .filter { !it.optBoolean("amyfxSyntheticCurrent") && !it.optBoolean("synthetic") && !rejected(it) &&
+                                it.optBoolean("isClosed", true) && it.optBoolean("is_closed", true) && it.optBoolean("closed", true) &&
+                                matchesMeta(it) && matchesMeta(it.optJSONObject("meta")) }
+                            .mapNotNull { bar ->
+                                val open = bar.optString("open").toDoubleOrNull() ?: return@mapNotNull null
+                                val close = bar.optString("close").toDoubleOrNull() ?: return@mapNotNull null
+                                val high = bar.optString("high").toDoubleOrNull() ?: return@mapNotNull null
+                                val low = bar.optString("low").toDoubleOrNull() ?: return@mapNotNull null
+                                PriceAlarmEvidence.Bar(parseIsoUtcMillis(bar.optString("datetime")), open, high, low, close)
                             }
-                            val close = bar.optString("close").toDoubleOrNull() ?: continue
-                            val high = bar.optString("high").toDoubleOrNull() ?: continue
-                            val low = bar.optString("low").toDoubleOrNull() ?: continue
-                            if (openMs <= 0L || nowMs - openMs !in 60000L..900_000L || bar.optBoolean("is_closed", true).not() ||
-                                !high.isFinite() || !low.isFinite() || low <= 0 || high < close || low > close) continue
+                        for (bar in PriceAlarmEvidence.closedBars(bars, active, checkedAt)) {
                             PriceAlertNativeEvaluator.evaluate(
                                 context = applicationContext,
-                                currentPrice = close,
-                                windowHigh = high,
-                                windowLow = low,
-                                windowFromMs = openMs,
-                                nowMs = nowMs,
-                                sampleMs = openMs + 60000L
+                                currentPrice = bar.close,
+                                windowHigh = bar.high,
+                                windowLow = bar.low,
+                                windowFromMs = bar.openMs,
+                                nowMs = checkedAt,
+                                sampleMs = bar.openMs + 60000L
                             )
                         }
                     }
@@ -96,6 +94,13 @@ class PriceAlertSyncWorker(
 
         Result.success()
     }
+
+    private fun rejected(row: JSONObject): Boolean = row.optBoolean("staleFallback") || row.optBoolean("degraded") ||
+        Regex("stale|offline|degraded", RegexOption.IGNORE_CASE).containsMatchIn(row.optString("source") + " " + row.optString("amyfxCacheState"))
+
+    private fun matchesMeta(meta: JSONObject?): Boolean =
+        meta?.optString("interval", "1min")?.let { it == "1min" } != false &&
+            meta?.optString("symbol", "XAU/USD")?.replace("/", "")?.let { it == "XAUUSD" } != false
 
     private fun parseIsoUtcMillis(raw: String?): Long {
         val text = raw?.trim().orEmpty()

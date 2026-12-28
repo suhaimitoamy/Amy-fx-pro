@@ -160,8 +160,9 @@ object PriceAlertNativeEvaluator {
                 val previousAt = maxOf(createdAt, alert.optLong("sampleAt"))
                 if (createdAt <= 0L || sampleMs <= previousAt || sampleMs > nowMs + 5000L ||
                     nowMs - sampleMs > (if (windowFromMs > 0L) 900000L else 90000L)) continue
-                if (windowFromMs > 0L && windowFromMs < previousAt) continue
-                val reset = alert.optBoolean("baselinePending") || sampleMs - previousAt > 90000L
+                if (windowFromMs > 0L && !PriceAlarmEvidence.validWindow(windowFromMs, sampleMs, nowMs,
+                        previousAt, currentPrice, windowHigh, windowLow)) continue
+                val baselinePending = alert.optBoolean("baselinePending")
                 alert.put("baselinePending", false)
                 alert.put("sampleAt", maxOf(sampleMs,alert.optLong("sampleAt")))
                 changed = true
@@ -170,25 +171,13 @@ object PriceAlertNativeEvaluator {
                 val prev = when {
                     lastChecked.isFinite() && lastChecked > 0.0 -> lastChecked
                     createdPrice.isFinite() && createdPrice > 0.0 -> createdPrice
-                    else -> currentPrice
+                    else -> null
                 }
 
-                val canUseWindow = windowFromMs >= previousAt && sampleMs - windowFromMs == 60000L
-                val checkHigh = if (canUseWindow && windowHigh.isFinite() && windowHigh > 0.0) {
-                    maxOf(currentPrice, windowHigh)
-                } else {
-                    currentPrice
-                }
-                val checkLow = if (canUseWindow && windowLow.isFinite() && windowLow > 0.0) {
-                    minOf(currentPrice, windowLow)
-                } else {
-                    currentPrice
-                }
-
-                val isTriggered = !reset && when (direction) {
-                    "CROSS_BELOW" -> prev > target && checkLow <= target
-                    else -> prev < target && checkHigh >= target
-                }
+                val checkHigh = if (windowFromMs > 0L) windowHigh else currentPrice
+                val checkLow = if (windowFromMs > 0L) windowLow else currentPrice
+                val isTriggered = PriceAlarmEvidence.crosses(prev, target, direction, baselinePending,
+                    previousAt, sampleMs, windowFromMs, checkHigh, checkLow)
 
                 if (lastChecked != currentPrice) {
                     alert.put("lastCheckedPrice", currentPrice)

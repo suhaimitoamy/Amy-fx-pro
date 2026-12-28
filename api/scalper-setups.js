@@ -1,3 +1,4 @@
+import {closedAlarmPriceBars,activePositionQuote} from '../lib/fcm/price-evidence.mjs';
 import {handlePresence} from '../lib/fcm/presence.mjs';
 import {previousPair} from '../app/src/main/assets/apps/shared/market-time.js';
 import { analyzeLiquidityMap } from '../app/src/main/assets/apps/mapping/js/ict-workspace/liquidity-map.js';
@@ -25,12 +26,10 @@ function sendWatch(req,res,payload,inputs) {
   return res.status(200).json({ok:true,context:{fresh,degraded,session,liquidityMap}});
 }
 
-async function loadWatchSnapshot(req) {
-  const now = Date.now();
-  const nowSec = Math.floor(now / 1000);
-  const marketOpen = isGoldMarketOpen(nowSec);
-  if (!marketOpen) {
-    return { nowMs: now, marketOpen: false, isStale: false, inputs: {}, livePrice: NaN, recentPriceBars: [] };
+export async function loadWatchSnapshot(req) {
+  const startedAt = Date.now();
+  if (!isGoldMarketOpen(Math.floor(startedAt / 1000))) {
+    return { nowMs: startedAt, marketOpen: false, isStale: false, inputs: {}, livePrice: NaN, recentPriceBars: [] };
   }
 
   const host = req?.headers?.host || (process.env.VERCEL_URL ? process.env.VERCEL_URL : 'amy-fx.vercel.app');
@@ -45,6 +44,11 @@ async function loadWatchSnapshot(req) {
     fetchWithAbort(`${baseUrl}/api/calendar`)
   ]);
 
+  const now = Date.now(), nowSec = Math.floor(now / 1000);
+  if (!isGoldMarketOpen(nowSec)) {
+    return { nowMs: now, marketOpen: false, isStale: false, inputs: {}, livePrice: NaN, recentPriceBars: [] };
+  }
+
   const m15 = convertCandles(res15?.values || res15, 900, 180);
   const m5 = convertCandles(res5?.values || res5, 300, 180);
   const h1 = convertCandles(res60?.values || res60, 3600, 180);
@@ -57,25 +61,10 @@ async function loadWatchSnapshot(req) {
   const context = buildMarketContext({ h1, m15, m5, d1, calendar, nowSeconds: nowSec });
   const degraded = [res5, res15, res60, res1m].some(r => !r || r.staleFallback ||
     /stale|offline|degraded/i.test([r.source, r.amyfxCacheState].join(' ')));
-  const raw1m = Array.isArray(res1m) ? res1m : Array.isArray(res1m?.values) ? res1m.values : [];
-  const recentPriceBars = raw1m
-    .filter(v => v && !v.amyfxSyntheticCurrent && !v.synthetic && !v.staleFallback && v.datetime)
-    .map(v => {
-      const rawDt = String(v.datetime).trim();
-      const dt = /Z$|[+-]\d{2}:?\d{2}$/.test(rawDt) ? rawDt : `${rawDt.replace(' ', 'T')}Z`;
-      const tMs = new Date(dt).getTime();
-      return { tMs, h: Number(v.high), l: Number(v.low), c: Number(v.close), is_closed:v.is_closed!==false && v.isClosed!==false };
-    })
-    .filter(b => Number.isFinite(b.tMs) && b.c > 0)
-    .sort((a, b) => a.tMs - b.tMs);
-
+  const recentPriceBars = closedAlarmPriceBars(res1m,now);
   const quote = recentPriceBars.at(-1);
-  if (res1m?.meta?.interval && res1m.meta.interval!=='1min' ||
-      res1m?.meta?.symbol && res1m.meta.symbol.replace('/','')!=='XAUUSD' ||
-      quote && (quote.tMs%60000 || recentPriceBars.some(b=>b.tMs===quote.tMs && (b.h!==quote.h||b.l!==quote.l||b.c!==quote.c)))) {
-    return {nowMs:now,marketOpen:true,isStale:true,inputs:{},livePrice:NaN,recentPriceBars:[]};
-  }
-  const livePrice = quote && quote.tMs <= now + 5000 && now - quote.tMs < 90_000 ? quote.c : NaN;
+  const positionQuote = activePositionQuote(res1m,now);
+  const livePrice = quote ? quote.c : positionQuote?.price ?? NaN;
   const inputs = {
     h1Candles: h1,
     m15Candles: m15,
@@ -94,7 +83,8 @@ async function loadWatchSnapshot(req) {
     isStale,
     livePrice,
     recentPriceBars,
-    quoteAt: quote?.tMs || 0,
+    positionQuote,
+    quoteAt: quote ? quote.tMs+60000 : 0,
     inputs: { ...inputs, ngM15 }
   };
 }
