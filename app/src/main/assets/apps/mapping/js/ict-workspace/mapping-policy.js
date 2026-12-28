@@ -21,8 +21,18 @@ export function frameHealth({m5,m15,h1,h4,nowMs,calendar={}}) {
         activeAge-=closedHour(t,calendar)?span:goldHolidaySeconds(t,t+span);
       }
     }
-    const reason=bars.length<min?'warmup':gap?'gap':age<0?'future':
-      activeAge>maxAge || (key==='M5' && age>=300)?'stale':'';
+    let stale=activeAge>maxAge || (key==='M5' && age>=300);
+    if(key==='H4'){
+      // A fully tradable UTC bucket is due only after the feed's 3-second close grace.
+      // Do not infer the due bucket from available H1 bars: a missing hour must stay invalid.
+      let expected=Math.floor((now-3)/period)*period;
+      const bound=expected-10*86400;
+      while(expected>=bound&&skipped(expected-period))expected-=period;
+      const nextClose=Math.floor(now/period)*period;
+      const arrivedDuringGrace=end===nextClose&&now-nextClose<3&&!skipped(end-period);
+      stale=expected<bound||!(end===expected||arrivedDuringGrace);
+    }
+    const reason=bars.length<min?'warmup':gap?'gap':age<0?'future':stale?'stale':'';
     tf[key]={end,age,activeAge,gap,missingAt,valid:!reason,reason};
   }
   return tf;
