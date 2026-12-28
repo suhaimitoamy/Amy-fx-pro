@@ -278,3 +278,87 @@
 .mi-translation-badge {display:inline-block;vertical-align:middle;width:160px;max-width:100%;height:auto;margin:2px 4px;border-radius:3px}
 .mi-translation-info {flex-basis:100%;color:var(--sub);font-size:11px;line-height:1.5}
 .mi-translation-info summary {cursor:pointer}
+
+/* News only: restore the pro.527 reading order with compact settings and
+   a theme-tinted reading surface that does not compete with custom wallpaper. */
+@layer intel {
+  .mi #panel-news {
+    --mi-news-surface: color-mix(in srgb,var(--lg-solid,var(--panel)) 96%,transparent);
+  }
+  .mi #panel-news #news-spotlight:empty {display:none}
+  .mi #panel-news #news-status:not(:empty) {
+    margin:6px 0 8px;padding:6px 10px;
+    background:var(--mi-news-surface);border-radius:8px;
+    font-size:11px;line-height:1.4;
+  }
+  .mi #panel-news .mi-news-toolbar {
+    padding:9px;margin:9px 0 12px;
+    border:1px solid var(--line);border-radius:14px;
+    background:var(--mi-news-surface);box-shadow:inset 0 1px 0 var(--glint);
+  }
+  .mi #panel-news .mi-news-toolbar .mi-filters {margin:0 0 8px;gap:5px}
+  .mi #panel-news .mi-news-toolbar .mi-filters button {min-height:44px!important;font-size:12px!important}
+  .mi #panel-news .mi-news-toolbar .mi-filters .mi-icon {flex:0 0 36px;min-width:36px}
+  .mi #panel-news .mi-news-options {display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}
+  .mi #panel-news .mi-news-options button {
+    min-height:44px!important;min-width:0;padding:6px 8px!important;
+    display:grid;grid-template-columns:1fr auto;gap:1px 5px;
+    border:1px solid var(--line)!important;border-radius:10px!important;
+    background:var(--wash)!important;color:var(--sub)!important;
+    font-size:11px!important;line-height:1.2!important;
+  }
+  .mi #panel-news .mi-news-options button b {grid-column:1;grid-row:2;color:var(--ink);font-size:12px}
+  .mi #panel-news .mi-news-options button svg {grid-column:2;grid-row:1/3;width:14px;height:14px;align-self:center}
+  .mi #panel-news .mi-sub {
+    margin:12px 0 5px;padding:7px 12px;
+    background:var(--mi-news-surface);border-radius:10px;
+  }
+  .mi #panel-news .mi-timeline {
+    margin:0;padding:0 12px;
+    background:var(--mi-news-surface);border:1px solid var(--line);
+    border-radius:14px;box-shadow:inset 0 1px 0 var(--glint);overflow:hidden;
+  }
+  .mi #panel-news .mi-timeline .mi-article {
+    padding:12px 0 12px 14px!important;min-height:72px!important;
+    background:transparent!important;border-bottom:1px solid var(--line)!important;
+  }
+  .mi #panel-news .mi-article:last-child {border-bottom:0!important}
+  .mi #panel-news .mi-article::before {left:3px;top:21px}
+  .mi #panel-news .mi-article::after {left:0;top:18px}
+  .mi #panel-news .mi-article b {font-size:14px!important;line-height:1.4;color:var(--ink)}
+  .mi #panel-news .mi-article.seen b {color:var(--sub)}
+  .mi #panel-news .mi-article small {font-size:11px!important;margin:0 0 3px}
+  .mi #panel-news .mi-news-provenance {font-size:10.5px!important;margin:4px 0 0!important;line-height:1.35}
+  .mi #panel-news :is(.mi-empty,.mi-warn) {background:var(--mi-news-surface);border-radius:12px;padding:12px}
+  .mi .mi-sheet:has(.mi-news-settings) {background:var(--lg-light),var(--lg-solid,var(--panel))!important}
+  .mi #mi-content .mi-news-settings {padding:3px 0 8px}
+  .mi #mi-content .mi-news-settings :is(.mi-source-picker,.mi-language-row) {
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:8px 0 12px;
+  }
+  .mi #mi-content .mi-news-settings :is(.mi-source-picker,.mi-language-row) button {
+    min-height:44px!important;padding:9px 10px!important;
+    border:1px solid var(--line)!important;border-radius:10px!important;
+    background:var(--wash)!important;color:var(--sub)!important;
+    font-size:13px!important;text-align:center;white-space:normal;
+  }
+  .mi #mi-content .mi-news-settings button[aria-pressed=true] {
+    color:var(--gold)!important;background:var(--glass)!important;border-color:var(--gold)!important;
+  }
+  .mi #mi-content .mi-news-settings .mi-language-row button[data-action=news-translate] {grid-column:1/-1}
+  .mi #mi-content .mi-news-settings :is(.mi-news-lang-help,.mi-translation-info) {grid-column:1/-1}
+  .mi #mi-content .mi-news-settings .mi-source-status {display:grid;gap:7px}
+  .mi #mi-content .mi-news-settings .mi-source-status>span {justify-content:space-between;padding:8px 10px;border-radius:10px}
+  .mi #mi-content .mi-news-settings .mi-sm-source {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;
+    padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--wash);
+  }
+  .mi #mi-content .mi-news-settings .mi-sm-source a {
+    border:1px solid var(--line)!important;border-radius:10px!important;
+    background:var(--wash)!important;padding:6px 10px!important;min-height:44px!important;
+    font-size:12px!important;color:var(--gold)!important;
+  }
+  @media(max-width:350px) {
+    .mi #panel-news .mi-news-toolbar .mi-filters {overflow-x:auto;justify-content:flex-start}
+    .mi #panel-news .mi-news-toolbar .mi-filters button:not(.mi-icon) {min-width:75px}
+  }
+}

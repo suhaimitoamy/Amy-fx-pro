@@ -4,13 +4,17 @@ import { readFileSync } from 'node:fs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 
-test('news UI removes Telegram navigation and sanitizes provider branding', () => {
+test('news list uses internal story navigation; restored SM News source link stays in settings', () => {
   const source = read('../app/src/main/assets/apps/market-intel/app.js');
   const renderBlock = source.slice(source.indexOf('function renderNews'), source.indexOf('// ─── Heatmap Loader'));
   assert.match(source, /function cleanNewsContent/);
   assert.match(source, /telegram\\\.me\|telegram\\\.dog/);
   assert.match(source, /SM\[\\s_-\]\*News/);
-  assert.doesNotMatch(renderBlock, /href=|target=|SM_News_24h|t\.me/);
+  assert.doesNotMatch(renderBlock, /href=|target=|t\.me/);
+  assert.match(renderBlock, /SM_News_24h/);
+  const settings = source.slice(source.indexOf('function sourceControls'), source.indexOf('async function enableNewsTranslation'));
+  assert.match(settings, /https:\/\/t\.me\/s\/SM_News_24h/);
+  assert.match(settings, /news-source-settings/);
   assert.doesNotMatch(source, /Data dari SM_News_24h/);
 });
 
