@@ -1,23 +1,23 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.533/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.534/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Pemulihan harga live XAU/USD dari Biquote untuk Android dan PWA; sumber harga aktual dikenali tanpa melonggarkan validasi data.",
-    "Koneksi harga yang diam mencoba harga cadangan dan menyambung ulang secara otomatis. Harga lama tidak dianggap live di Beranda.",
-    "Histori candle, mesin Mapping, kalender, jurnal dan fitur lain tetap dipertahankan."
+    "Kalender tidak lagi menganggap respons cache lama sebagai data baru saat jaringan terputus.",
+    "Jadwal tersimpan tetap dapat dibaca dengan penanda belum terverifikasi; News Lock dan hitung mundur tidak dianggap pasti sampai koneksi kembali valid.",
+    "Perbaikan hanya mencakup kalender; sumber berita, harga live, H4 dan alarm tidak diubah."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.533/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.534/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950533,
-  "latest_version_name": "2.0.0-pro.533",
+  "latest_version_code": 950534,
+  "latest_version_name": "2.0.0-pro.534",
   "mandatory": false,
   "releaseDate": "2026-12-28",
   "release_notes": [
-    "Pemulihan harga live XAU/USD dari Biquote untuk Android dan PWA; sumber harga aktual dikenali tanpa melonggarkan validasi data.",
-    "Koneksi harga yang diam mencoba harga cadangan dan menyambung ulang secara otomatis. Harga lama tidak dianggap live di Beranda.",
-    "Histori candle, mesin Mapping, kalender, jurnal dan fitur lain tetap dipertahankan."
+    "Kalender tidak lagi menganggap respons cache lama sebagai data baru saat jaringan terputus.",
+    "Jadwal tersimpan tetap dapat dibaca dengan penanda belum terverifikasi; News Lock dan hitung mundur tidak dianggap pasti sampai koneksi kembali valid.",
+    "Perbaikan hanya mencakup kalender; sumber berita, harga live, H4 dan alarm tidak diubah."
   ],
-  "version": "2.0.0-pro.533",
-  "versionCode": 950533,
-  "sha256": "4c8cd452af2bebcc0604b288c693b6d8ea4dc6596937f52f10843ce8900ad1e1"
+  "version": "2.0.0-pro.534",
+  "versionCode": 950534,
+  "sha256": "322ed40eac77dd66f0cd4ebac65b155702fb4876b374d7e54a9bd5b6d0d6d809"
 }
