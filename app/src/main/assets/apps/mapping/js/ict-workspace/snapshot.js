@@ -1,5 +1,5 @@
 import {MODEL} from './engine.js';
-export const SNAPSHOT_KEY='amyfx.ict.mapping.v1';
+export const SNAPSHOT_KEY='amyfx.biquote.ict.mapping.v1';
 export function makeSnapshot(result, now=Date.now()) {
   return {model:MODEL.id, signal:result.signal, tf:result.tf, fresh:result.fresh,
     sourceTime:result.sourceTime, capturedAt:now, close:result.candles.at(-1)?.close ?? null,

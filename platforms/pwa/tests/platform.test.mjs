@@ -22,23 +22,27 @@ test('PWA market windows match Pro New York and local session time with DST',asy
   }
  }finally{globalThis.setInterval=oldInterval;delete globalThis.window;delete globalThis.document;}
 });
-for (const guest of [false,true]) test('PWA Pro SSE parses fresh prices as '+(guest?'guest':'member'),async()=>{
- const oldNow=Date.now,oldFetch=globalThis.fetch,oldTimeout=globalThis.setTimeout;
- const fixture=Date.parse('2026-02-02T14:00:00Z'),calls=[],events=[];
+for (const guest of [false,true]) test('PWA direct SignalR emits only fresh ordered XAUUSD ticks without forced login as '+(guest?'guest':'member'),async()=>{
+ const oldNow=Date.now,oldFetch=globalThis.fetch,oldTimeout=globalThis.setTimeout,oldWs=globalThis.WebSocket;
+ const fixture=Date.parse('2026-02-02T14:00:00Z')+(guest?60000:0),calls=[],events=[];
  Date.now=()=>fixture;
- globalThis.window={AmyFXAuth:{ready:Promise.resolve(),getSession:()=>guest?null:({access_token:'local-test-token'}),getConfig:()=>({authRequired:!guest}),requireAuth:()=>{throw Error('Unexpected login')}},addEventListener(){},dispatchEvent(e){events.push(e)}};
+ globalThis.window={AmyFXAuth:{getConfig:()=>({authRequired:!guest}),requireAuth:()=>{throw Error('Unexpected login')}},addEventListener(){},dispatchEvent(e){events.push(e)}};
  globalThis.document={currentScript:{src:url('pwa-live-price-bridge.js')},hidden:false,addEventListener(){}};
  Object.defineProperty(globalThis,'navigator',{configurable:true,value:{onLine:true}});
- globalThis.fetch=async(u,opts)=>{
-  calls.push({u,opts});
-  const body=[
-   {event:'status',status:'CONNECTED'},
-   {event:'price',price:3100,timestamp:fixture-120000},
-   {event:'price',price:3101,timestamp:fixture-1000,source:'TWELVE_DATA_WEBSOCKET'},
-   {event:'price',price:3102,timestamp:fixture-3000},
-  ].map(x=>'data: '+JSON.stringify(x)+'\n\n').join('');
-  return new Response(body,{status:200,headers:{'content-type':'text/event-stream'}});
- };
+ globalThis.fetch=async()=>{throw Error('No REST fallback expected in working stream')};
+ class FakeSocket {
+  constructor(u){this.readyState=1;calls.push(u);queueMicrotask(()=>this.onopen?.())}
+  send(text){
+   const p=JSON.parse(text.slice(0,-1));
+   if(p.protocol){queueMicrotask(()=>this.onmessage?.({data:'{}\x1e'}));return;}
+   if(p.target==='Subscribe'){
+     const quote=(price,ts)=>({type:1,target:'ReceiveTick',arguments:[{symbol:'XAUUSD',mid:price,source:'ScoreCM.com',timestamp:new Date(ts).toISOString()}]});
+     queueMicrotask(()=>this.onmessage?.({data:[quote(3100,fixture-120000),quote(3101,fixture-1000),quote(3102,fixture-3000)].map(q=>JSON.stringify(q)+'\x1e').join('')}));
+   }
+  }
+  close(){this.readyState=3;this.onclose?.();}
+ }
+ globalThis.WebSocket=FakeSocket;
  try{
   await import('../../../build/pwa/pwa-live-price-bridge.js?guest='+guest);
   window.AmyLivePrice.connect();
@@ -46,9 +50,8 @@ for (const guest of [false,true]) test('PWA Pro SSE parses fresh prices as '+(gu
   window.AmyLivePrice.disconnect();
   const prices=events.filter(x=>x.type==='amyfx:price-tick').map(e=>e.detail.price);
   assert.deepEqual(prices,[3101]);
-  assert.equal(calls.length,1);assert.equal(calls[0].u,'https://amy-fx.vercel.app/api/live-price');
-  assert.equal(calls[0].opts.headers.Authorization,undefined);
- }finally{Date.now=oldNow;globalThis.fetch=oldFetch;delete globalThis.window;delete globalThis.document;delete globalThis.navigator;}
+  assert.deepEqual(calls,['wss://biquote.io/hubs/tick']);
+ }finally{Date.now=oldNow;globalThis.fetch=oldFetch;globalThis.WebSocket=oldWs;delete globalThis.window;delete globalThis.document;delete globalThis.navigator;}
 });
 
 test('PWA guest access works with config online and offline without creating a session',async()=>{

@@ -8,7 +8,7 @@ const config=JSON.parse(r('pwa-config.json')),manifest=JSON.parse(r('manifest.we
 assert.equal(config.authRequired,false);
 assert.equal(config.webPushEnabled,true);
 assert.equal(config.apiBaseUrl,'https://amy-fx.vercel.app');
-assert.equal(config.livePriceStreamEndpoint,'https://amy-fx.vercel.app/api/live-price');
+assert.equal(config.livePriceStreamEndpoint,'wss://biquote.io/hubs/tick');
 assert.match(config.authEndpoint,/^https:\/\//);
 assert.equal(manifest.start_url,'./');assert.equal(manifest.scope,'./');assert.equal(manifest.display,'standalone');
 for(const icon of manifest.icons)assert.ok(fs.existsSync(icon.src),icon.src);
@@ -25,9 +25,11 @@ for(const page of pages){
 }
 assert.equal(fs.existsSync('assets/update-checker.js'),false);
 const bridge=r('pwa-live-price-bridge.js');
-assert.ok(bridge.includes('amyfx:price-tick')&&bridge.includes('amyfx:twelvedata-price'));
+const direct=r('assets/apps/shared/biquote-stream.js');
+assert.ok(direct.includes('amyfx:price-tick')&&direct.includes('amyfx:twelvedata-price'));
+assert.ok(bridge.includes('biquote-stream.js')&&direct.includes('wss://biquote.io/hubs/tick'));
 assert.doesNotMatch(bridge,/api\.twelvedata\.com|Authorization:\s*`Bearer|TWELVEDATA_API_KEY/);
-assert.ok(bridge.includes('marketClock.closedHour'));
+assert.ok(r('assets/apps/shared/biquote-feed.js').includes('closedHour'));
 const sw=r('service-worker.js');
 for(const event of ['install','activate','fetch','push','notificationclick'])assert.ok(sw.includes("addEventListener('"+event+"'"));
 assert.ok(sw.includes("url.pathname.endsWith('/api/live-price')"));

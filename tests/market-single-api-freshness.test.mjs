@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dedupeCandleRows } from '../lib/market-candle-store.mjs';
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-test('live quote uses one native Twelve Data WebSocket while Mapping keeps REST freshness checks', () => {
+test('live quote uses one native Biquote WebSocket while Mapping keeps REST freshness checks', () => {
   const source = read('app/src/main/assets/apps/mapping/js/api/market-data.js');
   const bridge = read('app/src/main/java/com/amyelitesuite/TwelveDataPriceBridge.kt');
   assert.match(source, /window\.AmyLivePrice/);
@@ -16,8 +16,8 @@ test('live quote uses one native Twelve Data WebSocket while Mapping keeps REST 
   const relay = read('api/live-price.js');
   const hub = read('lib/live-price-ws-hub.mjs');
   const keyPool = read('lib/twelvedata-key-pool.mjs');
-  assert.match(bridge, /https:\/\/amy-fx\.vercel\.app\/api\/live-price/);
-  assert.match(bridge, /text\/event-stream/);
+  assert.match(bridge, /wss:\/\/biquote\.io\/hubs\/tick/);
+  assert.match(bridge, /ReceiveTick/);
   assert.doesNotMatch(bridge, /configuredApiKey|BuildConfig\.TWELVE_DATA_API_KEY/);
   assert.match(keyPool, /TWELVEDATA_API_KEY/);
   assert.match(relay, /getDefaultLivePriceWsHub/);

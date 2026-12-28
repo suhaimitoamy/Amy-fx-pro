@@ -39,3 +39,8 @@
 - Added `CHANGELOG_MEMORY.md` — this file.
 - Added `AGENTS.md` at repo root — entry point for any agent.
 - Added `.agents/skills/amy-fx-memory.md` — skill for memory update workflow.
+
+## 2026-12-28: pro.526 release candidate
+- Amy Live and UI: automatic guest voice flow with a dedicated Cloudflare production broker and internal quota service. No provider key in client assets.
+- Production broker status verified, native build passed and Work approved the combined release. Physical device microphone validation remains pending.
+- Legacy Vercel market and Supabase egress outages are separate; automatic Vercel main deployments are paused.

@@ -34,7 +34,7 @@ export const state = {
   tab: 'Dashboard',
   tf: 'M15',
   key: '',
-  price: Number(localStorage.getItem('last_price') || 0),
+  price: Number(localStorage.getItem('biquote_last_price') || 0),
   conn: 'Offline',
   logs: [],
   analyses: [],
@@ -208,7 +208,7 @@ window.TF = TF;
 
 function effectiveLastWsTickAt() {
   const displayTick = Number(window.__amyFxDisplayLastTickAt || 0);
-  const storedTick = Number(localStorage.getItem('last_ws_tick_at') || 0);
+  const storedTick = Number(localStorage.getItem('biquote_last_ws_tick_at') || 0);
   return Math.max(Number(lastWsTickAt || 0), displayTick, storedTick);
 }
 

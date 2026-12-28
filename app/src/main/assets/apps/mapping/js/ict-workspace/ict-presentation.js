@@ -220,7 +220,7 @@ export function getAvailableM5Candles(amy, context = null) {
   }
   if (typeof localStorage !== 'undefined') {
     try {
-      const raw = localStorage.getItem('amyfx.mapping.candles.M5');
+      const raw = localStorage.getItem('amyfx.biquote.compat.candles.M5');
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed?.values) && parsed.values.length >= 3) {

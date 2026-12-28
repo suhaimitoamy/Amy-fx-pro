@@ -64,7 +64,7 @@
     if (Number.isFinite(domPrice) && domPrice > 0) return domPrice;
     try {
       for (const tf of ["M15", "M5"]) {
-        const raw = localStorage.getItem(`amyfx.mapping.candles.${tf}`);
+        const raw = localStorage.getItem(`amyfx.biquote.compat.candles.${tf}`);
         if (!raw) continue;
         const parsed = JSON.parse(raw);
         const last = Array.isArray(parsed?.values) ? parsed.values[parsed.values.length - 1] : null;

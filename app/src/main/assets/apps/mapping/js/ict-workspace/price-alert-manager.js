@@ -1224,7 +1224,7 @@ export function getIctContext() {
     if (window.AmyMarketContext) return window.AmyMarketContext;
     if (window.amyfxLastContext) return window.amyfxLastContext;
     try {
-      const stored = localStorage.getItem('amyfx.market-context.v1');
+      const stored = localStorage.getItem('amyfx.biquote.market-context.v1');
       if (stored) return JSON.parse(stored);
     } catch (_) {}
   }

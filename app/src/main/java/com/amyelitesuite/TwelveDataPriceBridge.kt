@@ -5,133 +5,139 @@ import android.os.Handler
 import android.os.Looper
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
+import java.time.Instant
 import java.io.IOException
-import java.util.concurrent.TimeUnit
 import okhttp3.Call
 import okhttp3.Callback
+import java.util.concurrent.TimeUnit
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
+import okhttp3.WebSocket
+import okhttp3.WebSocketListener
+import org.json.JSONArray
 import org.json.JSONObject
 
-/** Receives server-owned WebSocket ticks over Vercel SSE, without device credentials. */
-class TwelveDataPriceBridge(
-    context: Context,
-    private val webView: WebView
-) {
+/** Direct Biquote SignalR feed. Name retained for WebView compatibility; ticks never confirm structure. */
+class TwelveDataPriceBridge(context: Context, private val webView: WebView) {
     private val appContext = context.applicationContext
     private val handler = Handler(Looper.getMainLooper())
     private val client = OkHttpClient.Builder()
-        .connectTimeout(15, TimeUnit.SECONDS)
-        .readTimeout(35, TimeUnit.SECONDS)
-        .retryOnConnectionFailure(true)
-        .build()
-    @Volatile private var call: Call? = null
+        .connectTimeout(15, TimeUnit.SECONDS).readTimeout(35, TimeUnit.SECONDS)
+        .pingInterval(15, TimeUnit.SECONDS).retryOnConnectionFailure(true).build()
+    @Volatile private var socket: WebSocket? = null
     @Volatile private var generation = 0L
     @Volatile private var closed = false
     private var lastTimestamp = 0L
+    private var lastPrice = Double.NaN
     private var reconnectAttempt = 0
+    private var lastFallbackAt = 0L
 
-    // Compatibility with existing WebView consumers: no local key is required.
-    @JavascriptInterface
-    fun hasApiKey(): Boolean = true
+    @JavascriptInterface fun hasApiKey(): Boolean = true
 
-    @JavascriptInterface
-    @Synchronized
-    fun connect(): Boolean {
+    @JavascriptInterface @Synchronized fun connect(): Boolean {
         if (closed) return false
-        if (call != null) return true
-        val currentGeneration = ++generation
-        val request = Request.Builder().url(STREAM_URL)
-            .header("Accept", "text/event-stream").header("Cache-Control", "no-cache").build()
-        val current = client.newCall(request)
-        call = current
-        emitStatus("CONNECTING", "Menghubungkan harga live.")
-        current.enqueue(object : Callback {
-            override fun onFailure(call: Call, e: IOException) {
-                reconnect(currentGeneration, current, false)
+        if (socket != null) return true
+        val current = ++generation
+        val request = Request.Builder().url(STREAM_URL).build()
+        emitStatus("CONNECTING", "Menghubungkan harga Biquote.",current)
+        socket = client.newWebSocket(request, object : WebSocketListener() {
+            private var handshake = false
+            private var buffer = ""
+            private fun send(ws: WebSocket, value: JSONObject) = ws.send(value.toString()+RS)
+            override fun onOpen(ws: WebSocket, response: Response) {
+                if (!isCurrent(current)) { ws.close(1000,null); return }
+                send(ws, JSONObject().put("protocol","json").put("version",1))
             }
-            override fun onResponse(call: Call, response: Response) {
-                var graceful = false
-                try {
-                    response.use {
-                        if (!it.isSuccessful || it.header("Content-Type")?.startsWith("text/event-stream") != true) {
-                            emitStatus("ERROR", "Sumber harga server belum tersedia.", currentGeneration)
-                            return@use
-                        }
-                        graceful = isCurrent(currentGeneration)
-                        val source = it.body?.source() ?: return@use
-                        while (isCurrent(currentGeneration) && !source.exhausted()) {
-                            val line = source.readUtf8Line() ?: break
-                            if (!line.startsWith("data: ")) continue
-                            val payload = try { JSONObject(line.substring(6)) } catch (_: Exception) { continue }
-                            if (payload.optString("event") != "price") continue
-                            val price = payload.optDouble("price", Double.NaN)
-                            val timestamp = payload.optLong("timestamp", 0)
-                            val age = System.currentTimeMillis() - timestamp
-                            if (!price.isFinite() || price <= 0 || timestamp <= 0 || age > 90_000 || age < -5_000) continue
-                            synchronized(this@TwelveDataPriceBridge) {
-                                if (isCurrent(currentGeneration) && timestamp >= lastTimestamp) {
-                                    lastTimestamp = timestamp
-                                    reconnectAttempt = 0
-                                    PriceAlertNativeEvaluator.evaluate(appContext, price, sampleMs = timestamp)
-                                    emitEvent(PRICE_EVENT, payload, currentGeneration)
-                                }
-                            }
-                        }
+            override fun onMessage(ws: WebSocket, text: String) {
+                if (!isCurrent(current)) return
+                buffer += text
+                if (buffer.length > 262144) { ws.close(1009,null); return }
+                while (buffer.contains(RS)) {
+                    val frame = buffer.substringBefore(RS)
+                    buffer = buffer.substringAfter(RS)
+                    val p = try { JSONObject(frame) } catch (_:Exception) { continue }
+                    if (!handshake && !p.has("type")) {
+                        if (p.has("error")) { ws.close(1000,null); return }
+                        handshake = true
+                        send(ws, JSONObject().put("type",1).put("target","Subscribe").put("invocationId","1")
+                            .put("arguments",JSONArray().put(JSONArray().put("XAUUSD"))))
+                        send(ws, JSONObject().put("type",1).put("target","GetLatestTick").put("invocationId","2")
+                            .put("arguments",JSONArray().put("XAUUSD")))
+                        emitStatus("SUBSCRIBED","Harga Biquote terhubung.",current)
+                        scheduleHeartbeat(ws,current)
+                        continue
                     }
-                } catch (_: Exception) {
-                    // Only a generic status is exposed; transport details are not credentials.
-                } finally {
-                    reconnect(currentGeneration, current, graceful)
+                    if (p.optInt("type")==7) { ws.close(1000,null); return }
+                    val tick = if (p.optString("target")=="ReceiveTick") p.optJSONArray("arguments")?.optJSONObject(0)
+                        else if(p.optInt("type")==3 && p.optString("invocationId")=="2") p.optJSONObject("result") else null
+                    if(tick!=null) acceptTick(tick,current)
                 }
             }
+            override fun onFailure(ws: WebSocket, t: Throwable, response: Response?) { reconnect(current,ws) }
+            override fun onClosed(ws: WebSocket, code: Int, reason: String) { reconnect(current,ws) }
+            override fun onClosing(ws: WebSocket, code: Int, reason: String) { ws.close(1000,null) }
         })
         return true
     }
 
-    @Synchronized
-    private fun reconnect(expected: Long, current: Call, graceful: Boolean = false) {
-        if (!isCurrent(expected) || call !== current) return
-        call = null
-        if (!graceful) {
-            emitStatus("CLOSED", "Menyambungkan ulang harga live.", expected)
-        }
-        val delay = if (graceful) 0L else minOf(2000L shl minOf(reconnectAttempt++, 4), 30000L)
-        if (graceful) reconnectAttempt = 0
-        handler.postDelayed({ if (isCurrent(expected)) connect() }, delay)
+    @Synchronized private fun acceptTick(tick: JSONObject, expected: Long) {
+        if(!isCurrent(expected)||tick.optString("symbol")!="XAUUSD"||tick.optString("source")!="ScoreCM.com"||
+            tick.optBoolean("stale",false)|| (tick.has("marketState")&&tick.optString("marketState")!="open"))return
+        val price=tick.optDouble("mid",Double.NaN)
+        val timestamp=try{Instant.parse(tick.optString("timestamp")).toEpochMilli()}catch(_:Exception){0L}
+        val age=System.currentTimeMillis()-timestamp
+        if(!price.isFinite()||price<=0||timestamp<=0||age>90_000L||age < -5_000L||timestamp<lastTimestamp||
+            (timestamp==lastTimestamp&&price==lastPrice))return
+        lastTimestamp=timestamp;lastPrice=price;reconnectAttempt=0
+        val payload=JSONObject().put("event","price").put("symbol","XAU/USD").put("source","biquote-scorecm-v1")
+            .put("price",price).put("timestamp",timestamp)
+        PriceAlertNativeEvaluator.evaluate(appContext,price,sampleMs=timestamp)
+        emitEvent(PRICE_EVENT,payload,expected)
     }
-
-    private fun isCurrent(expected: Long): Boolean = !closed && generation == expected
-
-    @JavascriptInterface
-    @Synchronized
-    fun disconnect() {
-        generation++
-        handler.removeCallbacksAndMessages(null)
-        call?.cancel()
-        call = null
+    private fun scheduleHeartbeat(ws:WebSocket,expected:Long) {
+        handler.postDelayed({
+            if(isCurrent(expected)&&socket===ws){ws.send("{\"type\":6}"+RS);scheduleHeartbeat(ws,expected)}
+        },15000L)
     }
-
-    fun close() {
-        closed = true
-        disconnect()
-        client.dispatcher.executorService.shutdown()
-        client.connectionPool.evictAll()
+    private fun fallbackQuote(expected:Long) {
+        val now=System.currentTimeMillis()
+        if(!isCurrent(expected)||now-lastFallbackAt<10000L)return
+        lastFallbackAt=now
+        val get=Request.Builder().url("https://biquote.io/api/XAUUSD?allowStale=false").header("Accept","application/json").build()
+        client.newCall(get).enqueue(object:Callback{
+            override fun onFailure(call:Call,e:IOException){}
+            override fun onResponse(call:Call,response:Response){
+                response.use{if(it.isSuccessful&&isCurrent(expected)){
+                    try{acceptTick(JSONObject(it.body?.string().orEmpty()),expected)}catch(_:Exception){}
+                }}
+            }
+        })
     }
-
-    private fun emitStatus(status: String, message: String, expected: Long = generation) {
-        emitEvent(STATUS_EVENT, JSONObject().put("status", status).put("message", message), expected)
+    @Synchronized private fun reconnect(expected:Long,ws:WebSocket) {
+        if(!isCurrent(expected)||socket!==ws)return
+        socket=null
+        emitStatus("CLOSED","Menyambungkan ulang harga Biquote.",expected)
+        fallbackQuote(expected)
+        val delay=minOf(2000L shl minOf(reconnectAttempt++,4),30000L)
+        handler.postDelayed({if(isCurrent(expected))connect()},delay)
     }
-
-    private fun emitEvent(eventName: String, detail: JSONObject, expected: Long) {
-        val script = "window.dispatchEvent(new CustomEvent('$eventName', { detail: $detail }));"
-        webView.post { if (isCurrent(expected)) webView.evaluateJavascript(script, null) }
+    private fun isCurrent(expected:Long)=!closed&&generation==expected
+    @JavascriptInterface @Synchronized fun disconnect(){
+        generation++;handler.removeCallbacksAndMessages(null);socket?.cancel();socket=null
     }
-
+    fun close(){closed=true;disconnect();client.dispatcher.executorService.shutdown();client.connectionPool.evictAll()}
+    private fun emitStatus(status:String,message:String,expected:Long=generation) {
+        emitEvent(STATUS_EVENT,JSONObject().put("status",status).put("message",message).put("source","biquote-scorecm-v1"),expected)
+    }
+    private fun emitEvent(eventName:String,detail:JSONObject,expected:Long){
+        val script="window.dispatchEvent(new CustomEvent('$eventName', { detail: $detail }));"
+        webView.post{if(isCurrent(expected))webView.evaluateJavascript(script,null)}
+    }
     companion object {
-        private const val STREAM_URL = "https://amy-fx.vercel.app/api/live-price"
-        private const val PRICE_EVENT = "amyfx:twelvedata-price"
-        private const val STATUS_EVENT = "amyfx:twelvedata-status"
+        private const val STREAM_URL="wss://biquote.io/hubs/tick"
+        private const val RS="\u001e"
+        private const val PRICE_EVENT="amyfx:twelvedata-price"
+        private const val STATUS_EVENT="amyfx:twelvedata-status"
     }
 }
