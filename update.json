@@ -1,21 +1,23 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.530/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.531/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Chart: stabilitas Area Potensi saat harga bergerak",
-    "Tombol Lihat M5 tetap terpasang, jarak dan status zona diperbarui tanpa membangun ulang panel"
+    "Market Intel: Sorotan berita kembali di atas dengan filter ringkas.",
+    "Pengaturan sumber dan bahasa berada di panel terpisah; daftar berita lebih terbaca pada wallpaper kustom.",
+    "Fungsi sumber berita, terjemahan, kalender dan Kompas tetap dipertahankan."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.530/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.531/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950530,
-  "latest_version_name": "2.0.0-pro.530",
+  "latest_version_code": 950531,
+  "latest_version_name": "2.0.0-pro.531",
   "mandatory": false,
   "releaseDate": "2026-12-28",
   "release_notes": [
-    "Chart: stabilitas Area Potensi saat harga bergerak",
-    "Tombol Lihat M5 tetap terpasang, jarak dan status zona diperbarui tanpa membangun ulang panel"
+    "Market Intel: Sorotan berita kembali di atas dengan filter ringkas.",
+    "Pengaturan sumber dan bahasa berada di panel terpisah; daftar berita lebih terbaca pada wallpaper kustom.",
+    "Fungsi sumber berita, terjemahan, kalender dan Kompas tetap dipertahankan."
   ],
-  "version": "2.0.0-pro.530",
-  "versionCode": 950530,
-  "sha256": "4594bc0564f816ce8c0f1ef599d02f4d4f4cb222b3d5521f0b901a5fb9837498"
+  "version": "2.0.0-pro.531",
+  "versionCode": 950531,
+  "sha256": "181b074a63ff1fdd115a28045475791ae1fd22b2a4fd097958b8f179f418132a"
 }
