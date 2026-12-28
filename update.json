@@ -1,25 +1,23 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.526/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.527/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Cloud Sync pribadi memverifikasi repository privat dan meminta persetujuan ulang untuk autosync lama. Sinkronisasi video publik tetap terpisah.",
-    "Candle Replay menampilkan cakupan arsip, bulan tersedia, asal data dan gap historis sesuai sumber.",
-    "PWA memperbaiki navigasi yang bertumpuk. Infrastruktur Web Push guest disiapkan; aktivasi menunggu pemulihan kuota layanan Supabase.",
-    "Filter Focus Gold diperbaiki agar ucapan hari raya umum tidak dianggap sebagai berita pasar. Pembacaan konteks market tetap tanpa sinyal setup otomatis."
+    "Harga live dan konteks Mapping kembali melalui Biquote ScoreCM langsung pada Android dan PWA. Harga bersifat indikatif; histori awal terbatas dan bertambah saat data tersedia.",
+    "Chart Beranda, pembaruan tick, perpindahan timeframe, pemuatan ulang dan observasi Mapping menggunakan sumber yang sama. Tidak ada sinyal entry otomatis.",
+    "Kalender berita dan background push lama masih terdampak gangguan layanan Vercel/Supabase. Pengujian kompilasi Android berhasil; validasi perangkat fisik masih diperlukan."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.526/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.527/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950526,
-  "latest_version_name": "2.0.0-pro.526",
+  "latest_version_code": 950527,
+  "latest_version_name": "2.0.0-pro.527",
   "mandatory": false,
   "releaseDate": "2026-12-28",
   "release_notes": [
-    "Cloud Sync pribadi memverifikasi repository privat dan meminta persetujuan ulang untuk autosync lama. Sinkronisasi video publik tetap terpisah.",
-    "Candle Replay menampilkan cakupan arsip, bulan tersedia, asal data dan gap historis sesuai sumber.",
-    "PWA memperbaiki navigasi yang bertumpuk. Infrastruktur Web Push guest disiapkan; aktivasi menunggu pemulihan kuota layanan Supabase.",
-    "Filter Focus Gold diperbaiki agar ucapan hari raya umum tidak dianggap sebagai berita pasar. Pembacaan konteks market tetap tanpa sinyal setup otomatis."
+    "Harga live dan konteks Mapping kembali melalui Biquote ScoreCM langsung pada Android dan PWA. Harga bersifat indikatif; histori awal terbatas dan bertambah saat data tersedia.",
+    "Chart Beranda, pembaruan tick, perpindahan timeframe, pemuatan ulang dan observasi Mapping menggunakan sumber yang sama. Tidak ada sinyal entry otomatis.",
+    "Kalender berita dan background push lama masih terdampak gangguan layanan Vercel/Supabase. Pengujian kompilasi Android berhasil; validasi perangkat fisik masih diperlukan."
   ],
-  "version": "2.0.0-pro.526",
-  "versionCode": 950526,
-  "sha256": "8c8c8fbb894f7f3131d3d2bec32986467476b2e3964fa1487c2f8841a5c6c1ef"
+  "version": "2.0.0-pro.527",
+  "versionCode": 950527,
+  "sha256": "1b82ef45c6eca07c5e0ad9c3f7b413324a8980653ae42e51306463cbdd9742a0"
 }
