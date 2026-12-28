@@ -77,6 +77,7 @@ class MainActivity : Activity() {
     private lateinit var webView: WebView
     private lateinit var nativeUpdater: NativeAppUpdater
     private lateinit var twelveDataPriceBridge: TwelveDataPriceBridge
+    private var newsTranslationBridge: NewsTranslationBridge? = null
     private lateinit var assetLoader: WebViewAssetLoader
     private lateinit var swipeRefreshLayout: SwipeRefreshLayout
     private var refreshPageUrl: String? = null
@@ -185,6 +186,7 @@ class MainActivity : Activity() {
         webView.addJavascriptInterface(twelveDataPriceBridge, "AmyLivePrice")
         webView.addJavascriptInterface(AmyFxAiProviderRepairBridge(this), "AmyNativeAIRepair")
         webView.addJavascriptInterface(AmyFxAiBridge(this, webView), "AmyNativeAI")
+        newsTranslationBridge = NewsTranslationBridge(this, webView).also { it.register() }
 
         webView.webChromeClient = object : WebChromeClient() {
             override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
@@ -421,6 +423,8 @@ class MainActivity : Activity() {
         amyDictationId = null
         amyStopTts()
         if (::twelveDataPriceBridge.isInitialized) twelveDataPriceBridge.close()
+        newsTranslationBridge?.close()
+        newsTranslationBridge = null
         if (::webView.isInitialized) {
             (webView.parent as? android.view.ViewGroup)?.removeView(webView)
             webView.stopLoading()

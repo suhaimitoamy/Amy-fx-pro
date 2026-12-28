@@ -1,5 +1,10 @@
 {
-  "git": { "deploymentEnabled": { "main": false } },
+  "git": {
+    "deploymentEnabled": {
+      "main": false,
+      "dot/validate-news-indonesia-20261228": false
+    }
+  },
   "version": 2,
   "headers": [
     {
@@ -60,8 +65,14 @@
     }
   ],
   "rewrites": [
-    {"source":"/api/presence","destination":"/api/scalper-setups?__route=presence"},
-    {"source":"/api/admin-stats","destination":"/api/scalper-setups?__route=admin-stats"},
+    {
+      "source": "/api/presence",
+      "destination": "/api/scalper-setups?__route=presence"
+    },
+    {
+      "source": "/api/admin-stats",
+      "destination": "/api/scalper-setups?__route=admin-stats"
+    },
     {
       "source": "/api/amy-live-status",
       "destination": "/api/gemini-chat?__route=amy-live-status"
