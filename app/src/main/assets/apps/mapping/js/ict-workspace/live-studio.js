@@ -52,6 +52,66 @@ export function groupDisplayZones(zones,quote,selected){
   return {visible,other,overlap:inside.filter(z=>other.includes(z)).length};
 }
 
+// Keep the interaction nodes mounted while rapidly changing quote data is rendered.
+export function createAreaChecksRenderer(el,focusM5){
+  const doc=el.ownerDocument;
+  const make=(cls='',tag='div')=>{const e=doc.createElement(tag);e.className=cls;return e;};
+  const setText=(e,text)=>{if(e.textContent!==text)e.textContent=text;};
+  const heading=make('lv-note'),stale=make('lv-note'),proof=make('lv-note');
+  setText(heading,'Area valid terdekat · M15');
+  setText(stale,'Data tertunda / histori terbatas; zona tidak menjadi rekomendasi aktif.');
+  const nearby=make(),history=make('','details'),summary=make('','summary'),past=make(),events=make();
+  setText(summary,'Riwayat area tidak aktif');history.append(summary,past);
+  const m5=make('','button');m5.type='button';setText(m5,'Lihat M5');m5.onclick=()=>{focusM5();release(0);};
+  el.hidden=true;el.append(heading,stale,proof,nearby,history,m5,events);
+  function sync(parent,items,key,create,update){
+    const used=new Set(),existing=new Map(Array.from(parent.children,e=>[e.dataset.areaKey,e]));
+    let index=0;
+    for(const [i,item] of items.entries()){
+      const k=key(item,i);
+      if(used.has(k))continue;
+      used.add(k);
+      let e=existing.get(k);
+      if(!e){e=create();e.dataset.areaKey=k;}
+      update(e,item);
+      const before=parent.children[index++]||null;
+      if(e!==before)parent.insertBefore(e,before);
+    }
+    for(const e of Array.from(parent.children))if(!used.has(e.dataset.areaKey))e.remove();
+  }
+  let pressing=false,pending=null,releaseTimer;
+  function draw(obs,lines,rangeEvidence){
+    el.hidden=!obs;
+    if(!obs)return;
+    stale.hidden=!!obs.fresh;
+    proof.hidden=!rangeEvidence;setText(proof,rangeEvidence?.label||'');
+    sync(nearby,obs.nearby,z=>z.id,()=>{
+      const group=make();group.append(make('lv-zone'),make('lv-note'));return group;
+    },(e,z)=>{
+      setText(e.children[0],z.kind+' · '+band(z)+' · '+z.status+' · '+z.position+' · Jarak $'+price(z.distance)+' · '+z.location);
+      setText(e.children[1],z.explanation);
+    });
+    history.hidden=!obs.inactive.length;
+    sync(past,obs.inactive,z=>z.id,()=>make('lv-note'),(e,z)=>setText(e,z.kind+' M15 '+band(z)+' · '+z.status));
+    sync(events,lines,(_,i)=>String(i),()=>make('lv-note'),setText);
+  }
+  m5.addEventListener('pointerdown',()=>{clearTimeout(releaseTimer);pressing=true;});
+  const release=(delay)=>{
+    if(!pressing)return;
+    clearTimeout(releaseTimer);
+    releaseTimer=setTimeout(()=>{pressing=false;if(pending){const args=pending;pending=null;draw(...args);}},delay);
+  };
+  doc.addEventListener('pointerup',()=>release(350),true);
+  doc.addEventListener('pointercancel',()=>release(0),true);
+  doc.defaultView?.addEventListener('blur',()=>release(0));
+  return (obs,lines,rangeEvidence)=>{
+    // Never conceal a stale state while a gesture is underway.
+    if(!obs||!obs.fresh){stale.hidden=false;el.hidden=!obs;}
+    if(pressing){pending=[obs,lines,rangeEvidence];return;}
+    draw(obs,lines,rangeEvidence);
+  };
+}
+
 function describe(v,selected,quote,otherOpen){
   if(!v || !Number.isFinite(v.end))return '<p>Menunggu candle tertutup untuk timeframe ini.</p>';
   const {tf,dir,range:r,event:e,pct}=v;
@@ -211,27 +271,12 @@ export function mountLiveStudio(view){
     if(sheet==='map' && tab==='setup')renderChecks();
     if(sheet==='map' && tab==='frame')renderFrame();
   }
+  const updateAreaChecks=createAreaChecksRenderer(id('lv-checks'),focusM5);
   function renderChecks(){
     const obs=window.AmyAdaptivePlaybook?.observation;
-    const el=id('lv-checks');
-    if(!obs){el.replaceChildren();return;}
-    const lines=observationLines(obs,visit);
-    const key=JSON.stringify([obs.nearby.map(z=>[z.id,z.status,z.position,price(z.distance),z.location,z.explanation]),obs.inactive,obs.fresh,lines,tf]);
-    if(el.dataset.key===key)return;
-    el.dataset.key=key;
-    const historyOpen=el.querySelector('details')?.open||false;
-    el.replaceChildren(node('lv-note','Area valid terdekat · M15'));
-    if(!obs.fresh)el.append(node('lv-note','Data tertunda / histori terbatas; zona tidak menjadi rekomendasi aktif.'));
+    const lines=obs?observationLines(obs,visit):[];
     const proof=window.AmyAdaptivePlaybook?.context?.frames?.M5?.rangeEvidence;
-    if(proof){const note=node('lv-note');note.textContent=proof.label;el.append(note);}
-    const near=obs.nearby;
-    for(const z of near){
-      const line=node('lv-zone');line.textContent=z.kind+' · '+band(z)+' · '+z.status+' · '+z.position+' · Jarak $'+price(z.distance)+' · '+z.location;
-      el.append(line,node('lv-note',z.explanation));
-    }
-    if(obs.inactive.length){const history=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Riwayat area tidak aktif';history.open=historyOpen;history.append(summary);for(const z of obs.inactive){const p=node('lv-note');p.textContent=z.kind+' M15 '+band(z)+' · '+z.status;history.append(p);}el.append(history);}
-    const m5=document.createElement('button');m5.type='button';m5.textContent='Lihat M5';m5.onclick=()=>focusM5();el.append(m5);
-    for(const line of lines){const p=node('lv-note');p.textContent=line;el.append(p);}
+    updateAreaChecks(obs,lines,proof);
   }
   function currentView(quote){
     const context=window.AmyAdaptivePlaybook?.context;
