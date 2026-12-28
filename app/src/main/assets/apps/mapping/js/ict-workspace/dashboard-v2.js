@@ -42,6 +42,9 @@ function refresh(){
   const livePrice=nowMs-tickAt<90000 && tickAt<=nowMs+5000?Number(window.amyfxCurrentPrice):NaN;
   state=renderMap({...inputs,ngM15,livePrice,tickAt,newsStatus,dailyGuard:daily.status,dailyNote:daily.detail,
     degraded:!context?.fresh || context.degraded || context.staleFallback},'AUTO',news.message||context?.news?.note);
+  const projection={at:nowMs,fresh:state.decision?.fresh===true,price:Number.isFinite(livePrice)?livePrice:null,bias:state.regime?.label,phase:state.phase?.name,narrative:String(state.context?.narrative||'').slice(0,1000),areas:(state.observation?.areas||[]).slice(0,12).map(z=>({kind:z.kind,lo:z.lo,hi:z.hi,status:z.status}))};
+  state.assistantObservation=projection;
+  try{localStorage.setItem('amyfx.live.public-observation.v1',JSON.stringify(projection));}catch{}
   window.AmyAdaptivePlaybook=state;
   window.dispatchEvent(new CustomEvent('amyfx:liquidity-map'));
   $('nav-time').textContent=WITA_CLOCK_FMT.format(nowMs)+' WITA';

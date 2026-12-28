@@ -168,3 +168,9 @@ nav.reader-pair button:disabled{opacity:.45}
 .lesson-chart,.lesson-sim{margin:16px 0;padding:12px;max-width:100%;overflow:hidden;border-radius:12px;background:var(--lg-surface)}
 .lesson-chart details small{display:block}.lesson-sim output{display:block;white-space:normal;line-height:1.6;margin-top:10px}
 .lesson-chart svg.candle{width:100%;max-height:320px}.practice-question input[type=text]{width:100%}
+
+body.academy article{font-size:var(--fs);line-height:var(--lh);letter-spacing:.003em}
+body.academy article h2,body.academy article h3{letter-spacing:-.025em;line-height:1.28}
+body.academy .hero .art{opacity:.24}
+body.academy .item{min-height:48px}
+body.academy header a.icon{width:44px}

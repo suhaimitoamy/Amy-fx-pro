@@ -264,3 +264,8 @@
 .rs-active .practice-chart-overlay.is-selecting{pointer-events:none}
 .rs-active .practice-chart-overlay:is(.is-selecting,.is-panning) .practice-drawing{touch-action:none}
 .rs-active .practice-chart-overlay:is(.is-selecting,.is-panning) .practice-drawing:not(.is-selected) :is(line,path,polyline,polygon,rect,ellipse,text){pointer-events:visiblePainted!important;touch-action:none}
+
+@layer studio {
+ .rs-active #replayWorkspace{--accent:var(--lg-accent,#f2cc93);--edge:var(--lg-line,#2b3441);--weak:var(--lg-muted,#bbc3d1)}
+ .rs-active :is(.rs-header,.rs-nav,.rs-transport) button{min-height:44px!important}
+}

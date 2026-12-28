@@ -1,0 +1,16 @@
+name = "amy-live-broker-preview"
+main = "worker.mjs"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+preview_urls = false
+[vars]
+AMY_LIVE_BROKER_ORIGIN = "https://amy-live-broker-preview.suhaimitoamy.workers.dev"
+AMY_LIVE_ALLOWED_ORIGINS = ""
+[[services]]
+binding = "QUOTA"
+service = "amy-live-quota-preview"
+[assets]
+directory = "./assets"
+binding = "ASSETS"
+run_worker_first = true

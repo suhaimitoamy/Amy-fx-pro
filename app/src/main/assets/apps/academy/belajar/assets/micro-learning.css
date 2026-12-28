@@ -4,15 +4,15 @@
    ========================================================================== */
 
 :root {
-  --ml-bg: #07090e;
-  --ml-surface: rgba(18, 22, 34, 0.75);
+  --ml-bg: var(--lg-bg,#10141d);
+  --ml-surface: var(--lg-pane,rgba(25,30,41,.88));
   --ml-surface-elevated: rgba(26, 32, 50, 0.85);
   --ml-border: rgba(212, 168, 50, 0.2);
   --ml-border-active: rgba(212, 168, 50, 0.6);
   --ml-gold: #d4a832;
   --ml-gold-soft: rgba(212, 168, 50, 0.12);
-  --ml-text: #f1f5f9;
-  --ml-muted: #94a3b8;
+  --ml-text: var(--lg-ink,#f1f5f9);
+  --ml-muted: var(--lg-muted,#bbc3d1);
   --ml-success: #10b981;
   --ml-success-soft: rgba(16, 185, 129, 0.15);
   --ml-danger: #ef4444;

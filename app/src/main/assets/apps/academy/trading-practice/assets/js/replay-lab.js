@@ -153,5 +153,10 @@
       matched.length && 'Mapping · '+score(benchmark)
     ].filter(Boolean).join('\n');
   }
-  root.AmyLab = {project,analyze,update,review,snapshot,orderOptions};
+  // Only expose the already rendered causal observation; no cursor timestamps, source IDs or live data.
+  function mentorObservation(){
+    if(!current||!latest||current.snapshot.cursor!==latest.cursor||current.snapshot.sourceId!==latest.sourceId)return '';
+    return ['Konteks candle saat ini: '+String(current.state?.context?.narrative||'belum tersedia').slice(0,700),'Latihan: identifikasi struktur, sweep atau break sebelum menilai area.'].join('\n');
+  }
+  root.AmyLab = {mentorObservation,project,analyze,update,review,snapshot,orderOptions};
 })(globalThis);

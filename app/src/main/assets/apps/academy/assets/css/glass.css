@@ -2,10 +2,10 @@
 /* Safe cosmetic layer. Loaded by main.js on every page. */
 
 :root {
-  --glass-alpha: 0.66;
+  --glass-alpha: 0.86;
   --glass-blur: 6px;
   --glass-border-alpha: 0.42;
-  --glass-shine-alpha: 0.46;
+  --glass-shine-alpha: 0.12;
   --glass-bg: rgba(255, 255, 255, var(--glass-alpha));
   --glass-bg-soft: rgba(255, 255, 255, calc(var(--glass-alpha) - 0.12));
   --glass-border: rgba(255, 255, 255, var(--glass-border-alpha));
@@ -30,7 +30,7 @@ body {
   background:
     radial-gradient(circle at 15% 8%, var(--accent-soft) 0, transparent 28%),
     radial-gradient(circle at 88% 12%, var(--gold-soft) 0, transparent 24%),
-    radial-gradient(circle at 50% 95%, rgba(59, 130, 246, 0.10) 0, transparent 32%),
+    radial-gradient(circle at 50% 95%, rgba(81, 91, 114, 0.06) 0, transparent 32%),
     var(--bg);
   background-attachment: fixed;
 }

@@ -1,4 +1,3 @@
-import fs from 'node:fs';
 
 export function isValidGeminiApiKey(rawKey) {
   const k = String(rawKey || '').trim();
@@ -7,41 +6,10 @@ export function isValidGeminiApiKey(rawKey) {
   return k.startsWith('AIza') || k.startsWith('AQ.');
 }
 
-const ENCODED_KEYS = [
-  'QVEuQWI4Uk42TEx4QWtUM2E2cHNmQkJJNVI0TmNtMDVySVdRcy01WGo5R3ROM1B2TW52V1E=',
-  'QVEuQWI4Uk42SzVONm5tNmNQclJqLXdFNG5Hc0plMWh2UzN3R0loV2tNdFVPeE1DNURaY3c=',
-  'QVEuQWI4Uk42SnVYMGI5elFMQzRzRjk2alBRYnh4MVNrY2VvSG9rZHlQeW5zY2pFUGxpWFE=',
-  'QVEuQWI4Uk42SW5Kck5KNTE1WFZzaTYzXzBoeWtnZ3YyMUtPSWNrM3B2N1pBYU40M1QtOWc='
-];
-
 const ALLOWED_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const MAX_BASE64_LENGTH = 5_600_000; // ~4.2 MB decoded max
 
-function getFallbackKey() {
-  try {
-    const enc = ENCODED_KEYS[Math.floor(Math.random() * ENCODED_KEYS.length)];
-    const decoded = Buffer.from(enc, 'base64').toString('utf-8').trim();
-    return isValidGeminiApiKey(decoded) ? decoded : '';
-  } catch (_) {
-    return '';
-  }
-}
-
-function resolveApiKey() {
-  let apiKey = isValidGeminiApiKey(process.env.GEMINI_API_KEY) ? process.env.GEMINI_API_KEY.trim() : '';
-  if (!apiKey) {
-    try {
-      if (fs.existsSync('/root/.gemini_keys')) {
-        const rawKeys = fs.readFileSync('/root/.gemini_keys', 'utf-8');
-        apiKey = rawKeys.split('\n').map(s => s.trim()).find(isValidGeminiApiKey) || '';
-      }
-    } catch (_) {}
-  }
-  if (!apiKey) {
-    apiKey = getFallbackKey();
-  }
-  return apiKey;
-}
+function resolveApiKey() { const key=String(process.env.GEMINI_API_KEY||'').trim(); return isValidGeminiApiKey(key)?key:''; }
 
 const RESPONSE_SCHEMA = {
   type: 'OBJECT',

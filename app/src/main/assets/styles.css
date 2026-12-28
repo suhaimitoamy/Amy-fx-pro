@@ -2714,3 +2714,10 @@ body.is-reel-open #amy-local-fab {
 #home-cmd-session .home-cmd-news-title.is-warn{color:#fbbf24;}
 #home-cmd-session .home-cmd-sub{white-space:normal;overflow-wrap:anywhere;line-height:1.3;}
 :is(html[data-amyfx-theme="light"],html[data-theme="light"]) #home-cmd-session .home-cmd-news-title.is-warn{color:#b45309;}
+
+@layer luxury {
+  .nav-btn.active .icon {color:var(--lg-accent)!important}
+  .media-card-title {font-weight:650!important;letter-spacing:-.012em!important}
+  .media-card-meta {color:var(--lg-muted)!important}
+  .media-card-btn {min-height:44px!important}
+}

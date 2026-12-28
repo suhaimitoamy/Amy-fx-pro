@@ -1,0 +1,12 @@
+name = "amy-live-broker"
+main = "worker.mjs"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+preview_urls = false
+[vars]
+AMY_LIVE_BROKER_ORIGIN = "https://amy-live-broker.suhaimitoamy.workers.dev"
+AMY_LIVE_ALLOWED_ORIGINS = "https://suhaimitoamy.github.io,https://appassets.androidplatform.net"
+[[services]]
+binding = "QUOTA"
+service = "amy-live-quota"

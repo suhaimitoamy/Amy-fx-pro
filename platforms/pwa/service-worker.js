@@ -143,6 +143,12 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  // Voice broker availability and configuration must never be served stale.
+  if (url.pathname.startsWith('/api/amy-live-')) {
+    event.respondWith(fetch(request));
+    return;
+  }
+
   // Authenticated data and provider responses must not be saved in a shared cache.
   if (url.hostname.endsWith('.supabase.co')) {
     event.respondWith(fetch(request));return;

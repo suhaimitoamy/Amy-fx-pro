@@ -468,8 +468,9 @@
     const realRows=allRows.filter(r=>!isSimJournalEntry(r));
     const simRows=allRows.filter(isSimJournalEntry);
     const asksSim=/\b(sim|simulasi|backtest|demo)\b/i.test(q);
-    const activeLabel=asksSim&&simRows.length?'SIM/Backtest':(realRows.length?'REAL':'Semua');
-    const rows=asksSim&&simRows.length?simRows:(realRows.length?realRows:allRows);
+    const activeLabel=asksSim?'SIM/Backtest':'REAL';
+    const rows=asksSim?simRows:realRows;
+    if(!rows.length)return 'Belum ada catatan '+activeLabel+'.';
 
     const win=rows.filter(r=>norm(r.result)==='win').length,loss=rows.filter(r=>norm(r.result)==='loss').length,be=rows.filter(r=>['be','break even','breakeven'].includes(norm(r.result))).length;
     const profit=rows.reduce((s,r)=>s+(Number(r.profit)||(Number(r.pnlMoney)>0?Number(r.pnlMoney):0)||0),0);

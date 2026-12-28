@@ -119,3 +119,7 @@ Pembaruan didistribusikan melalui kanal `update.json` dan otomatis terdeteksi ol
 ---
 
 **Amy FX Pro** — *Deterministic Gold market context, closed-candle evidence, interactive replay, institutional ICT engine, and advanced journal analytics.*
+
+
+### Amy Live (pro.526)
+Amy Live uses the dedicated Cloudflare Worker broker and an internal quota service. The app uses automatic guest proof and click-to-talk; no CAPTCHA or manual login. The Gemini credential is a server secret, never part of the APK/PWA. Production configuration is in the two `platforms/amy-live-*/wrangler.production.toml` files. The release uses Android APK and GitHub Pages PWA. Automatic Vercel deployment from main is paused separately while the existing legacy market endpoints are unavailable.
