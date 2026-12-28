@@ -1,9 +1,9 @@
 {
   "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.529/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Berita dan kalender ekonomi kembali menggunakan Biquote secara langsung; Actual, Forecast, Previous dan revisi ditampilkan terpisah. Jadwal tentatif serta data lama dibedakan dari data yang terverifikasi.",
-    "Histori candle Biquote disimpan secara persisten di perangkat, tanpa membuat candle sintetis atau mencampur feed. Histori awal tetap terbatas dan membutuhkan waktu untuk bertambah.",
-    "Notifikasi background belum aktif. H4 tertunda setelah libur dan glitch pembaruan daftar Area Potensi masih merupakan pekerjaan terpisah; harga live tetap dari Biquote ScoreCM yang indikatif."
+    "Chart kini tersedia di navigasi bawah, sedangkan Backtest berpindah ke Beranda.",
+    "Berita Indonesia dengan terjemahan lokal pada perangkat yang mendukung dan tampilan judul asli sebagai cadangan.",
+    "Akses SM News melalui tautan kanal Telegram resmi."
   ],
   "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.529/AmyFX-Pro-latest.apk",
   "enabled": true,
@@ -13,9 +13,9 @@
   "mandatory": false,
   "releaseDate": "2026-12-28",
   "release_notes": [
-    "Berita dan kalender ekonomi kembali menggunakan Biquote secara langsung; Actual, Forecast, Previous dan revisi ditampilkan terpisah. Jadwal tentatif serta data lama dibedakan dari data yang terverifikasi.",
-    "Histori candle Biquote disimpan secara persisten di perangkat, tanpa membuat candle sintetis atau mencampur feed. Histori awal tetap terbatas dan membutuhkan waktu untuk bertambah.",
-    "Notifikasi background belum aktif. H4 tertunda setelah libur dan glitch pembaruan daftar Area Potensi masih merupakan pekerjaan terpisah; harga live tetap dari Biquote ScoreCM yang indikatif."
+    "Chart kini tersedia di navigasi bawah, sedangkan Backtest berpindah ke Beranda.",
+    "Berita Indonesia dengan terjemahan lokal pada perangkat yang mendukung dan tampilan judul asli sebagai cadangan.",
+    "Akses SM News melalui tautan kanal Telegram resmi."
   ],
   "version": "2.0.0-pro.529",
   "versionCode": 950529,
