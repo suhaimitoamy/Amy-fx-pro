@@ -1,25 +1,25 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.525/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.526/AmyFX-Pro-latest.apk",
   "changelog": [
     "Cloud Sync pribadi memverifikasi repository privat dan meminta persetujuan ulang untuk autosync lama. Sinkronisasi video publik tetap terpisah.",
     "Candle Replay menampilkan cakupan arsip, bulan tersedia, asal data dan gap historis sesuai sumber.",
     "PWA memperbaiki navigasi yang bertumpuk. Infrastruktur Web Push guest disiapkan; aktivasi menunggu pemulihan kuota layanan Supabase.",
     "Filter Focus Gold diperbaiki agar ucapan hari raya umum tidak dianggap sebagai berita pasar. Pembacaan konteks market tetap tanpa sinyal setup otomatis."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.525/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.526/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950525,
-  "latest_version_name": "2.0.0-pro.525",
+  "latest_version_code": 950526,
+  "latest_version_name": "2.0.0-pro.526",
   "mandatory": false,
-  "releaseDate": "2026-12-27",
+  "releaseDate": "2026-12-28",
   "release_notes": [
     "Cloud Sync pribadi memverifikasi repository privat dan meminta persetujuan ulang untuk autosync lama. Sinkronisasi video publik tetap terpisah.",
     "Candle Replay menampilkan cakupan arsip, bulan tersedia, asal data dan gap historis sesuai sumber.",
     "PWA memperbaiki navigasi yang bertumpuk. Infrastruktur Web Push guest disiapkan; aktivasi menunggu pemulihan kuota layanan Supabase.",
     "Filter Focus Gold diperbaiki agar ucapan hari raya umum tidak dianggap sebagai berita pasar. Pembacaan konteks market tetap tanpa sinyal setup otomatis."
   ],
-  "version": "2.0.0-pro.525",
-  "versionCode": 950525,
-  "sha256": "b42f95c8762a412af3977598085c626b683e11d73992d181a114838314245040"
+  "version": "2.0.0-pro.526",
+  "versionCode": 950526,
+  "sha256": "8c8c8fbb894f7f3131d3d2bec32986467476b2e3964fa1487c2f8841a5c6c1ef"
 }
