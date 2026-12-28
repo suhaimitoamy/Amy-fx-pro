@@ -49,7 +49,7 @@ test('news stores headline/link only, rejects unsafe links, unrelated HN and fut
  const items=normalizeBiquoteNews(rows,now);assert.equal(items.length,1);assert.equal(items[0].text,'Gold rises');assert.equal(items[0].publisher,'Example');assert.equal(items[0].link,'https://example.com/article');assert.ok(!JSON.stringify(items).includes('Unlicensed article body'));
  resetBiquoteIntelForTests();let hits=0;const storage=store(),fetcher=async()=>{hits++;return response(rows)};
  const [a,b]=await Promise.all([loadBiquoteNews({storage,fetcher,now}),loadBiquoteNews({storage,fetcher,now})]);
- assert.equal(a.state,'ready');assert.deepEqual(a.items,b.items);assert.equal(hits,1);
+ assert.equal(a.state,'ready');assert.deepEqual(a.items,b.items);assert.equal(hits,2);
  const failed=await loadBiquoteNews({storage,now:now+61000,fetcher:async()=>({ok:false,status:503})});
  assert.equal(failed.state,'failed');assert.equal(failed.fetchedAt,now);assert.equal(failed.items.length,1);
 });

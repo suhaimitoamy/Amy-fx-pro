@@ -897,7 +897,7 @@ function loadNews() {
         .sort((a,b) => Date.parse(b.time) - Date.parse(a.time));
       if (!sortedNews.length) throw new Error('Feed kosong');
       if (currentSequence !== newsFetchSequence) return;
-      status.textContent = '';
+      status.textContent = data.partial?'Sebagian feed berita belum diperbarui.':'';
       newsOnline = true;
       lastSync = Date.parse(data.updated) || Date.now();
       const relevantNews = sortedNews.filter(isNewsRelevantForGold);
@@ -935,7 +935,7 @@ function loadNews() {
         try {
           localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify({
             source:'biquote',fetchedAt:data.fetchedAt,updated:data.updated,
-            items:sortedNews.slice(0,50)
+            items:sortedNews.slice(0,100),partial:data.partial===true
           }));
         } catch (_) {}
 
@@ -1032,8 +1032,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const current=model.calendarRows(Array.isArray(cache?.events)?cache.events:[]);
     calendarEvents=model.mergeReleases(past,current.length?current:past,Date.now());
     calendarAt=Number(cache?.savedAt||cache?._fetchedAt||history?.savedAt)||0;
-    if(current.length && calendarAt > 0 && Date.now()-calendarAt < 15*minute) {
-      calendarPending = false; lastAttempt.calendar = calendarAt;
+    if(cache?.source==='biquote' && calendarAt > 0 && Date.now()-calendarAt < 15*minute && !(cache.lastFetchFailedAt>=calendarAt)) {
+      calendarPending = false; isCalendarLive=true; lastAttempt.calendar = calendarAt;
     }
     const news = intel.readBiquoteNews(localStorage);
     latestNewsItems = Array.isArray(news?.items) ? news.items.filter(Boolean).map(prepareNewsItem) : [];
@@ -1060,12 +1060,12 @@ function spotlight(news) {
   const now = Date.now();
   const recent = news.filter(n => now - Date.parse(n.time) <= 90 * minute && Date.parse(n.time) <= now);
   const breaking = recent.find(n => n.impact === 'high' && n.relevant && classifyNewsCategory(n).cls !== 'cat-geo');
-  const important = calendarEvents.filter(ev => ev.country === 'USD' && ev.impact === 'high');
+  const important = isCalendarLive?calendarEvents.filter(ev => ev.country === 'USD' && ev.impact === 'high' && (!ev.timeMode||ev.timeMode==='exact')):[];
   const released = important.filter(ev => ev.actual && Date.parse(ev.date) <= now && now - Date.parse(ev.date) <= 90 * minute).at(-1);
   const geo = recent.find(n => classifyNewsCategory(n).cls === 'cat-geo');
   const agenda = important.find(ev => Date.parse(ev.date) > now && Date.parse(ev.date) - now <= 86400000);
   const event = currentNewsFilter === 'gold' && !breaking && (released || (!geo && agenda));
-  const item = breaking || geo || news[0];
+  const item = breaking || geo || news.find(n=>Date.parse(n.time)<=now&&now-Date.parse(n.time)<=86400000);
   if (!event && !item) return '';
   const category = event ? 'event' : classifyNewsCategory(item).cls;
   const art = ({ 'cat-gold':'gold','cat-geo':'globe','cat-energy':'globe','cat-global':'globe','cat-macro':'coins' })[category] || 'capitol';
@@ -1097,7 +1097,8 @@ function renderNews() {
         <span class="mi-grow"><small>${model.wita(Date.parse(item.time))} &nbsp;·&nbsp; ${classifyNewsCategory(item).label} ${isSaved(id) ? icon('saved',true) : ''}</small>
         <b>${escapeHtml(item.text)}</b></span>${icon('next')}</button>`;
     }).join('')}</div>`).join('');
-  byId('news-list').innerHTML = (mode === 'saved' ? '' : spotlight(items)) +
+  const oldOnly=mode!=='saved'&&items.length&&!items.some(n=>Date.parse(n.time)<=Date.now()&&Date.now()-Date.parse(n.time)<=86400000);
+  byId('news-list').innerHTML = (mode === 'saved' ? '' : spotlight(items)) + (oldOnly?'<div class="mi-warn">Belum ada berita baru dalam 24 jam pada filter ini. Berikut arsip yang tersedia.</div>':'') +
     filters('news-filter', mode, [['gold','Fokus Gold'],['high','Penting'],['all','Semua']], 'saved','Berita tersimpan') +
     (html || empty(mode === 'saved' ? 'Belum ada berita tersimpan.' : !latestNewsItems.length && inflight.has('news') ? 'Memuat berita…' : 'Tidak ada berita di filter ini.'));
 }

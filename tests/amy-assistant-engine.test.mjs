@@ -255,8 +255,9 @@ test('AmyLocalAssistant syncs Academy 36-bab Mastery Path, Practice 100-case v3 
       c3: { attempts: 3, lastCorrect: false, topic: 'Sweep' }
     },
     amy_economic_calendar_v1: {
+      source: 'biquote', fetchedAt: Date.now(),
       events: [
-        { country: 'USD', impact: 'High', title: 'US CPI m/m', dateIso: futureIso, forecast: '0.3%', previous: '0.2%' }
+        { country: 'USD', impact: 'high', timeMode: 'exact', source: 'biquote', title: 'US CPI m/m', dateIso: futureIso, forecast: '0.3%', previous: '0.2%' }
       ]
     }
   });

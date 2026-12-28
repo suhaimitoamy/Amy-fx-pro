@@ -111,11 +111,15 @@ export async function loadBiquoteNews({storage=globalThis.localStorage,fetcher=g
  newsAttempt=now;
  newsJob=(async()=>{
    try{
-     const response=await fetcher(BASE+'/api/news/market?symbol=XAUUSD&language=en&country=US&maxResults=50',{cache:'no-store',signal:AbortSignal.timeout(12000)});
-     if(!response.ok)throw Error('Berita HTTP '+response.status);
-     const items=normalizeBiquoteNews(await response.json(),now);
+     const paths=['/api/news/market?symbol=XAUUSD&language=en&country=US&maxResults=50','/api/news/market?language=en&country=US&maxResults=50'];
+     const feeds=await Promise.allSettled(paths.map(async path=>{
+       const response=await fetcher(BASE+path,{cache:'no-store',signal:AbortSignal.timeout(12000)});
+       if(!response.ok)throw Error('Berita HTTP '+response.status);
+       return normalizeBiquoteNews(await response.json(),now);
+     }));
+     const good=feeds.filter(f=>f.status==='fulfilled'),items=[...new Map(good.flatMap(f=>f.value).map(item=>[item.id,item])).values()].sort((a,b)=>Date.parse(b.time)-Date.parse(a.time)).slice(0,100);
      if(!items.length)throw Error('Berita kosong');
-     const r={source:INTEL_SOURCE,updated:new Date(now).toISOString(),fetchedAt:now,items};
+     const r={source:INTEL_SOURCE,updated:new Date(now).toISOString(),fetchedAt:now,items,partial:good.length!==paths.length};
      newsMemory=r;storageWrite(storage,NEWS_KEY,r);return {...r,news:items,state:'ready'};
    }catch{return prior?{...prior,news:prior.items,state:'failed'}:{items:[],news:[],source:INTEL_SOURCE,state:'failed'};}
  })().finally(()=>{newsJob=null;});

@@ -134,3 +134,10 @@ test('Market Intel app persists the preliminary cache without refreshing calenda
   assert.match(official,/<strong>0%<\/strong>/);assert.doesNotMatch(official,/SM News/);
   assert.doesNotMatch(runInContext(`calendarGrid({...calendarEvents[0],date:new Date(__now+86400000).toISOString(),actual:'99%'},__now)`,ctx),/99%/);
 });
+
+test('Market Intel never spotlights days-old Gold headlines as current news',async()=>{
+ const {readFileSync}=await import('node:fs'),{createContext,runInContext}=await import('node:vm');
+ const ctx=createContext({window:{},document:{querySelector(){return null},addEventListener(){}},Date:{now:()=>now,parse:Date.parse},__old:{text:'Gold older archive',time:new Date(now-3*86400000).toISOString(),relevant:true,impact:'high'}});
+ runInContext(readFileSync(new URL('../app/src/main/assets/apps/market-intel/app.js',import.meta.url),'utf8'),ctx);
+ assert.equal(runInContext('spotlight([__old])',ctx),'');
+});
