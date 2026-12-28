@@ -147,3 +147,23 @@ test('Home chart never reintroduces weekend/holiday rows after market reopens',(
   const clean=context.filterCandles([pre,holiday,weekend,open],false,'M15');
   assert.equal(clean.length,2);assert.equal(clean[0].time,pre.time);assert.equal(clean[1].time,open.time);
 });
+
+test('Home uses only genuine fresh Biquote ticks and expires without stamping candle close as live',async()=>{
+  const h=mount(async()=>({candles:[{time:Math.floor(OPEN_MARKET_MS/1000)-900,close:3591}],degraded:false}));
+  await flush();let now=OPEN_MARKET_MS;
+  h.context.Date=class extends Date {constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}};
+  assert.match(h.node('home-chart-source').textContent,/Harga tertunda/);
+  assert.equal(h.context.window.amyfxHomeChartCapturedAt,undefined);
+  const deliver=(detail)=>h.events.get('amyfx:twelvedata-price')({type:'amyfx:twelvedata-price',detail});
+  const tick={source:'biquote-scorecm-v1',symbol:'XAU/USD',providerSource:'arwenprime.com',price:3594,timestamp:now-1000};
+  deliver({...tick,source:'foreign'});assert.equal(h.node('home-chart-price').textContent,'3591.00');
+  deliver(tick);assert.equal(h.node('home-chart-price').textContent,'3594.00');assert.match(h.node('home-chart-source').textContent,/Live/);
+  assert.equal(h.context.window.AmyFXMarketState.quoteLive,true);
+  const stamp=h.context.window.amyfxHomeChartCapturedAt;
+  await h.node('home-chart-refresh').click();assert.equal(h.context.window.amyfxHomeChartCapturedAt,stamp);
+  now=OPEN_MARKET_MS+90000;
+  const expiry=[...h.timers.values()].find(t=>t.ms===89000);assert.ok(expiry);expiry.f();
+  assert.equal(h.context.window.AmyFXMarketState.quoteLive,false);assert.equal(h.context.window.amyfxHomeChartCapturedAt,stamp);
+  assert.equal(h.node('home-chart-price').textContent,'3591.00');assert.match(h.node('home-chart-source').textContent,/Harga tertunda/);
+  assert.equal(h.context.window.amyfxCurrentPrice,null);h.dispose();
+});

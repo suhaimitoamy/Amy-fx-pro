@@ -1,7 +1,9 @@
 import {isGoldHoliday,closedHour} from './market-time.js';
 import {readBiquoteHistory,mergeBiquoteHistory} from './biquote-history-store.js';
 export const MARKET_SOURCE_ID='biquote-scorecm-v1';
-export const MARKET_SOURCE_LABEL='Biquote · ScoreCM · Indikatif';
+export const MARKET_SOURCE_LABEL='Biquote · Indikatif';
+// The historical source ID is a compatibility namespace, not a broker assertion.
+const approvedQuoteSources=new Set(['ScoreCM.com','arwenprime.com']);
 export const BIQUOTE_ORIGIN='https://biquote.io';
 const periods={M1:['1m',60,300],M5:['5m',300,288],M15:['15m',900,192],M30:['30m',1800,192],H1:['1h',3600,168],H4:['4h',14400,180],D1:['1d',86400,500]};
 const cache=new Map(),inflight=new Map(),hydrations=new Map();
@@ -139,9 +141,9 @@ export function readBiquoteCandles(tf,limit=300){
  const prior=validRecord(tf,cache.get(tf),now)||readStore(tf,now);return prior?.bars?.length?outcome(tf,prior,limit,now,true):null;
 }
 export function validBiquoteQuote(t,now=Date.now()){
- if(t?.symbol!=='XAUUSD'||t.stale===true||(t.marketState&&t.marketState!=='open')||t.source!=='ScoreCM.com')return null;
+ if(t?.symbol!=='XAUUSD'||t.stale===true||(t.marketState&&t.marketState!=='open')||!approvedQuoteSources.has(t.source))return null;
  const ts=Date.parse(t.timestamp),price=Number(t.mid);if(!Number.isFinite(ts)||ts>now+5000||now-ts>90000||!Number.isFinite(price)||price<=0)return null;
- return {event:'price',symbol:'XAU/USD',price,timestamp:ts,source:MARKET_SOURCE_ID,bid:Number(t.bid),ask:Number(t.ask)};
+ return {event:'price',symbol:'XAU/USD',price,timestamp:ts,source:MARKET_SOURCE_ID,providerSource:t.source,bid:Number(t.bid),ask:Number(t.ask)};
 }
 // Keep previous feed cache and archived analysis untouched under their existing keys.
 export function isolateOldMarketFeed(storage=globalThis.localStorage){

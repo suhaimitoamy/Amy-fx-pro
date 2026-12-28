@@ -31,7 +31,7 @@ Satu kode inti di `app/src/main/assets`, dua platform: APK Android dan PWA iOS/S
 ### Status aktual pro.528 — 28 Desember 2026
 
 - **Rilis resmi:** APK Android dan PWA diterbitkan dari satu repo, versi 2.0.0-pro.528 (950528). Build rilis berhasil; 275 berkas pengujian regresi dan 28 tes PWA lulus untuk kandidat data-only. Observasi browser aktual lulus pada alur yang diperiksa, bukan jaminan seluruh perangkat fisik.
-- **Market live:** Beranda dan Mapping memakai Biquote ScoreCM langsung untuk tick dan candle indikatif. Feed terkini bukan jaminan harga eksekusi broker. Vercel dan Supabase lama masih tidak diandalkan untuk pemulihan inti.
+- **Market live:** Beranda dan Mapping memakai Biquote langsung untuk tick dan candle indikatif (metadata sumber mencatat broker tick aktual). Feed terkini bukan jaminan harga eksekusi broker. Vercel dan Supabase lama masih tidak diandalkan untuk pemulihan inti.
 - **Berita dan kalender:** Biquote langsung; hasil aktual, forecast, previous, revisi dan waktu rilis dibedakan. Cache mempertahankan data yang terverifikasi tanpa menyebut data usang sebagai terkini. Cakupan berita/kalender mayor bersifat terbatas.
 - **Histori:** Candle tertutup terverifikasi disimpan persisten per sumber. Cold start dapat memiliki histori terbatas; gap tidak diisi secara sintetis.
 - **Mapping:** Sweep dan sejumlah perubahan status Fresh → Tested telah cocok dengan candle tertutup pada observasi aktual. Dua keterbatasan yang teramati: H4 salah dianggap stale sebelum jadwal penutupan H4 penuh setelah libur, dan pembaruan Area Potensi masih dapat membangun ulang panel saat tick berubah. Mapping berfokus pada konteks market; Area Potensi adalah area observasi, bukan ajakan entry.
@@ -55,7 +55,7 @@ Android Native (Kotlin)
       │   ├─ Amy Trading Academy (78 Bab Terstruktur) & Trading Practice
       │   └─ Candle Replay Engine (Multi-TF, Time+Price Drawing, Replay Cursor)
       ├─ Backend Bridges & Engines
-      │   ├─ Biquote ScoreCM (market live, news dan kalender)
+      │   ├─ Biquote (market live, news dan kalender)
       │   ├─ Histori candle tertutup per sumber (IndexedDB)
       │   ├─ Amy Gemini Live Voice Bridge (Multimodal Numeric Strict Audio)
       │   └─ Local Preview Server (tools/serve-local.mjs :8080)
@@ -83,7 +83,7 @@ Android Native (Kotlin)
 * **Integrasi Ganda:** Terpasang aktif di slot Beranda (`#home-journal-analytics-slot`) dan Modul Jurnal.
 
 ### 2. Market Data & Histori
-* Biquote ScoreCM langsung untuk pemulihan market live, berita dan kalender. Histori candle tertutup persisten per sumber. Jalur TwelveData/Vercel lama bukan jalur utama pro.528.
+* Biquote langsung untuk pemulihan market live, berita dan kalender. Histori candle tertutup persisten per sumber. Jalur TwelveData/Vercel lama bukan jalur utama pro.528.
 
 ### 3. Mapping Gold ICT Engine
 * Membaca konteks H4/H1, M15 sebagai area, serta M5 sebagai observasi struktur dan reaksi; tidak memproduksi ajakan entry atau target profit.

@@ -172,6 +172,7 @@ export function mountHomeChart(root) {
   let h1Cache=null,h1CacheTime=0;
   let simPriceLines=[];
   let drSyncAt=0,drSyncInFlight=false,marketPublishAt=0;
+  let acceptedTick=null,tickExpiry=null;
 
   function navigatorRange(ctx){
     const range=ctx?.liquidityMap?.range;
@@ -201,7 +202,8 @@ export function mountHomeChart(root) {
   function publishHomeQuoteFreshness(price,capturedMs){
     const p=Number(price);
     if(!Number.isFinite(p)||p<=0)return;
-    const ms=Number.isFinite(Number(capturedMs))&&Number(capturedMs)>0?Number(capturedMs):Date.now();
+    const ms=Number(capturedMs),now=Date.now();
+    if(!Number.isFinite(ms)||ms<=0||ms>now+5000||now-ms>=90000)return;
     const iso=new Date(ms).toISOString();
     window.amyfxHomeChartCapturedAt=iso;
     try{
@@ -210,6 +212,7 @@ export function mountHomeChart(root) {
         pair:'XAU/USD',
         timeframe:$('home-chart-tf')?.value||'M15',
         currentPrice:p,
+        quoteLive:true,
         capturedAt:iso,
         updatedAt:iso
       };
@@ -225,6 +228,19 @@ export function mountHomeChart(root) {
     }
   }
 
+  function freshHomeTick(){
+    const now=Date.now(),t=acceptedTick;
+    return t&&isGoldMarketOpen(now/1000)&&t.timestamp<=now+5000&&now-t.timestamp<90000?t:null;
+  }
+  function expireHomeTick(){
+    clearTimeout(tickExpiry);tickExpiry=null;
+    if(disposed)return;
+    if(!freshHomeTick()){
+      acceptedTick=null;window.amyfxCurrentPrice=null;
+      if(window.AmyFXMarketState)window.AmyFXMarketState={...window.AmyFXMarketState,quoteLive:false,currentPrice:null};
+      render();
+    }else tickExpiry=setTimeout(expireHomeTick,Math.max(1,acceptedTick.timestamp+90000-Date.now()));
+  }
   async function syncDealingRangeFromServer(){
     if(disposed||drSyncInFlight||typeof fetch!=='function')return;
     if(Date.now()-drSyncAt<120000&&resolveHomeDealingRange())return;
@@ -340,26 +356,25 @@ export function mountHomeChart(root) {
     drawingTool?.setCandles(result.candles);
     drawingTool?.repaint();
     const last=result.candles.at(-1);
-    const currentLive=Number(window.amyfxCurrentPrice);
-    const displayPrice=(!closed&&Number.isFinite(currentLive)&&currentLive>0)?currentLive:(last?last.close:null);
+    const tick=!closed?freshHomeTick():null;
+    const displayPrice=tick?tick.price:(last?last.close:null);
+    if(!tick){
+      window.amyfxCurrentPrice=null;
+      if(window.AmyFXMarketState)window.AmyFXMarketState={...window.AmyFXMarketState,quoteLive:false,currentPrice:null};
+    }
     if(displayPrice&&Number.isFinite(displayPrice)){
-      if(closed||!Number.isFinite(currentLive)||currentLive<=0){
-        window.amyfxCurrentPrice=displayPrice;
-      }
-      if(!closed){
-        const candleMs=(result.sourceTime||last?.time)?Number(result.sourceTime||last.time)*1000:Date.now();
-        publishHomeQuoteFreshness(displayPrice,Math.max(candleMs,Date.now()-30000));
-      }
-      try{if(typeof CustomEvent==='function')window.dispatchEvent(new CustomEvent('amyfx:home-chart-price',{detail:{price:displayPrice,closed}}));}catch(_){}
+      try{if(typeof CustomEvent==='function')window.dispatchEvent(new CustomEvent('amyfx:home-chart-price',{detail:{price:displayPrice,closed,live:!!tick,timestamp:tick?.timestamp||null}}));}catch(_){}
     }
     $('home-chart-price').textContent=displayPrice?displayPrice.toFixed(2):'—';
     if($('home-chart-dealing-range-badge')){
       const dr = resolveHomeDealingRange();
       if(displayPrice) updateDealingRangeBadge($('home-chart-dealing-range-badge'), displayPrice, dr);
     }
-    if(displayPrice&&!closed) view?.updateActiveCandle?.(displayPrice);
+    if(tick) view?.updateActiveCandle?.(tick.price,tick.timestamp);
     if($('home-chart-source')){
-      if(!last){
+      if(tick){
+        $('home-chart-source').textContent=tf+' · '+MARKET_SOURCE_LABEL+' · Live'+(raw?.historyLimited?' · Histori awal terbatas':'');
+      }else if(!last){
         $('home-chart-source').textContent='Belum ada candle';
       }else if(closed){
         const timeStr=new Date((result.sourceTime||last.time)*1000).toLocaleString('id-ID',{timeZone:'Asia/Makassar',hour12:false});
@@ -367,7 +382,7 @@ export function mountHomeChart(root) {
         const statusText=isWeekend?'Pasar Tutup (Akhir Pekan)':'Pasar Tutup';
         $('home-chart-source').textContent=`${tf} · ${MARKET_SOURCE_LABEL} · ${statusText} · Candle Terakhir ${timeStr} WITA`;
       }else{
-        $('home-chart-source').textContent=`${tf} · ${MARKET_SOURCE_LABEL} · ${result.fresh?'Candle terkini':'Referensi lama'}${raw?.historyLimited?' · Histori awal terbatas':''}`;
+        $('home-chart-source').textContent=`${tf} · ${MARKET_SOURCE_LABEL} · ${result.fresh?'Harga tertunda · Penutupan candle':'Referensi lama · Bukan harga live'}${raw?.historyLimited?' · Histori awal terbatas':''}`;
       }
     }
     if($('home-chart-note'))$('home-chart-note').textContent=result.plan?'Level entry, SL dan target: model ICT lokal, bukan setup Scalper server.':'';
@@ -452,14 +467,17 @@ export function mountHomeChart(root) {
     refresh();
   }
   function handleLiveTick(event){
-    if(event?.type==='amyfx:live-price-display'&&event?.detail?.source==='home-sse')return;
     if(!isGoldMarketOpen(Date.now()/1000))return;
-    const detail=event?.detail;
-    const price=Number(detail?.price);
-    const capturedAt=Number(detail?.timestamp||detail?.capturedAt);
-    if(!Number.isFinite(price)||price<=0)return;
+    const detail=event?.detail,now=Date.now();
+    const price=Number(detail?.price),capturedAt=Number(detail?.timestamp||detail?.capturedAt);
+    if(detail?.source!=='biquote-scorecm-v1'||detail?.symbol!=='XAU/USD'||!Number.isFinite(price)||price<=0||
+       !Number.isFinite(capturedAt)||capturedAt<=0||capturedAt>now+5000||now-capturedAt>=90000||
+       acceptedTick&&(capturedAt<acceptedTick.timestamp||capturedAt===acceptedTick.timestamp&&price===acceptedTick.price))return;
+    acceptedTick={price,timestamp:capturedAt};
     window.amyfxCurrentPrice=price;
     publishHomeQuoteFreshness(price,capturedAt);
+    clearTimeout(tickExpiry);tickExpiry=setTimeout(expireHomeTick,Math.max(1,capturedAt+90000-now));
+    if($('home-chart-source'))$('home-chart-source').textContent=$('home-chart-tf').value+' · '+MARKET_SOURCE_LABEL+' · Live'+(raw?.historyLimited?' · Histori awal terbatas':'');
     const priceEl=$('home-chart-price');
     if(priceEl)priceEl.textContent=price.toFixed(2);
     const dr=resolveHomeDealingRange();
@@ -482,7 +500,7 @@ export function mountHomeChart(root) {
   }
   refresh();
   startBrowserLivePriceStream();
-  return ()=>{disposed=true;stop();clearSimPriceLines();
+  return ()=>{disposed=true;stop();clearTimeout(tickExpiry);tickExpiry=null;clearSimPriceLines();
     fsTeardown?.();
     drawingTool?.destroy();
     view.destroy();
