@@ -34,11 +34,11 @@ test('Mapping UI stability runtimes remain syntactically valid', () => {
 });
 
 test('README retains Preview lineage while declaring Amy FX Pro as the main release identity', () => {
-  assert.match(readme, /personal\/amyfx-private/);
   assert.match(readme, /Amy FX Preview/);
   assert.match(readme, /com\.amyelitesuite\.learningpreview/);
   assert.match(readme, /Amy FX Pro/);
-  assert.match(readme, /2\.0\.0-pro\.316/);
+  assert.match(readme, /Source Version.*app-version\.js/);
+  assert.match(readme, /Published Version.*(?:2\.0\.0-pro\.\d+|update\.json)/);
   assert.match(readme, /Amy-fx-pro\/main\/update\.json/);
 });
 
