@@ -8,6 +8,8 @@
  * 2. 5 Menit Sebelum s.d. 5 Menit Sesudah: Rekomendasi No-Trade Window ketat.
  */
 
+import {loadBiquoteCalendar,readBiquoteCalendar,exactCalendarEvents} from '../../../shared/biquote-intel.js';
+
 export const ECONOMIC_STORAGE_KEY = 'amy_economic_calendar_v1';
 export const NO_TRADE_WINDOW_MS = 5 * 60 * 1000; // ±5 menit
 export const WARNING_WINDOW_MS = 30 * 60 * 1000; // 30 menit ke depan
@@ -36,7 +38,7 @@ export function filterHighImpactGoldEvents(events = []) {
       const impact = String(ev?.impact || '').toLowerCase();
       const isGoldDriver = ['USD', 'US', 'XAU'].includes(country);
       const isHighImpact = impact === 'high';
-      return isGoldDriver && isHighImpact;
+      return isGoldDriver && isHighImpact && (!ev.timeMode || ev.timeMode==='exact') && ev.type!=='holiday';
     })
     .map(ev => {
       const timeMs = new Date(ev.date).getTime();
@@ -114,6 +116,7 @@ export function evaluateEconomicRisk(events = [], nowMs = Date.now()) {
 }
 
 export function formatEventCountdownBanner(risk) {
+  const safe=String(risk?.text||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   if (!risk || !risk.active) {
     return { visible: false, className: '', html: '', text: '' };
   }
@@ -127,7 +130,7 @@ export function formatEventCountdownBanner(risk) {
       text: risk.text,
       html: `<span class="banner-pulse-dot dot-critical"></span>` +
             `<span class="banner-badge badge-critical">NO-TRADE WINDOW</span>` +
-            `<span class="banner-message">${risk.text}</span>`
+            `<span class="banner-message">${safe}</span>`
     };
   }
 
@@ -139,7 +142,7 @@ export function formatEventCountdownBanner(risk) {
     text: risk.text,
     html: `<span class="banner-pulse-dot dot-warning"></span>` +
           `<span class="banner-badge badge-warning">${risk.minutesLeft}M LAGI</span>` +
-          `<span class="banner-message">${risk.text}</span>`
+          `<span class="banner-message">${safe}</span>`
   };
 }
 
@@ -156,50 +159,13 @@ export function mountEconomicEventBanner({
     const el = document.getElementById(containerId);
     if (!el) return;
 
-    let raw = null;
-    try {
-      raw = localStorage.getItem(storageKey);
-    } catch (_) {}
-
-    let events = parseCachedCalendar(raw);
-    let cacheStale = false;
-    try {
-      const parsed = raw ? JSON.parse(raw) : null;
-      const savedAt = Number(parsed?.savedAt || 0);
-      if (!savedAt || (Date.now() - savedAt) > 10 * 60 * 1000) cacheStale = true;
-    } catch (_) {
-      cacheStale = true;
+    let record=readBiquoteCalendar();
+    if(fetchFallback && !isFetching){
+      isFetching=true;
+      try { const result=await loadBiquoteCalendar(); if(result.fetchedAt)record=result; }
+      finally {isFetching=false;}
     }
-
-    // Fetch live calendar when cache is empty or older than 10m (with APK origin fallback)
-    if ((!events || !events.length || cacheStale) && fetchFallback && !isFetching) {
-      isFetching = true;
-      try {
-        const controller = new AbortController();
-        const fetchTimeout = setTimeout(() => controller.abort(), 4000);
-        const host = typeof location !== 'undefined' ? String(location.hostname || '').toLowerCase() : '';
-        const isLocalOrigin = typeof location !== 'undefined'
-          && !String(location.protocol || '').startsWith('file')
-          && host !== 'appassets.androidplatform.net';
-        const url = isLocalOrigin ? '/api/calendar' : 'https://amy-fx.vercel.app/api/calendar';
-        const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
-        clearTimeout(fetchTimeout);
-        if (res.ok) {
-          const json = await res.json();
-          const freshEvents = parseCachedCalendar(json);
-          if (freshEvents.length > 0) {
-            events = freshEvents;
-            try {
-              localStorage.setItem(storageKey, JSON.stringify({ savedAt: Date.now(), events }));
-            } catch (_) {}
-          }
-        }
-      } catch (_) {
-      } finally {
-        isFetching = false;
-      }
-    }
-
+    const events=exactCalendarEvents(record);
     const risk = evaluateEconomicRisk(events, Date.now());
     const formatted = formatEventCountdownBanner(risk);
 

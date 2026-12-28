@@ -28,6 +28,12 @@ Satu kode inti di `app/src/main/assets`, dua platform: APK Android dan PWA iOS/S
 
 ---
 
+### Pemulihan market live (pro.527)
+
+Beranda dan Mapping Live menggunakan Biquote ScoreCM langsung untuk candle dan tick, tanpa proxy Vercel untuk konteks inti. Harga bersifat indikatif dan histori awal terbatas; konteks memakai candle tertutup dan hanya periode referensi yang lengkap. Kalender berita dan background push lama masih terdampak gangguan layanan Vercel/Supabase. APK debug dan PWA teruji; perangkat Android fisik belum diuji.
+
+---
+
 ## 🏛️ Arsitektur Sistem
 
 ```text

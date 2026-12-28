@@ -7,6 +7,8 @@ const r=p=>fs.readFileSync(p,'utf8');
 const config=JSON.parse(r('pwa-config.json')),manifest=JSON.parse(r('manifest.webmanifest'));
 assert.equal(config.authRequired,false);
 assert.equal(config.webPushEnabled,true);
+assert.equal(config.calendarPushEnabled,false);
+assert.ok(fs.existsSync('calendar-push/client.js')&&fs.existsSync('calendar-push/sw.js'));
 assert.equal(config.apiBaseUrl,'https://amy-fx.vercel.app');
 assert.equal(config.livePriceStreamEndpoint,'wss://biquote.io/hubs/tick');
 assert.match(config.authEndpoint,/^https:\/\//);
@@ -31,6 +33,8 @@ assert.ok(bridge.includes('biquote-stream.js')&&direct.includes('wss://biquote.i
 assert.doesNotMatch(bridge,/api\.twelvedata\.com|Authorization:\s*`Bearer|TWELVEDATA_API_KEY/);
 assert.ok(r('assets/apps/shared/biquote-feed.js').includes('closedHour'));
 const sw=r('service-worker.js');
+assert.doesNotMatch(sw,/"calendar-push\/sw\.js"/);
+assert.match(r('pwa-bootstrap.js'),/calendarPushClient/);
 for(const event of ['install','activate','fetch','push','notificationclick'])assert.ok(sw.includes("addEventListener('"+event+"'"));
 assert.ok(sw.includes("url.pathname.endsWith('/api/live-price')"));
 assert.ok(sw.includes("request.headers.has('Authorization')"));

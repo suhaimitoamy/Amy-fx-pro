@@ -625,6 +625,8 @@
     enableNotifications,
     disableNotifications,
     syncNotifications: syncExistingSubscription,
+    // Explicit settings UI may preload this static module, but no calendar enrollment or push is auto-started.
+    calendarPushClient: function() { return import(new URL('calendar-push/client.js',appRootUrl).href); },
     guestNotificationStatus: async function() { const guest=await guestConsent(); return Boolean(guest?.consent || guest?.pendingRevoke); },
     notificationPermission: function () { return supportsPush ? Notification.permission : 'unsupported'; },
     registration: function () { return state.registration; },

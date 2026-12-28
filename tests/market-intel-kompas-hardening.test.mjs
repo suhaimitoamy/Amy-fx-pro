@@ -104,13 +104,16 @@ test('Bug 6: Calendar engine enforces per-endpoint timeout and displays retry bu
 });
 
 test('Bug 7: Deep link expands fetch limit to 50 items when pendingNewsId is present', () => {
-  assert.match(appSource, /const fetchLimit = pendingNewsId \? 50 : 30;/);
-  assert.match(appSource, /\$\{API_BASE\}\/news\?limit=\$\{fetchLimit\}/);
+  assert.match(appSource, /const fetchLimit = 50;/);
+  assert.match(appSource, /intel\.loadBiquoteNews/);
+  const shared = fs.readFileSync(new URL('../app/src/main/assets/apps/shared/biquote-intel.js', import.meta.url),'utf8');
+  assert.match(shared,/maxResults=50/);
 });
 
 test('Bug 8: Gold relevance filter prevents notifications on non-gold topics', () => {
   assert.match(appSource, /function isNewsRelevantForGold/);
-  assert.match(appSource, /if\s*\(lastNewsId && lastNewsId !== currentNewsId && isNewsRelevantForGold\(latestNews\)\)/);
+  assert.match(appSource, /const candidate=latestRelevant/);
+  assert.match(appSource, /candidateAt>previousNoticeAt/);
 });
 
 test('Bug 9: News feed enforces sequence counter to prevent overwriting newer feed', () => {

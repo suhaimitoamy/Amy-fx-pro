@@ -27,7 +27,7 @@ if(!Number.isSafeInteger(chapterCount)||chapterCount<1)throw Error('Android Acad
 const temp=fs.mkdtempSync(path.join(buildRoot,'.pwa-build-'));
 const staging=path.join(temp,'assets');
 fs.mkdirSync(staging);
-const publicShell=['.nojekyll','manifest.webmanifest','platform-adapter.js','member-auth.js','pwa-bootstrap.js','pwa-config.json','pwa-live-price-bridge.js','pwa-navigation.js','pwa-push-test.js','pwa-update-bridge.js','pwa-market-reminders.js','service-worker.js','offline.html','robots.txt','icons'];
+const publicShell=['.nojekyll','manifest.webmanifest','platform-adapter.js','member-auth.js','pwa-bootstrap.js','pwa-config.json','pwa-live-price-bridge.js','pwa-navigation.js','pwa-push-test.js','pwa-update-bridge.js','pwa-market-reminders.js','service-worker.js','offline.html','robots.txt','icons','calendar-push'];
 for(const f of publicShell)fs.cpSync(path.join(template,f),path.join(temp,f),{recursive:true});
 const overlayFiles = ['platform-adapter.js','member-auth.js','pwa-live-price-bridge.js','pwa-update-bridge.js','pwa-bootstrap.js','pwa-market-reminders.js'];
 const patch = (rel,fn)=>{
@@ -134,7 +134,7 @@ try{
   const worker=path.join(temp,'service-worker.js');
   const publicFiles=walk(temp).map(f=>path.relative(temp,f).split(path.sep).map(encodeURIComponent).join('/'))
     .filter(f=>/\.(html|css|js|mjs|png|jpe?g|gif|svg|webp|ico|woff2?|ttf|otf|json|txt|pine|webmanifest)$/i.test(f))
-    .filter(f=>!['service-worker.js','update.json','assets/amyfx-source.json'].includes(f)).sort();
+    .filter(f=>!['service-worker.js','calendar-push/sw.js','update.json','assets/amyfx-source.json'].includes(f)).sort();
   write(worker,read(worker)
     .replace(/const VERSION = ['"][^'"]+['"];/,`const VERSION = 'amyfx-${sha.slice(0,12)}-pro-pwa-v3';`)
     .replace('const PUBLIC_FILES = [];','const PUBLIC_FILES = '+JSON.stringify(publicFiles)+';'));

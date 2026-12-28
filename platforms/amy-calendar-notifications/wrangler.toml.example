@@ -1,0 +1,17 @@
+# Deliberately not a deployable wrangler.toml: confirm Free project, DB and permissions first.
+name = "amy-calendar-notifications"
+main = "worker.mjs"
+compatibility_date = "2025-01-01"
+workers_dev = true
+[[d1_databases]]
+binding = "CALENDAR_DB"
+database_name = "amy-calendar-notifications"
+database_id = "REPLACE_WITH_SEPARATE_FREE_D1_ID"
+[vars]
+AMY_CALENDAR_PUSH_ENABLE = "0"
+AMY_CALENDAR_ENROLL_ENABLE = "0"
+AMY_CALENDAR_PUSH_MAX_PER_RUN = "1"
+AMY_CALENDAR_BIQUOTE_ENABLE = "0"
+AMY_CALENDAR_BIQUOTE_RIGHTS_CONFIRMED = "0"
+AMY_CALENDAR_BIQUOTE_URL = ""
+# Add [triggers] crons = ["* * * * *"] only after verified opt-in and provider smoke test.

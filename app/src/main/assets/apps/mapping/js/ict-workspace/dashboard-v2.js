@@ -1,3 +1,4 @@
+import {exactCalendarEvents,readBiquoteCalendar} from '../../../shared/biquote-intel.js';
 import {bindMapScreen,renderMap} from './map-screen.js';
 import {createIndicatorReader} from './mapping-inputs.js';
 import {evaluateMappingNewsLock} from '../engine/cockpit-bridge-helpers.js';
@@ -35,10 +36,11 @@ function refresh(){
   const inputs={nowMs,warmup:context?.mappingHistory,daily:context?.mappingDaily,calendarRules:context?.calendarRules,h1Candles:candles.H1,m15Candles:candles.M15,m5Candles:candles.M5};
   const {ngM15}=read({...inputs,h1Candles:[],m5Candles:[]});
   const daily=readDailyCircuitBreaker();
-  const news=evaluateMappingNewsLock(stored('amy_economic_calendar_v1')?.events||[],nowMs);
+  const events=exactCalendarEvents(readBiquoteCalendar(),nowMs);
+  const news=evaluateMappingNewsLock(events,nowMs);
   const macro=computeMacroGoldBridge({kompasBridge:stored('amy_kompas_macro_bridge_v1'),macroSnapshot:stored('amy_macro_snapshot_v1'),nowMs});
   const newsStatus=news.locked || macro?.isNewsLock?'NEWS_LOCK':
-    news.level==='WARN' && context?.news?.status==='SAFE'?'UPCOMING':context?.news?.status;
+    news.level==='WARN' && context?.news?.status==='SAFE'?'UPCOMING':!events.length?'UNVERIFIED':context?.news?.status;
   const livePrice=nowMs-tickAt<90000 && tickAt<=nowMs+5000?Number(window.amyfxCurrentPrice):NaN;
   state=renderMap({...inputs,ngM15,livePrice,tickAt,newsStatus,dailyGuard:daily.status,dailyNote:daily.detail,
     degraded:!context?.fresh || context.degraded || context.staleFallback},'AUTO',news.message||context?.news?.note);

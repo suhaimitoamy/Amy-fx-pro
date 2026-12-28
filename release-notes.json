@@ -1,4 +1,9 @@
 {
+  "2.0.0-pro.527": [
+    "Harga live dan konteks Mapping kembali melalui Biquote ScoreCM langsung pada Android dan PWA. Harga bersifat indikatif; histori awal terbatas dan bertambah saat data tersedia.",
+    "Chart Beranda, pembaruan tick, perpindahan timeframe, pemuatan ulang dan observasi Mapping menggunakan sumber yang sama. Tidak ada sinyal entry otomatis.",
+    "Kalender berita dan background push lama masih terdampak gangguan layanan Vercel/Supabase. Pengujian kompilasi Android berhasil; validasi perangkat fisik masih diperlukan."
+  ],
   "2.0.0-pro.525": [
     "Cloud Sync pribadi memverifikasi repository privat dan meminta persetujuan ulang untuk autosync lama. Sinkronisasi video publik tetap terpisah.",
     "Candle Replay menampilkan cakupan arsip, bulan tersedia, asal data dan gap historis sesuai sumber.",

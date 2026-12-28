@@ -44,3 +44,8 @@
 - Amy Live and UI: automatic guest voice flow with a dedicated Cloudflare production broker and internal quota service. No provider key in client assets.
 - Production broker status verified, native build passed and Work approved the combined release. Physical device microphone validation remains pending.
 - Legacy Vercel market and Supabase egress outages are separate; automatic Vercel main deployments are paused.
+
+## 2026-12-28: pro.527 recovery
+- Biquote ScoreCM supplies direct XAU/USD REST candles and SignalR ticks for the browser and native bridge, using a distinct provider cache and the same closed-candle Mapping context engine locally. Provider prices are indicative and initial history is limited; incomplete historical reference periods are not fabricated. No public raw-feed proxy.
+- Exact candidate regression: 273 files and 28 PWA tests passed; isolated Android compile/debug APK succeeded; actual private PWA browser verified live Home/Mapping, H1 selection, refresh and live price recovery. Physical Android device test remains pending. Work approved release after regression.
+- Calendar/news and legacy background push remain affected by Vercel/Supabase outages; automatic Vercel main deployment remains disabled.

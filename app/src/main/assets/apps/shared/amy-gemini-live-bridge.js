@@ -257,8 +257,9 @@
   function publicCalendar(){
     if(replayScope())return 'Kalender tidak tersedia di Replay.';
     let d;try{d=JSON.parse(localStorage.getItem('amy_economic_calendar_v1'));}catch{}
-    if(!Array.isArray(d?.events))return 'Kalender publik belum tersedia.';
-    const now=Date.now(),events=d.events.map(e=>({title:String(e.title||e.event||'').slice(0,80),at:Number(e.timestampMs)||Date.parse(e.dateIso||e.date||''),actual:e.actual,forecast:e.forecast,country:e.country}));
+    if(d?.source!=='biquote'||!Array.isArray(d?.events))return 'Kalender publik belum tersedia.';
+    if(!d.fetchedAt||Date.now()-d.fetchedAt>=3600000||d.lastFetchFailedAt>=d.fetchedAt)return 'Kalender publik tersimpan belum terverifikasi.';
+    const now=Date.now(),events=d.events.filter(e=>e.timeMode==='exact').map(e=>({title:String(e.title||e.event||'').slice(0,80),at:Number(e.timestampMs)||Date.parse(e.dateIso||e.date||''),actual:e.actual,forecast:e.forecast,country:e.country}));
     return events.filter(e=>Number.isFinite(e.at)&&Math.abs(e.at-now)<7*86400000&&e.title&&String(e.country||'USD').toUpperCase()==='USD').sort((a,b)=>Math.abs(a.at-now)-Math.abs(b.at-now)).slice(0,4).map(e=>e.title+' · '+new Date(e.at).toLocaleString('id-ID',{timeZone:'Asia/Makassar'})+' WITA · Forecast '+String(e.forecast??'—').slice(0,40)+(e.at<=now?' · Aktual '+String(e.actual??'—').slice(0,40):'')).join('\n')||'Tidak ada kalender USD dalam data lokal sepekan; periksa Berita & Kalender.';
   }
 
@@ -698,30 +699,10 @@
 
     // 1. Live Calendar USD High-Impact (with Market Intel localStorage fallback supporting timestampMs & dateIso)
     try {
-      let calData = null;
-      try {
-        const calRes = await fetch(getApiBaseUrl() + '/api/calendar', {
-          headers: { Accept: 'application/json' },
-          signal: AbortSignal.timeout(4500)
-        });
-        if (calRes.ok) {
-          calData = await calRes.json();
-          try {
-            root.localStorage.setItem('amyfx.market.calendar.v1', JSON.stringify(calData));
-          } catch (_) {}
-        }
-      } catch (_) {}
-
-      if (!calData) {
-        try {
-          calData =
-            JSON.parse(root.localStorage.getItem('amyfx.market.calendar.v1') || 'null') ||
-            JSON.parse(root.localStorage.getItem('amy_economic_calendar_v1') || 'null');
-        } catch (_) {}
-      }
-
+      const {loadBiquoteCalendar}=await import('./biquote-intel.js');
+      const calData=await loadBiquoteCalendar();
       const rawEvents = Array.isArray(calData?.events)
-        ? calData.events
+        ? calData.events.filter(e=>e.country==='USD'&&e.impact==='high'&&e.timeMode==='exact')
         : Array.isArray(calData?.items)
         ? calData.items
         : Array.isArray(calData)
@@ -740,7 +721,7 @@
           .sort((a, b) => a._ts - b._ts);
         const released = events.filter(e => e.actual && String(e.actual).trim() && String(e.actual).trim() !== '—').slice(-3).reverse();
 
-        const calLines = ['KALENDER EKONOMI USD (REAL-TIME):'];
+        const calLines = [calData.state==='ready'?'KALENDER EKONOMI USD (BIQUOTE):':'KALENDER USD (DATA TERSIMPAN; BELUM DIPERBARUI):'];
         if (upcoming.length) {
           upcoming.slice(0, 3).forEach(ev => {
             const diffMin = Math.max(0, Math.round((ev._ts - nowMs) / 60000));
@@ -751,7 +732,7 @@
             calLines.push(`• Upcoming: ${ev.title || ev.event} (${ev.impact || 'HIGH'}) — ${wita} (${cd}) | Forecast: ${ev.forecast || '—'}, Prev: ${ev.previous || '—'}`);
           });
         } else {
-          calLines.push('• Tidak ada jadwal USD High-Impact dalam waktu dekat.');
+          calLines.push(calData.state==='ready'?'• Tidak ada jadwal high-impact tepat waktu dalam data tersedia.':'• Kalender belum dapat diverifikasi.');
         }
         if (released.length) {
           released.forEach(ev => {
@@ -791,16 +772,10 @@
 
     // 2. Live News Fokus Gold & Kompas
     try {
-      const newsRes = await fetch(getApiBaseUrl() + '/api/news', {
-        headers: { Accept: 'application/json' },
-        signal: AbortSignal.timeout(4500)
-      });
-      if (newsRes.ok) {
-        const data = await newsRes.json();
-        try {
-          root.localStorage.setItem('amyfx.assistant.news.v1', JSON.stringify(data));
-        } catch (_) {}
-        const items = data.items || data.news || [];
+      const {loadBiquoteNews}=await import('./biquote-intel.js');
+      const data=await loadBiquoteNews();
+      if(data.items?.length){
+        const items=(data.items||[]).filter(it=>/\b(gold|xau|bullion|fed|fomc|inflation|cpi|pce|treasury|yield|dollar|nfp|payroll|jobless|gdp|oil|geopolitics)\b/i.test(it.title||it.text||''));
         if (items.length) {
           let filtered = items;
           if (topic) {
@@ -812,12 +787,12 @@
             .slice(0, 5)
             .map((it, i) => `${i + 1}. ${String(it.title || it.text || '').trim().slice(0, 240)} (${it.source || 'Market Intel'}${it.goldImpact ? ' · ' + it.goldImpact : ''})`)
             .join('\n');
-          sections.push(`BERITA FOKUS GOLD & MAKRO TERKINI:\n${listText}`);
+          sections.push(`BERITA FOKUS GOLD & MAKRO ${data.state==='ready'?'TERKINI':'TERSIMPAN (BELUM DIPERBARUI)'}:\n${listText}`);
         }
       }
     } catch (_) {}
 
-    return sections.join('\n\n') || 'Belum ada jadwal berita berdampak tinggi saat ini. Kondisi makro stabil.';
+    return sections.join('\n\n') || 'Berita dan kalender belum dapat diverifikasi; kondisi makro tidak diketahui.';
   }
 
   // Smart Context Router — fetches ONLY modules relevant to the user's question (fast + free-tier quota friendly)

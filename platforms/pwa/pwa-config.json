@@ -8,5 +8,8 @@
   "webPushVapidPublicKey": "BLNtJFT0v0c3AcIJObdn_nOQdCJc0C4KoUoYYkIPDSHLeOMaXeL-OZJOwQYhxL5OevPpjqkmesu3LsEWjZIsy_k",
   "newsEndpoint": "https://amy-fx.vercel.app/api/news",
   "guestWebPushEnabled": false,
-  "guestWebPushEndpoint": "https://wliecyxzlwhmtftnfnps.supabase.co/functions/v1/web-push-guest"
+  "guestWebPushEndpoint": "https://wliecyxzlwhmtftnfnps.supabase.co/functions/v1/web-push-guest",
+  "calendarPushEnabled": false,
+  "calendarPushEndpoint": "",
+  "calendarPushVapidPublicKey": ""
 }

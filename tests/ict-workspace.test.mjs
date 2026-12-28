@@ -73,12 +73,12 @@ test('offline fallback checks expiry and rejects cached bars from another provid
    const store=new Map();globalThis.localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,String(v))};
    const fail=async()=>({ok:false,status:500}),now=Date.now();
    resetBiquoteMemoryCache();
-   store.set(candleCacheKey('M5'),JSON.stringify({sourceId:'twelvedata',at:now,bars:[bar(t)]}));
+   store.set(candleCacheKey('M5'),JSON.stringify({sourceId:'twelvedata',at:now,bars:[{...bar(t),isOpen:false}]}));
    await assert.rejects(loadCandles('M5',null,fail));
-   store.set(candleCacheKey('M5'),JSON.stringify({sourceId:MARKET_SOURCE_ID,at:now-2*3600000,bars:[bar(t)]}));
+   store.set(candleCacheKey('M5'),JSON.stringify({sourceId:MARKET_SOURCE_ID,at:now-2*3600000,bars:[{...bar(t),isOpen:false}]}));
    const fresh=await loadCandles('M5',null,fail);
    assert.equal(fresh.degraded,true);assert.equal(fresh.isExpired,false);assert.ok(fresh.staleAgeMs>=2*3600000);
-   store.set(candleCacheKey('M5'),JSON.stringify({sourceId:MARKET_SOURCE_ID,at:now-72*3600000,bars:[bar(t)]}));
+   store.set(candleCacheKey('M5'),JSON.stringify({sourceId:MARKET_SOURCE_ID,at:now-72*3600000,bars:[{...bar(t),isOpen:false}]}));
    const expired=await loadCandles('M5',null,fail);
    assert.equal(expired.degraded,true);assert.equal(expired.isExpired,true);assert.ok(expired.staleAgeMs>=72*3600000);
  }finally{resetBiquoteMemoryCache();if(originalLocal===undefined)delete globalThis.localStorage;else globalThis.localStorage=originalLocal;}

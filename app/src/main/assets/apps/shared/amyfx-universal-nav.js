@@ -308,10 +308,10 @@
     if (now - lastCheck < 60_000) return;
     sessionStorage.setItem('amy_last_news_poll_ms', String(now));
 
-    fetch('https://amy-fx.vercel.app/api/news?limit=8', { cache: 'no-store' })
-      .then(r => r.json())
+    import('./biquote-intel.js')
+      .then(({loadBiquoteNews})=>loadBiquoteNews())
       .then(data => {
-        if (!data?.news || !Array.isArray(data.news) || !data.news.length) return;
+        if (data?.state!=='ready'||!Array.isArray(data.news)||!data.news.length) return;
         const goldKeywords = [
           'gold', 'xau', 'emas', 'bullion', 'fed', 'fomc', 'powell',
           'inflation', 'cpi', 'pce', 'treasury', 'yield', 'dxy', 'dollar',
@@ -329,10 +329,9 @@
         if (!relevant.length) return;
         const latest = relevant[0];
         const latestId = String(latest.id || '');
-        const lastNotified = localStorage.getItem('amy_last_notified_news_id');
-        const lastKnown = localStorage.getItem('amy_last_news_id');
-
-        if (lastKnown && latestId && latestId !== lastNotified && Number(latestId) > Number(lastNotified || 0)) {
+        const previousNoticeAt=Number(localStorage.getItem('amyfx.biquote.news.lastNoticeAt')||0);
+        const publishedAt=Date.parse(latest.time);
+        if(previousNoticeAt>0&&Number.isFinite(publishedAt)&&publishedAt>previousNoticeAt&&now-publishedAt<90*60000){
           const impact = String(latest.impact || '').toLowerCase();
           const title = impact === 'high' ? '🚨 Breaking News Penting XAU/USD' : '📰 Breaking News XAU/USD';
           const msg = latest.text || latest.textOriginal || 'Berita baru XAU/USD tersedia.';
@@ -344,6 +343,7 @@
           }
           localStorage.setItem('amy_last_notified_news_id', latestId);
         }
+        localStorage.setItem('amyfx.biquote.news.lastNoticeAt',String(Math.max(previousNoticeAt,Number.isFinite(publishedAt)?publishedAt:now)));
         if (data.news[0]?.id) {
           localStorage.setItem('amy_last_news_id', String(data.news[0].id));
         }

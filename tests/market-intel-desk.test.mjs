@@ -118,7 +118,8 @@ test('Market Intel app persists the preliminary cache without refreshing calenda
     localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},
     __model:model,__ev:cpi,__now:now,__news:{id:'p1',time:date(-1),text:'US Core CPI m/m Actual: 0.4%'}});
   runInContext(readFileSync(new URL('../app/src/main/assets/apps/market-intel/app.js',import.meta.url),'utf8'),ctx);
-  const capture=runInContext(`model=__model; calendarEvents=model.calendarRows([__ev]); calendarAt=__now-300000;
+  const capture=runInContext(`model=__model;calendarEvents=model.calendarRows([__ev]); calendarAt=__now-300000;
+    intel={readBiquoteCalendar:()=>({source:'biquote',fetchedAt:calendarAt})};
     latestNewsItems=[__news]; retainCalendarPreliminary(latestNewsItems,__now);
     calendarGrid(calendarEvents[0],__now)`,ctx);
   assert.match(capture,/0\.4%/);assert.match(capture,/SM News/);

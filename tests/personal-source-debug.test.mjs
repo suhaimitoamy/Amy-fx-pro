@@ -51,7 +51,7 @@ test('Market Intel clears stale macro visuals and labels backend freshness', () 
   assert.match(heatmap, /AmyFXIntel\?\.freshness/);
   assert.match(source, /_sourceMode/);
   assert.match(source, /AmyKompasEngine/);
-  assert.match(source, /VERCEL_NEWS/);
+  assert.match(source, /BIQUOTE_NEWS/);
 });
 
 test('Journal assistant base runtime updates the correct loading message', () => {

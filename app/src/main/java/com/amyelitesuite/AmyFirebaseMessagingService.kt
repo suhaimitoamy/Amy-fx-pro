@@ -41,8 +41,30 @@ class AmyFirebaseMessagingService : FirebaseMessagingService() {
             "position_update" -> handlePositionUpdateMessage(message)
             "pro_update" -> handleProUpdateMessage(message)
             "fcm_test" -> handleTestMessage(message)
+            "calendar_reminder" -> handleCalendarReminder(message)
             else -> handleNewsMessage(message)
         }
+    }
+
+    // This dedicated route is never interpreted as Breaking News or a price alert.
+    private fun handleCalendarReminder(message: RemoteMessage) {
+        val data = message.data
+        if (!CalendarPushClient.enabled(applicationContext)) return
+        val expiry = data["expires_at"]?.toLongOrNull() ?: return
+        val now = System.currentTimeMillis()
+        if (expiry <= now || expiry > now + 5 * 60_000L) return
+        val eventId = data["event_id"]?.takeIf { it.matches(Regex("[a-f0-9]{48}")) } ?: return
+        val title = data["title"]?.takeIf { it == "Pengingat kalender USD" } ?: return
+        val body = data["body"]?.takeIf { it.isNotBlank() && it.length <= 240 } ?: return
+        showNotification(
+            channelId = "amy_calendar_reminders_v1",
+            channelName = "Pengingat kalender USD",
+            channelDescription = "Pengingat kalender pilihan pengguna",
+            title = title, body = body, gateKey = "fcm_calendar|$eventId", requestSeed = eventId,
+            targetUrl = "https://appassets.androidplatform.net/assets/apps/market-intel/index.html#calendar",
+            route = "Market Intel", lightColor = Color.rgb(245, 196, 81),
+            category = NotificationCompat.CATEGORY_EVENT, useGoldChime = false
+        )
     }
 
     private fun isExpired(data: Map<String, String>): Boolean {
