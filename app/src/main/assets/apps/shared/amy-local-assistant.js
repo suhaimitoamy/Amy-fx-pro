@@ -749,13 +749,14 @@
     return NaN;
   }
   function calendar(calData) {
-    const data = calData || read('amyfx.market.calendar.v1') || read('amy_economic_calendar_v1') || read('amyfx.market.intel.v1', {})?.calendar;
+    const data = calData || read('amy_economic_calendar_v1');
+    if(!calData&&data?.source!=='biquote')return '• Kalender Ekonomi: Belum terverifikasi dari sumber aktif. Buka Berita & Kalender untuk sinkronisasi.';
     const events = list(data?.events || data?.items || data);
     if (!events.length) {
       return '• Kalender Ekonomi: Belum ada cache jadwal kalender tersimpan. Buka menu Berita & Kalender untuk sinkronisasi jadwal USD High-Impact.';
     }
     const nowMs = Date.now();
-    const normalized = events.map(e => ({ ...e, _ts: resolveCalendarEventTs(e) }));
+    const normalized = events.filter(e=>(!e.country||String(e.country).toUpperCase()==='USD')&&(!e.timeMode||e.timeMode==='exact')).map(e => ({ ...e, _ts: resolveCalendarEventTs(e) }));
     const upcoming = normalized
       .filter(e => Number.isFinite(e._ts) && e._ts > nowMs)
       .sort((a, b) => a._ts - b._ts);
@@ -764,7 +765,8 @@
       .slice(-3)
       .reverse();
 
-    const lines = ['Kalender Ekonomi USD (Fokus XAU/USD)'];
+    const fresh=Boolean(calData)||data?.fetchedAt>0&&nowMs-data.fetchedAt<3600000&&!(data.lastFetchFailedAt>=data.fetchedAt);
+    const lines = [fresh?'Kalender Ekonomi USD (Fokus XAU/USD)':'Kalender Ekonomi USD tersimpan (belum terverifikasi)'];
     if (upcoming.length) {
       upcoming.slice(0, 3).forEach(ev => {
         const diffMin = Math.max(0, Math.round((ev._ts - nowMs) / 60000));
@@ -776,7 +778,7 @@
         );
       });
     } else {
-      lines.push('• Tidak ada jadwal USD High-Impact tersisa dalam waktu dekat.');
+      lines.push(fresh?'• Tidak ada jadwal USD High-Impact tepat waktu dalam data tersedia.':'• Kalender belum dapat diverifikasi.');
     }
 
     if (released.length) {

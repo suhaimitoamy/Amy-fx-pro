@@ -34,6 +34,12 @@ Beranda dan Mapping Live menggunakan Biquote ScoreCM langsung untuk candle dan t
 
 ---
 
+### Pemulihan data dan histori (pro.528)
+
+Berita dan kalender ekonomi menggunakan Biquote langsung; data aktual, forecast, sebelumnya, dan revisi dipisah. Histori candle disimpan secara persisten per sumber, tanpa mengisi gap dengan data sintetis. Notifikasi background belum diaktifkan; H4 tertunda setelah libur dan pembaruan berulang Area Potensi masih dicatat sebagai perbaikan terpisah.
+
+---
+
 ## 🏛️ Arsitektur Sistem
 
 ```text

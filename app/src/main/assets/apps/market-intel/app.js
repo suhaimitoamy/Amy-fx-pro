@@ -16,16 +16,6 @@ let currentNewsFilter = 'gold';
 let calendarEvents = [];
 let currentCalendarFilter = 'gold';
 
-const CALENDAR_ENDPOINTS = [
-  ...(typeof location !== 'undefined'
-    && location.origin
-    && !location.origin.startsWith('file:')
-    && String(location.hostname || '').toLowerCase() !== 'appassets.androidplatform.net'
-    ? [`${location.origin}/api/calendar`]
-    : []),
-  'https://amy-fx.vercel.app/api/calendar',
-  'https://nfs.faireconomy.media/ff_calendar_thisweek.json'
-];
 const CALENDAR_CACHE_KEY = 'amy_economic_calendar_v1';
 const RELEASE_CACHE_KEY = 'amy.market.release_history.v1';
 const NEWS_CACHE_KEY = 'amyfx.assistant.news.v1';
@@ -160,7 +150,7 @@ function prepareNewsItem(item) {
   prepared.impact = getNewsImpactLevel(prepared);
   prepared.relevant = isNewsRelevantForGold(prepared);
   prepared.text = model.terms(prepared.text);
-  prepared.link = model.sourceLink(prepared.link);
+  prepared.link = model.sourceLink(prepared.link,prepared.source);
   return prepared;
 }
 
@@ -311,7 +301,8 @@ function saveCalendarToCache(events, fetchedAt = Date.now()) {
     if (Array.isArray(events) && events.length > 0) {
       const savedAt=Date.now();
       localStorage.setItem(RELEASE_CACHE_KEY,JSON.stringify({savedAt,events}));
-      localStorage.setItem(CALENDAR_CACHE_KEY, JSON.stringify({ savedAt:fetchedAt, _fetchedAt:fetchedAt, events }));
+      const record=intel?.readBiquoteCalendar(localStorage);
+      if(record?.source==='biquote') localStorage.setItem(CALENDAR_CACHE_KEY, JSON.stringify({...record,events,savedAt:fetchedAt,_fetchedAt:fetchedAt}));
     }
   } catch (_) {}
 }
@@ -326,7 +317,7 @@ const panels = ['news', 'calendar', 'sentiment'];
 const scrollOffsets = {};
 const inflight = new Map();
 const lastAttempt = {};
-let model, macro, kompas, selectedDay, today, queued, openSheet, timer;
+let model, intel, macro, kompas, selectedDay, today, queued, openSheet, timer;
 let saved = [], read = [], lastSync = 0, calendarAt = 0, newsOnline = false, calendarPending = true;
 let showHistory = false, lastLockRow = '';
 const sheetTrail = [];
@@ -426,7 +417,7 @@ function calendarGrid(ev, now = Date.now()) {
   return `<span class="mi-grid">
     <span>${label}<strong>${rendered}</strong></span>
     <span>Forecast<strong>${escapeHtml(ev.forecast || '—')}</strong></span>
-    <span>Previous<strong>${escapeHtml(ev.previous || '—')}</strong></span>
+    <span>Previous<strong>${escapeHtml(ev.previous || '—')}</strong>${ev.revisedPrevious?' <small>Revisi '+escapeHtml(ev.revisedPrevious)+'</small>':''}</span>
   </span>`;
 }
 
@@ -441,20 +432,20 @@ function agendaRow(ev) {
     : '';
   return `<button class="mi-row" ${attr('event', ev.id)}><span class="mi-tile">${icon('calendar')}</span>
     <span class="mi-grow"><b>${escapeHtml(ev.title)}</b><small><i class="mi-dot ${escapeHtml(ev.impact)}"></i>${escapeHtml(ev.country)} · ${labelImpact(ev)}${result}</small></span>
-    <b>${model.wita(Date.parse(ev.date))}</b>${icon('next')}</button>`;
+    <b>${ev.timeMode&&ev.timeMode!=='exact'?'Tentatif':model.wita(Date.parse(ev.date))}</b>${icon('next')}</button>`;
 }
 
 function calendarHero(ev, now) {
   if (!ev) return '';
   const ts = Date.parse(ev.date);
-  const scheduled = ts > now;
+  const scheduled = ts > now && (!ev.timeMode||ev.timeMode==='exact');
   const actual = resolveCalendarActual(ev, now);
   const wait = !scheduled && !actual.value;
   return `<button class="mi-hero mi-agenda" ${attr('event', ev.id)}>${artwork('watch')}
-    <span class="mi-kicker">${escapeHtml(ev.country)} &nbsp;/&nbsp; Dampak ${labelImpact(ev)}${ev.source === 'telegram_news_feed' ? ' · Tentatif' : ''}</span>
+    <span class="mi-kicker">${escapeHtml(ev.country)} &nbsp;/&nbsp; Dampak ${labelImpact(ev)}${ev.source === 'telegram_news_feed'||ev.timeMode&&ev.timeMode!=='exact' ? ' · Tentatif' : ''}</span>
     <strong class="mi-title">${escapeHtml(ev.title)}</strong>
-    <span class="mi-count"><strong ${scheduled ? `data-count="${ts}"` : ''}>${scheduled ? model.countdown(ev.date, now) : wait ? (now - ts > 60 * minute ? 'Belum tersedia' : 'Menunggu hasil') : actual.preliminary ? 'Laporan awal · SM News' : 'Dirilis'}</strong>
-    <span>${icon('clock')} ${model.wita(ts)} WITA</span></span>
+    <span class="mi-count"><strong ${scheduled ? `data-count="${ts}"` : ''}>${ev.timeMode&&ev.timeMode!=='exact'?'Jadwal tentatif':scheduled ? model.countdown(ev.date, now) : wait ? (now - ts > 60 * minute ? 'Belum tersedia' : 'Menunggu hasil') : actual.preliminary ? 'Laporan awal · SM News' : 'Dirilis'}</strong>
+    <span>${icon('clock')} ${ev.timeMode&&ev.timeMode!=='exact'?'Jam belum pasti':model.wita(ts)+' WITA'}</span></span>
     ${calendarGrid(ev, now)}</button>`;
 }
 
@@ -470,7 +461,7 @@ function renderCalendar() {
   filtered.sort((a,b) => (new Date(a.date).getTime() || 0) - (new Date(b.date).getTime() || 0));
   const upcoming = filtered.filter(ev => Date.parse(ev.date) > now);
   const past = filtered.filter(ev => Date.parse(ev.date) <= now);
-  const pending = past.slice().reverse().find(ev => !ev.actual && now - Date.parse(ev.date) <= 30 * minute && ev.impact === 'high');
+  const pending = past.slice().reverse().find(ev => (!ev.timeMode||ev.timeMode==='exact') && !ev.actual && now - Date.parse(ev.date) <= 30 * minute && ev.impact === 'high');
   const hero = pending || upcoming.find(ev => ev.country === 'USD' && ev.impact === 'high') || upcoming[0] || past.at(-1);
   const next = calendarEvents.find(ev => model.dayKey(Date.parse(ev.date)) > selectedDay &&
     (type === 'gold' ? ev.country === 'USD' && ['medium','high'].includes(ev.impact) : type === 'all' || type === ev.impact));
@@ -639,23 +630,23 @@ function eventSheet(ev) {
   const actual = due ? resolveCalendarActual(ev, now) : { value: '', preliminary: false, item: null };
   const released = due && Boolean(actual.value);
   const link = actual.item || model.related(ev, latestNewsItems)[0];
-  const lock = ev.country === 'USD' && ev.impact === 'high';
+  const lock = ev.country === 'USD' && ev.impact === 'high' && (!ev.timeMode||ev.timeMode==='exact');
   const diff = released ? model.difference({ ...ev, actual: actual.value }) : '';
   const analysis = due && ev.actual && ev.country === 'USD' && ev.forecast ? analyzeMacroEvent(ev) : null;
   const status = released
     ? (actual.preliminary ? `${diff ? diff + ' · ' : ''}Laporan awal SM News` : diff || 'Actual tersedia')
     : due
       ? (now - ts > 60 * minute ? 'Hasil belum tersedia' : 'Menunggu data kalender')
-      : model.countdown(ev.date, now);
+      : ev.timeMode&&ev.timeMode!=='exact'?'Jadwal tentatif':model.countdown(ev.date, now);
   return `<h3>${escapeHtml(ev.title)}</h3>
-    <p>${icon('clock')} ${dateLine(ev.date)} · Dampak ${labelImpact(ev)}</p>
-    <div class="mi-box">${calendarGrid(ev, now)}<div class="mi-result" ${due ? '' : `data-count="${ts}"`}>${escapeHtml(status)}</div></div>
+    <p>${icon('clock')} ${ev.timeMode&&ev.timeMode!=='exact'?model.dayLabel(ts)+' · Jam belum pasti':dateLine(ev.date)} · Dampak ${labelImpact(ev)}</p>
+    <div class="mi-box">${calendarGrid(ev, now)}<div class="mi-result" ${due||ev.timeMode&&ev.timeMode!=='exact' ? '' : `data-count="${ts}"`}>${escapeHtml(status)}</div></div>
     ${ev.revisions?.length ? '<p>Actual pertama '+escapeHtml(ev.firstActual)+' · Revisi '+ev.revisions.map(r=>escapeHtml(r.value)+' ('+dateLine(r.at)+')').join(' · ')+'</p>':''}
     ${ev.initialForecast && ev.initialForecast!==ev.forecast?'<p>Forecast awal '+escapeHtml(ev.initialForecast)+'</p>':''}
     ${link ? `<button class="mi-link" ${attr('story', newsId(link))}>Baca berita terkait ${icon('arrow')}</button>` : ''}
     ${analysis?.isReleased && analysis.scenarioDesc && diff && diff !== 'Sesuai Forecast' ? `<h4>Konteks XAU/USD</h4><p>${escapeHtml(model.terms(analysis.scenarioDesc))}</p>` : ''}
     ${lock ? `<div class="mi-lock">${icon('lock')} News Lock · ${lockRange(ev)}</div>` : ''}
-    <small>${ev.source === 'telegram_news_feed' ? 'Jadwal tentatif dari feed berita' : 'Kalender ekonomi · Forex Factory'}${isCalendarLive ? '' : ' · Belum terverifikasi'}</small>
+    <small>${ev.source === 'biquote' ? 'Kalender ekonomi · Biquote' : ev.source === 'telegram_news_feed' ? 'Jadwal tentatif dari feed berita' : 'Kalender ekonomi tersimpan'}${isCalendarLive ? '' : ' · Belum terverifikasi'}</small>
     ${primary('compass','Buka Kompas','', 'chart')}`;
 }
 
@@ -893,21 +884,20 @@ function request(key, job) {
 function loadNews() {
   return request('news', async () => {
     const currentSequence = ++newsFetchSequence;
-    const fetchLimit = pendingNewsId ? 50 : 30;
+    const fetchLimit = 50;
     const status = byId('news-status');
     const list = byId('news-list');
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
     try {
-      const res = await fetch(`${API_BASE}/news?limit=${fetchLimit}`, { cache: 'no-store', signal: controller.signal });
-      const data = await res.json();
-      if (!res.ok || !Array.isArray(data.news)) throw new Error('Feed Offline');
+      const data = await intel.loadBiquoteNews({force:true});
+      if (data.state!=='ready' || !Array.isArray(data.news)) throw new Error('Feed Offline');
       const sortedNews = [...new Map(data.news.filter(n => n?.text || n?.textOriginal).map(prepareNewsItem)
         .filter(n => n.text.length >= 12).map(n => [newsId(n), n])).values()]
-        .sort((a,b) => Number(b.id || 0) - Number(a.id || 0) || Date.parse(b.time) - Date.parse(a.time));
+        .sort((a,b) => Date.parse(b.time) - Date.parse(a.time));
       if (!sortedNews.length) throw new Error('Feed kosong');
       if (currentSequence !== newsFetchSequence) return;
-      status.textContent = '';
+      status.textContent = data.partial?'Sebagian feed berita belum diperbarui.':'';
       newsOnline = true;
       lastSync = Date.parse(data.updated) || Date.now();
       const relevantNews = sortedNews.filter(isNewsRelevantForGold);
@@ -917,38 +907,24 @@ function loadNews() {
 
         if (latestNews) {
           const currentNewsId = newsId(latestNews);
-          const lastNewsId = localStorage.getItem('amy_last_news_id');
-          const lastNotifiedId = localStorage.getItem('amy_last_notified_news_id') || lastNewsId;
-
-          const notifyNews = item => {
-            const targetId = newsId(item);
-            const impact = getNewsImpactLevel(item);
-            const title = impact === 'high' ? 'Breaking News Penting XAU/USD' : 'Breaking News XAU/USD';
-            const msg = item.text || item.textOriginal || 'Berita baru telah tiba.';
-            if (window.Android?.showNotificationWithUrl) {
-              window.Android.showNotificationWithUrl(title, msg, newsTargetUrl(targetId));
-            } else if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-              const notification = new Notification(title, { body: msg, tag: `amy-news-${targetId}` });
-              notification.onclick = () => {
-                window.focus();
-                location.hash = `news=${encodeURIComponent(targetId)}`;
-              };
-            }
-            localStorage.setItem('amy_last_notified_news_id', targetId);
-          };
-
-          if (lastNewsId && lastNewsId !== currentNewsId && isNewsRelevantForGold(latestNews)) {
-            notifyNews(latestNews);
-          } else if (lastNewsId && latestRelevant && newsId(latestRelevant) !== lastNotifiedId && Number(latestRelevant.id || 0) > Number(lastNotifiedId || 0)) {
-            notifyNews(latestRelevant);
+          const previousNoticeAt = Number(localStorage.getItem('amyfx.biquote.news.lastNoticeAt')||0);
+          const candidate=latestRelevant;
+          const candidateAt=Date.parse(candidate?.time);
+          // Cold start establishes baseline, never sends historical headlines as new notifications.
+          if(previousNoticeAt>0&&Number.isFinite(candidateAt)&&candidateAt>previousNoticeAt&&Date.now()-candidateAt<90*minute){
+            const targetId=newsId(candidate),title=getNewsImpactLevel(candidate)==='high'?'Breaking News Penting XAU/USD':'Breaking News XAU/USD';
+            const msg=candidate.text||candidate.textOriginal;
+            if(window.Android?.showNotificationWithUrl)window.Android.showNotificationWithUrl(title,msg,newsTargetUrl(targetId));
+            else if(typeof Notification!=='undefined'&&Notification.permission==='granted')new Notification(title,{body:msg,tag:`amy-news-${targetId}`});
           }
+          localStorage.setItem('amyfx.biquote.news.lastNoticeAt',String(Math.max(previousNoticeAt,Number.isFinite(candidateAt)?candidateAt:Date.now())));
           localStorage.setItem('amy_last_news_id', currentNewsId);
         }
 
         window.AmyFXIntel?.write('news', {
           updated: data.updated,
           capturedAt: data.updated,
-          source: 'VERCEL_NEWS',
+          source: 'BIQUOTE_NEWS',
           items: relevantNews.slice(0, 10)
         });
       } catch (_) {
@@ -958,8 +934,8 @@ function loadNews() {
       if (currentSequence === newsFetchSequence) {
         try {
           localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify({
-            updated: data.updated,
-            items: sortedNews.slice(0, 30)
+            source:'biquote',fetchedAt:data.fetchedAt,updated:data.updated,
+            items:sortedNews.slice(0,100),partial:data.partial===true
           }));
         } catch (_) {}
 
@@ -986,39 +962,15 @@ function loadNews() {
 
 function loadCalendar() {
   return request('calendar', async () => {
-    let tentative = [];
-    calendarPending = true;
-    for (const url of new Set(CALENDAR_ENDPOINTS)) {
-      const controller = new AbortController();
-      const timeoutTimer = setTimeout(() => controller.abort(), 6600);
-      try {
-        const res = await fetch(url, { signal: controller.signal });
-        if (!res.ok) continue;
-        const data = await res.json();
-        const items = Array.isArray(data) ? data : Array.isArray(data?.events) ? data.events : [];
-        const fallback = model.calendarRows(items.filter(ev => ev?.source === 'telegram_news_feed'));
-        if (fallback.length) tentative = fallback;
-        const verified = items.filter(ev => ev?.source !== 'telegram_news_feed' && ev?.actualSource !== 'news_feed');
-        const rows = model.calendarRows(verified);
-        if (!rows.length) continue;
-        calendarAt = Date.now();
-        isCalendarLive = true;
-        calendarPending = false;
-        calendarEvents = model.mergeReleases(calendarEvents, rows, calendarAt, latestNewsItems);
-        retainCalendarPreliminary(latestNewsItems, calendarAt);
-        saveCalendarToCache(calendarEvents);
-        return;
-      } catch (_) {
-        // Keep the previous schedule until all fallback sources have been checked.
-      } finally {
-        clearTimeout(timeoutTimer);
-      }
-    }
-    isCalendarLive = false;
-    calendarPending = false;
-    if (tentative.length && (!calendarEvents.length || Date.now() - calendarAt > 86400000)) {
-      calendarEvents = model.mergeReleases(calendarEvents,tentative,Date.now());
-      calendarAt = 0;
+    calendarPending=true;
+    const data=await intel.loadBiquoteCalendar({force:false});
+    calendarPending=false;
+    isCalendarLive=data.state==='ready';
+    if(data.fetchedAt){
+      calendarAt=data.fetchedAt;
+      calendarEvents=data.events;
+      retainCalendarPreliminary(latestNewsItems,calendarAt);
+      saveCalendarToCache(calendarEvents,calendarAt);
     }
   });
 }
@@ -1026,7 +978,7 @@ function loadCalendar() {
 function refresh(force = false) {
   if (document.hidden) return;
   const due = (key, age) => force || Date.now() - (lastAttempt[key] || 0) >= age;
-  const near = calendarEvents.some(ev => ev.country === 'USD' && ev.impact === 'high' && Math.abs(Date.parse(ev.date) - Date.now()) <= 30 * minute);
+  const near = calendarEvents.some(ev => ev.country === 'USD' && ev.impact === 'high' && (!ev.timeMode||ev.timeMode==='exact') && Math.abs(Date.parse(ev.date) - Date.now()) <= 30 * minute);
   if (due('news', REFRESH_INTERVAL)) loadNews();
   const freshCalendarCache = calendarAt > 0 && Date.now() - calendarAt < 15 * minute;
   if (due('calendar', near || (!isCalendarLive && !freshCalendarCache) ? minute : 15 * minute)) loadCalendar();
@@ -1073,17 +1025,17 @@ function visibility() {
 
 document.addEventListener('DOMContentLoaded', async () => {
   try {
-    model = await import('./intel-model.js');
-    const cache = getCachedCalendar();
+    [model,intel] = await Promise.all([import('./intel-model.js'),import('../shared/biquote-intel.js')]);
+    const cache = intel.readBiquoteCalendar(localStorage);
     const history=stored(RELEASE_CACHE_KEY);
-    const past=model.calendarRows(Array.isArray(history?.events)?history.events:[]);
+    const past=model.calendarRows(Array.isArray(history?.events)?history.events.filter(e=>e.source==='biquote'):[]);
     const current=model.calendarRows(Array.isArray(cache?.events)?cache.events:[]);
     calendarEvents=model.mergeReleases(past,current.length?current:past,Date.now());
     calendarAt=Number(cache?.savedAt||cache?._fetchedAt||history?.savedAt)||0;
-    if(current.length && calendarAt > 0 && Date.now()-calendarAt < 15*minute) {
-      calendarPending = false; lastAttempt.calendar = calendarAt;
+    if(cache?.source==='biquote' && calendarAt > 0 && Date.now()-calendarAt < 15*minute && !(cache.lastFetchFailedAt>=calendarAt)) {
+      calendarPending = false; isCalendarLive=true; lastAttempt.calendar = calendarAt;
     }
-    const news = stored(NEWS_CACHE_KEY);
+    const news = intel.readBiquoteNews(localStorage);
     latestNewsItems = Array.isArray(news?.items) ? news.items.filter(Boolean).map(prepareNewsItem) : [];
     retainCalendarPreliminary();
     lastSync = Date.parse(news?.updated) || 0;
@@ -1108,12 +1060,12 @@ function spotlight(news) {
   const now = Date.now();
   const recent = news.filter(n => now - Date.parse(n.time) <= 90 * minute && Date.parse(n.time) <= now);
   const breaking = recent.find(n => n.impact === 'high' && n.relevant && classifyNewsCategory(n).cls !== 'cat-geo');
-  const important = calendarEvents.filter(ev => ev.country === 'USD' && ev.impact === 'high');
+  const important = isCalendarLive?calendarEvents.filter(ev => ev.country === 'USD' && ev.impact === 'high' && (!ev.timeMode||ev.timeMode==='exact')):[];
   const released = important.filter(ev => ev.actual && Date.parse(ev.date) <= now && now - Date.parse(ev.date) <= 90 * minute).at(-1);
   const geo = recent.find(n => classifyNewsCategory(n).cls === 'cat-geo');
   const agenda = important.find(ev => Date.parse(ev.date) > now && Date.parse(ev.date) - now <= 86400000);
   const event = currentNewsFilter === 'gold' && !breaking && (released || (!geo && agenda));
-  const item = breaking || geo || news[0];
+  const item = breaking || geo || news.find(n=>Date.parse(n.time)<=now&&now-Date.parse(n.time)<=86400000);
   if (!event && !item) return '';
   const category = event ? 'event' : classifyNewsCategory(item).cls;
   const art = ({ 'cat-gold':'gold','cat-geo':'globe','cat-energy':'globe','cat-global':'globe','cat-macro':'coins' })[category] || 'capitol';
@@ -1145,7 +1097,8 @@ function renderNews() {
         <span class="mi-grow"><small>${model.wita(Date.parse(item.time))} &nbsp;·&nbsp; ${classifyNewsCategory(item).label} ${isSaved(id) ? icon('saved',true) : ''}</small>
         <b>${escapeHtml(item.text)}</b></span>${icon('next')}</button>`;
     }).join('')}</div>`).join('');
-  byId('news-list').innerHTML = (mode === 'saved' ? '' : spotlight(items)) +
+  const oldOnly=mode!=='saved'&&items.length&&!items.some(n=>Date.parse(n.time)<=Date.now()&&Date.now()-Date.parse(n.time)<=86400000);
+  byId('news-list').innerHTML = (mode === 'saved' ? '' : spotlight(items)) + (oldOnly?'<div class="mi-warn">Belum ada berita baru dalam 24 jam pada filter ini. Berikut arsip yang tersedia.</div>':'') +
     filters('news-filter', mode, [['gold','Fokus Gold'],['high','Penting'],['all','Semua']], 'saved','Berita tersimpan') +
     (html || empty(mode === 'saved' ? 'Belum ada berita tersimpan.' : !latestNewsItems.length && inflight.has('news') ? 'Memuat berita…' : 'Tidak ada berita di filter ini.'));
 }

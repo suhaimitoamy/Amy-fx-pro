@@ -1,4 +1,9 @@
 {
+  "2.0.0-pro.528": [
+    "Berita dan kalender ekonomi kembali menggunakan Biquote secara langsung; Actual, Forecast, Previous dan revisi ditampilkan terpisah. Jadwal tentatif serta data lama dibedakan dari data yang terverifikasi.",
+    "Histori candle Biquote disimpan secara persisten di perangkat, tanpa membuat candle sintetis atau mencampur feed. Histori awal tetap terbatas dan membutuhkan waktu untuk bertambah.",
+    "Notifikasi background belum aktif. H4 tertunda setelah libur dan glitch pembaruan daftar Area Potensi masih merupakan pekerjaan terpisah; harga live tetap dari Biquote ScoreCM yang indikatif."
+  ],
   "2.0.0-pro.527": [
     "Harga live dan konteks Mapping kembali melalui Biquote ScoreCM langsung pada Android dan PWA. Harga bersifat indikatif; histori awal terbatas dan bertambah saat data tersedia.",
     "Chart Beranda, pembaruan tick, perpindahan timeframe, pemuatan ulang dan observasi Mapping menggunakan sumber yang sama. Tidak ada sinyal entry otomatis.",

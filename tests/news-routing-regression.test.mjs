@@ -30,10 +30,10 @@ test('market intel membawa ID berita pada deep-link notifikasi', () => {
   assert.match(appSource, /focusNewsItem\(pendingNewsId\)/);
 });
 
-test('market intel fetches sanitized server-translated news feed with local offline cache fallback', () => {
+test('market intel fetches sanitized Biquote headlines with local offline cache fallback', () => {
   const appSource = fs.readFileSync(new URL('../app/src/main/assets/apps/market-intel/app.js', import.meta.url), 'utf8');
   assert.match(appSource, /NEWS_CACHE_KEY\s*=\s*'amyfx\.assistant\.news\.v1'/);
-  assert.match(appSource, /fetch\(`\$\{API_BASE\}\/news\?limit=\$\{fetchLimit\}`/);
+  assert.match(appSource, /intel\.loadBiquoteNews/);
   assert.match(appSource, /cleanNewsContent/);
   assert.match(appSource, /prepareNewsItem/);
 });

@@ -118,7 +118,8 @@ test('Market Intel app persists the preliminary cache without refreshing calenda
     localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},
     __model:model,__ev:cpi,__now:now,__news:{id:'p1',time:date(-1),text:'US Core CPI m/m Actual: 0.4%'}});
   runInContext(readFileSync(new URL('../app/src/main/assets/apps/market-intel/app.js',import.meta.url),'utf8'),ctx);
-  const capture=runInContext(`model=__model; calendarEvents=model.calendarRows([__ev]); calendarAt=__now-300000;
+  const capture=runInContext(`model=__model;calendarEvents=model.calendarRows([__ev]); calendarAt=__now-300000;
+    intel={readBiquoteCalendar:()=>({source:'biquote',fetchedAt:calendarAt})};
     latestNewsItems=[__news]; retainCalendarPreliminary(latestNewsItems,__now);
     calendarGrid(calendarEvents[0],__now)`,ctx);
   assert.match(capture,/0\.4%/);assert.match(capture,/SM News/);
@@ -132,4 +133,11 @@ test('Market Intel app persists the preliminary cache without refreshing calenda
     calendarGrid(calendarEvents[0],__now+3600001)`,ctx);
   assert.match(official,/<strong>0%<\/strong>/);assert.doesNotMatch(official,/SM News/);
   assert.doesNotMatch(runInContext(`calendarGrid({...calendarEvents[0],date:new Date(__now+86400000).toISOString(),actual:'99%'},__now)`,ctx),/99%/);
+});
+
+test('Market Intel never spotlights days-old Gold headlines as current news',async()=>{
+ const {readFileSync}=await import('node:fs'),{createContext,runInContext}=await import('node:vm');
+ const ctx=createContext({window:{},document:{querySelector(){return null},addEventListener(){}},Date:{now:()=>now,parse:Date.parse},__old:{text:'Gold older archive',time:new Date(now-3*86400000).toISOString(),relevant:true,impact:'high'}});
+ runInContext(readFileSync(new URL('../app/src/main/assets/apps/market-intel/app.js',import.meta.url),'utf8'),ctx);
+ assert.equal(runInContext('spotlight([__old])',ctx),'');
 });

@@ -32,7 +32,8 @@ export function terms(value) {
   return glossary.reduce((s, [pattern, label]) => s.replace(pattern, label), String(value ?? '')).trim();
 }
 
-export function sourceLink(value) {
+export function sourceLink(value, source) {
+  if(source==='biquote'){try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}}
   return typeof value === 'string' && /^https:\/\/(?:t\.me|telegram\.me)\/SM_News_24h\/\d+$/i.test(value || '') ? value : '';
 }
 
@@ -63,7 +64,7 @@ export function related(ev, news) {
 
 export function preliminary(ev, items, now) {
   const ts = Date.parse(ev.date);
-  if (ev.actual || ev.source === 'telegram_news_feed' || now < ts || !Number.isFinite(ts)) return null;
+  if (ev.actual || ev.source === 'telegram_news_feed' || ev.source==='biquote' || now < ts || !Number.isFinite(ts)) return null;
   const matches = [];
   for (const item of related(ev, items)) {
     const time = Date.parse(item.time);
@@ -134,7 +135,7 @@ export function calendarRows(rows) {
 }
 
 export function newsLock(events, now) {
-  const state = evaluateMappingNewsLock(events, now);
+  const state = evaluateMappingNewsLock(events.filter(e=>!e.timeMode||e.timeMode==='exact'), now);
   const event = events.find(e => e.title === state.title && e.country === 'USD' && e.impact === 'high' &&
     Math.round((Date.parse(e.date) - now) / MINUTE) === state.minsUntil);
   return { ...state, event };

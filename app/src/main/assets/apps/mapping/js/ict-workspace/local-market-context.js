@@ -1,4 +1,5 @@
 import {loadBiquoteCandles,MARKET_SOURCE_ID,MARKET_SOURCE_LABEL} from '../../../shared/biquote-feed.js';
+import {readBiquoteCalendar,exactCalendarEvents,loadBiquoteCalendar} from '../../../shared/biquote-intel.js';
 import {previousPair} from '../../../shared/market-time.js';
 import {buildMarketContext} from './local-context-engine/market-context.mjs';
 import {analyzeLiquidityMap} from './liquidity-map.js';
@@ -25,14 +26,7 @@ function completeSessions(hours,now){
  }
  return days;
 }
-function calendarCache(now){
- try{
-   const c=JSON.parse(globalThis.localStorage?.getItem('amy_economic_calendar_v1')||'null');
-   const stamp=Number(c?.savedAt||c?.timestamp||c?.updatedAt||0);
-   if(Number.isFinite(stamp)&&stamp>0&&now-stamp<3600000&&now>=stamp&&Array.isArray(c?.events))return c.events;
- }catch{}
- return [];
-}
+function calendarCache(now){return exactCalendarEvents(readBiquoteCalendar(),now);}
 export function assembleLocalMarketContext(series,{now=Date.now(),calendar=calendarCache(now)}={}){
  const fullH1=rows(series.H1,'H1').slice(-720),fullM15=rows(series.M15,'M15').slice(-600),fullM5=rows(series.M5,'M5').slice(-800),h4=rows(series.H4,'H4');
  const weekendRecent=new Date(now-12*3600000).getUTCDay()===0||new Date(now-12*3600000).getUTCDay()===6;
@@ -46,7 +40,8 @@ export function assembleLocalMarketContext(series,{now=Date.now(),calendar=calen
  // The exact existing engine receives the available same-source warmup; never pad 800 bars.
  const pack=list=>list.map(({open_time:t,open:o,high:h,low:l,close:c})=>({t,o,h,l,c}));
  context.mappingHistory={H1:pack(fullH1),M15:pack(fullM15),M5:pack(fullM5)};
- context.historyLimited=fullM5.length<800||fullM15.length<600||fullH1.length<720;
+ context.historyLimited=fullM5.length<800||fullM15.length<600||fullH1.length<720||
+   [series.H1,series.M15,series.M5].some(x=>x?.historyGap===true);
  const inputs={h1Candles:h1,m15Candles:m15,m5Candles:m5,nowMs:now,daily:context.mappingDaily};
  const {ngM15}=indicators(inputs);
  const map=analyzeLiquidityMap({...inputs,ngM15,livePrice:m5.at(-1)?.close,
@@ -65,6 +60,7 @@ export function assembleLocalMarketContext(series,{now=Date.now(),calendar=calen
 export async function loadLocalMarketContext({signal,now=Date.now()}={}){
  if(signal?.aborted)throw Object.assign(Error('Aborted'),{name:'AbortError'});
  if(!job)job=(async()=>{
+    void loadBiquoteCalendar({now});
     const tf=['H1','M15','M5','H4'],results=await Promise.all(tf.map(t=>loadBiquoteCandles(t,{limit:2400,now}).catch(()=>null)));
     const series=Object.fromEntries(tf.map((t,i)=>[t,results[i]])),calendar=calendarCache(now);
     const signature=JSON.stringify([tf.map(t=>[series[t]?.sourceId,series[t]?.latestOpenTime,series[t]?.availableCount,series[t]?.staleFallback,series[t]?.chartBars?.at(-1)?.close]),calendar]);
