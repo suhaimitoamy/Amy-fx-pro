@@ -36,5 +36,6 @@ test('bridge isolates local private journal and Replay responses from external s
  assert.match(flow,/setPublicReply\(''\);cancelSpeech\(\)/);assert.match(b,/Speech|speechSynthesis/);
  assert.doesNotMatch(b,/collectAmyAppContext|mediaChunks|clientContent|sessionStorage\.setItem\(\s*'amyfx\.auto_resume_live'/);
  assert.match(b,/policy\.permit\(fc\.name,\{channel:'cloud',activeScope:policy\.scope\(location\.href\)\}\)/);
- assert.match(b,/if\(epoch!==sessionEpoch\|\|socket!==ws\|\|replayScope\(\)\)return/);
+ assert.match(b,/if\(epoch!==sessionEpoch\|\|socket!==ws\|\|replayScope\(\)\|\|!isCurrentTurn\(toolTurn\)\|\|toolTurn.complete\|\|toolTurn.interrupted\)return/);
+ assert.match(b,/if\(!isCurrentTurn\(toolTurn\)\|\|replayScope\(\)\|\|toolTurn.complete\|\|toolTurn.interrupted\)return/);
 });

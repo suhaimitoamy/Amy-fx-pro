@@ -242,18 +242,35 @@
     const end=readable.lastIndexOf('\n',limit);
     return readable.slice(0,end>limit/2?end:limit).trim()+'…';
   }
-  function publicObservation(){
+  let publicMarketReaderPromise=null,latestProviderTick=null;
+  root.addEventListener('amyfx:twelvedata-price',event=>{
+    const t=event.detail;
+    if(t?.source==='biquote-scorecm-v1'&&t.symbol==='XAU/USD'&&t.event==='price'&&
+      Number.isFinite(t.price)&&t.price>0&&Number.isFinite(t.timestamp)&&
+      t.timestamp<=Date.now()+5000&&Date.now()-t.timestamp<=90000&&
+      (!latestProviderTick||t.timestamp>=latestProviderTick.timestamp))latestProviderTick=t;
+  });
+  function sharedMarketContexts(){
+    let stored=null;try{stored=JSON.parse(root.localStorage.getItem('amyfx.biquote.market-context.v1')||'null');}catch{}
+    return [root.amyfxLastContext,root.AmyMarketContext,stored];
+  }
+  async function publicMarketSnapshot(priceOnly=false){
     if(replayScope())return null;
-    let o=root.AmyAdaptivePlaybook?.assistantObservation;
-    if(!o){try{o=JSON.parse(localStorage.getItem('amyfx.biquote.public-observation.v1'));}catch{}}
-    return o&&Date.now()-o.at<90000&&o.at<=Date.now()+5000&&o.fresh?o:null;
+    try{
+      if(!publicMarketReaderPromise)publicMarketReaderPromise=import('./amy-live-market-context.js').then(m=>({
+        reader:m.createPublicMarketReader({readContexts:sharedMarketContexts,readTick:()=>latestProviderTick||root.__amyFxLiveWsStatus}),format:m.formatPublicMarket
+      })).catch(()=>{publicMarketReaderPromise=null;return null;});
+      const service=await publicMarketReaderPromise;
+      if(!service||replayScope())return null;
+      const data=await service.reader.read({priceOnly});
+      return replayScope()?null:{data,format:service.format};
+    }catch{return null;}
   }
-  function mappingObservation(){
+  function marketReply(snapshot,options={}){
     if(replayScope())return 'Tidak tersedia di Replay.';
-    const o=publicObservation();
-    if(!o)return 'Mapping belum tersedia atau kedaluwarsa.';
-    return [o.price&&'Harga XAU/USD $'+o.price,o.bias&&'Struktur '+o.bias,o.phase,o.narrative,...(o.areas||[]).map(z=>z.kind+' '+z.lo+'–'+z.hi+' · '+z.status)].filter(Boolean).join('\n');
+    return snapshot?snapshot.format(snapshot.data,{...options,now:Date.now()}):'Konteks market belum tersedia. Coba lagi saat data Biquote siap.';
   }
+  async function mappingObservation(options={}){return marketReply(await publicMarketSnapshot(options.priceOnly),options);}
   function publicCalendar(){
     if(replayScope())return 'Kalender tidak tersedia di Replay.';
     let d;try{d=JSON.parse(localStorage.getItem('amy_economic_calendar_v1'));}catch{}
@@ -301,8 +318,8 @@
   }
 
   function getLivePriceNumber(){
-    const at=Number(root.amyfxTickAt),value=Number(root.amyfxCurrentPrice),now=Date.now();
-    return !replayScope()&&Number.isFinite(value)&&value>0&&at<=now+5000&&now-at<90000?value:publicObservation()?.price||null;
+    const now=Date.now();
+    return !replayScope()&&latestProviderTick&&latestProviderTick.timestamp<=now+5000&&now-latestProviderTick.timestamp<90000?latestProviderTick.price:null;
   }
   function summarizeCandles(tf) {
     try {
@@ -868,34 +885,26 @@
 
     const now = playAudioCtx.currentTime;
     if (nextPlayTime < now) nextPlayTime = now + 0.06;
+    activeSources.push(src);
     src.start(nextPlayTime);
     nextPlayTime += buf.duration;
-
     isStreamingMic = false;
-    activeSources.push(src);
     if (onSpeakingStateChange) onSpeakingStateChange(true);
 
     src.onended = () => {
       const idx = activeSources.indexOf(src);
-      if (idx !== -1) activeSources.splice(idx, 1);
-      if (activeSources.length === 0) {
-        setTimeout(() => {
-          if (activeSources.length === 0) {
-            isStreamingMic = true;
-            if (onSpeakingStateChange) onSpeakingStateChange(false);
-          }
-        }, 220);
-      }
+      if (idx === -1)return;
+      activeSources.splice(idx, 1);
+      if (activeSources.length === 0 && onSpeakingStateChange) onSpeakingStateChange(false);
     };
   }
 
   function stopPlayback() {
     for (const s of activeSources) {
-      try { s.stop(); } catch (_) {}
+      s.onended=null;try { s.stop(); } catch (_) {}
     }
     activeSources = [];
     if (playAudioCtx) nextPlayTime = playAudioCtx.currentTime;
-    isStreamingMic = true;
   }
 
   function upgradeAssistantPanel() {
@@ -2006,7 +2015,8 @@
           if(v){renderBubble('model',mode+' · '+v.month+' (WITA)\n'+v.count+' trade tercatat · '+v.wins+'W / '+v.losses+'L / '+v.breakevens+'BE\nWin Rate '+(v.winRate===null?'—':v.winRate+'%')+(a.delta===null?'':' · perubahan '+a.delta+' pp')+'\n'+(v.limited?'Sampel terbatas. ':'')+'Berdasarkan jurnal tercatat, bukan keseluruhan akun.',{links:[{label:'Buka Jurnal bulanan',path:'apps/journal/index.html'}]});return;}
         }
         if(intents.modules.includes('mapping')&&!intents.modules.some(m=>['journal','risk_calc','practice'].includes(m))&&!(intents.explicitNav||intents.switchTimeframe)){
-          const reply=mappingObservation();renderBubble('model',reply);setPublicReply(reply);return;
+          const priceOnly=/\b(harga|price)\b/i.test(q)&&!/\b(arah|bias|struktur|zona|mapping|ob|fvg|bsl|ssl|dealing range)\b/i.test(q);
+          const reply=await mappingObservation({priceOnly,showAreas:/\b(ob|fvg|poi|zona|area)\b/i.test(q)});if(epoch!==sessionEpoch||panel.hidden)return;renderBubble('model',reply);setPublicReply(reply);return;
         }
         if(intents.explicitNav&&intents.navTarget&&policy.permit('navigate_to_page',{explicit:true,activeScope:'live'}).status==='ok'){
           const paths={mapping:'apps/mapping/index.html',market_intel:'apps/market-intel/index.html',journal:'apps/journal/index.html',practice:'apps/academy/trading-practice/index.html',kalkulator:'apps/mapping/index.html?tool=lot-calc',glosarium:'apps/academy/index.html?view=glossary',academy:'apps/academy/belajar/index.html',home:'index.html'};
@@ -2014,7 +2024,7 @@
         }
         if(intents.switchTimeframe&&policy.permit('switch_chart_timeframe',{explicit:true,activeScope:'live'}).status==='ok'){const ok=switchChartTimeframeOnPage(intents.switchTimeframe);renderBubble('model',ok?'Timeframe diperbarui.':'Kontrol timeframe belum tersedia.');return;}
         if(isLiveConnected&&ws?.readyState===WebSocket.OPEN&&!intents.modules.some(m=>['journal','risk_calc','practice'].includes(m))&&!/jurnal|saldo|modal|habit|disiplin|lot|akun|riwayat|pribadi/i.test(q)){
-          ws.send(JSON.stringify({realtimeInput:{text:q}}));return;
+          sendLiveText(q);return;
         }
         const result=await root.AmyLocalAssistant?.ask(q);
         if(epoch===sessionEpoch)renderBubble('model',result?.text||'Data lokal belum tersedia.',{links:result?.links||[]});
@@ -2044,28 +2054,59 @@
       promptsWrap.appendChild(b);
     });
 
-    function commitUserSpeechTurn() {
-      if (!isLiveConnected || !ws || ws.readyState !== WebSocket.OPEN) return;
-      if (silenceTimer) {
-        clearTimeout(silenceTimer);
-        silenceTimer = null;
-      }
-      isUserSpeaking = false;
-      isStreamingMic = false;
-      vuFill.style.width = '0%';
-      bubbleCore.style.transform = 'scale(1)';
-      setOrbVisualState('thinking', 'Memproses…');
-      try {
-        ws.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } }));
-      } catch (_) {}
-      setTimeout(() => {
-        if (isLiveConnected && !isStreamingMic && activeSources.length === 0) {
-          isStreamingMic = true;
-          if (!isMicMuted) setOrbVisualState('listening', 'Mendengarkan…');
-        }
-      }, 6000);
+    let currentTurn=null,turnSequence=0,turnTimer=null;
+    const clearSilence=()=>{clearTimeout(silenceTimer);silenceTimer=null;};
+    const clearTurnTimer=()=>{clearTimeout(turnTimer);turnTimer=null;};
+    const isCurrentTurn=t=>Boolean(t&&t===currentTurn&&t.epoch===sessionEpoch&&t.socket===ws&&isLiveConnected);
+    function restoreListening(){
+      if(!isLiveConnected)return;
+      isStreamingMic=!currentTurn&&!isMicMuted;
+      setOrbVisualState(isMicMuted?'':'listening',isMicMuted?'Mic Nonaktif':'Mendengarkan…');
     }
-
+    function startVoiceTurn(){
+      if(currentTurn)return currentTurn.complete||currentTurn.interrupted?null:currentTurn;
+      if(!isLiveConnected||!ws||ws.readyState!==WebSocket.OPEN)return null;
+      currentTurn={id:++turnSequence,epoch:sessionEpoch,socket:ws,state:'speaking',ended:false,complete:false,cancelled:new Set()};
+      return currentTurn;
+    }
+    function failVoiceTurn(t,reason){
+      if(!isCurrentTurn(t))return;
+      stopLiveVoice();
+      renderBubble('model',reason||'Respons suara terhenti. Ketuk Mulai Suara untuk mencoba lagi.',{hideCopy:true});
+    }
+    function watchTurn(t){
+      if(!isCurrentTurn(t))return;
+      clearTurnTimer();
+      const pendingAudio=activeSources.length&&playAudioCtx?Math.max(0,(nextPlayTime-playAudioCtx.currentTime)*1000):0;
+      turnTimer=setTimeout(()=>failVoiceTurn(t),Math.max(10000,Math.min(60000,pendingAudio+10000)));
+    }
+    function finishTurn(t){
+      if(!isCurrentTurn(t)||!t.complete||activeSources.length)return;
+      clearSilence();clearTurnTimer();currentTurn=null;isUserSpeaking=false;
+      currentLiveAiBubble=null;currentLiveUserBubble=null;
+      restoreListening();
+    }
+    function serverTurn(){
+      const t=startVoiceTurn();if(!t)return null;
+      clearSilence();isUserSpeaking=false;isStreamingMic=false;t.state='responding';
+      watchTurn(t);return t;
+    }
+    function commitUserSpeechTurn(t=currentTurn){
+      if(!isCurrentTurn(t)||t.state!=='speaking'||t.ended||!isUserSpeaking)return;
+      clearSilence();t.ended=true;t.state='waiting';isUserSpeaking=false;isStreamingMic=false;
+      vuFill.style.width='0%';bubbleCore.style.transform='scale(1)';
+      setOrbVisualState('thinking','Memproses…');watchTurn(t);
+      try{t.socket.send(JSON.stringify({realtimeInput:{audioStreamEnd:true}}));}
+      catch{failVoiceTurn(t,'Gagal mengirim suara. Mulai lagi bila perlu.');}
+    }
+    function sendLiveText(q){
+      if(currentTurn){renderBubble('model','Tunggu respons suara sebelumnya selesai.');return;}
+      const t=startVoiceTurn();if(!t)return;
+      t.state='waiting';t.ended=true;isStreamingMic=false;clearSilence();
+      setOrbVisualState('thinking','Memproses…');watchTurn(t);
+      try{t.socket.send(JSON.stringify({realtimeInput:{text:q}}));}
+      catch{failVoiceTurn(t,'Gagal mengirim teks. Mulai lagi bila perlu.');}
+    }
     // --- AMY LIVE VOICE (DIRECT CLIENT WEBSOCKET TO GEMINI 3.8 LIVE · AOEDE) ---
     async function toggleLiveVoice() {
       if (isLiveConnected || isLiveConnecting) {
@@ -2079,6 +2120,7 @@
       if(!isBubbleFullscreen)setBubbleFullscreen(true);
       isLiveConnecting=true;const epoch=++sessionEpoch;
       setOrbVisualState('thinking','Menyambungkan…');
+      setupTimer=setTimeout(()=>{if(epoch===sessionEpoch&&!isLiveConnected){stopLiveVoice();renderBubble('model','Koneksi suara belum siap. Mulai lagi bila perlu.',{hideCopy:true});}},20000);
       try{
         const policy=await loadPolicy();if(!policy||epoch!==sessionEpoch){if(epoch===sessionEpoch)stopLiveVoice();return;}
         const pendingStream = await navigator.mediaDevices.getUserMedia({
@@ -2106,7 +2148,7 @@
         if(epoch!==sessionEpoch)return;
         const wsUrl='wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token='+encodeURIComponent(cfg.token);
         const socket=new WebSocket(wsUrl);ws=socket;delete cfg.token;
-        setupTimer=setTimeout(()=>{if(epoch===sessionEpoch&&!isLiveConnected){stopLiveVoice();renderBubble('model','Koneksi suara tidak berhasil.');}},15000);
+
         ws.onopen=()=>{
           if(epoch!==sessionEpoch||socket!==ws)return;
           socket.send(JSON.stringify({setup:{model:cfg.liveModel||DEFAULT_LIVE_MODEL,generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:DEFAULT_VOICE_NAME}}}},inputAudioTranscription:{},outputAudioTranscription:{},tools:[{functionDeclarations:[
@@ -2114,7 +2156,7 @@
             {name:'get_mapping_structure_details',description:'Konteks struktur publik, observasi saja, bukan sinyal.',parameters:{type:'OBJECT',properties:{}}},
             {name:'get_market_news_summary',description:'Informasi pasar publik.',parameters:{type:'OBJECT',properties:{}}},
             {name:'open_academy_material',description:'Penjelasan topik Academy tanpa berpindah halaman.',parameters:{type:'OBJECT',properties:{query:{type:'STRING'}},required:['query']}}
-          ]}],systemInstruction:{parts:[{text:'Kamu Amy FX Pro. '+modePrompt()+' Jangan beri sinyal, ajakan entry, atau angka yang tidak berasal dari tool. Jurnal, risiko, lot, dan progres pribadi hanya lokal, jangan meminta data pribadi. Jawab bahasa Indonesia.'}]}}}));
+          ]}],systemInstruction:{parts:[{text:'Kamu Amy FX Pro. '+modePrompt()+' Untuk pertanyaan arah market sekarang selalu panggil get_mapping_structure_details; gunakan get_live_gold_price untuk harga. Jika data tidak tersedia, katakan belum terverifikasi, jangan menebak arah. Jangan beri sinyal, ajakan entry, atau angka yang tidak berasal dari tool. Jurnal, risiko, lot, dan progres pribadi hanya lokal, jangan meminta data pribadi. Jawab bahasa Indonesia.'}]}}}));
         };
 
         ws.onmessage = async event => {
@@ -2131,6 +2173,7 @@
               clearTimeout(setupTimer);setupTimer=null;
               isLiveConnecting = false;
               isLiveConnected = true;
+              currentTurn=null;clearTurnTimer();clearSilence();
               isStreamingMic = true;
               isMicMuted = false;
               orbCallBtn.textContent = 'Akhiri';
@@ -2141,40 +2184,69 @@
 
             }
 
+            if(data.toolCallCancellation?.ids&&currentTurn){for(const id of data.toolCallCancellation.ids)currentTurn.cancelled.add(id);watchTurn(currentTurn);}
             if (data.toolCall && Array.isArray(data.toolCall.functionCalls)) {
+              const toolTurn=serverTurn();if(!toolTurn)return;
               setOrbVisualState('thinking', 'Memproses…');
-              const functionResponses = [];
+              const functionResponses = [],marketOptions=new Map();
+              const calls=data.toolCall.functionCalls;
+              const publicMarketCalls=calls.filter(fc=>['get_live_gold_price','get_mapping_structure_details'].includes(fc.name)&&policy.permit(fc.name,{channel:'cloud',activeScope:policy.scope(location.href)}).status==='ok');
+              const marketJob=publicMarketCalls.length?publicMarketSnapshot(!publicMarketCalls.some(fc=>fc.name==='get_mapping_structure_details')):Promise.resolve(null);
+              let marketSnapshot=null;
 
               for(const fc of data.toolCall.functionCalls){
                 let output='Tool tidak tersedia atau dibatasi untuk melindungi privasi.';
-                if(epoch!==sessionEpoch||socket!==ws||replayScope())return;
+                if(epoch!==sessionEpoch||socket!==ws||replayScope()||!isCurrentTurn(toolTurn)||toolTurn.complete||toolTurn.interrupted)return;
+                if(toolTurn.cancelled.has(fc.id))continue;
                 if(policy.permit(fc.name,{channel:'cloud',activeScope:policy.scope(location.href)}).status!=='ok'){functionResponses.push({id:fc.id,name:fc.name,response:{output:'DENIED: Tool dibatasi untuk melindungi privasi.'}});continue;}
                 if(fc.name==='get_live_gold_price'){
-                  const p=getLivePriceNumber();output=p?'Harga XAU/USD terbaru $'+p.toFixed(2):'Harga belum tersedia atau kedaluwarsa.';
+                  marketSnapshot=await marketJob;marketOptions.set(fc.id,{priceOnly:true});output=marketReply(marketSnapshot,{priceOnly:true});
                 }else if(fc.name==='get_mapping_structure_details'){
-                  output=mappingObservation();
+                  marketSnapshot=await marketJob;marketOptions.set(fc.id,{showAreas:true});output=marketReply(marketSnapshot,{showAreas:true});
                 }else if(fc.name==='get_market_news_summary'){
                   output='Kalender publik tersimpan lokal (bukan feed live terverifikasi):\n'+publicCalendar();
                 }else if(fc.name==='open_academy_material'){
                   const chapter=await courseFind(String(fc.args?.query||'').slice(0,120));
                   output=chapter?'Bab '+chapter.n+' · '+chapter.title+': '+publicChapterExcerpt(chapter,1800):'Materi belum ditemukan. Jangan mengarang isi Academy.';
                 }
-                functionResponses.push({id:fc.id,name:fc.name,response:{output}});
+                if(!isCurrentTurn(toolTurn)||replayScope()||toolTurn.complete||toolTurn.interrupted)return;
+                if(!toolTurn.cancelled.has(fc.id))functionResponses.push({id:fc.id,name:fc.name,response:{output}});
               }
 
-              if (epoch===sessionEpoch&&socket===ws&&functionResponses.length > 0 && ws && ws.readyState === WebSocket.OPEN) {
-                ws.send(JSON.stringify({ toolResponse: { functionResponses } }));
+              const permittedResponses=functionResponses.filter(r=>!toolTurn.cancelled.has(r.id)).map(r=>marketOptions.has(r.id)?{...r,response:{output:marketReply(marketSnapshot,marketOptions.get(r.id))}}:r);
+              if (isCurrentTurn(toolTurn)&&!toolTurn.complete&&!toolTurn.interrupted&&!replayScope()&&permittedResponses.length&&ws.readyState===WebSocket.OPEN){
+                ws.send(JSON.stringify({toolResponse:{functionResponses:permittedResponses}}));watchTurn(toolTurn);
               }
             }
 
             if (data.serverContent) {
+              if(data.serverContent.interrupted){
+                const t=currentTurn;
+                if(isCurrentTurn(t)){
+                  clearSilence();stopPlayback();isUserSpeaking=false;isStreamingMic=false;
+                  t.interrupted=true;t.state='interrupted';currentLiveAiBubble=null;currentLiveUserBubble=null;
+                  if(data.serverContent.turnComplete){t.complete=true;finishTurn(t);}
+                  else{setOrbVisualState('thinking','Menyelesaikan giliran…');watchTurn(t);}
+                }
+                return;
+              }
+              if(currentTurn?.interrupted){
+                const t=currentTurn;
+                if(data.serverContent.turnComplete){t.complete=true;finishTurn(t);}
+                return;
+              }
               const parts = data.serverContent.modelTurn?.parts || [];
+              const responseStarted=parts.length>0||Boolean(data.serverContent.outputTranscription?.text);
+              const responseTurn=responseStarted?serverTurn():currentTurn;
+              if(responseStarted&&!responseTurn)return;
+              if(responseStarted&&activeSources.length===0)setOrbVisualState('thinking','Memproses…');
               for (const part of parts) {
                 if (part.inlineData?.data) {
                   playPcm24k(part.inlineData.data, speaking => {
-                    if (!isLiveConnected) return;
-                    if (speaking) setOrbVisualState('speaking', 'AMY Berbicara…');
-                    else setOrbVisualState(isMicMuted ? '' : 'listening', isMicMuted ? 'Mic Nonaktif' : 'Mendengarkan…');
+                    if (!isCurrentTurn(responseTurn)) return;
+                    if (speaking){setOrbVisualState('speaking','AMY Berbicara…');watchTurn(responseTurn);}
+                    else if(responseTurn.complete)finishTurn(responseTurn);
+                    else {setOrbVisualState('thinking','Memproses…');watchTurn(responseTurn);}
                   });
                 }
               }
@@ -2206,30 +2278,27 @@
               }
 
               if (data.serverContent.turnComplete) {
-                const hist = loadHistory();
-                if (currentLiveUserBubble) {
-                  hist.push({ role: 'user', text: currentLiveUserBubble.textContent });
-                  currentLiveUserBubble = null;
+                const t=currentTurn;
+                if(isCurrentTurn(t)&&!t.complete){
+                  clearSilence();t.complete=true;
+                  const hist=loadHistory();
+                  if(currentLiveUserBubble){hist.push({role:'user',text:currentLiveUserBubble.textContent});currentLiveUserBubble=null;}
+                  if(currentLiveAiBubble){const cleanedFinal=cleanPlainText(currentLiveAiBubble.textContent);currentLiveAiBubble.textContent=cleanedFinal;hist.push({role:'model',text:cleanedFinal});currentLiveAiBubble=null;}
+                  if(activeSources.length)watchTurn(t);else finishTurn(t);
                 }
-                if (currentLiveAiBubble) {
-                  const cleanedFinal = cleanPlainText(currentLiveAiBubble.textContent);
-                  currentLiveAiBubble.textContent = cleanedFinal;
-                  hist.push({ role: 'model', text: cleanedFinal });
-                  currentLiveAiBubble = null;
-                }
-                setTimeout(() => {
-                  if (isLiveConnected && activeSources.length === 0) {
-                    isStreamingMic = true;
-                    if (!isMicMuted) setOrbVisualState('listening', 'Mendengarkan…');
-                  }
-                }, 280);
               }
             }
-          } catch (_) {}
+          } catch (_) {
+            if(epoch===sessionEpoch&&socket===ws){
+              const t=currentTurn;
+              if(t)failVoiceTurn(t,'Respons suara tidak dapat diproses. Mulai lagi bila perlu.');
+              else{stopLiveVoice();renderBubble('model','Respons suara tidak dapat diproses. Mulai lagi bila perlu.',{hideCopy:true});}
+            }
+          }
         };
 
-        ws.onerror = () => {if(socket===ws)stopLiveVoice();};
-        ws.onclose = () => {if(socket===ws)stopLiveVoice();};
+        ws.onerror = () => {if(socket===ws){stopLiveVoice();renderBubble('model','Koneksi suara terputus. Mulai lagi bila perlu.',{hideCopy:true});}};
+        ws.onclose = () => {if(socket===ws){stopLiveVoice();renderBubble('model','Sesi suara berakhir. Mulai lagi bila perlu.',{hideCopy:true});}};
 
         const source = micAudioCtx.createMediaStreamSource(micStream);
         micProcessor = micAudioCtx.createScriptProcessor(4096, 1, 1);
@@ -2257,6 +2326,7 @@
 
           if (vol > VAD_SPEECH_THRESHOLD) {
             if (!isUserSpeaking) {
+              const t=startVoiceTurn();if(!t||t.state!=='speaking')return;
               isUserSpeaking = true;
               setOrbVisualState('listening', 'Mendengarkan…');
             }
@@ -2265,7 +2335,7 @@
               silenceTimer = null;
             }
           } else if (isUserSpeaking && !silenceTimer) {
-            silenceTimer = setTimeout(() => commitUserSpeechTurn(), VAD_SILENCE_MS);
+            const t=currentTurn;silenceTimer = setTimeout(() => commitUserSpeechTurn(t), VAD_SILENCE_MS);
           }
         };
         source.connect(micProcessor);
@@ -2277,7 +2347,7 @@
 
     function stopLiveVoice(preserveDictation=false) {
       cancelSpeech(preserveDictation===true);setPublicReply('');
-      sessionEpoch++;clearTimeout(setupTimer);setupTimer=null;
+      sessionEpoch++;clearTimeout(setupTimer);setupTimer=null;clearTurnTimer();clearSilence();currentTurn=null;isStreamingMic=false;
       try { sessionStorage.removeItem('amyfx.auto_resume_live'); } catch (_) {}
       isLiveConnecting = false;
       isLiveConnected = false;
@@ -2322,8 +2392,7 @@
       }
       if (activeSources.length > 0) {
         stopPlayback();
-        isStreamingMic = true;
-        setOrbVisualState('listening', 'Mendengarkan…');
+        const t=currentTurn;if(t?.complete)finishTurn(t);else if(t){setOrbVisualState('thinking','Memproses…');watchTurn(t);}
         return;
       }
       commitUserSpeechTurn();
@@ -2336,13 +2405,13 @@
       if (isMicMuted) {
         orbMuteBtn.className = 'amy-orb-btn muted-btn';
         orbMuteBtn.textContent = 'Mic Nonaktif';
-        setOrbVisualState('', 'Mic Nonaktif');
-        if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } }));
+        if(currentTurn?.state==='speaking'&&isUserSpeaking)commitUserSpeechTurn(currentTurn);
+        isStreamingMic=false;
+        if(!currentTurn)setOrbVisualState('', 'Mic Nonaktif');
       } else {
         orbMuteBtn.className = 'amy-orb-btn';
         orbMuteBtn.textContent = 'Mic Aktif';
-        isStreamingMic = true;
-        setOrbVisualState('listening', 'Mendengarkan…');
+        if(!currentTurn)restoreListening();
       }
     };
 
