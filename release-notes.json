@@ -142,5 +142,10 @@
     "Market Intel: tersedia pilihan bahasa Indonesia untuk SM News, dengan penerjemah lokal yang sudah ada dan teks asli tetap dapat dibuka.",
     "Terjemahan dari feed digunakan jika lolos pemeriksaan, atau diterjemahkan di perangkat setelah model tersedia. Berita yang belum dapat diterjemahkan tetap tampil sebagai teks asli.",
     "Sumber berita, notifikasi, harga, kalender, Mapping dan Amy Live tidak diubah."
+  ],
+  "2.0.0-pro.539": [
+    "Berita SM News dan notifikasi latar belakang otomatis diterjemahkan ke Bahasa Indonesia (dengan cache memori, tanpa perlu unduh model 30 MB dan tanpa Vercel).",
+    "Teks Inggris asli tetap disimpan utuh untuk validasi pro.538 dan bisa dilihat kapan saja lewat tombol Lihat teks asli.",
+    "Solusi sementara selama Vercel nonaktif hingga 27 Januari 2027; harga, kalender, Mapping, dan Amy Live tidak diubah."
   ]
 }
