@@ -39,7 +39,7 @@ test('cache keeps published actual across refresh and refuses to promote null, r
 });
 test('tentative schedules never produce exact news lock or verified safety',()=>{
  const [ev]=normalizeBiquoteCalendar([raw({timeMode:'tentative',time:iso(now+5*60000),actual:null})],now);
- const record={source:'biquote',fetchedAt:now,coverageStart:now-86400000,coverageEnd:now+86400000,events:[ev]};
+ const record={source:'biquote',calendarFreshnessPolicy:'network-only-v2',fetchedAt:now,coverageStart:now-86400000,coverageEnd:now+86400000,events:[ev]};
  assert.deepEqual(exactCalendarEvents(record,now),[]);assert.equal(newsLock([ev],now).locked,false);
  assert.equal(calendarActual({...ev,source:'biquote'},[{time:iso(now),text:'Core PCE Actual: 9.9%'}],now+600000).value,'');
 });

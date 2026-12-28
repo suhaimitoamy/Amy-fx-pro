@@ -153,6 +153,12 @@ self.addEventListener('fetch', event => {
   if (url.hostname.endsWith('.supabase.co')) {
     event.respondWith(fetch(request));return;
   }
+  // Calendar freshness belongs to the loader. A cached HTTP 200 must never
+  // masquerade as a successful network refresh of the economic calendar.
+  if (url.origin === 'https://biquote.io' && url.pathname === '/api/calendar') {
+    event.respondWith(fetch(request, {cache:'no-store'}));
+    return;
+  }
   if (isDataRequest(url)) {
     event.respondWith(networkFirst(request, DATA_CACHE, 10000).catch(() => fetch(request)));
     return;

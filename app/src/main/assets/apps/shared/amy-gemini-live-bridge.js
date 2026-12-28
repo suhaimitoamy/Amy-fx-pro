@@ -275,7 +275,7 @@
     if(replayScope())return 'Kalender tidak tersedia di Replay.';
     let d;try{d=JSON.parse(localStorage.getItem('amy_economic_calendar_v1'));}catch{}
     if(d?.source!=='biquote'||!Array.isArray(d?.events))return 'Kalender publik belum tersedia.';
-    if(!d.fetchedAt||Date.now()-d.fetchedAt>=3600000||d.lastFetchFailedAt>=d.fetchedAt)return 'Kalender publik tersimpan belum terverifikasi.';
+    if(root.navigator?.onLine===false||d.calendarFreshnessPolicy!=='network-only-v2'||!d.fetchedAt||Date.now()-d.fetchedAt<0||Date.now()-d.fetchedAt>=3600000||d.lastFetchFailedAt>=d.fetchedAt||!(d.coverageStart<=Date.now()&&d.coverageEnd>Date.now()))return 'Kalender publik tersimpan belum terverifikasi.';
     const now=Date.now(),events=d.events.filter(e=>e.timeMode==='exact').map(e=>({title:String(e.title||e.event||'').slice(0,80),at:Number(e.timestampMs)||Date.parse(e.dateIso||e.date||''),actual:e.actual,forecast:e.forecast,country:e.country}));
     return events.filter(e=>Number.isFinite(e.at)&&Math.abs(e.at-now)<7*86400000&&e.title&&String(e.country||'USD').toUpperCase()==='USD').sort((a,b)=>Math.abs(a.at-now)-Math.abs(b.at-now)).slice(0,4).map(e=>e.title+' · '+new Date(e.at).toLocaleString('id-ID',{timeZone:'Asia/Makassar'})+' WITA · Forecast '+String(e.forecast??'—').slice(0,40)+(e.at<=now?' · Aktual '+String(e.actual??'—').slice(0,40):'')).join('\n')||'Tidak ada kalender USD dalam data lokal sepekan; periksa Berita & Kalender.';
   }

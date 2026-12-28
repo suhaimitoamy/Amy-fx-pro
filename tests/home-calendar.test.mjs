@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readCalendar, describeAgenda, calendarUrl, refreshCalendar, CACHE_KEY } from '../app/src/main/assets/home-calendar.js';
 const now=Date.parse('2026-12-27T12:00:00Z');
 const event=(title,date,impact='high',country='USD')=>({title,date,impact:impact.toLowerCase(),country,timeMode:'exact',source:'biquote'});
-function storage(initial){const values=new Map(initial?[[CACHE_KEY,JSON.stringify({...initial,source:'biquote',fetchedAt:initial.savedAt})]]:[]);return {getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v)};}
+function storage(initial){const values=new Map(initial?[[CACHE_KEY,JSON.stringify({...initial,source:'biquote',calendarFreshnessPolicy:'network-only-v2',coverageStart:now-86400000,coverageEnd:now+8*86400000,fetchedAt:initial.savedAt})]]:[]);return {getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v)};}
 test('home calendar chooses verified high-impact USD event days away, formats WITA even on weekend',()=>{
   const cache=readCalendar(storage({savedAt:now,events:[event('CPI Unknown','2026-12-28T14:00:00Z',''),event('EUR CPI','2026-12-28T14:00:00Z','High','EUR'),{...event('Invalid','2026-12-28T14:00:00'),timeMode:'tentative'},event('FOMC Statement','2026-12-30T14:00:00-05:00')]}));
   const agenda=describeAgenda(cache,now);
@@ -16,7 +16,7 @@ test('agenda changes after news lock expiration; stale/error never say safe',()=
   assert.equal(describeAgenda(c,now+36*60_000).title,'USD · FOMC');
   assert.match(describeAgenda(c,now+36*60_000).detail,/belum diperbarui/);
   assert.equal(describeAgenda(null,now,'failed').title,'Kalender tidak tersedia');
-  assert.equal(describeAgenda({events:[],fetchedAt:now},now).title,'Belum ada agenda penting dalam data tersedia');
+  assert.equal(describeAgenda({source:'biquote',calendarFreshnessPolicy:'network-only-v2',coverageStart:now-86400000,coverageEnd:now+86400000,events:[],fetchedAt:now},now).title,'Belum ada agenda penting dalam data tersedia');
 });
 test('local versus Pages endpoint and shared cache avoid unnecessary requests',async()=>{
   assert.equal(calendarUrl('localhost',now),calendarUrl('suhaimitoamy.github.io',now));assert.match(calendarUrl('localhost',now),/^https:\/\/biquote\.io\/api\/calendar\?/);

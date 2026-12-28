@@ -1,5 +1,5 @@
 import { dayKey, dayLabel, wita } from './apps/market-intel/intel-model.js';
-import { calendarEndpoint, loadBiquoteCalendar, readBiquoteCalendar } from './apps/shared/biquote-intel.js';
+import { calendarEndpoint, loadBiquoteCalendar, readBiquoteCalendar, calendarVerified } from './apps/shared/biquote-intel.js';
 
 export const CACHE_KEY = 'amy_economic_calendar_v1';
 const MAX_AGE = 15 * 60_000;
@@ -7,10 +7,11 @@ export function calendarUrl(_host = '', now = Date.now()) { return calendarEndpo
 export function readCalendar(storage) { return readBiquoteCalendar(storage); }
 export function describeAgenda(cache, now = Date.now(), state = 'ready') {
   const relevant = (cache?.events || []).filter(e => e.country === 'USD' && e.impact === 'high' && e.timeMode==='exact' && e.type!=='holiday');
-  const lock = relevant.find(e => {const diff=Date.parse(e.date)-now; return diff >= -30*60_000 && diff <= 30*60_000;});
+  const verified=state==='ready'&&calendarVerified(cache,now,MAX_AGE);
+  const lock = verified&&relevant.find(e => {const diff=Date.parse(e.date)-now; return diff >= -30*60_000 && diff <= 30*60_000;});
   const next = relevant.find(e => Date.parse(e.date) >= now);
   const event = lock || next;
-  const stale = cache && (state==='failed' || !cache.fetchedAt || now-cache.fetchedAt >= MAX_AGE);
+  const stale = cache && !verified;
   if (!event) return {title:stale?'Data kalender belum diperbarui':state==='loading'?'Memuat kalender…':state==='failed'?'Kalender tidak tersedia':'Belum ada agenda penting dalam data tersedia',detail:'',day:null,lock:false};
   const ts=Date.parse(event.date);
   const mins=Math.max(0,Math.ceil((ts-now)/60_000));

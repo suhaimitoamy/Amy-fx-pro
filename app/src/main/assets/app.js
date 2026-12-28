@@ -473,8 +473,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const sessValEl = strip.querySelector('#home-cmd-session-val');
     const sessSubEl = strip.querySelector('#home-cmd-session-sub');
     const agendaEl = strip.querySelector('#home-cmd-news-title');
-    let stopped = false, timer;
-    disposeHomeCalendar = () => { stopped = true; clearInterval(timer); };
+    let stopped = false, timer, calendarConnectionChanged;
+    disposeHomeCalendar = () => { stopped = true; clearInterval(timer); if(calendarConnectionChanged){window.removeEventListener('online',calendarConnectionChanged);window.removeEventListener('offline',calendarConnectionChanged);} };
     import('./home-calendar.js').then(async calendar => {
       if (stopped || !strip.isConnected) return;
       let cache = calendar.readCalendar(localStorage), state = cache ? 'ready' : 'loading';
@@ -491,12 +491,15 @@ document.addEventListener('DOMContentLoaded', () => {
       const update = async () => {
         if (stopped || document.hidden || !strip.isConnected) return;
         const latest = calendar.readCalendar(localStorage);
-        if (latest && (!cache || latest.fetchedAt > cache.fetchedAt)) cache = latest;
+        if (latest && (!cache || latest.fetchedAt >= cache.fetchedAt)) cache = latest;
         render();
         const result = await calendar.refreshCalendar(localStorage, location.hostname);
         if(stopped)return;
         cache = result.cache || cache; state = result.state; render();
       };
+      calendarConnectionChanged=()=>{render();update();};
+      window.addEventListener('online',calendarConnectionChanged);
+      window.addEventListener('offline',calendarConnectionChanged);
       render(); update(); timer=setInterval(update,30_000);
     }).catch(() => { if(!stopped && agendaEl) agendaEl.textContent = 'Kalender tidak tersedia'; });
 

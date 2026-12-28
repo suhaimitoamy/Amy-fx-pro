@@ -383,7 +383,7 @@ function lockRange(ev) {
 }
 
 function renderLock() {
-  const lock = model.newsLock(calendarEvents, Date.now());
+  const lock = model.newsLock(isCalendarLive ? calendarEvents : [], Date.now());
   const ev = lock.event;
   let row = '';
   if (ev) {
@@ -392,7 +392,7 @@ function renderLock() {
       ? `${escapeHtml(ev.title)} dalam ${lock.minsUntil} menit` : lockRange(ev);
     row = `<button class="mi-lock" ${attr('event', ev.id)}>${icon(lock.locked ? 'lock' : 'clock')}<span><b>${title}</b> · ${caption}${isCalendarLive ? '' : ' · Tentatif'}</span>${icon('next')}</button>`;
   } else if (!isCalendarLive && !calendarPending) {
-    row = `<button class="mi-lock" ${attr('agenda')}>${icon('clock')}<span>News Lock · Jadwal belum terverifikasi</span>${icon('next')}</button>`;
+    row = `<button class="mi-lock" ${attr('agenda')}>${icon('clock')}<span>Jadwal belum terverifikasi</span>${icon('next')}</button>`;
   }
   if (row !== lastLockRow) {
     lastLockRow = row;
@@ -445,13 +445,13 @@ function agendaRow(ev) {
 function calendarHero(ev, now) {
   if (!ev) return '';
   const ts = Date.parse(ev.date);
-  const scheduled = ts > now && (!ev.timeMode||ev.timeMode==='exact');
+  const scheduled = isCalendarLive && ts > now && (!ev.timeMode||ev.timeMode==='exact');
   const actual = resolveCalendarActual(ev, now);
   const wait = !scheduled && !actual.value;
   return `<button class="mi-hero mi-agenda" ${attr('event', ev.id)}>${artwork('watch')}
-    <span class="mi-kicker">${escapeHtml(ev.country)} &nbsp;/&nbsp; Dampak ${labelImpact(ev)}${ev.source === 'telegram_news_feed'||ev.timeMode&&ev.timeMode!=='exact' ? ' · Tentatif' : ''}</span>
+    <span class="mi-kicker">${escapeHtml(ev.country)} &nbsp;/&nbsp; Dampak ${labelImpact(ev)}${!isCalendarLive?' · Tersimpan':ev.source === 'telegram_news_feed'||ev.timeMode&&ev.timeMode!=='exact' ? ' · Tentatif' : ''}</span>
     <strong class="mi-title">${escapeHtml(ev.title)}</strong>
-    <span class="mi-count"><strong ${scheduled ? `data-count="${ts}"` : ''}>${ev.timeMode&&ev.timeMode!=='exact'?'Jadwal tentatif':scheduled ? model.countdown(ev.date, now) : wait ? (now - ts > 60 * minute ? 'Belum tersedia' : 'Menunggu hasil') : actual.preliminary ? 'Laporan awal · SM News' : 'Dirilis'}</strong>
+    <span class="mi-count"><strong ${scheduled ? `data-count="${ts}"` : ''}>${!isCalendarLive?'Jadwal belum terverifikasi':ev.timeMode&&ev.timeMode!=='exact'?'Jadwal tentatif':scheduled ? model.countdown(ev.date, now) : wait ? (now - ts > 60 * minute ? 'Belum tersedia' : 'Menunggu hasil') : actual.preliminary ? 'Laporan awal · SM News' : 'Dirilis'}</strong>
     <span>${icon('clock')} ${ev.timeMode&&ev.timeMode!=='exact'?'Jam belum pasti':model.wita(ts)+' WITA'}</span></span>
     ${calendarGrid(ev, now)}</button>`;
 }
@@ -525,10 +525,10 @@ function mappingSnapshot() {
 
 function computeCompass() {
   const nowMs = Date.now();
-  const usd = calendarEvents.filter(ev => ev.country === 'USD' && ev.source !== 'telegram_news_feed' && (isCalendarLive || Date.now() - calendarAt <= 86400000));
+  const usd = isCalendarLive ? calendarEvents.filter(ev => ev.country === 'USD' && ev.source !== 'telegram_news_feed') : [];
   const liveCtx = mappingSnapshot();
   const engine = window.AmyKompasEngine;
-  const newsLock = model.newsLock(calendarEvents, nowMs);
+  const newsLock = model.newsLock(isCalendarLive ? calendarEvents : [], nowMs);
   const state = engine.computeKompasState({
     nowMs, macroQuotes: model.recentQuotes(macro, nowMs), liveCtx,
     usdTodayEvents: usd.filter(ev => nyDay.format(Date.parse(ev.date)) === nyDay.format(nowMs)),
@@ -579,6 +579,7 @@ function renderCompass() {
       <span class="mi-kicker">Makro emas</span>
       <strong class="mi-title">${macroLabel(k)}</strong>
       <span class="mi-summary">${reasoning(k)}</span>${cta('Lihat dasar penilaian')}</button>
+    ${!isCalendarLive ? '<div class="mi-warn">Jadwal kalender belum terverifikasi.</div>' : ''}
     <div class="mi-sub"><h2>Penggerak emas</h2>${syncBadge(active ? ts : 0, macro?._sourceMode === 'live')}</div>
     ${k.factors.map(f => `<button class="mi-row mi-factor" ${attr('factor', f.key)}>
       <span class="mi-grow"><b>${factorInfo[f.key][0]}</b><small>${factorInfo[f.key][1]}</small></span>
@@ -1061,7 +1062,7 @@ function loadCalendar() {
     calendarPending=true;
     const data=await intel.loadBiquoteCalendar({force:false});
     calendarPending=false;
-    isCalendarLive=data.state==='ready';
+    isCalendarLive=data.state==='ready'&&intel.calendarVerified(data,Date.now(),15*minute);
     if(data.fetchedAt){
       calendarAt=data.fetchedAt;
       calendarEvents=data.events;
@@ -1078,8 +1079,7 @@ function refresh(force = false) {
   if (due('news', REFRESH_INTERVAL)) loadNews();
   if(newsSources&&currentTab==='news'&&currentNewsSource!=='sm'&&due('news-id',NEWS_EDITION_REFRESH))loadLocalizedNews();
   if (currentTab === 'news' && currentNewsSource === 'sm' && due('news-sm', REFRESH_INTERVAL)) loadSmNews();
-  const freshCalendarCache = calendarAt > 0 && Date.now() - calendarAt < 15 * minute;
-  if (due('calendar', near || (!isCalendarLive && !freshCalendarCache) ? minute : 15 * minute)) loadCalendar();
+  if (due('calendar', near || !isCalendarLive ? minute : 15 * minute)) loadCalendar();
   if ((currentTab === 'sentiment' || ['factor','story','basis'].includes(openSheet?.type)) && due('macro', minute)) {
     request('macro', async () => {
       macro = await fetchMacroSnapshot(force);
@@ -1096,6 +1096,9 @@ function tick() {
   const now = Date.now();
   const day = model.dayKey(now);
   let expired = false;
+  if(isCalendarLive&&!intel.calendarVerified(intel.readBiquoteCalendar(localStorage),now,15*minute)){
+    isCalendarLive=false;calendarPending=false;expired=true;
+  }
   if (day !== today) {
     if (selectedDay === today) selectedDay = day;
     today = day;
@@ -1141,7 +1144,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const current=model.calendarRows(Array.isArray(cache?.events)?cache.events:[]);
     calendarEvents=model.mergeReleases(past,current.length?current:past,Date.now());
     calendarAt=Number(cache?.savedAt||cache?._fetchedAt||history?.savedAt)||0;
-    if(cache?.source==='biquote' && calendarAt > 0 && Date.now()-calendarAt < 15*minute && !(cache.lastFetchFailedAt>=calendarAt)) {
+    if(intel.calendarVerified(cache,Date.now(),15*minute)) {
       calendarPending = false; isCalendarLive=true; lastAttempt.calendar = calendarAt;
     }
     const news = intel.readBiquoteNews(localStorage);
@@ -1162,6 +1165,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     bind();
     routeNews();
     document.addEventListener('visibilitychange', visibility);
+    window.addEventListener('offline',()=>{isCalendarLive=false;calendarPending=false;lastAttempt.calendar=0;paint();loadCalendar();});
+    window.addEventListener('online',()=>{lastAttempt.calendar=0;loadCalendar();});
     visibility();
     paint();
     // Cached translations are available immediately. Resume an opted-in, ready

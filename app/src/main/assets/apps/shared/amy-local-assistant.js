@@ -765,7 +765,7 @@
       .slice(-3)
       .reverse();
 
-    const fresh=Boolean(calData)||data?.fetchedAt>0&&nowMs-data.fetchedAt<3600000&&!(data.lastFetchFailedAt>=data.fetchedAt);
+    const fresh=root.navigator?.onLine!==false&&data?.source==='biquote'&&data.calendarFreshnessPolicy==='network-only-v2'&&data.fetchedAt>0&&nowMs-data.fetchedAt>=0&&nowMs-data.fetchedAt<3600000&&!(data.lastFetchFailedAt>=data.fetchedAt)&&data.coverageStart<=nowMs&&data.coverageEnd>nowMs;
     const lines = [fresh?'Kalender Ekonomi USD (Fokus XAU/USD)':'Kalender Ekonomi USD tersimpan (belum terverifikasi)'];
     if (upcoming.length) {
       upcoming.slice(0, 3).forEach(ev => {

@@ -5,6 +5,8 @@ export const CALENDAR_KEY = 'amy_economic_calendar_v1';
 export const NEWS_KEY = 'amyfx.assistant.news.v1';
 const BASE = 'https://biquote.io';
 const DAY = 86400000, MINUTE = 60000;
+const CALENDAR_FRESHNESS_POLICY = 'network-only-v2';
+const calendarOffline=()=>globalThis.navigator?.onLine===false;
 const COUNTRIES = 'US,EU,GB,JP,CA,AU,NZ,CH,CN';
 const currencies = {US:'USD',EU:'EUR',GB:'GBP',JP:'JPY',CA:'CAD',AU:'AUD',NZ:'NZD',CH:'CHF',CN:'CNY'};
 let calendarJob=null, newsJob=null, calendarAttempt=0, newsAttempt=0;
@@ -47,14 +49,28 @@ export function calendarEndpoint(now=Date.now()){
 export function readBiquoteCalendar(storage=globalThis.localStorage){
  const saved=storageRead(storage,CALENDAR_KEY);
  const r=saved?.source===INTEL_SOURCE&&Array.isArray(saved.events)?saved:null;
- return !calendarMemory||r?.fetchedAt>calendarMemory.fetchedAt?r:calendarMemory;
+ return !calendarMemory||r&&(r.fetchedAt>calendarMemory.fetchedAt||
+    r.fetchedAt===calendarMemory.fetchedAt&&Number(r.lastFetchFailedAt||0)>Number(calendarMemory.lastFetchFailedAt||0))?r:calendarMemory;
 }
 function calendarTTL(record,now){
  return record?.events?.some(e=>e.country==='USD'&&e.impact==='high'&&e.timeMode==='exact'&&Math.abs(Date.parse(e.date)-now)<=30*MINUTE)?MINUTE:15*MINUTE;
 }
+export function calendarVerified(record,now=Date.now(),maxAge=60*MINUTE){
+ return !calendarOffline()&&record?.source===INTEL_SOURCE&&record.calendarFreshnessPolicy===CALENDAR_FRESHNESS_POLICY&&
+    Number.isFinite(record.fetchedAt)&&record.fetchedAt>0&&now-record.fetchedAt>=0&&now-record.fetchedAt<maxAge&&
+    !(record.lastFetchFailedAt>=record.fetchedAt)&&record.coverageStart<=now&&record.coverageEnd>now;
+}
+function failedCalendar(prior,storage,now){
+ if(prior){
+   calendarMemory={...prior,lastFetchFailedAt:now};storageWrite(storage,CALENDAR_KEY,calendarMemory);
+   return {...calendarMemory,state:'failed'};
+ }
+ return {events:[],source:INTEL_SOURCE,fetchedAt:0,state:'failed'};
+}
 export async function loadBiquoteCalendar({storage=globalThis.localStorage,fetcher=globalThis.fetch,now=Date.now(),force=false}={}){
  const prior=readBiquoteCalendar(storage);
- if(!force&&prior?.fetchedAt&&!prior.lastFetchFailedAt&&now-prior.fetchedAt>=0&&now-prior.fetchedAt<calendarTTL(prior,now))return {...prior,state:'ready'};
+ if(calendarOffline()){calendarAttempt=0;return failedCalendar(prior,storage,now);}
+ if(!force&&calendarVerified(prior,now,calendarTTL(prior,now)))return {...prior,state:'ready'};
  if(calendarJob)return calendarJob;
  if(calendarAttempt&&now>=calendarAttempt&&now-calendarAttempt<MINUTE)return prior?{...prior,state:'failed'}:{events:[],source:INTEL_SOURCE,state:'failed',fetchedAt:0};
  calendarAttempt=now;
@@ -63,20 +79,20 @@ export async function loadBiquoteCalendar({storage=globalThis.localStorage,fetch
      const response=await fetcher(calendarEndpoint(now),{signal:AbortSignal.timeout(12000),cache:'no-store'});
      if(!response.ok)throw Error('Kalender HTTP '+response.status);
      const raw=await response.json(),rows=normalizeBiquoteCalendar(raw,now);
+     if(calendarOffline())throw Error('Kalender offline');
      if(raw.length>=500)throw Error('Cakupan kalender terpotong');
      const start=Math.floor(now/DAY)*DAY-7*DAY,end=Math.floor(now/DAY)*DAY+8*DAY;
      // Preserve actual release history; drop disappeared unpublished/rescheduled events within refreshed range.
      const kept=(prior?.events||[]).filter(e=>e.actual||Date.parse(e.date)<start);
      const events=mergeReleases(kept,rows,now);
-     const record={source:INTEL_SOURCE,coverageStart:start,coverageEnd:end,events,fetchedAt:now,savedAt:now,_fetchedAt:now};
+     const record={source:INTEL_SOURCE,calendarFreshnessPolicy:CALENDAR_FRESHNESS_POLICY,coverageStart:start,coverageEnd:end,events,fetchedAt:now,savedAt:now,_fetchedAt:now};
      calendarMemory=record;storageWrite(storage,CALENDAR_KEY,record);return {...record,state:'ready'};
-   }catch{if(prior){calendarMemory={...prior,lastFetchFailedAt:now};storageWrite(storage,CALENDAR_KEY,calendarMemory);return {...calendarMemory,state:'failed'};}return {events:[],source:INTEL_SOURCE,fetchedAt:0,state:'failed'};}
+   }catch{return failedCalendar(prior,storage,now);}
  })().finally(()=>{calendarJob=null;});
  return calendarJob;
 }
 export function exactCalendarEvents(record,now=Date.now(),maxAge=60*MINUTE){
- if(record?.source!==INTEL_SOURCE||!record.fetchedAt||record.lastFetchFailedAt>=record.fetchedAt||now-record.fetchedAt<0||now-record.fetchedAt>=maxAge||
-   !(record.coverageStart<=now&&record.coverageEnd>now))return [];
+ if(!calendarVerified(record,now,maxAge))return [];
  const events=record.events||[];
  // A tentative USD high-impact release on today's local date is not evidence that risk is absent.
  if(events.some(e=>e.country==='USD'&&e.impact==='high'&&e.timeMode!=='exact'&&Math.floor((Date.parse(e.date)+8*3600000)/DAY)===Math.floor((now+8*3600000)/DAY)))return [];
