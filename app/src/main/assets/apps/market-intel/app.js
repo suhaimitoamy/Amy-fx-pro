@@ -520,7 +520,7 @@ const factorInfo = {
 };
 const nyDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' });
 function mappingSnapshot() {
-  const ctx = window.AmyMarketContext || stored('amyfx.market-context.v1');
+  const ctx = window.AmyMarketContext || stored('amyfx.biquote.market-context.v1');
   const age = Date.now() - Number(ctx?.source?.M15) * 1000;
   return ctx?.m15 && ctx.fresh !== false && !ctx.degraded && age >= 0 && age <= 30 * minute ? ctx : null;
 }

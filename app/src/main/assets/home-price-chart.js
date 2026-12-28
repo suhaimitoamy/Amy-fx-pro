@@ -1,3 +1,6 @@
+import {MARKET_SOURCE_LABEL} from './apps/shared/biquote-feed.js';
+import {subscribeBiquotePrice} from './apps/shared/biquote-stream.js';
+import {loadLocalMarketContext} from './apps/mapping/js/ict-workspace/local-market-context.js';
 import {isGoldHoliday} from './apps/shared/market-time.js';
 import {analyze} from './apps/mapping/js/ict-workspace/engine.js';
 import {loadCandles} from './apps/mapping/js/ict-workspace/data.js';
@@ -180,7 +183,7 @@ export function mountHomeChart(root) {
     if(direct&&(direct.rangeHigh||direct.top||direct.high||direct.rHigh))return direct;
     try{
       if(typeof localStorage!=='undefined'){
-        const rawCtx=localStorage.getItem('amyfx.market-context.v1');
+        const rawCtx=localStorage.getItem('amyfx.biquote.market-context.v1');
         if(rawCtx){
           const parsed=JSON.parse(rawCtx);
           const cachedDr=navigatorRange(parsed)||parsed?.m15?.dealingRange||parsed?.amy?.levels?.dealingRange||parsed?.dealingRange;
@@ -228,12 +231,7 @@ export function mountHomeChart(root) {
     drSyncInFlight=true;
     drSyncAt=Date.now();
     try{
-      const host=typeof location!=='undefined'?String(location.hostname||''):'';
-      const isLocal=/^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host);
-      const url=isLocal?'/api/scalper-setups?limit=1':'https://amy-fx.vercel.app/api/scalper-setups?limit=1';
-      const res=await fetch(url,{cache:'no-store'});
-      if(!res||!res.ok)return;
-      const data=await res.json();
+      const data=await loadLocalMarketContext();
       const ctx=data?.context;
       if(!ctx||disposed)return;
       window.amyfxLastContext=ctx;
@@ -241,7 +239,7 @@ export function mountHomeChart(root) {
       if(dr){
         window.amyfxLastDealingRange=dr;
         try{
-          if(typeof localStorage!=='undefined')localStorage.setItem('amyfx.market-context.v1',JSON.stringify(ctx));
+          if(typeof localStorage!=='undefined')localStorage.setItem('amyfx.biquote.market-context.v1',JSON.stringify(ctx));
         }catch(_){}
         const livePx=Number(window.amyfxCurrentPrice)||Number(ctx.price);
         if(Number.isFinite(livePx)&&livePx>0&&$('home-chart-dealing-range-badge')){
@@ -321,59 +319,10 @@ export function mountHomeChart(root) {
   const fsTeardown=mountHomeFullscreen(root,view,drawingTool);
   function startBrowserLivePriceStream(){
     if(typeof window==='undefined')return;
-    if(window.AmyLivePrice&&typeof window.AmyLivePrice.connect==='function'){
-      if(!window.__amyFxNativePriceStarted&&isGoldMarketOpen(Date.now()/1000)){
-        window.__amyFxNativePriceStarted=true;
-        try{window.AmyLivePrice.connect();}catch(_){}
-      }
-      return;
-    }
-    if(window.Android||window.__amyFxHomeSseStarted)return;
-    if(typeof EventSource!=='function')return;
-    window.__amyFxHomeSseStarted=true;
-    const proto=typeof location!=='undefined'?String(location.protocol||''):'';
-    const isHttpOrigin=proto==='http:'||proto==='https:';
-    const primaryUrl=isHttpOrigin?'/api/live-price':'https://amy-fx.vercel.app/api/live-price';
-    const fallbackUrl='https://amy-fx.vercel.app/api/live-price';
-    let usingFallback=!isHttpOrigin;
-    let errorCount=0;
-    const connectStream=(streamUrl)=>{
-      try{
-        if(es){try{es.close();}catch(_){}}
-        es=new EventSource(streamUrl);
-        es.onmessage=(event)=>{
-          try{
-            const data=JSON.parse(event.data);
-            if(data&&data.event==='status'){
-              window.__amyFxLiveWsStatus=data;
-              return;
-            }
-            const liveNum=Number(data?.price);
-            if(data&&Number.isFinite(liveNum)&&liveNum>0){
-              errorCount=0;
-              const ts=Number(data.timestamp)||Date.now();
-            if(data.event==='price' && Number.isFinite(Number(data.timestamp)))
-              window.dispatchEvent(new CustomEvent('amyfx:price-tick',{detail:data}));
-              window.__amyFxLiveWsStatus={status:'SUBSCRIBED',source:data.source||'TWELVE_DATA_WEBSOCKET',price:liveNum,timestamp:ts};
-              handleLiveTick({detail:{price:liveNum,timestamp:ts,source:'home-sse'}});
-              try{
-                window.dispatchEvent(new CustomEvent('amyfx:live-price-display',{
-                  detail:{price:liveNum,capturedAt:ts,source:'home-sse'}
-                }));
-              }catch(_){}
-            }
-          }catch(_){}
-        };
-        es.onerror=()=>{
-          errorCount+=1;
-          if(!usingFallback&&errorCount>=3&&streamUrl!==fallbackUrl){
-            usingFallback=true;
-            connectStream(fallbackUrl);
-          }
-        };
-      }catch(_){}
-    };
-    connectStream(primaryUrl);
+    if(window.AmyLivePrice?.connect){try{window.AmyLivePrice.connect()}catch{};return;}
+    if(es)return;
+    const stop=subscribeBiquotePrice();
+    es={close:stop};
   }
   function render(degraded=false){
     const tf=$('home-chart-tf').value;
@@ -416,9 +365,9 @@ export function mountHomeChart(root) {
         const timeStr=new Date((result.sourceTime||last.time)*1000).toLocaleString('id-ID',{timeZone:'Asia/Makassar',hour12:false});
         const isWeekend=isWeekendClosure(Date.now()/1000);
         const statusText=isWeekend?'Pasar Tutup (Akhir Pekan)':'Pasar Tutup';
-        $('home-chart-source').textContent=`${tf} · ${statusText} · Candle Terakhir ${timeStr} WITA`;
+        $('home-chart-source').textContent=`${tf} · ${MARKET_SOURCE_LABEL} · ${statusText} · Candle Terakhir ${timeStr} WITA`;
       }else{
-        $('home-chart-source').textContent=`${tf} · ${result.fresh?'Candle terkini':'Referensi lama'}`;
+        $('home-chart-source').textContent=`${tf} · ${MARKET_SOURCE_LABEL} · ${result.fresh?'Candle terkini':'Referensi lama'}${raw?.historyLimited?' · Histori awal terbatas':''}`;
       }
     }
     if($('home-chart-note'))$('home-chart-note').textContent=result.plan?'Level entry, SL dan target: model ICT lokal, bukan setup Scalper server.':'';
@@ -454,7 +403,7 @@ export function mountHomeChart(root) {
       const closed=!isGoldMarketOpen(Date.now()/1000);
       const safeEntryCandles=filterCandles(entry.candles,closed,tf);
       const safeContextCandles=filterCandles(actualContext.candles,closed,'H1');
-      const next={candles:safeEntryCandles,context:safeContextCandles,tf,degraded:entry.degraded||actualContext.degraded};
+      const next={candles:safeEntryCandles,context:safeContextCandles,tf,degraded:entry.degraded||actualContext.degraded,historyLimited:entry.historyLimited||actualContext.historyLimited};
       const result=analyze({...next,now:Date.now()/1000});
       const previous=raw?analyze({...raw,now:Date.now()/1000}):null;
       if(!result.candles.length||(previous&&raw?.tf===next.tf&&result.sourceTime<previous.sourceTime))throw Error('Candle tidak lengkap atau lebih lama');
@@ -484,7 +433,7 @@ export function mountHomeChart(root) {
     drawingTool?.setTf(newTf);
     try {
       if (typeof localStorage !== 'undefined') {
-        const stored = localStorage.getItem(`amyfx.mapping.candles.${newTf}`);
+        const stored = localStorage.getItem(`amyfx.biquote.compat.candles.${newTf}`);
         if (stored) {
           const parsed = JSON.parse(stored);
           if (Array.isArray(parsed?.values) && parsed.values.length > 0) {

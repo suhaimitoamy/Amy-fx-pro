@@ -245,7 +245,7 @@
   function publicObservation(){
     if(replayScope())return null;
     let o=root.AmyAdaptivePlaybook?.assistantObservation;
-    if(!o){try{o=JSON.parse(localStorage.getItem('amyfx.live.public-observation.v1'));}catch{}}
+    if(!o){try{o=JSON.parse(localStorage.getItem('amyfx.biquote.public-observation.v1'));}catch{}}
     return o&&Date.now()-o.at<90000&&o.at<=Date.now()+5000&&o.fresh?o:null;
   }
   function mappingObservation(){
@@ -306,9 +306,9 @@
   function summarizeCandles(tf) {
     try {
       const raw =
-        root.localStorage.getItem(`amyfx.mapping.candles.${tf}`) ||
+        root.localStorage.getItem(`amyfx.biquote.compat.candles.${tf}`) ||
         root.localStorage.getItem(`amyfx.candles.XAU/USD.${tf}`) ||
-        root.localStorage.getItem(`amyfx.mapping.candles.${tf === 'M15' ? '15min' : tf === 'M5' ? '5min' : tf}`);
+        root.localStorage.getItem(`amyfx.biquote.compat.candles.${tf === 'M15' ? '15min' : tf === 'M5' ? '5min' : tf}`);
       if (!raw) return '';
       const parsed = JSON.parse(raw);
       const list = Array.isArray(parsed)
@@ -586,26 +586,19 @@
   async function fetchLiveMarketStructureSummary() {
     let ctx = null;
     try {
-      const res = await fetch(getApiBaseUrl() + '/api/scalper-setups', {
-        headers: { Accept: 'application/json' },
-        signal: AbortSignal.timeout(4500)
-      });
-      if (res.ok) {
-        const data = await res.json();
-        const candidate = data.context || data;
-        if (candidate && (candidate.version || candidate.m15)) {
-          ctx = candidate;
-          try {
-            root.AmyMarketContext = ctx;
-            root.localStorage.setItem('amyfx.market-context.v1', JSON.stringify(ctx));
-          } catch (_) {}
-        }
+      const {loadLocalMarketContext}=await import('../mapping/js/ict-workspace/local-market-context.js');
+      const data=await loadLocalMarketContext();
+      const candidate=data.context;
+      if(candidate?.sourceId==='biquote-scorecm-v1'){
+        ctx=candidate;
+        root.AmyMarketContext=ctx;
+        root.localStorage.setItem('amyfx.biquote.market-context.v1',JSON.stringify(ctx));
       }
     } catch (_) {}
 
     if (!ctx) {
       try {
-        ctx = root.AmyMarketContext || JSON.parse(root.localStorage.getItem('amyfx.market-context.v1') || 'null');
+        ctx = root.AmyMarketContext || JSON.parse(root.localStorage.getItem('amyfx.biquote.market-context.v1') || 'null');
       } catch (_) {}
     }
 
@@ -617,7 +610,7 @@
     let cockpit = snap?.cockpit || root.AmyMappingLiveCockpit || null;
     if (!cockpit) {
       try {
-        const rawC = JSON.parse(root.localStorage.getItem('amyfx.mapping.cockpit_snapshot.v1') || 'null');
+        const rawC = JSON.parse(root.localStorage.getItem('amyfx.biquote.cockpit_snapshot.v1') || 'null');
         if (rawC && (Date.now() - Number(rawC.updatedAt || 0) < 6 * 3600 * 1000 || root.AmyLocalAssistant?.isWeekendClosure?.())) {
           cockpit = rawC;
         }

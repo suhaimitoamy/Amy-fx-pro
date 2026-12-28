@@ -2,7 +2,7 @@
   const _host = typeof location !== 'undefined' ? String(location.hostname || '').toLowerCase() : '';
   const _isLocal = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(_host);
   const API_BASE = _isLocal ? '/api' : 'https://amy-fx.vercel.app/api';
-  const SNAPSHOT_KEY = 'amy_heatmap_dynamic_snapshot_v2';
+  const SNAPSHOT_KEY = 'amy_biquote_heatmap_dynamic_snapshot_v2';
   const REFRESH_MS = 20 * 1000;
   let controller = null;
   let timer = 0;
@@ -267,10 +267,9 @@
   }
 
   async function fetchComputedHeatmap(signal) {
-    const slot = Math.floor(Date.now() / 15000);
-    const response = await fetch(`${API_BASE}/twelvedata?interval=15min&outputsize=240&fresh=${slot}`, { signal, cache: 'no-store' });
-    const raw = await response.json();
-    if (!response.ok || raw?.status === 'error') throw new Error(raw?.message || `HTTP ${response.status}`);
+    const {loadBiquoteCandles}=await import('../shared/biquote-feed.js');
+    const raw=await loadBiquoteCandles('M15',{signal,limit:240});
+    if(raw.degraded)throw Error('Candle Biquote tertunda');
     const candles = normalizeProviderCandles(raw);
     const { computeDynamicHeatmap } = await loadEngine();
     const result = computeDynamicHeatmap(candles, { swingWindow: 2, maxZonesPerSide: 6 });

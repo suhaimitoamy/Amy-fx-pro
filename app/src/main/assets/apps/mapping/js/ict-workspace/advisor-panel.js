@@ -17,7 +17,7 @@
     if (window.AmyMarketContext) return window.AmyMarketContext;
     if (window.amyfxLastContext) return window.amyfxLastContext;
     try {
-      const cached = localStorage.getItem('amyfx.market-context.v1');
+      const cached = localStorage.getItem('amyfx.biquote.market-context.v1');
       if (cached) return JSON.parse(cached);
     } catch (_) {}
     return null;
@@ -44,7 +44,7 @@
       }));
     }
     try {
-      const raw = localStorage.getItem('amyfx.mapping.candles.M15');
+      const raw = localStorage.getItem('amyfx.biquote.compat.candles.M15');
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed?.values) && parsed.values.length) {

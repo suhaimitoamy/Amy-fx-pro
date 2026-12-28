@@ -1224,7 +1224,7 @@ export function initTradeLifecycleTracker() {
 
   // Inisialisasi awal dari context yang tersimpan
   try {
-    const saved = localStorage.getItem('amyfx.market-context.v1');
+    const saved = localStorage.getItem('amyfx.biquote.market-context.v1');
     if (saved) {
       const parsed = JSON.parse(saved);
       const plan = parsed?.amy?.assistant?.plan || parsed?.amy?.plan;

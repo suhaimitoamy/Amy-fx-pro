@@ -1,3 +1,4 @@
+import {loadBiquoteCandles,BIQUOTE_ORIGIN} from '../../../shared/biquote-feed.js';
 export function getOfflineCache(cacheKey){
   try{
     if(typeof localStorage!=='undefined'){
@@ -23,75 +24,13 @@ export function getOfflineCache(cacheKey){
   return null;
 }
 
-export const PROXY='https://amy-fx.vercel.app/api/twelvedata';
-export async function loadCandles(tf, signal, fetcher=fetch) {
-  const interval={M1:'1min',M5:'5min',M15:'15min',H1:'1h'}[tf];
-  if (!interval) throw new Error('Timeframe tidak didukung');
-  const query=new URLSearchParams({symbol:'XAU/USD',interval,outputsize:'300'});
-  const cacheKey=`amyfx.mapping.candles.${tf}`;
-
-  if(fetcher!==fetch){
-    let response;
-    try{
-      response=await fetcher(`${PROXY}?${query}`,{signal,cache:'no-store'});
-    }catch(e){
-      if(e.name==='AbortError')throw e;
-      response={ok:false,status:500};
-    }
-    if (!response.ok) {
-      const offline=getOfflineCache(cacheKey);
-      if(offline)return offline;
-      throw new Error(`Sumber candle ${tf}: HTTP ${response.status}`);
-    }
-    const data=await response.json();
-    if(data.status==='error'||!Array.isArray(data.values)||!data.values.length) throw new Error(`Candle ${tf} tidak tersedia`);
-    return {candles:data.values,activeCandle:data.activeCandle,degraded:/stale|degraded/i.test(`${data.source||''} ${data.amyfxCacheState||''}`)};
+export const PROXY=BIQUOTE_ORIGIN;
+export async function loadCandles(tf, signal, fetcher=globalThis.fetch) {
+  const data=await loadBiquoteCandles(tf,{signal,fetcher,limit:300});
+  const result={candles:data.values,activeCandle:data.activeCandle,degraded:data.degraded,
+    sourceId:data.sourceId,historyLimited:data.historyLimited,availableCount:data.availableCount,staleAgeMs:data.staleAgeMs,cachedTime:data.cachedTime,isExpired:data.isExpired,outdated:data.outdated};
+  if(!data.degraded){
+    try{globalThis.localStorage?.setItem(`amyfx.biquote.compat.candles.${tf}`,JSON.stringify({sourceId:data.sourceId,time:Date.now(),values:data.values}));}catch{}
   }
-
-  const endpoints=[];
-  // The same-origin proxy only exists in the local preview server (tools/serve-local.mjs).
-  // Inside the APK the origin is appassets.androidplatform.net, which has no /api route.
-  const host=typeof location!=='undefined'?String(location.hostname||''):'';
-  if(/^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host)){
-    endpoints.push(`/api/twelvedata?${query}`);
-  }
-  endpoints.push(`${PROXY}?${query}`);
-
-  let lastError=null;
-  for(const url of endpoints){
-    try{
-      const response=await fetcher(url,{signal,cache:'no-store'});
-      if(!response.ok)continue;
-      const data=await response.json();
-      if(data.status==='error'||!Array.isArray(data.values)||!data.values.length)continue;
-      try{
-        if(typeof localStorage!=='undefined'){
-          localStorage.setItem(cacheKey,JSON.stringify({time:Date.now(),values:data.values}));
-        }
-      }catch(_){}
-      return {candles:data.values,activeCandle:data.activeCandle,degraded:/stale|degraded/i.test(`${data.source||''} ${data.amyfxCacheState||''}`)};
-    }catch(e){
-      if(e.name==='AbortError')throw e;
-      lastError=e;
-    }
-  }
-
-  const offline=getOfflineCache(cacheKey);
-  if(offline)return offline;
-
-  try{
-    if(typeof window!=='undefined'&&window.AmyMarketContext?.amy?.chartCandles?.[tf]){
-      const sc=window.AmyMarketContext.amy.chartCandles[tf];
-      if(sc&&sc.length>0){
-        const converted=sc.map(c=>({
-          datetime:new Date(c.open_time*1000).toISOString(),
-          open:c.open,high:c.high,low:c.low,close:c.close
-        }));
-        return {candles:converted,degraded:true};
-      }
-    }
-  }catch(_){}
-
-  throw lastError||new Error(`Candle ${tf} tidak tersedia`);
+  return result;
 }
-

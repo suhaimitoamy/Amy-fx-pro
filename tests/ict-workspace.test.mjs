@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {resolve,dirname} from 'node:path';
 import {MODEL,normalize,session,analyze,advance,structure} from '../app/src/main/assets/apps/mapping/js/ict-workspace/engine.js';
+import {resetBiquoteMemoryCache,MARKET_SOURCE_ID,candleCacheKey} from '../app/src/main/assets/apps/shared/biquote-feed.js';
 import {loadCandles} from '../app/src/main/assets/apps/mapping/js/ict-workspace/data.js';
 import {calculateNextGenIndicators} from '../app/src/main/assets/apps/mapping/js/ict-workspace/nextgen-indicators.js';
 const root='app/src/main/assets/apps/mapping/';
@@ -56,48 +57,31 @@ test('structure requires confirmed pivot and closing break, not price location',
  assert.equal(structure([...cs,bar(t+18000,101,107,100,106)]).direction,'BUY');
  assert.equal(structure([...cs,bar(t+18000,100,106,99,101)]).direction,'WAIT');
 });
-test('provider rejects errors and preserves staleness metadata',async()=>{
+test('provider rejects errors, preserves closed bars and stale metadata',async()=>{
+ resetBiquoteMemoryCache();
  const response=data=>async()=>({ok:true,json:async()=>data});
  await assert.rejects(loadCandles('M5',null,response({status:'error',message:'bad'})));
  await assert.rejects(loadCandles('M5',null,async()=>({ok:false,status:429})));
- const got=await loadCandles('M5',null,response({values:[bar(t)],source:'stale-cache'}));
- assert.equal(got.degraded,true);assert.deepEqual(got.candles,[bar(t)]);
+ const b=bar(t),got=await loadCandles('M5',null,response({symbol:'XAUUSD',interval:'5m',bars:[{...b,openTime:new Date(t*1000).toISOString(),isOpen:false}]}));
+ assert.equal(got.degraded,true);assert.equal(got.sourceId,MARKET_SOURCE_ID);
+ assert.equal(got.candles.length,1);assert.equal(Number(got.candles[0].close),b.close);
+ resetBiquoteMemoryCache();
 });
-
-test('offline cache fallback validates 48-hour TTL age and sets isExpired metadata', async () => {
- const originalLocal = globalThis.localStorage;
- try {
-   const store = new Map();
-   globalThis.localStorage = {
-     getItem: k => store.get(k) ?? null,
-     setItem: (k, v) => store.set(k, String(v))
-   };
-   const failingFetcher = async () => ({ ok: false, status: 500 });
-   const now = Date.now();
-
-   // 1. Fresh cache (2 hours old) -> degraded: true, isExpired: false
-   store.set('amyfx.mapping.candles.M5', JSON.stringify({
-     time: now - (2 * 3600 * 1000),
-     values: [bar(t)]
-   }));
-   const freshCache = await loadCandles('M5', null, failingFetcher);
-   assert.equal(freshCache.degraded, true);
-   assert.equal(freshCache.isExpired, false);
-   assert.ok(freshCache.staleAgeMs >= 2 * 3600 * 1000);
-
-   // 2. Expired cache (72 hours old) -> degraded: true, isExpired: true
-   store.set('amyfx.mapping.candles.M5', JSON.stringify({
-     time: now - (72 * 3600 * 1000),
-     values: [bar(t)]
-   }));
-   const expiredCache = await loadCandles('M5', null, failingFetcher);
-   assert.equal(expiredCache.degraded, true);
-   assert.equal(expiredCache.isExpired, true);
-   assert.ok(expiredCache.staleAgeMs >= 72 * 3600 * 1000);
- } finally {
-   if (originalLocal === undefined) delete globalThis.localStorage;
-   else globalThis.localStorage = originalLocal;
- }
+test('offline fallback checks expiry and rejects cached bars from another provider',async()=>{
+ const originalLocal=globalThis.localStorage;
+ try{
+   const store=new Map();globalThis.localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,String(v))};
+   const fail=async()=>({ok:false,status:500}),now=Date.now();
+   resetBiquoteMemoryCache();
+   store.set(candleCacheKey('M5'),JSON.stringify({sourceId:'twelvedata',at:now,bars:[bar(t)]}));
+   await assert.rejects(loadCandles('M5',null,fail));
+   store.set(candleCacheKey('M5'),JSON.stringify({sourceId:MARKET_SOURCE_ID,at:now-2*3600000,bars:[bar(t)]}));
+   const fresh=await loadCandles('M5',null,fail);
+   assert.equal(fresh.degraded,true);assert.equal(fresh.isExpired,false);assert.ok(fresh.staleAgeMs>=2*3600000);
+   store.set(candleCacheKey('M5'),JSON.stringify({sourceId:MARKET_SOURCE_ID,at:now-72*3600000,bars:[bar(t)]}));
+   const expired=await loadCandles('M5',null,fail);
+   assert.equal(expired.degraded,true);assert.equal(expired.isExpired,true);assert.ok(expired.staleAgeMs>=72*3600000);
+ }finally{resetBiquoteMemoryCache();if(originalLocal===undefined)delete globalThis.localStorage;else globalThis.localStorage=originalLocal;}
 });
 test('production page has one market context authority, complete local assets and accessible navigation',()=>{
  const html=readFileSync(root+'index.html','utf8');

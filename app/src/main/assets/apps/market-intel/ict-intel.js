@@ -34,7 +34,7 @@ try {
   const cached=JSON.parse(localStorage.getItem(SNAPSHOT_KEY)||'null');
   if(validSnapshot(cached))snapshot=cached;
   else {
-    const serverCtx=JSON.parse(localStorage.getItem('amyfx.market-context.v1')||'null');
+    const serverCtx=JSON.parse(localStorage.getItem('amyfx.biquote.market-context.v1')||'null');
     if(serverCtx?.fresh&&serverCtx.price&&Array.isArray(serverCtx.liquidity)){
       const levels=serverCtx.liquidity.filter(l=>Number.isFinite(l.level)&&l.status==='ACTIVE').map(l=>({
         kind:l.side==='BUY'?'high':'low',level:l.level,time:l.sourceTime||Date.now()/1000,confirmed:l.sourceTime||Date.now()/1000,used:false
@@ -44,7 +44,7 @@ try {
     }
   }
   if (!snapshot) {
-    const localCandles = JSON.parse(localStorage.getItem('amyfx.mapping.candles.M15') || 'null');
+    const localCandles = JSON.parse(localStorage.getItem('amyfx.biquote.compat.candles.M15') || 'null');
     if (Array.isArray(localCandles) && localCandles.length > 5) {
       snapshot = liquidityOnly(localCandles, Date.now() / 1000);
     }

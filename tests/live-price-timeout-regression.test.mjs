@@ -14,8 +14,11 @@ test('live-price shared hub lifetime is 50s (under maxDuration 60s), heartbeat 1
   assert.match(bridge, /\.readTimeout\(35,\s*TimeUnit\.SECONDS\)/, 'OkHttp readTimeout must be 35 seconds (23s margin over 12s heartbeat)');
 });
 
-test('TwelveDataPriceBridge reconnects with 0ms delay on graceful stream completion', () => {
-  assert.match(bridge, /reconnect\(currentGeneration,\s*current,\s*graceful\)/);
-  assert.match(bridge, /val delay = if \(graceful\) 0L else minOf/);
-  assert.match(bridge, /if \(graceful\) reconnectAttempt = 0/);
+test('native Biquote SignalR uses one guarded connection and bounded reconnect',()=>{
+  assert.match(bridge,/wss:\/\/biquote\.io\/hubs\/tick/);
+  assert.match(bridge,/if \(socket != null\) return true/);
+  assert.match(bridge,/if\(!isCurrent\(expected\)\|\|socket!==ws\)return/);
+  assert.match(bridge,/minOf\(2000L shl minOf\(reconnectAttempt\+\+,4\),30000L\)/);
+  assert.match(bridge,/scheduleHeartbeat\(ws,current\)/);
+  assert.match(bridge,/socket\?\.cancel\(\)/);
 });

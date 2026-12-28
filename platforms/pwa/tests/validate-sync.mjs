@@ -13,7 +13,7 @@ assert.equal(JSON.parse(r('update.json')).platform,'pwa');
 assert.equal(JSON.parse(r('update.json')).sourceCommit,meta.commit);
 assert.ok(r('assets/app-version.js').includes(meta.version));
 assert.ok(r('service-worker.js').includes(meta.commit.slice(0,12)));
-assert.equal(JSON.parse(r('pwa-config.json')).livePriceStreamEndpoint,'https://amy-fx.vercel.app/api/live-price');
+assert.equal(JSON.parse(r('pwa-config.json')).livePriceStreamEndpoint,'wss://biquote.io/hubs/tick');
 for(const p of [
 'assets/apps/mapping/js/ict-workspace/dashboard-v2.js',
 'assets/apps/mapping/js/ict-workspace/liquidity-map.js',

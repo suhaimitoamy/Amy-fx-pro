@@ -1,3 +1,4 @@
+import {loadBiquoteCandles} from '../../../shared/biquote-feed.js';
 import { state, TF, log, save, p2 } from '../main.js';
 import { analyze, tfGroup } from '../engine/ict-core.js';
 import { timeframeDurationMs } from '../engine/mapping-timeframes.js';
@@ -12,7 +13,7 @@ import { render, renderSoft, renderAnalyzeLive } from '../ui/ui-render.js';
 import { sendTargetsToNative, notifyImportant } from '../bridge/android-bridge.js';
 
 export let scanTimer = null;
-export let lastWsTickAt = Number(localStorage.getItem('last_ws_tick_at') || 0);
+export let lastWsTickAt = Number(localStorage.getItem('biquote_last_ws_tick_at') || 0);
 
 let nativeLiveStarted = false;
 let reconnectTimer = null;
@@ -214,7 +215,7 @@ export function validateSetupGeometry(setup, dirSignal) {
 export function persistSetupLifecycle({ setupId, lifecycleStage, status, terminal = false, invalidationReason = '', entryTouched = false, target1Secured = false, entryAt = null, target1At = null, terminalAt = null }) {
   if (!setupId) return;
   let lcStorage = {};
-  try { lcStorage = JSON.parse(localStorage.getItem('amy_mapping_lifecycle_v4') || '{}'); } catch (_) {}
+  try { lcStorage = JSON.parse(localStorage.getItem('amy_biquote_mapping_lifecycle_v4') || '{}'); } catch (_) {}
 
   const existing = lcStorage[setupId] || {};
   lcStorage[setupId] = {
@@ -232,7 +233,7 @@ export function persistSetupLifecycle({ setupId, lifecycleStage, status, termina
 
   const keys = Object.keys(lcStorage);
   if (keys.length > 50) keys.slice(0, keys.length - 30).forEach(k => delete lcStorage[k]);
-  try { localStorage.setItem('amy_mapping_lifecycle_v4', JSON.stringify(lcStorage)); } catch (_) {}
+  try { localStorage.setItem('amy_biquote_mapping_lifecycle_v4', JSON.stringify(lcStorage)); } catch (_) {}
 }
 
 export function persistTerminalSetup(args) {
@@ -240,7 +241,7 @@ export function persistTerminalSetup(args) {
 }
 
 function getActivePointers() {
-  try { return JSON.parse(localStorage.getItem('amy_mapping_active_pointer_v4') || '{}'); } catch (_) { return {}; }
+  try { return JSON.parse(localStorage.getItem('amy_biquote_mapping_active_pointer_v4') || '{}'); } catch (_) { return {}; }
 }
 
 function saveActivePointers(pointers) {
@@ -249,7 +250,7 @@ function saveActivePointers(pointers) {
     const sorted = keys.map(k => ({ k, t: pointers[k]?.updatedAt || 0 })).sort((a, b) => a.t - b.t);
     sorted.slice(0, keys.length - 30).forEach(item => delete pointers[item.k]);
   }
-  try { localStorage.setItem('amy_mapping_active_pointer_v4', JSON.stringify(pointers)); } catch (_) {}
+  try { localStorage.setItem('amy_biquote_mapping_active_pointer_v4', JSON.stringify(pointers)); } catch (_) {}
 }
 
 function deleteActivePointer(tf) {
@@ -291,7 +292,7 @@ export function buildSetupExecution(result, { persist = true } = {}) {
   const forecastActive = Boolean(forecast?.active && !forecast?.invalidated && !forecast?.expired);
   const bestSetup = result.bestSetup;
   const tf = result.tf || 'M15';
-  const price = Number(state.price || result.price || localStorage.getItem('last_price') || 0);
+  const price = Number(state.price || result.price || localStorage.getItem('biquote_last_price') || 0);
 
   if ((result.dataStale || dd.source === 'DATA_STALE') && !result.st && !result.validatedMarketContext?.marketState) {
     if (persist) {
@@ -458,7 +459,7 @@ export function buildSetupExecution(result, { persist = true } = {}) {
   }
 
   let lcStorage = {};
-  try { lcStorage = JSON.parse(localStorage.getItem('amy_mapping_lifecycle_v4') || '{}'); } catch (_) {}
+  try { lcStorage = JSON.parse(localStorage.getItem('amy_biquote_mapping_lifecycle_v4') || '{}'); } catch (_) {}
   const savedState = lcStorage[setupId] || {};
 
   const lo = Math.min(Number(bestSetup.entryLow), Number(bestSetup.entryHigh));
@@ -804,17 +805,7 @@ function throwIfAborted(signal) {
 export async function fetchTf(tf, { signal } = {}) {
   throwIfAborted(signal);
   try {
-    const params = new URLSearchParams({
-      symbol: 'XAU/USD',
-      interval: TF[tf],
-      outputsize: '300'
-    });
-    const response = await fetch(`${PROXY_URL}?${params.toString()}`, {
-      cache: 'no-store',
-      signal
-    });
-    if (!response.ok) throw new Error(`Market HTTP ${response.status}`);
-    const data = await response.json();
+    const data = await loadBiquoteCandles(tf,{signal,limit:300});
     throwIfAborted(signal);
     if (data.status === 'error') throw new Error(data.message || 'Fetch gagal');
     const payloadQuality = assertBackendPayloadFresh(data, `Candle ${tf}`);
@@ -1131,10 +1122,10 @@ function applyLivePriceTick(detail) {
     return false;
   }
 
-  if (capturedAt < Math.max(lastWsTickAt, Number(localStorage.getItem('last_ws_tick_at') || 0))) return false;
+  if (capturedAt < Math.max(lastWsTickAt, Number(localStorage.getItem('biquote_last_ws_tick_at') || 0))) return false;
   lastWsTickAt = capturedAt;
-  localStorage.setItem('last_ws_tick_at', String(lastWsTickAt));
-  localStorage.setItem('last_price', String(price));
+  localStorage.setItem('biquote_last_ws_tick_at', String(lastWsTickAt));
+  localStorage.setItem('biquote_last_price', String(price));
   state.price = price;
   state.conn = 'Connected';
   nativeLiveStarted = true;

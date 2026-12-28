@@ -98,12 +98,12 @@
         if(Number.isFinite(n)&&n>=500&&n<=25000)return n;
       }
     }
-    const cockpit=root.AmyMappingLiveCockpit||read('amyfx.mapping.cockpit_snapshot.v1');
+    const cockpit=root.AmyMappingLiveCockpit||read('amyfx.biquote.cockpit_snapshot.v1');
     if(cockpit&&Number.isFinite(Number(cockpit.livePrice))&&Number(cockpit.livePrice)>=500){
       const ageMs=Date.now()-Number(cockpit.updatedAt||0);
       if(ageMs<6*3600*1000||isWeekendClosureWita())return Number(cockpit.livePrice);
     }
-    const ctx=root.AmyMarketContext||read('amyfx.market-context.v1');
+    const ctx=root.AmyMarketContext||read('amyfx.biquote.market-context.v1');
     const cp=Number(ctx?.price||ctx?.livePrice||ctx?.close||0);
     if(Number.isFinite(cp)&&cp>=500&&cp<=25000)return cp;
     return null;
@@ -144,7 +144,7 @@
   function buildMappingSnapshot(ctx,domPrice=null){
     if(!ctx||typeof ctx!=='object')return null;
     const livePrice=Number(domPrice)>0?Number(domPrice):(getLivePrice()||Number(ctx.price||ctx.livePrice||ctx.close||0)||null);
-    const cockpitRaw=root.AmyMappingLiveCockpit||read('amyfx.mapping.cockpit_snapshot.v1');
+    const cockpitRaw=root.AmyMappingLiveCockpit||read('amyfx.biquote.cockpit_snapshot.v1');
     const cockpit=(cockpitRaw&&((Date.now()-Number(cockpitRaw.updatedAt||0))<6*3600*1000||isWeekendClosureWita()))?cockpitRaw:null;
     const dr=ctx.m15?.dealingRange||cockpit?.dealingRange||null;
     const rHigh=Number(dr?.rangeHigh||dr?.high||0);
@@ -293,7 +293,7 @@
     const macro=macroCompass();
     lines.push(macro?macro.line:'• Kompas Makro XAU: Belum ada cache makro tersimpan — buka Market Intel → Kompas untuk sinkronisasi DXY, US10Y & VIX.');
     lines.push(mapping(q,m,now));
-    const bdLine=root.AmyAdaptivePlaybook?.liquidity || (root.AmyMarketContext||read('amyfx.market-context.v1'))?.liquidityMap
+    const bdLine=root.AmyAdaptivePlaybook?.liquidity || (root.AmyMarketContext||read('amyfx.biquote.market-context.v1'))?.liquidityMap
       ? null : poiBreakdownSummary();
     if(bdLine)lines.push(bdLine);
     const acc=accountPortfolioSummary();
@@ -327,7 +327,7 @@
     return found;
   }
   function mapping(q,m,now){
-    const context=root.AmyMarketContext||read('amyfx.market-context.v1');
+    const context=root.AmyMarketContext||read('amyfx.biquote.market-context.v1');
     const live=root.AmyAdaptivePlaybook?.liquidity ? root.AmyAdaptivePlaybook : null;
     const nav=live||context?.liquidityMap;
     if(nav?.decision){
@@ -340,7 +340,7 @@
       if(live?.position)return 'Posisi lama '+live.position.side+' sedang dipantau. Periksa posisi di broker.';
       return 'Konteks Mapping lama tidak lagi digunakan sebagai sinyal. Buka Mapping untuk memperoleh area potensi terbaru.';
     }
-    const cockpit=root.AmyMappingLiveCockpit||read('amyfx.mapping.cockpit_snapshot.v1');
+    const cockpit=root.AmyMappingLiveCockpit||read('amyfx.biquote.cockpit_snapshot.v1');
     const weekend=isWeekendClosureWita(new Date(now||Date.now()));
     const reaction=getReactionHistoryTodaySummary();
     if(context?.version==='amyfx-gold-context-v1'){
@@ -864,7 +864,7 @@
       const parts=[];
       for(const id of intents){
         if(id==='briefing'){
-          parts.push(briefing(q,root.AmyICTMapping||read('amyfx.ict.mapping.v1'),await journals(),Date.now()));
+          parts.push(briefing(q,root.AmyICTMapping||read('amyfx.biquote.ict.mapping.v1'),await journals(),Date.now()));
           links.push({label:'Buka Mapping',path:routes.mapping[1]},{label:'Buka Kompas Makro',path:routes.news[1]});
         }
         if(id==='macro'){
@@ -872,7 +872,7 @@
           parts.push(mc?mc.line:'Belum ada snapshot Kompas Makro tersimpan. Buka Market Intel → Kompas untuk memuat DXY, US10Y & VIX.');
           links.push({label:'Buka Market Intel',path:routes.news[1]});
         }
-        if(id==='mapping')parts.push(mapping(q,root.AmyICTMapping||read('amyfx.ict.mapping.v1'),Date.now()));
+        if(id==='mapping')parts.push(mapping(q,root.AmyICTMapping||read('amyfx.biquote.ict.mapping.v1'),Date.now()));
         if(id==='news')parts.push(news(q,read('amyfx.assistant.news.v1')||read('amyfx.market.intel.v1',{})?.news));
         if(id==='calendar')parts.push(calendar());
         if(id==='journal')parts.push(journal(q,await journals()));

@@ -410,12 +410,12 @@
     if (now - lastCheck < 60_000) return;
     sessionStorage.setItem('amy_last_cross_poi_poll_ms', String(now));
 
-    const apiBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-      ? '/api/scalper-setups?limit=10'
-      : 'https://amy-fx.vercel.app/api/scalper-setups?limit=10';
-
-    fetch(apiBase, { cache: 'no-store' })
-      .then(r => (r.ok ? r.json() : null))
+    import('./biquote-feed.js')
+      .then(async({validBiquoteQuote,BIQUOTE_ORIGIN})=>{
+        const r=await fetch(BIQUOTE_ORIGIN+'/api/XAUUSD?allowStale=false',{signal:AbortSignal.timeout(10000),cache:'no-store'});
+        if(!r.ok)return null;const q=validBiquoteQuote(await r.json());
+        return q?{ok:true,context:{fresh:true,price:q.price,sourceId:q.source,observationOnly:true}}:null;
+      })
       .then(data => {
         if (!data || data.ok === false || data.staleFallback || !data.context?.fresh || data.context.degraded) return;
         const ctx = data.context || {};

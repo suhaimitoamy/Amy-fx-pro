@@ -17,7 +17,7 @@ import {
   evaluatePoiQualityGate
 } from './mapping-accuracy.js';
 
-export const HISTORY_STORAGE_KEY = 'amyfx.mapping.reaction_history.v1';
+export const HISTORY_STORAGE_KEY = 'amyfx.biquote.reaction_history.v1';
 export const BACKFILL_ENGINE_VERSION = 10;
 export const GOLD_SL_MIN_USD = 6.0;  // 60 pips XAU/USD ($1.00 = 10 pips)
 export const GOLD_TIGHT_SL_MIN_USD = 4.5; // 45 pips XAU/USD (Smart Tight SL after rejection/sweep)

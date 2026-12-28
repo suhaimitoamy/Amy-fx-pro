@@ -1,3 +1,5 @@
+import {subscribeBiquotePrice} from '../../../shared/biquote-stream.js';
+import {MARKET_SOURCE_LABEL} from '../../../shared/biquote-feed.js';
 import {isGoldHoliday} from '../../../shared/market-time.js';
 import {mountLiveStudio} from './live-studio.js';
 import {fourHours} from './live-structure.js';
@@ -235,7 +237,7 @@ startCountdownTimer();
 
 display=mountDisplay(next=>{display=next;renderAmy(context?.amy,display,context?.news,context);draw();});
 // A cached trade plan from the previous application version must not be served as current context.
-try{localStorage.removeItem('amyfx.ict.mapping.v1');}catch{}
+try{localStorage.removeItem('amyfx.biquote.ict.mapping.v1');}catch{}
 function isWeekendClosure(timeSec){
   try{
     const parts=new Intl.DateTimeFormat('en-US',{
@@ -350,9 +352,9 @@ function draw(degraded=false){
     const timeStr=new Date((result.lastHour?.time||result.sourceTime||last.time)*1000).toLocaleString('id-ID',{timeZone:'Asia/Makassar',hour12:false});
     if(closed){
       const statusText=isGoldHoliday(Date.now()/1000)?'Pasar Tutup (Hari Libur)':isWeekendClosure(Date.now()/1000)?'Pasar Tutup (Akhir Pekan)':'Pasar Tutup';
-      $('source').textContent=`${statusText} · Candle Terakhir ${timeStr} WITA`;
+      $('source').textContent=`${MARKET_SOURCE_LABEL} · ${statusText} · Candle Terakhir ${timeStr} WITA`;
     }else{
-      $('source').textContent=result.fresh?'Candle terkini':'Referensi lama';
+      $('source').textContent=MARKET_SOURCE_LABEL+' · '+(result.fresh?'Candle terkini':'Referensi lama')+(context?.historyLimited?' · Histori awal terbatas':'');
     }
   }
   if($('chart-note'))$('chart-note').textContent='';
@@ -383,7 +385,7 @@ function draw(degraded=false){
         reason:'Peta likuiditas tersinkronisasi dari Cockpit Mapping.',
         plan:null
       };
-      localStorage.setItem('amyfx.ict.mapping.v1',JSON.stringify(snap));
+      localStorage.setItem('amyfx.biquote.ict.mapping.v1',JSON.stringify(snap));
     }
   }catch(_){}
 }
@@ -416,53 +418,11 @@ window.addEventListener('amyfx:live-price-display',event=>{
   if(detail?.source==='mapping-sse')return;
   applyLivePrice(Number(detail?.price),Number(detail?.capturedAt));
 });
+let stopBrowserPrice=null;
 function startBrowserLivePriceStream(){
-  if(typeof window==='undefined'||window.Android||window.AmyLivePrice||window.__amyFxSseStarted)return;
-  if(typeof EventSource!=='function')return;
-  window.__amyFxSseStarted=true;
-  const proto=typeof location!=='undefined'?String(location.protocol||''):'';
-  const isHttpOrigin=proto==='http:'||proto==='https:';
-  const primaryUrl=isHttpOrigin?'/api/live-price':'https://amy-fx.vercel.app/api/live-price';
-  const fallbackUrl='https://amy-fx.vercel.app/api/live-price';
-  let usingFallback=!isHttpOrigin;
-  let errorCount=0;
-  let es=null;
-  const connectStream=(streamUrl)=>{
-    try{
-      if(es){try{es.close();}catch(_){}}
-      es=new EventSource(streamUrl);
-      es.onmessage=(event)=>{
-        try{
-          const data=JSON.parse(event.data);
-          if(data&&data.event==='status'){
-            window.__amyFxLiveWsStatus=data;
-            return;
-          }
-          if(!isGoldMarketOpen(Date.now()/1000))return;
-          const liveNum=Number(data?.price);
-          if(data&&Number.isFinite(liveNum)&&liveNum>0){
-            errorCount=0;
-            const ts=Number(data.timestamp)||Date.now();
-            if(data.event==='price' && Number.isFinite(Number(data.timestamp)))
-              window.dispatchEvent(new CustomEvent('amyfx:price-tick',{detail:data}));
-            window.__amyFxLiveWsStatus={status:'SUBSCRIBED',source:data.source||'TWELVE_DATA_WEBSOCKET',price:liveNum,timestamp:ts};
-            applyLivePrice(liveNum,ts);
-            window.dispatchEvent(new CustomEvent('amyfx:live-price-display',{
-              detail:{price:liveNum,capturedAt:ts,source:'mapping-sse'}
-            }));
-          }
-        }catch(_){}
-      };
-      es.onerror=()=>{
-        errorCount+=1;
-        if(!usingFallback&&errorCount>=3&&streamUrl!==fallbackUrl){
-          usingFallback=true;
-          connectStream(fallbackUrl);
-        }
-      };
-    }catch(_){}
-  };
-  connectStream(primaryUrl);
+  if(typeof window==='undefined')return;
+  if(window.AmyLivePrice?.connect){try{window.AmyLivePrice.connect()}catch{};return;}
+  if(!stopBrowserPrice)stopBrowserPrice=subscribeBiquotePrice();
 }
 startBrowserLivePriceStream();
 window.addEventListener('amyfx:driver-plan',event=>{driverPlan=event.detail||null;draw();});
@@ -481,7 +441,7 @@ function getStoredCandlesInfo(timeframe){
   if(timeframe==='H4')timeframe='H1';
   try{
     if(typeof localStorage==='undefined')return null;
-    const rawData=localStorage.getItem(`amyfx.mapping.candles.${timeframe}`);
+    const rawData=localStorage.getItem(`amyfx.biquote.compat.candles.${timeframe}`);
     if(!rawData)return null;
     const parsed=JSON.parse(rawData);
     if(Array.isArray(parsed?.values)&&parsed.values.length>0){

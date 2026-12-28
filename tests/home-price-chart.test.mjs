@@ -16,7 +16,7 @@ function mount(loader){
   const eventTarget={addEventListener:(n,f)=>events.set(n,f),removeEventListener:n=>events.delete(n)};
   const context={isGoldHoliday,window:{...eventTarget},document:{hidden:false,...eventTarget},Date:OpenMarketDate,AbortController,
     setTimeout:(f,ms)=>{timers.set(++serial,{f,ms});return serial;},clearTimeout:id=>timers.delete(id),
-    loadCandles:loader,analyze:r=>({...r,sourceTime:r.candles.at(-1)?.time||null,fresh:!r.degraded,plan:null}),
+    loadCandles:loader,MARKET_SOURCE_LABEL:'Biquote · ScoreCM · Indikatif',subscribeBiquotePrice:()=>()=>{},loadLocalMarketContext:async()=>({context:null}),analyze:r=>({...r,sourceTime:r.candles.at(-1)?.time||null,fresh:!r.degraded,plan:null}),
     updateDealingRangeBadge:()=>{},
     createPriceChart:()=>({draw:r=>draws.push(r),reset(){},destroy(){destroyed++;}})};
   const code=read('home-price-chart.js').replace(/^import .*;\n/gm,'').replace('export function','function');

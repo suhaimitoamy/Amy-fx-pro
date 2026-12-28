@@ -167,7 +167,7 @@ test('AmyLocalAssistant exports all 4 repaired bridge contracts (getLivePrice, b
         { id: 's1', date: todayWita, pair: 'XAU/USD', result: 'Win', pnlMoney: 50, accountMode: 'SIM', source: 'backtest-lab' }
       ],
       amy_daily_loss_guard_v1: { enabled: true, maxDailySl: 2, maxDailyLossPct: 3 },
-      'amyfx.mapping.cockpit_snapshot.v1': {
+      'amyfx.biquote.cockpit_snapshot.v1': {
         version: 1,
         updatedAt: Date.now(),
         livePrice: 3615.07,

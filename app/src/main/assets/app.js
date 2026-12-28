@@ -4397,12 +4397,8 @@ if (!window.amyHapticListenerAdded) {
     if (now - lastCheck < 60000) return;
     sessionStorage.setItem('amy_home_poi_poll_ms', String(now));
 
-    const apiUrl = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-      ? '/api/scalper-setups?limit=10'
-      : 'https://amy-fx.vercel.app/api/scalper-setups?limit=10';
-
-    fetch(apiUrl, { cache: 'no-store' })
-      .then(r => (r.ok ? r.json() : null))
+    import('./apps/mapping/js/ict-workspace/local-market-context.js')
+      .then(({loadLocalMarketContext})=>loadLocalMarketContext())
       .then(data => {
         if (!data || data.ok === false) return;
         const ctx = data.context || {};

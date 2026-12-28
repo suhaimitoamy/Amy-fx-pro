@@ -12,10 +12,12 @@ const names={SCANNING:'Memindai',WATCH:'Pantau',NO_SETUP:'Belum ada setup',APPRO
   ENTRY_READY:'Entry siap',RUNNING:'Dipantau',TP1_HIT:'TP1 tersentuh',BREAKEVEN:'BE + biaya',
   TRAILING:'Trailing M5',TP2_HIT:'TP2 tersentuh',SL_HIT:'SL tersentuh',INVALIDATED:'Batal',
   MISSED:'Terlewat',NEWS_LOCK:'Kunci berita',DAILY_GUARD:'Batas harian',DATA_INVALID:'Cek data',STOP:'Pemantauan selesai'};
-const key='amyfx.mapping.liquidity.v1';
+const key='amyfx.biquote.mapping.liquidity.v1';
 let store={costs:[.25,.10,0],log:[],position:null,pending:null};
 try{
   const saved=JSON.parse(localStorage.getItem(key));
+  const old=JSON.parse(localStorage.getItem('amyfx.mapping.liquidity.v1'));
+  if(!saved&&old?.costs?.length===3&&old.costs.every(x=>Number.isFinite(x)&&x>=0))store.costs=old.costs;
   if(saved?.costs?.length===3 && saved.costs.every(x=>Number.isFinite(x)&&x>=0) && Array.isArray(saved.log)) store=saved;
 }catch{}
 let current,redraw,notify,lastSyncedState='',lastWatch='',lastNotice='';
@@ -98,8 +100,8 @@ function updatePosition(input,now){
 import {LiveFrames} from './live-structure.js';
 let decisionFrames,contextFrames;
 export function renderMap(input,manual,newsNote){
-  if(!contextFrames) contextFrames=new LiveFrames({getItem:k=>localStorage.getItem(k+'.context'),setItem:(k,v)=>localStorage.setItem(k+'.context',v)},{contextOnly:true});
-  if(!decisionFrames) decisionFrames=new LiveFrames({getItem:k=>localStorage.getItem(k+'.decisions'),setItem:(k,v)=>localStorage.setItem(k+'.decisions',v)});
+  if(!contextFrames) contextFrames=new LiveFrames({getItem:k=>localStorage.getItem(k+'.biquote.context'),setItem:(k,v)=>localStorage.setItem(k+'.biquote.context',v)},{contextOnly:true});
+  if(!decisionFrames) decisionFrames=new LiveFrames({getItem:k=>localStorage.getItem(k+'.biquote.decisions'),setItem:(k,v)=>localStorage.setItem(k+'.biquote.decisions',v)});
   const now=Math.floor(input.nowMs/1000);
   updatePosition(input,now);
   const s=analyzeLiquidityMap({...input,contextStore:contextFrames,frameStore:decisionFrames,observationOnly:true});

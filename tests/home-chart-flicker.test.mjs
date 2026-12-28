@@ -14,7 +14,7 @@ test('home-price-chart.js eliminates blank screen flicker and caches H1 context 
   assert.doesNotMatch(changeBody, /view\.reset\(\)/, 'change() must not call view.reset() to avoid wiping canvas');
 
   // 2. Verify change() checks localStorage for instant timeframe render
-  assert.match(changeBody, /localStorage\.getItem\(`amyfx\.mapping\.candles\.\$\{newTf\}`\)/);
+  assert.match(changeBody, /localStorage\.getItem\(`amyfx\.biquote\.compat\.candles\.\$\{newTf\}`\)/);
 
   // 3. Verify H1 context caching avoids redundant network requests
   assert.match(code, /let h1Cache\s*=\s*null,\s*h1CacheTime\s*=\s*0;/);

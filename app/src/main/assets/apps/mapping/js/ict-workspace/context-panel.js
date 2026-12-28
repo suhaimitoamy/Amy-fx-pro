@@ -1,3 +1,4 @@
+import {loadLocalMarketContext} from './local-market-context.js';
 import {deviceHeaders,initializeMethods,methodControls} from '../method-toggles.js';
 import {ENDPOINT} from './scalper-model.js';
 import {currentContext} from './context-model.js';
@@ -112,7 +113,7 @@ function empty(reason){
   setTxt('gold-condition','Menunggu data volatilitas.');setTxt('news-awareness','Periksa berita berdampak tinggi secara manual.');
   renderTournament(null);renderDriverSetups(null);
   {
-    try{localStorage.removeItem('amyfx.market-context.v1');}catch{}
+    try{localStorage.removeItem('amyfx.biquote.market-context.v1');}catch{}
     window.AmyMarketContext=null;window.dispatchEvent(new CustomEvent('amyfx:market-context',{detail:null}));
   }
 }
@@ -227,7 +228,7 @@ function render(){
 }
 function publish(c){
   window.AmyMarketContext=Object.freeze(c);
-  try{localStorage.setItem('amyfx.market-context.v1',JSON.stringify(c));}catch{}
+  try{localStorage.setItem('amyfx.biquote.market-context.v1',JSON.stringify(c));}catch{}
   window.dispatchEvent(new CustomEvent('amyfx:market-context',{detail:c}));
 }
 function renderArchive(){
@@ -245,19 +246,17 @@ async function refresh(){
   const id=++generation;request?.abort();request=new AbortController();const active=request,signal=active.signal;
   const timeout=setTimeout(()=>active.abort(),35000);
   try{
-    const response=await fetch(`${ENDPOINT}?limit=100&history_limit=100`,{headers:{Accept:'application/json',...deviceHeaders()},signal,cache:'no-store'});
-    if(!response.ok)throw new Error(`HTTP ${response.status}`);
-    const next=await response.json();if(next?.ok!==true||next?.mode!=='market_context')throw new Error('Kontrak konteks server tidak valid');
+    const next=await loadLocalMarketContext({signal});if(next?.ok!==true||next?.mode!=='market_context')throw new Error('Kontrak konteks server tidak valid');
     if(id!==generation)return;payload=next;failed=false;render();renderArchive();
   }catch{
     if(id===generation){
       if(!payload){
         try{
-          const saved=localStorage.getItem('amyfx.market-context.v1');
+          const saved=localStorage.getItem('amyfx.biquote.market-context.v1');
           if(saved){
             const parsed=JSON.parse(saved);
-            if(parsed){
-              payload={ok:true,mode:'market_context',context:parsed,active:[],history:[]};
+            if(parsed?.sourceId==='biquote-scorecm-v1'){
+              payload={ok:true,mode:'market_context',context:{...parsed,degraded:true},active:[],history:[]};
               failed=false;
             }
           }
@@ -290,10 +289,10 @@ document.addEventListener('click',event=>{
   $('chart')?.scrollIntoView?.({behavior:'smooth',block:'center'});
 });
 try{
-  const saved=localStorage.getItem('amyfx.market-context.v1');
+  const saved=localStorage.getItem('amyfx.biquote.market-context.v1');
   if(saved){
     const parsed=JSON.parse(saved);
-    if(parsed)payload={ok:true,mode:'market_context',context:parsed,active:[],history:[]};
+    if(parsed?.sourceId==='biquote-scorecm-v1')payload={ok:true,mode:'market_context',context:{...parsed,degraded:true},active:[],history:[]};
   }
 }catch(_){}
 render();refresh();if(!window.AmyAdaptivePlaybook?.liquidity)void initializeMethods();
