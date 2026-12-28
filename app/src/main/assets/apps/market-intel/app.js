@@ -154,6 +154,7 @@ function prepareNewsItem(item) {
   const prepared = { ...item, provenance:item.provenance||{source:item.source,id:item.id,link:item.link} };
   prepared.textOriginal = cleanNewsContent(prepared.textOriginal);
   prepared.text = cleanNewsContent(prepared.text) || prepared.textOriginal || 'Berita terbaru XAU/USD.';
+  if (['SM_News_24h','telegram'].includes(prepared.source)) prepared.feedText = cleanNewsContent(prepared.feedText ?? prepared.text);
   prepared.impact = getNewsImpactLevel(prepared);
   prepared.relevant = isNewsRelevantForGold(prepared);
   prepared.text = model.terms(prepared.text);
@@ -1230,11 +1231,16 @@ function newsSourceName(item) {
   if(item.source==='SM_News_24h'||item.source==='telegram')return 'SM News 24 · Telegram';
   return 'Arsip sumber asli';
 }
+function displayedNewsTranslation(item) {
+  if(newsTranslator?.preference.original)return null;
+  return translationTools?.feedTranslation(item)||newsTranslator?.cached(item)||null;
+}
 function newsDisplayText(item) {
-  return newsTranslator?.cached(item)?.text || item.textOriginal || item.text || '';
+  return displayedNewsTranslation(item)?.text || item.textOriginal || item.text || '';
 }
 function newsDisplayLanguage(item) {
-  const translated=newsTranslator?.cached(item);
+  const translated=displayedNewsTranslation(item);
+  if(translated?.engine==='feed')return 'Bahasa Indonesia · dari feed';
   if(translated)return translated.engine==='android'?'Terjemahan otomatis · Google Translate':'Terjemahan otomatis · Browser';
   if(item.language==='id')return 'Bahasa Indonesia · asli';
   if(item.language==='en')return 'Bahasa Inggris · asli';
@@ -1243,13 +1249,15 @@ function newsDisplayLanguage(item) {
   return 'Bahasa sumber · asli';
 }
 function newsListLanguage(item) {
-  if(newsTranslator?.cached(item))return 'Terjemahan otomatis';
+  const translated=displayedNewsTranslation(item);
+  if(translated?.engine==='feed')return 'ID · dari feed';
+  if(translated)return 'Terjemahan otomatis';
   if(item.language==='id'||(!item.language&&item.edition==='id-ID'))return 'ID · asli';
   if(item.language==='en'||(!item.language&&item.edition==='en-US'))return 'EN · asli';
   return 'Teks asli';
 }
 function newsDisplayLang(item) {
-  return newsTranslator?.cached(item)?'id-x-mtfrom-en':item.language==='id'?'id':item.language==='en'?'en':'und';
+  return displayedNewsTranslation(item)?'id-x-mtfrom-en':item.language==='id'?'id':item.language==='en'?'en':'und';
 }
 // Official, complete full-colour attribution sample from Google's Translation
 // attribution documentation, bundled locally; never fetch a logo at runtime.
@@ -1257,7 +1265,7 @@ function googleTranslationBadge(){
   return '<img class="mi-translation-badge" src="./powered-by-google-translate.png" alt="Powered by Google Translate" width="213" height="45">';
 }
 function newsBrand(item,linked=false){
-  if(newsTranslator?.cached(item)?.engine!=='android')return '';
+  if(displayedNewsTranslation(item)?.engine!=='android')return '';
   return linked?'<a href="https://translate.google.com/" rel="noopener noreferrer">'+googleTranslationBadge()+'</a>':googleTranslationBadge();
 }
 function newsSourceStatus(ts,online,key,partial=false){
@@ -1270,11 +1278,11 @@ function sourceControls(section = 'all') {
   const pref=newsTranslator?.preference, state=newsTranslator?.state||'unsupported';
   const buttonLabel=newsTranslator?.client?.engine==='android'?'Terjemahkan dengan Google Translate':'Aktifkan terjemahan perangkat';
   const ready=state==='ready';
-  const controls=currentNewsSource==='sm'?'':`<div class="mi-language-row">
+  const controls=`<div class="mi-language-row">
     <button ${attr('news-language','indonesia')} aria-pressed="${!pref?.original}">Indonesia</button>
     <button ${attr('news-language','original')} aria-pressed="${!!pref?.original}">Bahasa asli</button>
     ${!ready&&state!=='unsupported'?`<button ${attr('news-translate')} ${state==='loading'?'disabled':''}>${state==='loading'?'Menyiapkan…':buttonLabel}</button>`:''}
-    <small class="mi-news-lang-help">${escapeHtml(translationMessage||(state==='unsupported'?'Penerjemah perangkat belum didukung; berita edisi Indonesia dan teks asli tetap tersedia.':ready?'Terjemahan lokal aktif · teks asli selalu tersedia.':'Model bahasa diunduh sekali; gunakan Wi-Fi. Judul asli tetap tersedia.'))}</small>
+    <small class="mi-news-lang-help">${escapeHtml(translationMessage||(state==='unsupported'?'Penerjemah perangkat belum didukung; terjemahan yang tersedia dan teks asli tetap dapat dibaca.':ready?'Terjemahan lokal aktif · teks asli selalu tersedia.':'Model bahasa diunduh sekali; gunakan Wi-Fi. Teks asli tetap tersedia.'))}</small>
     ${newsTranslator?.client?.engine==='android'?`<details class="mi-translation-info"><summary>Informasi terjemahan lokal Google</summary>
       <a href="https://translate.google.com/" rel="noopener noreferrer">${googleTranslationBadge()}</a>
       <small>Terjemahan otomatis dapat keliru. Teks asli adalah rujukan resmi. Google menyangkal seluruh jaminan terkait terjemahan, termasuk akurasi, keandalan, kelayakan diperdagangkan, kesesuaian untuk tujuan tertentu, serta tidak adanya pelanggaran hak.</small>
@@ -1291,7 +1299,7 @@ function newsToolbar(mode) {
   const language = newsTranslator?.preference.original ? 'Asli' : 'Indonesia';
   return '<div class="mi-news-toolbar">' +
     filters('news-filter',mode,[['gold','Fokus Gold'],['high','Penting'],['all','Semua']], 'saved','Berita tersimpan') +
-    `<div class="mi-news-options"><button ${attr('news-source-settings')} aria-label="Sumber berita, ${sources[currentNewsSource]}">Sumber <b>${sources[currentNewsSource]}</b>${icon('next')}</button>${currentNewsSource==='sm'?'':`<button ${attr('news-language-settings')} aria-label="Bahasa pilihan, ${language}">Bahasa <b>${language}</b>${icon('next')}</button>`}</div></div>`;
+    `<div class="mi-news-options"><button ${attr('news-source-settings')} aria-label="Sumber berita, ${sources[currentNewsSource]}">Sumber <b>${sources[currentNewsSource]}</b>${icon('next')}</button><button ${attr('news-language-settings')} aria-label="Bahasa pilihan, ${language}">Bahasa <b>${language}</b>${icon('next')}</button></div></div>`;
 }
 async function enableNewsTranslation() {
   if(!newsTranslator)return;
@@ -1316,7 +1324,7 @@ function applyNewsTranslation(item,row) {
 }
 function translateVisibleNews(item) {
   if(!newsTranslator||currentTab!=='news'||newsTranslator.preference.original)return;
-  if(newsTranslator.cached(item))return;
+  if(displayedNewsTranslation(item))return;
   newsTranslator.translate(item).then(row=>applyNewsTranslation(item,row));
 }
 function observeVisibleNews(items) {
@@ -1343,8 +1351,7 @@ function renderNews() {
     : (isSmSource ? smNewsItems : combinedNews(latestNewsItems,localizedNewsItems));
   const items=list.filter(n=>(currentNewsSource!=='biquote'||n.source==='biquote')&&(mode==='saved'||mode==='all'||(mode==='gold'?n.relevant:n.impact==='high')));
   if (openSheet?.type==='news-source-settings'||openSheet?.type==='news-language-settings') {
-    if (openSheet.type==='news-language-settings'&&isSmSource) closeSheet();
-    else renderSheet();
+    renderSheet();
   }
   const hero=byId('news-spotlight');
   if(hero)hero.innerHTML=isSmSource||mode==='saved'?'':spotlight(items);
@@ -1365,11 +1372,12 @@ function renderNews() {
         return `<button class="mi-row mi-article ${read.includes(id)?'seen':''}" data-news-id="${escapeHtml(id)}" ${attr('story',id)}>
           <span class="mi-grow"><small>${model.wita(Date.parse(item.time))} &nbsp;·&nbsp; ${classifyNewsCategory(item).label} ${isSaved(id)?icon('saved',true):''}</small>
           <b data-news-title="${escapeHtml(id)}" lang="${newsDisplayLang(item)}">${escapeHtml(newsDisplayText(item))}</b>
-          <small class="mi-news-provenance">${escapeHtml(newsSourceName(item))}</small></span>${icon('next')}</button>`;
+          <small class="mi-news-provenance" title="${escapeHtml(newsSourceName(item))}"><span>${escapeHtml(newsSourceName(item))}</span> · <span data-news-lang="${escapeHtml(id)}" data-news-compact="true" title="${escapeHtml(newsDisplayLanguage(item))}">${escapeHtml(newsListLanguage(item))}</span><span data-news-brand="${escapeHtml(id)}">${newsBrand(item)}</span></small></span>${icon('next')}</button>`;
       }).join('')}</div>`).join('');
     byId('news-list').innerHTML=
       newsToolbar(mode)+
       (smHtml||empty(mode==='saved'?'Belum ada berita tersimpan.':inflight.has('news-sm')?'Memuat SM News…':'Tidak ada berita SM News di filter ini.'));
+    observeVisibleNews(items);
     return;
   }
   const groups=new Map();

@@ -10,12 +10,34 @@ const financialParts=text=>[...String(text).matchAll(FINANCIAL)].map(m=>({value:
 const read=(storage,key)=>{try{return JSON.parse(storage?.getItem(key)||'null');}catch{return null;}};
 const write=(storage,key,value)=>{try{storage?.setItem(key,JSON.stringify(value));}catch{}};
 const stableOriginal=item=>String(item?.textOriginal||item?.text||'').trim();
+export const isSmNews=item=>['SM_News_24h','telegram'].includes(item?.source);
+const EN_WORDS=/\b(?:the|and|are|has|have|had|is|was|were|will|would|could|said|says|that|this|with|from|into|for|of|to|on|in|not|after|before|while|over|by|against|about|according|reports?|announces?|rejects?|plans?|warns?|calls?|rises?|falls?|surges?|cuts?|raises?|amid|as|at|its|their|he|she|it|we|they|must|no)\b/gi;
+const ID_WORDS=/\b(?:yang|dan|atau|dengan|untuk|dari|pada|dalam|oleh|ke|di|akan|telah|sudah|tidak|belum|bahwa|karena|setelah|sebelum|ketika|saat|menurut|mengatakan|menyatakan|melaporkan|mengumumkan|menolak|rencana|naik|turun|harga|emas|pasar|dolar|negara|pemerintah|terhadap|meminta|peringatan|memperingatkan|mencapai|mengenai|adalah|ini|itu|terbaru|lebih|jika|kemudian|mereka|kami|kita|bisa|juga|masih|tanpa)\b/gi;
+function smLanguage(text){
+  const value=String(text||'');
+  const english=value.match(EN_WORDS)||[],id=(value.match(ID_WORDS)||[]).length;
+  if(english.length>=2&&id===0)return 'en';
+  // AS is the Indonesian abbreviation for Amerika Serikat, not the English conjunction.
+  if(id>=2&&english.every(word=>word==='AS'))return 'id';
+  return '';
+}
 export function translationEligible(item){
-  // The live API sometimes omits per-item language. A known requested English
-  // edition is sufficient to try EN→ID locally; an explicit different language
-  // or unknown Indonesian edition must not be treated as English.
+  const original=stableOriginal(item);
+  if(isSmNews(item)){
+    // SM messages do not consistently carry language metadata. Do not translate
+    // known Indonesian, ambiguous or mixed-language originals as English.
+    const en=item.language==='en'||(!item.language&&smLanguage(original)==='en');
+    return en&&original.length>0&&original.length<=1000;
+  }
   const en=item?.language==='en'||(!item?.language&&item?.edition==='en-US');
-  return item?.source==='biquote'&&en&&stableOriginal(item).length>0&&stableOriginal(item).length<=300;
+  return item?.source==='biquote'&&en&&original.length>0&&original.length<=300;
+}
+export function feedTranslation(item){
+  if(!isSmNews(item)||!translationEligible(item))return null;
+  const original=stableOriginal(item),candidate=String(item.feedText||'').trim();
+  if(!candidate||candidate===original||smLanguage(candidate)!=='id')return null;
+  const text=validateDirectTranslation(original,candidate);
+  return text?{text,engine:'feed'}:null;
 }
 const cleanResult=text=>typeof text==='string'&&text.trim()&&text.length<=1200&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(text)?text.trim():null;
 const SEMANTICS={
