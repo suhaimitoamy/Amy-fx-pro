@@ -45,32 +45,39 @@ class PriceAlertSyncWorker(
         }
 
         try {
+            // Direct Biquote 1m OHLC check (Vercel /api/twelvedata is HTTP 402 until 27 Jan 2027).
             val request = Request.Builder()
-                .url(PRICE_URL)
+                .url(BIQUOTE_PRICE_URL)
                 .header("Accept", "application/json")
                 .build()
 
             client.newCall(request).execute().use { response ->
                 if (response.isSuccessful) {
                     val payload = JSONObject(response.body?.string().orEmpty())
-                    val values = payload.optJSONArray("values")
-                    if (values != null && values.length() > 0) {
+                    val symbolOk = payload.optString("symbol").replace("/", "").equals("XAUUSD", ignoreCase = true)
+                    val intervalOk = payload.optString("interval").equals("1m", ignoreCase = true)
+                    val rawBars = payload.optJSONArray("bars")
+                    if (symbolOk && intervalOk && rawBars != null && rawBars.length() > 0 && !rejected(payload)) {
                         val checkedAt = System.currentTimeMillis()
-                        if (rejected(payload) || !matchesMeta(payload.optJSONObject("meta"))) return@withContext Result.success()
-                        val active = payload.optJSONObject("activeCandle")?.let { parseIsoUtcMillis(it.optString("datetime")) }
-                        if (active == 0L || !payload.optBoolean("closedOnly", true) && active == null) return@withContext Result.success()
-                        val bars = (0 until values.length()).mapNotNull { values.optJSONObject(it) }
-                            .filter { !it.optBoolean("amyfxSyntheticCurrent") && !it.optBoolean("synthetic") && !rejected(it) &&
-                                it.optBoolean("isClosed", true) && it.optBoolean("is_closed", true) && it.optBoolean("closed", true) &&
-                                matchesMeta(it) && matchesMeta(it.optJSONObject("meta")) }
-                            .mapNotNull { bar ->
-                                val open = bar.optString("open").toDoubleOrNull() ?: return@mapNotNull null
-                                val close = bar.optString("close").toDoubleOrNull() ?: return@mapNotNull null
-                                val high = bar.optString("high").toDoubleOrNull() ?: return@mapNotNull null
-                                val low = bar.optString("low").toDoubleOrNull() ?: return@mapNotNull null
-                                PriceAlarmEvidence.Bar(parseIsoUtcMillis(bar.optString("datetime")), open, high, low, close)
+                        var activeOpenMs: Long? = null
+                        val closed = mutableListOf<PriceAlarmEvidence.Bar>()
+                        for (i in 0 until rawBars.length()) {
+                            val item = rawBars.optJSONObject(i) ?: continue
+                            if (item.optBoolean("synthetic") || item.optBoolean("amyfxSyntheticCurrent") || rejected(item)) continue
+                            val openMs = parseIsoUtcMillis(item.optString("openTime"))
+                            if (openMs <= 0L) continue
+                            if (item.optBoolean("isOpen", false)) {
+                                activeOpenMs = openMs
+                                continue
                             }
-                        for (bar in PriceAlarmEvidence.closedBars(bars, active, checkedAt)) {
+                            if (!item.has("isOpen")) continue
+                            val open = item.optDouble("open", Double.NaN)
+                            val close = item.optDouble("close", Double.NaN)
+                            val high = item.optDouble("high", Double.NaN)
+                            val low = item.optDouble("low", Double.NaN)
+                            closed.add(PriceAlarmEvidence.Bar(openMs, open, high, low, close))
+                        }
+                        for (bar in PriceAlarmEvidence.closedBars(closed, activeOpenMs, checkedAt)) {
                             PriceAlertNativeEvaluator.evaluate(
                                 context = applicationContext,
                                 currentPrice = bar.close,
@@ -119,7 +126,7 @@ class PriceAlertSyncWorker(
 
     companion object {
         const val UNIQUE_WORK_NAME = "amy_fx_price_alert_monitor"
-        private const val PRICE_URL = "https://amy-fx.vercel.app/api/twelvedata?symbol=XAU/USD&interval=1min&outputsize=15"
+        private const val BIQUOTE_PRICE_URL = "https://biquote.io/api/XAUUSD/ohlc?interval=1m&limit=15"
 
         fun scheduleNext(context: Context, delaySeconds: Long = 60L, chain: Boolean = false) {
             if (!PriceAlertNativeEvaluator.hasActiveAlerts(context)) return

@@ -33,68 +33,70 @@ class NewsSyncWorker(
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         try {
-            val request = Request.Builder()
-                .url(NEWS_URL)
-                .header("Accept", "application/json")
-                .build()
-
-            client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) return@withContext Result.retry()
-
-                val payload = JSONObject(response.body?.string().orEmpty())
-                val items = payload.optJSONArray("news") ?: return@withContext Result.success()
-                if (items.length() == 0) return@withContext Result.success()
-
-                var latestRelevant: JSONObject? = null
-                var latestRelevantId = Long.MIN_VALUE
-                var highestId = Long.MIN_VALUE
-
-                for (index in 0 until items.length()) {
-                    val item = items.optJSONObject(index) ?: continue
-                    val numericId = item.optString("id").toLongOrNull() ?: 0L
-                    if (numericId > highestId) highestId = numericId
-                    if (isNewsRelevant(item)) {
-                        if (latestRelevant == null || numericId > latestRelevantId) {
-                            latestRelevant = item
-                            latestRelevantId = numericId
-                        }
-                    }
+            // Temporary direct SM News fetch while Vercel (amy-fx.vercel.app) is HTTP 402 until 27 Jan 2027.
+            val payload = SmNewsDirectProxy.fetchNewsPayload(30) ?: run {
+                val request = Request.Builder()
+                    .url(NEWS_URL)
+                    .header("Accept", "application/json")
+                    .build()
+                client.newCall(request).execute().use { response ->
+                    if (!response.isSuccessful) return@withContext Result.retry()
+                    JSONObject(response.body?.string().orEmpty())
                 }
-
-                val prefs = applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                val storedIdStr = prefs.getString(KEY_LAST_NEWS_ID, null)
-
-                if (storedIdStr == null) {
-                    val seedId = if (highestId > 0) highestId.toString() else "0"
-                    prefs.edit().putString(KEY_LAST_NEWS_ID, seedId).apply()
-                    return@withContext Result.success()
-                }
-
-                val storedId = storedIdStr.toLongOrNull() ?: 0L
-
-                if (latestRelevant != null && latestRelevantId > storedId) {
-                    val rawText = latestRelevant.optString("text").trim()
-                    val textOriginal = latestRelevant.optString("textOriginal").trim()
-                    val isPlaceholder = rawText.startsWith("Terjemahan Bahasa Indonesia belum tersedia", ignoreCase = true)
-                    val candidate = if (isPlaceholder || rawText.isBlank()) textOriginal else rawText
-                    val body = candidate.take(MAX_NEWS_BODY).trim()
-
-                    if (body.isNotBlank() && !body.startsWith("Terjemahan Bahasa Indonesia belum tersedia", ignoreCase = true)) {
-                        val impact = latestRelevant.optString("impact")
-                        val title = if (impact.equals("high", ignoreCase = true)) {
-                            "🚨 Breaking News Penting XAU/USD"
-                        } else {
-                            "📰 Breaking News XAU/USD"
-                        }
-                        showNewsNotification(title, body, latestRelevantId.toString())
-                    }
-                }
-
-                if (highestId > storedId) {
-                    prefs.edit().putString(KEY_LAST_NEWS_ID, highestId.toString()).apply()
-                }
-                Result.success()
             }
+
+            val items = payload.optJSONArray("news") ?: return@withContext Result.success()
+            if (items.length() == 0) return@withContext Result.success()
+
+            var latestRelevant: JSONObject? = null
+            var latestRelevantId = Long.MIN_VALUE
+            var highestId = Long.MIN_VALUE
+
+            for (index in 0 until items.length()) {
+                val item = items.optJSONObject(index) ?: continue
+                val numericId = item.optString("id").toLongOrNull() ?: 0L
+                if (numericId > highestId) highestId = numericId
+                if (isNewsRelevant(item)) {
+                    if (latestRelevant == null || numericId > latestRelevantId) {
+                        latestRelevant = item
+                        latestRelevantId = numericId
+                    }
+                }
+            }
+
+            val prefs = applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val storedIdStr = prefs.getString(KEY_LAST_NEWS_ID, null)
+
+            if (storedIdStr == null) {
+                val seedId = if (highestId > 0) highestId.toString() else "0"
+                prefs.edit().putString(KEY_LAST_NEWS_ID, seedId).apply()
+                return@withContext Result.success()
+            }
+
+            val storedId = storedIdStr.toLongOrNull() ?: 0L
+
+            if (latestRelevant != null && latestRelevantId > storedId) {
+                val rawText = latestRelevant.optString("text").trim()
+                val textOriginal = latestRelevant.optString("textOriginal").trim()
+                val isPlaceholder = rawText.startsWith("Terjemahan Bahasa Indonesia belum tersedia", ignoreCase = true)
+                val candidate = if (isPlaceholder || rawText.isBlank()) textOriginal else rawText
+                val body = candidate.take(MAX_NEWS_BODY).trim()
+
+                if (body.isNotBlank() && !body.startsWith("Terjemahan Bahasa Indonesia belum tersedia", ignoreCase = true)) {
+                    val impact = latestRelevant.optString("impact")
+                    val title = if (impact.equals("high", ignoreCase = true)) {
+                        "🚨 Breaking News Penting XAU/USD"
+                    } else {
+                        "📰 Breaking News XAU/USD"
+                    }
+                    showNewsNotification(title, body, latestRelevantId.toString())
+                }
+            }
+
+            if (highestId > storedId) {
+                prefs.edit().putString(KEY_LAST_NEWS_ID, highestId.toString()).apply()
+            }
+            Result.success()
         } catch (error: Exception) {
             android.util.Log.w("AmyFX-NewsWorker", "News fallback check failed", error)
             Result.retry()

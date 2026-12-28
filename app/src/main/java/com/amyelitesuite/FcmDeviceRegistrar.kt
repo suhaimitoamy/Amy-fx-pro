@@ -168,8 +168,14 @@ object FcmDeviceRegistrar {
                             flushPendingSyncInternal(appContext, forceCurrentAlerts = true)
                             GoldWatchService.stopIfServerActive(appContext)
                         } else {
-                            if (response.code == 503) {
-                                prefs.edit().putBoolean(KEY_SERVER_PUSH_READY, false).apply()
+                            if (response.code in setOf(402, 404, 410, 503)) {
+                                prefs.edit()
+                                    .putBoolean(KEY_SERVER_PUSH_READY, false)
+                                    .putBoolean("alarm_evidence_v1", false)
+                                    .apply()
+                                if (PriceAlertNativeEvaluator.hasActiveAlerts(appContext)) {
+                                    PriceAlertSyncWorker.scheduleNext(appContext, delaySeconds = 15L)
+                                }
                             }
                             android.util.Log.w("AmyFX-FCM", "Vercel FCM registration pending/failed: HTTP ${response.code}")
                         }
@@ -252,8 +258,14 @@ object FcmDeviceRegistrar {
                 } else if (response.code == 404) {
                     // Server doesn't have this device yet -> re-register token cleanly
                     registerCurrentToken(appContext, force = true)
-                } else if (response.code == 503) {
-                    prefs.edit().putBoolean(KEY_SERVER_PUSH_READY, false).apply()
+                } else if (response.code in setOf(402, 410, 503)) {
+                    prefs.edit()
+                        .putBoolean(KEY_SERVER_PUSH_READY, false)
+                        .putBoolean("alarm_evidence_v1", false)
+                        .apply()
+                    if (PriceAlertNativeEvaluator.hasActiveAlerts(appContext)) {
+                        PriceAlertSyncWorker.scheduleNext(appContext, delaySeconds = 15L)
+                    }
                 }
             }
         } catch (error: Exception) {

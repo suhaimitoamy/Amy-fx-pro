@@ -1044,6 +1044,28 @@ function loadSmNews() {
       smNewsOnline = true;
       smNewsAt = Date.parse(data?.updated) || Date.now();
       persist(SM_NEWS_CACHE_KEY, { updated: data?.updated || new Date().toISOString(), fetchedAt: smNewsAt, items: prepared.slice(0, 50) });
+      try {
+        const smNoticeKey = 'amyfx.sm.news.lastNoticeId';
+        const highestId = prepared.reduce((max, n) => {
+          const num = Number.parseInt(String(n.id || '0'), 10);
+          return Number.isFinite(num) && num > max ? num : max;
+        }, 0);
+        const prevNoticeId = Number.parseInt(String(localStorage.getItem(smNoticeKey) || '0'), 10) || 0;
+        const candidate = prepared.find(isNewsRelevantForGold);
+        const candidateId = Number.parseInt(String(candidate?.id || '0'), 10) || 0;
+        const candidateAt = Date.parse(candidate?.time);
+        // Cold start seeds baseline ID without spamming historical SM News headlines.
+        if (prevNoticeId > 0 && candidate && candidateId > prevNoticeId && (!Number.isFinite(candidateAt) || Date.now() - candidateAt < 90 * minute)) {
+          const targetId = newsId(candidate);
+          const title = getNewsImpactLevel(candidate) === 'high' ? 'Breaking News Penting XAU/USD' : 'Breaking News XAU/USD';
+          const msg = candidate.text || candidate.textOriginal;
+          if (window.Android?.showNotificationWithUrl) window.Android.showNotificationWithUrl(title, msg, newsTargetUrl(targetId));
+          else if (typeof Notification !== 'undefined' && Notification.permission === 'granted') new Notification(title, { body: msg, tag: `amy-sm-news-${targetId}` });
+        }
+        if (highestId > prevNoticeId) localStorage.setItem(smNoticeKey, String(highestId));
+      } catch (_) {
+        // Blocked notification or storage write must not hide a successful SM News feed.
+      }
     } catch (_) {
       smNewsOnline = false;
       if (!smNewsItems.length) {

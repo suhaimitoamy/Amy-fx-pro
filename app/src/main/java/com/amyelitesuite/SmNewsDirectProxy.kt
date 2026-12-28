@@ -69,42 +69,63 @@ object SmNewsDirectProxy {
             ?: DEFAULT_LIMIT
 
         return try {
-            val posts = getPosts()
-            val sliced = posts.take(limit)
-            val updatedIso = Instant.ofEpochMilli(if (cachedAtMs > 0L) cachedAtMs else System.currentTimeMillis()).toString()
-            val newsArray = JSONArray()
-            sliced.forEach { newsArray.put(it) }
-
-            val payload = JSONObject()
-                .put("source", SOURCE)
-                .put("updated", updatedIso)
-                .put("count", sliced.size)
-                .put("backend", "android_direct_temp")
-                .put("news", newsArray)
-
-            jsonResponse(200, "OK", payload.toString())
-        } catch (_: Exception) {
-            val fallback = synchronized(lock) { cachedPosts }
-            if (fallback.isNotEmpty()) {
-                val sliced = fallback.take(limit)
-                val updatedIso = Instant.ofEpochMilli(if (cachedAtMs > 0L) cachedAtMs else System.currentTimeMillis()).toString()
-                val newsArray = JSONArray()
-                sliced.forEach { newsArray.put(it) }
-                val payload = JSONObject()
-                    .put("source", SOURCE)
-                    .put("updated", updatedIso)
-                    .put("count", sliced.size)
-                    .put("backend", "android_direct_temp_cache")
-                    .put("news", newsArray)
+            val payload = fetchNewsPayload(limit)
+            if (payload != null) {
                 jsonResponse(200, "OK", payload.toString())
             } else {
-                val payload = JSONObject()
+                val empty = JSONObject()
                     .put("source", SOURCE)
                     .put("updated", Instant.now().toString())
                     .put("count", 0)
                     .put("news", JSONArray())
                     .put("error", "fetch_failed")
-                jsonResponse(502, "Bad Gateway", payload.toString())
+                jsonResponse(502, "Bad Gateway", empty.toString())
+            }
+        } catch (_: Exception) {
+            val empty = JSONObject()
+                .put("source", SOURCE)
+                .put("updated", Instant.now().toString())
+                .put("count", 0)
+                .put("news", JSONArray())
+                .put("error", "fetch_failed")
+            jsonResponse(502, "Bad Gateway", empty.toString())
+        }
+    }
+
+    /**
+     * Shared direct SM News fetch helper used by both WebView interception and
+     * background NewsSyncWorker while Vercel (amy-fx.vercel.app) is HTTP 402.
+     */
+    fun fetchNewsPayload(limit: Int = DEFAULT_LIMIT): JSONObject? {
+        val safeLimit = limit.coerceIn(1, MAX_LIMIT)
+        return try {
+            val posts = getPosts()
+            val sliced = posts.take(safeLimit)
+            val updatedIso = Instant.ofEpochMilli(if (cachedAtMs > 0L) cachedAtMs else System.currentTimeMillis()).toString()
+            val newsArray = JSONArray()
+            sliced.forEach { newsArray.put(it) }
+
+            JSONObject()
+                .put("source", SOURCE)
+                .put("updated", updatedIso)
+                .put("count", sliced.size)
+                .put("backend", "android_direct_temp")
+                .put("news", newsArray)
+        } catch (_: Exception) {
+            val fallback = synchronized(lock) { cachedPosts }
+            if (fallback.isNotEmpty()) {
+                val sliced = fallback.take(safeLimit)
+                val updatedIso = Instant.ofEpochMilli(if (cachedAtMs > 0L) cachedAtMs else System.currentTimeMillis()).toString()
+                val newsArray = JSONArray()
+                sliced.forEach { newsArray.put(it) }
+                JSONObject()
+                    .put("source", SOURCE)
+                    .put("updated", updatedIso)
+                    .put("count", sliced.size)
+                    .put("backend", "android_direct_temp_cache")
+                    .put("news", newsArray)
+            } else {
+                null
             }
         }
     }
