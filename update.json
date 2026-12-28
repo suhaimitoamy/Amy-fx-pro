@@ -1,15 +1,15 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.528/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.529/AmyFX-Pro-latest.apk",
   "changelog": [
     "Berita dan kalender ekonomi kembali menggunakan Biquote secara langsung; Actual, Forecast, Previous dan revisi ditampilkan terpisah. Jadwal tentatif serta data lama dibedakan dari data yang terverifikasi.",
     "Histori candle Biquote disimpan secara persisten di perangkat, tanpa membuat candle sintetis atau mencampur feed. Histori awal tetap terbatas dan membutuhkan waktu untuk bertambah.",
     "Notifikasi background belum aktif. H4 tertunda setelah libur dan glitch pembaruan daftar Area Potensi masih merupakan pekerjaan terpisah; harga live tetap dari Biquote ScoreCM yang indikatif."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.528/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.529/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950528,
-  "latest_version_name": "2.0.0-pro.528",
+  "latest_version_code": 950529,
+  "latest_version_name": "2.0.0-pro.529",
   "mandatory": false,
   "releaseDate": "2026-12-28",
   "release_notes": [
@@ -17,7 +17,7 @@
     "Histori candle Biquote disimpan secara persisten di perangkat, tanpa membuat candle sintetis atau mencampur feed. Histori awal tetap terbatas dan membutuhkan waktu untuk bertambah.",
     "Notifikasi background belum aktif. H4 tertunda setelah libur dan glitch pembaruan daftar Area Potensi masih merupakan pekerjaan terpisah; harga live tetap dari Biquote ScoreCM yang indikatif."
   ],
-  "version": "2.0.0-pro.528",
-  "versionCode": 950528,
-  "sha256": "8bff09b86988065561930416cd086c2d4fe8f2e185670be08127ec2bdc65881b"
+  "version": "2.0.0-pro.529",
+  "versionCode": 950529,
+  "sha256": "2c5e8d6d676a7fce1570b9b2eb1c33d84396d299a3645256151a4de9e2aaa1b0"
 }
