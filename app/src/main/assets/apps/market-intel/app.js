@@ -13,11 +13,13 @@ let newsFetchSequence = 0;
 let isCalendarLive = false;
 let latestNewsItems = [];
 let currentNewsFilter = 'gold';
-let currentNewsSource = 'all';
+let currentNewsSource = 'sm';
 let newsSources, translationTools, newsTranslator, newsObserver;
 let localizedNewsItems=[], localizedNewsQueued=null, localizedNewsAt=0, localizedNewsOnline=false,localizedNewsPartial=false;
+let smNewsItems=[], smNewsAt=0, smNewsOnline=false;
 let translationMessage='';
 const NEWS_EDITION_REFRESH = 5 * 60 * 1000;
+const SM_NEWS_CACHE_KEY = 'amyfx.news.sm.v1';
 let calendarEvents = [];
 let currentCalendarFilter = 'gold';
 
@@ -348,7 +350,7 @@ const dateLine = date => `${model.dayLabel(Date.parse(date))} · ${model.wita(Da
 const artwork = art => `<span aria-hidden="true" class="mi-art ${art}"></span>`;
 const labelImpact = ev => ({ high: 'Tinggi', medium: 'Sedang', low: 'Rendah', holiday: 'Libur' }[ev.impact] || 'Lainnya');
 const eventById = id => calendarEvents.find(ev => ev.id === id);
-const article = id => [...latestNewsItems, ...localizedNewsItems, ...saved].find(item => newsId(item) === id);
+const article = id => [...latestNewsItems, ...localizedNewsItems, ...smNewsItems, ...saved].find(item => newsId(item) === id);
 const isSaved = id => saved.some(n => newsId(n) === id);
 
 function stored(key) {
@@ -992,6 +994,45 @@ function loadLocalizedNews() {
   });
 }
 
+function loadSmNews() {
+  return request('news-sm', async () => {
+    try {
+      const res = await fetch(`${API_BASE}/news?source=telegram&limit=30`, {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(10000)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const raw = Array.isArray(data?.news) ? data.news : [];
+      const prepared = [...new Map(
+        raw
+          .filter(n => n?.text || n?.textOriginal)
+          .map(n => prepareNewsItem({
+            ...n,
+            source: n.source || 'SM_News_24h',
+            textOriginal: n.textOriginal || n.text || ''
+          }))
+          .filter(n => n.text.length >= 12)
+          .map(n => [newsId(n), n])
+      ).values()].sort((a, b) => Date.parse(b.time) - Date.parse(a.time));
+      if (!prepared.length) throw new Error('Feed SM News kosong');
+      smNewsItems = prepared;
+      smNewsOnline = true;
+      smNewsAt = Date.parse(data?.updated) || Date.now();
+      persist(SM_NEWS_CACHE_KEY, { updated: data?.updated || new Date().toISOString(), fetchedAt: smNewsAt, items: prepared.slice(0, 50) });
+    } catch (_) {
+      smNewsOnline = false;
+      if (!smNewsItems.length) {
+        const cached = stored(SM_NEWS_CACHE_KEY);
+        if (Array.isArray(cached?.items) && cached.items.length) {
+          smNewsItems = cached.items.map(prepareNewsItem);
+          smNewsAt = Number(cached.fetchedAt) || Date.parse(cached.updated) || 0;
+        }
+      }
+    }
+  });
+}
+
 function loadCalendar() {
   return request('calendar', async () => {
     calendarPending=true;
@@ -1013,6 +1054,7 @@ function refresh(force = false) {
   const near = calendarEvents.some(ev => ev.country === 'USD' && ev.impact === 'high' && (!ev.timeMode||ev.timeMode==='exact') && Math.abs(Date.parse(ev.date) - Date.now()) <= 30 * minute);
   if (due('news', REFRESH_INTERVAL)) loadNews();
   if(newsSources&&currentTab==='news'&&currentNewsSource!=='sm'&&due('news-id',NEWS_EDITION_REFRESH))loadLocalizedNews();
+  if (currentTab === 'news' && currentNewsSource === 'sm' && due('news-sm', REFRESH_INTERVAL)) loadSmNews();
   const freshCalendarCache = calendarAt > 0 && Date.now() - calendarAt < 15 * minute;
   if (due('calendar', near || (!isCalendarLive && !freshCalendarCache) ? minute : 15 * minute)) loadCalendar();
   if ((currentTab === 'sentiment' || ['factor','story','basis'].includes(openSheet?.type)) && due('macro', minute)) {
@@ -1130,6 +1172,7 @@ function combinedNews(...feeds) {
 }
 function newsSourceName(item) {
   if(item.source==='biquote')return ['Biquote',item.publisher].filter(Boolean).join(' · ');
+  if(item.source==='SM_News_24h'||item.source==='telegram')return 'SM News 24 · Telegram';
   return 'Arsip sumber asli';
 }
 function newsDisplayText(item) {
@@ -1177,9 +1220,8 @@ function sourceControls() {
       <small lang="en">This service may contain translations powered by Google. Google disclaims all warranties related to the translations, express or implied, including any warranties of accuracy, reliability, and any implied warranties of merchantability, fitness for a particular purpose and noninfringement.</small></details>`:''}
   </div>`;
   const biquote=currentNewsSource==='sm'?'':`<div class="mi-source-status"><span>Biquote · Global ${newsSourceStatus(lastSync,newsOnline,'news')}</span><span>Biquote · Edisi Indonesia ${newsSourceStatus(localizedNewsAt,localizedNewsOnline,'news-id',localizedNewsPartial)}</span></div>`;
-  const sm=currentNewsSource==='biquote'?'':`<div class="mi-sm-source"><span><strong>SM News · Telegram</strong><small>Sumber langsung · baca publikasi terbaru di kanal asli. Tidak tercampur dengan urutan Biquote.</small></span>
-    <a href="${newsSources?.SM_NEWS_LINK||'https://t.me/s/SM_News_24h'}" rel="noopener noreferrer">Buka berita ${icon('external')}</a>
-    <small>Sinkron dalam aplikasi belum tersedia · tanpa duplikasi postingan atau perkiraan waktu.</small></div>`;
+  const sm=currentNewsSource==='biquote'?'':`<div class="mi-sm-source"><span><strong>SM News · Telegram</strong> ${newsSourceStatus(smNewsAt,smNewsOnline,'news-sm')}<small>Sumber langsung · tidak tercampur dengan urutan Biquote.</small></span>
+    <a href="${newsSources?.SM_NEWS_LINK||'https://t.me/s/SM_News_24h'}" rel="noopener noreferrer">Buka kanal ${icon('external')}</a></div>`;
   return `<div role="group" aria-label="Sumber berita" class="mi-source-picker">${sources.map(([id,label])=>`<button ${attr('news-source',id)} aria-pressed="${currentNewsSource===id}">${label}</button>`).join('')}</div>${biquote}${sm}${controls}`;
 }
 async function enableNewsTranslation() {
@@ -1226,14 +1268,34 @@ function observeVisibleNews(items) {
 }
 function renderNews() {
   const mode=currentNewsFilter;
-  const list=mode==='saved'?saved:combinedNews(latestNewsItems,localizedNewsItems);
+  const isSmSource = currentNewsSource === 'sm';
+  const list=mode==='saved'
+    ? (isSmSource ? saved.filter(n => n.source === 'SM_News_24h' || n.source === 'telegram') : saved)
+    : (isSmSource ? smNewsItems : combinedNews(latestNewsItems,localizedNewsItems));
   const items=list.filter(n=>(currentNewsSource!=='biquote'||n.source==='biquote')&&(mode==='saved'||mode==='all'||(mode==='gold'?n.relevant:n.impact==='high')));
   const controls=byId('news-source-controls');if(controls)controls.innerHTML=sourceControls();
-  byId('news-status').hidden=currentNewsSource==='sm';
-  if(currentNewsSource==='sm'){
+  byId('news-status').hidden=false;
+  if(isSmSource){
     newsObserver?.disconnect();newsObserver=null;
     byId('mi-notice').innerHTML='';
-    byId('news-list').innerHTML='';
+    const smGroups=new Map();
+    for(const item of items){
+      const key=model.dayKey(Date.parse(item.time));
+      if(!smGroups.has(key))smGroups.set(key,[]);
+      smGroups.get(key).push(item);
+    }
+    const smHtml=[...smGroups.entries()].sort(([a],[b])=>b-a).map(([day,group])=>
+      `<div class="mi-sub"><h2>${dayTitle(day)}</h2></div>
+      <div class="mi-timeline">${group.map(item=>{
+        const id=newsId(item);
+        return `<button class="mi-row mi-article ${read.includes(id)?'seen':''}" data-news-id="${escapeHtml(id)}" ${attr('story',id)}>
+          <span class="mi-grow"><small>${model.wita(Date.parse(item.time))} &nbsp;·&nbsp; ${classifyNewsCategory(item).label} ${isSaved(id)?icon('saved',true):''}</small>
+          <b data-news-title="${escapeHtml(id)}" lang="${newsDisplayLang(item)}">${escapeHtml(newsDisplayText(item))}</b>
+          <small class="mi-news-provenance">${escapeHtml(newsSourceName(item))}</small></span>${icon('next')}</button>`;
+      }).join('')}</div>`).join('');
+    byId('news-list').innerHTML=
+      filters('news-filter',mode,[['gold','Fokus Gold'],['high','Penting'],['all','Semua']], 'saved','Berita tersimpan')+
+      (smHtml||empty(mode==='saved'?'Belum ada berita tersimpan.':inflight.has('news-sm')?'Memuat SM News…':'Tidak ada berita SM News di filter ini.'));
     return;
   }
   const groups=new Map();

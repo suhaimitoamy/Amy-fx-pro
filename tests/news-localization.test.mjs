@@ -117,18 +117,19 @@ test('actual news renderer separates SM News from Biquote without claiming merge
   const context=createContext({window:{},document:{querySelector(){return null},addEventListener(){},getElementById,querySelectorAll(){return []}},Date,
     __model:model,__sources:sourceModule,__global:[example],__local:normalizeBiquoteNews([raw('Harga emas naik','id','https://example.com/id')],now)});
   runInContext(fs.readFileSync(new URL('../app/src/main/assets/apps/market-intel/app.js',import.meta.url),'utf8'),context);
-  runInContext("model=__model;newsSources=__sources;currentNewsFilter='all';today=model.dayKey(Date.now());latestNewsItems=__global;localizedNewsItems=__local;renderNews();",context);
+  runInContext("model=__model;newsSources=__sources;currentNewsFilter='all';currentNewsSource='all';today=model.dayKey(Date.now());latestNewsItems=__global;localizedNewsItems=__local;renderNews();",context);
   assert.match(getElementById('news-source-controls').innerHTML,/SM News · Telegram/);
-  assert.match(getElementById('news-source-controls').innerHTML,/Sinkron dalam aplikasi belum tersedia/);
+  assert.match(getElementById('news-source-controls').innerHTML,/tidak tercampur dengan urutan Biquote/);
   assert.match(getElementById('news-source-controls').innerHTML,/Edisi Indonesia/);
   assert.match(getElementById('news-list').innerHTML,/Gold rises/);
   assert.match(getElementById('news-list').innerHTML,/Harga emas naik/);
   assert.match(getElementById('news-list').innerHTML,/Biquote · Example/);
-  runInContext("currentNewsSource='sm';renderNews()",context);
-  assert.equal(getElementById('news-list').innerHTML,'');assert.equal(getElementById('news-status').hidden,true);
+  runInContext("currentNewsSource='sm';smNewsItems=[{id:'sm1',source:'SM_News_24h',time:new Date().toISOString(),text:'Gold surges on Fed pause',textOriginal:'Gold surges on Fed pause',relevant:true,impact:'high'}];renderNews()",context);
+  assert.match(getElementById('news-list').innerHTML,/Gold surges on Fed pause/);
+  assert.match(getElementById('news-list').innerHTML,/SM News 24 · Telegram/);
   assert.match(getElementById('news-source-controls').innerHTML,/https:\/\/t\.me\/s\/SM_News_24h/);
   runInContext("currentNewsSource='biquote';renderNews()",context);
-  assert.doesNotMatch(getElementById('news-source-controls').innerHTML,/Sinkron dalam aplikasi belum tersedia/);
+  assert.doesNotMatch(getElementById('news-source-controls').innerHTML,/SM News · Telegram/);
   assert.match(getElementById('news-list').innerHTML,/Bahasa Indonesia · asli/);
 });
 test('native bridge is trusted news main frame only and Wi-Fi consent guarded',()=>{
