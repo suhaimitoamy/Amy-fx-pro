@@ -1,5 +1,18 @@
 # Project Context — Amy FX
 
+## Status terbaru — rilis resmi 2.0.0-pro.528 (950528), 28 Desember 2026
+
+Status verifikasi resmi dan batas buktinya ada di [docs/STATUS_PRO_528.md](../docs/STATUS_PRO_528.md). Informasi lama di bawah merupakan konteks historis dan tidak boleh dianggap otomatis berlaku pada rilis ini.
+
+- Satu kode inti Android dan PWA, sumber utama Amy-fx-pro; PWA resmi GitHub Pages.
+- Biquote ScoreCM langsung untuk market live, kalender dan berita; jalur Vercel/TwelveData/Supabase lama bukan pemulihan inti pro.528.
+- Histori candle tertutup persisten per sumber, cold start terbatas; tidak mengisi gap sintetis.
+- Kalender membedakan aktual, forecast, previous, revisi, status cache dan waktu rilis. Mapping fokus konteks, bukan ajakan entry.
+- Notifikasi background baru tidak diaktifkan; Amy Live broker terpisah dipertahankan, percakapan suara seluruh perangkat belum diverifikasi ulang.
+- H4 false stale setelah libur dan rebuild Area Potensi teramati; tidak dinyatakan selesai. Pengujian fisik Android/iOS menyeluruh belum dilakukan.
+- 275 berkas regresi dan 28 tes PWA lulus pada kandidat data-only; build APK/PWA resmi berhasil.
+- Jurnal dan arsip privat tidak boleh masuk repo/Cloud publik; video pembelajaran publik terpisah.
+
 ## Overview
 
 Amy FX adalah aplikasi **hybrid trading** yang terdiri dari:

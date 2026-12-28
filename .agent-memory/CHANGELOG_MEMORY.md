@@ -49,3 +49,8 @@
 - Biquote ScoreCM supplies direct XAU/USD REST candles and SignalR ticks for the browser and native bridge, using a distinct provider cache and the same closed-candle Mapping context engine locally. Provider prices are indicative and initial history is limited; incomplete historical reference periods are not fabricated. No public raw-feed proxy.
 - Exact candidate regression: 273 files and 28 PWA tests passed; isolated Android compile/debug APK succeeded; actual private PWA browser verified live Home/Mapping, H1 selection, refresh and live price recovery. Physical Android device test remains pending. Work approved release after regression.
 - Calendar/news and legacy background push remain affected by Vercel/Supabase outages; automatic Vercel main deployment remains disabled.
+
+
+## 2026-12-28 — Dokumentasi status resmi pro.528
+- Konteks proyek dan README diperbarui berdasarkan rilis resmi 2.0.0-pro.528 (950528), dengan status verifikasi serta keterbatasan teramati di docs/STATUS_PRO_528.md.
+- Tidak mencatat pekerjaan belum dirilis atau data privat.

@@ -12,31 +12,33 @@ Amy FX Pro adalah **hybrid trading workspace untuk XAU/USD (Gold)** yang menggab
 |---|---|
 | **Source Branch** | `main` |
 | **Source Version** | [app-version.js](app/src/main/assets/app-version.js) |
-| **Published Version** | [update.json](update.json) |
+| **Published Version** | 2.0.0-pro.528 (950528), per 28 Desember 2026; [kanal update](https://github.com/suhaimitoamy/Amy-fx-pro/blob/main/update.json) |
 | **Update Channel** | `main/update.json` |
 | **Android Package** | `com.amyelitesuite.learningpreview` |
 | **Published APK** | [GitHub Releases](https://github.com/suhaimitoamy/Amy-fx-pro/releases/latest) |
-| **Runtime** | Android WebView + HTML/CSS/JS + Vercel Serverless + Local Termux (Port 8080) |
+| **Runtime** | Android WebView + HTML/CSS/JS; PWA GitHub Pages; integrasi backend terpisah |
 
-> Paket Android `com.amyelitesuite.learningpreview` dipertahankan dari baseline `Amy FX Preview` pada `personal/amyfx-private` (`2.0.0-pro.316`) agar pembaruan tetap kompatibel. Kanal pembaruan sumber: `Amy-fx-pro/main/update.json`.
+> Paket Android `com.amyelitesuite.learningpreview` dipertahankan dari baseline Amy FX Preview agar pembaruan tetap kompatibel. Kanal pembaruan sumber: `Amy-fx-pro/main/update.json`.
 
 ---
 
 ## Android dan iOS
 
-Satu kode inti di `app/src/main/assets`, dua platform: APK Android dan PWA iOS/Safari. Jalankan `npm run build:pwa` untuk menghasilkan aplikasi web; workflow **Amy FX Pro Build and Release** menyiapkan kedua platform dari commit yang sama. Publikasi PWA di GitHub Pages diaktifkan terpisah setelah pengujian. Lihat [panduan build dan migrasi](docs/UNIFIED_ANDROID_IOS.md) dan [catatan arsitektur repo](.agent-memory/UNIFIED_PLATFORM.md).
+Satu kode inti di `app/src/main/assets`, dua platform: APK Android dan PWA iOS/Safari. Jalankan `npm run build:pwa` untuk menghasilkan aplikasi web; workflow **Amy FX Pro Build and Release** menyiapkan kedua platform dari commit yang sama. PWA resmi tersedia di [GitHub Pages](https://suhaimitoamy.github.io/Amy-fx-pro/). Di iOS, buka melalui Safari dan pilih Add to Home Screen; bukan APK atau aplikasi App Store. Lihat [panduan build dan migrasi](docs/UNIFIED_ANDROID_IOS.md) dan [catatan arsitektur repo](.agent-memory/UNIFIED_PLATFORM.md).
 
 ---
 
-### Pemulihan market live (pro.527)
+### Status aktual pro.528 — 28 Desember 2026
 
-Beranda dan Mapping Live menggunakan Biquote ScoreCM langsung untuk candle dan tick, tanpa proxy Vercel untuk konteks inti. Harga bersifat indikatif dan histori awal terbatas; konteks memakai candle tertutup dan hanya periode referensi yang lengkap. Kalender berita dan background push lama masih terdampak gangguan layanan Vercel/Supabase. APK debug dan PWA teruji; perangkat Android fisik belum diuji.
+- **Rilis resmi:** APK Android dan PWA diterbitkan dari satu repo, versi 2.0.0-pro.528 (950528). Build rilis berhasil; 275 berkas pengujian regresi dan 28 tes PWA lulus untuk kandidat data-only. Observasi browser aktual lulus pada alur yang diperiksa, bukan jaminan seluruh perangkat fisik.
+- **Market live:** Beranda dan Mapping memakai Biquote ScoreCM langsung untuk tick dan candle indikatif. Feed terkini bukan jaminan harga eksekusi broker. Vercel dan Supabase lama masih tidak diandalkan untuk pemulihan inti.
+- **Berita dan kalender:** Biquote langsung; hasil aktual, forecast, previous, revisi dan waktu rilis dibedakan. Cache mempertahankan data yang terverifikasi tanpa menyebut data usang sebagai terkini. Cakupan berita/kalender mayor bersifat terbatas.
+- **Histori:** Candle tertutup terverifikasi disimpan persisten per sumber. Cold start dapat memiliki histori terbatas; gap tidak diisi secara sintetis.
+- **Mapping:** Sweep dan sejumlah perubahan status Fresh → Tested telah cocok dengan candle tertutup pada observasi aktual. Dua keterbatasan yang teramati: H4 salah dianggap stale sebelum jadwal penutupan H4 penuh setelah libur, dan pembaruan Area Potensi masih dapat membangun ulang panel saat tick berubah. Mapping berfokus pada konteks market; Area Potensi adalah area observasi, bukan ajakan entry.
+- **Amy Live:** Arsitektur broker Worker terpisah tetap tersedia. Pemulihan pro.528 menghubungkan data konteks baru; percakapan suara menyeluruh pada perangkat fisik belum divalidasi kembali.
+- **Notifikasi background:** Tidak diaktifkan dalam rilis pro.528; notifikasi lama tidak diklaim pulih.
 
----
-
-### Pemulihan data dan histori (pro.528)
-
-Berita dan kalender ekonomi menggunakan Biquote langsung; data aktual, forecast, sebelumnya, dan revisi dipisah. Histori candle disimpan secara persisten per sumber, tanpa mengisi gap dengan data sintetis. Notifikasi background belum diaktifkan; H4 tertunda setelah libur dan pembaruan berulang Area Potensi masih dicatat sebagai perbaikan terpisah.
+Lihat [status verifikasi rilis](docs/STATUS_PRO_528.md) untuk batas bukti dan keterbatasan yang teramati.
 
 ---
 
@@ -50,49 +52,46 @@ Android Native (Kotlin)
       │   ├─ Mapping Gold (Cockpit H1/M15/M5/M1, ICT NextGen Indicators)
       │   ├─ Central Pro Journal Analytics (Interactive SVG Equity Curve)
       │   ├─ Market Intel (News Sanitization, Liquidity Heatmap, BSL/SSL)
-      │   ├─ Amy Trading Academy (581 Bab Terstruktur) & Trading Practice
+      │   ├─ Amy Trading Academy (78 Bab Terstruktur) & Trading Practice
       │   └─ Candle Replay Engine (Multi-TF, Time+Price Drawing, Replay Cursor)
       ├─ Backend Bridges & Engines
-      │   ├─ TwelveData Multi-Key Pool (lib/twelvedata-key-pool.mjs)
+      │   ├─ Biquote ScoreCM (market live, news dan kalender)
+      │   ├─ Histori candle tertutup per sumber (IndexedDB)
       │   ├─ Amy Gemini Live Voice Bridge (Multimodal Numeric Strict Audio)
       │   └─ Local Preview Server (tools/serve-local.mjs :8080)
-      └─ Vercel Serverless Endpoints (api/twelvedata, api/scalper-setups, api/news)
+      └─ Backend Vercel lama (tidak diandalkan untuk pemulihan pro.528)
 ```
 
 ---
 
 ## 🔒 Invariant Inti Amy FX Pro
 
-1. **Paritas Card Chart Gold & Peta Harga:**
-   Card Chart Gold di Cockpit Mapping (`apps/mapping/index.html`) dan Card Peta Harga di Beranda (`index.html`) identik 100% dalam kontainer glassmorphism (`.gold-price-panel`), kontrol `[M15 | M5]`, live price, dan canvas 340px dengan vertical drag/pinch zoom pada skala harga kanan. Pembeda: Chart Gold di Mapping memiliki layer indikator ICT teknikal (`AMY_ICT_NextGen.pine`).
-2. **Filter Pasar Libur (Weekend Anti-Spam):**
-   Sesi Gold otomatis tutup Jumat 17:00 NY s.d. Minggu 17:00 NY (`isWeekendClosure`). Dilarang memunculkan atau spam candle flat saat weekend.
-3. **Zero-Touch Supabase:**
-   Proyek Supabase dalam status dibekukan (*frozen state*). Amy FX Pro 100% mandiri menggunakan Vercel serverless dan engine analitik lokal di perangkat.
-4. **Format Angka Digit Mutlak pada Amy Live Voice:**
-   Asisten suara Gemini Live wajib menyebutkan angka dan level teknikal dalam bentuk digit numerik riil ($3595.57, 50%, 100 pips), dilarang mengeja kata fonetik panjang.
+1. **Paritas Chart Gold & Peta Harga:** tampilan chart bersama, dengan layer Mapping tersendiri. Perbedaan perilaku viewport fullscreen pernah ditemukan; jangan mengklaim paritas 100%.
+2. **Filter Pasar Libur:** jangan membuat candle sintetis untuk mengisi penutupan weekend/libur; candle yang belum lengkap tidak digunakan sebagai candle lengkap.
+3. **Batas Sumber:** histori dipisah menurut sumber. Jangan mengaktifkan kembali layanan lama atau menambah pengeluaran tanpa persetujuan.
+4. **Amy Live Voice:** angka, level dan konteks market harus mengikuti bukti yang tersedia; tidak mengarang nilai atau menjamin arah market.
+5. **Privasi:** jurnal, data akun, kredensial dan arsip privat tidak boleh masuk repo atau Cloud publik. Video pembelajaran publik tetap memakai jalur terpisah.
 
 ---
 
 ## 🚀 Fitur & Modul Utama
 
 ### 1. Central Pro Journal Analytics
-* **Single-Source Engine:** [`app/src/main/assets/apps/shared/journal-analytics-pro.js`](file:///root/Amy-fx-pro/app/src/main/assets/apps/shared/journal-analytics-pro.js).
+* **Single-Source Engine:** [`app/src/main/assets/apps/shared/journal-analytics-pro.js`](app/src/main/assets/apps/shared/journal-analytics-pro.js).
 * **Interaktif SVG Charts:** Equity Curve mulus dengan gradient glow, underwater drawdown, winrate, profit factor, streak, dan metrik R-Multiple.
 * **Filter Waktu & Breakdown:** Filter 7 Hari, 30 Hari, 90 Hari, atau Semua Waktu; klasifikasi sesi trading WITA (Asia, London, New York), serta analisis kebocoran modal (*mistake leak costs*).
 * **Integrasi Ganda:** Terpasang aktif di slot Beranda (`#home-journal-analytics-slot`) dan Modul Jurnal.
 
-### 2. TwelveData Multi-Key Pool & 429 Failover
-* **Engine:** [`lib/twelvedata-key-pool.mjs`](file:///root/Amy-fx-pro/lib/twelvedata-key-pool.mjs).
-* Merotasi puluhan API key gratis secara otomatis, cerdas melakukan failover saat terkena limit HTTP 429, dan menghemat konsumsi kredit API hingga ~80%.
+### 2. Market Data & Histori
+* Biquote ScoreCM langsung untuk pemulihan market live, berita dan kalender. Histori candle tertutup persisten per sumber. Jalur TwelveData/Vercel lama bukan jalur utama pro.528.
 
 ### 3. Mapping Gold ICT Engine
-* Membaca H1 sebagai bias intraday, M15 sebagai area dan kontrol, serta M5/M1 sebagai konfirmasi eksekusi presisi (Target 100 Pips / $10).
+* Membaca konteks H4/H1, M15 sebagai area, serta M5 sebagai observasi struktur dan reaksi; tidak memproduksi ajakan entry atau target profit.
 * Dilengkapi visualisasi Dealing Range (Premium vs Discount), FVG + 50% CE, Order Block, Breaker Block, BSL/SSL Sweep, dan Invalidasi Tren.
 
 ### 4. Amy Trading Academy & Modul Tematik
-* 581 Bab Pelajaran trading institusional ICT terbagi dalam 36 Bagian.
-* Terintegrasi dengan jembatan sinkronisasi dua arah ke Google AI Studio ([`tools/sync-academy-modules.py`](file:///root/Amy-fx-pro/tools/sync-academy-modules.py)).
+* 78 bab pelajaran trading ICT terstruktur.
+* Materi dibundel dari satu sumber untuk Android dan PWA.
 
 ### 5. Candle Replay & Trading Practice
 * Historical candle replay dengan kursor waktu independen, chart multi-timeframe, drawing berbasis waktu + harga, simulasi eksekusi BUY/SELL/WAIT, dan pencatatan riwayat latihan tanpa *future-candle leakage*.
@@ -107,17 +106,17 @@ Sistem mengadopsi kurikulum **Harness Engineering** untuk mencegah amnesia antar
   ```bash
   ./init.sh
   ```
-  Menjalankan pemeriksaan sintaks cepat (`node --check`) dan targeted unit tests tanpa membuang waktu menjalankan 218 test suite lengkap.
+  Menjalankan pemeriksaan sintaks cepat dan tes terarah. Gunakan regresi penuh sebelum rilis bila diperlukan.
 * **Server Preview Lokal:**
   ```bash
   node tools/serve-local.mjs
   # Akses web: http://localhost:8080/
   ```
 * **Berkas Primitif Harness:**
-  * [`feature_list.json`](file:///root/Amy-fx-pro/feature_list.json) — Inventaris fitur aktif & status bukti verifikasi.
-  * [`session-handoff.md`](file:///root/Amy-fx-pro/session-handoff.md) — Estafet status antar-sesi developer/AI.
-  * [`clean-state-checklist.md`](file:///root/Amy-fx-pro/clean-state-checklist.md) — Checklist kebersihan kode sebelum commit.
-  * [`BLUEPRINT_PAGI.md`](file:///root/Amy-fx-pro/BLUEPRINT_PAGI.md) — Blueprint arsitektur master sistem.
+  * [`feature_list.json`](feature_list.json) — Inventaris fitur aktif & status bukti verifikasi.
+  * [`session-handoff.md`](session-handoff.md) — Estafet status antar-sesi developer/AI.
+  * [`clean-state-checklist.md`](clean-state-checklist.md) — Checklist kebersihan kode sebelum commit.
+  * [`BLUEPRINT_PAGI.md`](BLUEPRINT_PAGI.md) — Blueprint arsitektur master sistem.
 
 ---
 
@@ -134,4 +133,4 @@ Pembaruan didistribusikan melalui kanal `update.json` dan otomatis terdeteksi ol
 
 
 ### Amy Live (pro.526)
-Amy Live uses the dedicated Cloudflare Worker broker and an internal quota service. The app uses automatic guest proof and click-to-talk; no CAPTCHA or manual login. The Gemini credential is a server secret, never part of the APK/PWA. Production configuration is in the two `platforms/amy-live-*/wrangler.production.toml` files. The release uses Android APK and GitHub Pages PWA. Automatic Vercel deployment from main is paused separately while the existing legacy market endpoints are unavailable.
+Amy Live menggunakan broker Cloudflare Worker dan layanan kuota terpisah dengan desain guest proof serta click-to-talk. Kredensial Gemini berada di sisi server, tidak di APK/PWA. Desain ini tidak berarti sesi suara end-to-end sudah diverifikasi pada pro.528. Deploy Vercel otomatis tetap dipisahkan dari pemulihan platform.
