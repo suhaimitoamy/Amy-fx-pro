@@ -43,4 +43,4 @@ jobs:
             adb shell svc wifi enable
             ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.amyelitesuite.NewsTranslationModelValidationTest --no-configuration-cache --stacktrace
             adb logcat -d -s AmyNewsValidation:I '*:S' > /tmp/amy-news-validation.log
-            if grep -q SYNTHETIC_MODEL_AND_MARKERS_PASS /tmp/amy-news-validation.log; then echo "Actual model and marker integrity verified"; else echo "Actual model not verified (inconclusive if download unavailable)"; exit 3; fi
+            if grep -q SYNTHETIC_MODEL_FINANCIAL_PASS /tmp/amy-news-validation.log; then echo "Actual model and finance validation verified"; else echo "Actual model not verified (inconclusive if download unavailable)"; exit 3; fi

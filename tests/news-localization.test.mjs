@@ -6,7 +6,7 @@ import * as sourceModule from '../app/src/main/assets/apps/market-intel/news-sou
 import * as model from '../app/src/main/assets/apps/market-intel/intel-model.js';
 import {normalizeBiquoteNews,NEWS_KEY} from '../app/src/main/assets/apps/shared/biquote-intel.js';
 import {ID_NEWS_KEY,loadIndonesianNews,mergeNewsItems,resetIndonesianNewsForTests,SM_NEWS_LINK} from '../app/src/main/assets/apps/market-intel/news-sources.js';
-import {LocalNewsTranslator,TRANSLATION_KEY,protectHeadline,restoreHeadline,validateDirectTranslation,preservesKnownDirection,translationEligible} from '../app/src/main/assets/apps/market-intel/news-translation.js';
+import {LocalNewsTranslator,TRANSLATION_KEY,translateFinancialHeadline,validateDirectTranslation,preservesKnownDirection,translationEligible} from '../app/src/main/assets/apps/market-intel/news-translation.js';
 const now=Date.parse('2026-12-28T03:30:00Z');
 const raw=(title,language='en',url='https://example.com/example',delta=0,publisher='Example')=>({title,language,url,publisher,publishedDate:new Date(now+delta).toISOString(),description:'DO NOT COPY ARTICLE BODY'});
 const example=normalizeBiquoteNews([raw('Gold rises as CPI reaches +0.3% and USD weakens')],now)[0];
@@ -58,21 +58,36 @@ test('language absent on live provider contract stays unknown while requested ed
   assert.equal(translationEligible(unknownIndonesia),false);
   assert.equal(translationEligible(other),false);
 });
-test('financial protection preserves symbols/signs/figures and rejects missing, altered, reordered or fabricated items',()=>{
+test('financial protection validates exact token order, signs, units, direction and negation',()=>{
   const original='Gold rises +0.3% to $3,250 as CPI and FOMC influence XAU/USD';
-  const p=protectHeadline(original);
-  assert.deepEqual(p.values.map(v=>v.value),['+0.3%','$3,250','CPI','FOMC','XAU/USD']);
-  assert.equal(restoreHeadline(p,p.masked.replace('Gold rises','Emas naik').replace(' as ',' karena ')),'Emas naik +0.3% to $3,250 karena CPI and FOMC influence XAU/USD');
-  for(const mangled of [p.masked.replace('__AMYTX0__','0.4%'),p.masked.replace('__AMYTX1__','__AMYTX0__'),p.masked+' 999',p.masked.replace('__AMYTX2__','__AMYTX3__').replace(' and __AMYTX3__ influence',' and __AMYTX2__ influence')]){
-    assert.equal(restoreHeadline(p,mangled),null,mangled);
-  }
-  assert.equal(validateDirectTranslation(original,'Emas naik +0.3% ke $3,250 karena CPI dan FOMC memengaruhi XAU/USD'),'Emas naik +0.3% ke $3,250 karena CPI dan FOMC memengaruhi XAU/USD');
-  assert.equal(validateDirectTranslation(original,'Emas naik +0.4% ke $3,250 karena CPI dan FOMC memengaruhi XAU/USD'),null);
+  const safe='Emas naik +0.3% ke $3,250 karena CPI dan FOMC memengaruhi XAU/USD';
+  assert.equal(validateDirectTranslation(original,safe),safe);
+  for(const altered of [safe.replace('+0.3%','0.3%'),safe.replace('$3,250','$3.250'),safe.replace('CPI dan FOMC','FOMC dan CPI'),safe.replace('XAU/USD','XAUUSD'),safe.replace('naik','turun'),safe.replace('naik','tidak naik'),safe+' 999'])assert.equal(validateDirectTranslation(original,altered),null,altered);
+  const neg='NFP does not rise: −0.2% and -15 basis points; XAU/USD falls';
+  const id='NFP tidak naik: −0.2% dan -15 basis points; XAU/USD turun';
+  assert.equal(validateDirectTranslation(neg,id),id);
+  for(const altered of [id.replace('tidak ',''),id.replace('−0.2%','+0.2%'),id.replace('basis points','bps'),id.replace('turun','naik')])assert.equal(validateDirectTranslation(neg,altered),null,altered);
   assert(!preservesKnownDirection(original,'Emas turun +0.3%'));
+});
+test('full translation is preferred, then bounded immutable segments for simple headlines',async()=>{
+  const original='Gold rises +0.3% and XAU/USD falls -15 bps.';
+  const direct='Emas naik +0.3% dan XAU/USD turun -15 bps.';
+  const calls=[];
+  assert.equal(await translateFinancialHeadline(original,async text=>{calls.push(text);return direct;}),direct);
+  assert.deepEqual(calls,[original]);
+  calls.length=0;
+  const values={'Gold rises':'Emas naik','and':'dan','falls':'turun'};
+  const segmented=await translateFinancialHeadline(original,async text=>{calls.push(text);return text===original?'Emas naik 99%':values[text]||text;});
+  assert.equal(segmented,direct);assert.deepEqual(calls,[original,'Gold rises','and','falls']);
+  assert.equal(await translateFinancialHeadline('Gold does not rise +0.3%',async()=> 'Emas naik +0.3%'),null);
+  assert.equal(await translateFinancialHeadline('Gold rises +0.3% as CPI falls',async()=> 'Emas naik 99%'),null);
+  const tooMany='Gold rises 1 and 2 and 3 and 4 and 5 and 6 and 7 and 8';
+  let n=0;assert.equal(await translateFinancialHeadline(tooMany,async()=>{n++;return 'Emas naik 999';}),null);assert.equal(n,1);
+  assert.equal(await translateFinancialHeadline(original,()=>new Promise(()=>{}),{timeout:10}),null);
 });
 test('translation waits for consent, caches exact originals, and never changes source items or translates Telegram',async()=>{
   const store=storage();let starts=0,calls=0;
-  const client={engine:'browser',available:async()=> 'available',create:async()=>{starts++},translate:async text=>{calls++;return text.replace('Gold rises','Emas naik').replace('reaches','mencapai')}};
+  const client={engine:'browser',available:async()=> 'available',create:async()=>{starts++},translate:async text=>{calls++;return text.replace('Gold rises','Emas naik').replace('reaches','mencapai').replace('weakens','melemah')}};
   const translator=new LocalNewsTranslator({scope:{},storage:store,client,clock:()=>now});
   await translator.initialize();assert.equal(starts,0);
   assert.equal(await translator.translate(example),null);
