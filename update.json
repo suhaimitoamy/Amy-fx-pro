@@ -1,23 +1,23 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.532/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.533/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Amy Live membaca konteks market Biquote dari Beranda tanpa harus membuka Chart terlebih dahulu, dengan pemeriksaan sumber dan umur candle.",
-    "Suara Amy Live memiliki batas waktu koneksi dan respons serta pemulihan giliran, sehingga tidak terus berputar jika jaringan atau penyedia terhenti.",
-    "Harga tick live dan close candle dibedakan; data pasar yang belum segar tidak ditampilkan sebagai arah terverifikasi."
+    "Pemulihan harga live XAU/USD dari Biquote untuk Android dan PWA; sumber harga aktual dikenali tanpa melonggarkan validasi data.",
+    "Koneksi harga yang diam mencoba harga cadangan dan menyambung ulang secara otomatis. Harga lama tidak dianggap live di Beranda.",
+    "Histori candle, mesin Mapping, kalender, jurnal dan fitur lain tetap dipertahankan."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.532/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.533/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950532,
-  "latest_version_name": "2.0.0-pro.532",
+  "latest_version_code": 950533,
+  "latest_version_name": "2.0.0-pro.533",
   "mandatory": false,
   "releaseDate": "2026-12-28",
   "release_notes": [
-    "Amy Live membaca konteks market Biquote dari Beranda tanpa harus membuka Chart terlebih dahulu, dengan pemeriksaan sumber dan umur candle.",
-    "Suara Amy Live memiliki batas waktu koneksi dan respons serta pemulihan giliran, sehingga tidak terus berputar jika jaringan atau penyedia terhenti.",
-    "Harga tick live dan close candle dibedakan; data pasar yang belum segar tidak ditampilkan sebagai arah terverifikasi."
+    "Pemulihan harga live XAU/USD dari Biquote untuk Android dan PWA; sumber harga aktual dikenali tanpa melonggarkan validasi data.",
+    "Koneksi harga yang diam mencoba harga cadangan dan menyambung ulang secara otomatis. Harga lama tidak dianggap live di Beranda.",
+    "Histori candle, mesin Mapping, kalender, jurnal dan fitur lain tetap dipertahankan."
   ],
-  "version": "2.0.0-pro.532",
-  "versionCode": 950532,
-  "sha256": "3d1b98bc97a7e1e9279bb2e0a78914b9b4ca64b3e60ed5398caf1248b8d098b0"
+  "version": "2.0.0-pro.533",
+  "versionCode": 950533,
+  "sha256": "4c8cd452af2bebcc0604b288c693b6d8ea4dc6596937f52f10843ce8900ad1e1"
 }
