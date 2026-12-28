@@ -1,23 +1,23 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.534/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.535/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Kalender tidak lagi menganggap respons cache lama sebagai data baru saat jaringan terputus.",
-    "Jadwal tersimpan tetap dapat dibaca dengan penanda belum terverifikasi; News Lock dan hitung mundur tidak dianggap pasti sampai koneksi kembali valid.",
-    "Perbaikan hanya mencakup kalender; sumber berita, harga live, H4 dan alarm tidak diubah."
+    "Mapping memeriksa H4 yang seharusnya sudah selesai berdasarkan jam pasar, bukan usia tetap setelah libur atau akhir pekan.",
+    "H4 lengkap terakhir tetap valid sampai H4 berikutnya benar-benar jatuh tempo. Jika jam aktif yang wajib tersedia hilang, data tetap ditandai terlambat.",
+    "Harga, kalender, berita, dan alarm tidak diubah."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.534/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.535/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950534,
-  "latest_version_name": "2.0.0-pro.534",
+  "latest_version_code": 950535,
+  "latest_version_name": "2.0.0-pro.535",
   "mandatory": false,
   "releaseDate": "2026-12-28",
   "release_notes": [
-    "Kalender tidak lagi menganggap respons cache lama sebagai data baru saat jaringan terputus.",
-    "Jadwal tersimpan tetap dapat dibaca dengan penanda belum terverifikasi; News Lock dan hitung mundur tidak dianggap pasti sampai koneksi kembali valid.",
-    "Perbaikan hanya mencakup kalender; sumber berita, harga live, H4 dan alarm tidak diubah."
+    "Mapping memeriksa H4 yang seharusnya sudah selesai berdasarkan jam pasar, bukan usia tetap setelah libur atau akhir pekan.",
+    "H4 lengkap terakhir tetap valid sampai H4 berikutnya benar-benar jatuh tempo. Jika jam aktif yang wajib tersedia hilang, data tetap ditandai terlambat.",
+    "Harga, kalender, berita, dan alarm tidak diubah."
   ],
-  "version": "2.0.0-pro.534",
-  "versionCode": 950534,
-  "sha256": "322ed40eac77dd66f0cd4ebac65b155702fb4876b374d7e54a9bd5b6d0d6d809"
+  "version": "2.0.0-pro.535",
+  "versionCode": 950535,
+  "sha256": "22929cb568d492e75cd811ded64136ca7b4e2fe88bba4a7083925060babe054b"
 }
