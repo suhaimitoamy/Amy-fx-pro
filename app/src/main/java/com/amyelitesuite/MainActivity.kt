@@ -247,6 +247,7 @@ class MainActivity : Activity() {
                 request: WebResourceRequest?
             ): WebResourceResponse? {
                 val uri = request?.url ?: return super.shouldInterceptRequest(view, request)
+                SmNewsDirectProxy.intercept(request)?.let { return it }
                 return assetLoader.shouldInterceptRequest(uri)
                     ?: super.shouldInterceptRequest(view, request)
             }

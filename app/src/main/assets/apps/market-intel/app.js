@@ -1000,13 +1000,32 @@ function loadLocalizedNews() {
 
 function loadSmNews() {
   return request('news-sm', async () => {
+    // Temporary Android-direct fallback while Vercel (amy-fx.vercel.app) is HTTP 402 until 27 Jan 2027.
+    const isAndroidHost = typeof location !== 'undefined' && location.hostname === 'appassets.androidplatform.net';
+    const candidates = isAndroidHost
+      ? ['/api/news-sm-direct?limit=30', `${API_BASE}/news?source=telegram&limit=30`]
+      : [`${API_BASE}/news?source=telegram&limit=30`];
     try {
-      const res = await fetch(`${API_BASE}/news?source=telegram&limit=30`, {
-        cache: 'no-store',
-        signal: AbortSignal.timeout(10000)
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      let data = null;
+      let lastError = null;
+      for (const endpoint of candidates) {
+        try {
+          const res = await fetch(endpoint, {
+            cache: 'no-store',
+            signal: AbortSignal.timeout(10000)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const payload = await res.json();
+          if (Array.isArray(payload?.news) && payload.news.length > 0) {
+            data = payload;
+            break;
+          }
+          throw new Error('Feed SM News kosong');
+        } catch (err) {
+          lastError = err;
+        }
+      }
+      if (!data) throw lastError || new Error('Feed SM News kosong');
       const raw = Array.isArray(data?.news) ? data.news : [];
       const prepared = [...new Map(
         raw
@@ -1127,6 +1146,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     const news = intel.readBiquoteNews(localStorage);
     latestNewsItems = Array.isArray(news?.items) ? news.items.filter(Boolean).map(prepareNewsItem) : [];
+    const smCache = stored(SM_NEWS_CACHE_KEY);
+    if (Array.isArray(smCache?.items) && smCache.items.length) {
+      smNewsItems = smCache.items.filter(Boolean).map(prepareNewsItem);
+      smNewsAt = Number(smCache.fetchedAt) || Date.parse(smCache.updated) || 0;
+    }
     retainCalendarPreliminary();
     lastSync = Date.parse(news?.updated) || 0;
     const bookmarks = stored(savedKey), seen = stored(readKey);

@@ -1,5 +1,10 @@
 # TODO Memory
 
+## 2026-12-28 — [SEMENTARA] Evaluasi Ulang SM News Setelah Vercel Reset (27 Januari 2027)
+- [ ] Setelah kuota gratis Vercel (`amy-fx.vercel.app`) aktif kembali pasca **27 Januari 2027**, uji `GET https://amy-fx.vercel.app/api/news?source=telegram&limit=5` (pastikan bukan HTTP 402 `DEPLOYMENT_DISABLED`).
+- [ ] Evaluasi pengembalian jalur utama SM News dari proxy sementara Android (`SmNewsDirectProxy.kt` / `/api/news-sm-direct`) ke endpoint backend pusat (atau migrasi ke feed resmi / Cloudflare Worker agar iOS PWA ikut terlayani).
+- [ ] Catatan: Jangan aktifkan kembali Supabase Edge Functions (`news-feed`) selama masih `HTTP 402 exceed_egress_quota`.
+
 ## 2026-11-29 — Ide Disimpan (Backlog Sesuai Permintaan User)
 Ide #1 (*Macro-to-Mapping Bridge*), #2 (*Adaptive Daily Drawdown Circuit Breaker*), dan #3 (*Audit Kebocoran Disiplin*) sudah diimplementasikan. Sisa 2 ide disimpan untuk tahap berikutnya jika user menginginkannya:
 - [x] **Ide #2 — Adaptive Session & Daily Drawdown Circuit Breaker:** Pengaman otomatis lintas modul saat mencapai batas rugi harian (`-2R` / 2× SL beruntun di Jurnal) yang mengunci rekomendasi lot di Mapping ke mode defensif/cooling-off.
