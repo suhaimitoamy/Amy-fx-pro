@@ -1,23 +1,21 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.529/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.530/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Chart kini tersedia di navigasi bawah, sedangkan Backtest berpindah ke Beranda.",
-    "Berita Indonesia dengan terjemahan lokal pada perangkat yang mendukung dan tampilan judul asli sebagai cadangan.",
-    "Akses SM News melalui tautan kanal Telegram resmi."
+    "Chart: stabilitas Area Potensi saat harga bergerak",
+    "Tombol Lihat M5 tetap terpasang, jarak dan status zona diperbarui tanpa membangun ulang panel"
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.529/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.530/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950529,
-  "latest_version_name": "2.0.0-pro.529",
+  "latest_version_code": 950530,
+  "latest_version_name": "2.0.0-pro.530",
   "mandatory": false,
   "releaseDate": "2026-12-28",
   "release_notes": [
-    "Chart kini tersedia di navigasi bawah, sedangkan Backtest berpindah ke Beranda.",
-    "Berita Indonesia dengan terjemahan lokal pada perangkat yang mendukung dan tampilan judul asli sebagai cadangan.",
-    "Akses SM News melalui tautan kanal Telegram resmi."
+    "Chart: stabilitas Area Potensi saat harga bergerak",
+    "Tombol Lihat M5 tetap terpasang, jarak dan status zona diperbarui tanpa membangun ulang panel"
   ],
-  "version": "2.0.0-pro.529",
-  "versionCode": 950529,
-  "sha256": "2c5e8d6d676a7fce1570b9b2eb1c33d84396d299a3645256151a4de9e2aaa1b0"
+  "version": "2.0.0-pro.530",
+  "versionCode": 950530,
+  "sha256": "4594bc0564f816ce8c0f1ef599d02f4d4f4cb222b3d5521f0b901a5fb9837498"
 }
