@@ -1,23 +1,23 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.531/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.532/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Market Intel: Sorotan berita kembali di atas dengan filter ringkas.",
-    "Pengaturan sumber dan bahasa berada di panel terpisah; daftar berita lebih terbaca pada wallpaper kustom.",
-    "Fungsi sumber berita, terjemahan, kalender dan Kompas tetap dipertahankan."
+    "Amy Live membaca konteks market Biquote dari Beranda tanpa harus membuka Chart terlebih dahulu, dengan pemeriksaan sumber dan umur candle.",
+    "Suara Amy Live memiliki batas waktu koneksi dan respons serta pemulihan giliran, sehingga tidak terus berputar jika jaringan atau penyedia terhenti.",
+    "Harga tick live dan close candle dibedakan; data pasar yang belum segar tidak ditampilkan sebagai arah terverifikasi."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.531/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.532/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950531,
-  "latest_version_name": "2.0.0-pro.531",
+  "latest_version_code": 950532,
+  "latest_version_name": "2.0.0-pro.532",
   "mandatory": false,
   "releaseDate": "2026-12-28",
   "release_notes": [
-    "Market Intel: Sorotan berita kembali di atas dengan filter ringkas.",
-    "Pengaturan sumber dan bahasa berada di panel terpisah; daftar berita lebih terbaca pada wallpaper kustom.",
-    "Fungsi sumber berita, terjemahan, kalender dan Kompas tetap dipertahankan."
+    "Amy Live membaca konteks market Biquote dari Beranda tanpa harus membuka Chart terlebih dahulu, dengan pemeriksaan sumber dan umur candle.",
+    "Suara Amy Live memiliki batas waktu koneksi dan respons serta pemulihan giliran, sehingga tidak terus berputar jika jaringan atau penyedia terhenti.",
+    "Harga tick live dan close candle dibedakan; data pasar yang belum segar tidak ditampilkan sebagai arah terverifikasi."
   ],
-  "version": "2.0.0-pro.531",
-  "versionCode": 950531,
-  "sha256": "181b074a63ff1fdd115a28045475791ae1fd22b2a4fd097958b8f179f418132a"
+  "version": "2.0.0-pro.532",
+  "versionCode": 950532,
+  "sha256": "3d1b98bc97a7e1e9279bb2e0a78914b9b4ca64b3e60ed5398caf1248b8d098b0"
 }
