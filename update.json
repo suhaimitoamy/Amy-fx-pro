@@ -1,23 +1,23 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.537/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.538/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Notifikasi SM News kembali aktif di latar belakang maupun saat aplikasi dibuka melalui jalur langsung sementara sambil menunggu Vercel pulih (27 Januari 2027).",
-    "Alarm harga di latar belakang memeriksa candle M1 tertutup langsung dari Biquote dengan validasi ketat pro.536, dan status push server otomatis dilepas saat merespons HTTP 402/503 agar pemantau lokal tetap berjalan.",
-    "Ukuran APK dioptimalkan dengan menyaring library native khusus arsitektur ARM (arm64-v8a & armeabi-v7a) tanpa mengubah fitur di HP Android."
+    "Market Intel: tersedia pilihan bahasa Indonesia untuk SM News, dengan penerjemah lokal yang sudah ada dan teks asli tetap dapat dibuka.",
+    "Terjemahan dari feed digunakan jika lolos pemeriksaan, atau diterjemahkan di perangkat setelah model tersedia. Berita yang belum dapat diterjemahkan tetap tampil sebagai teks asli.",
+    "Sumber berita, notifikasi, harga, kalender, Mapping dan Amy Live tidak diubah."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.537/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.538/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950537,
-  "latest_version_name": "2.0.0-pro.537",
+  "latest_version_code": 950538,
+  "latest_version_name": "2.0.0-pro.538",
   "mandatory": false,
   "releaseDate": "2026-12-28",
   "release_notes": [
-    "Notifikasi SM News kembali aktif di latar belakang maupun saat aplikasi dibuka melalui jalur langsung sementara sambil menunggu Vercel pulih (27 Januari 2027).",
-    "Alarm harga di latar belakang memeriksa candle M1 tertutup langsung dari Biquote dengan validasi ketat pro.536, dan status push server otomatis dilepas saat merespons HTTP 402/503 agar pemantau lokal tetap berjalan.",
-    "Ukuran APK dioptimalkan dengan menyaring library native khusus arsitektur ARM (arm64-v8a & armeabi-v7a) tanpa mengubah fitur di HP Android."
+    "Market Intel: tersedia pilihan bahasa Indonesia untuk SM News, dengan penerjemah lokal yang sudah ada dan teks asli tetap dapat dibuka.",
+    "Terjemahan dari feed digunakan jika lolos pemeriksaan, atau diterjemahkan di perangkat setelah model tersedia. Berita yang belum dapat diterjemahkan tetap tampil sebagai teks asli.",
+    "Sumber berita, notifikasi, harga, kalender, Mapping dan Amy Live tidak diubah."
   ],
-  "version": "2.0.0-pro.537",
-  "versionCode": 950537,
-  "sha256": "15a501246b3041a5c686751d588e2c5054178a97c16026dda6d081ac1475158e"
+  "version": "2.0.0-pro.538",
+  "versionCode": 950538,
+  "sha256": "7ef4121a9bbcf451960b95406a3563f8e894679eac92e8b502e3e9741a5c4f68"
 }
