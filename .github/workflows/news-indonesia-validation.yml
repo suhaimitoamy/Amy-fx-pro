@@ -1,15 +1,14 @@
-name: News Indonesian Android Validation
+name: News Indonesian Android Model Validation
 on:
   push:
     branches: [dot/validate-news-indonesia-20261228]
-  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
   group: news-indonesia-validation-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  native-validation:
+  real-model-validation:
     if: github.ref == 'refs/heads/dot/validate-news-indonesia-20261228'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -22,13 +21,26 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: gradle
-      - uses: android-actions/setup-android@v4.0.4
-      - name: Install Android SDK 35
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Debug Kotlin and APK validation only
+      - name: Test news cache and original fallback
+        run: node --test tests/news-localization.test.mjs
+      - name: Enable KVM on runner
         run: |
-          chmod +x ./gradlew
-          ./gradlew :app:compileDebugKotlin :app:assembleDebug --no-configuration-cache --stacktrace
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Android API 35 synthetic translation
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            chmod +x ./gradlew
+            adb shell svc wifi enable
+            ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.amyelitesuite.NewsTranslationModelValidationTest --no-configuration-cache --stacktrace
+            adb logcat -d -s AmyNewsValidation:I '*:S' > /tmp/amy-news-validation.log
+            if grep -q SYNTHETIC_MODEL_AND_MARKERS_PASS /tmp/amy-news-validation.log; then echo "Actual model and marker integrity verified"; else echo "Actual model not verified (inconclusive if download unavailable)"; exit 3; fi
