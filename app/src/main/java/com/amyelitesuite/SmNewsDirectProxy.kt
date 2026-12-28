@@ -7,8 +7,12 @@ import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
+import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 import java.time.Instant
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
+import java.util.concurrent.Future
 import java.util.concurrent.TimeUnit
 
 /**
@@ -24,6 +28,9 @@ object SmNewsDirectProxy {
     private const val CACHE_TTL_MS = 60_000L
     private const val DEFAULT_LIMIT = 30
     private const val MAX_LIMIT = 50
+    private const val MAX_TRANSLATE_LEN = 1200
+    private const val MAX_TRANSLATION_CACHE = 300
+    private const val TRANSLATE_BACKOFF_MS = 5L * 60_000L
     private const val USER_AGENT = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 AmyFX/1.0"
 
     private val TELEGRAM_URLS = listOf(
@@ -36,6 +43,16 @@ object SmNewsDirectProxy {
         .readTimeout(10, TimeUnit.SECONDS)
         .followRedirects(true)
         .build()
+
+    private val translateClient = OkHttpClient.Builder()
+        .connectTimeout(4, TimeUnit.SECONDS)
+        .readTimeout(5, TimeUnit.SECONDS)
+        .followRedirects(true)
+        .build()
+
+    private val translatePool = Executors.newFixedThreadPool(4)
+    private val translationCache = ConcurrentHashMap<String, String>()
+    @Volatile private var translateBackoffUntilMs: Long = 0L
 
     private val lock = Any()
     @Volatile private var cachedAtMs: Long = 0L
@@ -102,13 +119,12 @@ object SmNewsDirectProxy {
             val posts = getPosts()
             val sliced = posts.take(safeLimit)
             val updatedIso = Instant.ofEpochMilli(if (cachedAtMs > 0L) cachedAtMs else System.currentTimeMillis()).toString()
-            val newsArray = JSONArray()
-            sliced.forEach { newsArray.put(it) }
+            val newsArray = buildTranslatedNewsArray(sliced)
 
             JSONObject()
                 .put("source", SOURCE)
                 .put("updated", updatedIso)
-                .put("count", sliced.size)
+                .put("count", newsArray.length())
                 .put("backend", "android_direct_temp")
                 .put("news", newsArray)
         } catch (_: Exception) {
@@ -116,17 +132,94 @@ object SmNewsDirectProxy {
             if (fallback.isNotEmpty()) {
                 val sliced = fallback.take(safeLimit)
                 val updatedIso = Instant.ofEpochMilli(if (cachedAtMs > 0L) cachedAtMs else System.currentTimeMillis()).toString()
-                val newsArray = JSONArray()
-                sliced.forEach { newsArray.put(it) }
+                val newsArray = buildTranslatedNewsArray(sliced)
                 JSONObject()
                     .put("source", SOURCE)
                     .put("updated", updatedIso)
-                    .put("count", sliced.size)
+                    .put("count", newsArray.length())
                     .put("backend", "android_direct_temp_cache")
                     .put("news", newsArray)
             } else {
                 null
             }
+        }
+    }
+
+    private fun buildTranslatedNewsArray(posts: List<JSONObject>): JSONArray {
+        val futures: List<Future<JSONObject>> = posts.map { raw ->
+            translatePool.submit<JSONObject> {
+                val copy = JSONObject(raw.toString())
+                val original = copy.optString("textOriginal").ifBlank { copy.optString("text") }.trim()
+                if (original.isNotEmpty()) {
+                    val translated = translateToId(original)
+                    if (!translated.isNullOrBlank() && translated != original) {
+                        copy.put("text", translated)
+                        copy.put("feedText", translated)
+                    }
+                }
+                copy
+            }
+        }
+        val out = JSONArray()
+        val deadlineMs = System.currentTimeMillis() + 8_000L
+        for (i in posts.indices) {
+            val remainingMs = deadlineMs - System.currentTimeMillis()
+            val item = if (remainingMs > 0L) {
+                try {
+                    futures[i].get(remainingMs, TimeUnit.MILLISECONDS)
+                } catch (_: Exception) {
+                    JSONObject(posts[i].toString())
+                }
+            } else {
+                JSONObject(posts[i].toString())
+            }
+            out.put(item)
+        }
+        return out
+    }
+
+    private fun translateToId(text: String): String? {
+        val clean = text.trim()
+        if (clean.isEmpty() || clean.length > MAX_TRANSLATE_LEN) return null
+        translationCache[clean]?.let { return it }
+        if (System.currentTimeMillis() < translateBackoffUntilMs) return null
+
+        return try {
+            val encoded = URLEncoder.encode(clean, StandardCharsets.UTF_8.name())
+            val url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=id&dt=t&q=$encoded"
+            val req = Request.Builder()
+                .url(url)
+                .header("Accept", "application/json")
+                .header("User-Agent", USER_AGENT)
+                .build()
+            translateClient.newCall(req).execute().use { resp ->
+                if (resp.code == 429 || resp.code == 403) {
+                    translateBackoffUntilMs = System.currentTimeMillis() + TRANSLATE_BACKOFF_MS
+                    return null
+                }
+                if (!resp.isSuccessful) return null
+                val body = resp.body?.string().orEmpty()
+                val root = JSONArray(body)
+                val sentences = root.optJSONArray(0) ?: return null
+                val sb = StringBuilder()
+                for (i in 0 until sentences.length()) {
+                    val chunk = sentences.optJSONArray(i) ?: continue
+                    val part = chunk.optString(0, "")
+                    if (part.isNotEmpty()) sb.append(part)
+                }
+                val translated = sb.toString().trim()
+                val detectedLang = root.optString(2, "")
+                val result = if (translated.isEmpty() || (translated == clean && detectedLang != "id")) null else translated
+                if (result != null) {
+                    if (translationCache.size >= MAX_TRANSLATION_CACHE) {
+                        translationCache.clear()
+                    }
+                    translationCache[clean] = result
+                }
+                result
+            }
+        } catch (_: Exception) {
+            null
         }
     }
 
