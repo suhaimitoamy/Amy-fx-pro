@@ -61,10 +61,10 @@ test('getParentFallbackUrl maps sub-pages 1 logical step up (never blindly to Be
   // Academy overview -> Home
   assert.equal(getParentFallbackUrl('/apps/academy/index.html', '', ''), '/index.html');
 
-  // Backtest modules -> Backtest tab on Home (#backtest)
+  // Replay -> Beranda; the other Backtest modules keep their Replay parent.
   assert.equal(
     getParentFallbackUrl('/apps/academy/trading-practice/candle-replay.html', '', ''),
-    '/index.html#backtest'
+    '/index.html#beranda'
   );
   assert.equal(
     getParentFallbackUrl('/apps/academy/trading-practice/backtest-history.html', '', ''),
@@ -86,7 +86,7 @@ test('getParentFallbackUrl maps sub-pages 1 logical step up (never blindly to Be
   );
   assert.equal(
     getParentFallbackUrl('/assets/apps/academy/trading-practice/candle-replay.html', '', ''),
-    '/assets/index.html#backtest'
+    '/assets/index.html#beranda'
   );
 
   // Top-level sub-apps -> Home
@@ -124,7 +124,7 @@ test('resolveBackStep enforces priority: page-handler -> overlay -> history-back
       referrer: 'http://localhost:3000/apps/academy/trading-practice/index.html',
       origin: 'http://localhost:3000'
     })),
-    { action: 'history-back', targetUrl: '/index.html#backtest' }
+    { action: 'history-back', targetUrl: '/index.html#beranda' }
   );
 
   // Direct deep-link (historyLength === 1) -> navigates 1 step up to parent fallback
@@ -146,7 +146,7 @@ test('resolveBackStep enforces priority: page-handler -> overlay -> history-back
       referrer: 'https://external.example.com/',
       origin: 'http://localhost:3000'
     })),
-    { action: 'navigate', targetUrl: '/index.html#backtest' }
+    { action: 'navigate', targetUrl: '/index.html#beranda' }
   );
 });
 

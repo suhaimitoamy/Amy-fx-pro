@@ -13,7 +13,7 @@ function home(saved=null,blocked=false){
  for(const cb of listeners.DOMContentLoaded||[])cb();return main.innerHTML;
 }
 test('cold home paints all four modules without waiting for any fetch',()=>{
- const html=home();for(const module of ['mapping','intel','jurnal','academy'])assert.ok(html.includes(`data-open="${module}"`));
+ const html=home();for(const module of ['candle-replay','intel','jurnal','academy'])assert.ok(html.includes(`data-open="${module}"`));
  assert.equal((html.match(/class="quick-card/g)||[]).length,4);
 });
 test('obsolete saved tab and denied storage still paint the home',()=>{

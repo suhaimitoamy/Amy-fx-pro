@@ -70,12 +70,12 @@ test('shared chart renders actual candles and levels; teardown releases theme li
 test('home mount/dispose lifecycle runs through actual navigation and menus remain available',()=>{
   const listeners={},nav={},main={innerHTML:'',querySelector:()=>({addEventListener(){},removeEventListener(){}})};let mounted=0,disposed=0;
   const context={isGoldHoliday,document:{addEventListener:(n,f)=>(listeners[n]??=[]).push(f),getElementById:id=>id==='main-content'?main:null,
-    querySelectorAll:()=>['beranda','proyek','koleksi','profil'].map(target=>({dataset:{target},classList:{toggle(){}},addEventListener:(_,f)=>nav[target]=f}))},
+    querySelectorAll:()=>['beranda','chart','video','profil'].map(target=>({dataset:{target},classList:{toggle(){}},setAttribute(){},removeAttribute(){},addEventListener:(_,f)=>nav[target]=f}))},
     localStorage:{getItem:()=>null,setItem(){}},fetch:()=>new Promise(()=>{}),addEventListener(){},setInterval(){},setTimeout(){},console,location:{},
     AmyHomeChart:{mount(){mounted++;return ()=>disposed++;}}};context.window=context;
   vm.runInNewContext(read('app.js'),context);listeners.DOMContentLoaded.forEach(f=>f());
   assert.equal(mounted,1);assert.match(main.innerHTML,/id="home-price-chart"/);assert.equal((main.innerHTML.match(/class="quick-card/g)||[]).length,4);
-  nav.proyek();assert.equal(disposed,1);nav.beranda();assert.equal(mounted,2);
+  nav.chart();assert.equal(disposed,1);nav.beranda();assert.equal(mounted,2);
   assert.match(read('index.html'),/type="module" src="home-price-chart.js"/);
   assert.match(read('home-price-chart.js'),/ict-workspace\/data.js/);assert.match(read('home-price-chart.js'),/ict-workspace\/engine.js/);
 });

@@ -1,0 +1,211 @@
+// Local, display-only translation. The translation never replaces the source text.
+export const TRANSLATION_KEY = 'amyfx.news.translation.id.v2';
+export const TRANSLATION_PREF_KEY = 'amyfx.news.translation.pref.v1';
+const MAX_CACHE=300, MAX_AGE=14*86400000;
+const VERSION=2;
+const TITLE_TIMEOUT=20000, MAX_SEGMENTS=6;
+const LANGUAGE_PAIR={sourceLanguage:'en',targetLanguage:'id'};
+const FINANCIAL=/\b(?:XAU\/?USD|EUR\/?USD|GBP\/?USD|USD\/?JPY|CPI|FOMC|NFP|PCE|PPI|GDP|PMI|DXY|JPY|EUR|USD|GBP|AUD|CAD|CHF|FED|Fed|Treasury|SOFR|OPEC|WTI|Brent|S&P\s?500|NASDAQ|Dow Jones)\b|[+−-]?\s?[$€£¥]?[+−-]?\d+(?:[.,:/]\d+)*(?:\s?(?:%|bps?\b|basis points?\b|percentage points?\b|percent\b|[KMBT]\b|million\b|billion\b|trillion\b))?/gi;
+const financialParts=text=>[...String(text).matchAll(FINANCIAL)].map(m=>({value:m[0].trimStart(),index:m.index+m[0].length-m[0].trimStart().length}));
+const read=(storage,key)=>{try{return JSON.parse(storage?.getItem(key)||'null');}catch{return null;}};
+const write=(storage,key,value)=>{try{storage?.setItem(key,JSON.stringify(value));}catch{}};
+const stableOriginal=item=>String(item?.textOriginal||item?.text||'').trim();
+export function translationEligible(item){
+  // The live API sometimes omits per-item language. A known requested English
+  // edition is sufficient to try EN→ID locally; an explicit different language
+  // or unknown Indonesian edition must not be treated as English.
+  const en=item?.language==='en'||(!item?.language&&item?.edition==='en-US');
+  return item?.source==='biquote'&&en&&stableOriginal(item).length>0&&stableOriginal(item).length<=300;
+}
+const cleanResult=text=>typeof text==='string'&&text.trim()&&text.length<=1200&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(text)?text.trim():null;
+const SEMANTICS={
+  en:[
+    ['up',/\b(?:rise|rises|rose|rising|higher|gains?|gained|up|climbs?|climbed|increas(?:e|es|ed|ing)|strengthen(?:s|ed|ing)?|surge[sd]?)\b/gi],
+    ['down',/\b(?:fall|falls|fell|falling|lower|loss(?:es)?|down|drops?|dropped|declin(?:e|es|ed|ing)|weaken(?:s|ed|ing)?|slump[sed]*|decreas(?:e|es|ed|ing))\b/gi],
+    ['neg',/\b(?:not|no|never|without|neither|nor|cannot|can’t|can't|don't|doesn't|didn't|won't|isn't|aren't|wasn't|weren't|hasn't|haven't|wouldn't|couldn't|shouldn't|failed to)\b/gi],
+    ['flat',/\b(?:unchanged|steady|flat|stable)\b/gi]
+  ],
+  id:[
+    ['up',/\b(?:naik|meningkat|kenaikan|menguat|penguatan|lebih tinggi|melonjak|bertambah|peningkatan)\b/gi],
+    ['down',/\b(?:turun|menurun|penurunan|melemah|pelemahan|lebih rendah|merosot|berkurang|jatuh|anjlok)\b/gi],
+    ['neg',/\b(?:tidak|tak|bukan|tanpa|belum|gagal)\b/gi],
+    ['flat',/\b(?:tidak berubah|tetap stabil|stabil|datar|tetap)\b/gi]
+  ]
+};
+function semanticSignature(text,lang){
+  const matches=SEMANTICS[lang].flatMap(([kind,pattern])=>[...text.matchAll(pattern)].map(m=>({kind,index:m.index,end:m.index+m[0].length})));
+  // Prefer a longer phrase over its overlapping single words (tidak berubah).
+  matches.sort((a,b)=>a.index-b.index||b.end-a.end);
+  const tokens=[];let end=-1;
+  for(const m of matches){if(m.index>=end){tokens.push(m.kind);end=m.end;}}
+  return tokens;
+}
+export function preservesKnownDirection(original,translated){
+  const a=semanticSignature(original,'en'),b=semanticSignature(translated,'id');
+  return a.length===b.length&&a.every((kind,i)=>kind===b[i]);
+}
+export function validateDirectTranslation(original,result){
+  const text=cleanResult(result);if(!text)return null;
+  const before=financialParts(original),after=financialParts(text);
+  if(before.length!==after.length||before.some((v,i)=>v.value!==after[i].value))return null;
+  return preservesKnownDirection(original,text)?text:null;
+}
+function segmentsFor(original){
+  const tokens=financialParts(original);if(!tokens.length)return null;
+  // Splitting a negation, comparison, conditional, or uncertain claim can alter
+  // scope/meaning. Fall back to the publisher's original for these headlines.
+  if(semanticSignature(original,'en').includes('neg')||/\b(?:if|unless|than|versus|vs|compared|despite|although|however|may|might|could|would|expected|forecast|between|from|until|before|after|as|while)\b/i.test(original))return null;
+  const parts=[];let from=0;
+  for(const token of tokens){
+    parts.push({text:original.slice(from,token.index),immutable:false},{text:token.value,immutable:true});from=token.index+token.value.length;
+  }
+  parts.push({text:original.slice(from),immutable:false});
+  const count=parts.filter(p=>!p.immutable&&/[a-z]/i.test(p.text)).length;
+  return count>0&&count<=MAX_SEGMENTS?parts:null;
+}
+export async function translateFinancialHeadline(original,translate,{timeout=TITLE_TIMEOUT}={}){
+  const deadline=Date.now()+timeout;
+  const timer=new AbortController();
+  let timeoutId;
+  const timedOut=new Promise((_,reject)=>{timeoutId=setTimeout(()=>{timer.abort();reject(Error('Waktu terjemahan habis'));},timeout);});
+  const call=async text=>{
+    if(Date.now()>=deadline||timer.signal.aborted)throw Error('Waktu terjemahan habis');
+    return Promise.race([translate(text,timer.signal,Math.max(1,deadline-Date.now())),timedOut]);
+  };
+  try {
+    const direct=validateDirectTranslation(original,await call(original));
+    if(direct&&direct!==original)return direct;
+    const parts=segmentsFor(original);if(!parts)return null;
+    const rendered=[];
+    for(const part of parts){
+      if(part.immutable||!/[a-z]/i.test(part.text)){rendered.push(part.text);continue;}
+      const match=part.text.match(/^(\s*)(.*?)(\s*)$/s);
+      const core=match[2];
+      const changed=cleanResult(await call(core));
+      if(!changed||financialParts(changed).length||!preservesKnownDirection(core,changed))return null;
+      rendered.push(match[1]+changed+match[3]);
+    }
+    const result=validateDirectTranslation(original,rendered.join(''));
+    return result&&result!==original?result:null;
+  }catch{return null;}finally{clearTimeout(timeoutId);timer.abort();}
+}
+function cacheKey(item,engine){
+  // Use full source identity and original text for exact matching; no hash collisions.
+  return JSON.stringify([VERSION,engine,item.source,item.publisher||'',item.link||'',item.time||'',stableOriginal(item)]);
+}
+function readCache(storage,now){
+  const raw=read(storage,TRANSLATION_KEY);
+  return Array.isArray(raw)?raw.filter(row=>typeof row?.key==='string'&&typeof row.text==='string'&&['android','browser'].includes(row.engine)&&Number.isFinite(row.at)&&now>=row.at&&now-row.at<MAX_AGE).slice(0,MAX_CACHE):[];
+}
+export function translationPreference(storage=globalThis.localStorage){
+  const raw=read(storage,TRANSLATION_PREF_KEY);
+  return {enabled:raw?.enabled===true,original:raw?.original===true};
+}
+export function saveTranslationPreference(value,storage=globalThis.localStorage){
+  write(storage,TRANSLATION_PREF_KEY,{enabled:value.enabled===true,original:value.original===true});
+}
+function nativeClient(scope){
+  const bridge=scope.AmyNewsTranslation;
+  if(!bridge||typeof bridge.postMessage!=='function')return null;
+  const pending=new Map();
+  let next=0;
+  bridge.onmessage=event=>{
+    try{
+      const response=JSON.parse(event.data),job=pending.get(response.id);
+      if(!job)return;
+      pending.delete(response.id);clearTimeout(job.timeout);
+      response.ok===true?job.resolve(response.value):job.reject(Error(response.error||'Terjemahan tidak tersedia'));
+    }catch{}
+  };
+  function call(op,text,timeoutMs){
+    return new Promise((resolve,reject)=>{
+      const id='news-'+Date.now().toString(36)+'-'+(++next).toString(36);
+      const timeout=setTimeout(()=>{pending.delete(id);reject(Error('Waktu terjemahan habis'));},timeoutMs);
+      pending.set(id,{resolve,reject,timeout});
+      try{bridge.postMessage(JSON.stringify({id,op,text}));}catch(error){clearTimeout(timeout);pending.delete(id);reject(error);}
+    });
+  }
+  return {engine:'android',available:()=>call('status','',5000),create:()=>call('prepare','',120000),translate:(text,signal,timeout)=>call('translate',text,timeout||20000)};
+}
+function browserClient(scope){
+  const T=scope.Translator;
+  if(!T||typeof T.availability!=='function'||typeof T.create!=='function')return null;
+  let translator=null;
+  return {engine:'browser',available:()=>T.availability(LANGUAGE_PAIR),
+    create:async()=>{translator=await T.create(LANGUAGE_PAIR);return 'available';},
+    translate:async (text,signal)=>{
+      if(!translator)throw Error('Terjemahan belum diaktifkan');
+      if(typeof translator.measureInputUsage==='function'&&Number.isFinite(translator.inputQuota)&&await translator.measureInputUsage(text)>translator.inputQuota)throw Error('Judul terlalu panjang');
+      return translator.translate(text,{signal});
+    }
+  };
+}
+
+export class LocalNewsTranslator {
+  constructor({scope=globalThis,storage=scope.localStorage,client=null,clock=Date.now}={}){
+    this.client=client||nativeClient(scope)||browserClient(scope);
+    this.scope=scope;this.storage=storage;this.clock=clock;this.rows=readCache(storage,clock());
+    this.state=this.client?'idle':'unsupported';this.active=0;this.jobs=[];this.pending=new Map();this.failed=new Set();
+    this.preference=translationPreference(storage);
+  }
+  setPreference(patch){this.preference={...this.preference,...patch};saveTranslationPreference(this.preference,this.storage);}
+  cached(item){
+    if(this.preference.original||!translationEligible(item))return null;
+    for(const engine of ['android','browser']){
+      const key=cacheKey(item,engine);
+      const row=this.rows.find(r=>r.key===key&&this.clock()>=r.at&&this.clock()-r.at<MAX_AGE);
+      if(row)return row;
+    }
+    return null;
+  }
+  async initialize(){
+    if(!this.client)return;
+    try{
+      const availability=await this.client.available();
+      if(this.state!=='idle')return;
+      if(availability==='unavailable')this.state='unsupported';
+      else if(availability==='available'&&this.preference.enabled&&!this.preference.original){
+        // A previous opt-in + model already available allows automatic startup.
+        this.state='loading';await this.client.create();this.state='ready';
+      }
+    }catch{if(this.state!=='ready')this.state='idle';}
+  }
+  async enable(){
+    if(!this.client){this.state='unsupported';return false;}
+    if(this.state==='loading')return false;
+    this.setPreference({enabled:true,original:false});this.failed.clear();
+    if(this.state==='ready')return true;
+    // Browser's data saver or known cellular connection should not initiate a download.
+    const connection=this.scope.navigator?.connection;
+    if(this.client.engine==='browser'&&(connection?.saveData||connection?.type==='cellular')){this.state='idle';return false;}
+    this.state='loading';
+    try{await this.client.create();this.state='ready';return true;}
+    catch{this.state='idle';return false;}
+  }
+  translate(item){
+    const cached=this.cached(item);if(cached)return Promise.resolve(cached);
+    if(!translationEligible(item)||this.preference.original||this.state!=='ready'||!this.client)return Promise.resolve(null);
+    const key=cacheKey(item,this.client.engine);
+    if(this.failed.has(key)||this.jobs.length>=30)return Promise.resolve(null);
+    if(this.pending.has(key))return this.pending.get(key);
+    const work=new Promise(resolve=>this.jobs.push({key,item,resolve}));
+    this.pending.set(key,work);this.drain();
+    return work;
+  }
+  drain(){
+    while(this.active<2&&this.jobs.length){
+      const job=this.jobs.shift();this.active++;
+      (async()=>{
+        try{
+          if(this.preference.original)return null;
+          const original=stableOriginal(job.item);
+          const result=await translateFinancialHeadline(original,(text,signal,remaining)=>this.client.translate(text,signal,remaining));
+          if(!result||this.preference.original){this.failed.add(job.key);return null;}
+          const row={key:job.key,text:result,engine:this.client.engine,at:this.clock()};
+          this.rows=[row,...this.rows.filter(r=>r.key!==job.key&&row.at-r.at<MAX_AGE)].slice(0,MAX_CACHE);
+          write(this.storage,TRANSLATION_KEY,this.rows);return row;
+        }catch{this.failed.add(job.key);return null;}
+      })().then(job.resolve).finally(()=>{this.active--;this.pending.delete(job.key);this.drain();});
+    }
+  }
+}

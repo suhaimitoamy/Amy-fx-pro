@@ -87,13 +87,13 @@ function storyId(value){
  for(const c of value){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}
  return 'biq-'+(h>>>0).toString(36);
 }
-export function normalizeBiquoteNews(rows,now=Date.now()){
+export function normalizeBiquoteNews(rows,now=Date.now(),edition=''){
  if(!Array.isArray(rows))throw Error('Kontrak berita Biquote tidak valid');
  const items=rows.flatMap(r=>{
    const time=Date.parse(r?.publishedDate),headline=bounded(r?.title,300),link=safeIntelUrl(r?.url);
    if(!headline||!link||!Number.isFinite(time)||time>now+MINUTE||/hacker news/i.test(text(r.publisher)))return [];
    const iso=new Date(time).toISOString();
-   return [{id:storyId(link+'|'+iso+'|'+headline),title:headline,text:headline,textOriginal:headline,source:INTEL_SOURCE,publisher:bounded(r.publisher,100),time:iso,link,impact:'',provenance:{source:INTEL_SOURCE,link}}];
+   return [{id:storyId(link+'|'+iso+'|'+headline),title:headline,text:headline,textOriginal:headline,source:INTEL_SOURCE,publisher:bounded(r.publisher,100),language:/^[a-z]{2,3}(?:-[a-z0-9]+)*$/i.test(String(r.language||''))?String(r.language).split('-')[0].toLowerCase():'',edition:['en-US','id-ID'].includes(edition)?edition:'',time:iso,link,impact:'',provenance:{source:INTEL_SOURCE,link}}];
  });
  if(rows.length&&!items.length)throw Error('Berita Biquote tidak tersedia');
  return [...new Map(items.map(e=>[e.id,e])).values()].sort((a,b)=>Date.parse(b.time)-Date.parse(a.time));
@@ -115,7 +115,7 @@ export async function loadBiquoteNews({storage=globalThis.localStorage,fetcher=g
      const feeds=await Promise.allSettled(paths.map(async path=>{
        const response=await fetcher(BASE+path,{cache:'no-store',signal:AbortSignal.timeout(12000)});
        if(!response.ok)throw Error('Berita HTTP '+response.status);
-       return normalizeBiquoteNews(await response.json(),now);
+       return normalizeBiquoteNews(await response.json(),now,'en-US');
      }));
      const good=feeds.filter(f=>f.status==='fulfilled'),items=[...new Map(good.flatMap(f=>f.value).map(item=>[item.id,item])).values()].sort((a,b)=>Date.parse(b.time)-Date.parse(a.time)).slice(0,100);
      if(!items.length)throw Error('Berita kosong');

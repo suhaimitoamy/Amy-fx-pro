@@ -24,8 +24,13 @@
       return `${prefix}/apps/academy/index.html`;
     }
 
-    // 2. Inside a Backtest sub-module (Candle Replay / Performa / Latihan) -> return to Backtest tab/hub
-    if (/\/apps\/academy\/trading-practice\/(candle-replay|backtest-history|guided-practice)\.html$/i.test(p)) {
+    // 2. Replay is now reached directly from Beranda. On stack bottom,
+    // do not send it through the old #backtest alias and reopen itself.
+    if (/\/apps\/academy\/trading-practice\/candle-replay\.html$/i.test(p)) {
+      return `${prefix}/index.html#beranda`;
+    }
+    // Performa / Latihan keep their existing Backtest parent.
+    if (/\/apps\/academy\/trading-practice\/(backtest-history|guided-practice)\.html$/i.test(p)) {
       return `${prefix}/index.html#backtest`;
     }
 

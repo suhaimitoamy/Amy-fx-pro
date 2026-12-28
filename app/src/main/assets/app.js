@@ -36,6 +36,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   ];
 
+  // Preserve the established module IDs and routes. Only the Home tile moves.
+  const homeProjects = [
+    { ...practiceItems[0], title: 'Backtest', badge: 'Backtest', icon: 'backtest', desc: '' },
+    ...projects.filter(item => item.id !== 'mapping')
+  ];
+
   function showLoadingOverlay() {
     if (window.AmyFXLoading?.start) {
       window.AmyFXLoading.start({
@@ -173,6 +179,7 @@ document.addEventListener('DOMContentLoaded', () => {
   loadRepoIndicators();
 
   const svgs = {
+    backtest: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7M3 5v6h6"/><path d="m10 8 6 4-6 4z"/></svg>`,
     mapping: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon><line x1="9" y1="3" x2="9" y2="18"></line><line x1="15" y1="6" x2="15" y2="21"></line></svg>`,
     intel: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z"></path><path d="M8 9h8M8 13h5M8 17h8"></path></svg>`,
     journal: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5z"></path><path d="M8 8h8M8 12h8M8 16h5"></path></svg>`,
@@ -203,6 +210,15 @@ document.addEventListener('DOMContentLoaded', () => {
   let disposeHomeCalendar=null;
   let currentRootView = 'beranda';
   let lastMainTab = 'beranda';
+  function paintRootNav(target) {
+    const isVideo = t => t === 'video' || t === 'media';
+    navBtns.forEach(btn => {
+      const match = btn.dataset.target === target || (isVideo(target) && isVideo(btn.dataset.target));
+      btn.classList.toggle('active', Boolean(match));
+      if (match) btn.setAttribute('aria-current', 'page');
+      else btn.removeAttribute('aria-current');
+    });
+  }
   function setActive(target) {
     disposeHomeChart?.();disposeHomeChart=null;
     disposeHomeCalendar?.();disposeHomeCalendar=null;
@@ -212,11 +228,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (target !== 'pengaturan') {
       lastMainTab = target;
     }
-    const isVideo = t => t === 'video' || t === 'media';
-    navBtns.forEach(btn => {
-      const match = btn.dataset.target === target || (isVideo(target) && isVideo(btn.dataset.target));
-      btn.classList.toggle('active', Boolean(match));
-    });
+    paintRootNav(target);
     const gearBtn = document.getElementById('openSettingsBtn');
     if (gearBtn) {
       const isSettings = target === 'pengaturan';
@@ -303,7 +315,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <span class="home-cmd-sub" id="home-cmd-macro-sub">DXY · US10Y · VIX</span>
       </button>
     </section>
-    <div class="section-heading home-menu-heading"><h2>Menu Utama</h2></div><div class="quick-grid slide-up">${projects.map(item => quickCard(item)).join('')}</div>`;
+    <div class="section-heading home-menu-heading"><h2>Menu Utama</h2></div><div class="quick-grid slide-up">${homeProjects.map(item => quickCard(item)).join('')}</div>`;
     if (typeof mainContent.querySelector === 'function') {
       const tfSelect = mainContent.querySelector('#home-chart-tf');
       const tfButtons = Array.from(typeof mainContent.querySelectorAll === 'function' ? mainContent.querySelectorAll('.home-tf-btn') : []);
@@ -3924,6 +3936,18 @@ document.addEventListener('DOMContentLoaded', () => {
   function openProject(id, suffix = '') {
     const project = [...projects, ...practiceItems].find(item => item.id === id);
     if (!project) return;
+    if (id === 'mapping' || id === 'candle-replay') {
+      if (id === 'mapping') paintRootNav('chart');
+      disposeHomeChart?.();
+      disposeHomeChart = null;
+      const restoreRoot = event => {
+        if (!event.persisted) return;
+        window.removeEventListener('pageshow', restoreRoot);
+        if (currentRootView === 'beranda' && !disposeHomeChart) renderHome();
+        else paintRootNav(currentRootView);
+      };
+      window.addEventListener('pageshow', restoreRoot);
+    }
     const recent = readJsonArray('amy_recent_projects').filter(item => item !== id);
     localStorage.setItem('amy_recent_projects', JSON.stringify([id, ...recent].slice(0, 8)));
     if (project.target === 'internal') {
@@ -3936,16 +3960,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function navigate(target, options = {}) {
     if (target === 'beranda') renderHome();
+    if (target === 'chart' || target === 'mapping') {
+      // Reset only an outbound hash before leaving, otherwise returning from
+      // the module would immediately relaunch it. Do not store Chart as a tab.
+      if (['#chart', '#mapping'].includes(String(location.hash || '').toLowerCase())) history.replaceState(null, '', location.pathname + location.search + '#beranda');
+      openProject('mapping');
+    }
     if (target === 'proyek' || target === 'backtest') {
       if (location.hash === '#backtest' || location.hash === '#proyek') history.replaceState(null, '', location.pathname + location.search + '#beranda');
       try {
         if (['backtest','proyek'].includes(localStorage.getItem('amy_root_tab'))) localStorage.setItem('amy_root_tab','beranda');
       } catch (_) {}
-      disposeHomeChart?.();
-      disposeHomeChart = null;
-      window.addEventListener('pageshow', event => {
-        if (event.persisted && currentRootView === 'beranda' && !disposeHomeChart) renderHome();
-      }, { once: true });
       openProject('candle-replay');
     }
     if (target === 'video' || target === 'media' || target === 'koleksi') renderMedia(options);
@@ -4230,6 +4255,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function resolveTabFromHash() {
     const h = String(window.location.hash || '').replace(/^#/, '').toLowerCase();
     if (h === 'backtest' || h === 'proyek') return 'proyek';
+    if (h === 'chart' || h === 'mapping') return 'chart';
     if (h === 'beranda' || h === 'home') return 'beranda';
     if (h === 'video' || h === 'media' || h === 'koleksi') return 'video';
     if (h === 'profil' || h === 'profile' || h === 'market-hours') return 'profil';
@@ -4243,7 +4269,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try { initialTab = localStorage.getItem('amy_root_tab') || initialTab; } catch (_) {}
   }
   if (initialTab === 'koleksi' || initialTab === 'media') initialTab = 'video';
-  navigate(['beranda', 'proyek', 'video', 'media', 'profil', 'pengaturan'].includes(initialTab) ? initialTab : 'beranda');
+  navigate(['beranda', 'proyek', 'backtest', 'chart', 'video', 'media', 'profil', 'pengaturan'].includes(initialTab) ? initialTab : 'beranda');
 
   window.addEventListener('hashchange', () => {
     const nextTab = resolveTabFromHash();

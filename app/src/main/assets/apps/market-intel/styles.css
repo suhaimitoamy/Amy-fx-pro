@@ -260,3 +260,21 @@
  .mi :is(.mi-empty,#news-status){line-height:1.55}
  .mi :is(button,[role=button],summary){min-height:44px!important}
 }
+
+/* Independent source/locale controls: no third-party widget in the Android WebView. */
+.mi-source-picker,.mi-language-row {display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+.mi-source-picker button,.mi-language-row button {font:inherit;font-size:12px;padding:8px 11px;min-height:34px;border:1px solid var(--line,#64748b66);border-radius:9px;color:var(--sub);background:transparent}
+.mi-source-picker button[aria-pressed="true"],.mi-language-row button[aria-pressed="true"] {color:var(--ink);border-color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,transparent)}
+.mi-source-status {display:flex;gap:7px;flex-wrap:wrap;margin:6px 0 10px;color:var(--sub);font-size:11px}
+.mi-source-status>span {display:flex;align-items:center;gap:5px;border:1px solid var(--line,#64748b44);padding:4px 7px;border-radius:7px}
+.mi-sm-source {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding:11px;border:1px solid var(--line,#64748b66);border-radius:12px;margin:8px 0;color:var(--ink)}
+.mi-sm-source strong {display:block;font-size:13px}
+.mi-sm-source small,.mi-language-row>small {color:var(--sub);display:block;font-size:11px;line-height:1.5}
+.mi-sm-source>small,.mi-language-row>small {grid-column:1/-1;flex-basis:100%}
+.mi-sm-source a {color:var(--gold);font-size:12px;white-space:nowrap;display:flex;gap:4px;align-items:center}
+.mi-sm-source a svg {width:14px;height:14px}
+.mi-language-row a {color:var(--gold)}
+.mi-news-provenance {white-space:normal;overflow-wrap:anywhere;font-size:11px!important;color:var(--sub)}
+.mi-translation-badge {display:inline-block;vertical-align:middle;width:160px;max-width:100%;height:auto;margin:2px 4px;border-radius:3px}
+.mi-translation-info {flex-basis:100%;color:var(--sub);font-size:11px;line-height:1.5}
+.mi-translation-info summary {cursor:pointer}

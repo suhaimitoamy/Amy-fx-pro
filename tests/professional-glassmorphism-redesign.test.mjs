@@ -53,7 +53,9 @@ test('home uses the four requested main modules without duplicate access or fabr
   const ids = [...projectsBlock.matchAll(/id:\s*'([^']+)'/g)].map(match => match[1]);
 
   assert.deepEqual(ids, ['mapping', 'intel', 'jurnal', 'academy']);
-  assert.match(app, /projects\.map\(item => quickCard\(item\)\)/);
+  assert.match(app, /homeProjects\.map\(item => quickCard\(item\)\)/);
+  assert.match(app, /\.\.\.practiceItems\[0\], title: 'Backtest'/);
+  assert.match(app, /projects\.filter\(item => item.id !== 'mapping'\)/);
   assert.doesNotMatch(app, /quickCard\(indicator, true\)/);
   assert.doesNotMatch(app, /VIP Member|Lifetime Access|Trader Amy FX|VIP FACILITY/i);
   assert.doesNotMatch(app, /const favorites = \[projects\.find/);

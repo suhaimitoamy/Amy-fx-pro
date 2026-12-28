@@ -136,3 +136,29 @@ test('PWA Journal header and browser back stay inside the GitHub Pages project',
  vm.runInNewContext(guard+'\nhandleAppBack()', {window,URL,closeTopLayerForBack:()=>false,pushBackGuard:()=>{throw Error('Unexpected guard')}});
  assert.equal(location.target,root);
 });
+
+test('PWA Chart and Home Backtest swap targets without changing project route URLs or history',()=>{
+ const root='https://example.test/Amy-fx-pro/';
+ for(const file of ['index.html','assets/index.html']){
+  const html=readFileSync(new URL(url(file)),'utf8');
+  assert.match(html,/data-target="chart"[^>]*aria-label="Chart, buka Mapping Live"[\s\S]*?<span>Chart<\/span>/);
+  assert.doesNotMatch(html,/data-target="proyek"/);
+ }
+ const app=readFileSync(new URL(url('assets/app.js')),'utf8');
+ const block=(from,to)=>app.slice(app.indexOf(from),app.indexOf(to,app.indexOf(from)+from.length));
+ for(const href of [root,root+'assets/index.html']){
+  const baseURI=href.endsWith('/')?root+'assets/':href, assigned=[];
+  const context={URL,document:{baseURI},location:{assign:x=>assigned.push(x)},paintRootNav(){},disposeHomeChart:null,currentRootView:'beranda',window:{addEventListener(){}},readJsonArray:()=>[],localStorage:{setItem(){}}};
+  vm.runInNewContext(block('  const projects = [','  function showLoadingOverlay()')+block('  function openProject(','  function navigate(')+'\nopenProject("mapping");openProject(homeProjects[0].id);',context);
+  assert.deepEqual(assigned,[root+'assets/apps/mapping/index.html',root+'assets/apps/academy/trading-practice/candle-replay.html']);
+ }
+ const nav=readFileSync(new URL(url('assets/apps/shared/amyfx-universal-nav.js')),'utf8');
+ const pathname='/Amy-fx-pro/assets/apps/academy/trading-practice/candle-replay.html';
+ const context={window:{location:{pathname}},URL,setTimeout(){},setInterval(){}};
+ vm.runInNewContext(nav,context);
+ const {resolveBackStep,getParentFallbackUrl}=context.window.AmyUniversalNav;
+ assert.equal(getParentFallbackUrl(pathname,'',''),'/Amy-fx-pro/assets/index.html#beranda');
+ const back=resolveBackStep({pathname,historyLength:2,referrer:root,origin:'https://example.test'});
+ assert.equal(back.action,'history-back');
+ assert.equal(back.targetUrl,'/Amy-fx-pro/assets/index.html#beranda');
+});

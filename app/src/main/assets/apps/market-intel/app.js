@@ -13,6 +13,11 @@ let newsFetchSequence = 0;
 let isCalendarLive = false;
 let latestNewsItems = [];
 let currentNewsFilter = 'gold';
+let currentNewsSource = 'all';
+let newsSources, translationTools, newsTranslator, newsObserver;
+let localizedNewsItems=[], localizedNewsQueued=null, localizedNewsAt=0, localizedNewsOnline=false,localizedNewsPartial=false;
+let translationMessage='';
+const NEWS_EDITION_REFRESH = 5 * 60 * 1000;
 let calendarEvents = [];
 let currentCalendarFilter = 'gold';
 
@@ -343,7 +348,7 @@ const dateLine = date => `${model.dayLabel(Date.parse(date))} · ${model.wita(Da
 const artwork = art => `<span aria-hidden="true" class="mi-art ${art}"></span>`;
 const labelImpact = ev => ({ high: 'Tinggi', medium: 'Sedang', low: 'Rendah', holiday: 'Libur' }[ev.impact] || 'Lainnya');
 const eventById = id => calendarEvents.find(ev => ev.id === id);
-const article = id => [...latestNewsItems, ...saved].find(item => newsId(item) === id);
+const article = id => [...latestNewsItems, ...localizedNewsItems, ...saved].find(item => newsId(item) === id);
 const isSaved = id => saved.some(n => newsId(n) === id);
 
 function stored(key) {
@@ -654,17 +659,18 @@ function storySheet(item) {
   const links = calendarEvents.filter(ev => model.related(ev, [item]).length)
     .sort((a,b) => Math.abs(Date.parse(a.date) - Date.parse(item.time)) - Math.abs(Date.parse(b.date) - Date.parse(item.time)));
   const ev = links[0];
-  const lines = item.text.split(/\n+/);
+  const lines = newsDisplayText(item).split(/\n+/);
   const headline = lines.shift();
   if (headline.length > 115) {
     lines.unshift(headline);
   }
   const context = computeCompass();
-  return `<h3>${escapeHtml(headline.length > 115 ? truncate(headline,95) : headline)}</h3><p>${icon('clock')} ${dateLine(item.time)}</p>
+  return `<h3 lang="${newsDisplayLang(item)}">${escapeHtml(headline.length > 115 ? truncate(headline,95) : headline)}</h3><p>${icon('clock')} ${dateLine(item.time)}</p>
     ${lines.map(line => `<p>${escapeHtml(line)}</p>`).join('')}
+    <p class="mi-news-provenance">${escapeHtml(newsSourceName(item))} · ${escapeHtml(newsDisplayLanguage(item))} ${newsBrand(item,true)}</p>
     <h4>Konteks XAU/USD sekarang</h4><p>${reasoning(context)}</p>
-    ${item.textOriginal && item.textOriginal !== item.text ? `<details><summary>Lihat teks asli</summary><p>${escapeHtml(item.textOriginal)}</p></details>` : ''}
-    ${item.link ? `<a class="mi-row" href="${escapeHtml(item.link)}" rel="noopener noreferrer" aria-label="Buka artikel">${icon('external')}</a>` : ''}
+    ${item.textOriginal && item.textOriginal !== newsDisplayText(item) ? `<details><summary>Lihat teks asli</summary><p>${escapeHtml(item.textOriginal)}</p></details>` : ''}
+    ${item.link ? `<a class="mi-row" href="${escapeHtml(item.link)}" rel="noopener noreferrer" aria-label="Buka artikel">Baca sumber asli ${icon('external')}</a>` : ''}
     ${ev ? primary('event', `${ev.title} · ${dateLine(ev.date)}`, ev.id,'calendar') : primary('compass', 'Buka Kompas')}`;
 }
 
@@ -716,13 +722,13 @@ function searchItems(value) {
   openSheet.query = value;
   const q = model.terms(value).toLowerCase();
   const found = q ? calendarEvents.filter(ev => (ev.title + ' ' + ev.country + ' ' + model.topic(ev.title)).toLowerCase().includes(q)) : [];
-  const feed = q ? [...new Map([...saved,...latestNewsItems].map(n => [newsId(n),n])).values()]
-    .filter(n => (n.text + ' ' + n.textOriginal).toLowerCase().includes(q)) : [];
+  const feed = q ? combinedNews(saved,latestNewsItems,localizedNewsItems)
+    .filter(n => (newsDisplayText(n) + ' ' + n.textOriginal).toLowerCase().includes(q)) : [];
   const factors = Object.entries(factorInfo).filter(([, names]) => q && names.slice(0,2).join(' ').toLowerCase().includes(q));
   byId('mi-results').innerHTML = !q ? empty('Cari berita, agenda ekonomi atau penggerak emas.') :
     factors.map(([key,[name,title]]) => `<button class="mi-row" ${attr('factor',key)}>${name} · ${title}${icon('next')}</button>`).join('') +
     found.map(ev => `<button class="mi-row" ${attr('event',ev.id)}><span>${escapeHtml(ev.title)}<small>${escapeHtml(ev.country)} · ${dateLine(ev.date)}</small></span>${icon('next')}</button>`).join('') +
-    feed.map(n => `<button class="mi-row" ${attr('story',newsId(n))}><span>${escapeHtml(truncate(n.text,105))}<small>${dateLine(n.time)}</small></span>${icon('next')}</button>`).join('') || empty('Tidak ada hasil.');
+    feed.map(n => `<button class="mi-row" ${attr('story',newsId(n))}><span>${escapeHtml(truncate(newsDisplayText(n),105))}<small>${dateLine(n.time)} · ${escapeHtml(newsDisplayLanguage(n))} ${newsBrand(n)}</small></span>${icon('next')}</button>`).join('') || empty('Tidak ada hasil.');
 }
 
 function showSheet(type, id) {
@@ -743,6 +749,7 @@ function showSheet(type, id) {
   }
   if (type === 'factor' || type === 'basis') kompas = computeCompass();
   renderSheet(true);
+  if (item) translateVisibleNews(item);
   if (['story','factor','basis'].includes(type)) refresh();
 }
 
@@ -788,6 +795,7 @@ function routeNews() {
 
 function setNewsFilter(filter) {
   currentNewsFilter = filter;
+  if(currentNewsSource==='sm')currentNewsSource='all';
   renderNews();
   window.scrollTo(0, 0);
 }
@@ -825,8 +833,18 @@ function bind() {
     switch (action) {
       case 'refresh': refresh(true); break;
       case 'news-filter': setNewsFilter(value); break;
+      case 'news-source':
+        if(['all','biquote','sm'].includes(value)){currentNewsSource=value;renderNews();window.scrollTo(0,0);refresh();}
+        break;
+      case 'news-translate': enableNewsTranslation(); break;
+      case 'news-language':
+        if(newsTranslator){newsTranslator.setPreference({original:value==='original'});renderNews();if(openSheet?.type==='story')renderSheet();}
+        break;
       case 'saved': setNewsFilter(currentNewsFilter === 'saved' ? 'gold' : 'saved'); break;
-      case 'new': latestNewsItems = queued || latestNewsItems; queued = null; setNewsFilter(currentNewsFilter); break;
+      case 'new':
+        latestNewsItems=queued||latestNewsItems; queued=null;
+        localizedNewsItems=localizedNewsQueued||localizedNewsItems; localizedNewsQueued=null;
+        setNewsFilter(currentNewsFilter); break;
       case 'bookmark': {
         const item = article(value) || openSheet?.item;
         if (!item) break;
@@ -960,6 +978,20 @@ function loadNews() {
   });
 }
 
+function loadLocalizedNews() {
+  return request('news-id', async()=>{
+    const data=await newsSources.loadIndonesianNews().catch(()=>({state:'failed',items:[],fetchedAt:localizedNewsAt}));
+    localizedNewsOnline=data.state==='ready';
+    localizedNewsPartial=data.partial===true;
+    localizedNewsAt=Number(data.fetchedAt)||0;
+    if(!localizedNewsOnline||!Array.isArray(data.items))return;
+    const next=data.items.map(prepareNewsItem);
+    const newIds=next.some(n=>!localizedNewsItems.some(old=>newsId(old)===newsId(n)));
+    if(localizedNewsItems.length&&newIds&&(openSheet||currentTab==='news'&&window.scrollY>64))localizedNewsQueued=next;
+    else {localizedNewsItems=next;localizedNewsQueued=null;}
+  });
+}
+
 function loadCalendar() {
   return request('calendar', async () => {
     calendarPending=true;
@@ -980,6 +1012,7 @@ function refresh(force = false) {
   const due = (key, age) => force || Date.now() - (lastAttempt[key] || 0) >= age;
   const near = calendarEvents.some(ev => ev.country === 'USD' && ev.impact === 'high' && (!ev.timeMode||ev.timeMode==='exact') && Math.abs(Date.parse(ev.date) - Date.now()) <= 30 * minute);
   if (due('news', REFRESH_INTERVAL)) loadNews();
+  if(newsSources&&currentTab==='news'&&currentNewsSource!=='sm'&&due('news-id',NEWS_EDITION_REFRESH))loadLocalizedNews();
   const freshCalendarCache = calendarAt > 0 && Date.now() - calendarAt < 15 * minute;
   if (due('calendar', near || (!isCalendarLive && !freshCalendarCache) ? minute : 15 * minute)) loadCalendar();
   if ((currentTab === 'sentiment' || ['factor','story','basis'].includes(openSheet?.type)) && due('macro', minute)) {
@@ -1026,6 +1059,17 @@ function visibility() {
 document.addEventListener('DOMContentLoaded', async () => {
   try {
     [model,intel] = await Promise.all([import('./intel-model.js'),import('../shared/biquote-intel.js')]);
+    // Optional modules cannot prevent the released Biquote news/calendar from
+    // mounting if one asset is unavailable during a PWA cache transition.
+    const extensions=await Promise.allSettled([import('./news-sources.js'),import('./news-translation.js')]);
+    newsSources=extensions[0].status==='fulfilled'?extensions[0].value:null;
+    translationTools=extensions[1].status==='fulfilled'?extensions[1].value:null;
+    if(translationTools)try{newsTranslator=new translationTools.LocalNewsTranslator();}catch{}
+    const localEdition=newsSources?.readIndonesianNews(localStorage);
+    localizedNewsItems=Array.isArray(localEdition?.items)?localEdition.items.filter(Boolean).map(prepareNewsItem):[];
+    localizedNewsAt=Number(localEdition?.fetchedAt)||0;
+    localizedNewsPartial=localEdition?.partial===true;
+    if(localizedNewsAt)lastAttempt['news-id']=localizedNewsAt;
     const cache = intel.readBiquoteCalendar(localStorage);
     const history=stored(RELEASE_CACHE_KEY);
     const past=model.calendarRows(Array.isArray(history?.events)?history.events.filter(e=>e.source==='biquote'):[]);
@@ -1050,6 +1094,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.addEventListener('visibilitychange', visibility);
     visibility();
     paint();
+    // Cached translations are available immediately. Resume an opted-in, ready
+    // device model without downloading on a cold page load.
+    newsTranslator?.initialize().then(()=>{if(currentTab==='news')renderNews();}).catch(()=>{});
   } catch (err) {
     byId('mi-notice').textContent = 'Market Intel gagal dimuat. Buka ulang halaman.';
     console.error(err);
@@ -1069,36 +1116,147 @@ function spotlight(news) {
   if (!event && !item) return '';
   const category = event ? 'event' : classifyNewsCategory(item).cls;
   const art = ({ 'cat-gold':'gold','cat-geo':'globe','cat-energy':'globe','cat-global':'globe','cat-macro':'coins' })[category] || 'capitol';
-  const title = event ? event.title + (event.actual && Date.parse(event.date) <= now ? ' · ' + event.actual : '') : item.text;
+  const title = event ? event.title + (event.actual && Date.parse(event.date) <= now ? ' · ' + event.actual : '') : newsDisplayText(item);
   const caption = event ? 'Rilis ' + dateLine(event.date) : dateLine(item.time);
   const bookmark = event ? '' : `<button class="mi-bookmark" ${attr('bookmark',newsId(item))} aria-label="Simpan sorotan" aria-pressed="${isSaved(newsId(item))}">${icon('saved', isSaved(newsId(item)))}</button>`;
   return `<div class="mi-feature"><button class="mi-hero mi-news" ${event ? attr('event',event.id) : attr('story',newsId(item))}>
     ${artwork(art)}<span class="mi-kicker">${icon('diamond',true)} Sorotan</span>
-    <strong class="mi-title">${escapeHtml(title)}</strong>
-    <span class="mi-summary">${caption}</span>${cta(event ? 'Lihat agenda' : 'Baca berita')}</button>${bookmark}</div>`;
+    <strong class="mi-title"${event?'':' data-news-title="'+escapeHtml(newsId(item))+'" lang="'+newsDisplayLang(item)+'"'}>${escapeHtml(title)}</strong>
+    <span class="mi-summary">${caption}${event?'':' · '+escapeHtml(newsSourceName(item))+' · <span data-news-lang="'+escapeHtml(newsId(item))+'">'+escapeHtml(newsDisplayLanguage(item))+'</span><span data-news-brand="'+escapeHtml(newsId(item))+'">'+newsBrand(item)+'</span>'}</span>${cta(event ? 'Lihat agenda' : 'Baca berita')}</button>${bookmark}</div>`;
 }
 
+function combinedNews(...feeds) {
+  return newsSources?newsSources.mergeNewsItems(...feeds):feeds.flat();
+}
+function newsSourceName(item) {
+  if(item.source==='biquote')return ['Biquote',item.publisher].filter(Boolean).join(' · ');
+  return 'Arsip sumber asli';
+}
+function newsDisplayText(item) {
+  return newsTranslator?.cached(item)?.text || item.textOriginal || item.text || '';
+}
+function newsDisplayLanguage(item) {
+  const translated=newsTranslator?.cached(item);
+  if(translated)return translated.engine==='android'?'Terjemahan otomatis · Google Translate':'Terjemahan otomatis · Browser';
+  if(item.language==='id')return 'Bahasa Indonesia · asli';
+  if(item.language==='en')return 'Bahasa Inggris · asli';
+  if(!item.language&&item.edition==='id-ID')return 'Edisi Indonesia · teks asli';
+  if(!item.language&&item.edition==='en-US')return 'Edisi Inggris · teks asli';
+  return 'Bahasa sumber · asli';
+}
+function newsDisplayLang(item) {
+  return newsTranslator?.cached(item)?'id-x-mtfrom-en':item.language==='id'?'id':item.language==='en'?'en':'und';
+}
+// Official, complete full-colour attribution sample from Google's Translation
+// attribution documentation, bundled locally; never fetch a logo at runtime.
+function googleTranslationBadge(){
+  return '<img class="mi-translation-badge" src="./powered-by-google-translate.png" alt="Powered by Google Translate" width="213" height="45">';
+}
+function newsBrand(item,linked=false){
+  if(newsTranslator?.cached(item)?.engine!=='android')return '';
+  return linked?'<a href="https://translate.google.com/" rel="noopener noreferrer">'+googleTranslationBadge()+'</a>':googleTranslationBadge();
+}
+function newsSourceStatus(ts,online,key,partial=false){
+  if(!ts)return `<small class="km-sync tone-offline">${inflight.has(key)?'Memuat…':'Belum tersedia'}</small>`;
+  if(partial&&online)return `<small class="km-sync tone-cache">Sebagian · ${model.wita(ts)}</small>`;
+  return syncBadge(ts,online);
+}
+function sourceControls() {
+  const sources=[['all','Semua sumber'],['biquote','Biquote'],['sm','SM News']];
+  const pref=newsTranslator?.preference, state=newsTranslator?.state||'unsupported';
+  const buttonLabel=newsTranslator?.client?.engine==='android'?'Terjemahkan dengan Google Translate':'Aktifkan terjemahan perangkat';
+  const ready=state==='ready';
+  const controls=currentNewsSource==='sm'?'':`<div class="mi-language-row">
+    <button ${attr('news-language','indonesia')} aria-pressed="${!pref?.original}">Indonesia</button>
+    <button ${attr('news-language','original')} aria-pressed="${!!pref?.original}">Bahasa asli</button>
+    ${!ready&&state!=='unsupported'?`<button ${attr('news-translate')} ${state==='loading'?'disabled':''}>${state==='loading'?'Menyiapkan…':buttonLabel}</button>`:''}
+    <small class="mi-news-lang-help">${escapeHtml(translationMessage||(state==='unsupported'?'Penerjemah perangkat belum didukung; berita edisi Indonesia dan teks asli tetap tersedia.':ready?'Terjemahan lokal aktif · teks asli selalu tersedia.':'Model bahasa diunduh sekali; gunakan Wi-Fi. Judul asli tetap tersedia.'))}</small>
+    ${newsTranslator?.client?.engine==='android'?`<details class="mi-translation-info"><summary>Informasi terjemahan lokal Google</summary>
+      <a href="https://translate.google.com/" rel="noopener noreferrer">${googleTranslationBadge()}</a>
+      <small>Terjemahan otomatis dapat keliru. Teks asli adalah rujukan resmi. Google menyangkal seluruh jaminan terkait terjemahan, termasuk akurasi, keandalan, kelayakan diperdagangkan, kesesuaian untuk tujuan tertentu, serta tidak adanya pelanggaran hak.</small>
+      <small lang="en">This service may contain translations powered by Google. Google disclaims all warranties related to the translations, express or implied, including any warranties of accuracy, reliability, and any implied warranties of merchantability, fitness for a particular purpose and noninfringement.</small></details>`:''}
+  </div>`;
+  const biquote=currentNewsSource==='sm'?'':`<div class="mi-source-status"><span>Biquote · Global ${newsSourceStatus(lastSync,newsOnline,'news')}</span><span>Biquote · Edisi Indonesia ${newsSourceStatus(localizedNewsAt,localizedNewsOnline,'news-id',localizedNewsPartial)}</span></div>`;
+  const sm=currentNewsSource==='biquote'?'':`<div class="mi-sm-source"><span><strong>SM News · Telegram</strong><small>Sumber langsung · baca publikasi terbaru di kanal asli. Tidak tercampur dengan urutan Biquote.</small></span>
+    <a href="${newsSources?.SM_NEWS_LINK||'https://t.me/s/SM_News_24h'}" rel="noopener noreferrer">Buka berita ${icon('external')}</a>
+    <small>Sinkron dalam aplikasi belum tersedia · tanpa duplikasi postingan atau perkiraan waktu.</small></div>`;
+  return `<div role="group" aria-label="Sumber berita" class="mi-source-picker">${sources.map(([id,label])=>`<button ${attr('news-source',id)} aria-pressed="${currentNewsSource===id}">${label}</button>`).join('')}</div>${biquote}${sm}${controls}`;
+}
+async function enableNewsTranslation() {
+  if(!newsTranslator)return;
+  translationMessage='';const job=newsTranslator.enable();renderNews();
+  const ready=await job;
+  translationMessage=ready?'Terjemahan lokal aktif.':'Model belum siap atau jaringan tidak mendukung. Gunakan Wi-Fi, lalu coba lagi; berita asli tetap tampil.';
+  if(currentTab==='news')renderNews();
+}
+function applyNewsTranslation(item,row) {
+  if(!row||newsTranslator?.preference.original)return;
+  const id=newsId(item);
+  document.querySelectorAll('[data-news-title]').forEach(el=>{
+    if(el.dataset.newsTitle===id){el.textContent=newsDisplayText(item);el.lang=newsDisplayLang(item);}
+  });
+  document.querySelectorAll('[data-news-lang]').forEach(el=>{
+    if(el.dataset.newsLang===id)el.textContent=newsDisplayLanguage(item);
+  });
+  document.querySelectorAll('[data-news-brand]').forEach(el=>{
+    if(el.dataset.newsBrand===id)el.innerHTML=newsBrand(item);
+  });
+  if(openSheet?.type==='story'&&openSheet.id===id)renderSheet();
+}
+function translateVisibleNews(item) {
+  if(!newsTranslator||currentTab!=='news'||newsTranslator.preference.original)return;
+  if(newsTranslator.cached(item))return;
+  newsTranslator.translate(item).then(row=>applyNewsTranslation(item,row));
+}
+function observeVisibleNews(items) {
+  newsObserver?.disconnect();newsObserver=null;
+  if(newsTranslator?.state!=='ready'||newsTranslator.preference.original)return;
+  // Translate first visible titles and then lazily enqueue as the reader scrolls.
+  const byArticleId=new Map(items.map(item=>[newsId(item),item]));
+  if(typeof IntersectionObserver==='function'){
+    newsObserver=new IntersectionObserver(entries=>{
+      for(const entry of entries)if(entry.isIntersecting){
+        const item=byArticleId.get(entry.target.dataset.newsTitle);
+        if(item)translateVisibleNews(item);
+        newsObserver?.unobserve(entry.target);
+      }
+    },{rootMargin:'100px'});
+    document.querySelectorAll('[data-news-title]').forEach(el=>newsObserver.observe(el));
+  }else items.slice(0,10).forEach(translateVisibleNews);
+}
 function renderNews() {
-  const mode = currentNewsFilter;
-  const items = mode === 'saved' ? saved : latestNewsItems.filter(n => mode === 'all' || (mode === 'gold' ? n.relevant : n.impact === 'high'));
-  const groups = new Map();
-  for (const item of model.distinctStories(items)) {
-    const key = model.dayKey(Date.parse(item.time));
-    if (!groups.has(key)) groups.set(key, []);
+  const mode=currentNewsFilter;
+  const list=mode==='saved'?saved:combinedNews(latestNewsItems,localizedNewsItems);
+  const items=list.filter(n=>(currentNewsSource!=='biquote'||n.source==='biquote')&&(mode==='saved'||mode==='all'||(mode==='gold'?n.relevant:n.impact==='high')));
+  const controls=byId('news-source-controls');if(controls)controls.innerHTML=sourceControls();
+  byId('news-status').hidden=currentNewsSource==='sm';
+  if(currentNewsSource==='sm'){
+    newsObserver?.disconnect();newsObserver=null;
+    byId('mi-notice').innerHTML='';
+    byId('news-list').innerHTML='';
+    return;
+  }
+  const groups=new Map();
+  for(const item of combinedNews(items)){
+    const key=model.dayKey(Date.parse(item.time));
+    if(!groups.has(key))groups.set(key,[]);
     groups.get(key).push(item);
   }
-  const count = queued?.filter(n => !latestNewsItems.some(old => newsId(n) === newsId(old))).length || 0;
-  byId('mi-notice').innerHTML = count ? `<button ${attr('new')}>${count} berita baru ↑</button>` : '';
-  const html = [...groups.entries()].sort(([a],[b]) => b-a).map(([day, group], index) =>
-    `<div class="mi-sub"><h2>${dayTitle(day)}</h2>${!index && mode !== 'saved' ? syncBadge(lastSync, newsOnline) : ''}</div>
-    <div class="mi-timeline">${group.map(item => {
-      const id = newsId(item);
-      return `<button class="mi-row mi-article ${read.includes(id) ? 'seen' : ''}" data-news-id="${escapeHtml(id)}" ${attr('story',id)}>
-        <span class="mi-grow"><small>${model.wita(Date.parse(item.time))} &nbsp;·&nbsp; ${classifyNewsCategory(item).label} ${isSaved(id) ? icon('saved',true) : ''}</small>
-        <b>${escapeHtml(item.text)}</b></span>${icon('next')}</button>`;
+  const seenIds=new Set(combinedNews(latestNewsItems,localizedNewsItems).map(newsId));
+  const count=combinedNews(queued||[],localizedNewsQueued||[]).filter(n=>!seenIds.has(newsId(n))).length;
+  byId('mi-notice').innerHTML=count?`<button ${attr('new')}>${count} berita baru ↑</button>`:'';
+  const html=[...groups.entries()].sort(([a],[b])=>b-a).map(([day,group])=>
+    `<div class="mi-sub"><h2>${dayTitle(day)}</h2></div>
+    <div class="mi-timeline">${group.map(item=>{
+      const id=newsId(item);
+      return `<button class="mi-row mi-article ${read.includes(id)?'seen':''}" data-news-id="${escapeHtml(id)}" ${attr('story',id)}>
+        <span class="mi-grow"><small>${model.wita(Date.parse(item.time))} &nbsp;·&nbsp; ${classifyNewsCategory(item).label} ${isSaved(id)?icon('saved',true):''}</small>
+        <b data-news-title="${escapeHtml(id)}" lang="${newsDisplayLang(item)}">${escapeHtml(newsDisplayText(item))}</b>
+        <small class="mi-news-provenance">${escapeHtml(newsSourceName(item))} · <span data-news-lang="${escapeHtml(id)}">${escapeHtml(newsDisplayLanguage(item))}</span><span data-news-brand="${escapeHtml(id)}">${newsBrand(item)}</span></small></span>${icon('next')}</button>`;
     }).join('')}</div>`).join('');
   const oldOnly=mode!=='saved'&&items.length&&!items.some(n=>Date.parse(n.time)<=Date.now()&&Date.now()-Date.parse(n.time)<=86400000);
-  byId('news-list').innerHTML = (mode === 'saved' ? '' : spotlight(items)) + (oldOnly?'<div class="mi-warn">Belum ada berita baru dalam 24 jam pada filter ini. Berikut arsip yang tersedia.</div>':'') +
-    filters('news-filter', mode, [['gold','Fokus Gold'],['high','Penting'],['all','Semua']], 'saved','Berita tersimpan') +
-    (html || empty(mode === 'saved' ? 'Belum ada berita tersimpan.' : !latestNewsItems.length && inflight.has('news') ? 'Memuat berita…' : 'Tidak ada berita di filter ini.'));
+  byId('news-list').innerHTML=(mode==='saved'?'':spotlight(items))+(oldOnly?'<div class="mi-warn">Belum ada berita baru dalam 24 jam pada filter ini. Berikut arsip yang tersedia.</div>':'')+
+    filters('news-filter',mode,[['gold','Fokus Gold'],['high','Penting'],['all','Semua']], 'saved','Berita tersimpan')+
+    (html||empty(mode==='saved'?'Belum ada berita tersimpan.':!items.length&&(inflight.has('news')||inflight.has('news-id'))?'Memuat berita…':'Tidak ada berita di filter ini.'));
+  observeVisibleNews(items);
 }

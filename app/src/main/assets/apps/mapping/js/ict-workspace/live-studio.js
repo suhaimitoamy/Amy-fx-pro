@@ -131,7 +131,7 @@ export function mountLiveStudio(view){
   const frames=new LiveFrames(storage,{contextOnly:true}),hits=[];
   let visit=null,autoM5=read('autoM5',true),frame,targetMode=false,tf='M15',selected=null,tab='frame',sheet=null,focus=false,base,px,fresh=false,tools,notifier,origin;
   const header=node('rs-header',`<div class="lv-pair">
-    <div><i></i>Emas / Dolar AS · <span id="lv-interval">15m</span></div>
+    <div aria-current="page" aria-label="Chart Emas / Dolar AS"><i></i>Chart · XAU/USD · <span id="lv-interval">15m</span></div>
     <div class="lv-ticker"><span id="lv-move"></span><span id="lv-feed">Memuat</span></div></div>`);
   const ribbon=node('lv-ribbon',button('map','Buka Mapping Live',svg('map')+
     '<b>Mapping</b><span id="lv-state">Memuat</span>'+svg('next')));
