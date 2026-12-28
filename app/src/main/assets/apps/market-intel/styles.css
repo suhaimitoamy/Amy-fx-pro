@@ -253,3 +253,10 @@
   @media (max-height:530px) {.mi .mi-header {position:static!important}}
   @media (prefers-reduced-motion:reduce) {.mi * {animation:none!important;transition:none!important}}
 }
+
+@layer intel {
+ body.amyfx-module--intel{--sub:var(--lg-muted);--gold:var(--lg-accent);--panel:var(--lg-solid);--pane:var(--lg-glass);--line:var(--lg-line);--mint:var(--lg-buy);--red:var(--lg-sell);background:var(--lg-aurora),var(--lg-bg)!important}
+ .mi .mi-title{font-weight:650!important;line-height:1.22!important;letter-spacing:-.025em!important;text-transform:none!important}
+ .mi :is(.mi-empty,#news-status){line-height:1.55}
+ .mi :is(button,[role=button],summary){min-height:44px!important}
+}

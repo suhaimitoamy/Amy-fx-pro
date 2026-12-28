@@ -117,7 +117,10 @@ export function renderMap(input,manual,newsNote){
   text('lm-bias',s.regime.label+' · '+s.phase.name);
   $('lm-bias').dataset.tone='';
   text('lm-status',d.stage);$('lm-status').dataset.tone='';
-  text('map-story',d.reason);
+  text('map-story',d.fresh?d.reason:'Menunggu data terbaru');
+  const healthDetail=$('map-story-detail');
+  if(healthDetail)healthDetail.hidden=!!d.fresh;
+  text('map-story-detail-reason',d.reason||'Data candle belum siap.');
   const z=d.fresh?s.poi:null;
   $('nav-levels').hidden=!z;
   text('nav-area-label','Area potensi M15');

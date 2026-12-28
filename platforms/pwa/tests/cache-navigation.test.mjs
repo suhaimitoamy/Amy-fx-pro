@@ -56,6 +56,8 @@ test('unknown page stays 404; update manifest and API/auth are not served by pub
  assert.equal(w.get('assets/app.js',{destination:'script',headers:new Headers({Authorization:'Bearer fixture'})}),undefined);
  await w.get('https://amy-fx.vercel.app/api/live-price');
  assert.equal(w.calls.at(-1).url,'https://amy-fx.vercel.app/api/live-price');
+ await w.get('https://amy-live-broker.suhaimitoamy.workers.dev/api/amy-live-status');
+ assert.equal(w.calls.at(-1).url,'https://amy-live-broker.suhaimitoamy.workers.dev/api/amy-live-status');
  assert.equal(w.buckets.size,0);
 });
 test('build has no fullscreen navigation spinner and restored history clears loading',()=>{

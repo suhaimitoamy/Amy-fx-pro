@@ -31,7 +31,8 @@
   const item=(path,id,title,sub='',active=false)=>`<${path.startsWith('!')?'button':'a'} class="item${active?' activeRow':''}" ${jump(path)}>
     ${id}<span class="fill"><b>${title}</b>${sub?'<small>'+sub+'</small>':''}</span>${icon('next')}</${path.startsWith('!')?'button':'a'}>`;
   const num=(v,ok,active)=>`<span class="number ${ok?'done good':active?'gold':''}">${ok?icon('check'):pad(v)}</span>`;
-  const mentor=(name,text)=>`<aside class="mentor">${icon('focus')}<div><strong>${name}</strong><p>${esc(text)}</p></div></aside>`;
+  const previewText=text=>String(text??'').replace(/^\s*>\s*/,'').trim();
+  const mentor=(name,text)=>`<aside class="mentor">${icon('focus')}<div><strong>${name}</strong><p>${esc(previewText(text))}</p></div></aside>`;
   const message=msg=>{$('footer').textContent=msg};
   function save(){
     clearTimeout(saveTimer);
@@ -124,7 +125,7 @@
       ${!t.read&&!t.quizActive&&!finished?'<p>'+esc(c.parts[part-1].label)+'</p>':''}
       ${activity?'<a class="action primary" href="'+esc(activity[0])+'">'+activity[1]+icon('arrow')+'</a>':finished?link('tamat','Lihat hasil akhir'):link(path,title+icon('arrow'))}</section>
       ${activity?item(path,icon('book'),title,esc(c.title)):''}
-      ${mentor(finished?'Latihan berikutnya':'Fokus kita',finished?'Periksa kembali kesalahan yang masih muncul di latihan chart.':c.goal)}
+      ${finished||previewText(c.goal)!==previewText(c.parts[part-1]?.label)?mentor(finished?'Latihan berikutnya':'Fokus kita',finished?'Periksa kembali kesalahan yang masih muncul di latihan chart.':c.goal):''}
       ${finished?item('praktik',icon('chart'),'Latihan mandiri'):item('isi/'+c.n,icon('layers'),'Setelah ini',after+' · '+label(c))}
       ${item('jalur',icon('path'),'Jalur belajar',total+' dari 78 bab selesai · 10 level')}
       ${item('!saved',icon('mark'),'Tersimpan','Penanda dan catatan')}`;

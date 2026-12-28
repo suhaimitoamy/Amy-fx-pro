@@ -1,0 +1,31 @@
+name: Amy Live Native Compile Validation
+on:
+  push:
+    branches: [validation/amy-live-native-20261228]
+permissions:
+  contents: read
+concurrency:
+  group: amy-live-native-validation
+  cancel-in-progress: true
+jobs:
+  compile-debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4.0.4
+      - name: Install required Android SDK packages
+        run: sdkmanager "platforms;android-35" "build-tools;34.0.0" "build-tools;35.0.0"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compile Kotlin and build debug APK without release signing or publishing
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :app:compileDebugKotlin :app:assembleDebug --no-daemon --no-configuration-cache --stacktrace

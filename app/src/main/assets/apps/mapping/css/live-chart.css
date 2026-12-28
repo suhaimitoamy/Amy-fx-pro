@@ -134,3 +134,11 @@
     .lv-active .rs-sheet {max-height:96%}
   }
 }
+
+@layer live {
+ .lv-active #app {--accent:var(--lg-accent,#f2cc93);--weak:var(--lg-muted,#bbc3d1);--edge:var(--lg-line,#273140)}
+ .lv-active .lv-zone{min-height:44px!important;border-radius:12px!important}
+ .lv-active #lv-other-zones summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--ink)}
+ .lv-active #lv-other-zones[open] summary{margin-bottom:6px}
+ .lv-active .rs-header button{width:44px!important}
+}

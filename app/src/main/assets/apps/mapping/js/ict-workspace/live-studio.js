@@ -35,7 +35,24 @@ const row=(name,value)=>`<div class="lv-row"><span>${name}</span><strong>${value
 const pill=(dir,label)=>`<span class="lv-tone" data-dir="${dir}">${label}</span>`;
 const band=z=>price(z.lo)+' – '+price(z.hi);
 
-function describe(v,selected){
+export function groupDisplayZones(zones,quote,selected){
+  const all=Array.isArray(zones)?zones:[];
+  const active=all.filter(z=>z.status!=='Termitigasi');
+  const inside=[],above=[],below=[],unknown=[];
+  for(const z of active){
+    if(!Number.isFinite(quote)||!Number.isFinite(z.lo)||!Number.isFinite(z.hi))unknown.push(z);
+    else if(quote>=z.lo&&quote<=z.hi)inside.push(z);
+    else if(z.lo>quote)above.push(z);else below.push(z);
+  }
+  const nearest=(rows,distance)=>rows.slice().sort((a,b)=>distance(a)-distance(b))[0];
+  const visible=[nearest(inside,z=>Math.abs((z.lo+z.hi)/2-quote)),nearest(above,z=>z.lo-quote),nearest(below,z=>quote-z.hi),unknown[0]].filter(Boolean);
+  const picked=all.find(z=>zoneKey(z)===selected);
+  if(picked&&!visible.includes(picked))visible.push(picked);
+  const other=all.filter(z=>!visible.includes(z));
+  return {visible,other,overlap:inside.filter(z=>other.includes(z)).length};
+}
+
+function describe(v,selected,quote,otherOpen){
   if(!v || !Number.isFinite(v.end))return '<p>Menunggu candle tertutup untuk timeframe ini.</p>';
   const {tf,dir,range:r,event:e,pct}=v;
   const area=pct==null?'':pct>100?'Di atas range':pct<0?'Di bawah range':pct>50?'Premium':pct<50?'Discount':'Equilibrium';
@@ -57,13 +74,17 @@ function describe(v,selected){
     if(v.dol&&c.valid&&s?.decision?.fresh)html+=row(c.rangeEvidence?.status==='provisional'?'Potensi DOL · range sementara':'Potensi DOL',v.dol.name+' · '+price(v.dol.price));
     html+=`<h3>IRL · Zona di dalam range</h3>`;
     if(!v.zones.length)html+='<p>Belum ada OB, FVG, BB atau IFVG di dalam range ini.</p>';
-    for(const z of v.zones){
+    const groups=groupDisplayZones(v.zones,quote,selected);
+    const renderZone=z=>{
       const on=zoneKey(z)===selected;
-      html+=`<button type="button" class="lv-zone" data-zone="${zoneKey(z)}" aria-pressed="${on}">
+      let out=`<button type="button" class="lv-zone" data-zone="${zoneKey(z)}" aria-pressed="${on}">
         <span>${pill(z.dir,z.kind+' · '+side(z.dir))}<small>${z.status}</small></span>
         <strong>${band(z)}</strong></button>`;
-      if(on)html+=`<p>Terbentuk ${localTime(z.formed)} · ${z.kind==='BB'?'OB berbalik setelah sweep':z.kind==='IFVG'?'FVG ditembus dan berbalik':z.kind==='OB'?'Order block':'Fair value gap'}. ${z.touch?'Sentuhan pada '+localTime(z.touch)+'.':''}</p>`;
-    }
+      if(on)out+=`<p>Terbentuk ${localTime(z.formed)} · ${z.kind==='BB'?'OB berbalik setelah sweep':z.kind==='IFVG'?'FVG ditembus dan berbalik':z.kind==='OB'?'Order block':'Fair value gap'}. ${z.touch?'Sentuhan pada '+localTime(z.touch)+'.':''}</p>`;
+      return out;
+    };
+    html+=groups.visible.map(renderZone).join('');
+    if(groups.other.length)html+=`<details id="lv-other-zones" ${otherOpen?'open':''}><summary>Area lain · ${groups.other.length}${groups.overlap?' ('+groups.overlap+' zona lain sedang tersentuh)':''}</summary>${groups.other.map(renderZone).join('')}</details>`;
     if(v.minor.length)html+='<h3>Likuiditas minor</h3>'+v.minor.slice(0,3).map(p=>row(p.label,price(p.price))).join('');
   }
   if(s?.context){
@@ -220,7 +241,8 @@ export function mountLiveStudio(view){
   function renderFrame(){
     const el=id('lv-read');
     const v=currentView(px??frame?.bars.at(-1)?.c);
-    const html=(frame?.cacheFailed?'<p>Histori lokal gagal disimpan.</p>':'')+describe(v,selected);
+    const otherOpen=el.querySelector('#lv-other-zones')?.open||false;
+    const html=(frame?.cacheFailed?'<p>Histori lokal gagal disimpan.</p>':'')+describe(v,selected,px??frame?.bars.at(-1)?.c,otherOpen);
     if(el.lastMarkup!==html){el.innerHTML=html;el.lastMarkup=html;}
   }
   function switchTab(next){

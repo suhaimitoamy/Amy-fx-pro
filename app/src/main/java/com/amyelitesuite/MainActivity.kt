@@ -23,6 +23,9 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.MediaStore
 import android.provider.Settings
+import android.speech.RecognizerIntent
+import android.speech.tts.TextToSpeech
+import java.util.Locale
 import android.util.Base64
 import android.view.Gravity
 import android.view.View
@@ -88,6 +91,30 @@ class MainActivity : Activity() {
     private val NOTIFICATION_REQUEST_CODE = 2
     private val MANAGE_FILES_REQUEST_CODE = 3
     private val RECORD_AUDIO_REQUEST_CODE = 4
+    private val AMY_DICTATION_REQUEST = 402
+    private var amyDictationId: String? = null
+    private var amyDictationPage: String? = null
+    private var amyTts: TextToSpeech? = null
+    private var amyVoiceEpoch = 0L
+    private var amyForeground = false
+
+    private fun amyStopTts() {
+        amyVoiceEpoch++
+        amyTts?.stop()
+        amyTts?.shutdown()
+        amyTts = null
+    }
+
+    private fun amyLocalPage(): Boolean = ::webView.isInitialized &&
+        webView.url?.startsWith(APP_ASSET_PREFIX) == true
+
+    private fun amyDeliverDictation(id: String, page: String?, text: String) {
+        if (!amyLocalPage() || page != webView.url) return
+        webView.evaluateJavascript(
+            "window.AmyLiveDictationResult?.("+JSONObject.quote(id)+","+JSONObject.quote(text.take(2000))+");",
+            null
+        )
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -353,10 +380,12 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
+        amyForeground = false
+        amyStopTts()
         InstallationPresence.lifecycle(this,false)
         if (::webView.isInitialized) {
             webView.evaluateJavascript(
-                "window.AmyBackgroundVideo?.handoffFromNativeLifecycle?.();",
+                "window.AmyLivePause?.(); window.AmyBackgroundVideo?.handoffFromNativeLifecycle?.();",
                 null
             )
             webView.onPause()
@@ -366,6 +395,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        amyForeground = true
         InstallationPresence.lifecycle(this,true)
         MarketReminder.schedule(this)
         runCatching { DisciplineReminder.schedule(this) }
@@ -387,6 +417,9 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        amyForeground = false
+        amyDictationId = null
+        amyStopTts()
         if (::twelveDataPriceBridge.isInitialized) twelveDataPriceBridge.close()
         if (::webView.isInitialized) {
             (webView.parent as? android.view.ViewGroup)?.removeView(webView)
@@ -764,6 +797,16 @@ class MainActivity : Activity() {
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == AMY_DICTATION_REQUEST) {
+            val id = amyDictationId
+            val page = amyDictationPage
+            amyDictationId = null
+            amyDictationPage = null
+            val result = if (resultCode == Activity.RESULT_OK)
+                data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull().orEmpty() else ""
+            if (id != null) amyDeliverDictation(id, page, result)
+            return
+        }
         if (requestCode == FILE_CHOOSER_REQUEST_CODE) {
             if (fileUploadCallback == null) return
             var results: Array<Uri>? = null
@@ -787,6 +830,51 @@ class MainActivity : Activity() {
 
     inner class WebAppInterface(private val mContext: Context) {
         private var backgroundVideoTransfer: BackgroundVideoTransferSession? = null
+
+        @JavascriptInterface
+        fun amyStartDictation(id: String) {
+            this@MainActivity.runOnUiThread {
+                if (!amyForeground || !amyLocalPage() || !id.matches(Regex("[a-zA-Z0-9-]{8,80}")) || amyDictationId != null) return@runOnUiThread
+                amyStopTts()
+                amyDictationId = id
+                amyDictationPage = webView.url
+                try {
+                    val speech = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                        .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                        .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "id-ID")
+                        .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+                    startActivityForResult(speech, AMY_DICTATION_REQUEST)
+                } catch (_: Exception) {
+                    val page = amyDictationPage
+                    amyDictationId = null
+                    amyDictationPage = null
+                    amyDeliverDictation(id, page, "")
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun amyStopSpeech() {
+            this@MainActivity.runOnUiThread { amyStopTts() }
+        }
+
+        @JavascriptInterface
+        fun amySpeakPublic(text: String) {
+            this@MainActivity.runOnUiThread {
+                if (!amyForeground || !amyLocalPage() || text.isBlank() || text.length > 2000) return@runOnUiThread
+                amyStopTts()
+                val ticket = amyVoiceEpoch
+                amyTts = TextToSpeech(this@MainActivity) { status ->
+                    this@MainActivity.runOnUiThread {
+                        val voice = amyTts
+                        if(status == TextToSpeech.SUCCESS && ticket == amyVoiceEpoch && amyForeground && amyLocalPage() && voice != null) {
+                            voice.language = Locale("id", "ID")
+                            voice.speak(text, TextToSpeech.QUEUE_FLUSH, null, "amy-public-$ticket")
+                        }
+                    }
+                }
+            }
+        }
 
         @JavascriptInterface
         fun getScalperDeviceToken(): String = ScalperDeviceIdentity.token(mContext)

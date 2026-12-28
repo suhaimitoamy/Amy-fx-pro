@@ -5,7 +5,11 @@
   root.__AmyGeminiLiveBridgeLoaded = true;
 
   const CHAT_STORAGE_KEY = 'amyfx.gemini.chat.v1';
-  const DEFAULT_LIVE_MODEL = 'models/gemini-3.8-live';
+  const DEFAULT_LIVE_MODEL = 'models/gemini-live-1';
+  const bridgeUrl=document.currentScript?.src;
+  let sessionEpoch=0,setupTimer=null,activeMode='asisten';
+  const replayScope=()=>/\/(?:candle-replay|replay)\.html(?:$|[?#])/i.test(location.href)||/\/trading-practice\//i.test(location.pathname);
+  const modePrompt=()=>({asisten:'Jelaskan fitur aplikasi.',mentor:'Bimbing konsep ICT secara bertahap tanpa sinyal.',latihan:'Berikan satu pertanyaan ICT, tunggu jawaban, koreksi singkat.'})[activeMode];
   const DEFAULT_CHAT_MODELS = ['gemini-3.1-flash-lite', 'gemini-4-hydrogen'];
   const DEFAULT_VOICE_NAME = 'Aoede';
 
@@ -187,88 +191,75 @@
     );
   }
 
-  function loadHistory() {
-    try {
-      const raw = root.localStorage.getItem(CHAT_STORAGE_KEY);
-      const arr = raw ? JSON.parse(raw) : [];
-      if (!Array.isArray(arr)) return [];
-      return arr
-        .filter(
-          it =>
-            it &&
-            typeof it.text === 'string' &&
-            !isTransientErrorReply(it.text) &&
-            !it.text.includes('Mekanisme Algoritmik IPDA') &&
-            !it.text.includes('MOC: Trauma & Recovery') &&
-            !it.text.includes('Kronologi Kehancuran')
-        )
-        .map(it => ({ role: it.role, text: String(it.text).trim() }))
-        .slice(-30);
-    } catch (_) {
-      return [];
-    }
+  let sessionHistory=[];
+  function loadHistory(){return sessionHistory.slice(-30);}
+  function saveHistory(arr){sessionHistory=(arr||[]).slice(-30);}
+  function getApiBaseUrl(){return 'https://amy-fx.vercel.app';}
+  function resolveAppUrl(rawPath){
+    if(!rawPath)return '#';
+    const clean=String(rawPath).replace(/^(\/assets\/|\.\/|\/)/,'');
+    return bridgeUrl?new URL('../../'+clean,bridgeUrl).href:'/'+clean;
+  }
+  async function loadGuest(){
+    if(root.AmyLiveGuest)return root.AmyLiveGuest;
+    if(!bridgeUrl)throw Error('guest loader unavailable');
+    await new Promise((resolve,reject)=>{const el=document.createElement('script');el.src=new URL('amy-live-guest.js',bridgeUrl).href;el.onload=resolve;el.onerror=reject;document.head.appendChild(el);});
+    return root.AmyLiveGuest;
+  }
+  async function ensureGeminiConfig(){
+    return (await loadGuest()).token();
   }
 
-  function saveHistory(arr) {
-    try {
-      const safe = (arr || []).filter(it => it && typeof it.text === 'string' && !isTransientErrorReply(it.text));
-      root.localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(safe.slice(-30)));
-    } catch (_) {}
+  let coursePromise=null,quiz=null;
+  function addScript(url){return new Promise((resolve,reject)=>{const el=document.createElement('script');el.src=url;el.onload=resolve;el.onerror=reject;document.head.appendChild(el);});}
+  let policyPromise=null;
+  function loadPolicy(){
+    if(root.AmyLivePolicy)return Promise.resolve(root.AmyLivePolicy);
+    if(!policyPromise)policyPromise=addScript(new URL('amy-live-policy.js',bridgeUrl).href).then(()=>root.AmyLivePolicy).catch(()=>null);
+    return policyPromise;
   }
-
-  function getApiBaseUrl() {
-    if (typeof window !== 'undefined' && window.location?.origin?.includes('appassets.androidplatform.net')) {
-      return 'https://amy-fx.vercel.app';
-    }
-    return '';
+  async function canonicalCourse(){
+    if(root.AmyCourse?.book?.length===78)return root.AmyCourse.book;
+    if(!coursePromise)coursePromise=(async()=>{
+      if(!root.academyChapters)await addScript(new URL('../academy/belajar/chapters.js',bridgeUrl).href);
+      if(!root.AmyCourse)await addScript(new URL('../academy/belajar/course.js',bridgeUrl).href);
+      return root.AmyCourse.book.length===78?root.AmyCourse.book:root.AmyCourse.open(root.academyChapters);
+    })().catch(()=>[]);
+    return coursePromise;
   }
-
-  function resolveAppUrl(rawPath) {
-    if (!rawPath) return '#';
-    const clean = String(rawPath).replace(/^(\/assets\/|\.\/|\/)/, '');
-    if (typeof window !== 'undefined' && window.location?.origin?.includes('appassets.androidplatform.net')) {
-      return 'https://appassets.androidplatform.net/assets/' + clean;
-    }
-    if (typeof window !== 'undefined' && window.location?.pathname?.startsWith('/assets/')) {
-      return '/assets/' + clean;
-    }
-    return '/' + clean;
+  async function courseFind(q){
+    const all=await canonicalCourse(),lower=String(q).toLowerCase().trim();
+    const number=/\bbab\s*(\d{1,2})\b/.exec(lower);
+    if(number)return all.find(c=>c.n===+number[1]);
+    const tokens=lower.split(/[^a-z0-9]+/).filter(x=>x.length>=3);
+    return all.map(c=>({c,score:tokens.filter(t=>c.title.toLowerCase().includes(t)).length})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score)[0]?.c;
   }
-
-  // Preserved Client Bridge config loader (/api/gemini-config + optional user key) with strict key validation
-  async function ensureGeminiConfig() {
-    if (geminiConfig && isValidGeminiKey(geminiConfig.apiKey)) return geminiConfig;
-    try {
-      const userKey = root.localStorage?.getItem('amy_user_gemini_api_key')?.trim();
-      if (isValidGeminiKey(userKey)) {
-        geminiConfig = {
-          ok: true,
-          apiKey: userKey,
-          liveModel: DEFAULT_LIVE_MODEL,
-          chatModel: DEFAULT_CHAT_MODELS[0],
-          fallbackChatModel: DEFAULT_CHAT_MODELS[1],
-          voiceName: DEFAULT_VOICE_NAME
-        };
-        return geminiConfig;
-      }
-    } catch (_) {}
-    try {
-      const res = await fetch(getApiBaseUrl() + '/api/gemini-config');
-      if (res.ok) {
-        const d = await res.json();
-        if (d && isValidGeminiKey(d.apiKey)) {
-          geminiConfig = {
-            ...d,
-            liveModel: d.liveModel || DEFAULT_LIVE_MODEL,
-            chatModel: d.chatModel || DEFAULT_CHAT_MODELS[0],
-            fallbackChatModel: d.fallbackChatModel || DEFAULT_CHAT_MODELS[1],
-            voiceName: d.voiceName || DEFAULT_VOICE_NAME
-          };
-          return geminiConfig;
-        }
-      }
-    } catch (_) {}
-    return null;
+  function publicChapterExcerpt(chapter,limit=2200){
+    if(!chapter||!Array.isArray(chapter.parts))return '';
+    const raw=chapter.parts.slice(0,3).map(p=>String(p.text||'')).join('\n\n');
+    const readable=raw.split('\n').filter(line=>!/^\s*(?:!chart |!sim |<!--)/.test(line)).map(line=>line.replace(/^\s*(?:#{1,3} |>)\s*/, '').replace(/\*\*/g,'')).join('\n').trim();
+    if(readable.length<=limit)return readable;
+    const end=readable.lastIndexOf('\n',limit);
+    return readable.slice(0,end>limit/2?end:limit).trim()+'…';
+  }
+  function publicObservation(){
+    if(replayScope())return null;
+    let o=root.AmyAdaptivePlaybook?.assistantObservation;
+    if(!o){try{o=JSON.parse(localStorage.getItem('amyfx.live.public-observation.v1'));}catch{}}
+    return o&&Date.now()-o.at<90000&&o.at<=Date.now()+5000&&o.fresh?o:null;
+  }
+  function mappingObservation(){
+    if(replayScope())return 'Tidak tersedia di Replay.';
+    const o=publicObservation();
+    if(!o)return 'Mapping belum tersedia atau kedaluwarsa.';
+    return [o.price&&'Harga XAU/USD $'+o.price,o.bias&&'Struktur '+o.bias,o.phase,o.narrative,...(o.areas||[]).map(z=>z.kind+' '+z.lo+'–'+z.hi+' · '+z.status)].filter(Boolean).join('\n');
+  }
+  function publicCalendar(){
+    if(replayScope())return 'Kalender tidak tersedia di Replay.';
+    let d;try{d=JSON.parse(localStorage.getItem('amy_economic_calendar_v1'));}catch{}
+    if(!Array.isArray(d?.events))return 'Kalender publik belum tersedia.';
+    const now=Date.now(),events=d.events.map(e=>({title:String(e.title||e.event||'').slice(0,80),at:Number(e.timestampMs)||Date.parse(e.dateIso||e.date||''),actual:e.actual,forecast:e.forecast,country:e.country}));
+    return events.filter(e=>Number.isFinite(e.at)&&Math.abs(e.at-now)<7*86400000&&e.title&&String(e.country||'USD').toUpperCase()==='USD').sort((a,b)=>Math.abs(a.at-now)-Math.abs(b.at-now)).slice(0,4).map(e=>e.title+' · '+new Date(e.at).toLocaleString('id-ID',{timeZone:'Asia/Makassar'})+' WITA · Forecast '+String(e.forecast??'—').slice(0,40)+(e.at<=now?' · Aktual '+String(e.actual??'—').slice(0,40):'')).join('\n')||'Tidak ada kalender USD dalam data lokal sepekan; periksa Berita & Kalender.';
   }
 
   function captureChartCanvasBase64() {
@@ -308,17 +299,10 @@
     }
   }
 
-  function getLivePriceNumber() {
-    if (root.AmyLocalAssistant?.getLivePrice) {
-      const p = root.AmyLocalAssistant.getLivePrice();
-      if (Number.isFinite(p) && p > 0) return p;
-    }
-    if (Number.isFinite(Number(root.amyfxCurrentPrice)) && Number(root.amyfxCurrentPrice) > 0) {
-      return Number(root.amyfxCurrentPrice);
-    }
-    return null;
+  function getLivePriceNumber(){
+    const at=Number(root.amyfxTickAt),value=Number(root.amyfxCurrentPrice),now=Date.now();
+    return !replayScope()&&Number.isFinite(value)&&value>0&&at<=now+5000&&now-at<90000?value:publicObservation()?.price||null;
   }
-
   function summarizeCandles(tf) {
     try {
       const raw =
@@ -844,84 +828,6 @@
   }
 
   // Smart Context Router — fetches ONLY modules relevant to the user's question (fast + free-tier quota friendly)
-  async function collectAmyAppContext(userQuestion, forcedIntents = null) {
-    const intents = forcedIntents || detectIntents(userQuestion || '');
-    const mods = intents.modules.length ? intents.modules : ['mapping'];
-    const lines = [];
-    const nowWita = new Date().toLocaleString('id-ID', { timeZone: 'Asia/Makassar', hour12: false }) + ' WITA';
-    lines.push(`Waktu Sekarang: ${nowWita} | Halaman Aktif: ${document.title || window.location.pathname}`);
-
-    const livePrice = getLivePriceNumber();
-    if (livePrice) lines.push(`Harga Live Layar XAU/USD: $${livePrice.toFixed(2)}`);
-
-    const tasks = [];
-
-    if (mods.includes('mapping')) {
-      tasks.push(
-        fetchLiveMarketStructureSummary().then(txt => {
-          if (txt) lines.push(`DATA MAPPING & CHART GOLD (REAL-TIME):\n${txt}`);
-          const m15Sum = summarizeCandles('M15') || summarizeCandles('15min');
-          const m5Sum = summarizeCandles('M5') || summarizeCandles('5min');
-          if (m15Sum) lines.push(m15Sum);
-          if (m5Sum) lines.push(m5Sum);
-        })
-      );
-    }
-
-    if (mods.includes('market_intel')) {
-      tasks.push(
-        fetchLiveMarketIntelSummary('').then(txt => {
-          if (txt) lines.push(txt);
-        })
-      );
-    }
-
-    if (mods.includes('journal')) {
-      tasks.push(
-        (async () => {
-          if (root.AmyLocalAssistant?.readJournals) {
-            const jData = await root.AmyLocalAssistant.readJournals();
-            const jSummary = root.AmyLocalAssistant.journal(userQuestion || '', jData);
-            if (jSummary) lines.push(`DATA JURNAL, HABITS & DAILY LOSS GUARD PENGGUNA:\n${jSummary}`);
-          }
-        })()
-      );
-    }
-
-    if (mods.includes('risk_calc') && (root.AmyLocalAssistant?.calculateLot || root.AmyLocalAssistant?.riskCalc)) {
-      const calc = root.AmyLocalAssistant.calculateLot
-        ? root.AmyLocalAssistant.calculateLot(userQuestion || '')
-        : { text: root.AmyLocalAssistant.riskCalc(userQuestion || '') };
-      if (calc?.text) lines.push(`HASIL HITUNGAN LOT PRESISI:\n${calc.text}`);
-    }
-
-    if (mods.includes('practice') && root.AmyLocalAssistant?.practice) {
-      lines.push(root.AmyLocalAssistant.practice());
-    }
-
-    if (mods.includes('academy')) {
-      tasks.push(
-        collectAcademyReadingContext(userQuestion).then(txt => {
-          if (txt) lines.push(txt);
-        })
-      );
-    }
-
-    if (root.AmyLocalAssistant?.accountPortfolioSummary && (mods.includes('mapping') || mods.includes('journal') || mods.includes('risk_calc'))) {
-      const portObj = root.AmyLocalAssistant.accountPortfolioSummary();
-      const portTxt = typeof portObj === 'string' ? portObj : (portObj?.line || '');
-      if (portTxt) lines.push(`SALDO AKTIF & RISIKO PROFIL:\n${portTxt}`);
-    }
-
-    if (root.AmyLocalAssistant?.poiBreakdownSummary && (mods.includes('mapping') || mods.includes('journal'))) {
-      const poiTxt = root.AmyLocalAssistant.poiBreakdownSummary();
-      if (poiTxt) lines.push(`PERFORMA RIWAYAT POI (7 HARI):\n${poiTxt}`);
-    }
-
-    await Promise.allSettled(tasks);
-    return lines.join('\n\n');
-  }
-
   function switchChartTimeframeOnPage(validTf) {
     const buttons = Array.from(document.querySelectorAll('[data-tf], .tf-btn, button'));
     for (const btn of buttons) {
@@ -1711,6 +1617,53 @@
     `;
     panel.insertBefore(orbHero, promptsWrap);
 
+    const modeBar=document.createElement('div');modeBar.className='prompts';modeBar.setAttribute('aria-label','Mode Amy');
+    for(const [id,label] of [['asisten','Asisten'],['mentor','Mentor'],['latihan','Latihan']]){
+      const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed',String(activeMode===id));
+      b.dataset.mode=id;
+      b.onclick=()=>{stopLiveVoice();activeMode=id;for(const el of modeBar.querySelectorAll('[data-mode]'))el.setAttribute('aria-pressed',String(el===b));if(pref.checked)root.AmyLivePolicy?.writePrefs(localStorage,{optIn:true,mode:id});};modeBar.appendChild(b);
+    }
+    const pref=document.createElement('input');pref.type='checkbox';pref.id='amy-mode-pref';
+    const prefLabel=document.createElement('label');prefLabel.append(pref,document.createTextNode(' Ingat mode di perangkat ini'));modeBar.append(prefLabel);
+    pref.onchange=()=>root.AmyLivePolicy?.writePrefs(localStorage,{optIn:pref.checked,mode:activeMode});
+    loadPolicy().then(policy=>{if(!policy)return;const p=policy.readPrefs(localStorage);pref.checked=p.optIn;if(p.optIn){activeMode=p.mode;for(const b of modeBar.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===activeMode));}});
+    panel.insertBefore(modeBar,promptsWrap);
+    const policyNote=document.createElement('small');policyNote.textContent='Suara diproses Google. Jangan ucapkan informasi pribadi atau rahasia. Jurnal, lot, dan progres pribadi hanya lokal.';panel.insertBefore(policyNote,promptsWrap);
+
+    let dictationId='',recognition=null,lastPublicReply='';
+    const localVoiceBar=document.createElement('div');localVoiceBar.className='prompts';
+    const dictationBtn=document.createElement('button');dictationBtn.type='button';dictationBtn.textContent='Dikte teks';
+    const speakBtn=document.createElement('button');speakBtn.type='button';speakBtn.textContent='Bacakan info publik';speakBtn.disabled=true;
+    const browserRecognizer=root.SpeechRecognition||root.webkitSpeechRecognition;
+    const nativeDictation=typeof root.Android?.amyStartDictation==='function';
+    dictationBtn.disabled=!nativeDictation&&!browserRecognizer;
+    function setPublicReply(text){lastPublicReply=String(text||'').slice(0,2000);speakBtn.disabled=!lastPublicReply||(!root.Android?.amySpeakPublic&&!root.speechSynthesis);}
+    function cancelSpeech(preserveDictation=false){
+      root.Android?.amyStopSpeech?.();root.speechSynthesis?.cancel?.();
+      if(!preserveDictation){dictationId='';if(recognition){recognition.abort();recognition=null;}}
+    }
+    root.AmyLiveDictationResult=(id,text)=>{
+      if(id!==dictationId)return;dictationId='';recognition=null;
+      if(!panel.hidden&&text){input.value=String(text).slice(0,2000);input.focus();}
+    };
+    dictationBtn.onclick=()=>{
+      if(dictationId||!confirm('Dikte memakai layanan suara perangkat; suara mungkin diproses penyedia layanan. Jangan ucapkan data pribadi. Lanjut?'))return;
+      stopLiveVoice();const id=crypto.randomUUID?.()||String(Date.now())+'-local';dictationId=id;
+      if(nativeDictation){root.Android.amyStartDictation(id);return;}
+      try{const r=new browserRecognizer();recognition=r;r.lang='id-ID';r.interimResults=false;
+        r.onresult=e=>root.AmyLiveDictationResult(id,e.results?.[0]?.[0]?.transcript||'');
+        r.onerror=r.onend=()=>{if(dictationId===id){dictationId='';recognition=null;}};
+        r.start();
+      }catch{dictationId='';recognition=null;}
+    };
+    speakBtn.onclick=()=>{
+      const text=lastPublicReply;
+      if(!text||panel.hidden||!confirm('Bacakan informasi publik ini dengan layanan suara perangkat?'))return;
+      cancelSpeech();
+      if(root.Android?.amySpeakPublic){root.Android.amySpeakPublic(text);return;}
+      if(root.speechSynthesis){const u=new SpeechSynthesisUtterance(text);u.lang='id-ID';root.speechSynthesis.speak(u);}
+    };
+    localVoiceBar.append(dictationBtn,speakBtn);panel.insertBefore(localVoiceBar,promptsWrap);
     const attachBar = document.createElement('div');
     attachBar.id = 'amy-attach-preview';
     attachBar.hidden = true;
@@ -1746,7 +1699,9 @@
     submitBtnEl.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>`;
 
     input.placeholder = 'Tanya Gold, Jurnal, Lot…';
+    btnChartSnap.hidden=true;
     form.insertBefore(btnChartSnap, input);
+    btnAttach.hidden=true;
     form.insertBefore(btnAttach, input);
     form.insertBefore(btnVoice, submitBtnEl);
 
@@ -1825,6 +1780,7 @@
 
     fullBubbleBtn.onclick = () => setBubbleFullscreen(!isBubbleFullscreen);
     closeBtn.onclick = () => {
+      stopLiveVoice();
       setBubbleFullscreen(false);
       panel.hidden = true;
       fab.hidden = false;
@@ -1932,19 +1888,7 @@
             a.href = targetUrl;
             a.onclick = e => {
               e.preventDefault();
-              if (isLiveConnected || isLiveConnecting) {
-                try {
-                  sessionStorage.setItem(
-                    'amyfx.auto_resume_live',
-                    JSON.stringify({
-                      active: true,
-                      timestamp: Date.now(),
-                      targetTitle: l.label || 'halaman baru',
-                      fullscreen: isBubbleFullscreen
-                    })
-                  );
-                } catch (_) {}
-              }
+              stopLiveVoice();
               window.location.href = targetUrl;
             };
             linkWrap.appendChild(a);
@@ -2059,215 +2003,55 @@
     };
 
     let isSending = false;
-    async function sendChatMessage(rawText) {
-      const q = String(rawText ?? input.value ?? '').trim();
-      if (isSending || (!q && !pendingImageBase64)) return;
-      isSending = true;
-      input.value = '';
-
-      const intents = detectIntents(q);
-      let imgToSend = pendingImageBase64;
-      // Strict chart screenshot trigger — zero false positives on journal/lot/news queries
-      if (!imgToSend && intents.wantsChartVision) {
-        imgToSend = captureChartCanvasBase64();
-      }
-      setPendingAttachment('', '');
-
-      renderBubble('user', q || 'Analisa gambar chart ini', { imageBase64: imgToSend });
-
-      // 1. Live Voice active session path
-      if (isLiveConnected && ws && ws.readyState === WebSocket.OPEN) {
-        stopPlayback();
-        isStreamingMic = false;
-        setOrbVisualState('thinking', 'Memproses…');
-        if (imgToSend) {
-          ws.send(JSON.stringify({ realtimeInput: { mediaChunks: [{ mimeType: 'image/jpeg', data: imgToSend }] } }));
-        }
-        ws.send(
-          JSON.stringify({
-            clientContent: {
-              turns: [{ role: 'user', parts: [{ text: q || 'Tolong analisa gambar chart ini.' }] }],
-              turnComplete: true
-            }
-          })
-        );
-        isSending = false;
-        return;
-      }
-
-      // 2. Explicit chart timeframe switch in text chat
-      if (intents.switchTimeframe) {
-        const switched = switchChartTimeframeOnPage(intents.switchTimeframe);
-        const msg = switched
-          ? `Siap Sayang! Grafik Chart Gold sudah saya alihkan ke timeframe **${intents.switchTimeframe}**.`
-          : `Halaman ini belum menampilkan kontrol grafik Chart Gold. Buka **Chart Gold & Mapping** untuk memilih timeframe **${intents.switchTimeframe}**.`;
-        renderBubble('model', msg, {
-          links: switched ? [] : [{ label: '📈 Buka Chart Gold & Mapping', path: 'apps/mapping/index.html' }]
-        });
-        isSending = false;
-        return;
-      }
-
-      // 3. Explicit page navigation command
-      if (intents.explicitNav && intents.navTarget) {
-        const navMap = {
-          mapping: ['Chart Gold & Mapping', 'apps/mapping/index.html'],
-          market_intel: ['Berita & Kalender', 'apps/market-intel/index.html'],
-          journal: ['Jurnal & Habits', 'apps/journal/index.html'],
-          practice: ['Trading Practice', 'apps/academy/trading-practice/index.html'],
-          academy: ['Amy FX Academy', 'apps/academy/index.html'],
-          kalkulator: ['Kalkulator Risiko & Lot', 'apps/mapping/index.html?tool=lot-calc'],
-          glosarium: ['Glosarium ICT', 'apps/academy/index.html?view=glossary'],
-          indikator: ['Indikator ICT (Beranda)', 'index.html'],
-          home: ['Beranda', 'index.html']
-        };
-        const target = navMap[intents.navTarget];
-        if (target) {
-          renderBubble('model', `Membuka **${target[0]}** untuk Sayang…`, {
-            links: [{ label: `👉 Buka ${target[0]}`, path: target[1] }],
-            hideCopy: true
-          });
-          setTimeout(() => {
-            try { window.location.assign(resolveAppUrl(target[1])); } catch (_) {}
-          }, 420);
-          isSending = false;
+    async function sendChatMessage(rawText){
+      const q=String(rawText??input.value??'').trim().slice(0,2000);
+      if(isSending||!q)return;
+      isSending=true;input.value='';setPublicReply('');cancelSpeech();setPendingAttachment('','');
+      renderBubble('user',q);
+      const epoch=sessionEpoch,intents=detectIntents(q);
+      try{
+        const policy=await loadPolicy();if(!policy||epoch!==sessionEpoch)return;
+        if(replayScope()){
+          const text='Replay: gunakan hanya candle yang sudah dibuka. Amy tidak membaca harga live, berita, atau jurnal di halaman ini. '+(root.AmyLab?.mentorObservation?.()||'Konteks candle masih dimuat.') ;
+          renderBubble('model',text,{links:[{label:'Buka Academy',path:'apps/academy/belajar/index.html'}]});
           return;
         }
-      }
-
-      // 4. Instant pure XAU/USD Lot Calculation (exact deterministic math, zero quota burn)
-      if (
-        intents.wantsLotCalc &&
-        !imgToSend &&
-        !intents.modules.includes('market_intel') &&
-        !intents.modules.includes('journal') &&
-        root.AmyLocalAssistant?.calculateLot
-      ) {
-        const calc = root.AmyLocalAssistant.calculateLot(q);
-        if (calc?.ok) {
-          renderBubble('model', calc.text, { links: resolveActionLinks(intents, calc.text) });
-          const hist = loadHistory();
-          hist.push({ role: 'user', text: q }, { role: 'model', text: calc.text });
-          saveHistory(hist);
-          isSending = false;
-          return;
+        if(activeMode==='latihan'&&quiz&&/^[ABC]$/i.test(q)){
+          const correct=String(quiz.answer).toUpperCase()===q.toUpperCase();
+          renderBubble('model',(correct?'Benar. ':'Belum tepat. ')+quiz.reason);quiz=null;return;
         }
-      }
-
-      setOrbVisualState('thinking', 'Menganalisa…');
-      showTypingIndicator();
-      const submitBtn = form.querySelector('button[type="submit"]');
-      submitBtn.disabled = true;
-
-      try {
-        const hist = loadHistory();
-        const appContext = await collectAmyAppContext(q, intents);
-        let data = null;
-
-        // Primary chat path: /api/gemini-chat
-        try {
-          const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 11000);
-          const resp = await fetch(getApiBaseUrl() + '/api/gemini-chat', {
-            method: 'POST',
-            signal: controller.signal,
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              message: q,
-              appContext,
-              imageBase64: imgToSend,
-              history: hist
-            })
-          });
-          clearTimeout(timer);
-          if (resp.ok) data = await resp.json();
-        } catch (_) {}
-
-        // Direct client-bridge fallback (ONLY if a valid real Gemini API key exists — never triggers 400 on placeholder keys!)
-        if ((!data || !data.ok) && data?.code !== 'NO_VALID_KEY') {
-          try {
-            const cfg = await ensureGeminiConfig();
-            if (cfg && isValidGeminiKey(cfg.apiKey)) {
-              const directModels = [cfg.chatModel || DEFAULT_CHAT_MODELS[0], cfg.fallbackChatModel || DEFAULT_CHAT_MODELS[1]];
-              const sysText =
-                `Kamu adalah ✦ AMY, asisten khusus trading XAU/USD di Amy FX Pro (Pure Gold Scalper M15/M5 WITA).\n` +
-                `Sapa pengguna dengan "Sayang", jawab tegas, jujur (Anti-Yes-Man), dan 100% berdasar data live aplikasi.\n` +
-                `FORMAT ANGKA (MUTLAK): Wajib gunakan DIGIT ANGKA ($3595.57, 3611.41, 50%, 100 pips). Dilarang keras mengeja angka menjadi huruf (jangan eja "tiga ribu...").\n` +
-                `KONTEKS LIVE APLIKASI:\n${appContext}`;
-              const gContents = [];
-              for (const h of hist.slice(-6)) {
-                if (h?.text) gContents.push({ role: h.role === 'model' ? 'model' : 'user', parts: [{ text: String(h.text) }] });
-              }
-              const parts = [];
-              if (imgToSend) parts.push({ inlineData: { mimeType: 'image/jpeg', data: imgToSend } });
-              parts.push({ text: q || 'Analisa chart' });
-              gContents.push({ role: 'user', parts });
-
-              for (const modelName of directModels) {
-                const gUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
-                const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 8000);
-                const genCfg = { maxOutputTokens: 950 };
-                if (!modelName.startsWith('gemini-4')) genCfg.temperature = 0.25;
-                const gResp = await fetch(gUrl, {
-                  method: 'POST',
-                  signal: controller.signal,
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({
-                    systemInstruction: { parts: [{ text: sysText }] },
-                    generationConfig: genCfg,
-                    contents: gContents
-                  })
-                });
-                clearTimeout(timer);
-                if (gResp.ok) {
-                  const gJson = await gResp.json();
-                  const gParts = gJson?.candidates?.[0]?.content?.parts || [];
-                  const reply = gParts.filter(p => !p.thought && p.text).map(p => p.text).join('').trim();
-                  if (reply) {
-                    data = { ok: true, reply, model: modelName };
-                    break;
-                  }
-                }
-              }
-            }
-          } catch (_) {}
+        if(activeMode==='latihan'||intents.modules.includes('academy')){
+          const chapter=await courseFind(q);if(epoch!==sessionEpoch)return;
+          if(chapter){if(activeMode==='latihan'){
+             quiz=chapter.questions.find(x=>x.type==='choice');
+             if(quiz)renderBubble('model',quiz.prompt+'\n'+quiz.options.map(o=>o.key+'. '+o.v).join('\n')+'\nJawab A, B, atau C.');
+          }else {const reply='Bab '+chapter.n+' · '+chapter.title+'\n'+publicChapterExcerpt(chapter,2500);renderBubble('model',reply,{links:[{label:'Baca bab lengkap',path:'apps/academy/belajar/index.html#bab/'+chapter.n}]});setPublicReply(reply);}
+          return;}
         }
-
-        // Local Pro Trading Engine fallback (100% synced offline/free-tier mode)
-        let replyText = data && data.ok && data.reply ? data.reply : '';
-        if (!replyText && root.AmyLocalAssistant) {
-          try {
-            const localRes = await root.AmyLocalAssistant.ask(q);
-            if (localRes?.text) replyText = localRes.text;
-          } catch (_) {}
+        if(intents.modules.includes('journal')&&/bulan|monthly|\b20\d{2}-\d{2}\b/i.test(q)){
+          if(!root.AmyJournalAnalyticsPro)await addScript(new URL('journal-analytics-pro.js',bridgeUrl).href);
+          const data=await root.AmyLocalAssistant?.readJournals?.();if(epoch!==sessionEpoch)return;
+          const mode=/\b(sim|simulasi|demo|backtest)\b/i.test(q)?'SIM':'REAL';
+          const month=q.match(/\b20\d{2}-\d{2}\b/)?.[0];
+          const a=root.AmyJournalAnalyticsPro?.analyzeMonthly?.(data?.rows||[],{month,accountMode:mode});
+          const v=a?.summary;
+          if(v){renderBubble('model',mode+' · '+v.month+' (WITA)\n'+v.count+' trade tercatat · '+v.wins+'W / '+v.losses+'L / '+v.breakevens+'BE\nWin Rate '+(v.winRate===null?'—':v.winRate+'%')+(a.delta===null?'':' · perubahan '+a.delta+' pp')+'\n'+(v.limited?'Sampel terbatas. ':'')+'Berdasarkan jurnal tercatat, bukan keseluruhan akun.',{links:[{label:'Buka Jurnal bulanan',path:'apps/journal/index.html'}]});return;}
         }
-        if (!replyText) {
-          replyText = 'Maaf Sayang, data sementara belum terbaca. Coba ketuk kirim sekali lagi ya.';
+        if(intents.modules.includes('mapping')&&!intents.modules.some(m=>['journal','risk_calc','practice'].includes(m))&&!(intents.explicitNav||intents.switchTimeframe)){
+          const reply=mappingObservation();renderBubble('model',reply);setPublicReply(reply);return;
         }
-
-        const links = resolveActionLinks(intents, replyText);
-        removeTypingIndicator();
-        renderBubble('model', replyText, { links });
-
-        if (!isTransientErrorReply(replyText)) {
-          hist.push({ role: 'user', text: q });
-          hist.push({ role: 'model', text: replyText });
-          saveHistory(hist);
+        if(intents.explicitNav&&intents.navTarget&&policy.permit('navigate_to_page',{explicit:true,activeScope:'live'}).status==='ok'){
+          const paths={mapping:'apps/mapping/index.html',market_intel:'apps/market-intel/index.html',journal:'apps/journal/index.html',practice:'apps/academy/trading-practice/index.html',kalkulator:'apps/mapping/index.html?tool=lot-calc',glosarium:'apps/academy/index.html?view=glossary',academy:'apps/academy/belajar/index.html',home:'index.html'};
+          if(paths[intents.navTarget]){renderBubble('model','Buka halaman yang diminta.',{links:[{label:'Buka halaman',path:paths[intents.navTarget]}]});return;}
         }
-      } catch (_) {
-        removeTypingIndicator();
-        if (root.AmyLocalAssistant) {
-          const fallback = await root.AmyLocalAssistant.ask(q);
-          renderBubble('model', fallback.text, { links: resolveActionLinks(intents, fallback.text) });
+        if(intents.switchTimeframe&&policy.permit('switch_chart_timeframe',{explicit:true,activeScope:'live'}).status==='ok'){const ok=switchChartTimeframeOnPage(intents.switchTimeframe);renderBubble('model',ok?'Timeframe diperbarui.':'Kontrol timeframe belum tersedia.');return;}
+        if(isLiveConnected&&ws?.readyState===WebSocket.OPEN&&!intents.modules.some(m=>['journal','risk_calc','practice'].includes(m))&&!/jurnal|saldo|modal|habit|disiplin|lot|akun|riwayat|pribadi/i.test(q)){
+          ws.send(JSON.stringify({realtimeInput:{text:q}}));return;
         }
-      } finally {
-        removeTypingIndicator();
-        setOrbVisualState('', 'Ketuk Gelembung untuk Bicara');
-        submitBtn.disabled = false;
-        isSending = false;
-        input.focus();
-      }
+        const result=await root.AmyLocalAssistant?.ask(q);
+        if(epoch===sessionEpoch)renderBubble('model',result?.text||'Data lokal belum tersedia.',{links:result?.links||[]});
+      }catch{if(epoch===sessionEpoch)renderBubble('model','Data lokal belum tersedia.');}
+      finally{isSending=false;input.focus();}
     }
 
     form.onsubmit = e => {
@@ -2278,7 +2062,7 @@
 
     promptsWrap.innerHTML = '';
     [
-      { label: 'Layak Entry?', q: 'Layak entry XAU/USD sekarang? Cek Kompas Makro, Mapping, Saldo Aktif, dan Daily Loss Guard.' },
+      { label: 'Konteks market', q: 'Jelaskan konteks struktur XAU/USD tanpa sinyal entry.' },
       { label: 'Chart Gold', q: 'Harga Gold sekarang berapa, di zona Dealing Range apa, dan mana level BSL/SSL serta OB terdekat?' },
       { label: 'Berita & Kalender', q: 'Apa berita fokus Gold terbaru dan jadwal kalender ekonomi USD terdekat?' },
       { label: 'Jurnal & Habits', q: 'Evaluasi performa jurnal trading, win rate, habit disiplin, dan emosi saya' },
@@ -2321,193 +2105,62 @@
         return;
       }
 
-      if (!isBubbleFullscreen) setBubbleFullscreen(true);
-
-      const cfg = await ensureGeminiConfig();
-      if (!cfg || !isValidGeminiKey(cfg.apiKey)) {
-        renderBubble(
-          'model',
-          'Mode **Suara Live (Aoede)** membutuhkan kunci Gemini aktif di server (`/api/gemini-config`). Sementara itu, Sayang tetap bisa menggunakan **Chat Teks & Hitung Lot** yang aktif penuh dengan data live aplikasi!',
-          { hideCopy: true }
-        );
-        return;
-      }
-
-      isLiveConnecting = true;
-      btnVoice.classList.add('active-mic');
-      orbCallBtn.classList.add('call-active');
-      orbCallBtn.textContent = 'Menyambungkan…';
-      setOrbVisualState('thinking', 'Menyambungkan…');
-
-      try {
-        micStream = await navigator.mediaDevices.getUserMedia({
+      if(replayScope()){renderBubble('model','Suara cloud tidak tersedia di Replay untuk menjaga latihan tanpa data masa depan.');return;}
+      let consent=false;try{consent=localStorage.getItem('amyfx.live.voice.consent.v1')==='yes';}catch{}
+      if(!consent){if(!confirm('Suara diproses Google. Jangan ucapkan data pribadi atau rahasia. Lanjut?'))return;try{localStorage.setItem('amyfx.live.voice.consent.v1','yes');}catch{}}
+      if(!isBubbleFullscreen)setBubbleFullscreen(true);
+      isLiveConnecting=true;const epoch=++sessionEpoch;
+      setOrbVisualState('thinking','Menyambungkan…');
+      try{
+        const policy=await loadPolicy();if(!policy||epoch!==sessionEpoch){if(epoch===sessionEpoch)stopLiveVoice();return;}
+        const pendingStream = await navigator.mediaDevices.getUserMedia({
           audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }
         });
-
+        if(epoch!==sessionEpoch){pendingStream.getTracks().forEach(t=>t.stop());return;}
+        micStream=pendingStream;
+        const cfg=await ensureGeminiConfig();
+        if(epoch!==sessionEpoch)return;
+        if(!cfg?.ok||!cfg.token||cfg.sessionStartExpiresAt<=Date.now()){
+          stopLiveVoice();
+          renderBubble('model',cfg?.code==='QUOTA_LIMIT'?'Kuota suara gratis telah tercapai. Coba lagi nanti atau gunakan chat teks.':'Suara belum bisa terhubung. Coba lagi nanti atau gunakan chat teks.');
+          return;
+        }
         micAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
         await micAudioCtx.resume();
+        if(epoch!==sessionEpoch)return;
         const nativeRate = micAudioCtx.sampleRate;
 
         playAudioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
         await playAudioCtx.resume();
+        if(epoch!==sessionEpoch)return;
         nextPlayTime = 0;
 
-        const appContext = await collectAmyAppContext('briefing lengkap', {
-          modules: ['mapping', 'market_intel', 'journal', 'practice'],
-          explicitNav: false,
-          navTarget: null,
-          wantsChartVision: false,
-          wantsLotCalc: false,
-          switchTimeframe: null
-        });
-
-        const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(cfg.apiKey)}`;
-        ws = new WebSocket(wsUrl);
-
-        ws.onopen = () => {
-          const setupMsg = {
-            setup: {
-              model: cfg.liveModel || DEFAULT_LIVE_MODEL,
-              generationConfig: {
-                responseModalities: ['AUDIO'],
-                speechConfig: {
-                  voiceConfig: {
-                    prebuiltVoiceConfig: {
-                      voiceName: cfg.voiceName || DEFAULT_VOICE_NAME
-                    }
-                  }
-                }
-              },
-              tools: [
-                {
-                  functionDeclarations: [
-                    {
-                      name: 'get_mapping_structure_details',
-                      description:
-                        'Mengambil data live struktur XAU/USD (Harga Live, Dealing Range %/BREAKDOWN/DISKON/PREMIUM, BSL & SSL valid, Order Block + 50% CE, FVG fresh, H1/M15/M5 bias, dan Plan). WAJIB dipanggil saat Sayang bertanya kondisi pasar/mapping dan JAWAB LANGSUNG DI TEMPAT.',
-                      parameters: { type: 'OBJECT', properties: {} }
-                    },
-                    {
-                      name: 'get_live_gold_price',
-                      description: 'Mengambil harga live XAU/USD terbaru di layar.',
-                      parameters: { type: 'OBJECT', properties: {} }
-                    },
-                    {
-                      name: 'get_market_news_summary',
-                      description:
-                        'Mengambil rangkuman Kalender Ekonomi USD (Aktual vs Forecast, Countdown WITA) dan berita fokus Gold terbaru. JAWAB LANGSUNG DI TEMPAT.',
-                      parameters: {
-                        type: 'OBJECT',
-                        properties: {
-                          topic: { type: 'STRING', description: 'Topik berita opsional (contoh: "fed", "inflasi", "cpi", "nfp").' }
-                        }
-                      }
-                    },
-                    {
-                      name: 'get_journal_summary',
-                      description:
-                        'Mengambil Analitik Jurnal Pro lengkap (IndexedDB + localStorage: Equity Curve Net $/R, Win Rate, Profit Factor, Expectancy, Max Drawdown & Drawdown Aktif, Streak, Sesi WITA & Setup ICT terkuat, Leak Cost kesalahan psikologi) serta Habit & Discipline Streak.',
-                      parameters: { type: 'OBJECT', properties: {} }
-                    },
-                    {
-                      name: 'calculate_gold_lot',
-                      description:
-                        'Menghitung ukuran LOT XAU/USD presisi beserta risiko USD, TP1 (1:1.5R), dan TP2 (1:3R) berdasarkan modal, persen risiko, entry & SL atau jarak SL pips.',
-                      parameters: {
-                        type: 'OBJECT',
-                        properties: {
-                          query: {
-                            type: 'STRING',
-                            description: 'Rincian hitungan lot, misalnya "modal 1000 risiko 1% entry 3708 SL 3718" atau "saldo 500 risk 1% SL 50 pips".'
-                          }
-                        },
-                        required: ['query']
-                      }
-                    },
-                    {
-                      name: 'get_practice_summary',
-                      description: 'Mengambil skor latihan Trading Practice dan topik yang perlu diulang.',
-                      parameters: { type: 'OBJECT', properties: {} }
-                    },
-                    {
-                      name: 'open_academy_material',
-                      description:
-                        'Mengambil isi materi ICT/Academy untuk dijelaskan langsung di tempat. Set navigate=true HANYA jika Sayang secara eksplisit menyuruh membuka halaman materinya.',
-                      parameters: {
-                        type: 'OBJECT',
-                        properties: {
-                          query: { type: 'STRING', description: 'Topik atau nama materi ICT (contoh: "FVG", "Order Block", "Liquidity Sweep").' },
-                          navigate: { type: 'BOOLEAN', description: 'Default false (jawab di tempat). Set true hanya jika diminta berpindah halaman.' }
-                        },
-                        required: ['query']
-                      }
-                    },
-                    {
-                      name: 'switch_chart_timeframe',
-                      description: 'Mengganti timeframe Chart Gold di layar antara M15, M5, atau H1.',
-                      parameters: {
-                        type: 'OBJECT',
-                        properties: {
-                          timeframe: { type: 'STRING', description: 'Target timeframe: "M15", "M5", atau "H1".' }
-                        },
-                        required: ['timeframe']
-                      }
-                    },
-                    {
-                      name: 'navigate_to_page',
-                      description:
-                        'HANYA dipanggil jika Sayang SECARA EKSPLISIT memerintahkan pindah halaman (contoh: "buka halaman mapping", "pindah ke berita", "buka jurnal", "buka academy"). JANGAN dipanggil jika hanya bertanya informasi.',
-                      parameters: {
-                        type: 'OBJECT',
-                        properties: {
-                          page: {
-                            type: 'STRING',
-                            description: 'Pilihan: "home", "mapping", "news", "journal", "practice", "academy", "kalkulator", "glosarium", "indikator".'
-                          }
-                        },
-                        required: ['page']
-                      }
-                    },
-                    {
-                      name: 'refresh_chart_view',
-                      description: 'Mengambil snapshot visual Chart Gold terbaru di layar.',
-                      parameters: { type: 'OBJECT', properties: {} }
-                    }
-                  ]
-                }
-              ],
-              systemInstruction: {
-                parts: [
-                  {
-                    text:
-                      `Kamu adalah ✦ AMY, asisten trading suara khusus XAU/USD (Gold) di Amy FX Pro.\n` +
-                      `FOKUS 100% TRADING XAU/USD & FITUR AMY FX PRO: Tolak halus topik non-trading dan arahkan kembali ke trading Gold atau fitur aplikasi.\n` +
-                      `PROFIL: Sayang adalah Pure Gold Scalper M15/M5 target 100 Pips ($10), zona waktu WITA (UTC+8). Panggil selalu "Sayang" dengan hangat, tajam, dan jujur (Anti-Yes-Man).\n` +
-                      `FITUR TERKINI AMY FX PRO: Mapping Cockpit Dual-Layer POI + 5-Point Verdict + Riwayat Reaksi/Respect Rate POI + status Pasar Tutup Akhir Pekan; Jurnal REAL vs SIM/Backtest + Evaluasi Mingguan 7H + Daily Loss Guard + Habits; Academy Jalur Penguasaan 36 Bab ICT (sistem kunci 80% ala Duolingo, Tes Loncat Dasar MT5, Unicorn/BPR/SMT/MMXM/Macros/StdDev/Capstone Chart Kosong); Trading Practice 100 Kasus ICT (8 Pilar).\n` +
-                      `ATURAN FORMAT ANGKA & LEVEL (MUTLAK):\n` +
-                      `- WAJIB menuliskan dan menyebutkan SEMUA angka harga, level support/resistance, Order Block, FVG, persentase, dan pips MENGGUNAKAN DIGIT ANGKA (contoh: $3595.57, 3611.41 - 3624.32, 50%, 100 pips).\n` +
-                      `- DILARANG KERAS mengeja angka menjadi huruf atau kata-kata panjang (JANGAN PERNAH tulis "tiga ribu lima ratus...", "seventeen", dll). Trader butuh melihat angka digit riil dengan cepat dan presisi.\n` +
-                      `ATURAN TOOL:\n` +
-                      `- Selalu panggil tool data (get_mapping_structure_details, get_market_news_summary, get_journal_summary, calculate_gold_lot, get_practice_summary) dan JAWAB LANGSUNG DI TEMPAT.\n` +
-                      `- Jangan panggil navigate_to_page kecuali Sayang eksplisit menyuruh pindah halaman.\n` +
-                      `- Jangan gunakan simbol markdown (*, #, ---) karena suaramu langsung dibacakan.\n\n` +
-                      `DATA AWAL APLIKASI:\n${appContext}\n`
-                  }
-                ]
-              }
-            }
-          };
-          ws.send(JSON.stringify(setupMsg));
+        if(epoch!==sessionEpoch)return;
+        const wsUrl='wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token='+encodeURIComponent(cfg.token);
+        const socket=new WebSocket(wsUrl);ws=socket;delete cfg.token;
+        setupTimer=setTimeout(()=>{if(epoch===sessionEpoch&&!isLiveConnected){stopLiveVoice();renderBubble('model','Koneksi suara tidak berhasil.');}},15000);
+        ws.onopen=()=>{
+          if(epoch!==sessionEpoch||socket!==ws)return;
+          socket.send(JSON.stringify({setup:{model:cfg.liveModel||DEFAULT_LIVE_MODEL,generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:DEFAULT_VOICE_NAME}}}},inputAudioTranscription:{},outputAudioTranscription:{},tools:[{functionDeclarations:[
+            {name:'get_live_gold_price',description:'Harga XAU/USD terbaru yang terverifikasi.',parameters:{type:'OBJECT',properties:{}}},
+            {name:'get_mapping_structure_details',description:'Konteks struktur publik, observasi saja, bukan sinyal.',parameters:{type:'OBJECT',properties:{}}},
+            {name:'get_market_news_summary',description:'Informasi pasar publik.',parameters:{type:'OBJECT',properties:{}}},
+            {name:'open_academy_material',description:'Penjelasan topik Academy tanpa berpindah halaman.',parameters:{type:'OBJECT',properties:{query:{type:'STRING'}},required:['query']}}
+          ]}],systemInstruction:{parts:[{text:'Kamu Amy FX Pro. '+modePrompt()+' Jangan beri sinyal, ajakan entry, atau angka yang tidak berasal dari tool. Jurnal, risiko, lot, dan progres pribadi hanya lokal, jangan meminta data pribadi. Jawab bahasa Indonesia.'}]}}}));
         };
 
         ws.onmessage = async event => {
+          if(epoch!==sessionEpoch||socket!==ws)return;
           let raw = '';
           if (typeof event.data === 'string') raw = event.data;
           else if (event.data instanceof Blob) raw = await event.data.text();
 
           try {
             const data = JSON.parse(raw);
+            if(epoch!==sessionEpoch||socket!==ws)return;
+            if(data.goAway){stopLiveVoice();renderBubble('model','Sesi suara selesai. Mulai lagi bila perlu.');return;}
             if (data.setupComplete) {
+              clearTimeout(setupTimer);setupTimer=null;
               isLiveConnecting = false;
               isLiveConnected = true;
               isStreamingMic = true;
@@ -2518,205 +2171,30 @@
               orbMuteBtn.textContent = 'Mic Aktif';
               setOrbVisualState('listening', 'Mendengarkan…');
 
-              const snap = captureChartCanvasBase64();
-              if (snap && ws && ws.readyState === WebSocket.OPEN) {
-                lastCanvasSentAt = Date.now();
-                ws.send(JSON.stringify({ realtimeInput: { mediaChunks: [{ mimeType: 'image/jpeg', data: snap }] } }));
-              }
-
-              if (pendingAutoResumeGreeting && ws && ws.readyState === WebSocket.OPEN) {
-                const greetingText = pendingAutoResumeGreeting;
-                pendingAutoResumeGreeting = '';
-                try {
-                  ws.send(
-                    JSON.stringify({
-                      clientContent: { turns: [{ role: 'user', parts: [{ text: greetingText }] }], turnComplete: true }
-                    })
-                  );
-                } catch (_) {}
-              }
             }
 
             if (data.toolCall && Array.isArray(data.toolCall.functionCalls)) {
               setOrbVisualState('thinking', 'Memproses…');
               const functionResponses = [];
 
-              for (const fc of data.toolCall.functionCalls) {
-                if (fc.name === 'get_live_gold_price') {
-                  const p = getLivePriceNumber();
-                  functionResponses.push({
-                    id: fc.id,
-                    name: fc.name,
-                    response: {
-                      output: p
-                        ? `Harga Live XAU/USD saat ini adalah $${p.toFixed(2)}. Gunakan angka persis ini.`
-                        : 'Harga live sedang dimuat, tunggu sebentar.'
-                    }
-                  });
-                } else if (fc.name === 'get_mapping_structure_details') {
-                  const engineData = await fetchLiveMarketStructureSummary();
-                  const localMap = root.AmyLocalAssistant ? root.AmyLocalAssistant.mapping('mapping', null, Date.now()) : '';
-                  const finalOut = [engineData, localMap].filter(Boolean).join('\n\n');
-                  functionResponses.push({
-                    id: fc.id,
-                    name: fc.name,
-                    response: { output: finalOut || 'Data Mapping sedang dimuat.' }
-                  });
-                } else if (fc.name === 'get_market_news_summary') {
-                  const topic = String(fc.args?.topic || '').trim();
-                  const intelText = await fetchLiveMarketIntelSummary(topic);
-                  functionResponses.push({
-                    id: fc.id,
-                    name: fc.name,
-                    response: { output: intelText }
-                  });
-                } else if (fc.name === 'get_journal_summary') {
-                  let journalText = '';
-                  if (root.AmyLocalAssistant?.readJournals) {
-                    const jData = await root.AmyLocalAssistant.readJournals();
-                    journalText = root.AmyLocalAssistant.journal('evaluasi jurnal emosi habit', jData);
-                  }
-                  functionResponses.push({
-                    id: fc.id,
-                    name: fc.name,
-                    response: { output: journalText || 'Belum ada catatan jurnal trading tersimpan.' }
-                  });
-                } else if (fc.name === 'calculate_gold_lot') {
-                  const qArg = String(fc.args?.query || '').trim();
-                  const calc = root.AmyLocalAssistant?.calculateLot
-                    ? root.AmyLocalAssistant.calculateLot(qArg)
-                    : (root.AmyLocalAssistant?.riskCalc ? { text: root.AmyLocalAssistant.riskCalc(qArg) } : null);
-                  functionResponses.push({
-                    id: fc.id,
-                    name: fc.name,
-                    response: { output: calc?.text || 'Sebutkan modal, persen risiko, dan jarak SL dalam pips atau harga.' }
-                  });
-                } else if (fc.name === 'get_practice_summary') {
-                  const prac = root.AmyLocalAssistant?.practice ? root.AmyLocalAssistant.practice() : 'Belum ada data Trading Practice.';
-                  functionResponses.push({
-                    id: fc.id,
-                    name: fc.name,
-                    response: { output: prac }
-                  });
-                } else if (fc.name === 'open_academy_material') {
-                  const qArg = String(fc.args?.query || '').trim();
-                  const shouldNavigate = Boolean(fc.args?.navigate);
-                  const les = resolveLessonFromQuery(qArg);
-                  let output = `Materi "${qArg}" belum ada di indeks lokal. Jelaskan konsep ICT ini secara ringkas berdasarkan keahlian trading XAU/USD.`;
-                  if (les?.title) {
-                    lastRequestedLesson = les;
-                    output = `Materi "${les.title}":\n${(les.fullText || les.summary || '').slice(0, 2200)}`;
-                    if (shouldNavigate && les.fullPath) {
-                      renderBubble('model', `Membuka materi **${les.title}**…`, { hideCopy: true });
-                      setTimeout(() => {
-                        try { window.location.assign(resolveAppUrl(les.fullPath)); } catch (_) {}
-                      }, 500);
-                      setTimeout(() => {
-                        if (isLiveConnected) {
-                          setOrbVisualState(isStreamingMic ? 'listening' : '', isStreamingMic ? 'Mendengarkan…' : 'Siap Menemani Sayang');
-                        } else {
-                          setOrbVisualState('', 'Ketuk Gelembung untuk Bicara');
-                        }
-                        isSending = false;
-                      }, 2200);
-                    }
-                  }
-                  functionResponses.push({ id: fc.id, name: fc.name, response: { output } });
-                } else if (fc.name === 'switch_chart_timeframe') {
-                  const tfArg = String(fc.args?.timeframe || '').toUpperCase().trim();
-                  const validTf = tfArg.includes('H1') ? 'H1' : tfArg.includes('5') && !tfArg.includes('15') ? 'M5' : 'M15';
-                  const switched = switchChartTimeframeOnPage(validTf);
-                  functionResponses.push({
-                    id: fc.id,
-                    name: fc.name,
-                    response: {
-                      output: switched
-                        ? `Grafik Chart Gold di layar berhasil diubah ke ${validTf}.`
-                        : `Layar ini tidak memiliki kontrol Chart Gold. Buka Mapping untuk mengubah timeframe ke ${validTf}.`
-                    }
-                  });
-                } else if (fc.name === 'navigate_to_page') {
-                  const pArg = String(fc.args?.page || '').toLowerCase().trim();
-                  let targetPath = '';
-                  let title = '';
-                  if (pArg.includes('map') || pArg.includes('chart')) {
-                    targetPath = 'apps/mapping/index.html';
-                    title = 'Chart Gold & Mapping';
-                  } else if (pArg.includes('journ') || pArg.includes('jurnal') || pArg.includes('habit')) {
-                    targetPath = 'apps/journal/index.html';
-                    title = 'Jurnal & Habits';
-                  } else if (pArg.includes('news') || pArg.includes('intel') || pArg.includes('berita') || pArg.includes('kalender')) {
-                    targetPath = 'apps/market-intel/index.html';
-                    title = 'Berita & Kalender';
-                  } else if (pArg.includes('practice') || pArg.includes('latih') || pArg.includes('replay') || pArg.includes('backtest')) {
-                    targetPath = 'apps/academy/trading-practice/index.html';
-                    title = 'Trading Practice';
-                  } else if (pArg.includes('kalkulator') || pArg.includes('risiko') || pArg.includes('lot')) {
-                    targetPath = 'apps/mapping/index.html?tool=lot-calc';
-                    title = 'Kalkulator Risiko & Lot';
-                  } else if (pArg.includes('glosarium') || pArg.includes('kamus')) {
-                    targetPath = 'apps/academy/index.html?view=glossary';
-                    title = 'Glosarium ICT';
-                  } else if (pArg.includes('academ') || pArg.includes('akadem') || pArg.includes('tutorial') || pArg.includes('materi')) {
-                    targetPath = 'apps/academy/index.html';
-                    title = 'Amy FX Academy';
-                  } else if (pArg.includes('indik')) {
-                    targetPath = 'index.html';
-                    title = 'Indikator ICT (Beranda)';
-                  } else if (pArg.includes('home') || pArg.includes('beranda')) {
-                    targetPath = 'index.html';
-                    title = 'Beranda';
-                  }
-
-                  if (targetPath) {
-                    const curPath = window.location.pathname;
-                    const isCurrent = curPath.endsWith(targetPath) || (targetPath === 'index.html' && (curPath === '/' || curPath.endsWith('/index.html')));
-                    if (isCurrent) {
-                      functionResponses.push({ id: fc.id, name: fc.name, response: { output: `Sayang sudah berada di halaman ${title}.` } });
-                    } else {
-                      try {
-                        sessionStorage.setItem(
-                          'amyfx.auto_resume_live',
-                          JSON.stringify({ active: true, timestamp: Date.now(), targetTitle: title, fullscreen: isBubbleFullscreen })
-                        );
-                      } catch (_) {}
-                      stopPlayback();
-                      isStreamingMic = false;
-                      renderBubble('model', `Membuka **${title}** untuk Sayang…`, {
-                        links: [{ label: `👉 Buka ${title}`, path: targetPath }],
-                        hideCopy: true
-                      });
-                      setTimeout(() => {
-                        try { window.location.assign(resolveAppUrl(targetPath)); } catch (_) {}
-                      }, 600);
-                      functionResponses.push({
-                        id: fc.id,
-                        name: fc.name,
-                        response: { output: `Layar sedang dialihkan ke ${title}.` }
-                      });
-                    }
-                  } else {
-                    functionResponses.push({
-                      id: fc.id,
-                      name: fc.name,
-                      response: { output: `Halaman "${pArg}" tidak dikenali. Pilihan: Beranda, Mapping, Berita & Kalender, Jurnal, Practice, Indikator.` }
-                    });
-                  }
-                } else if (fc.name === 'refresh_chart_view') {
-                  const freshSnap = captureChartCanvasBase64();
-                  if (freshSnap && ws && ws.readyState === WebSocket.OPEN) {
-                    lastCanvasSentAt = Date.now();
-                    ws.send(JSON.stringify({ realtimeInput: { mediaChunks: [{ mimeType: 'image/jpeg', data: freshSnap }] } }));
-                  }
-                  functionResponses.push({
-                    id: fc.id,
-                    name: fc.name,
-                    response: { output: freshSnap ? 'Snapshot Chart Gold terbaru sudah terkirim.' : 'Tidak ada kanvas chart di halaman ini.' }
-                  });
+              for(const fc of data.toolCall.functionCalls){
+                let output='Tool tidak tersedia atau dibatasi untuk melindungi privasi.';
+                if(epoch!==sessionEpoch||socket!==ws||replayScope())return;
+                if(policy.permit(fc.name,{channel:'cloud',activeScope:policy.scope(location.href)}).status!=='ok'){functionResponses.push({id:fc.id,name:fc.name,response:{output:'DENIED: Tool dibatasi untuk melindungi privasi.'}});continue;}
+                if(fc.name==='get_live_gold_price'){
+                  const p=getLivePriceNumber();output=p?'Harga XAU/USD terbaru $'+p.toFixed(2):'Harga belum tersedia atau kedaluwarsa.';
+                }else if(fc.name==='get_mapping_structure_details'){
+                  output=mappingObservation();
+                }else if(fc.name==='get_market_news_summary'){
+                  output='Kalender publik tersimpan lokal (bukan feed live terverifikasi):\n'+publicCalendar();
+                }else if(fc.name==='open_academy_material'){
+                  const chapter=await courseFind(String(fc.args?.query||'').slice(0,120));
+                  output=chapter?'Bab '+chapter.n+' · '+chapter.title+': '+publicChapterExcerpt(chapter,1800):'Materi belum ditemukan. Jangan mengarang isi Academy.';
                 }
+                functionResponses.push({id:fc.id,name:fc.name,response:{output}});
               }
 
-              if (functionResponses.length > 0 && ws && ws.readyState === WebSocket.OPEN) {
+              if (epoch===sessionEpoch&&socket===ws&&functionResponses.length > 0 && ws && ws.readyState === WebSocket.OPEN) {
                 ws.send(JSON.stringify({ toolResponse: { functionResponses } }));
               }
             }
@@ -2771,7 +2249,6 @@
                   hist.push({ role: 'model', text: cleanedFinal });
                   currentLiveAiBubble = null;
                 }
-                saveHistory(hist);
                 setTimeout(() => {
                   if (isLiveConnected && activeSources.length === 0) {
                     isStreamingMic = true;
@@ -2783,8 +2260,8 @@
           } catch (_) {}
         };
 
-        ws.onerror = () => stopLiveVoice();
-        ws.onclose = () => stopLiveVoice();
+        ws.onerror = () => {if(socket===ws)stopLiveVoice();};
+        ws.onclose = () => {if(socket===ws)stopLiveVoice();};
 
         const source = micAudioCtx.createMediaStreamSource(micStream);
         micProcessor = micAudioCtx.createScriptProcessor(4096, 1, 1);
@@ -2814,13 +2291,6 @@
             if (!isUserSpeaking) {
               isUserSpeaking = true;
               setOrbVisualState('listening', 'Mendengarkan…');
-              if (Date.now() - lastCanvasSentAt > 12000) {
-                const snap = captureChartCanvasBase64();
-                if (snap) {
-                  lastCanvasSentAt = Date.now();
-                  ws.send(JSON.stringify({ realtimeInput: { mediaChunks: [{ mimeType: 'image/jpeg', data: snap }] } }));
-                }
-              }
             }
             if (silenceTimer) {
               clearTimeout(silenceTimer);
@@ -2833,12 +2303,13 @@
         source.connect(micProcessor);
         micProcessor.connect(micAudioCtx.destination);
       } catch (err) {
-        renderBubble('model', 'Gagal mengaktifkan mikrofon: ' + err.message, { hideCopy: true });
-        stopLiveVoice();
+        if(epoch===sessionEpoch){renderBubble('model','Suara atau mikrofon belum tersedia.',{hideCopy:true});stopLiveVoice();}
       }
     }
 
-    function stopLiveVoice() {
+    function stopLiveVoice(preserveDictation=false) {
+      cancelSpeech(preserveDictation===true);setPublicReply('');
+      sessionEpoch++;clearTimeout(setupTimer);setupTimer=null;
       try { sessionStorage.removeItem('amyfx.auto_resume_live'); } catch (_) {}
       isLiveConnecting = false;
       isLiveConnected = false;
@@ -2848,10 +2319,7 @@
         silenceTimer = null;
       }
       stopPlayback();
-      if (ws) {
-        try { ws.close(); } catch (_) {}
-        ws = null;
-      }
+      if(ws){const old=ws;ws=null;old.onclose=null;old.onerror=null;try{old.close();}catch{}}
       if (micStream) {
         micStream.getTracks().forEach(t => t.stop());
         micStream = null;
@@ -2913,25 +2381,11 @@
     btnVoice.onclick = toggleLiveVoice;
     restoreSavedChat();
 
-    // Auto-resume Live Voice across pages
-    try {
-      const rawAutoResume = sessionStorage.getItem('amyfx.auto_resume_live');
-      if (rawAutoResume) {
-        sessionStorage.removeItem('amyfx.auto_resume_live');
-        const autoData = JSON.parse(rawAutoResume);
-        if (autoData?.active && Date.now() - Number(autoData.timestamp || 0) < 18000) {
-          panel.hidden = false;
-          fab.hidden = true;
-          if (autoData.fullscreen) setBubbleFullscreen(true);
-          const pageTitle = document.title || autoData.targetTitle || 'halaman baru';
-          pendingAutoResumeGreeting = `Kita sudah berada di halaman "${pageTitle}". Sapa Sayang satu kalimat singkat dan santai.`;
-          renderBubble('model', `Menyambungkan kembali Amy Live di **${pageTitle}**…`, { hideCopy: true });
-          setTimeout(() => {
-            if (!isLiveConnected && !isLiveConnecting) toggleLiveVoice().catch(() => {});
-          }, 350);
-        }
-      }
-    } catch (_) {}
+    window.addEventListener('pagehide',stopLiveVoice);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)stopLiveVoice(Boolean(nativeDictation&&dictationId));});
+    root.AmyLiveStop=()=>stopLiveVoice();
+    root.AmyLivePause=()=>stopLiveVoice(Boolean(nativeDictation&&dictationId));
+    try{sessionStorage.removeItem('amyfx.auto_resume_live');}catch{}
 
     return true;
   }
@@ -2959,22 +2413,6 @@
   }
 
   if (typeof window !== 'undefined') {
-    window.addEventListener('beforeunload', () => {
-      if (isLiveConnected || isLiveConnecting) {
-        try {
-          sessionStorage.setItem(
-            'amyfx.auto_resume_live',
-            JSON.stringify({
-              active: true,
-              timestamp: Date.now(),
-              targetTitle: document.title || 'halaman baru',
-              fullscreen: isBubbleFullscreen
-            })
-          );
-        } catch (_) {}
-      }
-    });
-
     const ensureAudioUnmuted = () => {
       if (micAudioCtx && micAudioCtx.state === 'suspended') micAudioCtx.resume().catch(() => {});
       if (playAudioCtx && playAudioCtx.state === 'suspended') playAudioCtx.resume().catch(() => {});

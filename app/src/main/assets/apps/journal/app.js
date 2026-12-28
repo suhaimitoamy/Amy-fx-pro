@@ -6544,6 +6544,8 @@ function renderJournals() {
   if (dom.journalEmpty && journals.length === 0) {
     const emptyTitle = dom.journalEmpty.querySelector("h3");
     const emptyText = dom.journalEmpty.querySelector("p");
+    const emptyAdd = dom.journalEmpty.querySelector(".jl-empty-add");
+    if (emptyAdd) emptyAdd.hidden = Boolean(isFiltered && totalCount > 0);
     if (isFiltered && totalCount > 0) {
       if (emptyTitle) emptyTitle.textContent = "Tidak ada trade yang cocok";
       if (emptyText) emptyText.textContent = "Coba ubah filter hasil atau kata kunci pencarian.";

@@ -67,8 +67,12 @@ test('MainActivity does not rewrite chapter html to index.html#chapter', () => {
   assert.ok(!mainAct.includes('lessonRegex'), 'MainActivity should not contain obsolete lessonRegex rewrite');
 });
 
-test('Live bridge contains findLessonFromChatHistory and anti-stuck visual recovery', () => {
-  const bridge = fs.readFileSync('app/src/main/assets/apps/shared/amy-gemini-live-bridge.js', 'utf8');
-  assert.ok(bridge.includes('findLessonFromChatHistory'), 'Bridge must define findLessonFromChatHistory');
-  assert.ok(bridge.includes('isStreamingMic ? \'listening\' : \'\''), 'Bridge must reset orb visual state on delayed navigation');
+test('Live bridge reads canonical 78-chapter catalog with explicit session teardown',()=>{
+ const bridge=fs.readFileSync('app/src/main/assets/apps/shared/amy-gemini-live-bridge.js','utf8');
+ assert.match(bridge,/AmyCourse\?\.book\?\.length===78/);
+ assert.match(bridge,/canonicalCourse/);
+ assert.match(bridge,/pagehide',stopLiveVoice/);
+ assert.match(bridge,/a\.onclick = e => \{[\s\S]{0,150}stopLiveVoice\(\);[\s\S]{0,120}window\.location\.href = targetUrl/);
+ assert.match(bridge,/function stopLiveVoice[\s\S]*?setOrbVisualState\('', 'Ketuk Gelembung untuk Bicara'\)/);
+ assert.doesNotMatch(bridge,/sessionStorage\.setItem\(\s*'amyfx\.auto_resume_live'/);
 });
