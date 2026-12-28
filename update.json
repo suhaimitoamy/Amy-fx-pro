@@ -1,23 +1,23 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.535/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.536/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Mapping memeriksa H4 yang seharusnya sudah selesai berdasarkan jam pasar, bukan usia tetap setelah libur atau akhir pekan.",
-    "H4 lengkap terakhir tetap valid sampai H4 berikutnya benar-benar jatuh tempo. Jika jam aktif yang wajib tersedia hilang, data tetap ditandai terlambat.",
-    "Harga, kalender, berita, dan alarm tidak diubah."
+    "Alarm harga memperbaiki sentuhan target M1 tertutup yang terlewat karena waktu penutupan candle ikut dihitung sebagai jeda.",
+    "Data parsial, sintetis, lama, konflik atau sebelum alarm dibuat tidak menjadi bukti pemicu. Harga alarm dipisahkan dari pemantauan posisi.",
+    "Pengiriman alarm saat aplikasi tertutup tetap bergantung pada ketersediaan data dan layanan notifikasi. Fitur lain tidak diubah."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.535/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.536/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950535,
-  "latest_version_name": "2.0.0-pro.535",
+  "latest_version_code": 950536,
+  "latest_version_name": "2.0.0-pro.536",
   "mandatory": false,
   "releaseDate": "2026-12-28",
   "release_notes": [
-    "Mapping memeriksa H4 yang seharusnya sudah selesai berdasarkan jam pasar, bukan usia tetap setelah libur atau akhir pekan.",
-    "H4 lengkap terakhir tetap valid sampai H4 berikutnya benar-benar jatuh tempo. Jika jam aktif yang wajib tersedia hilang, data tetap ditandai terlambat.",
-    "Harga, kalender, berita, dan alarm tidak diubah."
+    "Alarm harga memperbaiki sentuhan target M1 tertutup yang terlewat karena waktu penutupan candle ikut dihitung sebagai jeda.",
+    "Data parsial, sintetis, lama, konflik atau sebelum alarm dibuat tidak menjadi bukti pemicu. Harga alarm dipisahkan dari pemantauan posisi.",
+    "Pengiriman alarm saat aplikasi tertutup tetap bergantung pada ketersediaan data dan layanan notifikasi. Fitur lain tidak diubah."
   ],
-  "version": "2.0.0-pro.535",
-  "versionCode": 950535,
-  "sha256": "22929cb568d492e75cd811ded64136ca7b4e2fe88bba4a7083925060babe054b"
+  "version": "2.0.0-pro.536",
+  "versionCode": 950536,
+  "sha256": "ffff4f5d8558217faa3417a4d884c02d9cf097a70eb28049409576385926debd"
 }
