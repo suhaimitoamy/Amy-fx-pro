@@ -1,23 +1,21 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.550/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.551/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Chart: hitung mundur candle di dekat harga ketika ruang cukup, dengan timer cadangan; navigasi M5 hanya atas pilihan pengguna tanpa mengganggu gambar.",
-    "Area Potensi: arah OB/FVG, bukti break pembentukan OB, prioritas pengamatan sesuai konteks, dan panel lebih ringkas tanpa riwayat yang berulang. Tidak ada sinyal masuk baru.",
-    "Peta Harga fullscreen Android: gestur chart tidak lagi memanggil refresh halaman native. Pemeriksaan freshness Mapping tetap berlaku."
+    "Alarm Android: layanan pemantauan lama yang terus berjalan dihentikan. Alarm aktif dipantau melalui harga dan candle M1; jadwal lokal dihentikan saat tidak ada alarm aktif.",
+    "Persiapan pemindahan server alarm ke Cloudflare masih tahap uji terisolasi. FCM alarm produksi belum aktif, dan notifikasi saat aplikasi ditutup belum terverifikasi pada HP fisik."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.550/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.551/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950550,
-  "latest_version_name": "2.0.0-pro.550",
+  "latest_version_code": 950551,
+  "latest_version_name": "2.0.0-pro.551",
   "mandatory": false,
   "releaseDate": "2026-12-29",
   "release_notes": [
-    "Chart: hitung mundur candle di dekat harga ketika ruang cukup, dengan timer cadangan; navigasi M5 hanya atas pilihan pengguna tanpa mengganggu gambar.",
-    "Area Potensi: arah OB/FVG, bukti break pembentukan OB, prioritas pengamatan sesuai konteks, dan panel lebih ringkas tanpa riwayat yang berulang. Tidak ada sinyal masuk baru.",
-    "Peta Harga fullscreen Android: gestur chart tidak lagi memanggil refresh halaman native. Pemeriksaan freshness Mapping tetap berlaku."
+    "Alarm Android: layanan pemantauan lama yang terus berjalan dihentikan. Alarm aktif dipantau melalui harga dan candle M1; jadwal lokal dihentikan saat tidak ada alarm aktif.",
+    "Persiapan pemindahan server alarm ke Cloudflare masih tahap uji terisolasi. FCM alarm produksi belum aktif, dan notifikasi saat aplikasi ditutup belum terverifikasi pada HP fisik."
   ],
-  "version": "2.0.0-pro.550",
-  "versionCode": 950550,
-  "sha256": "a158f1bf59c809426bab326f014636f2b4f5b5d0bdca98da5ee81d2be94d6efe"
+  "version": "2.0.0-pro.551",
+  "versionCode": 950551,
+  "sha256": "506766acef770f694348c72fea800603f59197f5fdc528f57ca717a9128de31a"
 }
