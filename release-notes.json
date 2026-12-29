@@ -1,4 +1,7 @@
 {
+  "2.0.0-pro.544": [
+    "Chart tidak otomatis membuka panel Mapping Live atau berpindah M5 saat pertama dibuka dalam area potensi. Auto M5 tetap bekerja untuk sentuhan zona baru yang terbukti oleh harga live; observasi, reaksi M5, dan tombol Lihat M5 tetap tersedia."
+  ],
   "2.0.0-pro.543": [
     "Pemasangan otomatis arsip Backtest dipulihkan melalui layanan Cloudflare khusus Backtest di PWA dan Android; 93 arsip yang tersedia (2019–September 2026) dapat dipilih. Arsip diperiksa ukuran dan SHA-256 sebelum disimpan; saat jaringan gagal, unduhan ZIP resmi dan impor lokal tetap tersedia."
   ],

@@ -34,6 +34,23 @@ const row=(name,value)=>`<div class="lv-row"><span>${name}</span><strong>${value
 const pill=(dir,label)=>`<span class="lv-tone" data-dir="${dir}">${label}</span>`;
 const band=z=>price(z.lo)+' – '+price(z.hi);
 
+// UI-only gate: keep the observation history independent of automatic navigation.
+export function autoM5Transition(previous,obs,{tickAt,livePrice,nowMs,visible=true,marketOpen=true}={}){
+  if(!visible||!marketOpen||!obs?.fresh||!Number.isFinite(obs.at)||
+    !Number.isFinite(obs.price)||!Number.isFinite(livePrice)||livePrice<=0||
+    !Number.isFinite(tickAt)||!Number.isFinite(nowMs)||tickAt>nowMs+5000||nowMs-tickAt>=90000)
+    return {baseline:null,focus:false};
+  // quote() can run before dashboard-v2 publishes its next observation. Wait
+  // for the matching snapshot; don't turn a render timestamp into a new tick.
+  if(obs.price!==livePrice)return {baseline:previous,focus:false};
+  const zones=obs.areas||[];
+  const inside=zones.filter(z=>z.inZone).map(z=>z.id);
+  const baseline={at:obs.at,tickAt,price:obs.price,inside,ids:zones.map(z=>z.id)};
+  const focus=!!previous&&nowMs-previous.tickAt<90000&&baseline.at>=previous.at&&tickAt>previous.tickAt&&
+    baseline.price!==previous.price&&previous.inside.length===0&&inside.some(id=>previous.ids.includes(id));
+  return {baseline,focus};
+}
+
 export function groupDisplayZones(zones,quote,selected){
   const all=Array.isArray(zones)?zones:[];
   const active=all.filter(z=>z.status!=='Termitigasi');
@@ -301,7 +318,7 @@ export function mountLiveStudio(view){
   const read=(k,fallback)=>{try{return JSON.parse(storage.getItem('amyfx.live.tools.'+k))??fallback;}catch{return fallback;}};
   const save=(k,v)=>{try{storage.setItem('amyfx.live.tools.'+k,JSON.stringify(v));}catch{}};
   const frames=new LiveFrames(storage,{contextOnly:true}),hits=[];
-  let visit=null,autoM5=read('autoM5',true),frame,targetMode=false,tf='M15',selected=null,tab='frame',sheet=null,focus=false,base,px,fresh=false,tools,notifier,origin;
+  let visit=null,prevAuto=null,autoM5=read('autoM5',true),frame,targetMode=false,tf='M15',selected=null,tab='frame',sheet=null,focus=false,base,px,fresh=false,tools,notifier,origin;
   const header=node('rs-header',`<div class="lv-pair">
     <div aria-current="page" aria-label="Chart Emas / Dolar AS"><i></i>Chart · XAU/USD · <span id="lv-interval">15m</span></div>
     <div class="lv-ticker"><span id="lv-move"></span><span id="lv-feed">Memuat</span></div></div>`);
@@ -370,10 +387,14 @@ export function mountLiveStudio(view){
   }
   function syncObservation(){
     const obs=window.AmyAdaptivePlaybook?.observation;
-    if(!obs)return;
+    if(!obs){prevAuto=null;return;}
     const next=observationVisit(visit,obs);
     visit=next.visit;
-    if(next.focus&&autoM5&&!document.hidden)focusM5();
+    const nowMs=Date.now();
+    const transition=autoM5Transition(prevAuto,obs,{tickAt:Number(window.amyfxTickAt),
+      livePrice:Number(window.amyfxCurrentPrice),nowMs,visible:!document.hidden,marketOpen:isGoldMarketOpen(nowMs/1000)});
+    prevAuto=transition.baseline;
+    if(next.focus&&transition.focus&&autoM5&&!document.hidden)focusM5();
   }
   function syncStatus(){
     syncObservation();
@@ -557,7 +578,9 @@ export function mountLiveStudio(view){
       id('lv-read').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'center'});}
   });
   window.addEventListener('amyfx:liquidity-map',syncStatus);
-  window.addEventListener('offline',()=>{fresh=false;syncStatus();});
+  window.addEventListener('offline',()=>{fresh=false;prevAuto=null;syncStatus();prevAuto=null;});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)prevAuto=null;});
+  window.addEventListener('pagehide',()=>{prevAuto=null;});
   window.addEventListener('resize',()=>view.resize());
   requestAnimationFrame(()=>view.resize());
   return {open,close,syncStatus,
