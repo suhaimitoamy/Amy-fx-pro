@@ -1,4 +1,9 @@
 {
+  "2.0.0-pro.550": [
+    "Chart: hitung mundur candle di dekat harga ketika ruang cukup, dengan timer cadangan; navigasi M5 hanya atas pilihan pengguna tanpa mengganggu gambar.",
+    "Area Potensi: arah OB/FVG, bukti break pembentukan OB, prioritas pengamatan sesuai konteks, dan panel lebih ringkas tanpa riwayat yang berulang. Tidak ada sinyal masuk baru.",
+    "Peta Harga fullscreen Android: gestur chart tidak lagi memanggil refresh halaman native. Pemeriksaan freshness Mapping tetap berlaku."
+  ],
   "2.0.0-pro.549": [
     "Kaca pembesar saat menempatkan garis tren atau menggeser titik alat gambar di Chart melalui layar sentuh, agar wick lebih mudah dilihat dan posisi garis lebih presisi. Tidak mengubah mesin Mapping, Replay atau Beranda."
   ],
