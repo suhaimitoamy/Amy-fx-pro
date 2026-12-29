@@ -9,8 +9,8 @@ import {MARKET_SOURCE_ID} from '../app/src/main/assets/apps/shared/biquote-feed.
 
 const calendar={sundayOpenNY:18}, sec=iso=>Date.parse(iso)/1000;
 const periods={M5:300,M15:900,H1:3600,H4:14400};
-function fixtures(now,{dropH1,grace=3}={}){
-  const counts={H1:720,H4:180,M15:600,M5:800},start=now/1000-35*86400;
+function fixtures(now,{dropH1,grace=3,historyDays=35}={}){
+  const counts={H1:720,H4:180,M15:600,M5:800},start=now/1000-historyDays*86400;
   return Object.fromEntries(Object.entries(periods).map(([tf,p])=>{
     const bars=[];
     for(let t=Math.ceil(start/p)*p;t+p<=now/1000-grace;t+=p){
@@ -86,4 +86,38 @@ test('actual Live and Replay entry points agree with identical closed fixtures, 
     assert.equal(live.liquidityMap.decision.fresh,!missing,at);
     assert.equal(replay.state.decision.fresh,!missing,at);
   }
+});
+
+test('H4/H1 qualifier follows actual H1 coverage, not lower timeframe length or stale state',async()=>{
+  const {analyzeLiquidityMap}=await import('../app/src/main/assets/apps/mapping/js/ict-workspace/liquidity-map.js');
+  const now=Date.parse('2026-12-29T08:01:00Z');
+  const analyze=(series, livePrice=series.M5.chartBars.at(-1).close)=>{
+    const c=assembleLocalMarketContext(series,{now,calendar:[]}).context;
+    const args={nowMs:now,calendarRules:c.calendarRules,h1Candles:c.amy?.chartCandles.H1||pack(series.H1.chartBars.slice(-168)),m15Candles:c.amy?.chartCandles.M15||pack(series.M15.chartBars.slice(-160)),m5Candles:c.amy?.chartCandles.M5||pack(series.M5.chartBars.slice(-160)),warmup:c.mappingHistory,observationOnly:true,livePrice};
+    const state=analyzeLiquidityMap({...args,h1HistoryEvidence:c.h1HistoryEvidence});
+    const baseline=analyzeLiquidityMap(args);
+    for(const tf of ['H4','H1','M15','M5'])for(const key of ['dir','guard','event','phase','valid','end'])assert.deepEqual(state.context.frames[tf][key],baseline.context.frames[tf][key]);
+    assert.deepEqual(state.range,baseline.range);assert.equal(state.decision.fresh,baseline.decision.fresh);
+    assert.deepEqual(state.observation.areas.map(z=>[z.id,z.lo,z.hi,z.status]),baseline.observation.areas.map(z=>[z.id,z.lo,z.hi,z.status]));
+    return {c,state};
+  };
+  const short=fixtures(now);short.H1.chartBars=short.H1.chartBars.slice(-168);
+  const a=analyze(short);assert.equal(a.c.h1HistoryEvidence.historyLimited,true);assert.equal(a.c.h1HistoryEvidence.historyGap,false);
+  assert.equal(a.state.context.frames.H4.historyEvidence.status,'limited');assert.equal(a.state.context.frames.H1.historyEvidence.status,'limited');
+  assert.match(a.state.context.narrative,/Arah H4\/H1 sementara: Histori H1 terbatas/);
+  const long=fixtures(now,{historyDays:60});long.M5.chartBars=long.M5.chartBars.slice(-160);
+  assert.equal(analyze(long).state.context.frames.H4.historyEvidence,undefined);
+  const gap=fixtures(now,{historyDays:60});gap.H1.chartBars.splice(100,1);
+  assert.equal(analyze(gap).state.context.frames.H4.historyEvidence.status,'gap');
+  const stale=fixtures(now);stale.H1.chartBars=stale.H1.chartBars.slice(-168,-5);
+  const s=analyze(stale).state;assert.equal(s.decision.fresh,false);assert.equal(s.context.frames.H4.valid,false);
+  assert.match(s.context.narrative,/Histori H1 terbatas|Histori H1 terputus/);
+  assert.doesNotMatch(s.context.narrative,/Arah H4\/H1 sementara/);
+  const noTick=analyze(short,NaN).state;
+  assert.equal(noTick.context.frames.H4.valid,true);assert.equal(noTick.context.frames.H1.valid,true);assert.equal(noTick.decision.fresh,false);
+  assert.equal(noTick.context.frames.H4.historyEvidence.directionProvisional,false);
+  assert.match(noTick.context.narrative,/Histori H1 terbatas/);
+  assert.doesNotMatch(noTick.context.narrative,/Arah H4\/H1 sementara/);
+  assert.doesNotMatch(noTick.context.frames.H4.directionText,/sementara/);
+  assert.ok(noTick.observation.areas.every(z=>!z.explanation.includes('sementara')));
 });

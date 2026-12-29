@@ -1,4 +1,4 @@
-import {loadBiquoteCandles,MARKET_SOURCE_ID,MARKET_SOURCE_LABEL} from '../../../shared/biquote-feed.js';
+import {loadBiquoteCandles,biquoteWarmupCoverage,MARKET_SOURCE_ID,MARKET_SOURCE_LABEL} from '../../../shared/biquote-feed.js';
 import {readBiquoteCalendar,exactCalendarEvents,loadBiquoteCalendar} from '../../../shared/biquote-intel.js';
 import {previousPair} from '../../../shared/market-time.js';
 import {buildMarketContext} from './local-context-engine/market-context.mjs';
@@ -40,12 +40,13 @@ export function assembleLocalMarketContext(series,{now=Date.now(),calendar=calen
  // The exact existing engine receives the available same-source warmup; never pad 800 bars.
  const pack=list=>list.map(({open_time:t,open:o,high:h,low:l,close:c})=>({t,o,h,l,c}));
  context.mappingHistory={H1:pack(fullH1),M15:pack(fullM15),M5:pack(fullM5)};
+ context.h1HistoryEvidence=biquoteWarmupCoverage('H1',fullH1.map(b=>({time:b.open_time})),now);
  context.historyLimited=fullM5.length<800||fullM15.length<600||fullH1.length<720||
    [series.H1,series.M15,series.M5].some(x=>x?.historyGap===true);
  const inputs={h1Candles:h1,m15Candles:m15,m5Candles:m5,nowMs:now,daily:context.mappingDaily};
  const {ngM15}=indicators(inputs);
  const map=analyzeLiquidityMap({...inputs,ngM15,livePrice:m5.at(-1)?.close,
-   warmup:context.mappingHistory,calendarRules:context.calendarRules,newsStatus:context.news?.status,degraded:degraded||!context.fresh,observationOnly:true});
+   warmup:context.mappingHistory,h1HistoryEvidence:context.h1HistoryEvidence,calendarRules:context.calendarRules,newsStatus:context.news?.status,degraded:degraded||!context.fresh,observationOnly:true});
  context.liquidityMap={decision:map.decision,poi:map.poi,bias:map.bias,range:map.range,phase:map.phase,dol:map.dol,observation:map.observation,executionPlan:null};
  context.primary=null;context.alternative=null;context.plan=null;
  context.execution={status:'OBSERVATION',aPlusReady:false,entryReady:false,checklist:[],reason:map.decision.reason,plan:null};

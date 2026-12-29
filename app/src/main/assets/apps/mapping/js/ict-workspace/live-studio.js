@@ -68,12 +68,13 @@ export function groupDisplayZones(zones,quote,selected){
   return {visible,other,overlap:inside.filter(z=>other.includes(z)).length};
 }
 
-function contextLabel(tf,c){
+function contextLabel(tf,c,fresh=true){
   if(!c?.valid)return tf+' Belum valid';
   const direction=c.dir===0?'Netral':side(c.dir);
-  if(c.sequenceConflict)return tf+' Break '+direction+' · swing berbeda';
-  if(c.guardMissing)return tf+' Arah '+direction+' · guard belum ada';
-  return tf+' '+(c.correction?'Koreksi ':'')+direction;
+  const provisional=fresh&&c.historyEvidence?.directionProvisional?' · sementara':'';
+  if(c.sequenceConflict)return tf+' Break '+direction+' · swing berbeda'+provisional;
+  if(c.guardMissing)return tf+' Arah '+direction+' · guard belum ada'+provisional;
+  return tf+' '+(c.correction?'Koreksi ':'')+direction+provisional;
 }
 
 // Display grouping uses only the observation snapshot, never changes the assessed zones.
@@ -178,8 +179,10 @@ export function createAreaChecksRenderer(el,focusM5,autoControl){
     setText(stale,decision?.code==='CLOSED'?'Pasar tutup · area hanya referensi.':'Data tertunda · area hanya referensi, bukan observasi aktif.');
     const m15=context?.frames?.M15,m5ctx=context?.frames?.M5;
     const unknownLimited=obs?.nearby?.some(z=>z.historyLimited)&&!m15&&!m5ctx;
-    limited.hidden=!(m15?.valid===false||unknownLimited);
-    setText(limited,m15?.valid===false?'M15 belum valid'+(m15.reason?' · '+m15.reason:''):'Histori awal terbatas');
+    const ht=context?.frames?.H4?.historyEvidence;
+    const qualified=obs?.fresh&&ht?.directionProvisional&&context?.frames?.H4?.valid&&context?.frames?.H1?.valid;
+    const notes=[ht?(qualified?'Arah H4/H1 sementara · ':'')+ht.label:'',m15?.valid===false?'M15 belum valid'+(m15.reason?' · '+m15.reason:''):unknownLimited?'Histori awal terbatas':''].filter(Boolean);
+    limited.hidden=!notes.length;setText(limited,notes.join(' · '));
     limitedM5.hidden=!(rangeEvidence?.historyLimited||m5ctx?.valid===false);
     setText(limitedM5,[rangeEvidence?.historyLimited?'Histori awal M5 terbatas':'',m5ctx?.valid===false?'M5 belum valid'+(m5ctx.reason?' · '+m5ctx.reason:''):''].filter(Boolean).join(' · '));
   }
@@ -198,7 +201,7 @@ export function createAreaChecksRenderer(el,focusM5,autoControl){
     }
     heading.hidden=nearby.hidden=m5.hidden=false;
     warning(obs,context,decision,rangeEvidence);
-    setText(heading,'M15 · '+contextLabel('H4',context?.frames?.H4)+' · '+contextLabel('H1',context?.frames?.H1));
+    setText(heading,'M15 · '+contextLabel('H4',context?.frames?.H4,!!obs.fresh)+' · '+contextLabel('H1',context?.frames?.H1,!!obs.fresh));
     proof.hidden=!rangeEvidence;setText(proofText,rangeEvidence?.label||'');
     setText(quoteLabel,obs.fresh?'Harga sekarang':'Harga referensi');setText(quoteValue,price(obs.price));
     syncZones(obs);
@@ -242,7 +245,11 @@ export function describe(v,selected,quote,openDetails=new Set()){
   const detailed=(key,label,content)=>`<details id="${key}" class="lv-area-disclosure" ${openDetails.has(key)?'open':''}><summary>${label}</summary>${content}</details>`;
   let html=`<div class="lv-intro lv-structure-intro">
     <div>${pill(c.displayDir??dir,c.directionText||side(dir))}<span>${c.phase}</span></div><small>${c.detail}</small>
-    ${context?`<small class="lv-structure-context">${contextLabel('H4',context.frames?.H4)} · ${contextLabel('H1',context.frames?.H1)}</small>`:''}</div>`;
+    ${context?`<small class="lv-structure-context">${contextLabel('H4',context.frames?.H4,s?.decision?.fresh!==false)} · ${contextLabel('H1',context.frames?.H1,s?.decision?.fresh!==false)}</small>`:''}</div>`;
+  if(context?.frames?.H4?.historyEvidence){
+    const qualified=s?.decision?.fresh!==false&&context.frames.H4.historyEvidence.directionProvisional&&context.frames.H4.valid&&context.frames.H1?.valid;
+    html+=`<small class="lv-note">${qualified?'Arah H4/H1 sementara · ':''}${context.frames.H4.historyEvidence.label}</small>`;
+  }
   if(!c.valid||s?.decision?.fresh===false)html+=`<div class="lv-area-warning">${s?.decision?.code==='CLOSED'?'Pasar tutup · struktur referensi.':'Data belum valid / tertunda · '+c.reason}</div>`;
   if(c.correction&&tf==='M15'&&Number.isFinite(context?.frames?.H1?.guard))html+=row('Batas H1',price(context.frames.H1.guard));
   if(e)html+=row(e.type+' · '+c.impulse,price(e.level));

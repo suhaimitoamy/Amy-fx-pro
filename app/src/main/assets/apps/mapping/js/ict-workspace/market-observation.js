@@ -25,7 +25,7 @@ export function observationAreas(frame,m5,price,context,at,sample){
         z.hi<=range.eq?'Discount':z.lo>=range.eq?'Premium':'Melintasi EQ';
       const alignment=['H4','H1'].map(k=>{
         const c=context.frames[k];
-        return k+' '+(c.valid?side(c.dir):'data belum valid');
+        return k+' '+(c.valid?side(c.dir)+(c.historyEvidence?.directionProvisional?' sementara':''):'data belum valid');
       }).join(' · ');
       const status=z.touch||tap||inZone?'Tested':'Fresh';
       const historyLimited=!context.frames.M15?.valid||!context.frames.M5?.valid;

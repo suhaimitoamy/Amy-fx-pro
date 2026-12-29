@@ -98,11 +98,11 @@ export function analyzeLiquidityMap(input={}){
     install('M15',history('M15',900,quarters));
     install('M5',history('M5',300,all5));
   }
-  const context=marketContext(sources,tf,nowMs/1000,price,input.daily,input.calendarRules,degraded);
+  const open=!killzone.isWeekendClosed&&!killzone.isRollover;
+  const usable=fresh&&open;
+  const context=marketContext(sources,tf,nowMs/1000,price,input.daily,input.calendarRules,degraded,input.h1HistoryEvidence,usable);
   if(input.frameStore)Object.defineProperty(context,'view',{value:(key,quote)=>sources[key].view(quote,context.frames[key])});
   if(input.observationOnly){
-    const open=!killzone.isWeekendClosed&&!killzone.isRollover;
-    const usable=fresh&&open;
     const observation=buildObservation(sources,context,price,nowMs/1000,usable,input.observationSample);
     const oi=observation.closest;
     const observedRange=sources.M15.range?{...sources.M15.range,high:{...sources.M15.range.high},low:{...sources.M15.range.low}}:null;
@@ -143,7 +143,6 @@ export function analyzeLiquidityMap(input={}){
   const atr=computeAtrSeries(m5,14).at(-1);
   const newsOk=news==='REPLAY'||news==='SAFE';
   const guardOk=!['LOCKED','HARD_STOP'].includes(dailyGuard);
-  const open=!killzone.isWeekendClosed && !killzone.isRollover;
   let code='NO_SETUP',reason='Belum ada OB atau FVG yang sesuai.',plan=null;
   if(!m5.length){code='SCANNING';reason='Menunggu candle tertutup.';}
   else if(!open){code='CLOSED';reason=killzone.label;}

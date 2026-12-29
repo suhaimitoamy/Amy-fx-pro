@@ -117,9 +117,17 @@ export function describeFrame(f,health,parent){
     detail:'Major '+(external||'—')+' / Minor '+(internal||'—')};
 }
 
-export function marketContext(frames,health,at,price,daily,calendar,degraded){
+export function marketContext(frames,health,at,price,daily,calendar,degraded,h1HistoryEvidence,observationUsable){
   const read=(key,parent)=>describeFrame(frames[key],health[key],parent);
   const H4=read('H4'),H1=read('H1',H4),M15=read('M15',H1),M5=read('M5',M15);
+  if(h1HistoryEvidence?.historyLimited){
+    const label=h1HistoryEvidence.historyGap?'Histori H1 terputus':'Histori H1 terbatas';
+    const directionProvisional=!!(observationUsable&&H4.valid&&H1.valid);
+    for(const f of [H4,H1]){
+      f.historyEvidence={status:h1HistoryEvidence.historyGap?'gap':'limited',label,consecutiveClosedCount:h1HistoryEvidence.consecutiveClosedCount,directionProvisional};
+      if(directionProvisional)f.directionText+=' · sementara';
+    }
+  }
   const h=frames.H1.bars,m=frames.M15.bars;
   const inputs={at,daily,bars:h,calendar};
   const day=previousPair(inputs)||previousPair({...inputs,bars:m,step:900});
@@ -152,6 +160,7 @@ export function marketContext(frames,health,at,price,daily,calendar,degraded){
   const narrative=[degraded?'Feed tertunda. Konteks close terakhir.':'',
     'H4 '+(H4.valid?(H4.sequenceConflict?'break '+side(H4.dir)+'; swing mayor '+H4.trend:H4.guardMissing?'arah '+side(H4.dir)+'; protected swing belum tersedia':side(H4.dir)):H4.reason)+'.',
     'H1 '+(H1.valid?(H1.sequenceConflict?'break '+side(H1.dir)+'; swing mayor '+H1.trend:H1.guardMissing?'arah '+side(H1.dir)+'; protected swing belum tersedia':(H1.correction?'koreksi ':'')+side(H1.dir)):H1.reason)+'.',
+    H4.historyEvidence?(H4.historyEvidence.directionProvisional?'Arah H4/H1 sementara: ':'')+H4.historyEvidence.label+'.':'',
     active?'M15 '+location+(pool?', '+pool.label+' '+fmt(pool.price)+' belum tersapu':'')+'.':''].filter(Boolean).join(' ');
   return {frames:{H4,H1,M15,M5},levels,sessions,narrative,weekSource:week?.path??null};
 }

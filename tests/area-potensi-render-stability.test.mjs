@@ -129,3 +129,30 @@ test('stale retains historical confirmed M5 events with timestamp, never active 
   assert.equal(find(root,e=>e.textContent==='Histori awal M5 terbatas').hidden,false);
   assert.equal(visit.active,true);
 });
+
+test('H4/H1 uncertainty is visible beside claims, without hiding stale warnings or changing M5 controls',()=>{
+  const {root,update}=fixture(),z=zone('a',101,103);
+  const evidence={status:'limited',label:'Histori H1 terbatas',consecutiveClosedCount:168,directionProvisional:true};
+  const ctx={frames:{H4:{valid:true,dir:1,historyEvidence:evidence},H1:{valid:true,dir:-1,historyEvidence:evidence},M15:{valid:true},M5:{valid:true}}};
+  update(obs([z]),[],undefined,ctx,{fresh:true});
+  const m5=cls(root,'lv-area-m5'),cardNode=card(root,'a');
+  assert.match(cls(root,'lv-area-context').textContent,/H4 Bullish · sementara.*H1 Bearish · sementara/);
+  assert.equal(find(root,e=>e.textContent==='Arah H4/H1 sementara · Histori H1 terbatas').hidden,false);
+  update(obs([z],100,[],false),[],undefined,ctx,{fresh:false});
+  assert.equal(cls(root,'lv-area-warning').hidden,false);assert.equal(cls(root,'lv-area-m5'),m5);assert.equal(card(root,'a'),cardNode);
+  globalThis.window={AmyAdaptivePlaybook:{context:{...ctx,narrative:'Narasi',sessions:[],levels:{}},decision:{fresh:true}}};
+  const v={tf:'H4',dir:1,end:1000,context:{valid:true,dir:1,displayDir:1,phase:'Tren bullish',directionText:'Arah bullish · sementara',detail:'',reason:'',candidates:[],guard:90},range:null,sweeps:[]};
+  assert.match(describe(v,null,100),/Arah H4\/H1 sementara · Histori H1 terbatas/);
+  const invalid={frames:{...ctx.frames,H4:{...ctx.frames.H4,valid:false}}};
+  update(obs([z],100,[],false),[],undefined,invalid,{fresh:false});
+  assert.equal(cls(root,'lv-area-warning').hidden,false);
+  assert.equal(find(root,e=>e.textContent==='Histori H1 terbatas').hidden,false);
+  assert.equal(find(root,e=>e.textContent==='Arah H4/H1 sementara · Histori H1 terbatas'),undefined);
+  globalThis.window.AmyAdaptivePlaybook={context:{...ctx,...invalid,narrative:'Narasi',sessions:[],levels:{}},decision:{fresh:false}};
+  const staleHTML=describe({...v,context:{...v.context,valid:false,reason:'Feed tertinggal'}},null,100);
+  assert.match(staleHTML,/Data belum valid.*Histori|Histori H1 terbatas/s);
+  assert.doesNotMatch(staleHTML,/Arah H4\/H1 sementara/);
+  const clear={frames:{...ctx.frames,H4:{valid:true,dir:1},H1:{valid:true,dir:-1}}};
+  update(obs([z]),[],undefined,clear,{fresh:true});
+  assert.doesNotMatch(cls(root,'lv-area-context').textContent,/sementara/);
+});

@@ -116,7 +116,7 @@ export function renderMap(input,manual,newsNote){
     lastSyncedState=signature;native.syncMappingState(statePayload);
   }
   current=s;s.position=pos;
-  text('lm-bias',s.regime.label+' · '+s.phase.name);
+  text('lm-bias',s.regime.label+' · '+s.phase.name+(d.fresh&&s.context?.frames?.H4?.historyEvidence&&s.context.frames.H4.valid&&s.context.frames.H1?.valid?' · Arah H4/H1 sementara':''));
   $('lm-bias').dataset.tone='';
   text('lm-status',d.stage);$('lm-status').dataset.tone='';
   text('map-story',d.fresh?d.reason:'Menunggu data terbaru');
