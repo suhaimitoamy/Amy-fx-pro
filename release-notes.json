@@ -1,4 +1,8 @@
 {
+  "2.0.0-pro.551": [
+    "Alarm Android: layanan pemantauan lama yang terus berjalan dihentikan. Alarm aktif dipantau melalui harga dan candle M1; jadwal lokal dihentikan saat tidak ada alarm aktif.",
+    "Persiapan pemindahan server alarm ke Cloudflare masih tahap uji terisolasi. FCM alarm produksi belum aktif, dan notifikasi saat aplikasi ditutup belum terverifikasi pada HP fisik."
+  ],
   "2.0.0-pro.550": [
     "Chart: hitung mundur candle di dekat harga ketika ruang cukup, dengan timer cadangan; navigasi M5 hanya atas pilihan pengguna tanpa mengganggu gambar.",
     "Area Potensi: arah OB/FVG, bukti break pembentukan OB, prioritas pengamatan sesuai konteks, dan panel lebih ringkas tanpa riwayat yang berulang. Tidak ada sinyal masuk baru.",
