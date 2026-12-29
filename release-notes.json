@@ -1,4 +1,7 @@
 {
+  "2.0.0-pro.543": [
+    "Pemasangan otomatis arsip Backtest dipulihkan melalui layanan Cloudflare khusus Backtest di PWA dan Android; 93 arsip yang tersedia (2019–September 2026) dapat dipilih. Arsip diperiksa ukuran dan SHA-256 sebelum disimpan; saat jaringan gagal, unduhan ZIP resmi dan impor lokal tetap tersedia."
+  ],
   "2.0.0-pro.542": [
     "Alarm harga PWA kini membedakan izin notifikasi browser, banner dalam aplikasi dan notifikasi native Android; tidak mengklaim pemantauan latar belakang hanya berdasarkan izin.",
     "Peta Harga mempertahankan timeframe pilihan saat kembali dari Chart atau Backtest; respons candle timeframe lama tidak dapat memasuki timeframe baru, dan cache target ditampilkan tanpa kedipan.",

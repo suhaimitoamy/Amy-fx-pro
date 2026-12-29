@@ -173,7 +173,7 @@ self.addEventListener('fetch', event => {
   }
   // Replay catalogue and archive downloads must not appear live from a stale
   // proxy HTTP 200. The UI handles unavailable services and manual imports.
-  if (url.origin === 'https://amy-fx.vercel.app' && url.pathname === '/api/candles') {
+  if (['https://amy-fx.vercel.app','https://amy-backtest.suhaimitoamy.workers.dev'].includes(url.origin) && url.pathname === '/api/candles') {
     event.respondWith(fetch(request, {cache:'no-store'}));
     return;
   }

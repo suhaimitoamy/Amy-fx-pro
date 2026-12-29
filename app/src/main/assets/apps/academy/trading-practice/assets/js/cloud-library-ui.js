@@ -94,6 +94,7 @@
     function updateMonths() {
       if (!yearSelect || !monthSelect) return;
       var y = yearSelect.value;
+      var previousMonth = catalogState.failedFile || monthSelect.value;
       monthSelect.innerHTML = '';
       if (manifest && Array.isArray(manifest[y]) && manifest[y].length) {
         manifest[y].forEach(function (m) {
@@ -108,6 +109,7 @@
           allOpt.textContent = 'Semua bulan tersedia ' + y + ' (' + manifest[y].length + ' pack bertahap)';
           monthSelect.appendChild(allOpt);
         }
+        if (Array.from(monthSelect.options || []).some(function (o) { return o.value === previousMonth; })) monthSelect.value = previousMonth;
         var coverage = coverageLabel(y, manifest[y]);
         if (catalogState.mode === 'manual') {
           coverage = 'Pemasangan otomatis belum tersedia. ' + catalogState.reason +
@@ -217,7 +219,9 @@
           await onDatasetChanged(targetId);
         } catch (err) {
           try { await renderPacks(); } catch (_) {} // Keep completed monthly packs visible even if a later download fails.
-          setStatus(cloudStatus, 'Gagal: ' + (err && err.message || 'unduhan gagal') + ' Coba lagi katalog.', true);
+          catalogState = provider.getCloudCatalogState();
+          if (catalogState.mode === 'manual') updateMonths();
+          setStatus(cloudStatus, 'Gagal: ' + (err && err.message || 'unduhan gagal') + ' Coba lagi katalog atau unduh ZIP resmi.', true);
           if (retryBtn) retryBtn.hidden = false;
         } finally {
           installing = false;

@@ -615,7 +615,14 @@
     return Boolean(root.AmyPlatform && root.AmyPlatform.isPWA) || isAndroidCloudOrigin();
   }
 
+  var REPLAY_WORKER = 'https://amy-backtest.suhaimitoamy.workers.dev/api/candles';
+
+  function usesReplayWorker() {
+    return isAndroidCloudOrigin() || (typeof location !== 'undefined' && location.origin === 'https://suhaimitoamy.github.io' && Boolean(root.AmyPlatform && root.AmyPlatform.isPWA));
+  }
+
   function cloudApiBase() {
+    if (usesReplayWorker()) return REPLAY_WORKER;
     if (typeof location !== 'undefined') {
       var proto = String(location.protocol || '').toLowerCase();
       var host = String(location.hostname || '').toLowerCase();
@@ -670,7 +677,7 @@
     var month = Number(match[2]);
     return { file: item.file, size: item.size, sizeKb: Math.ceil(item.size / 1024),
       month: month, monthStr: match[2], label: match[2] + ' - ' + MONTH_LABELS[month - 1],
-      sourceId: item.sourceId || null };
+      sourceId: item.sourceId || null, digest: /^sha256:[a-f0-9]{64}$/.test(item.digest || '') ? item.digest : null };
   }
 
   function normalizeCatalogue(data) {
@@ -701,7 +708,7 @@
       var match = MONTH_ARCHIVE.exec(asset.name);
       // Only accept exact official download URLs; never trust arbitrary URLs in metadata.
       if (!match || asset.browser_download_url !== releaseBase(repo) + asset.name) return;
-      var entry = validCatalogueEntry(match[1], { file: asset.name, month: Number(match[2]), size: asset.size, sourceId: repo.sourceId });
+      var entry = validCatalogueEntry(match[1], { file: asset.name, month: Number(match[2]), size: asset.size, sourceId: repo.sourceId, digest: asset.digest });
       if (entry) (years[match[1]] || (years[match[1]] = [])).push(entry);
     });
     return years;
@@ -749,6 +756,12 @@
           throw catalogueError('Struktur katalog tidak valid.');
         }
         var data = normalizeCatalogue(raw);
+        if (usesReplayWorker() && data) {
+          var verified = Object.values(data).flat();
+          if (verified.some(function (item) { return item.sourceId !== 'pro' || !item.digest; })) {
+            throw catalogueError('Katalog Cloud tidak mempunyai checksum resmi.');
+          }
+        }
         if (!data) throw catalogueError('Katalog kosong atau tidak berisi arsip bulanan yang valid.');
         cloudManifestCache = data;
         cloudManifestFetchedAt = Date.now();
@@ -783,15 +796,26 @@
     var fileName = item.file;
     var sourceId = item.sourceId === 'legacy' || item.sourceId === 'pro' ? item.sourceId : null;
     var query = '?file=' + encodeURIComponent(fileName) + (sourceId ? '&source=' + sourceId : '');
-    var resp = await fetch(cloudApiBase() + query);
-    if (!resp.ok) {
-      cloudManifestCache = null;
-      throw new Error('Gagal mengunduh ' + fileName + ' dari Cloud (HTTP ' + resp.status + ').');
-    }
-    var blob = await resp.blob();
+    var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, 30000) : null;
+    var blob;
+    try {
+      var resp = await fetch(cloudApiBase() + query, { cache: 'no-store', signal: controller ? controller.signal : undefined });
+      if (!resp.ok) {
+        if (!usesReplayWorker()) cloudManifestCache = null;
+        throw new Error('Gagal mengunduh ' + fileName + ' dari Cloud (HTTP ' + resp.status + ').');
+      }
+      blob = await resp.blob();
+    } finally { if (timer !== null) clearTimeout(timer); }
     if (item.size && blob.size !== item.size) {
-      cloudManifestCache = null;
+      if (!usesReplayWorker()) cloudManifestCache = null;
       throw new Error('Ukuran arsip berubah sejak katalog dimuat. Buka kembali katalog Cloud atau impor file lokal.');
+    }
+    if (usesReplayWorker()) {
+      if (!item.digest || !root.crypto || !root.crypto.subtle) throw new Error('Checksum arsip tidak dapat diperiksa.');
+      var hash = await root.crypto.subtle.digest('SHA-256', await blob.arrayBuffer());
+      var actual = 'sha256:' + Array.from(new Uint8Array(hash), function (byte) { return byte.toString(16).padStart(2, '0'); }).join('');
+      if (actual !== item.digest) throw new Error('Checksum arsip tidak cocok. File tidak disimpan.');
     }
     var provenance = 'Cloud XAUUSD ' + year + ' (' + fileName + ')' +
       (sourceId === 'pro' ? ' · GitHub Amy-fx-pro' : sourceId === 'legacy' ? ' · GitHub Amy-fx' : '');
@@ -820,7 +844,11 @@
         stage: 'download', index: i + 1, total: selected.length,
         message: 'Mengunduh ' + (i + 1) + '/' + selected.length + ': ' + item.label + ' (' + item.sizeKb + ' KB)…'
       });
-      await downloadSingleCloudZip(item, y, onProgress, results);
+      try { await downloadSingleCloudZip(item, y, onProgress, results); }
+      catch (err) {
+        if (usesReplayWorker()) cloudCatalogState = { mode: 'manual', reason: err.message || 'Unduhan Cloud gagal.', partial: false, failedFile: item.file };
+        throw err;
+      }
       await new Promise(function (resolve) { setTimeout(resolve, 25); });
     }
     if (onProgress) onProgress({ stage: 'done', packCount: results.length, message: results.length + ' pack berhasil dipasang!' });

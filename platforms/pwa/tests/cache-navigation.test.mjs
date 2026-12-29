@@ -72,8 +72,8 @@ test('build has no fullscreen navigation spinner and restored history clears loa
 });
 
 test('Replay catalogue and ZIP proxy cannot be silently served stale on network failure',async()=>{
+ for(const route of ['https://amy-fx.vercel.app/api/candles','https://amy-backtest.suhaimitoamy.workers.dev/api/candles']) {
  const w=workerFixture();
- const route='https://amy-fx.vercel.app/api/candles';
  for(const query of ['?manifest=1','?file=XAUUSD_2026_01_AUDITED.zip&source=pro']){
    const url=route+query;
    assert.equal((await w.get(url)).status,200);
@@ -83,4 +83,5 @@ test('Replay catalogue and ZIP proxy cannot be silently served stale on network 
  w.offline();
  await assert.rejects(w.get(route+'?manifest=1'),/offline/);
  assert.equal(w.buckets.size,0);
+ }
 });

@@ -214,17 +214,17 @@ test('readers await a forced catalogue refresh rather than receiving outdated ca
   assert.equal(calls,2);
 });
 
-test('Android app origin first uses the existing proxy and requests no fallback when healthy',async()=>{
+test('Android app origin first uses the dedicated checksum proxy and requests no fallback when healthy',async()=>{
   let calls=[];
   const provider=createProvider(async url=>{
     calls.push(url);
-    return {ok:true,json:async()=>({2026:[{...item(9),sourceId:'pro'}]})};
+    return {ok:true,json:async()=>({2026:[{...item(9),sourceId:'pro',digest:'sha256:'+'a'.repeat(64)}]})};
   },()=>1000,false,'https://appassets.androidplatform.net/assets/replay.html');
   assert.equal(provider.isAndroidCloudOrigin(),true);
   assert.equal(provider.supportsManualCloudCatalogue(),true);
   assert.equal((await provider.loadCloudManifest())['2026'].length,1);
   assert.equal(provider.getCloudCatalogState().mode,'proxy');
-  assert.deepEqual(calls,['https://amy-fx.vercel.app/api/candles?manifest=1']);
+  assert.deepEqual(calls,['https://amy-backtest.suhaimitoamy.workers.dev/api/candles?manifest=1']);
 });
 
 test('Android app origin can use verified release metadata in manual mode after proxy fails',async()=>{
