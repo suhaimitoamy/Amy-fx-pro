@@ -1,27 +1,19 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.542/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.543/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Alarm harga PWA kini membedakan izin notifikasi browser, banner dalam aplikasi dan notifikasi native Android; tidak mengklaim pemantauan latar belakang hanya berdasarkan izin.",
-    "Peta Harga mempertahankan timeframe pilihan saat kembali dari Chart atau Backtest; respons candle timeframe lama tidak dapat memasuki timeframe baru, dan cache target ditampilkan tanpa kedipan.",
-    "Beranda dan Kompas memvalidasi kesegaran data makro dengan aturan yang sama; data usang atau gagal dimuat tidak ditampilkan sebagai data live.",
-    "Berita membedakan bahasa asli dari edisi sumber dan mengutamakan bahasa Indonesia bila terjemahan valid tersedia. Status SM News dipisahkan dari Biquote; jalur SM News Android dipertahankan. Layanan SM News PWA masih bergantung pada pemulihan server.",
-    "Katalog Cloud Backtest dapat memakai metadata arsip resmi GitHub bila proxy gagal, di Android dan PWA. Untuk sementara unduh ZIP pilihan dan impor lokal; pemasangan otomatis belum pulih. Data historis tidak dibuat ulang."
+    "Pemasangan otomatis arsip Backtest dipulihkan melalui layanan Cloudflare khusus Backtest di PWA dan Android; 93 arsip yang tersedia (2019–September 2026) dapat dipilih. Arsip diperiksa ukuran dan SHA-256 sebelum disimpan; saat jaringan gagal, unduhan ZIP resmi dan impor lokal tetap tersedia."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.542/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.543/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950542,
-  "latest_version_name": "2.0.0-pro.542",
+  "latest_version_code": 950543,
+  "latest_version_name": "2.0.0-pro.543",
   "mandatory": false,
   "releaseDate": "2026-12-29",
   "release_notes": [
-    "Alarm harga PWA kini membedakan izin notifikasi browser, banner dalam aplikasi dan notifikasi native Android; tidak mengklaim pemantauan latar belakang hanya berdasarkan izin.",
-    "Peta Harga mempertahankan timeframe pilihan saat kembali dari Chart atau Backtest; respons candle timeframe lama tidak dapat memasuki timeframe baru, dan cache target ditampilkan tanpa kedipan.",
-    "Beranda dan Kompas memvalidasi kesegaran data makro dengan aturan yang sama; data usang atau gagal dimuat tidak ditampilkan sebagai data live.",
-    "Berita membedakan bahasa asli dari edisi sumber dan mengutamakan bahasa Indonesia bila terjemahan valid tersedia. Status SM News dipisahkan dari Biquote; jalur SM News Android dipertahankan. Layanan SM News PWA masih bergantung pada pemulihan server.",
-    "Katalog Cloud Backtest dapat memakai metadata arsip resmi GitHub bila proxy gagal, di Android dan PWA. Untuk sementara unduh ZIP pilihan dan impor lokal; pemasangan otomatis belum pulih. Data historis tidak dibuat ulang."
+    "Pemasangan otomatis arsip Backtest dipulihkan melalui layanan Cloudflare khusus Backtest di PWA dan Android; 93 arsip yang tersedia (2019–September 2026) dapat dipilih. Arsip diperiksa ukuran dan SHA-256 sebelum disimpan; saat jaringan gagal, unduhan ZIP resmi dan impor lokal tetap tersedia."
   ],
-  "version": "2.0.0-pro.542",
-  "versionCode": 950542,
-  "sha256": "a8f06cce7bfc906688f3ee2b98cb61d166ddf49506d0748943828ecfdbd5fd45"
+  "version": "2.0.0-pro.543",
+  "versionCode": 950543,
+  "sha256": "3b3d32125622f151c964e8521ff7b0c4d8a9e65966d5ebdea35eff3928d94192"
 }
