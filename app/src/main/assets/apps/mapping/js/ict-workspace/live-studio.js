@@ -77,10 +77,36 @@ function contextLabel(tf,c,fresh=true){
   return tf+' '+(c.correction?'Koreksi ':'')+direction+provisional;
 }
 
+// Presentation only: never mutate zone lifecycle, closest area or observations.
+export function rankObservationAreas(obs,context,range,decision){
+  const frames=context?.frames||{},h4=frames.H4,h1=frames.H1,m15=frames.M15;
+  const validRange=!!(range&&!range.broken&&Number.isFinite(range.lo)&&Number.isFinite(range.hi)&&Number.isFinite(range.eq)&&range.lo<range.eq&&range.eq<range.hi);
+  const direction=h4?.dir===h1?.dir&&(h4?.dir===1||h4?.dir===-1)?h4.dir:0;
+  const confirmed=f=>f?.valid&& !f.sequenceConflict&&!f.guardMissing&&!f.historyEvidence?.directionProvisional;
+  const reason=!obs?.fresh||decision?.fresh!==true?'Data tertunda atau pasar tutup':!direction?'Arah H4/H1 belum selaras':
+    !confirmed(h4)||!confirmed(h1)?'Arah H4/H1 masih belum pasti':!validRange||!m15?.valid?'Range M15 belum valid':
+    !confirmed(m15)||m15.dir!==direction?'Struktur M15 belum selaras':
+    !Number.isFinite(obs.price)||obs.price<range.lo||obs.price>range.hi?'Harga berada di luar range M15':'';
+  const items=(obs?.areas||[]).filter(z=>z.status!=='Invalid'&&z.status!=='Termitigasi');
+  const byId=new Map();
+  for(const z of items){
+    const inside=validRange&&Number.isFinite(z.lo)&&Number.isFinite(z.hi)&&z.lo<z.hi&&z.lo>=range.lo&&z.hi<=range.hi;
+    const location=inside?(z.hi<=range.eq?'Discount':z.lo>=range.eq?'Premium':'Melintasi EQ'): 'Di luar range / belum diketahui';
+    const aligned=inside&&z.dir===direction&&(direction===1?location==='Discount':location==='Premium');
+    const proof=z.kind!=='OB'||!!z.obBreak?.descriptive?.matched;
+    const category=!reason&&aligned&&proof?'priority':inside&&location!=='Melintasi EQ'?'secondary':'other';
+    const detail=category==='priority'?'Searah konteks dan lokasi range':!inside?'Di luar range atau range belum tersedia':location==='Melintasi EQ'?'Melintasi EQ':reason||(!aligned?'Arah atau lokasi tidak selaras':'Bukti break OB terbatas');
+    byId.set(z.id,{category,detail,location});
+  }
+  const primary=items.filter(z=>byId.get(z.id)?.category==='priority').sort((a,b)=>Number(b.status==='Fresh')-Number(a.status==='Fresh')||(a.distance??Infinity)-(b.distance??Infinity)||b.formed-a.formed||a.id.localeCompare(b.id));
+  return {primary,byId,reason:reason||(!primary.length?'Belum ada zona yang memenuhi konteks':'')};
+}
+
 // Display grouping uses only the observation snapshot, never changes the assessed zones.
-export function groupObservationZones(obs){
+export function groupObservationZones(obs,ranking){
   const quote=obs?.price,validPrice=Number.isFinite(quote);
-  const items=[...new Map([...(obs?.nearby||[]),...(obs?.areas||[]).filter(z=>z.inZone)].map(z=>[z.id,z])).values()];
+  const priority=ranking?.primary?.filter(z=>!z.inZone).slice(0,1)||[];
+  const items=[...new Map([...(obs?.nearby||[]),...(obs?.areas||[]).filter(z=>z.inZone),...priority].map(z=>[z.id,z])).values()].filter(z=>!priority.some(p=>p.id===z.id));
   const above=[],below=[],inside=[],unknown=[];
   for(const z of items){
     if(!validPrice||!Number.isFinite(z.lo)||!Number.isFinite(z.hi)||z.lo>z.hi)unknown.push(z);
@@ -89,7 +115,7 @@ export function groupObservationZones(obs){
     else inside.push(z);
   }
   above.sort((a,b)=>a.lo-b.lo);below.sort((a,b)=>b.hi-a.hi);
-  return {above:above.slice(0,1),inside,below:below.slice(0,1),other:[...above.slice(1),...below.slice(1),...unknown].sort((a,b)=>(a.distance??Infinity)-(b.distance??Infinity))};
+  return {priority,above:above.slice(0,1),inside,below:below.slice(0,1),other:[...above.slice(1),...below.slice(1),...unknown].sort((a,b)=>(a.distance??Infinity)-(b.distance??Infinity))};
 }
 
 // Keep interactive nodes mounted while rapidly changing quote data is rendered.
@@ -105,12 +131,12 @@ export function createAreaChecksRenderer(el,focusM5,autoControl){
     const section=make('lv-area-group'),label=make('lv-area-label'),list=make('lv-area-list'),none=make('lv-area-none');
     setText(label,title);setText(none,'Tidak ada zona di sisi ini');section.dataset.side=name;section.append(label,list,none);return {section,list,none};
   };
-  const above=group('above','Zona di atas'),inside=group('inside','Harga di dalam zona'),below=group('below','Zona di bawah');
+  const priority=group('priority','Prioritas pengamatan'),above=group('above','Zona di atas'),inside=group('inside','Harga di dalam zona'),below=group('below','Zona di bawah');
   const quote=make('lv-area-price'),quoteLabel=make(''),quoteValue=make('','strong');quote.append(quoteLabel,quoteValue);
   const other=make('lv-area-disclosure','details'),otherTitle=make('','summary'),otherList=make('lv-area-list');
   other.append(otherTitle,otherList);
   const empty=make('lv-note');
-  nearby.append(above.section,quote,inside.section,below.section,empty,other);
+  nearby.append(priority.section,above.section,quote,inside.section,below.section,empty,other);
   const history=make('lv-area-disclosure','details'),summary=make('','summary'),past=make();
   setText(summary,'Riwayat area tidak aktif');history.append(summary,past);
   const m5=make('lv-area-m5','button');m5.type='button';setText(m5,'Lihat M5');m5.onclick=()=>{focusM5();release(0);};
@@ -141,10 +167,10 @@ export function createAreaChecksRenderer(el,focusM5,autoControl){
     const kind=make('lv-area-kind','strong'),range=make('lv-area-range','strong'),state=make('lv-area-status'),distance=make('lv-area-distance','strong'),details=make('lv-area-explanation');
     s.append(kind,range,state,distance);card.append(s,details);card.dataset.areaKey=z.id;return card;
   }
-  function syncZones(obs){
-    const grouped=groupObservationZones(obs);
+  function syncZones(obs,ranking){
+    const grouped=groupObservationZones(obs,ranking);
     const used=new Set(),focus=doc.activeElement;
-    for(const [key,container] of [['above',above.list],['inside',inside.list],['below',below.list],['other',otherList]]){
+    for(const [key,container] of [['priority',priority.list],['above',above.list],['inside',inside.list],['below',below.list],['other',otherList]]){
       let index=0;
       for(const z of grouped[key]){
         used.add(z.id);
@@ -154,9 +180,10 @@ export function createAreaChecksRenderer(el,focusM5,autoControl){
         const [kind,range,state,distance]=s.children;
         const position=!Number.isFinite(obs.price)||!Number.isFinite(z.lo)||!Number.isFinite(z.hi)||z.lo>z.hi?'Posisi belum diketahui':z.lo>obs.price?'Di atas harga':z.hi<obs.price?'Di bawah harga':'Di dalam zona';
         setText(kind,zoneDirectionLabel(z));setText(range,band(z));
-        setText(state,z.status+(key==='other'?' · '+position:''));
+        const ranked=ranking?.byId.get(z.id);
+        setText(state,z.status+(ranked?' · '+({priority:'Prioritas',secondary:'Sekunder',other:'Lainnya'}[ranked.category]):'')+(['other','priority'].includes(key)?' · '+position:''));
         setText(distance,Number.isFinite(obs.price)&&Number.isFinite(z.lo)&&Number.isFinite(z.hi)&&z.lo<=z.hi?'$'+price(Math.max(0,z.lo-obs.price,obs.price-z.hi)):'—');
-        setText(details,[z.location,z.explanation].filter(Boolean).join(' · '));
+        setText(details,[ranked?.location||z.location,ranked?.detail,z.explanation].filter(Boolean).join(' · '));
         if(key==='other'&&card.open&&card.parentNode!==container)other.open=true;
         const before=container.children[index++]||null;
         if(card!==before)container.insertBefore(card,before);
@@ -168,6 +195,7 @@ export function createAreaChecksRenderer(el,focusM5,autoControl){
       g.section.hidden=key==='inside'?!grouped[key].length:!Number.isFinite(obs.price)||!used.size;
       g.none.hidden=!!grouped[key].length;
     }
+    priority.section.hidden=!grouped.priority.length;priority.none.hidden=true;
     setText(inside.section.children[0],obs.fresh?'Harga di dalam zona':'Harga referensi di dalam zona');
     other.hidden=!grouped.other.length;
     setText(otherTitle,grouped.other.length+' area lainnya'+(!Number.isFinite(obs.price)?' · posisi belum diketahui':''));
@@ -193,7 +221,7 @@ export function createAreaChecksRenderer(el,focusM5,autoControl){
     sync(eventList,displayLines,(_,i)=>String(i),()=>make('lv-note'),setText);
     events.hidden=!displayLines.length;
   }
-  function draw(obs,lines,rangeEvidence,context,decision,visit){
+  function draw(obs,lines,rangeEvidence,context,decision,visit,range){
     el.hidden=!obs&&!autoControl;
     if(!obs){
       for(const panel of [heading,stale,limited,limitedM5,proof,nearby,history,latest,events,m5])panel.hidden=true;
@@ -204,7 +232,8 @@ export function createAreaChecksRenderer(el,focusM5,autoControl){
     setText(heading,'M15 · '+contextLabel('H4',context?.frames?.H4,!!obs.fresh)+' · '+contextLabel('H1',context?.frames?.H1,!!obs.fresh));
     proof.hidden=!rangeEvidence;setText(proofText,rangeEvidence?.label||'');
     setText(quoteLabel,obs.fresh?'Harga sekarang':'Harga referensi');setText(quoteValue,price(obs.price));
-    syncZones(obs);
+    const ranking=rankObservationAreas(obs,context,range,decision);
+    syncZones(obs,ranking);
     history.hidden=!obs.inactive.length;
     sync(past,obs.inactive,z=>z.id,()=>make('lv-note'),(e,z)=>setText(e,z.kind+' M15 '+band(z)+' · '+z.status));
     setText(status,!obs.fresh?'Observasi M5 tertunda':visit?.active?'Observasi M5 aktif':visit?.started?'Observasi M5 selesai':'Menunggu sentuhan');
@@ -228,10 +257,10 @@ export function createAreaChecksRenderer(el,focusM5,autoControl){
   doc.addEventListener('pointerup',()=>release(350),true);
   doc.addEventListener('pointercancel',()=>release(0),true);
   doc.defaultView?.addEventListener('blur',()=>release(0));
-  return (obs,lines,rangeEvidence,context,decision,visit)=>{
+  return (obs,lines,rangeEvidence,context,decision,visit,range)=>{
     if(!obs||!obs.fresh){warning(obs,context,decision,rangeEvidence);el.hidden=!obs&&!autoControl;setText(quoteLabel,'Harga referensi');setText(status,'Observasi M5 tertunda');setText(inside.section.children[0],'Harga referensi di dalam zona');latest.hidden=true;renderEventLines(obs,lines);}
-    if(pressing){pending=[obs,lines,rangeEvidence,context,decision,visit];return;}
-    draw(obs,lines,rangeEvidence,context,decision,visit);
+    if(pressing){pending=[obs,lines,rangeEvidence,context,decision,visit,range];return;}
+    draw(obs,lines,rangeEvidence,context,decision,visit,range);
   };
 }
 
@@ -423,7 +452,7 @@ export function mountLiveStudio(view){
     const lines=obs?observationLines(obs,visit):[];
     const proof=window.AmyAdaptivePlaybook?.context?.frames?.M5?.rangeEvidence;
     const state=window.AmyAdaptivePlaybook;
-    updateAreaChecks(obs,lines,proof,state?.context,state?.decision,visit);
+    updateAreaChecks(obs,lines,proof,state?.context,state?.decision,visit,state?.range);
   }
   function currentView(quote){
     const context=window.AmyAdaptivePlaybook?.context;

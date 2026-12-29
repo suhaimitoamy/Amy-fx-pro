@@ -126,7 +126,7 @@ export function renderMap(input,manual,newsNote){
   text('map-story-detail-reason',d.reason||'Data candle belum siap.');
   const z=d.fresh?s.poi:null;
   $('nav-levels').hidden=!z;
-  text('nav-area-label','Area potensi M15');
+  text('nav-area-label','Area terdekat M15');
   text('nav-area',band(z));text('nav-target',fmt(s.dol?.price));
   text('nav-invalid',z?fmt(z.dir>0?z.lo:z.hi):'—');
   text('nav-distance',z?'Jarak $'+fmt(z.distance):'');
