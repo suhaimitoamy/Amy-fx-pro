@@ -1,4 +1,7 @@
 {
+  "2.0.0-pro.547": [
+    "Daftar Berita lebih ringkas: baris sumber dan bahasa berulang di bawah judul dihilangkan; identitas sumber dan pengaturan tetap tersedia. Badge Google Translate hanya muncul bila diperlukan. Tidak mengubah sumber, penerjemahan, atau pengambilan berita."
+  ],
   "2.0.0-pro.546": [
     "Mapping Live membedakan arah sementara H4/H1 ketika riwayat H1 pendek atau terputus dari data yang sudah memadai. Saat harga tertunda, tetap tampilkan status referensi dan keterbatasan histori. Struktur, zona OB/FVG, keputusan observasi dan Auto M5 tidak diubah."
   ],

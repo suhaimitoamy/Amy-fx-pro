@@ -114,7 +114,7 @@ test('unavailable browser, corrupt model translation or direction flip retains s
   const u=new LocalNewsTranslator({scope:{},storage:storage(),client:corrupt,clock:()=>now});
   await u.enable();assert.equal(await u.translate(example),null);
 });
-test('actual news renderer separates SM News from Biquote without claiming merged stream; locale status and provenance visible',()=>{
+test('actual news renderer separates SM News from Biquote without claiming merged stream; source settings preserved, redundant list metadata hidden',()=>{
   const els=new Map();const getElementById=id=>{if(!els.has(id))els.set(id,{innerHTML:'',hidden:false});return els.get(id)};
   const context=createContext({window:{},document:{querySelector(){return null},addEventListener(){},getElementById,querySelectorAll(){return []}},Date,
     __model:model,__sources:sourceModule,__translation:{feedTranslation,originalNewsLanguage},__global:[example],__local:normalizeBiquoteNews([raw('Harga emas naik','id','https://example.com/id')],now)});
@@ -130,25 +130,29 @@ test('actual news renderer separates SM News from Biquote without claiming merge
   assert.doesNotMatch(runInContext("sourceControls('language')",context),/mi-source-picker/);
   assert.match(getElementById('news-list').innerHTML,/Gold rises/);
   assert.match(getElementById('news-list').innerHTML,/Harga emas naik/);
-  assert.match(getElementById('news-list').innerHTML,/Biquote · Example/);
+  assert.match(getElementById('news-list').innerHTML,/title="Biquote · Example"/);
+  assert.doesNotMatch(getElementById('news-list').innerHTML,/mi-news-provenance/);
   runInContext("currentNewsSource='sm';smNewsItems=[{id:'sm1',source:'SM_News_24h',time:new Date().toISOString(),text:'Gold surges on Fed pause',textOriginal:'Gold surges on Fed pause',relevant:true,impact:'high'}];renderNews()",context);
   assert.match(getElementById('news-list').innerHTML,/Gold surges on Fed pause/);
   assert.match(getElementById('news-list').innerHTML,/news-language-settings/);
-  assert.match(getElementById('news-list').innerHTML,/SM News 24 · Telegram/);
+  assert.match(getElementById('news-list').innerHTML,/title="SM News 24 · Telegram"/);
+  assert.doesNotMatch(getElementById('news-list').innerHTML,/mi-news-provenance/);
   assert.match(runInContext("sourceControls('language')",context),/Bahasa asli/);
   runInContext("smNewsItems=[prepareNewsItem({id:'sm2',source:'SM_News_24h',time:new Date().toISOString(),text:'Trump mengatakan bahwa pemerintah Kuba akan bertindak.',textOriginal:'Trump says that the government of Cuba will act.',link:'https://t.me/SM_News_24h/1'})];renderNews()",context);
   assert.match(getElementById('news-list').innerHTML,/Trump mengatakan/);
-  assert.match(getElementById('news-list').innerHTML,/ID · dari feed/);
+  assert.doesNotMatch(getElementById('news-list').innerHTML,/mi-news-provenance|ID · dari feed/);
   assert.equal(runInContext('newsDisplayText(smNewsItems[0])',context),'Trump mengatakan bahwa pemerintah Kuba akan bertindak.');
   assert.equal(runInContext('smNewsItems[0].textOriginal',context),'Trump says that the government of Cuba will act.');
   const story=runInContext('storySheet(smNewsItems[0])',context);
   assert.match(story,/Trump mengatakan/);
   assert.match(story,/Buka Kompas/);
   assert.doesNotMatch(story,/mi-news-provenance|Konteks XAU\/USD sekarang|Lihat teks asli|Baca sumber asli|Trump says that the government/);
-  assert.match(getElementById('news-list').innerHTML,/SM News 24 · Telegram/);
+  assert.match(getElementById('news-list').innerHTML,/title="SM News 24 · Telegram"/);
+  assert.doesNotMatch(getElementById('news-list').innerHTML,/mi-news-provenance/);
   assert.equal(runInContext('smNewsItems[0].link',context),'https://t.me/SM_News_24h/1');
   runInContext("saved=[smNewsItems[0]];currentNewsFilter='saved';renderNews()",context);
   assert.match(getElementById('news-list').innerHTML,/Trump mengatakan/);
+  assert.doesNotMatch(getElementById('news-list').innerHTML,/mi-news-provenance|ID · dari feed/);
   runInContext("currentNewsFilter='all';newsTranslator={preference:{original:true},cached:()=>null};renderNews()",context);
   assert.match(getElementById('news-list').innerHTML,/Trump says that the government/);
   assert.doesNotMatch(getElementById('news-list').innerHTML,/ID · dari feed/);
@@ -157,7 +161,7 @@ test('actual news renderer separates SM News from Biquote without claiming merge
   assert.match(runInContext("sourceControls('source')",context),/https:\/\/t\.me\/s\/SM_News_24h/);
   runInContext("currentNewsSource='biquote';renderNews()",context);
   assert.doesNotMatch(runInContext("sourceControls('source')",context),/SM News · Telegram/);
-  assert.match(getElementById('news-list').innerHTML,/Bahasa Indonesia · asli/);
+  assert.doesNotMatch(getElementById('news-list').innerHTML,/mi-news-provenance/);
 });
 test('native bridge is trusted news main frame only and Wi-Fi consent guarded',()=>{
   const code=fs.readFileSync(new URL('../app/src/main/java/com/amyelitesuite/NewsTranslationBridge.kt',import.meta.url),'utf8');
@@ -238,6 +242,10 @@ test('requested edition never proves language: English ID-edition titles, contra
   assert.match(getElementById('news-list').innerHTML,/lang="en">Stocks rise after/);
   assert.match(getElementById('news-list').innerHTML,/lang="und">XAU\/USD/);
   assert.match(runInContext("storySheet(__item)",context),/<h3 lang="en">Stocks rise/);
+  runInContext("newsTranslator={preference:{original:false},cached:()=>({engine:'android',text:'Saham naik'})};renderNews()",context);
+  assert.match(getElementById('news-list').innerHTML,/Powered by Google Translate/);
+  assert.doesNotMatch(getElementById('news-list').innerHTML,/mi-news-provenance/);
+  runInContext("newsTranslator=undefined",context);
   runInContext("openSheet={type:'search'};searchItems('Stocks');",context);
   assert.match(getElementById('mi-results').innerHTML,/lang="en">Stocks rise/);
   assert.match(getElementById('mi-results').innerHTML,/Bahasa Inggris · asli/);

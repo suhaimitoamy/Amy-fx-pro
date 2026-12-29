@@ -1444,10 +1444,10 @@ function renderNews() {
       `<div class="mi-sub"><h2>${dayTitle(day)}</h2></div>
       <div class="mi-timeline">${group.map(item=>{
         const id=newsId(item);
-        return `<button class="mi-row mi-article ${read.includes(id)?'seen':''}" data-news-id="${escapeHtml(id)}" ${attr('story',id)}>
+        return `<button class="mi-row mi-article ${read.includes(id)?'seen':''}" data-news-id="${escapeHtml(id)}" title="${escapeHtml(newsSourceName(item))}" ${attr('story',id)}>
           <span class="mi-grow"><small>${model.wita(Date.parse(item.time))} &nbsp;·&nbsp; ${classifyNewsCategory(item).label} ${isSaved(id)?icon('saved',true):''}</small>
           <b data-news-title="${escapeHtml(id)}" lang="${newsDisplayLang(item)}">${escapeHtml(newsDisplayText(item))}</b>
-          <small class="mi-news-provenance" title="${escapeHtml(newsSourceName(item))}"><span>${escapeHtml(newsSourceName(item))}</span> · <span data-news-lang="${escapeHtml(id)}" data-news-compact="true" title="${escapeHtml(newsDisplayLanguage(item))}">${escapeHtml(newsListLanguage(item))}</span><span data-news-brand="${escapeHtml(id)}">${newsBrand(item)}</span></small></span>${icon('next')}</button>`;
+          <span data-news-brand="${escapeHtml(id)}">${newsBrand(item)}</span></span>${icon('next')}</button>`;
       }).join('')}</div>`).join('');
     byId('news-list').innerHTML=
       newsToolbar(mode)+
@@ -1470,10 +1470,10 @@ function renderNews() {
     `<div class="mi-sub"><h2>${dayTitle(day)}</h2></div>
     <div class="mi-timeline">${group.map(item=>{
       const id=newsId(item);
-      return `<button class="mi-row mi-article ${read.includes(id)?'seen':''}" data-news-id="${escapeHtml(id)}" ${attr('story',id)}>
+      return `<button class="mi-row mi-article ${read.includes(id)?'seen':''}" data-news-id="${escapeHtml(id)}" title="${escapeHtml(newsSourceName(item))}" ${attr('story',id)}>
         <span class="mi-grow"><small>${model.wita(Date.parse(item.time))} &nbsp;·&nbsp; ${classifyNewsCategory(item).label} ${isSaved(id)?icon('saved',true):''}</small>
         <b data-news-title="${escapeHtml(id)}" lang="${newsDisplayLang(item)}">${escapeHtml(newsDisplayText(item))}</b>
-        <small class="mi-news-provenance" title="${escapeHtml(newsSourceName(item))}"><span>${escapeHtml(item.publisher||newsSourceName(item))}</span> · <span data-news-lang="${escapeHtml(id)}" data-news-compact="true" title="${escapeHtml(newsDisplayLanguage(item))}">${escapeHtml(newsListLanguage(item))}</span><span data-news-brand="${escapeHtml(id)}">${newsBrand(item)}</span></small></span>${icon('next')}</button>`;
+        <span data-news-brand="${escapeHtml(id)}">${newsBrand(item)}</span></span>${icon('next')}</button>`;
     }).join('')}</div>`).join('');
   const oldOnly=mode!=='saved'&&items.length&&!items.some(n=>Date.parse(n.time)<=Date.now()&&Date.now()-Date.parse(n.time)<=86400000);
   byId('news-list').innerHTML=newsToolbar(mode)+(oldOnly?'<div class="mi-warn">Belum ada berita baru dalam 24 jam pada filter ini. Berikut arsip yang tersedia.</div>':'')+
