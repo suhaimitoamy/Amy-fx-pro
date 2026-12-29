@@ -1,4 +1,9 @@
 {
+  "2.0.0-pro.552": [
+    "Terjemahan berita: model Google Translate yang sudah terpasang dapat dipakai oleh notifikasi Android yang diproses aplikasi, tanpa unduhan model di latar belakang. Pilihan Bahasa asli tetap dihormati; jika terjemahan belum siap, tampilkan teks sumber.",
+    "Validasi istilah minyak mentah, gas alam, CPI, angka, arah dan negasi diperketat. Notifikasi aplikasi memakai identitas berita untuk mengurangi duplikasi dan mengabaikan waktu yang tidak valid. Tautan notifikasi SM News menunggu feed SM News.",
+    "Jalur sumber berita tetap. Pemindahan server berita dan terjemahan notifikasi FCM yang ditampilkan langsung oleh sistem belum aktif atau terverifikasi."
+  ],
   "2.0.0-pro.551": [
     "Alarm Android: layanan pemantauan lama yang terus berjalan dihentikan. Alarm aktif dipantau melalui harga dan candle M1; jadwal lokal dihentikan saat tidak ada alarm aktif.",
     "Persiapan pemindahan server alarm ke Cloudflare masih tahap uji terisolasi. FCM alarm produksi belum aktif, dan notifikasi saat aplikasi ditutup belum terverifikasi pada HP fisik."
