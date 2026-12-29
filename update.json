@@ -1,19 +1,21 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.540/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.541/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Tampilan detail Berita diringkas: judul, waktu, isi, penanda dan navigasi tetap tersedia. Bagian konteks, metadata tambahan, dan tindakan sumber asli dihilangkan dari detail; sumber dan bahasa masih tersedia di daftar serta pengaturan Berita."
+    "Mapping Live menampilkan Area Potensi dengan harga di tengah, zona terdekat di atas dan bawah, seluruh zona tersentuh, dan detail zona dalam panel yang dapat dibuka.",
+    "Struktur diperjelas dengan teks ringkas; informasi lengkap, status data, level, riwayat zona dan reaksi M5 tetap tersedia. Saat feed tertunda, reaksi ditandai sebagai riwayat dan bukti M5 dibedakan dari validitas M15. Mesin analisis dan Auto M5 tidak diubah."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.540/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.541/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950540,
-  "latest_version_name": "2.0.0-pro.540",
+  "latest_version_code": 950541,
+  "latest_version_name": "2.0.0-pro.541",
   "mandatory": false,
   "releaseDate": "2026-12-29",
   "release_notes": [
-    "Tampilan detail Berita diringkas: judul, waktu, isi, penanda dan navigasi tetap tersedia. Bagian konteks, metadata tambahan, dan tindakan sumber asli dihilangkan dari detail; sumber dan bahasa masih tersedia di daftar serta pengaturan Berita."
+    "Mapping Live menampilkan Area Potensi dengan harga di tengah, zona terdekat di atas dan bawah, seluruh zona tersentuh, dan detail zona dalam panel yang dapat dibuka.",
+    "Struktur diperjelas dengan teks ringkas; informasi lengkap, status data, level, riwayat zona dan reaksi M5 tetap tersedia. Saat feed tertunda, reaksi ditandai sebagai riwayat dan bukti M5 dibedakan dari validitas M15. Mesin analisis dan Auto M5 tidak diubah."
   ],
-  "version": "2.0.0-pro.540",
-  "versionCode": 950540,
-  "sha256": "0a1e5f3bbffde426959a7bec7667c64a511640e593badca68a38ff6c9d6bcfa7"
+  "version": "2.0.0-pro.541",
+  "versionCode": 950541,
+  "sha256": "7920a0763d252b78285f4191a83fe19c40ea221d2323317f1682cadf5f76a673"
 }
