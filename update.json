@@ -1,23 +1,19 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.539/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.540/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Berita SM News dan notifikasi latar belakang otomatis diterjemahkan ke Bahasa Indonesia (dengan cache memori, tanpa perlu unduh model 30 MB dan tanpa Vercel).",
-    "Teks Inggris asli tetap disimpan utuh untuk validasi pro.538 dan bisa dilihat kapan saja lewat tombol Lihat teks asli.",
-    "Solusi sementara selama Vercel nonaktif hingga 27 Januari 2027; harga, kalender, Mapping, dan Amy Live tidak diubah."
+    "Tampilan detail Berita diringkas: judul, waktu, isi, penanda dan navigasi tetap tersedia. Bagian konteks, metadata tambahan, dan tindakan sumber asli dihilangkan dari detail; sumber dan bahasa masih tersedia di daftar serta pengaturan Berita."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.539/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.540/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950539,
-  "latest_version_name": "2.0.0-pro.539",
+  "latest_version_code": 950540,
+  "latest_version_name": "2.0.0-pro.540",
   "mandatory": false,
-  "releaseDate": "2026-12-28",
+  "releaseDate": "2026-12-29",
   "release_notes": [
-    "Berita SM News dan notifikasi latar belakang otomatis diterjemahkan ke Bahasa Indonesia (dengan cache memori, tanpa perlu unduh model 30 MB dan tanpa Vercel).",
-    "Teks Inggris asli tetap disimpan utuh untuk validasi pro.538 dan bisa dilihat kapan saja lewat tombol Lihat teks asli.",
-    "Solusi sementara selama Vercel nonaktif hingga 27 Januari 2027; harga, kalender, Mapping, dan Amy Live tidak diubah."
+    "Tampilan detail Berita diringkas: judul, waktu, isi, penanda dan navigasi tetap tersedia. Bagian konteks, metadata tambahan, dan tindakan sumber asli dihilangkan dari detail; sumber dan bahasa masih tersedia di daftar serta pengaturan Berita."
   ],
-  "version": "2.0.0-pro.539",
-  "versionCode": 950539,
-  "sha256": "8c32a0fb0169aab9b077a1fb2f9f8d495ebfeb39ed915a10cb7e2c08ed48513b"
+  "version": "2.0.0-pro.540",
+  "versionCode": 950540,
+  "sha256": "0a1e5f3bbffde426959a7bec7667c64a511640e593badca68a38ff6c9d6bcfa7"
 }
