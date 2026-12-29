@@ -1,19 +1,19 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.546/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.547/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Mapping Live membedakan arah sementara H4/H1 ketika riwayat H1 pendek atau terputus dari data yang sudah memadai. Saat harga tertunda, tetap tampilkan status referensi dan keterbatasan histori. Struktur, zona OB/FVG, keputusan observasi dan Auto M5 tidak diubah."
+    "Daftar Berita lebih ringkas: baris sumber dan bahasa berulang di bawah judul dihilangkan; identitas sumber dan pengaturan tetap tersedia. Badge Google Translate hanya muncul bila diperlukan. Tidak mengubah sumber, penerjemahan, atau pengambilan berita."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.546/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.547/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950546,
-  "latest_version_name": "2.0.0-pro.546",
+  "latest_version_code": 950547,
+  "latest_version_name": "2.0.0-pro.547",
   "mandatory": false,
   "releaseDate": "2026-12-29",
   "release_notes": [
-    "Mapping Live membedakan arah sementara H4/H1 ketika riwayat H1 pendek atau terputus dari data yang sudah memadai. Saat harga tertunda, tetap tampilkan status referensi dan keterbatasan histori. Struktur, zona OB/FVG, keputusan observasi dan Auto M5 tidak diubah."
+    "Daftar Berita lebih ringkas: baris sumber dan bahasa berulang di bawah judul dihilangkan; identitas sumber dan pengaturan tetap tersedia. Badge Google Translate hanya muncul bila diperlukan. Tidak mengubah sumber, penerjemahan, atau pengambilan berita."
   ],
-  "version": "2.0.0-pro.546",
-  "versionCode": 950546,
-  "sha256": "ffab0ecbd277f398273045fdef20353fefe6554db24ffd4d71ed7e9a917593f2"
+  "version": "2.0.0-pro.547",
+  "versionCode": 950547,
+  "sha256": "3aed7dd090798e5e74f2dffd459e12f5f85ffee39d72ea1483f05f60bc07e541"
 }
