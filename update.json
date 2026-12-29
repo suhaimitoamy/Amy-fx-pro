@@ -1,19 +1,19 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.544/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.545/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Chart tidak otomatis membuka panel Mapping Live atau berpindah M5 saat pertama dibuka dalam area potensi. Auto M5 tetap bekerja untuk sentuhan zona baru yang terbukti oleh harga live; observasi, reaksi M5, dan tombol Lihat M5 tetap tersedia."
+    "Detail Kalender ekonomi menyediakan Bagikan agenda dan Salin teks. Ringkasan satu event berisi waktu WITA, Actual jika tersedia, Forecast, Previous, sumber serta status kesegaran. Pengguna memilih aplikasi dan tujuan sendiri; tidak ada pesan otomatis atau layanan berbayar."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.544/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.545/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950544,
-  "latest_version_name": "2.0.0-pro.544",
+  "latest_version_code": 950545,
+  "latest_version_name": "2.0.0-pro.545",
   "mandatory": false,
   "releaseDate": "2026-12-29",
   "release_notes": [
-    "Chart tidak otomatis membuka panel Mapping Live atau berpindah M5 saat pertama dibuka dalam area potensi. Auto M5 tetap bekerja untuk sentuhan zona baru yang terbukti oleh harga live; observasi, reaksi M5, dan tombol Lihat M5 tetap tersedia."
+    "Detail Kalender ekonomi menyediakan Bagikan agenda dan Salin teks. Ringkasan satu event berisi waktu WITA, Actual jika tersedia, Forecast, Previous, sumber serta status kesegaran. Pengguna memilih aplikasi dan tujuan sendiri; tidak ada pesan otomatis atau layanan berbayar."
   ],
-  "version": "2.0.0-pro.544",
-  "versionCode": 950544,
-  "sha256": "4f087c3145e87852629fdebf606be060733f5db1b49266d238945098cafe92bb"
+  "version": "2.0.0-pro.545",
+  "versionCode": 950545,
+  "sha256": "2b9151638a2b36d03ea05f1c35a2025cbede36ce6bd5a2e8764739dfe8923209"
 }
