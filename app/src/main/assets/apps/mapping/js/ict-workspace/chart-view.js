@@ -137,13 +137,27 @@ export function restoreChartViewport(chart, snapshot) {
       price.setVisibleRange(snapshot.priceRange);
   } catch (_) {}
 }
+export function captureAnchoredViewport(snapshot,candles){
+  if(!snapshot?.range||!candles?.length)return null;
+  const i=Math.max(0,Math.min(candles.length-1,Math.floor(snapshot.range.from)));
+  return Number.isFinite(candles[i]?.time)?{snapshot,anchorIndex:i,anchorTime:candles[i].time}:null;
+}
+export function anchoredViewport(saved,candles){
+  if(!saved?.snapshot?.range||!candles?.length)return null;
+  const i=candles.findIndex(b=>b.time===saved.anchorTime);
+  if(i<0)return null;
+  const delta=i-saved.anchorIndex,r=saved.snapshot.range;
+  return {...saved.snapshot,range:{from:r.from+delta,to:r.to+delta}};
+}
+
 // A timer beside the price is meaningful only for the current active candle.
-export function activeCountdownPosition({activeBar,tf,activeTf,nowSec,tickAt,period,width,height,axisWidth,timeHeight,y}) {
+export function activeCountdownPosition({activeBar,tf,activeTf,nowSec,tickAt,period,width,height,axisWidth,timeHeight,y,x,badgeWidth,barSpacing=8,drawingBusy=false}) {
   if(!activeBar || tf!==activeTf || !Number.isFinite(nowSec) || !Number.isFinite(tickAt) ||
     tickAt>nowSec*1000+5000 || nowSec*1000-tickAt>=90000 || !Number.isFinite(activeBar.close) ||
     activeBar.time!==Math.floor(nowSec/period)*period || !Number.isFinite(y) ||
     !Number.isFinite(width)||!Number.isFinite(height)||!Number.isFinite(axisWidth)||!Number.isFinite(timeHeight)||
-    width-axisWidth<90 || y<12 || y>height-timeHeight-12) return null;
+    drawingBusy||!Number.isFinite(x)||!Number.isFinite(badgeWidth)||badgeWidth<=0||x<0||x>width-axisWidth||
+    width-axisWidth-4-badgeWidth<x+Math.max(8,barSpacing/2+4)||y<12||y>height-timeHeight-12) return null;
   return {top:y,right:axisWidth+4};
 }
 
@@ -153,22 +167,32 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
   const normalVerticalTouch=homeMode?false:Boolean(touchAxes);
   let lastClosePrice = null, lastResult = null, activeBar = null;
   let lastArgs;
-  let candleCountdown=null,countdownState=null;
+  let candleCountdown=null,countdownState=null,countdownRaf=0,countdownResize=null;
   function paintCandleCountdown(state=countdownState){
     countdownState=state;
     if(homeMode || element.id!=='chart' || !element.dataset?.liveStudio) return false;
+    const fallback=element.ownerDocument.getElementById('chart-candle-countdown');
     let position=null;
     if(state?.text && state.marketOpen && activeBar){
+      if(!candleCountdown){
+        candleCountdown=element.ownerDocument.createElement('span');
+        candleCountdown.className='lv-price-countdown';candleCountdown.setAttribute('aria-hidden','true');element.append(candleCountdown);
+      }
+      candleCountdown.textContent=state.text; candleCountdown.classList.toggle('is-urgent',state.remaining<=60);
+      candleCountdown.style.visibility='hidden';candleCountdown.hidden=false;
+      const badgeWidth=candleCountdown.getBoundingClientRect().width,scale=chart.timeScale();
       position=activeCountdownPosition({...state,activeBar,activeTf:lastResult?.tf,width:element.clientWidth,height:element.clientHeight,
-        axisWidth:chart.priceScale('right')?.width?.(),timeHeight:chart.timeScale()?.height?.(),y:series.priceToCoordinate?.(activeBar.close)});
+        axisWidth:chart.priceScale('right')?.width?.(),timeHeight:scale?.height?.(),x:scale?.timeToCoordinate?.(activeBar.time),
+        barSpacing:scale?.options?.()?.barSpacing,badgeWidth,y:series.priceToCoordinate?.(activeBar.close),
+        drawingBusy:!!(surface?.magnifierGesture||surface?.dragState||surface?.draftPoints?.length||surface?.activeTool&&surface.activeTool!=='select')});
     }
-    if(!position){if(candleCountdown)candleCountdown.hidden=true;return false;}
-    if(!candleCountdown){
-      candleCountdown=element.ownerDocument.createElement('span');
-      candleCountdown.className='lv-price-countdown';candleCountdown.setAttribute('aria-hidden','true');element.append(candleCountdown);
-    }
-    candleCountdown.textContent=state.text; candleCountdown.classList.toggle('is-urgent',state.remaining<=60);
-    candleCountdown.style.top=position.top+'px';candleCountdown.style.right=position.right+'px';candleCountdown.hidden=false;return true;
+    if(!position){if(candleCountdown)candleCountdown.hidden=true;if(fallback)fallback.hidden=false;return false;}
+    candleCountdown.style.top=position.top+'px';candleCountdown.style.right=position.right+'px';candleCountdown.style.visibility='';candleCountdown.hidden=false;
+    if(fallback)fallback.hidden=true;return true;
+  }
+  function scheduleCountdownPosition(){
+    if(!countdownState||countdownRaf)return;
+    countdownRaf=requestAnimationFrame(()=>{countdownRaf=0;paintCandleCountdown();});
   }
 
   let activeLayers = { ...DEFAULT_CHART_LAYERS };
@@ -283,6 +307,12 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
     } catch (_) {
       openPlugins = null;
     }
+  }
+
+  if(!homeMode&&element.id==='chart'&&element.dataset?.liveStudio){
+    chart.timeScale()?.subscribeVisibleLogicalRangeChange?.(scheduleCountdownPosition);
+    for(const event of ['pointermove','pointerup','wheel'])element.addEventListener(event,scheduleCountdownPosition,{passive:true});
+    if(typeof ResizeObserver==='function'){countdownResize=new ResizeObserver(scheduleCountdownPosition);countdownResize.observe(element);}
   }
 
   function emitOHLC(bar, hovering) {
@@ -847,6 +877,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
     series,
     element,
     captureViewport:()=>captureChartViewport(chart),
+    captureReturnViewport:()=>captureAnchoredViewport(captureChartViewport(chart),lastResult?.candles),
     restoreViewport:snapshot=>restoreChartViewport(chart,snapshot),
     resize() {
       if (surface) { surface.resize(); ict?.invalidate(); return; }
@@ -878,6 +909,9 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
     },
     destroy() {
       candleCountdown?.remove();candleCountdown=null;countdownState=null;
+      if(countdownRaf)cancelAnimationFrame(countdownRaf);countdownResize?.disconnect();
+      chart.timeScale()?.unsubscribeVisibleLogicalRangeChange?.(scheduleCountdownPosition);
+      for(const event of ['pointermove','pointerup','wheel'])element.removeEventListener?.(event,scheduleCountdownPosition);
       window.removeEventListener('amyfx:theme-change', theme);
       window.removeEventListener('amyfx:price-alerts-updated', drawAlertLines);
       if (typeof element?.removeEventListener === 'function') {

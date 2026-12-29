@@ -1,3 +1,4 @@
+import {anchoredViewport} from './chart-view.js';
 import {observationVisit,zoneDirectionLabel,orderBlockEvidenceLabel} from './market-observation.js';
 import {LiveFrames,paintStructure,zoneKey,side,price,edgeName} from './live-structure.js';
 import {resolveSyncedProfileAccount} from './lot-calculator.js';
@@ -179,7 +180,7 @@ export function createAreaChecksRenderer(el,focusM5,autoControl){
       const primaryOnSide=grouped.priority.some(z=>key==='above'?z.lo>obs.price:key==='below'?z.hi<obs.price:false);
       setText(g.none,primaryOnSide?'Lihat zona prioritas di sisi ini':'Tidak ada zona di sisi ini');
     }
-    priority.section.hidden=!grouped.priority.length;priority.none.hidden=true;
+    priority.section.hidden=!grouped.priority.length;priority.none.hidden=true;setText(priority.section.children[0],'Prioritas pengamatan');
     setText(inside.section.children[0],obs.fresh?'Harga di dalam zona':'Harga referensi di dalam zona');
     other.hidden=!grouped.other.length;
     setText(otherTitle,grouped.other.length+' area lainnya'+(!Number.isFinite(obs.price)?' · posisi belum diketahui':''));
@@ -199,7 +200,7 @@ export function createAreaChecksRenderer(el,focusM5,autoControl){
     setText(limitedM5,[rangeEvidence?.historyLimited?'Histori awal M5 terbatas':'',m5ctx?.valid===false?'M5 belum valid'+(m5ctx.reason?' · '+m5ctx.reason:''):''].filter(Boolean).join(' · '));
   }
   function contextNarrative(obs,context,range,ranking){
-    if(!obs?.fresh)return 'Belum ada prioritas pengamatan. Harga dan zona hanya referensi.';
+    if(!obs?.fresh||ranking.reason==='Data tertunda atau pasar tutup')return 'Belum ada prioritas pengamatan. Harga dan zona hanya referensi.';
     const h4=context?.frames?.H4,h1=context?.frames?.H1;
     const name=f=>!f?.valid?'belum valid':f.dir===0?'Netral':side(f.dir);
     const base='H4 '+name(h4)+(h4?.historyEvidence?.directionProvisional?' sementara':'')+'; H1 '+name(h1)+(h1?.historyEvidence?.directionProvisional?' sementara':'')+'.';
@@ -222,7 +223,8 @@ export function createAreaChecksRenderer(el,focusM5,autoControl){
     syncZones(obs,ranking);
     const label=!obs.fresh?'Observasi M5 tertunda':visit?.active?'Observasi M5 aktif':visit?.started?'Observasi M5 selesai':'Menunggu sentuhan';
     const last=visit?.active&&obs.fresh?visit.events?.at(-1):null;
-    setText(status,label+(last?' · '+last.type+' '+side(last.dir)+' '+price(last.level):''));
+    const simultaneous=last&&visit.events.filter(e=>e.time===last.time).length>1;
+    setText(status,label+(last?(simultaneous?' · Beberapa reaksi pada satu candle':' · '+last.type+' '+side(last.dir)+' '+price(last.level)) :''));
   }
   // Preserve the pointer target for disclosure controls and M5 as live quotes update.
   el.addEventListener('pointerdown',()=>{clearTimeout(releaseTimer);pressing=true;});
@@ -236,14 +238,25 @@ export function createAreaChecksRenderer(el,focusM5,autoControl){
   doc.addEventListener('pointercancel',()=>release(0),true);
   doc.defaultView?.addEventListener('blur',()=>release(0));
   return (obs,lines,rangeEvidence,context,decision,visit,range)=>{
-    if(!obs||!obs.fresh){
+    const ranking=rankObservationAreas(obs,context,range,decision);
+    if(!obs||!obs.fresh||decision?.fresh===false){
       warning(obs,context,decision,rangeEvidence);el.hidden=!obs&&!autoControl;setText(quoteLabel,'Harga referensi');setText(status,'Observasi M5 tertunda');setText(inside.section.children[0],'Harga referensi di dalam zona');
-      setText(heading,'Belum ada prioritas pengamatan. Harga dan zona hanya referensi.');
-      setText(priority.section.children[0],'Zona referensi');
-      for(const card of zoneNodes.values()){
-        const state=card.children[0].children[2];setText(state,state.textContent.replace(/ · (Prioritas|Sekunder|Lainnya)/,' · Referensi'));
+    }
+    if(pressing){
+      // Remove unsafe stale claims now, without moving the pointer target.
+      setText(heading,contextNarrative(obs,context,range,ranking));
+      const heldPrimary=[...priority.list.children].some(card=>ranking.byId.get(card.dataset.areaKey)?.category==='priority');
+      setText(priority.section.children[0],heldPrimary?'Prioritas pengamatan':'Zona referensi');
+      for(const [key,card] of zoneNodes){
+        const state=card.children[0].children[2],detail=card.children[1];
+        const rank=ranking.byId.get(key),zone=obs?.areas?.find(z=>z.id===key);
+        if(!obs?.fresh||decision?.fresh===false||rank?.category!=='priority'){
+          const label=!obs?.fresh||decision?.fresh===false||!rank?'Referensi':rank.category==='secondary'?'Sekunder':'Lainnya';
+          setText(state,state.textContent.replace(/ · (Prioritas|Sekunder|Lainnya|Referensi)/,' · '+label));
+          setText(detail,[rank?.location||zone?.location,ranking.reason||rank?.detail||'Zona tidak lagi aktif',zone?.kind==='OB'?orderBlockEvidenceLabel(zone):zone?'Celah tiga candle M15.':''].filter(Boolean).join(' · '));
+        }
       }
-    }else setText(priority.section.children[0],'Prioritas pengamatan');
+    }
     if(pressing){pending=[obs,lines,rangeEvidence,context,decision,visit,range];return;}
     draw(obs,lines,rangeEvidence,context,decision,visit,range);
   };
@@ -413,8 +426,8 @@ export function mountLiveStudio(view){
   function focusM5(){
     if(drawingBusy())return false;
     if(tf!=='M5'){
-      const snapshot=view.captureViewport?.(),visible=c.chart.timeScale().getVisibleRange?.();
-      if(visible&&Number.isFinite(visible.from)&&Number.isFinite(visible.to))returnViewport={tf,visible,snapshot,follow:c.followReplay};
+      const anchored=view.captureReturnViewport?.();
+      returnViewport=anchored?{tf,anchored,follow:c.followReplay,returning:false}:null;
       tfSeg.querySelector('[data-gold-tf=M5]')?.click();
     }
     if(m5Notice)noticeConsumed=m5Notice;
@@ -514,6 +527,7 @@ export function mountLiveStudio(view){
     nav.querySelector('[data-r=undo]').disabled=!c.history.length;
     nav.querySelector('[data-r=redo]').disabled=!c.redoHistory.length;
     tools?.refresh();
+    renderM5Notice();
   }
   tools=window.AmyStudioTools.mount({chart:c,id,svg,button,icon,panes,close,open,stage,read,save,toast,updateHint,
     risk:()=>resolveSyncedProfileAccount().riskPct,
@@ -580,7 +594,13 @@ export function mountLiveStudio(view){
   });
   tfSeg.addEventListener('click',e=>{if(sheet==='tf' && e.target.closest('[data-gold-tf]'))close();});
   id('timeframe').addEventListener('change',()=>{
-    tf=id('timeframe').value;
+    const nextTf=id('timeframe').value;
+    if(returnViewport){
+      if(tf===returnViewport.tf&&nextTf==='M5'&&!returnViewport.returning){}
+      else if(tf==='M5'&&nextTf===returnViewport.tf&&!returnViewport.returning)returnViewport.returning=true;
+      else returnViewport=null;
+    }
+    tf=nextTf;
     targetMode=false;frame=null;selected=null;fresh=false;base=px=null;hits.length=0;
     id('lv-tf').textContent=tf;
     id('lv-interval').textContent=times[tf];
@@ -610,6 +630,9 @@ export function mountLiveStudio(view){
     if(k==='assistant'){close();id('amy-local-fab')?.click();}
     if(k==='undo'||k==='redo'){c[k]();updateHint();}
   });
+  const cancelPendingReturn=()=>{if(returnViewport?.returning)returnViewport=null;};
+  stage.addEventListener('pointerdown',cancelPendingReturn,{capture:true,passive:true});
+  stage.addEventListener('wheel',cancelPendingReturn,{capture:true,passive:true});
   c.chart.subscribeClick(({point})=>{
     if(!point || targetMode || c.activeTool || c.selectedId || sheet)return;
     const hit=hits.find(h=>point.x>=h.x && point.x<=h.right && point.y>=h.top && point.y<=h.bottom);
@@ -625,14 +648,14 @@ export function mountLiveStudio(view){
   return {open,close,syncStatus,
     afterDraw(result){
       const saved=returnViewport;
-      if(!saved||result?.tf!==saved.tf||!result.candles?.length)return;
-      const first=result.candles[0].time,last=result.candles.at(-1).time;
-      if(!Number.isFinite(first)||!Number.isFinite(last)||saved.visible.from<first||saved.visible.to>last+({M5:300,M15:900,H1:3600,H4:14400}[saved.tf]||900))return;
-      try{
-        view.restoreViewport?.(saved.snapshot?{...saved.snapshot,range:null}:null);
-        c.chart.timeScale().setVisibleRange?.(saved.visible);c.followReplay=saved.follow;
-        returnViewport=null;
-      }catch{}
+      if(!saved?.returning||result?.tf!==saved.tf||!result.candles?.length)return;
+      const snapshot=anchoredViewport(saved.anchored,result.candles);
+      if(!snapshot){if(result.fresh)returnViewport=null;return;}
+      returnViewport=null;
+      view.restoreViewport?.(snapshot);
+      c.followReplay=saved.follow;
+      c.chart.applyOptions({timeScale:{shiftVisibleRangeOnNewBar:!!saved.follow}});
+      updateHint();
     },
     empty(_,failed){
       frame=null;fresh=false;hits.length=0;

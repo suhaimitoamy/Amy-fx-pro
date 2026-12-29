@@ -84,7 +84,7 @@ test('provisional M5 events and simultaneous confirmed events do not become entr
   const data=obs([a]);data.candidates=[{level:101.5}];
   const visit={active:true,started:1,events:[{type:'Sweep',dir:-1,level:101,time:100},{type:'MSS',dir:1,level:102,time:100,displacement:true}]};
   update(data,['Sweep · Wick kembali ke dalam','MSS · Close 102.12','Peristiwa pada candle yang sama; urutan intrabar tidak diketahui.'],{label:'Bukti histori terbatas',historyLimited:true},undefined,undefined,visit);
-  assert.match(cls(root,'lv-area-check-status').textContent,/Observasi M5 aktif · MSS Bullish 102.00/);
+  assert.match(cls(root,'lv-area-check-status').textContent,/Observasi M5 aktif · Beberapa reaksi pada satu candle/);
   assert.equal(find(root,e=>e.textContent==='Rincian reaksi M5'),undefined);
   assert.equal(find(root,e=>e.textContent==='MSS · Close 102.12'),undefined);
   assert.equal(visit.events.length,2);
@@ -147,4 +147,18 @@ test('H4/H1 uncertainty is visible beside claims, without hiding stale warnings 
   const clear={frames:{...ctx.frames,H4:{valid:true,dir:1},H1:{valid:true,dir:-1}}};
   update(obs([z]),[],undefined,clear,{fresh:true});
   assert.doesNotMatch(cls(root,'lv-area-context').textContent,/sementara/);
+});
+
+test('held priority card loses live claim immediately on stale, conflict, broken range and outside price',()=>{
+ for(const invalid of ['stale','conflict','broken','outside']){
+  const {root,update}=fixture(),a=zone('a',91,93,{dir:1}),context={frames:{H4:{valid:true,dir:1},H1:{valid:true,dir:1},M15:{valid:true,dir:1}}},range={lo:80,eq:110,hi:140};
+  const d={fresh:true};const initial=obs([a],100,[],true,[a]);
+  update(initial,[],undefined,context,d,null,range);
+  const node=card(root,'a');node.open=true;root.emit('pointerdown');assert.match(cls(node,'lv-area-status').textContent,/Prioritas/);
+  const next={...initial,fresh:invalid!=='stale',price:invalid==='outside'?150:100};
+  const ctx=invalid==='conflict'?{frames:{...context.frames,H1:{valid:true,dir:-1}}}:context;
+  update(next,[],undefined,ctx,{fresh:invalid!=='stale'},null,invalid==='broken'?{...range,broken:true}:range);
+  assert.equal(card(root,'a'),node);assert.equal(node.open,true);assert.doesNotMatch(cls(node,'lv-area-status').textContent,/Prioritas/);
+  assert.doesNotMatch(cls(node,'lv-area-explanation').textContent,/Searah konteks/);assert.match(cls(root,'lv-area-context').textContent,/Belum ada prioritas/);
+ }
 });
