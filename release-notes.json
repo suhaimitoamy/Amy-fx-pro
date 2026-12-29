@@ -1,4 +1,11 @@
 {
+  "2.0.0-pro.542": [
+    "Alarm harga PWA kini membedakan izin notifikasi browser, banner dalam aplikasi dan notifikasi native Android; tidak mengklaim pemantauan latar belakang hanya berdasarkan izin.",
+    "Peta Harga mempertahankan timeframe pilihan saat kembali dari Chart atau Backtest; respons candle timeframe lama tidak dapat memasuki timeframe baru, dan cache target ditampilkan tanpa kedipan.",
+    "Beranda dan Kompas memvalidasi kesegaran data makro dengan aturan yang sama; data usang atau gagal dimuat tidak ditampilkan sebagai data live.",
+    "Berita membedakan bahasa asli dari edisi sumber dan mengutamakan bahasa Indonesia bila terjemahan valid tersedia. Status SM News dipisahkan dari Biquote; jalur SM News Android dipertahankan. Layanan SM News PWA masih bergantung pada pemulihan server.",
+    "Katalog Cloud Backtest dapat memakai metadata arsip resmi GitHub bila proxy gagal, di Android dan PWA. Untuk sementara unduh ZIP pilihan dan impor lokal; pemasangan otomatis belum pulih. Data historis tidak dibuat ulang."
+  ],
   "2.0.0-pro.541": [
     "Mapping Live menampilkan Area Potensi dengan harga di tengah, zona terdekat di atas dan bawah, seluruh zona tersentuh, dan detail zona dalam panel yang dapat dibuka.",
     "Struktur diperjelas dengan teks ringkas; informasi lengkap, status data, level, riwayat zona dan reaksi M5 tetap tersedia. Saat feed tertunda, reaksi ditandai sebagai riwayat dan bukti M5 dibedakan dari validitas M15. Mesin analisis dan Auto M5 tidak diubah."
@@ -133,13 +140,40 @@
     "Chart memisahkan tick sementara dari OHLC tertutup. Lihat kesehatan data, alasan menunggu dan riwayat setup di Mapping.",
     "Jurnal memisahkan realisasi R dan estimasi, memperbaiki filter waktu, drawdown dan statistik data parsial."
   ],
-  "2.0.0-pro.530": ["Chart: stabilitas Area Potensi saat harga bergerak", "Tombol Lihat M5 tetap terpasang, jarak dan status zona diperbarui tanpa membangun ulang panel"],
-  "2.0.0-pro.531": ["Market Intel: Sorotan berita kembali di atas dengan filter ringkas.", "Pengaturan sumber dan bahasa berada di panel terpisah; daftar berita lebih terbaca pada wallpaper kustom.", "Fungsi sumber berita, terjemahan, kalender dan Kompas tetap dipertahankan."],
-  "2.0.0-pro.532": ["Amy Live membaca konteks market Biquote dari Beranda tanpa harus membuka Chart terlebih dahulu, dengan pemeriksaan sumber dan umur candle.", "Suara Amy Live memiliki batas waktu koneksi dan respons serta pemulihan giliran, sehingga tidak terus berputar jika jaringan atau penyedia terhenti.", "Harga tick live dan close candle dibedakan; data pasar yang belum segar tidak ditampilkan sebagai arah terverifikasi."],
-  "2.0.0-pro.533": ["Pemulihan harga live XAU/USD dari Biquote untuk Android dan PWA; sumber harga aktual dikenali tanpa melonggarkan validasi data.", "Koneksi harga yang diam mencoba harga cadangan dan menyambung ulang secara otomatis. Harga lama tidak dianggap live di Beranda.", "Histori candle, mesin Mapping, kalender, jurnal dan fitur lain tetap dipertahankan."],
-  "2.0.0-pro.534": ["Kalender tidak lagi menganggap respons cache lama sebagai data baru saat jaringan terputus.", "Jadwal tersimpan tetap dapat dibaca dengan penanda belum terverifikasi; News Lock dan hitung mundur tidak dianggap pasti sampai koneksi kembali valid.", "Perbaikan hanya mencakup kalender; sumber berita, harga live, H4 dan alarm tidak diubah."],
-  "2.0.0-pro.535": ["Mapping memeriksa H4 yang seharusnya sudah selesai berdasarkan jam pasar, bukan usia tetap setelah libur atau akhir pekan.", "H4 lengkap terakhir tetap valid sampai H4 berikutnya benar-benar jatuh tempo. Jika jam aktif yang wajib tersedia hilang, data tetap ditandai terlambat.", "Harga, kalender, berita, dan alarm tidak diubah."],
-  "2.0.0-pro.536": ["Alarm harga memperbaiki sentuhan target M1 tertutup yang terlewat karena waktu penutupan candle ikut dihitung sebagai jeda.", "Data parsial, sintetis, lama, konflik atau sebelum alarm dibuat tidak menjadi bukti pemicu. Harga alarm dipisahkan dari pemantauan posisi.", "Pengiriman alarm saat aplikasi tertutup tetap bergantung pada ketersediaan data dan layanan notifikasi. Fitur lain tidak diubah."],
+  "2.0.0-pro.530": [
+    "Chart: stabilitas Area Potensi saat harga bergerak",
+    "Tombol Lihat M5 tetap terpasang, jarak dan status zona diperbarui tanpa membangun ulang panel"
+  ],
+  "2.0.0-pro.531": [
+    "Market Intel: Sorotan berita kembali di atas dengan filter ringkas.",
+    "Pengaturan sumber dan bahasa berada di panel terpisah; daftar berita lebih terbaca pada wallpaper kustom.",
+    "Fungsi sumber berita, terjemahan, kalender dan Kompas tetap dipertahankan."
+  ],
+  "2.0.0-pro.532": [
+    "Amy Live membaca konteks market Biquote dari Beranda tanpa harus membuka Chart terlebih dahulu, dengan pemeriksaan sumber dan umur candle.",
+    "Suara Amy Live memiliki batas waktu koneksi dan respons serta pemulihan giliran, sehingga tidak terus berputar jika jaringan atau penyedia terhenti.",
+    "Harga tick live dan close candle dibedakan; data pasar yang belum segar tidak ditampilkan sebagai arah terverifikasi."
+  ],
+  "2.0.0-pro.533": [
+    "Pemulihan harga live XAU/USD dari Biquote untuk Android dan PWA; sumber harga aktual dikenali tanpa melonggarkan validasi data.",
+    "Koneksi harga yang diam mencoba harga cadangan dan menyambung ulang secara otomatis. Harga lama tidak dianggap live di Beranda.",
+    "Histori candle, mesin Mapping, kalender, jurnal dan fitur lain tetap dipertahankan."
+  ],
+  "2.0.0-pro.534": [
+    "Kalender tidak lagi menganggap respons cache lama sebagai data baru saat jaringan terputus.",
+    "Jadwal tersimpan tetap dapat dibaca dengan penanda belum terverifikasi; News Lock dan hitung mundur tidak dianggap pasti sampai koneksi kembali valid.",
+    "Perbaikan hanya mencakup kalender; sumber berita, harga live, H4 dan alarm tidak diubah."
+  ],
+  "2.0.0-pro.535": [
+    "Mapping memeriksa H4 yang seharusnya sudah selesai berdasarkan jam pasar, bukan usia tetap setelah libur atau akhir pekan.",
+    "H4 lengkap terakhir tetap valid sampai H4 berikutnya benar-benar jatuh tempo. Jika jam aktif yang wajib tersedia hilang, data tetap ditandai terlambat.",
+    "Harga, kalender, berita, dan alarm tidak diubah."
+  ],
+  "2.0.0-pro.536": [
+    "Alarm harga memperbaiki sentuhan target M1 tertutup yang terlewat karena waktu penutupan candle ikut dihitung sebagai jeda.",
+    "Data parsial, sintetis, lama, konflik atau sebelum alarm dibuat tidak menjadi bukti pemicu. Harga alarm dipisahkan dari pemantauan posisi.",
+    "Pengiriman alarm saat aplikasi tertutup tetap bergantung pada ketersediaan data dan layanan notifikasi. Fitur lain tidak diubah."
+  ],
   "2.0.0-pro.537": [
     "Notifikasi SM News kembali aktif di latar belakang maupun saat aplikasi dibuka melalui jalur langsung sementara sambil menunggu Vercel pulih (27 Januari 2027).",
     "Alarm harga di latar belakang memeriksa candle M1 tertutup langsung dari Biquote dengan validasi ketat pro.536, dan status push server otomatis dilepas saat merespons HTTP 402/503 agar pemantau lokal tetap berjalan.",

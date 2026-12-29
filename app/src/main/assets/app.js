@@ -207,6 +207,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   let disposeHomeChart=null;
+  let disposeHomeTf=null;
   let disposeHomeCalendar=null;
   let currentRootView = 'beranda';
   let lastMainTab = 'beranda';
@@ -221,6 +222,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function setActive(target) {
     disposeHomeChart?.();disposeHomeChart=null;
+    disposeHomeTf?.();disposeHomeTf=null;
     disposeHomeCalendar?.();disposeHomeCalendar=null;
     currentRootView = target;
     const pageTitle = document.getElementById('lux-page-title');
@@ -250,7 +252,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return `<button class="quick-card${wide ? ' quick-card--wide' : ''}" data-open="${item.id}" data-module="${item.id}">${icon(item.icon)}<span><strong>${item.title}</strong>${descMarkup}</span><span class="chevron" aria-hidden="true">›</span></button>`;
   }
 
-  function renderHome() {
+  function renderHome(restoredTf) {
     setActive('beranda');
     mainContent.innerHTML = `<section class="home-price-panel" aria-label="Peta harga XAU/USD">
       <div class="section-heading home-price-head">
@@ -318,6 +320,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <div class="section-heading home-menu-heading"><h2>Menu Utama</h2></div><div class="quick-grid slide-up">${homeProjects.map(item => quickCard(item)).join('')}</div>`;
     if (typeof mainContent.querySelector === 'function') {
       const tfSelect = mainContent.querySelector('#home-chart-tf');
+      if (tfSelect && ['M5', 'M15'].includes(restoredTf)) tfSelect.value = restoredTf;
       const tfButtons = Array.from(typeof mainContent.querySelectorAll === 'function' ? mainContent.querySelectorAll('.home-tf-btn') : []);
       const syncTfButtons = (val) => {
         tfButtons.forEach((btn) => {
@@ -335,7 +338,40 @@ document.addEventListener('DOMContentLoaded', () => {
           tfSelect.dispatchEvent(new Event('change', { bubbles: true }));
         });
       });
-      tfSelect?.addEventListener('change', () => syncTfButtons(tfSelect.value));
+      let mountedTf = tfSelect?.value;
+      const syncSelectedTf = () => {
+        if (!tfSelect) return;
+        mountedTf = tfSelect.value;
+        syncTfButtons(mountedTf);
+      };
+      const reconcileRestoredTf = () => {
+        if (!tfSelect) return;
+        const chartTf = disposeHomeChart?.getTimeframe?.() ?? mountedTf;
+        if (['M5', 'M15'].includes(tfSelect.value) && tfSelect.value !== chartTf) {
+          tfSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        } else {
+          syncSelectedTf();
+        }
+      };
+      let tfRestoreFrame = null;
+      const syncTfAfterRestore = () => {
+        // The chart's own pageshow refresh may already adopt the restored selection.
+        // Reconcile after that event and the browser's form-state restoration.
+        if (tfSelect) syncTfButtons(tfSelect.value);
+        if (tfRestoreFrame !== null) window.cancelAnimationFrame?.(tfRestoreFrame);
+        tfRestoreFrame = window.requestAnimationFrame?.(() => {
+          tfRestoreFrame = null;
+          reconcileRestoredTf();
+        }) ?? null;
+        if (tfRestoreFrame === null) reconcileRestoredTf();
+      };
+      tfSelect?.addEventListener('change', syncSelectedTf);
+      window.addEventListener('pageshow', syncTfAfterRestore);
+      disposeHomeTf = () => {
+        tfSelect?.removeEventListener('change', syncSelectedTf);
+        window.removeEventListener?.('pageshow', syncTfAfterRestore);
+        if (tfRestoreFrame !== null) window.cancelAnimationFrame?.(tfRestoreFrame);
+      };
 
       mainContent.querySelector('#home-chart-alert')?.addEventListener('click', () => {
         if (typeof window.AmyPriceAlertManager?.openAddAlertDialog === 'function') {
@@ -343,7 +379,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
       window.AmyPriceAlertManager?.syncAlertButtonBadges?.();
+      syncSelectedTf();
       if(window.AmyHomeChart)disposeHomeChart=window.AmyHomeChart.mount(mainContent.querySelector('.home-price-panel'));
+      syncTfAfterRestore();
       if (typeof window.AmyHomeAccountCockpit?.render === 'function') {
         window.AmyHomeAccountCockpit.render();
       }
@@ -428,35 +466,38 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function summarizeMacroSnapshotForHome(snap) {
-    const q = snap?.quotes || {};
+  function summarizeMacroSnapshotForHome(snap, macroPolicy, now = Date.now()) {
+    const q = macroPolicy.recentQuotes(snap, now);
     const dxy = q.dxy;
     const y10 = q.us10y;
     const vix = q.vix;
     const parts = [];
     let score = 0;
     let count = 0;
-    if (dxy && Number.isFinite(Number(dxy.changePct))) {
+    if (dxy && Number.isFinite(dxy.changePct)) {
       count += 1;
       score += Number(dxy.changePct) <= -0.1 ? 1 : (Number(dxy.changePct) >= 0.1 ? -1 : 0);
       parts.push(`DXY ${Number(dxy.changePct) >= 0 ? '+' : ''}${Number(dxy.changePct).toFixed(2)}%`);
     }
-    if (y10 && Number.isFinite(Number(y10.changePct))) {
+    if (y10 && Number.isFinite(y10.changePct)) {
       count += 1;
       score += Number(y10.changePct) <= -0.3 ? 1 : (Number(y10.changePct) >= 0.3 ? -1 : 0);
-      parts.push(`10Y ${Number(y10.price || 0).toFixed(2)}%`);
+      parts.push(`10Y ${y10.price.toFixed(2)}%`);
     }
-    if (vix && Number.isFinite(Number(vix.price))) {
+    if (vix && Number.isFinite(vix.price)) {
       count += 1;
       if (Number(vix.price) >= 22) score += 1;
       parts.push(`VIX ${Number(vix.price).toFixed(1)}`);
     }
     if (!count) {
-      return { label: 'Menunggu Data', tone: 'is-muted', sub: 'Ketuk untuk buka Kompas' };
+      return { label: snap?._sourceMode === 'stale' || snap?.quotes && !Object.keys(q).length ? 'Data makro kedaluwarsa' : 'Data makro belum tersedia', tone: 'is-muted', sub: 'Ketuk untuk buka Kompas' };
     }
     const label = score >= 1 ? 'Dukung Bullish' : (score <= -1 ? 'Tekanan Bearish' : 'Makro Netral');
     const tone = score >= 1 ? 'is-pos' : (score <= -1 ? 'is-neg' : 'is-flat');
-    return { label, tone, sub: parts.slice(0, 2).join(' · ') };
+    const ts = macroPolicy.macroSnapshotTime(snap);
+    const wita = new Date(ts).toLocaleTimeString('id-ID', {timeZone:'Asia/Makassar',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+    const status = snap._sourceMode === 'live' ? 'Sinkron' : 'Cache';
+    return { label, tone, sub: [...parts.slice(0, 2), `${status} ${wita} WITA`].join(' · ') };
   }
 
   function populateHomeCommandStrip() {
@@ -473,8 +514,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const sessValEl = strip.querySelector('#home-cmd-session-val');
     const sessSubEl = strip.querySelector('#home-cmd-session-sub');
     const agendaEl = strip.querySelector('#home-cmd-news-title');
-    let stopped = false, timer, calendarConnectionChanged;
-    disposeHomeCalendar = () => { stopped = true; clearInterval(timer); if(calendarConnectionChanged){window.removeEventListener('online',calendarConnectionChanged);window.removeEventListener('offline',calendarConnectionChanged);} };
+    let stopped = false, timer, macroTimer, calendarConnectionChanged;
+    disposeHomeCalendar = () => { stopped = true; clearInterval(timer); if(macroTimer) clearInterval(macroTimer); if(calendarConnectionChanged){window.removeEventListener('online',calendarConnectionChanged);window.removeEventListener('offline',calendarConnectionChanged);} };
     import('./home-calendar.js').then(async calendar => {
       if (stopped || !strip.isConnected) return;
       let cache = calendar.readCalendar(localStorage), state = cache ? 'ready' : 'loading';
@@ -507,43 +548,51 @@ document.addEventListener('DOMContentLoaded', () => {
     const macroValEl = document.getElementById('home-cmd-macro-val');
     const macroSubEl = document.getElementById('home-cmd-macro-sub');
     if (macroValEl && macroSubEl) {
-      const applyMacro = (snap) => {
-        const m = summarizeMacroSnapshotForHome(snap);
-        macroValEl.textContent = m.label;
-        macroValEl.className = `home-cmd-val ${m.tone}`;
-        macroSubEl.textContent = m.sub;
-      };
-      let cached = null;
-      try {
-        cached = JSON.parse(localStorage.getItem('amy_macro_snapshot_v1') || 'null');
-      } catch (_) {}
-      if (cached && cached.quotes) {
-        applyMacro(cached);
-      }
-      const ageMs = cached ? (Date.now() - Number(cached._fetchedAt || Date.parse(cached.updatedAt || '') || 0)) : Infinity;
-      if (!cached || ageMs > 8 * 60 * 1000) {
-        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const tId = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
-        const macroUrl = (typeof location !== 'undefined'
-          && !String(location.protocol || '').startsWith('file')
-          && String(location.hostname || '').toLowerCase() !== 'appassets.androidplatform.net')
-          ? '/api/macro-snapshot'
-          : 'https://amy-fx.vercel.app/api/macro-snapshot';
-        fetch(macroUrl, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
-          .then((r) => (r.ok ? r.json() : null))
-          .then((data) => {
-            if (!data || !data.quotes) return;
-            const snap = { ...data, _fetchedAt: Date.now() };
-            try { localStorage.setItem('amy_macro_snapshot_v1', JSON.stringify(snap)); } catch (_) {}
-            if (document.getElementById('home-cmd-macro-val')) applyMacro(snap);
-          })
-          .catch(() => {
-            if (!cached && document.getElementById('home-cmd-macro-val')) {
-              applyMacro(null);
-            }
-          })
-          .finally(() => { if (tId) clearTimeout(tId); });
-      }
+      import('./apps/shared/macro-snapshot-policy.js').then(async macroPolicy => {
+        if (stopped || !strip.isConnected) return;
+        const key = 'amy_macro_snapshot_v1';
+        const read = () => { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (_) { return null; } };
+        let snapshot = macroPolicy.cachedMacroSnapshot(read(), Date.now());
+        const render = () => {
+          if (stopped || !strip.isConnected) return;
+          const m = summarizeMacroSnapshotForHome(snapshot, macroPolicy);
+          macroValEl.textContent = m.label;
+          macroValEl.className = `home-cmd-val ${m.tone}`;
+          macroSubEl.textContent = m.sub;
+        };
+        render();
+        // A cache must cease showing a valid macro label even if Home stays open.
+        macroTimer = setInterval(render, 30_000);
+        const ageMs = Date.now() - macroPolicy.macroSnapshotTime(snapshot);
+        if (!snapshot || !Object.keys(macroPolicy.recentQuotes(snapshot, Date.now())).length || ageMs > 8 * 60 * 1000) {
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const tId = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
+          const isLocal = typeof location !== 'undefined' && /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(String(location.hostname || ''));
+          const macroUrl = isLocal ? '/api/macro-snapshot' : 'https://amy-fx.vercel.app/api/macro-snapshot';
+          try {
+            const response = await fetch(macroUrl, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+            if (!response.ok) throw Error('Macro snapshot unavailable');
+            const data = await response.json();
+            const now = Date.now();
+            const snap = { ...data, _fetchedAt: now, _sourceMode: 'live' };
+            if (!Object.keys(macroPolicy.recentQuotes(snap, now)).length) throw Error('Macro quotes unavailable');
+            snapshot = snap;
+            try { localStorage.setItem(key, JSON.stringify(snap)); } catch (_) {}
+          } catch (_) {
+            // A failed/empty network response is not a fresh snapshot.
+            snapshot = macroPolicy.cachedMacroSnapshot(read(), Date.now()) || macroPolicy.cachedMacroSnapshot(snapshot, Date.now());
+          } finally {
+            if (tId) clearTimeout(tId);
+            render();
+          }
+        }
+      }).catch(() => {
+        if (!stopped && strip.isConnected) {
+          macroValEl.textContent = 'Data makro belum tersedia';
+          macroValEl.className = 'home-cmd-val is-muted';
+          macroSubEl.textContent = 'Ketuk untuk buka Kompas';
+        }
+      });
     }
   }
 
@@ -3941,12 +3990,15 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!project) return;
     if (id === 'mapping' || id === 'candle-replay') {
       if (id === 'mapping') paintRootNav('chart');
+      const homeTf = mainContent.querySelector?.('#home-chart-tf')?.value;
       disposeHomeChart?.();
       disposeHomeChart = null;
+      disposeHomeTf?.();
+      disposeHomeTf = null;
       const restoreRoot = event => {
         if (!event.persisted) return;
         window.removeEventListener('pageshow', restoreRoot);
-        if (currentRootView === 'beranda' && !disposeHomeChart) renderHome();
+        if (currentRootView === 'beranda' && !disposeHomeChart) renderHome(homeTf);
         else paintRootNav(currentRootView);
       };
       window.addEventListener('pageshow', restoreRoot);
@@ -4594,8 +4646,15 @@ if (!window.amyHapticListenerAdded) {
         return n;
       };
       Object.getOwnPropertyNames(OriginalNotification).forEach(function(k){
+        if(k==='permission'||k==='requestPermission')return;
         try{WrappedNotification[k]=OriginalNotification[k]}catch(e){}
       });
+      Object.defineProperty(WrappedNotification,'permission',{
+        configurable:true,get:function(){return OriginalNotification.permission;}
+      });
+      if(typeof OriginalNotification.requestPermission==='function'){
+        WrappedNotification.requestPermission=OriginalNotification.requestPermission.bind(OriginalNotification);
+      }
       WrappedNotification.prototype=OriginalNotification.prototype;
       WrappedNotification.__amyfxWrapped=true;
       window.Notification=WrappedNotification;

@@ -148,7 +148,7 @@ test('PWA Chart and Home Backtest swap targets without changing project route UR
  const block=(from,to)=>app.slice(app.indexOf(from),app.indexOf(to,app.indexOf(from)+from.length));
  for(const href of [root,root+'assets/index.html']){
   const baseURI=href.endsWith('/')?root+'assets/':href, assigned=[];
-  const context={URL,document:{baseURI},location:{assign:x=>assigned.push(x)},paintRootNav(){},disposeHomeChart:null,currentRootView:'beranda',window:{addEventListener(){}},readJsonArray:()=>[],localStorage:{setItem(){}}};
+  const context={URL,document:{baseURI},location:{assign:x=>assigned.push(x)},paintRootNav(){},disposeHomeChart:null,disposeHomeTf:null,mainContent:{querySelector:()=>({value:"M5"})},currentRootView:'beranda',window:{addEventListener(){}},readJsonArray:()=>[],localStorage:{setItem(){}}};
   vm.runInNewContext(block('  const projects = [','  function showLoadingOverlay()')+block('  function openProject(','  function navigate(')+'\nopenProject("mapping");openProject(homeProjects[0].id);',context);
   assert.deepEqual(assigned,[root+'assets/apps/mapping/index.html',root+'assets/apps/academy/trading-practice/candle-replay.html']);
  }

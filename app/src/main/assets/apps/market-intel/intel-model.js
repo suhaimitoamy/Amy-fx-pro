@@ -157,17 +157,7 @@ export function difference(ev) {
     (a[2] === '%' ? ' poin persentase' : a[2]) + ' dari Forecast';
 }
 
-export function recentQuotes(snap, now) {
-  const valid = {};
-  const fetched = Date.parse(snap?.updatedAt) || snap?._fetchedAt;
-  if (!fetched || now - fetched > 15 * MINUTE || fetched > now + MINUTE) return valid;
-  for (const [key, q] of Object.entries(snap.quotes || {})) {
-    if (!Number.isFinite(q?.price) || q.price <= 0 || q.prevClose === null) continue;
-    if (key === 'us10y' ? !Number.isFinite(q.changeBps) && !(q.prevClose > 0) : !Number.isFinite(q.changePct)) continue;
-    if (q.marketTime > now - 30 * MINUTE && q.marketTime <= now + MINUTE) valid[key] = q;
-  }
-  return valid;
-}
+export { recentQuotes, macroSnapshotTime, cachedMacroSnapshot } from '../shared/macro-snapshot-policy.js';
 
 export function distinctStories(items) {
   const seen = new Set();

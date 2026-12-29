@@ -42,7 +42,6 @@
   var pendingResetSession = false;
   var resetTimer = null;
   var nextMonthCandidate = null;
-  var cachedCloudManifest = null;
   var replayBookmarks = [];
 
   try {
@@ -921,13 +920,17 @@
     // Imported pack IDs contain Unix timestamps. Match the month of the first candle.
     var matches=installedPacks.filter(p=>candidate && p.month===candidate.nextYm && p.id!==endSource);
     var local=matches.find(p=>p.timeframe===source?.timeframe) || matches.find(p=>core.timeframeSeconds(p.timeframe)<=core.timeframeSeconds(replay.timeframe));
-    if (!local && !cachedCloudManifest) {
-      try { cachedCloudManifest = await data.loadCloudManifest(); } catch (_) { cachedCloudManifest = null; }
+    var cloudManifest = null;
+    if (!local) {
+      // Only the provider owns the catalogue cache and its age/mode. A second
+      // replay cache could preserve a manual list after a proxy-mode refresh.
+      try { cloudManifest = await data.loadCloudManifest(); } catch (_) { cloudManifest = null; }
     }
+    var cloudMode = data.getCloudCatalogState().mode;
     var catalogItems = [];
-    if (cachedCloudManifest && typeof cachedCloudManifest === 'object') {
-      Object.keys(cachedCloudManifest).forEach(function (yr) {
-        var list = cachedCloudManifest[yr];
+    if (cloudManifest && typeof cloudManifest === 'object' && ['proxy', 'manual'].includes(cloudMode)) {
+      Object.keys(cloudManifest).forEach(function (yr) {
+        var list = cloudManifest[yr];
         if (!Array.isArray(list)) return;
         list.forEach(function (item) {
           catalogItems.push({
@@ -943,7 +946,7 @@
 
     var resolved = local ? {...candidate,installedPack:local} : insights.resolveNextMonthPack(hintSource, catalogItems, []);
     if (replay.sourceId !== endSource || replay.cursor !== endTime || btnEl.disabled) return;
-    nextMonthCandidate = resolved;
+    nextMonthCandidate = resolved ? {...resolved, cloudMode: cloudMode} : null;
 
     if (!resolved) {
       textEl.textContent = 'Akhir bulan tercapai. Pilih dataset bulan lain di Data Cloud.';
@@ -955,9 +958,12 @@
     if (resolved.installedPack) {
       textEl.textContent = 'Akhir ' + resolved.currentYm + ' tercapai · ' + resolved.label + ' sudah terpasang.';
       btnEl.textContent = 'Lanjut ke ' + resolved.label;
-    } else if (resolved.cloudItem) {
+    } else if (resolved.cloudItem && cloudMode === 'proxy') {
       textEl.textContent = 'Akhir ' + resolved.currentYm + ' tercapai · Lanjut otomatis ke ' + resolved.label + '.';
       btnEl.textContent = 'Unduh & Buka ' + resolved.label;
+    } else if (resolved.cloudItem && cloudMode === 'manual') {
+      textEl.textContent = 'Akhir ' + resolved.currentYm + ' tercapai · Unduh ZIP ' + resolved.label + ' di GitHub, lalu impor lokal melalui Data Cloud.';
+      btnEl.textContent = 'Buka Data Cloud';
     } else {
       textEl.textContent = 'Akhir ' + resolved.currentYm + ' tercapai · Pilih bulan lain di Data Cloud.';
       btnEl.textContent = 'Buka Data Cloud';
@@ -995,14 +1001,41 @@
         ui.status('replayStatus', 'Berpindah otomatis ke bulan berikutnya.', false, true);
         return;
       }
-      if (nextMonthCandidate.cloudItem) {
+      if (nextMonthCandidate.cloudItem && nextMonthCandidate.cloudMode === 'proxy') {
+        // A retry in the Data Cloud dialog can change the mode while this
+        // banner stays open. Never start an automatic install from stale UI.
+        if (data.getCloudCatalogState().mode !== 'proxy') {
+          btnEl.textContent = 'Buka Data Cloud';
+          var staleText = ui.byId('nextMonthText');
+          if (staleText) staleText.textContent = 'Pemasangan otomatis tidak tersedia · Buka Data Cloud untuk melihat pilihan unduhan dan impor.';
+          nextMonthCandidate = null;
+          if (cloudUi) cloudUi.open();
+          return;
+        }
+        var candidate = nextMonthCandidate;
+        var endSource = replay.sourceId, endTime = replay.cursor;
         var origLabel = btnEl.textContent;
         btnEl.disabled = true;
-        btnEl.textContent = 'Mengunduh…';
+        btnEl.textContent = 'Memeriksa katalog…';
         try {
+          var manifest = await data.loadCloudManifest();
+          if (candidate !== nextMonthCandidate || replay.sourceId !== endSource || replay.cursor !== endTime) return;
+          var mode = data.getCloudCatalogState().mode;
+          var months = manifest && manifest[String(candidate.nextYear)] || [];
+          if (mode !== 'proxy' || !months.some(function (m) { return m.file === candidate.cloudItem.file; })) {
+            btnEl.textContent = origLabel = 'Buka Data Cloud';
+            var textEl = ui.byId('nextMonthText');
+            if (textEl) textEl.textContent = mode === 'manual'
+              ? 'Katalog berubah · Unduh ZIP di GitHub, lalu impor lokal melalui Data Cloud.'
+              : 'Katalog berubah atau belum tersedia · Pilih arsip di Data Cloud.';
+            nextMonthCandidate = null;
+            if (cloudUi) cloudUi.open();
+            return;
+          }
+          btnEl.textContent = 'Mengunduh…';
           var results = await data.installCloudPack(
-            String(nextMonthCandidate.nextYear),
-            nextMonthCandidate.cloudItem.file,
+            String(candidate.nextYear),
+            candidate.cloudItem.file,
             function (prog) {
               if (prog && prog.message) ui.status('replayStatus', prog.message);
             }
@@ -1015,6 +1048,13 @@
           ui.status('replayStatus', 'Bulan berikutnya berhasil diunduh & dibuka.', false, true);
         } catch (err) {
           ui.status('replayStatus', 'Gagal mengunduh bulan berikutnya: ' + (err && err.message || 'cek koneksi'), true);
+          if (data.getCloudCatalogState().mode !== 'proxy') {
+            origLabel = 'Buka Data Cloud';
+            var retryText = ui.byId('nextMonthText');
+            if (retryText) retryText.textContent = 'Pemasangan otomatis tidak tersedia · Buka Data Cloud untuk melihat pilihan unduhan dan impor.';
+            nextMonthCandidate = null;
+            if (cloudUi) cloudUi.open();
+          }
         } finally {
           btnEl.disabled = false;
           btnEl.textContent = origLabel;

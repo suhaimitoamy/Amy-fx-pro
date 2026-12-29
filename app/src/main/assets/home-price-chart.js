@@ -168,7 +168,7 @@ function lenientCandles(values, tf = 'M15') {
 
 export function mountHomeChart(root) {
   const $=id=>root.querySelector('#'+id);
-  let view=null,raw=null,controller=null,timer=null,generation=0,disposed=false,es=null,drawingTool=null;
+  let view=null,raw=null,controller=null,timer=null,generation=0,disposed=false,es=null,drawingTool=null,requestedTf=null;
   let h1Cache=null,h1CacheTime=0;
   let simPriceLines=[];
   let drSyncAt=0,drSyncInFlight=false,marketPublishAt=0;
@@ -343,14 +343,15 @@ export function mountHomeChart(root) {
   function render(degraded=false){
     const tf=$('home-chart-tf').value;
     const closed=!isGoldMarketOpen(Date.now()/1000);
-    const safeCandles=filterCandles(raw?.candles||[],closed,tf);
-    const safeContext=filterCandles(raw?.context||[],closed,'H1');
+    const matchingRaw=raw?.tf===tf?raw:null;
+    const safeCandles=filterCandles(matchingRaw?.candles||[],closed,tf);
+    const safeContext=filterCandles(matchingRaw?.context||[],closed,'H1');
     let result=null;
     try {
-      result=analyze({...raw,candles:safeCandles,context:safeContext,tf,now:Date.now()/1000,degraded:degraded||raw?.degraded||false});
+      result=analyze({...matchingRaw,candles:safeCandles,context:safeContext,tf,now:Date.now()/1000,degraded:degraded||matchingRaw?.degraded||false});
     } catch (_) {
       const candles=lenientCandles(safeCandles,tf);
-      result={candles,tf,plan:null,sourceTime:candles.at(-1)?.time||null,fresh:!raw?.degraded};
+      result={candles,tf,plan:null,sourceTime:candles.at(-1)?.time||null,fresh:!matchingRaw?.degraded};
     }
     view.draw(result,null);
     drawingTool?.setCandles(result.candles);
@@ -391,6 +392,9 @@ export function mountHomeChart(root) {
   async function refresh(){
     if(disposed||document.hidden)return;
     stop();const id=generation,tf=$('home-chart-tf').value;
+    if(requestedTf!==tf)drawingTool?.setTf(tf);
+    requestedTf=tf;
+    if(raw&&raw.tf!==tf)restoreTimeframeCache(tf);
     controller=new AbortController();const request=controller;
     const timeout=setTimeout(()=>request.abort(),20000);
     if ($('home-chart-refresh')) {
@@ -406,7 +410,7 @@ export function mountHomeChart(root) {
         loadCandles(tf, request.signal),
         isH1 ? null : (shouldFetchH1 ? loadCandles('H1', request.signal).catch(() => h1Cache || ({ candles: [], degraded: true })) : h1Cache)
       ]);
-      if(disposed||id!==generation)return;
+      if(disposed||id!==generation||$('home-chart-tf').value!==tf)return;
       if (isH1) {
         h1Cache = entry;
         h1CacheTime = Date.now();
@@ -425,7 +429,7 @@ export function mountHomeChart(root) {
       raw=next;render();
       syncDealingRangeFromServer();
     } catch {
-      if(disposed||id!==generation)return;
+      if(disposed||id!==generation||$('home-chart-tf').value!==tf)return;
       if(raw)raw.degraded=true;
       render(true);$('home-chart-error').textContent='Pembaruan gagal. Data sebelumnya hanya referensi lama.';
     } finally {
@@ -446,6 +450,12 @@ export function mountHomeChart(root) {
     stop();
     const newTf = $('home-chart-tf').value;
     drawingTool?.setTf(newTf);
+    requestedTf=newTf;
+    restoreTimeframeCache(newTf);
+    refresh();
+  }
+  function restoreTimeframeCache(newTf){
+    const previous=raw;
     try {
       if (typeof localStorage !== 'undefined') {
         const stored = localStorage.getItem(`amyfx.biquote.compat.candles.${newTf}`);
@@ -453,18 +463,25 @@ export function mountHomeChart(root) {
           const parsed = JSON.parse(stored);
           if (Array.isArray(parsed?.values) && parsed.values.length > 0) {
             const closed = !isGoldMarketOpen(Date.now() / 1000);
-            raw = {
-              candles: filterCandles(parsed.values, closed, newTf),
-              context: raw?.context || h1Cache?.candles || [],
-              tf: newTf,
-              degraded: true
-            };
-            render(true);
+            const candles = lenientCandles(filterCandles(parsed.values, closed, newTf), newTf);
+            if(candles.length){
+              raw = {
+                candles,
+                context: h1Cache?.candles || previous?.context || [],
+                tf: newTf,
+                degraded: true
+              };
+              render(true);
+              return;
+            }
           }
         }
       }
     } catch (_) {}
-    refresh();
+    if(previous&&previous.tf!==newTf){
+      raw=null;
+      render();
+    }
   }
   function handleLiveTick(event){
     if(!isGoldMarketOpen(Date.now()/1000))return;
@@ -483,7 +500,7 @@ export function mountHomeChart(root) {
     const dr=resolveHomeDealingRange();
     const badgeEl=$('home-chart-dealing-range-badge');
     if(badgeEl)updateDealingRangeBadge(badgeEl,price,dr);
-    view?.updateActiveCandle?.(price,capturedAt);
+    if(!raw||raw.tf===$('home-chart-tf').value) view?.updateActiveCandle?.(price,capturedAt);
   }
   function visibility(){if(document.hidden)stop();else refresh();}
   function pageshow(event){if(event.persisted)refresh();}
@@ -500,7 +517,7 @@ export function mountHomeChart(root) {
   }
   refresh();
   startBrowserLivePriceStream();
-  return ()=>{disposed=true;stop();clearTimeout(tickExpiry);tickExpiry=null;clearSimPriceLines();
+  const dispose=()=>{disposed=true;stop();clearTimeout(tickExpiry);tickExpiry=null;clearSimPriceLines();
     fsTeardown?.();
     drawingTool?.destroy();
     view.destroy();
@@ -516,5 +533,7 @@ export function mountHomeChart(root) {
     window.removeEventListener('amyfx:live-price-display',handleLiveTick);
     window.removeEventListener('amyfx:sim-positions-updated',handleSimPositionsEvent);
   };
+  dispose.getTimeframe=()=>requestedTf;
+  return dispose;
 }
 window.AmyHomeChart={mount:mountHomeChart,isWeekendClosure,isGoldMarketOpen,filterCandles};

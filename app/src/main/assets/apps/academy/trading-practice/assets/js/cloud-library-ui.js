@@ -40,6 +40,16 @@
     var monthSelect = document.getElementById('cloudMonthSelect');
     var installBtn = document.getElementById('cloudInstallBtn');
     var cloudStatus = document.getElementById('cloudInstallStatus');
+    var retryBtn = document.getElementById('cloudRetryBtn');
+    var downloadLink = document.getElementById('cloudDownloadLink');
+    var releaseLink = document.getElementById('cloudReleaseLink');
+    var isAndroidCloud = provider.isAndroidCloudOrigin();
+    // A same-window click on Android goes through the existing external
+    // ACTION_VIEW handler. PWA opens a separate browser tab as before.
+    if (isAndroidCloud) {
+      if (downloadLink) downloadLink.target = '_self';
+      if (releaseLink) releaseLink.target = '_self';
+    }
     var fileInput = document.getElementById('datasetFile');
     var importTf = document.getElementById('importTimeframe');
     var importBtn = document.getElementById('importButton');
@@ -49,6 +59,9 @@
     var closeBtn = document.getElementById('closeDataManager');
     var manifest = null;
     var pendingDeletePackId = null;
+    var loadingManifest = false;
+    var installing = false;
+    var catalogState = { mode: 'idle' };
     if (installBtn) installBtn.disabled = true;
 
     function setStatus(node, msg, isError, isSuccess) {
@@ -69,6 +82,15 @@
         ' Rentang tanggal aktual terlihat setelah arsip dipasang; katalog tidak menjamin data satu bulan penuh.';
     }
 
+    function updateDownloadLink() {
+      var url = catalogState.mode === 'manual' && provider.getCloudArchiveDownloadUrl(yearSelect.value, monthSelect.value);
+      if (downloadLink) {
+        if (url) downloadLink.href = url;
+        else downloadLink.removeAttribute('href');
+        downloadLink.hidden = !url;
+      }
+    }
+
     function updateMonths() {
       if (!yearSelect || !monthSelect) return;
       var y = yearSelect.value;
@@ -80,42 +102,64 @@
           opt.textContent = m.label + ' (' + m.sizeKb + ' KB)';
           monthSelect.appendChild(opt);
         });
-        var allOpt = document.createElement('option');
-        allOpt.value = 'ALL';
-        allOpt.textContent = 'Semua bulan tersedia ' + y + ' (' + manifest[y].length + ' pack bertahap)';
-        monthSelect.appendChild(allOpt);
-        if (installBtn) installBtn.disabled = false;
-        setStatus(cloudStatus, coverageLabel(y, manifest[y]), false);
+        if (catalogState.mode === 'proxy') {
+          var allOpt = document.createElement('option');
+          allOpt.value = 'ALL';
+          allOpt.textContent = 'Semua bulan tersedia ' + y + ' (' + manifest[y].length + ' pack bertahap)';
+          monthSelect.appendChild(allOpt);
+        }
+        var coverage = coverageLabel(y, manifest[y]);
+        if (catalogState.mode === 'manual') {
+          coverage = 'Pemasangan otomatis belum tersedia. ' + catalogState.reason +
+            ' Daftar dari rilis GitHub resmi' + (catalogState.partial ? ' yang berhasil dijangkau' : '') +
+            (isAndroidCloud
+              ? '. Pilih satu bulan. Buka GitHub, unduh ZIP, kembali ke Amy FX, lalu pilih Impor Lokal. '
+              : '. Pilih satu bulan, unduh ZIP di GitHub, lalu pilih file tersebut di Impor Lokal. ') + coverage;
+        }
+        if (installBtn) installBtn.disabled = installing || catalogState.mode !== 'proxy';
+        setStatus(cloudStatus, coverage, false);
       } else {
         var opt0 = document.createElement('option');
-        opt0.value = 'ALL';
+        opt0.value = '';
         opt0.textContent = 'Belum ada daftar bulan';
         if (installBtn) installBtn.disabled = true;
         monthSelect.appendChild(opt0);
       }
+      if (retryBtn) retryBtn.hidden = catalogState.mode === 'proxy';
+      if (releaseLink) releaseLink.hidden = catalogState.mode !== 'unavailable' || !provider.supportsManualCloudCatalogue();
+      updateDownloadLink();
     }
 
-    async function loadManifest() {
+    async function loadManifest(force) {
+      if (loadingManifest || installing) return;
+      loadingManifest = true;
+      if (retryBtn) retryBtn.disabled = true;
+      if (installBtn) installBtn.disabled = true;
+      setStatus(cloudStatus, 'Memuat katalog…', false);
       try {
-        manifest = await provider.loadCloudManifest();
-        if (manifest) {
-          var years = Object.keys(manifest).filter(function (year) { return /^\d{4}$/.test(year) && Array.isArray(manifest[year]) && manifest[year].length; }).sort(function (a, b) { return Number(b) - Number(a); });
-          if (yearSelect && years.length) {
-            var prev = yearSelect.value;
-            yearSelect.innerHTML = years.map(function (y) {
-              var count = Array.isArray(manifest[y]) ? manifest[y].length : 0;
-              return '<option value="' + escapeHtml(y) + '">' + escapeHtml(y) + ' (' + count + ' bulan)</option>';
-            }).join('');
-            if (years.includes(prev)) yearSelect.value = prev;
-          }
-          updateMonths();
-
-        } else {
-          updateMonths();
-          setStatus(cloudStatus, 'Daftar cloud belum dapat dijangkau. Buka kembali katalog untuk mencoba lagi, atau impor lokal.', true);
+        manifest = await provider.loadCloudManifest(force);
+        catalogState = provider.getCloudCatalogState();
+        var years = manifest ? Object.keys(manifest).filter(function (year) { return /^\d{4}$/.test(year) && Array.isArray(manifest[year]) && manifest[year].length; }).sort(function (a, b) { return Number(b) - Number(a); }) : [];
+        if (yearSelect) {
+          var prev = yearSelect.value;
+          yearSelect.innerHTML = years.map(function (y) {
+            return '<option value="' + escapeHtml(y) + '">' + escapeHtml(y) + ' (' + manifest[y].length + ' bulan)</option>';
+          }).join('');
+          if (years.includes(prev)) yearSelect.value = prev;
+        }
+        updateMonths();
+        if (!years.length) {
+          setStatus(cloudStatus, (catalogState.reason || 'Daftar cloud belum dapat dijangkau.') + ' Coba lagi katalog atau impor lokal.', true);
         }
       } catch (err) {
+        manifest = null;
+        catalogState = { mode: 'unavailable' };
+        if (yearSelect) yearSelect.innerHTML = '';
+        updateMonths();
         setStatus(cloudStatus, 'Cloud offline: ' + (err && err.message || 'gagal memuat manifest'), true);
+      } finally {
+        loadingManifest = false;
+        if (retryBtn) retryBtn.disabled = false;
       }
     }
 
@@ -150,9 +194,13 @@
     }
 
     if (yearSelect) yearSelect.addEventListener('change', updateMonths);
+    if (monthSelect) monthSelect.addEventListener('change', updateDownloadLink);
+    if (retryBtn) retryBtn.addEventListener('click', function () { loadManifest(true); });
 
     if (installBtn) {
       installBtn.addEventListener('click', async function () {
+        if (installing || loadingManifest || catalogState.mode !== 'proxy') return;
+        installing = true;
         var y = yearSelect ? yearSelect.value : '2025';
         var m = monthSelect ? monthSelect.value : 'ALL';
         installBtn.disabled = true;
@@ -169,9 +217,11 @@
           await onDatasetChanged(targetId);
         } catch (err) {
           try { await renderPacks(); } catch (_) {} // Keep completed monthly packs visible even if a later download fails.
-          setStatus(cloudStatus, 'Gagal: ' + (err && err.message || 'unduhan gagal'), true);
+          setStatus(cloudStatus, 'Gagal: ' + (err && err.message || 'unduhan gagal') + ' Coba lagi katalog.', true);
+          if (retryBtn) retryBtn.hidden = false;
         } finally {
-          installBtn.disabled = false;
+          installing = false;
+          installBtn.disabled = catalogState.mode !== 'proxy';
           installBtn.textContent = origText;
         }
       });

@@ -159,6 +159,24 @@ self.addEventListener('fetch', event => {
     event.respondWith(fetch(request, {cache:'no-store'}));
     return;
   }
+  // The Home/Kompas loader owns macro freshness and its last-good local snapshot.
+  // Never return a previously cached HTTP 200 as a successful network refresh.
+  if (url.pathname === '/api/macro-snapshot') {
+    event.respondWith(fetch(request, {cache:'no-store'}));
+    return;
+  }
+  // SM News owns its last valid local archive. Never return a SW cached HTTP
+  // success as fresh news/notification evidence after a network outage.
+  if (url.origin === 'https://amy-fx.vercel.app' && url.pathname === '/api/news' && url.searchParams.get('source') === 'telegram') {
+    event.respondWith(fetch(request,{cache:'no-store'}));
+    return;
+  }
+  // Replay catalogue and archive downloads must not appear live from a stale
+  // proxy HTTP 200. The UI handles unavailable services and manual imports.
+  if (url.origin === 'https://amy-fx.vercel.app' && url.pathname === '/api/candles') {
+    event.respondWith(fetch(request, {cache:'no-store'}));
+    return;
+  }
   if (isDataRequest(url)) {
     event.respondWith(networkFirst(request, DATA_CACHE, 10000).catch(() => fetch(request)));
     return;

@@ -1,5 +1,13 @@
 # Bug History
 
+## 2026-12-29 — Enam temuan browser pro.541 (kandidat pro.542)
+- Alarm browser salah mengklaim native Android; status/pengiriman kini dibedakan berdasarkan platform.
+- Label timeframe tidak sesuai setelah navigasi; pulihkan TF sebelum mount, abaikan respons terlambat, prioritaskan cache target valid.
+- Ringkasan makro Home tidak konsisten dengan Kompas; validator kesegaran bersama, status offline/cache dan kegagalan tidak dianggap live.
+- Edisi Indonesia tidak membuktikan bahasa asli; badge dan lang mengikuti bukti judul/terjemahan. SM News dan Biquote memiliki status terpisah; Android direct tetap. SM News PWA live masih belum terverifikasi pulih (Vercel 402).
+- Backtest: Vercel 402, metadata release GitHub resmi pro tersedia (93 arsip, 2019–Sep 2026). Fallback katalog/unduh manual/impor lokal Android dan PWA; auto-install tetap belum pulih. Tidak menerbitkan ulang data.
+- Work menyetujui kandidat setelah koreksi; 288 berkas regresi dan 30 tes PWA lulus sebelum rilis. Uji perangkat fisik belum dilakukan.
+
 ## 2026-12-02 — Perbaikan 6 Bug Zona & Angka Eksekusi pada `#card-adaptive-cockpit` (`adaptive-playbook-engine.js`, `dashboard-v2.js`, `apps/mapping/index.html`, `ict-dashboard-v2.css`)
 - **Akar Masalah:** (1) Fallback paksa `planSide = activePlaybook.side || (m15Dir === -1 ? 'SELL' : 'BUY')` mencetak sinyal `BUY` lengkap saat status `Menunggu · Netral` melawan `H4/H1 Bearish` di `DR 100%`. (2) `m5TriggerHigh/Low` mengambil elemen terakhir `swingHighs/Lows` yang sudah ditembus (basi di bawah/atas harga live). (3) `calcM5SwingSl` hanya mengambil `min/max` 6 bar M5 terakhir lalu memaksa SL sintetis `minRisk`. (4) `calcNearestSwingTp` tidak menyaring swing/liquidity `Taken` vs `Fresh` dan mengarang target `2.2R`. (5) Dealing Range memakai jendela bergulir 24 bar M15 (6 jam), beda dari Chart Gold. (6) `extractActiveZones()` menghitung FVG/OB sendiri terpisah dari `AMY_ICT_NextGen` Chart Gold.
 - **Perbaikan:** Upgrade ke `ADAPTIVE_ENGINE_VERSION = 12`: sinkronisasi penuh ke `ngM15`/`ngM5`/`ngH1` Chart Gold, penegakan `NO SETUP = NO ENTRY` di mode `Auto` + bar `Pantau Atas/Bawah`, kontrol manual `Auto | BUY | SELL`, trigger M5 khusus level unbroken di depan harga, SL ketat berjangkar swing struktural M5 / wick sweep asli (+ warning `SL Lebar` >100p), TP khusus liquidity Fresh (atau `Discovery · Ikuti Trailing`), dan pembeda `Liquidity Sweep` vs `Liquidity Run`. Terverifikasi 8/8 unit tests (`tests/adaptive-playbook-engine.test.mjs`) dan Playwright Chromium Desktop & Mobile `390×844`.

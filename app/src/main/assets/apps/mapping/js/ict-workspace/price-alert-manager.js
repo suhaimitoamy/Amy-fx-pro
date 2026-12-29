@@ -784,16 +784,16 @@ export function getNotificationStatus() {
   }
   const hasAndroidBridge = typeof window.Android?.showNotificationWithUrl === 'function'
     || typeof window.Android?.showNotification === 'function';
-  if (hasAndroidBridge) {
+  if (!window.AmyPlatform?.isPWA && hasAndroidBridge) {
     return { supported: true, native: true, permission: 'native' };
   }
-  if (!('Notification' in window)) {
+  if (!window.Notification) {
     return { supported: false, native: false, permission: 'unsupported' };
   }
   return {
     supported: true,
     native: false,
-    permission: String(Notification.permission || 'default')
+    permission: String(window.Notification.permission || 'default')
   };
 }
 
@@ -805,10 +805,10 @@ export async function requestNotificationPermission() {
     return status.permission;
   }
   try {
-    const result = await Notification.requestPermission();
-    return String(result || Notification.permission || 'default');
+    const result = await window.Notification.requestPermission();
+    return String(result || window.Notification.permission || 'default');
   } catch (_) {
-    return String(Notification.permission || 'default');
+    return String(window.Notification.permission || 'default');
   }
 }
 
@@ -1050,7 +1050,7 @@ export function showInAppBanner(alert, price) {
   const isPoi = noteStr.includes('POI') || noteStr.includes('Zone');
   const isTest = Boolean(alert.isTest);
   const badgeTitle = isTest
-    ? 'TES NOTIFIKASI ALARM BERHASIL'
+    ? 'TES ALARM IN-APP'
     : isIctSweep ? 'LIKUIDITAS SWEEP TERCAPAI' : isPoi ? 'AREA POI TERSENTUH' : 'ALARM HARGA TERCAPAI';
 
   const bannerId = 'amyfx-price-alert-banner';
@@ -1123,7 +1123,7 @@ export function notifyTriggeredAlert(alert, currentPrice) {
 
   if (alert.isTest) {
     title = `Tes Alarm Harga: XAU/USD $${priceStr}`;
-    message = 'Notifikasi visual, suara chime, dan getar berfungsi normal.';
+    message = 'Tes alarm harga. Periksa banner, suara atau notifikasi pada perangkat.';
   } else if (isIctSweep) {
     title = `${noteStr.split('(')[0].trim()}: XAU/USD $${priceStr}`;
     message = `Level Likuiditas ${targetStr} telah tersapu (Sweep)! Pantau reaksi konfirmasi di chart.`;
@@ -1136,36 +1136,49 @@ export function notifyTriggeredAlert(alert, currentPrice) {
 
   const url = (typeof location !== 'undefined' ? location.href.split('#')[0] : '') + '#Dashboard';
 
-  // 1. Android Native Notification Bridge
-  try {
-    if (window.Android?.showNotificationWithUrl) {
-      window.Android.showNotificationWithUrl(title, message, url);
-    } else if (window.Android?.showNotification) {
-      window.Android.showNotification(title, message);
+  if (window.AmyPlatform?.isPWA) {
+    // The browser compatibility bridge is not an Android notification channel.
+    // Use the PWA notifier exactly once; it selects its service-worker or browser path.
+    try {
+      if (getNotificationStatus().permission === 'granted') {
+        Promise.resolve(window.AmyPlatform.notify(title, message, {
+          url, tag: 'amyfx_alert_' + (alert.id || Date.now()),
+          requestPermission: false
+        })).catch(() => {});
+      }
+    } catch (_) {}
+  } else if (getNotificationStatus().native) {
+    // 1. Android Native Notification Bridge
+    try {
+      if (window.Android?.showNotificationWithUrl) {
+        window.Android.showNotificationWithUrl(title, message, url);
+      } else if (window.Android?.showNotification) {
+        window.Android.showNotification(title, message);
+      }
+    } catch (err) {
+      console.warn('[PriceAlert] Gagal memanggil Android notification bridge:', err);
     }
-  } catch (err) {
-    console.warn('[PriceAlert] Gagal memanggil Android notification bridge:', err);
-  }
-
-  // 2. Web Notification API (with ServiceWorker fallback for mobile Chrome / PWA)
-  try {
-    if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
-      const notifOpts = {
-        body: message,
-        icon: '/favicon.ico',
-        tag: 'amyfx_alert_' + (alert.id || Date.now())
-      };
-      try {
-        new Notification(title, notifOpts);
-      } catch (_) {
-        if (typeof navigator !== 'undefined' && navigator.serviceWorker?.ready) {
-          navigator.serviceWorker.ready.then(reg => {
-            reg?.showNotification?.(title, notifOpts);
-          }).catch(() => {});
+  } else {
+    // 2. Browser API, with service-worker fallback on non-PWA web environments.
+    try {
+      if (getNotificationStatus().permission === 'granted') {
+        const notifOpts = {
+          body: message,
+          icon: '/favicon.ico',
+          tag: 'amyfx_alert_' + (alert.id || Date.now())
+        };
+        try {
+          new window.Notification(title, notifOpts);
+        } catch (_) {
+          if (typeof navigator !== 'undefined' && navigator.serviceWorker?.ready) {
+            navigator.serviceWorker.ready.then(reg => {
+              reg?.showNotification?.(title, notifOpts);
+            }).catch(() => {});
+          }
         }
       }
-    }
-  } catch (_) {}
+    } catch (_) {}
+  }
 
   // 3. In-App Banner
   showInAppBanner(alert, price);
@@ -1701,11 +1714,11 @@ export function openAddAlertDialog(prefillPrice, options = {}) {
       reqPermBtn.hidden = true;
     } else if (st.permission === 'granted') {
       permDot.className = 'amyfx-alert-perm-dot is-ok';
-      permText.textContent = 'Notifikasi Browser & Suara Aktif';
+      permText.textContent = 'Izin Notifikasi Browser Diberikan';
       reqPermBtn.hidden = true;
     } else if (st.permission === 'denied') {
       permDot.className = 'amyfx-alert-perm-dot is-err';
-      permText.textContent = 'Notif Browser Diblokir · Banner In-App Aktif';
+      permText.textContent = 'Notifikasi Browser Diblokir · Banner In-App';
       reqPermBtn.hidden = true;
     } else if (st.permission === 'default') {
       permDot.className = 'amyfx-alert-perm-dot is-warn';
@@ -1713,7 +1726,7 @@ export function openAddAlertDialog(prefillPrice, options = {}) {
       reqPermBtn.hidden = false;
     } else {
       permDot.className = 'amyfx-alert-perm-dot is-warn';
-      permText.textContent = 'Mode Banner In-App & Audio Aktif';
+      permText.textContent = 'Notifikasi Browser Tidak Didukung · Banner In-App';
       reqPermBtn.hidden = true;
     }
   };
@@ -1746,14 +1759,17 @@ export function openAddAlertDialog(prefillPrice, options = {}) {
   const onAlertsChanged = () => {
     if (!document.body.contains(modal)) {
       window.removeEventListener('amyfx:price-alerts-updated', onAlertsChanged);
+      window.removeEventListener('focus', refreshPermissionUI);
       return;
     }
     refreshModalList();
   };
   window.addEventListener('amyfx:price-alerts-updated', onAlertsChanged);
+  window.addEventListener('focus', refreshPermissionUI);
 
   const closeModal = () => {
     window.removeEventListener('amyfx:price-alerts-updated', onAlertsChanged);
+    window.removeEventListener('focus', refreshPermissionUI);
     modal.remove();
   };
 
@@ -1767,7 +1783,7 @@ export function openAddAlertDialog(prefillPrice, options = {}) {
     if (res === 'granted' || res === 'native') {
       showFeedback('Izin notifikasi berhasil diaktifkan.', 'success');
     } else if (res === 'denied') {
-      showFeedback('Izin notifikasi ditolak browser. Banner in-app & audio tetap berfungsi.', 'error');
+      showFeedback('Izin notifikasi ditolak browser. Alarm dapat tampil sebagai banner saat aplikasi terbuka.', 'error');
     }
   });
 
@@ -1776,8 +1792,8 @@ export function openAddAlertDialog(prefillPrice, options = {}) {
     refreshPermissionUI();
     showFeedback(
       res.permission === 'granted' || res.permission === 'native'
-        ? 'Tes notifikasi terkirim (OS/Browser + Banner In-App + Suara Chime).'
-        : 'Tes terkirim (Banner In-App + Suara Chime). Aktifkan izin browser bila ingin notifikasi OS.',
+        ? 'Tes dijalankan. Periksa banner, suara dan notifikasi perangkat.'
+        : 'Tes dijalankan. Periksa banner di aplikasi; notifikasi browser membutuhkan izin.',
       'success'
     );
   });

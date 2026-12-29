@@ -10,13 +10,13 @@ class OpenMarketDate extends Date {
   constructor(...args){super(...(args.length?args:[OPEN_MARKET_MS]));}
   static now(){return OPEN_MARKET_MS;}
 }
-function mount(loader){
+function mount(loader,cached={}){
   const nodes=new Map(),events=new Map(),timers=new Map(),draws=[];let serial=0,destroyed=0;
   const node=id=>{if(!nodes.has(id))nodes.set(id,{value:'M15',textContent:'',disabled:false,addEventListener(n,f){this[n]=f;},removeEventListener(n){delete this[n];}});return nodes.get(id);};
   const eventTarget={addEventListener:(n,f)=>events.set(n,f),removeEventListener:n=>events.delete(n)};
   const context={isGoldHoliday,window:{...eventTarget},document:{hidden:false,...eventTarget},Date:OpenMarketDate,AbortController,
     setTimeout:(f,ms)=>{timers.set(++serial,{f,ms});return serial;},clearTimeout:id=>timers.delete(id),
-    loadCandles:loader,MARKET_SOURCE_LABEL:'Biquote · ScoreCM · Indikatif',subscribeBiquotePrice:()=>()=>{},loadLocalMarketContext:async()=>({context:null}),analyze:r=>({...r,sourceTime:r.candles.at(-1)?.time||null,fresh:!r.degraded,plan:null}),
+    localStorage:{getItem:key=>cached[key]||null},loadCandles:loader,MARKET_SOURCE_LABEL:'Biquote · ScoreCM · Indikatif',subscribeBiquotePrice:()=>()=>{},loadLocalMarketContext:async()=>({context:null}),analyze:r=>({...r,sourceTime:r.candles.at(-1)?.time||null,fresh:!r.degraded,plan:null}),
     updateDealingRangeBadge:()=>{},
     createPriceChart:()=>({draw:r=>draws.push(r),reset(){},destroy(){destroyed++;}})};
   const code=read('home-price-chart.js').replace(/^import .*;\n/gm,'').replace('export function','function');
@@ -44,6 +44,57 @@ test('timeframe race, hide and disposal cannot repaint obsolete requests',async(
   h.context.document.hidden=false;h.events.get('visibilitychange')();h.dispose();
   pending.slice(4).forEach(p=>p.resolve({candles:[{time:300,close:2700}]}));await flush();
   assert.equal(h.node('home-chart-price').textContent,'2600.00');assert.equal(h.timers.size,0);
+});
+test('silent browser select restoration cannot apply a delayed old timeframe response',async()=>{
+  const pending=[];const h=mount((tf,signal)=>new Promise(resolve=>pending.push({tf,signal,resolve})));
+  assert.equal(h.dispose.getTimeframe(),'M15');
+  h.node('home-chart-tf').value='M5';
+  // Browser restores the select before app's RAF/change reconciliation.
+  pending.slice(0,2).forEach(p=>p.resolve({candles:[{time:1800000000,close:2400}]}));
+  await flush();
+  assert.equal(h.draws.length,0,'M15 response must not draw under M5 label');
+  h.node('home-chart-tf').change();
+  assert.equal(h.dispose.getTimeframe(),'M5');
+  assert.equal(pending[2].tf,'M5');
+  pending.slice(2).forEach(p=>p.resolve({candles:[{time:1800000300,close:2600}]}));
+  await flush();
+  assert.equal(h.draws.at(-1).tf,'M5');
+  assert.equal(h.draws.at(-1).candles.at(-1).close,2600);
+  assert.match(h.node('home-chart-source').textContent,/M5/);
+  h.node('home-chart-tf').value='M15';h.node('home-chart-tf').change();
+  assert.equal(h.dispose.getTimeframe(),'M15');
+  assert.equal(h.draws.at(-1).tf,'M15');
+  assert.equal(h.draws.at(-1).candles.length,0,'prior M5 bars must be cleared while M15 loads');
+  pending.slice(4).forEach(p=>p.resolve({candles:[{time:1800000600,close:2700}]}));
+  await flush();
+  assert.equal(h.draws.at(-1).tf,'M15');
+  assert.equal(h.draws.at(-1).candles.at(-1).close,2700);
+  h.dispose();
+});
+test('switching to valid cached timeframe renders no blank frames and preserves H1 cache',async()=>{
+  const pending=[],calls=[];
+  const time=Date.parse('2026-10-20T13:55:00Z')/1000;
+  const candle=(price)=>({time,open:price,high:price+1,low:price-1,close:price});
+  const cache={'amyfx.biquote.compat.candles.M5':JSON.stringify({values:[candle(2600)]})};
+  const h=mount((tf,signal)=>{
+    calls.push(tf);
+    if(calls.length<=2)return Promise.resolve({candles:[candle(2500)]});
+    return new Promise(resolve=>pending.push({tf,signal,resolve}));
+  },cache);
+  await flush();
+  assert.equal(h.draws.at(-1).candles.at(-1).close,2500);
+  const start=h.draws.length;
+  h.node('home-chart-tf').value='M5';h.node('home-chart-tf').change();
+  assert.ok(h.draws.length>start);
+  assert.ok(h.draws.slice(start).every(d=>d.tf==='M5'&&d.candles.at(-1)?.close===2600));
+  assert.deepEqual(calls,['M15','H1','M5'],'H1 context is reused');
+  pending[0].resolve({candles:[candle(2601)]});await flush();
+  assert.equal(h.draws.at(-1).candles.at(-1).close,2601);
+  h.node('home-chart-tf').value='M15';h.node('home-chart-tf').change();
+  assert.equal(h.draws.at(-1).tf,'M15');
+  assert.equal(h.draws.at(-1).candles.length,0,'cold cache must not relabel M5 candles as M15');
+  assert.match(h.node('home-chart-source').textContent,/Belum ada candle/);
+  h.dispose();
 });
 test('older provider data is refused; cold offline state has no fabricated price',async()=>{
   let time=200;const h=mount(async()=>({candles:[{time,close:time}]}));await flush();

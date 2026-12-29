@@ -21,6 +21,20 @@ function smLanguage(text){
   if(id>=2&&english.every(word=>word==='AS'))return 'id';
   return '';
 }
+// Edition is a request preference, not the language of the publisher's title.
+// Keep the original untouched; classify only the presentation/translation path.
+export function originalNewsLanguage(item){
+  const declared=item?.language||'';
+  if(declared && !['id','en'].includes(declared))return 'und';
+  const original=stableOriginal(item);
+  const detected=smLanguage(original);
+  if(detected==='en')return 'en';
+  if(detected==='id')return declared==='en'?'und':'id';
+  const idCount=(original.match(ID_WORDS)||[]).length;
+  const enCount=(original.match(EN_WORDS)||[]).filter(word=>!(idCount&&word==='AS')).length;
+  if((idCount&&enCount)||(declared==='id'&&enCount)||(declared==='en'&&idCount))return 'und';
+  return declared||'und';
+}
 export function translationEligible(item){
   const original=stableOriginal(item);
   if(isSmNews(item)){
@@ -29,7 +43,11 @@ export function translationEligible(item){
     const en=item.language==='en'||(!item.language&&smLanguage(original)==='en');
     return en&&original.length>0&&original.length<=1000;
   }
-  const en=item?.language==='en'||(!item?.language&&item?.edition==='en-US');
+  const lang=originalNewsLanguage(item);
+  // Existing English-edition fallback is limited to originals without
+  // Indonesian markers. Strong English from an Indonesian edition may use
+  // the same opt-in local translator, never a remote translation service.
+  const en=lang==='en'||(lang==='und'&&!item?.language&&item?.edition==='en-US'&&!(original.match(ID_WORDS)||[]).length);
   return item?.source==='biquote'&&en&&original.length>0&&original.length<=300;
 }
 export function feedTranslation(item){

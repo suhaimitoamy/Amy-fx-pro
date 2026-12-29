@@ -11,7 +11,7 @@ function runtime(hash=''){
  const history={replaceState(_,__,url){location.hash='#'+url.split('#')[1];}};
  let homeCalls=0,disposeCalls=0;
  const sandbox={navBtns,location,history,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},window:{location,addEventListener:(k,fn)=>listeners.set(k,fn),removeEventListener:k=>listeners.delete(k)},
-  setTimeout:fn=>fn(),disposeHomeChart:()=>disposeCalls++,currentRootView:'beranda',lastMainTab:'beranda',
+  setTimeout:fn=>fn(),disposeHomeChart:()=>disposeCalls++,disposeHomeTf:null,mainContent:{querySelector:()=>({value:"M5"})},currentRootView:'beranda',lastMainTab:'beranda',
   renderHome(){homeCalls++;sandbox.disposeHomeChart=()=>disposeCalls++;sandbox.paintRootNav('beranda');},
   showLoadingOverlay(){},readJsonArray:k=>JSON.parse(storage.get(k)||'[]')};
  vm.createContext(sandbox);

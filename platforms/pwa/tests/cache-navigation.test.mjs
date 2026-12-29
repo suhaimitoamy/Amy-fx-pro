@@ -70,3 +70,17 @@ test('build has no fullscreen navigation spinner and restored history clears loa
  const loading=readFileSync(new URL('../../../build/pwa/assets/apps/shared/amyfx-loading.js',import.meta.url),'utf8');
  assert.match(loading,/addEventListener\('pageshow', \(\) => stop\(\)\)/);
 });
+
+test('Replay catalogue and ZIP proxy cannot be silently served stale on network failure',async()=>{
+ const w=workerFixture();
+ const route='https://amy-fx.vercel.app/api/candles';
+ for(const query of ['?manifest=1','?file=XAUUSD_2026_01_AUDITED.zip&source=pro']){
+   const url=route+query;
+   assert.equal((await w.get(url)).status,200);
+   assert.equal(w.calls.at(-1).options.cache,'no-store');
+ }
+ assert.equal(w.buckets.size,0);
+ w.offline();
+ await assert.rejects(w.get(route+'?manifest=1'),/offline/);
+ assert.equal(w.buckets.size,0);
+});

@@ -6,7 +6,7 @@ import * as sourceModule from '../app/src/main/assets/apps/market-intel/news-sou
 import * as model from '../app/src/main/assets/apps/market-intel/intel-model.js';
 import {normalizeBiquoteNews,NEWS_KEY} from '../app/src/main/assets/apps/shared/biquote-intel.js';
 import {ID_NEWS_KEY,loadIndonesianNews,mergeNewsItems,resetIndonesianNewsForTests,SM_NEWS_LINK} from '../app/src/main/assets/apps/market-intel/news-sources.js';
-import {LocalNewsTranslator,TRANSLATION_KEY,translateFinancialHeadline,validateDirectTranslation,preservesKnownDirection,translationEligible,feedTranslation} from '../app/src/main/assets/apps/market-intel/news-translation.js';
+import {LocalNewsTranslator,TRANSLATION_KEY,translateFinancialHeadline,validateDirectTranslation,preservesKnownDirection,translationEligible,feedTranslation,originalNewsLanguage} from '../app/src/main/assets/apps/market-intel/news-translation.js';
 const now=Date.parse('2026-12-28T03:30:00Z');
 const raw=(title,language='en',url='https://example.com/example',delta=0,publisher='Example')=>({title,language,url,publisher,publishedDate:new Date(now+delta).toISOString(),description:'DO NOT COPY ARTICLE BODY'});
 const example=normalizeBiquoteNews([raw('Gold rises as CPI reaches +0.3% and USD weakens')],now)[0];
@@ -117,7 +117,7 @@ test('unavailable browser, corrupt model translation or direction flip retains s
 test('actual news renderer separates SM News from Biquote without claiming merged stream; locale status and provenance visible',()=>{
   const els=new Map();const getElementById=id=>{if(!els.has(id))els.set(id,{innerHTML:'',hidden:false});return els.get(id)};
   const context=createContext({window:{},document:{querySelector(){return null},addEventListener(){},getElementById,querySelectorAll(){return []}},Date,
-    __model:model,__sources:sourceModule,__translation:{feedTranslation},__global:[example],__local:normalizeBiquoteNews([raw('Harga emas naik','id','https://example.com/id')],now)});
+    __model:model,__sources:sourceModule,__translation:{feedTranslation,originalNewsLanguage},__global:[example],__local:normalizeBiquoteNews([raw('Harga emas naik','id','https://example.com/id')],now)});
   runInContext(fs.readFileSync(new URL('../app/src/main/assets/apps/market-intel/app.js',import.meta.url),'utf8'),context);
   runInContext("model=__model;newsSources=__sources;translationTools=__translation;currentNewsFilter='all';currentNewsSource='all';today=model.dayKey(Date.now());latestNewsItems=__global;localizedNewsItems=__local;renderNews();",context);
   assert.match(runInContext("sourceControls('source')",context),/SM News · Telegram/);
@@ -206,4 +206,56 @@ test('SM translator stops publishing an in-flight result when original mode is s
   await translator.enable();const pending=translator.translate(sm);
   translator.setPreference({original:true});finish('Emas naik karena CPI mencapai +0.3% dan USD melemah');
   assert.equal(await pending,null);assert.equal(translator.cached(sm),null);
+});
+test('requested edition never proves language: English ID-edition titles, contradictory metadata, and ambiguous mixed text',async()=>{
+  const enTitle='Stocks rise after the central bank says rates will fall.';
+  const idTitle='Harga saham naik karena bank sentral menurunkan suku bunga.';
+  const english=normalizeBiquoteNews([raw(enTitle,'','https://example.com/en')],now,'id-ID')[0];
+  const mislabeled={...english,language:'id'};
+  const id=normalizeBiquoteNews([raw(idTitle,'','https://example.com/id-true')],now,'id-ID')[0];
+  const mixed={...english,id:'mixed',language:'id',textOriginal:'Gold rises after kurs dolar naik dan emas turun.'};
+  const uncertain={...english,id:'uncertain',textOriginal:'XAU/USD +0.2%'};
+  assert.equal(originalNewsLanguage(english),'en');
+  assert.equal(originalNewsLanguage(mislabeled),'en');
+  assert.equal(originalNewsLanguage(id),'id');
+  assert.equal(originalNewsLanguage(mixed),'und');
+  assert.equal(originalNewsLanguage(uncertain),'und');
+  assert.equal(translationEligible(english),true);
+  assert.equal(translationEligible(mislabeled),true);
+  assert.equal(translationEligible(mixed),false);
+  assert.equal(translationEligible(uncertain),false);
+  assert.equal(english.language,'');assert.equal(mislabeled.language,'id');
+  assert.equal(mixed.textOriginal,'Gold rises after kurs dolar naik dan emas turun.');
+  const els=new Map(),getElementById=id=>{if(!els.has(id))els.set(id,{innerHTML:'',hidden:false});return els.get(id)};
+  const context=createContext({window:{},document:{querySelector(){return null},addEventListener(){},getElementById,querySelectorAll(){return[]}},Date,
+    __model:model,__sources:sourceModule,__translation:{feedTranslation,originalNewsLanguage},__item:english,__cases:[english,mislabeled,id,mixed,uncertain]});
+  runInContext(fs.readFileSync(new URL('../app/src/main/assets/apps/market-intel/app.js',import.meta.url),'utf8'),context);
+  runInContext("model=__model;newsSources=__sources;translationTools=__translation;today=model.dayKey(Date.now());currentNewsFilter='all';currentNewsSource='all';latestNewsItems=__cases;renderNews();",context);
+  for(const [index,lang,badge] of [[0,'en','EN · asli'],[1,'en','EN · asli'],[2,'id','ID · asli'],[3,'und','Teks asli'],[4,'und','Teks asli']]){
+    assert.equal(runInContext(`newsDisplayLang(__cases[${index}])`,context),lang);
+    assert.equal(runInContext(`newsListLanguage(__cases[${index}])`,context),badge);
+  }
+  assert.match(getElementById('news-list').innerHTML,/lang="en">Stocks rise after/);
+  assert.match(getElementById('news-list').innerHTML,/lang="und">XAU\/USD/);
+  assert.match(runInContext("storySheet(__item)",context),/<h3 lang="en">Stocks rise/);
+  runInContext("openSheet={type:'search'};searchItems('Stocks');",context);
+  assert.match(getElementById('mi-results').innerHTML,/lang="en">Stocks rise/);
+  assert.match(getElementById('mi-results').innerHTML,/Bahasa Inggris · asli/);
+  assert.match(runInContext("sourceControls('language')",context),/Utamakan Indonesia/);
+  assert.match(runInContext("sourceControls('language')",context),/judul asli tetap tampil/);
+
+  // Opt-in local translation and original preference keep all presentation
+  // decisions in sync without changing the source or its metadata.
+  let calls=0;
+  const translator=new LocalNewsTranslator({scope:{},storage:storage(),client:{engine:'browser',available:async()=> 'available',create:async()=>{},translate:async()=>{calls++;return 'Saham naik setelah bank sentral mengatakan suku bunga akan turun.';}},clock:()=>now});
+  assert.equal(await translator.translate(english),null);assert.equal(calls,0);
+  await translator.enable();assert.equal((await translator.translate(english)).engine,'browser');assert.equal(calls,1);
+  context.__translator=translator;runInContext('newsTranslator=__translator',context);
+  assert.equal(runInContext('newsDisplayLang(__item)',context),'id-x-mtfrom-en');
+  assert.match(runInContext('newsDisplayText(__item)',context),/Saham naik/);
+  assert.equal(runInContext('newsListLanguage(__item)',context),'Terjemahan otomatis');
+  translator.setPreference({original:true});
+  assert.equal(runInContext('newsDisplayLang(__item)',context),'en');
+  assert.equal(runInContext('newsDisplayText(__item)',context),enTitle);
+  assert.equal(english.textOriginal,enTitle);assert.equal(english.edition,'id-ID');
 });

@@ -18,6 +18,14 @@
   var cloudManifestCache = null;
   var cloudManifestFetchedAt = 0;
   var cloudManifestPending = null;
+  var cloudCatalogState = { mode: 'idle', reason: '', partial: false };
+  var RELEASE_TAG = 'amyfx-market-dataset-8years';
+  var RELEASE_REPOS = [
+    { sourceId: 'legacy', name: 'Amy-fx' },
+    { sourceId: 'pro', name: 'Amy-fx-pro' }
+  ];
+  var MONTH_ARCHIVE = /^XAUUSD_(\d{4})_(0[1-9]|1[0-2])_[A-Za-z0-9_-]+\.zip$/;
+  var MONTH_LABELS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
   function formatMonthLabel(timestampSec) {
     var ts = Number(timestampSec || 0);
@@ -599,6 +607,14 @@
     return true;
   }
 
+  function isAndroidCloudOrigin() {
+    return typeof location !== 'undefined' && location.origin === 'https://appassets.androidplatform.net';
+  }
+
+  function supportsManualCloudCatalogue() {
+    return Boolean(root.AmyPlatform && root.AmyPlatform.isPWA) || isAndroidCloudOrigin();
+  }
+
   function cloudApiBase() {
     if (typeof location !== 'undefined') {
       var proto = String(location.protocol || '').toLowerCase();
@@ -611,21 +627,153 @@
     return 'https://amy-fx.vercel.app/api/candles';
   }
 
-  async function loadCloudManifest() {
-    if (cloudManifestCache && Date.now() - cloudManifestFetchedAt < 300000) return cloudManifestCache;
+  function catalogueError(message) {
+    var err = new Error(message);
+    err.cloudCatalogue = true;
+    return err;
+  }
+
+  async function fetchCatalogueJson(url) {
+    var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, 9000) : null;
+    try {
+      var resp = await fetch(url, { cache: 'no-store', signal: controller ? controller.signal : undefined });
+      if (!resp.ok) {
+        var status = Number(resp.status);
+        if (status === 402) throw catalogueError('Layanan Cloud mencapai batas paket (HTTP 402).');
+        if (status === 429) throw catalogueError('Batas permintaan Cloud tercapai (HTTP 429).');
+        if (status >= 500) throw catalogueError('Layanan Cloud bermasalah (HTTP ' + status + ').');
+        throw catalogueError('Katalog tidak tersedia (HTTP ' + status + ').');
+      }
+      try { return await resp.json(); }
+      catch (err) {
+        if (controller && controller.signal.aborted) throw err;
+        throw catalogueError('Respons katalog tidak valid (bukan JSON).');
+      }
+    } catch (err) {
+      if (err && err.cloudCatalogue) throw err;
+      if ((controller && controller.signal.aborted) || (err && ['AbortError', 'TimeoutError'].includes(err.name))) {
+        throw catalogueError('Waktu tunggu katalog habis.');
+      }
+      throw catalogueError('Koneksi katalog gagal (jaringan atau akses browser).');
+    } finally {
+      if (timer !== null) clearTimeout(timer);
+    }
+  }
+
+  function validCatalogueEntry(year, item) {
+    if (!item || typeof item.file !== 'string') return null;
+    var match = MONTH_ARCHIVE.exec(item.file);
+    if (!match || match[1] !== year || Number(match[2]) !== Number(item.month)) return null;
+    if (!Number.isSafeInteger(item.size) || item.size <= 0) return null;
+    if (item.sourceId != null && !RELEASE_REPOS.some(function (r) { return r.sourceId === item.sourceId; })) return null;
+    var month = Number(match[2]);
+    return { file: item.file, size: item.size, sizeKb: Math.ceil(item.size / 1024),
+      month: month, monthStr: match[2], label: match[2] + ' - ' + MONTH_LABELS[month - 1],
+      sourceId: item.sourceId || null };
+  }
+
+  function normalizeCatalogue(data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+    var manifest = {};
+    Object.keys(data).filter(function (year) { return /^\d{4}$/.test(year) && Array.isArray(data[year]); }).forEach(function (year) {
+      var months = new Map();
+      data[year].forEach(function (item) {
+        var valid = validCatalogueEntry(year, item);
+        if (!valid) return;
+        var prev = months.get(valid.month);
+        if (!prev || (valid.sourceId === 'legacy' && prev.sourceId !== 'legacy')) months.set(valid.month, valid);
+      });
+      if (months.size) manifest[year] = Array.from(months.values()).sort(function (a, b) { return a.month - b.month; });
+    });
+    return Object.keys(manifest).length ? manifest : null;
+  }
+
+  function releaseBase(repo) {
+    return 'https://github.com/suhaimitoamy/' + repo.name + '/releases/download/' + RELEASE_TAG + '/';
+  }
+
+  function catalogueFromRelease(data, repo) {
+    if (!data || data.tag_name !== RELEASE_TAG || data.draft !== false || !Array.isArray(data.assets)) return null;
+    var years = {};
+    data.assets.forEach(function (asset) {
+      if (!asset || asset.state !== 'uploaded' || typeof asset.name !== 'string') return;
+      var match = MONTH_ARCHIVE.exec(asset.name);
+      // Only accept exact official download URLs; never trust arbitrary URLs in metadata.
+      if (!match || asset.browser_download_url !== releaseBase(repo) + asset.name) return;
+      var entry = validCatalogueEntry(match[1], { file: asset.name, month: Number(match[2]), size: asset.size, sourceId: repo.sourceId });
+      if (entry) (years[match[1]] || (years[match[1]] = [])).push(entry);
+    });
+    return years;
+  }
+
+  async function loadReleaseCatalogue() {
+    var results = await Promise.allSettled(RELEASE_REPOS.map(async function (repo) {
+      var url = 'https://api.github.com/repos/suhaimitoamy/' + repo.name + '/releases/tags/' + RELEASE_TAG;
+      var catalogue = catalogueFromRelease(await fetchCatalogueJson(url), repo);
+      if (!catalogue) throw catalogueError('Metadata rilis GitHub tidak valid.');
+      return catalogue;
+    }));
+    var merged = {};
+    // Promise.allSettled keeps legacy first; normalizeCatalogue also preserves source priority.
+    results.forEach(function (result) {
+      if (result.status !== 'fulfilled') return;
+      Object.keys(result.value).forEach(function (year) {
+        (merged[year] || (merged[year] = [])).push.apply(merged[year], result.value[year]);
+      });
+    });
+    return { manifest: normalizeCatalogue(merged), partial: results.some(function (r) { return r.status === 'rejected'; }),
+      reason: results.map(function (r, i) { return r.status === 'rejected' ? RELEASE_REPOS[i].name + ': ' + r.reason.message : ''; }).filter(Boolean).join(' ') };
+  }
+
+  function getCloudCatalogState() {
+    return Object.assign({}, cloudCatalogState);
+  }
+
+  function getCloudArchiveDownloadUrl(year, file) {
+    if (cloudCatalogState.mode !== 'manual' || !cloudManifestCache) return null;
+    var item = (cloudManifestCache[String(year)] || []).find(function (m) { return m.file === String(file); });
+    var repo = item && RELEASE_REPOS.find(function (r) { return r.sourceId === item.sourceId; });
+    return repo ? releaseBase(repo) + encodeURIComponent(item.file) : null;
+  }
+
+  async function loadCloudManifest(force) {
     if (cloudManifestPending) return cloudManifestPending;
+    if (!force && (cloudManifestCache || cloudCatalogState.mode === 'unavailable') && Date.now() - cloudManifestFetchedAt < 300000) return cloudManifestCache;
+    cloudCatalogState = { mode: 'loading', reason: '', partial: false };
     cloudManifestPending = (async function () {
       try {
-        var resp = await fetch(cloudApiBase() + '?manifest=1', { cache: 'no-cache' });
-        if (!resp.ok) return null;
-        var data = await resp.json();
-        if (!data || typeof data !== 'object' || !Object.keys(data).some(function (year) {
-          return /^\d{4}$/.test(year) && Array.isArray(data[year]) && data[year].length;
-        })) return null;
+        var raw = await fetchCatalogueJson(cloudApiBase() + '?manifest=1');
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw) || raw.error ||
+            (Object.keys(raw).length && !Object.keys(raw).some(function (year) { return /^\d{4}$/.test(year) && Array.isArray(raw[year]); }))) {
+          throw catalogueError('Struktur katalog tidak valid.');
+        }
+        var data = normalizeCatalogue(raw);
+        if (!data) throw catalogueError('Katalog kosong atau tidak berisi arsip bulanan yang valid.');
         cloudManifestCache = data;
         cloudManifestFetchedAt = Date.now();
-        return cloudManifestCache;
-      } catch (_) { return null; }
+        cloudCatalogState = { mode: 'proxy', reason: '', partial: false };
+        return data;
+      } catch (err) {
+        var reason = err.message;
+        // Release ZIPs cannot reliably be fetched from the PWA or Android
+        // WebView origin. On those two app platforms only, offer public CORS
+        // metadata and explicit download/import, not a new install mechanism.
+        if (supportsManualCloudCatalogue()) {
+          var fallback = await loadReleaseCatalogue();
+          if (fallback.manifest) {
+            cloudManifestCache = fallback.manifest;
+            cloudManifestFetchedAt = Date.now();
+            cloudCatalogState = { mode: 'manual', reason: reason, partial: fallback.partial, details: fallback.reason };
+            return cloudManifestCache;
+          }
+          if (fallback.reason) reason += ' ' + fallback.reason;
+        }
+        cloudManifestCache = null;
+        cloudManifestFetchedAt = Date.now();
+        cloudCatalogState = { mode: 'unavailable', reason: reason, partial: false };
+        return null;
+      }
     })();
     try { return await cloudManifestPending; }
     finally { cloudManifestPending = null; }
@@ -660,6 +808,7 @@
     var manifest = await loadCloudManifest();
     var months = manifest && Array.isArray(manifest[y]) ? manifest[y] : [];
     if (!months.length) throw new Error('Daftar arsip bulanan belum tersedia. Coba buka kembali katalog atau gunakan impor ZIP/CSV lokal.');
+    if (cloudCatalogState.mode !== 'proxy') throw new Error('Pemasangan otomatis tidak tersedia. Unduh ZIP dari GitHub lalu impor file lokal.');
 
     var selected = !monthOption || monthOption === 'ALL' ? months : months.filter(function (item) {
       return item.file === String(monthOption);
@@ -693,7 +842,11 @@
     sourceFor: sourceFor,
     sourceLabel: sourceLabel,
     cloudApiBase: cloudApiBase,
+    isAndroidCloudOrigin: isAndroidCloudOrigin,
+    supportsManualCloudCatalogue: supportsManualCloudCatalogue,
     loadCloudManifest: loadCloudManifest,
+    getCloudCatalogState: getCloudCatalogState,
+    getCloudArchiveDownloadUrl: getCloudArchiveDownloadUrl,
     installCloudPack: installCloudPack
   });
 })(typeof window !== 'undefined' ? window : globalThis);
