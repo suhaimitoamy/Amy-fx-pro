@@ -139,3 +139,19 @@ test('switching sources while requests are pending keeps Biquote and SM status i
   f.respondBiquote(async()=>biquotePayload());await f.run('loadNews()');
   assert.equal(f.status().hidden,false);assert.match(f.status().textContent,/Berita yang dicari tidak ada/);
 });
+
+test('numeric SM route waits for its own feed even when Biquote completes first',async()=>{
+  const f=fixture('appassets.androidplatform.net'), bq=deferred(), sm=deferred();
+  f.respond(()=>sm.promise);f.respondBiquote(()=>bq.promise);
+  f.run("location.hash='#news=123';activateTab=()=>{};showSheet=(type,id)=>{globalThis.openedNewsId=id;}");
+  const bp=f.run('loadNews()');
+  f.run('routeNews()');
+  bq.resolve(biquotePayload());await bp;
+  assert.equal(f.run('pendingNewsId'),'123');
+  assert.equal(f.run('globalThis.openedNewsId'),undefined);
+  const sp=f.run("inflight.get('news-sm')");
+  sm.resolve(payload([story],'android_direct_temp'));await sp;await Promise.resolve();
+  assert.equal(f.run('globalThis.openedNewsId'),'123');
+  assert.equal(f.run('pendingNewsId'),'');
+  assert.equal(f.run('currentNewsSource'),'sm');
+});
