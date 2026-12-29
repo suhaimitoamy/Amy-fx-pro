@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createAreaChecksRenderer} from '../app/src/main/assets/apps/mapping/js/ict-workspace/live-studio.js';
+import {createAreaChecksRenderer,groupObservationZones,describe} from '../app/src/main/assets/apps/mapping/js/ict-workspace/live-studio.js';
 
 class Element {
   constructor(doc,tag){this.ownerDocument=doc;this.tag=tag;this.children=[];this.dataset={};this.parentNode=null;this.listeners={};this.textContent='';this.hidden=false;this.open=false;}
@@ -10,56 +10,122 @@ class Element {
   addEventListener(name,fn){(this.listeners[name]??=[]).push(fn);}
   emit(name){for(const fn of this.listeners[name]||[])fn();}
 }
+function find(el,p){return p(el)?el:el.children.map(e=>find(e,p)).find(Boolean);}
+const cls=(el,name)=>find(el,e=>e.className===name);
+const card=(el,key)=>find(el,e=>e.dataset.areaKey===key);
+const group=(el,name)=>find(el,e=>e.dataset.side===name);
 function fixture(){
   const doc={listeners:{},createElement(tag){return new Element(this,tag);},addEventListener:Element.prototype.addEventListener,emit:Element.prototype.emit};
   const root=doc.createElement('div');let clicks=0;const update=createAreaChecksRenderer(root,()=>clicks++);
   return {doc,root,update,clicked:()=>clicks};
 }
-const zone=(id,patch={})=>({id,kind:'FVG',lo:3595.78,hi:3609.89,status:'Fresh',position:'Di bawah',distance:4.11,location:'Discount',explanation:'Celah tiga candle M15.',...patch});
-const obs=(nearby,inactive=[],fresh=true)=>({nearby,inactive,fresh});
+const zone=(id,lo,hi,patch={})=>({id,kind:'FVG',lo,hi,status:'Fresh',position:'Di bawah',distance:4.11,location:'Discount',explanation:'Celah tiga candle M15.',...patch});
+const obs=(nearby,price=100,inactive=[],fresh=true,areas=nearby)=>({nearby,inactive,fresh,price,areas,candidates:[]});
 
-test('quote updates change distance in place, keeping M5 button and zone nodes',()=>{
+test('groups by physical position, not inverted legacy label, includes all touched zones and all other areas',()=>{
+  const a=zone('a',101,103),b=zone('b',104,105),c=zone('c',96,99),d=zone('d',95,98),
+    e=zone('e',99,101,{inZone:true}),f=zone('f',100,103,{inZone:true});
+  const g=groupObservationZones(obs([b,a,d,c,e],100,[],true,[b,a,d,c,e,f]));
+  assert.deepEqual(g.above,[a]);assert.deepEqual(g.below,[c]);assert.deepEqual(g.inside,[e,f]);assert.deepEqual(new Set(g.other),new Set([b,d]));
+  assert.equal(new Set(Object.values(g).flat()).size,6);
+  const unknown=groupObservationZones(obs([a,c],NaN));assert.deepEqual(unknown.other,[a,c]);assert.equal(unknown.above.length,0);assert.equal(unknown.inside.length,0);
+});
+
+test('quote changes update distance and price in place; zone disclosure survives crossing sides',()=>{
   const {root,update,clicked}=fixture();
-  update(obs([zone('a'),zone('b',{distance:5})]),['Menunggu'],'Range sementara');
-  const list=root.children[3],history=root.children[4],m5=root.children[5],rowA=list.children[0],rowB=list.children[1];
-  history.open=true;
-  for(let i=0;i<25;i++)update(obs([zone('a',{distance:i/100}),zone('b',{distance:5})]),['Menunggu'],{label:'Range terkunci'});
-  assert.equal(root.children[5],m5);
-  assert.equal(list.children[0],rowA);assert.equal(list.children[1],rowB);
-  assert.match(rowA.children[0].textContent,/Jarak \$0.24/);
-  assert.equal(root.children[2].textContent,'Range terkunci');
-  assert.equal(root.children[4],history);assert.equal(history.open,true);
+  const a=zone('a',101,103),b=zone('b',105,106),c=zone('c',96,99);
+  update(obs([a,b,c]),['Menunggu'],{label:'Range sementara'});
+  const m5=cls(root,'lv-area-m5'),aNode=card(root,'a'),bNode=card(root,'b');
+  const history=cls(root,'lv-area-disclosure');aNode.open=true;
+  for(let i=0;i<25;i++)update(obs([a,b,c],100+i/100),['Menunggu'],{label:'Range terkunci'});
+  assert.equal(cls(root,'lv-area-m5'),m5);assert.equal(card(root,'a'),aNode);assert.equal(card(root,'b'),bNode);
+  assert.equal(cls(aNode,'lv-area-distance').textContent,'$0.76');
+  assert.equal(cls(root,'lv-area-price').children[1].textContent,'100.24');
+  assert.equal(history.children[1].textContent,'Range terkunci');
+  update(obs([a,b,c],102),['Aktif']);
+  assert.equal(card(group(root,'inside'),'a'),aNode);assert.equal(aNode.open,true);
+  assert.equal(cls(aNode,'lv-area-distance').textContent,'$0.00');assert.equal(card(group(root,'above'),'b'),bNode);
   m5.onclick();assert.equal(clicked(),1);
-  update(obs([zone('a',{status:'Tested',position:'Di dalam',distance:0}),zone('b')]),['Aktif']);
-  assert.equal(list.children[0],rowA);assert.match(rowA.children[0].textContent,/Tested · Di dalam · Jarak \$0.00/);
 });
-test('reorders existing rows, removes an invalid zone, keeps history disclosure and M5',()=>{
-  const {root,update}=fixture();
-  update(obs([zone('a'),zone('b')],[zone('old',{status:'Invalid'})]),[]);
-  const list=root.children[3],a=list.children[0],b=list.children[1],history=root.children[4],m5=root.children[5];
+
+test('inactive history and disclosures remain available; stale data prominently loses live labels',()=>{
+  const {root,update}=fixture();const a=zone('a',101,103),b=zone('b',105,106);
+  update(obs([a,b],100,[zone('old',90,91,{status:'Invalid'})]),[]);
+  const aNode=card(root,'a'),history=find(root,e=>e.tag==='details'&&e.children[0]?.textContent==='Riwayat area tidak aktif'),m5=cls(root,'lv-area-m5');
   history.open=true;
-  update(obs([zone('b',{distance:0}),zone('a')],[zone('old',{status:'Invalid'})]),[]);
-  assert.deepEqual(list.children,[b,a]);
-  update(obs([zone('b')],[zone('a',{status:'Termitigasi M5'})],false),['Data tertunda']);
-  assert.deepEqual(list.children,[b]);assert.equal(a.parentNode,null);
-  assert.equal(history.open,true);assert.equal(root.children[5],m5);
-  assert.equal(root.children[1].hidden,false);assert.match(history.children[1].children[0].textContent,/Termitigasi M5/);
-  assert.equal(root.children[6].children[0].textContent,'Data tertunda');
+  update(obs([b],100,[zone('a',101,103,{status:'Termitigasi M5'})],false),['Data tertunda']);
+  assert.equal(aNode.parentNode,null);assert.equal(history.open,true);
+  assert.match(card(history,'a').textContent,/Termitigasi M5/);
+  assert.equal(cls(root,'lv-area-m5'),m5);
+  assert.equal(cls(root,'lv-area-warning').hidden,false);
+  assert.equal(cls(root,'lv-area-price').children[0].textContent,'Harga referensi');
+  assert.equal(cls(root,'lv-area-check-status').textContent,'Observasi M5 tertunda');
   update(null,[]);assert.equal(root.hidden,true);
-  update(obs([zone('b')]),[]);assert.equal(root.hidden,false);assert.equal(root.children[5],m5);
+  update(obs([b]),[]);assert.equal(root.hidden,false);assert.equal(cls(root,'lv-area-m5'),m5);
 });
-test('M5 stays mounted while pointer is held and deferred list update applies after release',async()=>{
-  const {root,update,clicked,doc}=fixture();
-  update(obs([zone('a'),zone('b')]),[]);
-  const list=root.children[3],m5=root.children[5],a=list.children[0],b=list.children[1];
-  m5.emit('pointerdown');update(obs([zone('b'),zone('a')]),[]);
-  assert.deepEqual(list.children,[a,b]);
-  update(obs([zone('b'),zone('a')],[],false),['Data tertunda']);
-  assert.equal(root.children[1].hidden,false);
+
+test('pointer holds freeze zone rearrangement, stale state appears immediately and M5 stays mounted',async()=>{
+  const {root,update,clicked,doc}=fixture();const a=zone('a',101,103),b=zone('b',105,106);
+  update(obs([a,b]),[]);
+  const m5=cls(root,'lv-area-m5'),aNode=card(root,'a');
+  m5.emit('pointerdown');update(obs([a,b],102),[]);
+  assert.equal(card(group(root,'above'),'a'),aNode);
+  update(obs([a,b],102,[],false),['Data tertunda']);
+  assert.equal(cls(root,'lv-area-warning').hidden,false);
   doc.emit('pointerup');
   await new Promise(r=>setTimeout(r,10));
-  assert.deepEqual(list.children,[a,b]); // allow a delayed mobile click before applying layout
-  m5.onclick();
-  await new Promise(r=>setTimeout(r,5));
-  assert.equal(clicked(),1);assert.deepEqual(list.children,[b,a]);assert.equal(root.children[5],m5);
+  assert.equal(card(group(root,'above'),'a'),aNode);
+  m5.onclick();await new Promise(r=>setTimeout(r,5));assert.equal(clicked(),1);
+  assert.equal(card(group(root,'inside'),'a'),aNode);assert.equal(cls(root,'lv-area-m5'),m5);
+});
+
+test('provisional M5 events and simultaneous confirmed events do not become entry indicators',()=>{
+  const {root,update}=fixture();
+  const a=zone('a',99,101,{inZone:true,historyLimited:true});
+  const data=obs([a]);data.candidates=[{level:101.5}];
+  const visit={active:true,started:1,events:[{type:'Sweep',dir:-1,level:101,time:100},{type:'MSS',dir:1,level:102,time:100,displacement:true}]};
+  update(data,['Sweep · Wick kembali ke dalam','MSS · Close 102.12','Peristiwa pada candle yang sama; urutan intrabar tidak diketahui.'],{label:'Bukti histori terbatas',historyLimited:true},undefined,undefined,visit);
+  assert.equal(cls(root,'lv-area-check-status').textContent,'Observasi M5 aktif');
+  const latest=find(root,e=>e.className==='lv-note'&&e.textContent.includes('MSS'));
+  assert.match(latest.textContent,/Sweep.*MSS.*Displacement.*Urutan intrabar tidak diketahui/s);
+  assert.match(latest.textContent,/candle belum tutup: 101.50/);
+  assert.ok(find(root,e=>e.textContent==='MSS · Close 102.12'));
+  assert.equal(find(root,e=>e.textContent==='Histori awal M5 terbatas').hidden,false);
+  assert.ok(find(root,e=>e.textContent==='Bukti range M5'));
+});
+
+test('structure preserves rationale, evidence and distinct sweep timestamps',()=>{
+  globalThis.window={AmyAdaptivePlaybook:{context:{frames:{H4:{valid:true,dir:0},H1:{valid:true,dir:-1,guard:3690.36}},narrative:'Narasi utuh',sessions:[],levels:{},weekSource:null},decision:{fresh:true}}};
+  const c={valid:true,dir:1,displayDir:1,phase:'Koreksi',directionText:'Break terakhir bullish',detail:'Major LH · LL / Minor HH · HL',reason:'Alasan struktur lengkap',impulse:'displacement',candidates:[{kind:'Low',price:3597.46}],correction:true,rangeEvidence:{historyLimited:true,label:'Checkpoint cocok'}};
+  const v={tf:'M15',dir:1,end:1000,event:{type:'MSS',dir:1,level:3598.68},guard:3592.35,range:{broken:true},context:c,sweeps:[{label:'SSL',price:3592.35,at:900},{label:'BSL',price:3596.66,at:900}]};
+  const html=describe(v,null,3603.12,new Set(['lv-structure-reason']));
+  for(const token of ['Koreksi','Major LH','H4 Netral','H1 Bearish','Batas H1','3690.36','MSS · displacement','3598.68','Protected Low','3592.35','Kandidat','3597.46','Range ditembus','SSL 3592.35 · BSL 3596.66','Histori awal M15 terbatas','Alasan struktur lengkap','Narasi utuh','Checkpoint cocok'])assert.ok(html.includes(token),token);
+  assert.match(html,/id="lv-structure-reason"[^>]* open/);
+  v.sweeps[1].at=600;
+  const distinct=describe(v,null,3603.12);
+  assert.match(distinct,/SSL · 3592.35/);assert.match(distinct,/BSL · 3596.66/);
+});
+
+test('stale retains historical confirmed M5 events with timestamp, never active or provisional, even mid-gesture',async()=>{
+  const {root,update,doc}=fixture();const a=zone('a',99,101,{inZone:true,historyLimited:true});
+  const fresh=obs([a]);fresh.candidates=[{level:101.5}];
+  const visit={active:true,started:1,events:[{type:'MSS',dir:1,level:102,time:900,displacement:true}]};
+  const lines=['Observasi M5 aktif · FVG M15','MSS bullish · 102.00 · 08.15.00 WITA','Melewati level · candle belum tutup · 101.50'];
+  const ctx={frames:{M15:{valid:false,reason:'Candle hilang'},M5:{valid:true}}},proof={label:'Range tersimpan',historyLimited:true};
+  update(fresh,lines,proof,ctx,null,visit);
+  const events=find(root,e=>e.tag==='details'&&e.children[0]?.textContent==='Rincian reaksi M5');
+  events.open=true;
+  root.emit('pointerdown');update({...fresh,fresh:false},lines,proof,ctx,null,visit);
+  assert.equal(events.open,true);assert.equal(events.children[0].textContent,'Riwayat reaksi M5');
+  assert.equal(find(events,e=>e.textContent.includes('Observasi M5 aktif')),undefined);
+  assert.equal(find(events,e=>e.textContent.includes('candle belum tutup')),undefined);
+  assert.equal(cls(root,'lv-area-check-status').textContent,'Observasi M5 tertunda');
+  doc.emit('pointercancel');await new Promise(r=>setTimeout(r,5));
+  assert.equal(events.open,true);
+  const history=find(root,e=>e.className==='lv-note'&&e.textContent.startsWith('Riwayat:'));
+  assert.match(history.textContent,/MSS Bearish|MSS Bullish/);
+  assert.match(history.textContent,/WITA/);assert.doesNotMatch(history.textContent,/candle belum tutup/);
+  assert.equal(find(root,e=>e.textContent==='M15 belum valid · Candle hilang').hidden,false);
+  assert.equal(find(root,e=>e.textContent==='Histori awal M5 terbatas').hidden,false);
+  assert.equal(visit.active,true);
 });

@@ -1,4 +1,8 @@
 {
+  "2.0.0-pro.541": [
+    "Mapping Live menampilkan Area Potensi dengan harga di tengah, zona terdekat di atas dan bawah, seluruh zona tersentuh, dan detail zona dalam panel yang dapat dibuka.",
+    "Struktur diperjelas dengan teks ringkas; informasi lengkap, status data, level, riwayat zona dan reaksi M5 tetap tersedia. Saat feed tertunda, reaksi ditandai sebagai riwayat dan bukti M5 dibedakan dari validitas M15. Mesin analisis dan Auto M5 tidak diubah."
+  ],
   "2.0.0-pro.540": [
     "Tampilan detail Berita diringkas: judul, waktu, isi, penanda dan navigasi tetap tersedia. Bagian konteks, metadata tambahan, dan tindakan sumber asli dihilangkan dari detail; sumber dan bahasa masih tersedia di daftar serta pengaturan Berita."
   ],

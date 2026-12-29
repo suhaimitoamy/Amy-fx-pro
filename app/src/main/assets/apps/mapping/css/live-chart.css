@@ -142,3 +142,46 @@
  .lv-active #lv-other-zones[open] summary{margin-bottom:6px}
  .lv-active .rs-header button{width:44px!important}
 }
+
+@layer live {
+  .lv-active #lv-checks {display:grid;gap:10px;padding-top:12px;font-variant-numeric:tabular-nums}
+  .lv-active .lv-area-context,.lv-active .lv-structure-context {font-size:12px;color:var(--weak);line-height:1.5;overflow-wrap:anywhere}
+  .lv-active .lv-area-warning {padding:9px 12px;color:var(--accent);border:1px solid var(--edge);background:var(--chip);border-radius:10px;font-size:13px;line-height:1.45}
+  .lv-active .lv-area-map {display:grid;gap:8px}
+  .lv-active .lv-area-label {font-size:11px;font-weight:650;letter-spacing:.045em;text-transform:uppercase;color:var(--weak);padding:0 4px 4px}
+  .lv-active .lv-area-list {display:grid;gap:6px}
+  .lv-active .lv-area-card {border:1px solid var(--edge);border-radius:12px;background:var(--chip);min-width:0;padding:0!important;margin:0!important}
+  .lv-active .lv-area-card-summary {padding:10px 12px!important;display:grid!important;grid-template-columns:minmax(64px,1fr) minmax(0,2fr) 14px;gap:3px 9px;align-items:center;cursor:pointer;list-style:none}
+  .lv-active .lv-area-card-summary::-webkit-details-marker {display:none}
+  .lv-active .lv-area-card-summary:after {content:'›';grid-column:3;grid-row:1 / span 2;color:var(--weak);font-size:22px;line-height:1;text-align:center}
+  .lv-active .lv-area-card[open]>.lv-area-card-summary:after {transform:rotate(90deg)}
+  .lv-active .lv-area-kind {font-size:14px;font-weight:700;color:var(--ink)}
+  .lv-active .lv-area-range {font-size:14px;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .lv-active .lv-area-status {grid-column:1 / span 1;font-size:12px;color:var(--weak);overflow-wrap:anywhere;line-height:1.3}
+  .lv-active .lv-area-distance {text-align:right;font-size:12px;color:var(--ink);font-weight:550}
+  .lv-active .lv-area-explanation {color:var(--weak);font-size:12px;line-height:1.5;padding:9px 12px 12px;border-top:1px solid var(--edge);overflow-wrap:anywhere}
+  .lv-active .lv-area-price {display:flex;justify-content:center;align-items:center;gap:8px;color:var(--accent);font-size:12px;font-weight:650;min-height:34px}
+  .lv-active .lv-area-price:before,.lv-active .lv-area-price:after {content:'';height:1px;flex:1;background:var(--edge)}
+  .lv-active .lv-area-price strong {font-size:17px;font-weight:700;white-space:nowrap}
+  .lv-active .lv-area-disclosure {margin:0!important;padding:0!important;border-bottom:1px solid var(--edge)}
+  .lv-active .lv-area-disclosure>summary {cursor:pointer;color:var(--ink);font-size:13px;min-height:44px;line-height:1.35;display:flex;align-items:center;gap:8px;list-style:none}
+  .lv-active .lv-area-disclosure>summary::-webkit-details-marker {display:none}
+  .lv-active .lv-area-disclosure>summary:before {content:'›';font-size:22px;color:var(--weak)}
+  .lv-active .lv-area-disclosure[open]>summary:before {transform:rotate(90deg)}
+  .lv-active .lv-area-controls {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px}
+  .lv-active .lv-area-controls>label {grid-column:1 / -1}
+  .lv-active .lv-area-controls>label input {flex:none;min-width:20px;min-height:20px;accent-color:var(--accent)}
+  .lv-active .lv-area-m5 {border:1px solid var(--edge)!important;background:var(--chip)!important;color:var(--ink)!important;min-height:44px;padding:0 16px!important;border-radius:10px!important}
+  .lv-active .lv-area-check-status {color:var(--weak);font-size:12px;text-align:right}
+  .lv-active .lv-structure-intro>div {align-items:flex-start;gap:9px;flex-wrap:wrap;margin:6px 0}
+  .lv-active .lv-structure-intro>div>span:last-child {max-width:100%;text-align:right;overflow-wrap:anywhere}
+  .lv-active .lv-structure-intro>small {display:block;margin-top:4px}
+  .lv-active #lv-read .lv-area-disclosure {margin:6px 0!important}
+  .lv-active #lv-checks>.lv-note {padding:0;white-space:pre-line}
+  .lv-active .lv-market-details #nav-details>summary {min-height:44px!important;line-height:1.4!important}
+  @media(max-width:360px){.lv-active .lv-area-card-summary {padding:8px!important;gap:3px 5px}.lv-active .lv-area-range {font-size:13px}}
+}
+
+@layer live {
+  .lv-active .lv-area-none {font-size:12px;color:var(--weak);padding:6px 4px}
+}

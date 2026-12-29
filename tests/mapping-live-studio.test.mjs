@@ -90,5 +90,6 @@ test('Mapping reuses the chart and drawing libraries without mounting replay, se
   assert.ok(studio.includes('amyfx.live.tools.'));
   assert.ok(read('js/ict-workspace/chart-view.js').includes("storageKey: 'amyfx.live.drawings.v1'"));
   assert.doesNotMatch(studio,/Android\.|AmyPriceAlertManager|new Notification|fetch\(|\.sendOrder\(/);
-  assert.match(studio,/id\('lv-setup'\)\.prepend\(document.querySelector\('\.nav-decision'\)\)/);
+  assert.match(studio,/id\('lv-setup'\)\.append\(decisionPanel\)/);
+  assert.match(studio,/filter\(e=>!\['lm-order','btn-adp-alarm'\]\.includes\(e.id\)\)/);
 });
