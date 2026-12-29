@@ -1,0 +1,9 @@
+name = "amy-price-alerts-preview"
+main = "worker.mjs"
+compatibility_date = "2025-09-01"
+workers_dev = true
+preview_urls = false
+# Deliberately no cron or production secret/binding IDs. D1 bind ALARM_DB on private preview only.
+[vars]
+PUSH_ENABLED = "false"
+DRY_RUN = "true"
