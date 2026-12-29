@@ -1,8 +1,8 @@
 // Local, display-only translation. The translation never replaces the source text.
-export const TRANSLATION_KEY = 'amyfx.news.translation.id.v2';
+export const TRANSLATION_KEY = 'amyfx.news.translation.id.v3';
 export const TRANSLATION_PREF_KEY = 'amyfx.news.translation.pref.v1';
 const MAX_CACHE=300, MAX_AGE=14*86400000;
-const VERSION=2;
+const VERSION=3;
 const TITLE_TIMEOUT=20000, MAX_SEGMENTS=6;
 const LANGUAGE_PAIR={sourceLanguage:'en',targetLanguage:'id'};
 const FINANCIAL=/\b(?:XAU\/?USD|EUR\/?USD|GBP\/?USD|USD\/?JPY|CPI|FOMC|NFP|PCE|PPI|GDP|PMI|DXY|JPY|EUR|USD|GBP|AUD|CAD|CHF|FED|Fed|Treasury|SOFR|OPEC|WTI|Brent|S&P\s?500|NASDAQ|Dow Jones)\b|[+−-]?\s?[$€£¥]?[+−-]?\d+(?:[.,:/]\d+)*(?:\s?(?:%|bps?\b|basis points?\b|percentage points?\b|percent\b|[KMBT]\b|million\b|billion\b|trillion\b))?/gi;
@@ -63,13 +63,23 @@ const SEMANTICS={
     ['up',/\b(?:rise|rises|rose|rising|higher|gains?|gained|up|climbs?|climbed|increas(?:e|es|ed|ing)|strengthen(?:s|ed|ing)?|surge[sd]?)\b/gi],
     ['down',/\b(?:fall|falls|fell|falling|lower|loss(?:es)?|down|drops?|dropped|declin(?:e|es|ed|ing)|weaken(?:s|ed|ing)?|slump[sed]*|decreas(?:e|es|ed|ing))\b/gi],
     ['neg',/\b(?:not|no|never|without|neither|nor|cannot|can’t|can't|don't|doesn't|didn't|won't|isn't|aren't|wasn't|weren't|hasn't|haven't|wouldn't|couldn't|shouldn't|failed to)\b/gi],
-    ['flat',/\b(?:unchanged|steady|flat|stable)\b/gi]
+    ['flat',/\b(?:unchanged|steady|flat|stable)\b/gi],
+    ['possible',/\b(?:may|might|could|possibly|potentially)\b/gi],
+    ['cut',/\b(?:cut|cuts|cutting|lowering)\b/gi],
+    ['forecast',/\b(?:forecast|expected|estimate[sd]?)\b/gi],
+    ['revised',/\b(?:revised|revision)\b/gi],
+    ['compare',/\b(?:vs|versus|compared to|than)\b/gi]
   ],
   id:[
     ['up',/\b(?:naik|meningkat|kenaikan|menguat|penguatan|lebih tinggi|melonjak|bertambah|peningkatan)\b/gi],
     ['down',/\b(?:turun|menurun|penurunan|melemah|pelemahan|lebih rendah|merosot|berkurang|jatuh|anjlok)\b/gi],
     ['neg',/\b(?:tidak|tak|bukan|tanpa|belum|gagal)\b/gi],
-    ['flat',/\b(?:tidak berubah|tetap stabil|stabil|datar|tetap)\b/gi]
+    ['flat',/\b(?:tidak berubah|tetap stabil|stabil|datar|tetap)\b/gi],
+    ['possible',/\b(?:mungkin|berpotensi)\b/gi],
+    ['cut',/\b(?:memangkas|pemangkasan|pangkas)\b/gi],
+    ['forecast',/\b(?:prakiraan|perkiraan|diperkirakan|estimasi)\b/gi],
+    ['revised',/\b(?:revisi|direvisi)\b/gi],
+    ['compare',/\b(?:vs|dibandingkan|dibanding|daripada)\b/gi]
   ]
 };
 function semanticSignature(text,lang){
@@ -84,8 +94,28 @@ export function preservesKnownDirection(original,translated){
   const a=semanticSignature(original,'en'),b=semanticSignature(translated,'id');
   return a.length===b.length&&a.every((kind,i)=>kind===b[i]);
 }
+const GLOSSARY=[
+  [/\bcrude oil\b|\b(?:WTI|Brent) crude\b/i,/\bminyak mentah\b/i],
+  [/\boil prices?\b/i,/\bharga minyak\b/i],
+  [/\boil\b/i,/\bminyak\b/i],
+  [/\bnatural gas\b/i,/\bgas alam\b/i],
+  [/\bgasoline\b/i,/\bbensin\b/i],
+  [/\bgold\b/i,/\bemas\b/i],
+  [/\bcore CPI\b/i,/\b(?:Core CPI|CPI inti)\b/i],
+  [/\bhawkish\b/i,/\bhawkish\b/i],
+  [/\bdovish\b/i,/\bdovish\b/i]
+];
+export function polishFinancialTranslation(original,result){
+  let text=cleanResult(result);if(!text)return null;
+  if(/\bnatural gas\b/i.test(original))text=text.replace(/\bgas alami\b/gi,'gas alam');
+  if(/\bgasoline\b/i.test(original))text=text.replace(/\bgasolin\b/gi,'bensin');
+  if(/\bcrude oil\b|\b(?:WTI|Brent) crude\b/i.test(original))text=text.replace(/\bminyak kasar\b/gi,'minyak mentah');
+  if(/\boil\b|\b(?:WTI|Brent) crude\b/i.test(original)&&!/\bcooking oil\b/i.test(original)&&/\bminyak goreng\b/i.test(text))return null;
+  if(GLOSSARY.some(([source,target])=>source.test(original)&&!target.test(text)))return null;
+  return text;
+}
 export function validateDirectTranslation(original,result){
-  const text=cleanResult(result);if(!text)return null;
+  const text=polishFinancialTranslation(original,result);if(!text)return null;
   const before=financialParts(original),after=financialParts(text);
   if(before.length!==after.length||before.some((v,i)=>v.value!==after[i].value))return null;
   return preservesKnownDirection(original,text)?text:null;
@@ -157,15 +187,15 @@ function nativeClient(scope){
       response.ok===true?job.resolve(response.value):job.reject(Error(response.error||'Terjemahan tidak tersedia'));
     }catch{}
   };
-  function call(op,text,timeoutMs){
+  function call(op,text,timeoutMs,extra={}){
     return new Promise((resolve,reject)=>{
       const id='news-'+Date.now().toString(36)+'-'+(++next).toString(36);
       const timeout=setTimeout(()=>{pending.delete(id);reject(Error('Waktu terjemahan habis'));},timeoutMs);
       pending.set(id,{resolve,reject,timeout});
-      try{bridge.postMessage(JSON.stringify({id,op,text}));}catch(error){clearTimeout(timeout);pending.delete(id);reject(error);}
+      try{bridge.postMessage(JSON.stringify({id,op,text,...extra}));}catch(error){clearTimeout(timeout);pending.delete(id);reject(error);}
     });
   }
-  return {engine:'android',available:()=>call('status','',5000),create:()=>call('prepare','',120000),translate:(text,signal,timeout)=>call('translate',text,timeout||20000)};
+  return {engine:'android',preference:value=>call('preference','',5000,value),notify:value=>call('notify','',5000,value),available:()=>call('status','',5000),create:()=>call('prepare','',120000),translate:(text,signal,timeout)=>call('translate',text,timeout||20000)};
 }
 function browserClient(scope){
   const T=scope.Translator;
@@ -188,7 +218,13 @@ export class LocalNewsTranslator {
     this.state=this.client?'idle':'unsupported';this.active=0;this.jobs=[];this.pending=new Map();this.failed=new Set();
     this.preference=translationPreference(storage);
   }
-  setPreference(patch){this.preference={...this.preference,...patch};saveTranslationPreference(this.preference,this.storage);}
+  setPreference(patch){this.preference={...this.preference,...patch};saveTranslationPreference(this.preference,this.storage);this.syncNativePreference();}
+  syncNativePreference(){this.client?.preference?.(this.preference)?.catch(()=>{});}
+  notify(item,title){
+    if(!this.client?.notify)return false;
+    this.client.notify({source:item.source,newsId:String(item.id||''),title,original:stableOriginal(item),feed:item.feedText||item.text||'',language:item.language||'',time:item.time||''}).catch(()=>{});
+    return true;
+  }
   cached(item){
     if(this.preference.original||!translationEligible(item))return null;
     for(const engine of ['android','browser']){
@@ -200,6 +236,7 @@ export class LocalNewsTranslator {
   }
   async initialize(){
     if(!this.client)return;
+    this.syncNativePreference();
     try{
       const availability=await this.client.available();
       if(this.state!=='idle')return;

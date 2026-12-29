@@ -711,6 +711,12 @@ function routeNews() {
   if (pendingNewsId) {
     activateTab('news');
     if (focusNewsItem(pendingNewsId)) return;
+    if (/^\d+$/.test(pendingNewsId)) {
+      const target=pendingNewsId;
+      currentNewsSource='sm';
+      Promise.resolve(loadSmNews()).then(()=>{if(pendingNewsId===target&&!focusNewsItem(target)&&['ready','empty'].includes(smNewsState)){newsSystemNotice='Berita SM News yang dicari tidak ada dalam daftar terbaru.';pendingNewsId='';renderNews();}});
+      return;
+    }
     if (inflight.has('news')) inflight.get('news').then(() => { if (pendingNewsId) loadNews(); });
     else loadNews();
   }
@@ -887,7 +893,8 @@ function loadNews() {
           if(previousNoticeAt>0&&Number.isFinite(candidateAt)&&candidateAt>previousNoticeAt&&Date.now()-candidateAt<90*minute){
             const targetId=newsId(candidate),title=getNewsImpactLevel(candidate)==='high'?'Breaking News Penting XAU/USD':'Breaking News XAU/USD';
             const msg=candidate.text||candidate.textOriginal;
-            if(window.Android?.showNotificationWithUrl)window.Android.showNotificationWithUrl(title,msg,newsTargetUrl(targetId));
+            if(newsTranslator?.notify(candidate,title)){}
+            else if(window.Android?.showNotificationWithUrl)window.Android.showNotificationWithUrl(title,msg,newsTargetUrl(targetId));
             else if(typeof Notification!=='undefined'&&Notification.permission==='granted')new Notification(title,{body:msg,tag:`amy-news-${targetId}`});
           }
           localStorage.setItem('amyfx.biquote.news.lastNoticeAt',String(Math.max(previousNoticeAt,Number.isFinite(candidateAt)?candidateAt:Date.now())));
@@ -916,7 +923,7 @@ function loadNews() {
         const hasNew = latestNewsItems.length && sortedNews.some(n => !latestNewsItems.some(old => newsId(old) === newsId(n)));
         if (hasNew && !pendingNewsId && (queued || openSheet || currentTab === 'news' && window.scrollY > 64)) queued = sortedNews;
         else { latestNewsItems = sortedNews; queued = null; }
-        if (pendingNewsId && fetchLimit === 50 && !focusNewsItem(pendingNewsId)) {
+        if (pendingNewsId && !/^\d+$/.test(pendingNewsId) && fetchLimit === 50 && !focusNewsItem(pendingNewsId)) {
           newsSystemNotice = 'Berita yang dicari tidak ada dalam 50 berita terakhir.';
           pendingNewsId = '';
         }
@@ -1025,7 +1032,8 @@ function loadSmNews() {
           const targetId = newsId(candidate);
           const title = getNewsImpactLevel(candidate) === 'high' ? 'Breaking News Penting XAU/USD' : 'Breaking News XAU/USD';
           const msg = candidate.text || candidate.textOriginal;
-          if (window.Android?.showNotificationWithUrl) window.Android.showNotificationWithUrl(title, msg, newsTargetUrl(targetId));
+          if(newsTranslator?.notify(candidate,title)){}
+          else if (window.Android?.showNotificationWithUrl) window.Android.showNotificationWithUrl(title, msg, newsTargetUrl(targetId));
           else if (typeof Notification !== 'undefined' && Notification.permission === 'granted') new Notification(title, { body: msg, tag: `amy-sm-news-${targetId}` });
         }
         if (highestId > prevNoticeId) localStorage.setItem(smNoticeKey, String(highestId));
@@ -1196,7 +1204,7 @@ function newsSourceName(item) {
 }
 function displayedNewsTranslation(item) {
   if(newsTranslator?.preference.original)return null;
-  return translationTools?.feedTranslation(item)||newsTranslator?.cached(item)||null;
+  return newsTranslator?.cached(item)||translationTools?.feedTranslation(item)||null;
 }
 function newsPresentation(item){
   const translated=displayedNewsTranslation(item);
@@ -1301,12 +1309,12 @@ function applyNewsTranslation(item,row) {
 }
 function translateVisibleNews(item) {
   if(!newsTranslator||currentTab!=='news'||newsTranslator.preference.original)return;
-  if(displayedNewsTranslation(item))return;
+  if(newsTranslator.cached(item))return;
   newsTranslator.translate(item).then(row=>applyNewsTranslation(item,row));
 }
 function observeVisibleNews(items) {
   newsObserver?.disconnect();newsObserver=null;
-  if(newsTranslator?.state!=='ready'||newsTranslator.preference.original)return;
+  if(newsTranslator?.state!=='ready'||!newsTranslator.preference.enabled||newsTranslator.preference.original)return;
   // Translate first visible titles and then lazily enqueue as the reader scrolls.
   const byArticleId=new Map(items.map(item=>[newsId(item),item]));
   if(typeof IntersectionObserver==='function'){

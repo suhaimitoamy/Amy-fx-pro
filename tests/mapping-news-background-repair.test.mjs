@@ -66,11 +66,13 @@ test('Android news notifications use a durable high-priority system channel', ()
   assert.match(manifest, /amy_news_v2/);
   assert.match(application, /NEWS_CHANNEL_ID = "amy_news_v2"/);
   assert.match(application, /IMPORTANCE_HIGH/);
-  assert.match(firebase, /AmyFxApplication\.NEWS_CHANNEL_ID/);
+  const dispatcher = read('app/src/main/java/com/amyelitesuite/NewsNotificationDispatcher.kt');
+  assert.match(firebase, /NewsNotificationDispatcher\.enqueue/);
+  assert.match(dispatcher, /AmyFxApplication\.NEWS_CHANNEL_ID/);
   assert.match(firebase, /PRIORITY_MAX/);
   assert.match(firebase, /DEFAULT_ALL/);
-  assert.match(worker, /AmyFxApplication\.NEWS_CHANNEL_ID/);
-  assert.match(worker, /PRIORITY_MAX/);
+  assert.match(worker, /NewsNotificationDispatcher\.dispatch/);
+  assert.match(dispatcher, /PRIORITY_MAX/);
   assert.match(registrar, /KEY_APP_VERSION/);
   assert.match(registrar, /previousVersion == currentVersion/);
   assert.match(googleServices, /com\.amyelitesuite\.learningpreview/);
