@@ -1,21 +1,23 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.551/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.552/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Alarm Android: layanan pemantauan lama yang terus berjalan dihentikan. Alarm aktif dipantau melalui harga dan candle M1; jadwal lokal dihentikan saat tidak ada alarm aktif.",
-    "Persiapan pemindahan server alarm ke Cloudflare masih tahap uji terisolasi. FCM alarm produksi belum aktif, dan notifikasi saat aplikasi ditutup belum terverifikasi pada HP fisik."
+    "Terjemahan berita: model Google Translate yang sudah terpasang dapat dipakai oleh notifikasi Android yang diproses aplikasi, tanpa unduhan model di latar belakang. Pilihan Bahasa asli tetap dihormati; jika terjemahan belum siap, tampilkan teks sumber.",
+    "Validasi istilah minyak mentah, gas alam, CPI, angka, arah dan negasi diperketat. Notifikasi aplikasi memakai identitas berita untuk mengurangi duplikasi dan mengabaikan waktu yang tidak valid. Tautan notifikasi SM News menunggu feed SM News.",
+    "Jalur sumber berita tetap. Pemindahan server berita dan terjemahan notifikasi FCM yang ditampilkan langsung oleh sistem belum aktif atau terverifikasi."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.551/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.552/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950551,
-  "latest_version_name": "2.0.0-pro.551",
+  "latest_version_code": 950552,
+  "latest_version_name": "2.0.0-pro.552",
   "mandatory": false,
   "releaseDate": "2026-12-29",
   "release_notes": [
-    "Alarm Android: layanan pemantauan lama yang terus berjalan dihentikan. Alarm aktif dipantau melalui harga dan candle M1; jadwal lokal dihentikan saat tidak ada alarm aktif.",
-    "Persiapan pemindahan server alarm ke Cloudflare masih tahap uji terisolasi. FCM alarm produksi belum aktif, dan notifikasi saat aplikasi ditutup belum terverifikasi pada HP fisik."
+    "Terjemahan berita: model Google Translate yang sudah terpasang dapat dipakai oleh notifikasi Android yang diproses aplikasi, tanpa unduhan model di latar belakang. Pilihan Bahasa asli tetap dihormati; jika terjemahan belum siap, tampilkan teks sumber.",
+    "Validasi istilah minyak mentah, gas alam, CPI, angka, arah dan negasi diperketat. Notifikasi aplikasi memakai identitas berita untuk mengurangi duplikasi dan mengabaikan waktu yang tidak valid. Tautan notifikasi SM News menunggu feed SM News.",
+    "Jalur sumber berita tetap. Pemindahan server berita dan terjemahan notifikasi FCM yang ditampilkan langsung oleh sistem belum aktif atau terverifikasi."
   ],
-  "version": "2.0.0-pro.551",
-  "versionCode": 950551,
-  "sha256": "506766acef770f694348c72fea800603f59197f5fdc528f57ca717a9128de31a"
+  "version": "2.0.0-pro.552",
+  "versionCode": 950552,
+  "sha256": "70e72a3f0ab4f25c245fe0cc0b992265dbecaa70296b0b28f70c56b0091ac58b"
 }
