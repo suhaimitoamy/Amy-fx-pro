@@ -134,15 +134,7 @@ class MainActivity : Activity() {
             androidx.work.WorkManager.getInstance(this).enqueue(
                 androidx.work.OneTimeWorkRequestBuilder<NewsSyncWorker>().build()
             )
-            if (!FcmDeviceRegistrar.isServerPushReady(this)) {
-                androidx.work.WorkManager.getInstance(this).enqueue(
-                    androidx.work.OneTimeWorkRequestBuilder<DriverSetupSyncWorker>().build()
-                )
-                DriverSetupSyncWorker.scheduleNextCandleSync(this)
-            }
-            if (!FcmDeviceRegistrar.hasAlarmEvidence(this) && PriceAlertNativeEvaluator.hasActiveAlerts(this)) {
-                PriceAlertSyncWorker.scheduleNext(this, delaySeconds = 30L)
-            }
+            GoldWatchService.ensure(this)
         } catch (_: Exception) {}
 
         rootLayout = FrameLayout(this)

@@ -22,16 +22,15 @@ class AmyFxApplication : android.app.Application() {
         ProUpdateWorker.schedule(this)
         ProUpdateWorker.checkSoon(this)
 
-        // FCM adalah jalur utama untuk breaking news, setup trading, alarm harga, dan status posisi.
-        // Registrasi otomatis ke Breaking News (Supabase lama, read-only) dan backend FCM Vercel mandiri.
+        // Registrasi Breaking News lama dipertahankan. Alarm harga lokal sampai backend baru teruji.
         FcmDeviceRegistrar.registerCurrentToken(this)
         FcmDeviceRegistrar.flushPendingSync(this)
 
         // WorkManager tetap khusus fallback news yang sudah ada.
         scheduleNewsFallback()
 
-        // Background worker fallback untuk setup driver & alarm harga (otomatis diam bila server FCM sudah aktif).
-        scheduleDriverSetupWorker()
+        // Hentikan pekerjaan setup lama dan hanya jadwalkan alarm manual aktif.
+        GoldWatchService.ensure(this)
 
         // Background alarm & worker terjadwal untuk pengingat materi belajar & skill trading
         LearningReminderReceiver.schedule(this)
@@ -39,9 +38,7 @@ class AmyFxApplication : android.app.Application() {
 
         // Channel Alarm Harga Kustom + fallback worker jika server FCM belum aktif
         PriceAlertNativeEvaluator.createAlarmChannel(this)
-        if (!FcmDeviceRegistrar.isServerPushReady(this) && PriceAlertNativeEvaluator.hasActiveAlerts(this)) {
-            PriceAlertSyncWorker.scheduleNext(this, delaySeconds = 30L)
-        }
+
     }
 
     private fun createNotificationChannels() {
@@ -173,33 +170,6 @@ class AmyFxApplication : android.app.Application() {
             ExistingPeriodicWorkPolicy.UPDATE,
             request
         )
-    }
-
-    private fun scheduleDriverSetupWorker() {
-        val workManager = WorkManager.getInstance(this)
-        if (FcmDeviceRegistrar.isServerPushReady(this)) {
-            workManager.cancelUniqueWork(DriverSetupSyncWorker.UNIQUE_WORK_NAME)
-            return
-        }
-        val constraints = Constraints.Builder()
-            .setRequiredNetworkType(NetworkType.CONNECTED)
-            .build()
-
-        val request = PeriodicWorkRequestBuilder<DriverSetupSyncWorker>(15, TimeUnit.MINUTES)
-            .setInitialDelay(1, TimeUnit.MINUTES)
-            .setConstraints(constraints)
-            .build()
-
-        workManager.enqueueUniquePeriodicWork(
-            DriverSetupSyncWorker.UNIQUE_WORK_NAME,
-            ExistingPeriodicWorkPolicy.UPDATE,
-            request
-        )
-
-        // Rantai sinkronisasi persis di pergantian candle M15 (zero-delay)
-        try {
-            DriverSetupSyncWorker.scheduleNextCandleSync(this)
-        } catch (_: Exception) {}
     }
 
     companion object {

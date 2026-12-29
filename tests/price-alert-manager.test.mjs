@@ -514,7 +514,8 @@ test('PriceAlertManager: native Android background evaluator & AMYFX_NOTIFY_GUAR
 
   const mainActivitySrc = fs.readFileSync('app/src/main/java/com/amyelitesuite/MainActivity.kt', 'utf8');
   assert.match(mainActivitySrc, /@JavascriptInterface\s+fun syncPriceAlerts/);
-  assert.match(mainActivitySrc, /PriceAlertSyncWorker\.schedule/);
+  assert.match(mainActivitySrc, /GoldWatchService\.ensure/);
+  assert.match(evaluatorSrc, /PriceAlertSyncWorker\.reconcile/);
 
   const appJsSrc = fs.readFileSync('app/src/main/assets/app.js', 'utf8');
   assert.match(appJsSrc, /if\(k==='price_alarm'\|\|k==='poi_signal'\|\|k==='news_alert'\|\|k==='learning_reminder'\)\{\s*return k\+'\|'/);

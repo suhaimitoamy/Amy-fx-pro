@@ -197,10 +197,11 @@ test('AmyFxNotificationGate code guarantees strict market closure silence', asyn
   const service = fs.readFileSync('app/src/main/java/com/amyelitesuite/GoldWatchService.kt', 'utf8');
   assert.match(service,/fun open\(\)=SessionClock\.isGoldMarketOpen\(\) && AmyFxNotificationGate\.isGoldMarketOpen/);
   assert.match(service,/remove\("pending"\)/);
-  assert.match(workerCode,/if \(GoldWatchService\.open\(\)\) GoldWatchService\.poll/);
-  assert.match(workerCode,/finally\s*\{\s*scheduleNextCandleSync/);
-  assert.match(service,/if \(!open\(\)\) \{ delay=60; return \}/);
-  assert.match(service,/if \(open\(\) && !paused\(this\)\) poll\(this\)/);
+  assert.match(workerCode,/doWork\(\): Result = Result.success\(\)/);
+  assert.doesNotMatch(workerCode,/enqueueUniqueWork|enqueueUniquePeriodicWork/);
+  assert.doesNotMatch(service,/startForeground|live-price/);
+  const alarmWorker = fs.readFileSync('app/src/main/java/com/amyelitesuite/PriceAlertSyncWorker.kt', 'utf8');
+  assert.match(alarmWorker,/!AmyFxNotificationGate\.isGoldMarketOpen\(nowMs\) \|\| !SessionClock\.isGoldMarketOpen\(\)/);
 
   const clockCode = fs.readFileSync('app/src/main/java/com/amyelitesuite/SessionClock.kt', 'utf8');
   assert.ok(clockCode.includes('fun isGoldMarketOpen'), 'SessionClock must implement isGoldMarketOpen');

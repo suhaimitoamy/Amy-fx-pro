@@ -374,10 +374,11 @@ test('17. Android FCM channels, auto-step-down, and updater continuity checks', 
   assert.match(fcm, /"position_update" -> handlePositionUpdateMessage/);
   assert.match(fcm, /"pro_update" -> handleProUpdateMessage/);
   assert.match(fcm, /"fcm_test" -> handleTestMessage/);
-  assert.match(reg, /fcm-register/);
-  assert.match(reg, /alert-sync/);
-  assert.match(reg, /x-amy-device-token/);
-  assert.match(watch, /FcmDeviceRegistrar\.isServerPushReady/);
+  assert.doesNotMatch(reg, /fcm-register|alert-sync|amy-fx\.vercel\.app/);
+  assert.match(reg, /alarm_backend_not_configured/);
+  assert.match(reg, /LEGACY_NEWS_ENDPOINT/);
+  assert.match(watch, /PriceAlertSyncWorker\.reconcile/);
+  assert.doesNotMatch(watch, /startForeground|live-price/);
   assert.match(updater, /https:\/\/appassets\.androidplatform\.net\/assets\/index\.html\?checkUpdate=/);
   assert.match(updater, /fun checkOnResume/);
   assert.match(boot, /ProUpdateWorker\.schedule/);

@@ -55,28 +55,19 @@ object PriceAlertNativeEvaluator {
                     item.put("baselinePending", prev.optBoolean("baselinePending"))
                 }
             }
-            fun activeKeys(items: JSONArray) = (0 until items.length()).mapNotNull {
-                val row = items.optJSONObject(it) ?: return@mapNotNull null
-                if (row.optString("status") == "ACTIVE") row.optString("id") + ":" + row.optLong("createdAt") else null
-            }
-            if (activeKeys(old) != activeKeys(incoming)) GoldWatchService.refresh()
             prefs.edit()
                 .putString(KEY_ALERTS_JSON, incoming.toString())
                 .commit()
             FcmDeviceRegistrar.syncAlerts(appContext, incoming.toString())
         }
-        if (!FcmDeviceRegistrar.hasAlarmEvidence(appContext) && hasActiveAlerts(appContext)) {
-            PriceAlertSyncWorker.scheduleNext(appContext, delaySeconds = 45L)
-        } else {
-            PriceAlertSyncWorker.cancel(appContext)
-        }
+        PriceAlertSyncWorker.reconcile(appContext, delaySeconds = 45L)
     }
 
     fun markTriggeredSilently(context: Context, alertId: String, createdAt: Long, triggeredAt: Long, price: Double, target: Double, direction: String, sampleMs: Long): Boolean {
         if (alertId.isBlank() || createdAt <= 0L || sampleMs <= createdAt ||
             triggeredAt - sampleMs !in -5000L..900000L || !price.isFinite() || price <= 0) return false
         val appContext = context.applicationContext
-        synchronized(lock) {
+        val updated = synchronized(lock) {
             val prefs = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val arr = runCatching { JSONArray(prefs.getString(KEY_ALERTS_JSON, "[]") ?: "[]") }.getOrElse { JSONArray() }
             var changed = false
@@ -91,8 +82,10 @@ object PriceAlertNativeEvaluator {
                 if (price.isFinite() && price > 0.0) item.put("lastCheckedPrice", price)
                 changed = true
             }
-            return changed && prefs.edit().putString(KEY_ALERTS_JSON, arr.toString()).commit()
+            changed && prefs.edit().putString(KEY_ALERTS_JSON, arr.toString()).commit()
         }
+        if (updated) PriceAlertSyncWorker.reconcile(appContext)
+        return updated
     }
 
     fun getAlertsJson(context: Context): String {
@@ -198,6 +191,7 @@ object PriceAlertNativeEvaluator {
         for (alert in triggeredToNotify) {
             showAlarmNotification(appContext, alert, currentPrice)
         }
+        if (triggeredToNotify.isNotEmpty()) PriceAlertSyncWorker.reconcile(appContext)
         return triggeredToNotify.isNotEmpty()
     }
 

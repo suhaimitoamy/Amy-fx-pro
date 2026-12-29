@@ -18,7 +18,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Lightweight background worker that runs only while at least one Custom Price Alarm is ACTIVE,
- * checking latest XAU/USD 1-min prices so alarms pop up even when Amy FX Pro is closed.
+ * checking closed XAU/USD 1-min prices when Android schedules work (not an exact timer).
  */
 class PriceAlertSyncWorker(
     appContext: Context,
@@ -32,8 +32,6 @@ class PriceAlertSyncWorker(
         .build()
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
-        FcmDeviceRegistrar.flushPendingSync(applicationContext)
-        if (FcmDeviceRegistrar.hasAlarmEvidence(applicationContext)) return@withContext Result.success()
         if (GoldWatchService.paused(applicationContext) || !PriceAlertNativeEvaluator.hasActiveAlerts(applicationContext)) {
             return@withContext Result.success()
         }
@@ -128,8 +126,13 @@ class PriceAlertSyncWorker(
         const val UNIQUE_WORK_NAME = "amy_fx_price_alert_monitor"
         private const val BIQUOTE_PRICE_URL = "https://biquote.io/api/XAUUSD/ohlc?interval=1m&limit=15"
 
-        fun scheduleNext(context: Context, delaySeconds: Long = 60L, chain: Boolean = false) {
-            if (!PriceAlertNativeEvaluator.hasActiveAlerts(context)) return
+        @Synchronized fun reconcile(context: Context, delaySeconds: Long = 30L) {
+            if (GoldWatchService.paused(context) || !PriceAlertNativeEvaluator.hasActiveAlerts(context)) cancel(context)
+            else scheduleNext(context, delaySeconds)
+        }
+
+        @Synchronized fun scheduleNext(context: Context, delaySeconds: Long = 60L, chain: Boolean = false) {
+            if (GoldWatchService.paused(context) || !PriceAlertNativeEvaluator.hasActiveAlerts(context)) return
             val request = OneTimeWorkRequestBuilder<PriceAlertSyncWorker>()
                 .setInitialDelay(delaySeconds.coerceAtLeast(15L), TimeUnit.SECONDS)
                 .setConstraints(
@@ -146,7 +149,7 @@ class PriceAlertSyncWorker(
             )
         }
 
-        fun cancel(context: Context) {
+        @Synchronized fun cancel(context: Context) {
             WorkManager.getInstance(context).cancelUniqueWork(UNIQUE_WORK_NAME)
         }
     }

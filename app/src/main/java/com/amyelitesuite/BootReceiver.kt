@@ -42,21 +42,14 @@ class BootReceiver : BroadcastReceiver() {
             } catch (e: Exception) {
                 Log.w("AmyFX", "Failed to re-arm updater or FCM registration on boot", e)
             }
-            if (!FcmDeviceRegistrar.isServerPushReady(context)) {
-                GoldWatchService.ensure(context)
-            }
+            GoldWatchService.ensure(context)
         }
 
         // Re-arm daily learning reminder alarm and fallback sync when server FCM is not ready
         try {
             LearningReminderReceiver.schedule(context)
             LearningReminderWorker.schedule(context)
-            if (!FcmDeviceRegistrar.isServerPushReady(context)) {
-                DriverSetupSyncWorker.scheduleNextCandleSync(context)
-            }
-            if (!FcmDeviceRegistrar.hasAlarmEvidence(context) && PriceAlertNativeEvaluator.hasActiveAlerts(context)) {
-                PriceAlertSyncWorker.scheduleNext(context, delaySeconds = 30L)
-            }
+
         } catch (e: Exception) {
             Log.w("AmyFX", "Failed to re-arm learning reminder or candle sync on boot", e)
         }
