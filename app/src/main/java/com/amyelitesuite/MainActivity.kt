@@ -1499,6 +1499,15 @@ class MainActivity : Activity() {
                 }
 
                 val route = AmyFxNotificationGate.routeFor(title, message)
+                if (route == "News") {
+                    val normalized = this@MainActivity.normalizeLocalUrl(url)
+                    val fragment = normalized?.let { Uri.parse(it).fragment }.orEmpty()
+                    val id = if (fragment.startsWith("news=")) Uri.decode(fragment.removePrefix("news=")) else ""
+                    val source = if (id.isNotBlank() && id.all { it.isDigit() }) "SM_News_24h" else if (id.isNotBlank()) "biquote" else ""
+                    NewsNotificationDispatcher.enqueue(applicationContext, source, id, title, message,
+                        requiredTime = false)
+                    return
+                }
                 val intent = Intent(mContext, MainActivity::class.java).apply {
                     flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
                     val destination = this@MainActivity.normalizeLocalUrl(url)

@@ -153,29 +153,15 @@ class AmyFirebaseMessagingService : FirebaseMessagingService() {
 
     private fun handleNewsMessage(message: RemoteMessage) {
         val data = message.data
+        if (isExpired(data)) return
         val newsId = data["news_id"] ?: data["id"] ?: ""
+        val type = data["notification_type"]?.lowercase().orEmpty()
+        if (type.isNotBlank() && type != "news" || type.isBlank() && newsId.isBlank()) return
         val title = message.notification?.title ?: data["title"] ?: "Breaking News XAU/USD"
-        val body = message.notification?.body ?: data["body"] ?: data["text"] ?: "Berita baru telah tersedia."
-        val suppliedTarget = data["target_url"].orEmpty()
-        val targetUrl = when {
-            suppliedTarget.startsWith("https://appassets.androidplatform.net/assets/apps/market-intel/") -> suppliedTarget
-            newsId.isNotBlank() -> "https://appassets.androidplatform.net/assets/apps/market-intel/index.html#news=${Uri.encode(newsId)}"
-            else -> "https://appassets.androidplatform.net/assets/apps/market-intel/index.html"
-        }
-        showNotification(
-            channelId = AmyFxApplication.NEWS_CHANNEL_ID,
-            channelName = "Amy FX Breaking News",
-            channelDescription = "Breaking news XAU/USD yang tetap muncul saat Amy FX ditutup",
-            title = title,
-            body = body,
-            gateKey = AmyFxNotificationGate.newsContentKey(body),
-            requestSeed = if (newsId.isBlank()) body else newsId,
-            targetUrl = targetUrl,
-            route = "MarketIntel",
-            lightColor = Color.YELLOW,
-            category = NotificationCompat.CATEGORY_MESSAGE,
-            useGoldChime = false
-        )
+        val body = data["textOriginal"] ?: data["text_original"] ?: data["body"] ?: data["text"] ?: message.notification?.body ?: return
+        val feed = data["body"].orEmpty()
+        NewsNotificationDispatcher.enqueue(applicationContext, data["source"].orEmpty(), newsId, title, body, feed,
+            data["language"].orEmpty(), data["time"] ?: if(message.sentTime>0)java.time.Instant.ofEpochMilli(message.sentTime).toString() else "")
     }
 
     private fun showNotification(

@@ -80,7 +80,8 @@ public class AmyFxNotificationGate {
         SharedPreferences sp = context.getSharedPreferences(PREF, Context.MODE_PRIVATE);
         String prefKey = KEY_COOLDOWNS + ":" + safeKey(canonicalKey);
         long last = sp.getLong(prefKey, 0L);
-        boolean allowed = last == 0L || nowMs - last >= DEFAULT_COOLDOWN_MS;
+        long cooldown = canonicalKey.startsWith("news|") ? 24L * 60L * 60L * 1000L : DEFAULT_COOLDOWN_MS;
+        boolean allowed = last == 0L || nowMs - last >= cooldown;
         if (allowed) {
             sp.edit().putLong(prefKey, nowMs).commit();
         }
@@ -99,6 +100,17 @@ public class AmyFxNotificationGate {
         if (canonicalKey.isEmpty()) return;
         SharedPreferences sp = context.getSharedPreferences(PREF, Context.MODE_PRIVATE);
         sp.edit().putLong(KEY_COOLDOWNS + ":" + safeKey(canonicalKey), nowMs).apply();
+    }
+
+    public static String newsIdentityKey(String source, String id, String original) {
+        if (id == null || id.trim().isEmpty()) return newsContentKey(original);
+        String normalized = ("sm".equals(source) || "biquote".equals(source)) ? source : "other";
+        try {
+            byte[] digest = java.security.MessageDigest.getInstance("SHA-256").digest(id.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder hex = new StringBuilder();
+            for (byte b : digest) hex.append(String.format(Locale.ROOT, "%02x", b & 0xff));
+            return "news|" + normalized + "|" + hex;
+        } catch (Exception e) { return newsContentKey(original); }
     }
 
     public static String newsContentKey(String message) {

@@ -60,6 +60,22 @@ class NewsTranslationBridge(private val activity: Activity, private val view: We
                         .addOnSuccessListener { tell(true, if (it) "available" else "downloadable") }
                         .addOnFailureListener { tell(true, "unavailable") }
                 }
+                "preference" -> {
+                    NewsLocalTranslator.syncPreference(activity, payload.optBoolean("enabled"), payload.optBoolean("original"))
+                    tell(true, "saved")
+                }
+                "notify" -> {
+                    val source=payload.optString("source")
+                    val newsId=payload.optString("newsId")
+                    val original=payload.optString("original")
+                    if (source !in listOf("biquote","SM_News_24h","telegram") || newsId.isBlank() || original.length>4000) {
+                        tell(false, "Berita tidak valid.")
+                    } else {
+                        NewsNotificationDispatcher.enqueue(activity.applicationContext,source,newsId,payload.optString("title").take(120),
+                            original,payload.optString("feed"),payload.optString("language"),payload.optString("time"))
+                        tell(true,"queued")
+                    }
+                }
                 "prepare" -> prepare(::tell)
                 "translate" -> {
                     val text = payload.optString("text")
