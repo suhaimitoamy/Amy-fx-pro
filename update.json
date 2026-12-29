@@ -1,19 +1,19 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.545/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.546/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Detail Kalender ekonomi menyediakan Bagikan agenda dan Salin teks. Ringkasan satu event berisi waktu WITA, Actual jika tersedia, Forecast, Previous, sumber serta status kesegaran. Pengguna memilih aplikasi dan tujuan sendiri; tidak ada pesan otomatis atau layanan berbayar."
+    "Mapping Live membedakan arah sementara H4/H1 ketika riwayat H1 pendek atau terputus dari data yang sudah memadai. Saat harga tertunda, tetap tampilkan status referensi dan keterbatasan histori. Struktur, zona OB/FVG, keputusan observasi dan Auto M5 tidak diubah."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.545/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.546/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950545,
-  "latest_version_name": "2.0.0-pro.545",
+  "latest_version_code": 950546,
+  "latest_version_name": "2.0.0-pro.546",
   "mandatory": false,
   "releaseDate": "2026-12-29",
   "release_notes": [
-    "Detail Kalender ekonomi menyediakan Bagikan agenda dan Salin teks. Ringkasan satu event berisi waktu WITA, Actual jika tersedia, Forecast, Previous, sumber serta status kesegaran. Pengguna memilih aplikasi dan tujuan sendiri; tidak ada pesan otomatis atau layanan berbayar."
+    "Mapping Live membedakan arah sementara H4/H1 ketika riwayat H1 pendek atau terputus dari data yang sudah memadai. Saat harga tertunda, tetap tampilkan status referensi dan keterbatasan histori. Struktur, zona OB/FVG, keputusan observasi dan Auto M5 tidak diubah."
   ],
-  "version": "2.0.0-pro.545",
-  "versionCode": 950545,
-  "sha256": "2b9151638a2b36d03ea05f1c35a2025cbede36ce6bd5a2e8764739dfe8923209"
+  "version": "2.0.0-pro.546",
+  "versionCode": 950546,
+  "sha256": "ffab0ecbd277f398273045fdef20353fefe6554db24ffd4d71ed7e9a917593f2"
 }
