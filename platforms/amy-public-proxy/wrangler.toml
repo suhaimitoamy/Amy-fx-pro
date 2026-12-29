@@ -1,0 +1,8 @@
+name = "amy-public-proxy"
+main = "worker.mjs"
+compatibility_date = "2025-09-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+ALLOWED_ORIGINS = "https://suhaimitoamy.github.io,https://appassets.androidplatform.net"
