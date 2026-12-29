@@ -48,14 +48,13 @@ test('quote changes update distance and price in place; zone disclosure survives
   m5.onclick();assert.equal(clicked(),1);
 });
 
-test('inactive history and disclosures remain available; stale data prominently loses live labels',()=>{
+test('inactive history is omitted from live UI and stale data loses live labels',()=>{
   const {root,update}=fixture();const a=zone('a',101,103),b=zone('b',105,106);
   update(obs([a,b],100,[zone('old',90,91,{status:'Invalid'})]),[]);
   const aNode=card(root,'a'),history=find(root,e=>e.tag==='details'&&e.children[0]?.textContent==='Riwayat area tidak aktif'),m5=cls(root,'lv-area-m5');
-  history.open=true;
+  assert.equal(history,undefined);
   update(obs([b],100,[zone('a',101,103,{status:'Termitigasi M5'})],false),['Data tertunda']);
-  assert.equal(aNode.parentNode,null);assert.equal(history.open,true);
-  assert.match(card(history,'a').textContent,/Termitigasi M5/);
+  assert.equal(aNode.parentNode,null);assert.equal(find(root,e=>e.textContent==='Riwayat area tidak aktif'),undefined);
   assert.equal(cls(root,'lv-area-m5'),m5);
   assert.equal(cls(root,'lv-area-warning').hidden,false);
   assert.equal(cls(root,'lv-area-price').children[0].textContent,'Harga referensi');
@@ -85,11 +84,10 @@ test('provisional M5 events and simultaneous confirmed events do not become entr
   const data=obs([a]);data.candidates=[{level:101.5}];
   const visit={active:true,started:1,events:[{type:'Sweep',dir:-1,level:101,time:100},{type:'MSS',dir:1,level:102,time:100,displacement:true}]};
   update(data,['Sweep · Wick kembali ke dalam','MSS · Close 102.12','Peristiwa pada candle yang sama; urutan intrabar tidak diketahui.'],{label:'Bukti histori terbatas',historyLimited:true},undefined,undefined,visit);
-  assert.equal(cls(root,'lv-area-check-status').textContent,'Observasi M5 aktif');
-  const latest=find(root,e=>e.className==='lv-note'&&e.textContent.includes('MSS'));
-  assert.match(latest.textContent,/Sweep.*MSS.*Displacement.*Urutan intrabar tidak diketahui/s);
-  assert.match(latest.textContent,/candle belum tutup: 101.50/);
-  assert.ok(find(root,e=>e.textContent==='MSS · Close 102.12'));
+  assert.match(cls(root,'lv-area-check-status').textContent,/Observasi M5 aktif · MSS Bullish 102.00/);
+  assert.equal(find(root,e=>e.textContent==='Rincian reaksi M5'),undefined);
+  assert.equal(find(root,e=>e.textContent==='MSS · Close 102.12'),undefined);
+  assert.equal(visit.events.length,2);
   assert.equal(find(root,e=>e.textContent==='Histori awal M5 terbatas').hidden,false);
   assert.ok(find(root,e=>e.textContent==='Bukti range M5'));
 });
@@ -113,18 +111,12 @@ test('stale retains historical confirmed M5 events with timestamp, never active 
   const lines=['Observasi M5 aktif · FVG M15','MSS bullish · 102.00 · 08.15.00 WITA','Melewati level · candle belum tutup · 101.50'];
   const ctx={frames:{M15:{valid:false,reason:'Candle hilang'},M5:{valid:true}}},proof={label:'Range tersimpan',historyLimited:true};
   update(fresh,lines,proof,ctx,null,visit);
-  const events=find(root,e=>e.tag==='details'&&e.children[0]?.textContent==='Rincian reaksi M5');
-  events.open=true;
+  assert.equal(find(root,e=>e.textContent==='Rincian reaksi M5'),undefined);
   root.emit('pointerdown');update({...fresh,fresh:false},lines,proof,ctx,null,visit);
-  assert.equal(events.open,true);assert.equal(events.children[0].textContent,'Riwayat reaksi M5');
-  assert.equal(find(events,e=>e.textContent.includes('Observasi M5 aktif')),undefined);
-  assert.equal(find(events,e=>e.textContent.includes('candle belum tutup')),undefined);
   assert.equal(cls(root,'lv-area-check-status').textContent,'Observasi M5 tertunda');
+  assert.match(cls(root,'lv-area-context').textContent,/hanya referensi/);
   doc.emit('pointercancel');await new Promise(r=>setTimeout(r,5));
-  assert.equal(events.open,true);
-  const history=find(root,e=>e.className==='lv-note'&&e.textContent.startsWith('Riwayat:'));
-  assert.match(history.textContent,/MSS Bearish|MSS Bullish/);
-  assert.match(history.textContent,/WITA/);assert.doesNotMatch(history.textContent,/candle belum tutup/);
+  assert.equal(visit.events.length,1);
   assert.equal(find(root,e=>e.textContent==='M15 belum valid · Candle hilang').hidden,false);
   assert.equal(find(root,e=>e.textContent==='Histori awal M5 terbatas').hidden,false);
   assert.equal(visit.active,true);
@@ -136,7 +128,7 @@ test('H4/H1 uncertainty is visible beside claims, without hiding stale warnings 
   const ctx={frames:{H4:{valid:true,dir:1,historyEvidence:evidence},H1:{valid:true,dir:-1,historyEvidence:evidence},M15:{valid:true},M5:{valid:true}}};
   update(obs([z]),[],undefined,ctx,{fresh:true});
   const m5=cls(root,'lv-area-m5'),cardNode=card(root,'a');
-  assert.match(cls(root,'lv-area-context').textContent,/H4 Bullish · sementara.*H1 Bearish · sementara/);
+  assert.match(cls(root,'lv-area-context').textContent,/H4 Bullish sementara.*H1 Bearish sementara/);
   assert.equal(find(root,e=>e.textContent==='Arah H4/H1 sementara · Histori H1 terbatas').hidden,false);
   update(obs([z],100,[],false),[],undefined,ctx,{fresh:false});
   assert.equal(cls(root,'lv-area-warning').hidden,false);assert.equal(cls(root,'lv-area-m5'),m5);assert.equal(card(root,'a'),cardNode);
