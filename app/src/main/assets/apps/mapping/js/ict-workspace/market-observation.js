@@ -7,6 +7,16 @@ const zoneKey=z=>[z.kind,z.dir,z.formed,z.lo,z.hi].join(':');
 const dist=(z,p)=>Math.max(0,z.lo-p,p-z.hi);
 export const zoneDirectionLabel=z=>z.kind+' '+(z.dir===1?'Bullish':z.dir===-1?'Bearish':'(arah belum tersedia)');
 
+export function orderBlockEvidenceLabel(z){
+  const b=z.obBreak;
+  if(!b || b.dir!==z.dir || !Number.isFinite(b.pivotLevel))return 'Detail break belum tersedia.';
+  const d=b.descriptive,tf=b.tf||'M15',pivot=b.tier==='major'?'pivot mayor':'pivot internal';
+  if(!d)return 'OB dari break '+pivot+' '+tf+' · '+fmt(b.pivotLevel)+'.';
+  const impulse=d.displacement===true?' · displacement':d.displacement===false?' · tanpa displacement kuat':' · impuls belum terukur';
+  return d.matched?'OB dari '+d.type+' '+tf+' · '+fmt(d.level)+impulse+'.':
+    'OB dari break '+pivot+' '+tf+' · '+fmt(b.pivotLevel)+'. Event struktur terpisah: '+d.type+' '+fmt(d.level)+impulse+'.';
+}
+
 export function observationAreas(frame,m5,price,context,at,sample){
   if(!Number.isFinite(price))return [];
   const range=frame.range;
@@ -32,7 +42,7 @@ export function observationAreas(frame,m5,price,context,at,sample){
       const historyLimited=!context.frames.M15?.valid||!context.frames.M5?.valid;
       return [{...z,id:zoneKey(z),tf:'M15',status,distance,position:inZone?'Di dalam':price>z.hi?'Di atas':'Di bawah',
         touch: z.touch??tap?.t??null,recentTouch,touchFrame,inZone,location,historyLimited,
-        explanation:(z.kind==='OB'?'Candle lawan sebelum break struktur M15.':'Celah tiga candle M15.')+' '+alignment+'.'}];
+        explanation:(z.kind==='OB'?orderBlockEvidenceLabel(z):'Celah tiga candle M15.')+' '+alignment+'.'}];
     }).sort((a,b)=>a.distance-b.distance||b.formed-a.formed||a.id.localeCompare(b.id));
 }
 

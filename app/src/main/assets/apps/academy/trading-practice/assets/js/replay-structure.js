@@ -93,9 +93,9 @@ export class ReplayFrame {
       eq:(high.price+low.price)/2,formed,from:Math.min(high.time,low.time),broken:false};
   }
 
-  addZone(kind,dir,lo,hi,origin,bar,source){
+  addZone(kind,dir,lo,hi,origin,bar,source,obBreak){
     if(!(hi>lo) || this.zones.some(z=>z.kind===kind && z.lo===lo && z.hi===hi && z.dir===dir)) return;
-    this.zones.push({kind,dir,lo,hi,origin,formed:bar.t+this.sec,source,status:'Fresh'});
+    this.zones.push({kind,dir,lo,hi,origin,formed:bar.t+this.sec,source,status:'Fresh',...(obBreak?{obBreak}: {})});
   }
 
   updateZones(bar){
@@ -144,7 +144,14 @@ export class ReplayFrame {
     this.dir=dir;
     if(!origin) return;
     const ob=this.bars.findLast(b=>b.t>=origin.time-this.sec && b.t<bar.t && dir*(b.c-b.o)<0);
-    if(ob && dir*(bar.c-(dir>0?ob.h:ob.l))>0) this.addZone('OB',dir,ob.l,ob.h,ob.t,bar);
+    if(ob && dir*(bar.c-(dir>0?ob.h:ob.l))>0){
+      const tier=major?'major':'minor',closeTime=bar.t+this.sec;
+      const descriptive=this[tier]?.events?.findLast(e=>e.confirmed===closeTime&&e.dir===dir);
+      const evidence={tf:this.tf,tier,dir,closeTime,pivotTime:pivot.time,pivotLevel:pivot.price,
+        descriptive:descriptive?{type:descriptive.type,level:descriptive.level,from:descriptive.from,
+          displacement:descriptive.displacement??null,matched:descriptive.from===pivot.time&&descriptive.level===pivot.price}:null};
+      this.addZone('OB',dir,ob.l,ob.h,ob.t,bar,undefined,evidence);
+    }
   }
 
   push(bar){
