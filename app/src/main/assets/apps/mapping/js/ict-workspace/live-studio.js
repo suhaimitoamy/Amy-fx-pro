@@ -1,4 +1,4 @@
-import {observationVisit,observationLines} from './market-observation.js';
+import {observationVisit,observationLines,zoneDirectionLabel} from './market-observation.js';
 import {LiveFrames,paintStructure,zoneKey,side,price,edgeName} from './live-structure.js';
 import {resolveSyncedProfileAccount} from './lot-calculator.js';
 import {isGoldMarketOpen} from './ict-presentation.js';
@@ -153,7 +153,7 @@ export function createAreaChecksRenderer(el,focusM5,autoControl){
         const [s,details]=card.children;
         const [kind,range,state,distance]=s.children;
         const position=!Number.isFinite(obs.price)||!Number.isFinite(z.lo)||!Number.isFinite(z.hi)||z.lo>z.hi?'Posisi belum diketahui':z.lo>obs.price?'Di atas harga':z.hi<obs.price?'Di bawah harga':'Di dalam zona';
-        setText(kind,z.kind);setText(range,band(z));
+        setText(kind,zoneDirectionLabel(z));setText(range,band(z));
         setText(state,z.status+(key==='other'?' · '+position:''));
         setText(distance,Number.isFinite(obs.price)&&Number.isFinite(z.lo)&&Number.isFinite(z.hi)&&z.lo<=z.hi?'$'+price(Math.max(0,z.lo-obs.price,obs.price-z.hi)):'—');
         setText(details,[z.location,z.explanation].filter(Boolean).join(' · '));

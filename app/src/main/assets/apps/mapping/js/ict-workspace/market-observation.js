@@ -5,6 +5,7 @@ const touches=(z,b)=>b.h>=z.lo&&b.l<=z.hi;
 const inside=(z,p)=>p>=z.lo&&p<=z.hi;
 const zoneKey=z=>[z.kind,z.dir,z.formed,z.lo,z.hi].join(':');
 const dist=(z,p)=>Math.max(0,z.lo-p,p-z.hi);
+export const zoneDirectionLabel=z=>z.kind+' '+(z.dir===1?'Bullish':z.dir===-1?'Bearish':'(arah belum tersedia)');
 
 export function observationAreas(frame,m5,price,context,at,sample){
   if(!Number.isFinite(price))return [];

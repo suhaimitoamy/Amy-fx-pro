@@ -1,3 +1,4 @@
+import {zoneDirectionLabel} from './market-observation.js';
 import {normalizeBars} from './adaptive-playbook-engine.js';
 import {analyzeLiquidityMap} from './liquidity-map.js';
 import {advancePosition,trailLevel} from './map-execution.js';
@@ -129,7 +130,7 @@ export function renderMap(input,manual,newsNote){
   text('nav-area',band(z));text('nav-target',fmt(s.dol?.price));
   text('nav-invalid',z?fmt(z.dir>0?z.lo:z.hi):'—');
   text('nav-distance',z?'Jarak $'+fmt(z.distance):'');
-  text('nav-reason',z?z.kind+' · '+z.status+' · '+z.position+' · '+z.location+' · '+z.explanation:'');
+  text('nav-reason',z?zoneDirectionLabel(z)+' · '+z.status+' · '+z.position+' · '+z.location+' · '+z.explanation:'');
   $('btn-adp-alarm').hidden=true;
   $('lm-order').hidden=!pos;$('lm-stop').hidden=!pos;
   $('lm-start').hidden=$('lm-links').hidden=true;
