@@ -12,7 +12,7 @@ function fixture(host='example.test'){
   const context=vm.createContext({window:{scrollTo(){},Android:{showNotificationWithUrl:(...v)=>notices.push(v)}},
     document:{querySelector:()=>elem('refresh'),addEventListener(){},getElementById:elem,querySelectorAll(){return[]}},
     localStorage:{getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)},
-    location:{hostname:host},Date,AbortController,AbortSignal,setTimeout,clearTimeout,fetch:async url=>{calls.push(url);return response(url)},__model:model,__sources:newsSources,__intel:{loadBiquoteNews:()=>biquoteResponse()}});
+    location:{hostname:host},Date,URLSearchParams,AbortController,AbortSignal,setTimeout,clearTimeout,fetch:async url=>{calls.push(url);return response(url)},__model:model,__sources:newsSources,__intel:{loadBiquoteNews:()=>biquoteResponse()}});
   vm.runInContext(code,context);
   const run=source=>vm.runInContext(source,context);
   run("model=__model;newsSources=__sources;intel=__intel;today=model.dayKey(Date.now());paint=()=>renderNews();");
