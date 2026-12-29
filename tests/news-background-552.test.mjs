@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {validateDirectTranslation,LocalNewsTranslator,TRANSLATION_KEY} from '../app/src/main/assets/apps/market-intel/news-translation.js';
+import {validateDirectTranslation,LocalNewsTranslator,TRANSLATION_KEY,translationEligible} from '../app/src/main/assets/apps/market-intel/news-translation.js';
 const rows=fs.readFileSync('tests/fixtures/news-finance-policy.tsv','utf8').trim().split('\n').map(l=>l.split('\t'));
 for(const [original,rendered,expected] of rows)test('finance: '+original+' '+expected,()=>{
   const result=validateDirectTranslation(original,rendered);
   if(expected==='invalid')assert.equal(result,null);
   else if(expected==='polish')assert(result&&result!==rendered,result);
-  else assert.equal(result,rendered);
+  else {assert.equal(result,rendered);assert(translationEligible({source:'SM_News_24h',textOriginal:original}),original);}
 });
 test('language preference is synchronized to native client without a new model download',async()=>{
   const prefs=[];let creates=0;
@@ -29,10 +29,19 @@ test('Android foreground, FCM, fallback and original translation share a dispatc
   assert.match(dispatcher,/newsIdentityKey\(sourceKey\(source,id\),id,original\)/);
   assert.match(dispatcher,/news_notifications_enabled/);
   assert.match(dispatcher,/90\*60\*1000L/);
-  assert.match(dispatcher,/shouldNotify\(context,key/);
+  assert.match(dispatcher,/postNewsOnce\(context,key/);
+  assert.match(read('AmyFxNotificationGate.java'),/synchronized boolean postNewsOnce/);
   assert.match(read('AmyFxNotificationGate.java'),/synchronized boolean shouldNotify/);
   assert.match(local,/isModelDownloaded\(model\)/);
   assert.match(local,/withTimeoutOrNull\(5_000L\)/);
   assert.doesNotMatch(local,/downloadModelIfNeeded|https?:\/\//);
   assert.match(local,/current\.original/);
+});
+
+test('native notification waits for queue acknowledgment or allows fallback',async()=>{
+ const storage={getItem:()=>null,setItem(){}}, item={id:'123',source:'SM_News_24h',textOriginal:'Gold rises and USD falls',time:new Date().toISOString()};
+ const fail=new LocalNewsTranslator({scope:{},storage,client:{notify:async()=>{throw Error('queue failed')}}});
+ assert.equal(await fail.notify(item,'Breaking News'),false);
+ const ok=new LocalNewsTranslator({scope:{},storage,client:{notify:async()=> 'queued'}});
+ assert.equal(await ok.notify(item,'Breaking News'),true);
 });

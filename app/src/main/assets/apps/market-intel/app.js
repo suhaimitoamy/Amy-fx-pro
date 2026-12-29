@@ -692,7 +692,7 @@ function backSheet() {
 function focusNewsItem(id) {
   if (!id || !article(id)) return false;
   pendingNewsId = '';
-  if(newsSystemNotice==='Berita yang dicari tidak ada dalam 50 berita terakhir.')newsSystemNotice='';
+  if(newsSystemNotice==='Berita yang dicari tidak ada dalam 50 berita terakhir.'||newsSystemNotice==='Berita SM News yang dicari tidak ada dalam daftar terbaru.')newsSystemNotice='';
   showSheet('story',id);
   return true;
 }
@@ -893,8 +893,8 @@ function loadNews() {
           if(previousNoticeAt>0&&Number.isFinite(candidateAt)&&candidateAt>previousNoticeAt&&Date.now()-candidateAt<90*minute){
             const targetId=newsId(candidate),title=getNewsImpactLevel(candidate)==='high'?'Breaking News Penting XAU/USD':'Breaking News XAU/USD';
             const msg=candidate.text||candidate.textOriginal;
-            if(newsTranslator?.notify(candidate,title)){}
-            else if(window.Android?.showNotificationWithUrl)window.Android.showNotificationWithUrl(title,msg,newsTargetUrl(targetId));
+            if(await newsTranslator?.notify(candidate,title)){}
+            else if(window.Android?.showNotificationWithUrl)window.Android.showNotificationWithUrl(title,candidate.textOriginal||msg,newsTargetUrl(targetId));
             else if(typeof Notification!=='undefined'&&Notification.permission==='granted')new Notification(title,{body:msg,tag:`amy-news-${targetId}`});
           }
           localStorage.setItem('amyfx.biquote.news.lastNoticeAt',String(Math.max(previousNoticeAt,Number.isFinite(candidateAt)?candidateAt:Date.now())));
@@ -1014,6 +1014,10 @@ function loadSmNews() {
       smNewsOnline = true;
       smNewsCheckedAt = Date.now();
       smNewsState = prepared.length ? 'ready' : 'empty';
+      if(pendingNewsId&&/^\d+$/.test(pendingNewsId)&&!focusNewsItem(pendingNewsId)){
+        newsSystemNotice='Berita SM News yang dicari tidak ada dalam daftar terbaru.';
+        pendingNewsId='';
+      }
       if(!prepared.length)return; // Keep the last valid cache for an offline fallback.
       smNewsAt = Date.parse(data?.updated) || smNewsCheckedAt;
       persist(SM_NEWS_CACHE_KEY, { updated: data?.updated || new Date().toISOString(), fetchedAt: smNewsAt, items: prepared.slice(0, 50) });
@@ -1032,8 +1036,8 @@ function loadSmNews() {
           const targetId = newsId(candidate);
           const title = getNewsImpactLevel(candidate) === 'high' ? 'Breaking News Penting XAU/USD' : 'Breaking News XAU/USD';
           const msg = candidate.text || candidate.textOriginal;
-          if(newsTranslator?.notify(candidate,title)){}
-          else if (window.Android?.showNotificationWithUrl) window.Android.showNotificationWithUrl(title, msg, newsTargetUrl(targetId));
+          if(await newsTranslator?.notify(candidate,title)){}
+          else if (window.Android?.showNotificationWithUrl) window.Android.showNotificationWithUrl(title, candidate.textOriginal||msg, newsTargetUrl(targetId));
           else if (typeof Notification !== 'undefined' && Notification.permission === 'granted') new Notification(title, { body: msg, tag: `amy-sm-news-${targetId}` });
         }
         if (highestId > prevNoticeId) localStorage.setItem(smNoticeKey, String(highestId));

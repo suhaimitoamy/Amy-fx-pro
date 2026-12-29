@@ -1505,7 +1505,7 @@ class MainActivity : Activity() {
                     val id = if (fragment.startsWith("news=")) Uri.decode(fragment.removePrefix("news=")) else ""
                     val source = if (id.isNotBlank() && id.all { it.isDigit() }) "SM_News_24h" else if (id.isNotBlank()) "biquote" else ""
                     NewsNotificationDispatcher.enqueue(applicationContext, source, id, title, message,
-                        requiredTime = false)
+                        time = java.time.Instant.now().toString())
                     return
                 }
                 val intent = Intent(mContext, MainActivity::class.java).apply {

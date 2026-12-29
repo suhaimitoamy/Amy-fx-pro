@@ -13,7 +13,7 @@ class NewsLanguagePolicyTest {
             when(expected){
                 "invalid"->assertNull(raw,actual)
                 "polish"->{assertNotNull(raw,actual);assertNotEquals(rendered,actual)}
-                else->assertEquals(raw,rendered,actual)
+                else->{assertEquals(raw,rendered,actual);assertTrue(raw,NewsLanguagePolicy.isEnglish(original))}
             }
         }
     }

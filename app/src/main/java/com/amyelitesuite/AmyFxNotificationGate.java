@@ -80,8 +80,7 @@ public class AmyFxNotificationGate {
         SharedPreferences sp = context.getSharedPreferences(PREF, Context.MODE_PRIVATE);
         String prefKey = KEY_COOLDOWNS + ":" + safeKey(canonicalKey);
         long last = sp.getLong(prefKey, 0L);
-        long cooldown = canonicalKey.startsWith("news|") ? 24L * 60L * 60L * 1000L : DEFAULT_COOLDOWN_MS;
-        boolean allowed = last == 0L || nowMs - last >= cooldown;
+        boolean allowed = last == 0L || nowMs - last >= DEFAULT_COOLDOWN_MS;
         if (allowed) {
             sp.edit().putLong(prefKey, nowMs).commit();
         }
@@ -100,6 +99,18 @@ public class AmyFxNotificationGate {
         if (canonicalKey.isEmpty()) return;
         SharedPreferences sp = context.getSharedPreferences(PREF, Context.MODE_PRIVATE);
         sp.edit().putLong(KEY_COOLDOWNS + ":" + safeKey(canonicalKey), nowMs).apply();
+    }
+
+    public static synchronized boolean postNewsOnce(Context context, String gateKey, long nowMs, Runnable post) {
+        String key = canonicalKey(gateKey);
+        if (!key.startsWith("news|") && !key.startsWith("news_content|")) return false;
+        SharedPreferences prefs = context.getSharedPreferences(PREF, Context.MODE_PRIVATE);
+        String prefKey = KEY_COOLDOWNS + ":" + safeKey(key);
+        long last = prefs.getLong(prefKey, 0L);
+        if (last > 0L && nowMs - last < 24L * 60L * 60L * 1000L) return false;
+        post.run(); // A thrown posting error leaves the key unconsumed.
+        prefs.edit().putLong(prefKey, nowMs).commit();
+        return true;
     }
 
     public static String newsIdentityKey(String source, String id, String original) {

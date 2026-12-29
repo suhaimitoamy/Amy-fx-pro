@@ -2,7 +2,7 @@ package com.amyelitesuite
 
 object NewsLanguagePolicy {
     private fun rx(s:String)=Regex(s,RegexOption.IGNORE_CASE)
-    private val english=rx("\\b(the|and|are|has|have|is|was|were|will|would|could|may|might|said|says|with|from|for|to|on|in|not|after|before|while|of|over|by|reports?|rises?|falls?|cuts?|raises?|prices?|crude|natural gas|gasoline|forecast|revised)\\b")
+    private val english=rx("\\b(the|and|are|has|have|is|was|were|will|would|could|may|might|said|says|with|from|for|to|on|in|not|after|before|while|of|over|by|reports?|rises?|falls?|cuts?|raises?|prices?|crude|natural gas|gasoline|forecast|revised|vs|less|more|hawkish|dovish|core CPI)\\b")
     private val indonesian=rx("\\b(yang|dan|atau|dengan|untuk|dari|pada|dalam|oleh|ke|di|akan|telah|sudah|tidak|bukan|belum|menjadi|karena|setelah|sebelum|ketika|menurut|naik|turun|harga|minyak|emas|pasar|dolar|negara|pemerintah|mungkin|prakiraan|revisi|bensin|dibanding|dibandingkan|inti)\\b")
     private val financial=rx("\\b(?:XAU/?USD|EUR/?USD|GBP/?USD|USD/?JPY|CPI|FOMC|NFP|PCE|PPI|GDP|PMI|DXY|JPY|EUR|USD|GBP|AUD|CAD|CHF|FED|Treasury|SOFR|OPEC|WTI|Brent|S&P\\s?500|NASDAQ|Dow Jones)\\b|[+−-]?\\s?[\$€£¥]?[+−-]?\\d+(?:[.,:/]\\d+)*(?:\\s?(?:%|bps?\\b|basis points?\\b|percentage points?\\b|percent\\b|[KMBT]\\b|million\\b|billion\\b|trillion\\b))?")
     private val enSemantic=listOf(
@@ -50,6 +50,27 @@ object NewsLanguagePolicy {
         rx("\\bhawkish\\b") to rx("\\bhawkish\\b"),
         rx("\\bdovish\\b") to rx("\\bdovish\\b")
     )
+    private val enSubjects=listOf(
+        "wti" to rx("\\bWTI(?: crude(?: oil)?)?\\b"), "brent" to rx("\\bBrent(?: crude(?: oil)?)?\\b"),
+        "gas" to rx("\\bnatural gas\\b"), "gasoline" to rx("\\bgasoline\\b"),
+        "gold" to rx("\\bgold\\b"), "oil" to rx("\\b(?:crude oil|oil prices?|oil)\\b"),
+        "core-cpi" to rx("\\bcore CPI\\b"), "cpi" to rx("\\bCPI\\b"),
+        "less-hawkish" to rx("\\bless hawkish\\b"), "more-hawkish" to rx("\\bmore hawkish\\b"),
+        "less-dovish" to rx("\\bless dovish\\b"), "more-dovish" to rx("\\bmore dovish\\b")
+    )
+    private val idSubjects=listOf(
+        "wti" to rx("\\b(?:minyak mentah WTI|WTI(?: minyak mentah)?)\\b"), "brent" to rx("\\b(?:minyak mentah Brent|Brent(?: minyak mentah)?)\\b"),
+        "gas" to rx("\\bgas alam\\b"), "gasoline" to rx("\\bbensin\\b"),
+        "gold" to rx("\\bemas\\b"), "oil" to rx("\\b(?:harga minyak(?: mentah)?|minyak mentah|minyak)\\b"),
+        "core-cpi" to rx("\\b(?:Core CPI|CPI inti)\\b"), "cpi" to rx("\\bCPI\\b"),
+        "less-hawkish" to rx("\\bkurang hawkish\\b"), "more-hawkish" to rx("\\blebih hawkish\\b"),
+        "less-dovish" to rx("\\bkurang dovish\\b"), "more-dovish" to rx("\\blebih dovish\\b")
+    )
+    fun preservesSubjects(original:String,translated:String):Boolean {
+        val a=signature(original,enSubjects+enSemantic.filter{it.first in listOf("up","down","neg","flat")})
+        val b=signature(translated,idSubjects+idSemantic.filter{it.first in listOf("up","down","neg","flat")})
+        return a==b
+    }
     fun validate(original:String,candidate:String):String? {
         var text=candidate.trim()
         if(text.isBlank()||text==original.trim()||text.length>1200||text.any{it.code<32&&it!='\n'&&it!='\t'})return null
@@ -60,7 +81,7 @@ object NewsLanguagePolicy {
         if(rx("\\boil\\b|\\b(?:WTI|Brent) crude\\b").containsMatchIn(original)&&!rx("\\bcooking oil\\b").containsMatchIn(original)&&rx("\\bminyak goreng\\b").containsMatchIn(text))return null
         if(terms.any{(from,to)->from.containsMatchIn(original)&&!to.containsMatchIn(text)})return null
         if(financial.findAll(original).map{it.value.trimStart()}.toList()!=financial.findAll(text).map{it.value.trimStart()}.toList())return null
-        if(signature(original,enSemantic)!=signature(text,idSemantic))return null
+        if(signature(original,enSemantic)!=signature(text,idSemantic)||!preservesSubjects(original,text))return null
         if(!indonesian.containsMatchIn(text))return null
         return text
     }
@@ -68,6 +89,6 @@ object NewsLanguagePolicy {
         if(text.length<=max)return text
         val clip=text.take(max-1)
         val end=Regex("[.!?](?=\\s)|\\n").findAll(clip).lastOrNull()?.range?.last?:-1
-        return if(end>=max/2)clip.take(end+1).trim() else clip.substringBeforeLast(' ',clip).trimEnd()+"…"
+        return if(end>=max/2)clip.take(end+1).trim() else "Berita lengkap tersedia. Ketuk untuk membaca."
     }
 }

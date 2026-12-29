@@ -46,9 +46,16 @@ class NewsSyncWorker(
 
             for (index in 0 until items.length()) {
                 val item = items.optJSONObject(index) ?: continue
-                val numericId = item.optString("id").toLongOrNull() ?: 0L
+                val numericId = item.optString("id").toLongOrNull()?.takeIf { it > 0 } ?: continue
+                val itemSource=item.optString("source").ifBlank { payload.optString("source") }
+                if (NewsNotificationDispatcher.sourceKey(itemSource,numericId.toString())!="sm") continue
+                val original=item.optString("textOriginal").trim().ifBlank { item.optString("text").trim() }
+                if (!NewsNotificationDispatcher.validOriginal(original)) continue
+                val time=runCatching{java.time.Instant.parse(item.optString("time")).toEpochMilli()}.getOrNull()?:continue
+                val now=System.currentTimeMillis()
+                if (time>now) continue
                 if (numericId > highestId) highestId = numericId
-                if (isNewsRelevant(item)) {
+                if (NewsNotificationDispatcher.fresh(item.optString("time"),now) && isNewsRelevant(item)) {
                     if (latestRelevant == null || numericId > latestRelevantId) {
                         latestRelevant = item
                         latestRelevantId = numericId
@@ -74,8 +81,9 @@ class NewsSyncWorker(
                     NewsNotificationDispatcher.fresh(latestRelevant.optString("time"))) {
                     val title = if (latestRelevant.optString("impact").equals("high", true))
                         "🚨 Breaking News Penting XAU/USD" else "📰 Breaking News XAU/USD"
-                    NewsNotificationDispatcher.dispatch(applicationContext, "SM_News_24h", latestRelevantId.toString(),
+                    val outcome=NewsNotificationDispatcher.dispatch(applicationContext, "SM_News_24h", latestRelevantId.toString(),
                         title, original, feed, latestRelevant.optString("language"), latestRelevant.optString("time"))
+                    if(outcome==NewsNotificationDispatcher.Outcome.RETRY)return@withContext Result.retry()
                 }
             }
 

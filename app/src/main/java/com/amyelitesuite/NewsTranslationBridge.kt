@@ -72,8 +72,8 @@ class NewsTranslationBridge(private val activity: Activity, private val view: We
                         tell(false, "Berita tidak valid.")
                     } else {
                         NewsNotificationDispatcher.enqueue(activity.applicationContext,source,newsId,payload.optString("title").take(120),
-                            original,payload.optString("feed"),payload.optString("language"),payload.optString("time"))
-                        tell(true,"queued")
+                            original,payload.optString("feed"),payload.optString("language"),payload.optString("time"),
+                            onQueued={queued->tell(queued,if(queued)"queued" else "Notifikasi belum dapat dijadwalkan.")})
                     }
                 }
                 "prepare" -> prepare(::tell)

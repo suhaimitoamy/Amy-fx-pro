@@ -11,14 +11,15 @@ const read=(storage,key)=>{try{return JSON.parse(storage?.getItem(key)||'null');
 const write=(storage,key,value)=>{try{storage?.setItem(key,JSON.stringify(value));}catch{}};
 const stableOriginal=item=>String(item?.textOriginal||item?.text||'').trim();
 export const isSmNews=item=>['SM_News_24h','telegram'].includes(item?.source);
-const EN_WORDS=/\b(?:the|and|are|has|have|had|is|was|were|will|would|could|said|says|that|this|with|from|into|for|of|to|on|in|not|after|before|while|over|by|against|about|according|reports?|announces?|rejects?|plans?|warns?|calls?|rises?|falls?|surges?|cuts?|raises?|amid|as|at|its|their|he|she|it|we|they|must|no)\b/gi;
-const ID_WORDS=/\b(?:yang|dan|atau|dengan|untuk|dari|pada|dalam|oleh|ke|di|akan|telah|sudah|tidak|belum|bahwa|karena|setelah|sebelum|ketika|saat|menurut|mengatakan|menyatakan|melaporkan|mengumumkan|menolak|rencana|naik|turun|harga|emas|pasar|dolar|negara|pemerintah|terhadap|meminta|peringatan|memperingatkan|mencapai|mengenai|adalah|ini|itu|terbaru|lebih|jika|kemudian|mereka|kami|kita|bisa|juga|masih|tanpa)\b/gi;
+const EN_WORDS=/\b(?:the|and|are|has|have|had|is|was|were|will|would|could|said|says|that|this|with|from|into|for|of|to|on|in|not|after|before|while|over|by|against|about|according|reports?|announces?|rejects?|plans?|warns?|calls?|rises?|falls?|surges?|cuts?|raises?|amid|as|at|its|their|he|she|it|we|they|must|no|vs|less|more|hawkish|dovish|core CPI|crude|natural gas|gasoline|forecast|revised)\b/gi;
+const ID_WORDS=/\b(?:yang|dan|atau|dengan|untuk|dari|pada|dalam|oleh|ke|di|akan|telah|sudah|tidak|belum|bahwa|karena|setelah|sebelum|ketika|saat|menurut|mengatakan|menyatakan|melaporkan|mengumumkan|menolak|rencana|naik|turun|harga|emas|pasar|dolar|negara|pemerintah|terhadap|meminta|peringatan|memperingatkan|mencapai|mengenai|adalah|ini|itu|terbaru|lebih|jika|kemudian|mereka|kami|kita|bisa|juga|masih|tanpa|minyak|bensin|mungkin|prakiraan|revisi|direvisi|dibanding|dibandingkan|inti|kurang|menjadi)\b/gi;
+const isSharedTechnicalWord=word=>/^(?:hawkish|dovish|core CPI|vs)$/i.test(word);
 function smLanguage(text){
   const value=String(text||'');
   const english=value.match(EN_WORDS)||[],id=(value.match(ID_WORDS)||[]).length;
   if(english.length>=2&&id===0)return 'en';
   // AS is the Indonesian abbreviation for Amerika Serikat, not the English conjunction.
-  if(id>=2&&english.every(word=>word==='AS'))return 'id';
+  if(id>=2&&english.every(word=>word==='AS'||isSharedTechnicalWord(word)))return 'id';
   return '';
 }
 // Edition is a request preference, not the language of the publisher's title.
@@ -31,7 +32,7 @@ export function originalNewsLanguage(item){
   if(detected==='en')return 'en';
   if(detected==='id')return declared==='en'?'und':'id';
   const idCount=(original.match(ID_WORDS)||[]).length;
-  const enCount=(original.match(EN_WORDS)||[]).filter(word=>!(idCount&&word==='AS')).length;
+  const enCount=(original.match(EN_WORDS)||[]).filter(word=>!(idCount&&(word==='AS'||isSharedTechnicalWord(word)))).length;
   if((idCount&&enCount)||(declared==='id'&&enCount)||(declared==='en'&&idCount))return 'und';
   return declared||'und';
 }
@@ -82,8 +83,8 @@ const SEMANTICS={
     ['compare',/\b(?:vs|dibandingkan|dibanding|daripada)\b/gi]
   ]
 };
-function semanticSignature(text,lang){
-  const matches=SEMANTICS[lang].flatMap(([kind,pattern])=>[...text.matchAll(pattern)].map(m=>({kind,index:m.index,end:m.index+m[0].length})));
+function semanticSignature(text,lang,patterns=SEMANTICS[lang]){
+  const matches=patterns.flatMap(([kind,pattern])=>[...text.matchAll(pattern)].map(m=>({kind,index:m.index,end:m.index+m[0].length})));
   // Prefer a longer phrase over its overlapping single words (tidak berubah).
   matches.sort((a,b)=>a.index-b.index||b.end-a.end);
   const tokens=[];let end=-1;
@@ -114,11 +115,32 @@ export function polishFinancialTranslation(original,result){
   if(GLOSSARY.some(([source,target])=>source.test(original)&&!target.test(text)))return null;
   return text;
 }
+const SUBJECTS={
+  en:[
+    ['wti',/\bWTI(?: crude(?: oil)?)?\b/gi],['brent',/\bBrent(?: crude(?: oil)?)?\b/gi],
+    ['gas',/\bnatural gas\b/gi],['gasoline',/\bgasoline\b/gi],['gold',/\bgold\b/gi],['oil',/\b(?:crude oil|oil prices?|oil)\b/gi],
+    ['core-cpi',/\bcore CPI\b/gi],['cpi',/\bCPI\b/gi],
+    ['less-hawkish',/\bless hawkish\b/gi],['more-hawkish',/\bmore hawkish\b/gi],
+    ['less-dovish',/\bless dovish\b/gi],['more-dovish',/\bmore dovish\b/gi]
+  ],
+  id:[
+    ['wti',/\b(?:minyak mentah WTI|WTI(?: minyak mentah)?)\b/gi],['brent',/\b(?:minyak mentah Brent|Brent(?: minyak mentah)?)\b/gi],
+    ['gas',/\bgas alam\b/gi],['gasoline',/\bbensin\b/gi],['gold',/\bemas\b/gi],['oil',/\b(?:harga minyak(?: mentah)?|minyak mentah|minyak)\b/gi],
+    ['core-cpi',/\b(?:Core CPI|CPI inti)\b/gi],['cpi',/\bCPI\b/gi],
+    ['less-hawkish',/\bkurang hawkish\b/gi],['more-hawkish',/\blebih hawkish\b/gi],
+    ['less-dovish',/\bkurang dovish\b/gi],['more-dovish',/\blebih dovish\b/gi]
+  ]
+};
+export function preservesSubjects(original,translated){
+  const patterns=lang=>[...SUBJECTS[lang],...SEMANTICS[lang].filter(([kind])=>['up','down','neg','flat'].includes(kind))];
+  const a=semanticSignature(original,'en',patterns('en')),b=semanticSignature(translated,'id',patterns('id'));
+  return a.length===b.length&&a.every((kind,i)=>kind===b[i]);
+}
 export function validateDirectTranslation(original,result){
   const text=polishFinancialTranslation(original,result);if(!text)return null;
   const before=financialParts(original),after=financialParts(text);
   if(before.length!==after.length||before.some((v,i)=>v.value!==after[i].value))return null;
-  return preservesKnownDirection(original,text)?text:null;
+  return preservesKnownDirection(original,text)&&preservesSubjects(original,text)?text:null;
 }
 function segmentsFor(original){
   const tokens=financialParts(original);if(!tokens.length)return null;
@@ -220,10 +242,10 @@ export class LocalNewsTranslator {
   }
   setPreference(patch){this.preference={...this.preference,...patch};saveTranslationPreference(this.preference,this.storage);this.syncNativePreference();}
   syncNativePreference(){this.client?.preference?.(this.preference)?.catch(()=>{});}
-  notify(item,title){
+  async notify(item,title){
     if(!this.client?.notify)return false;
-    this.client.notify({source:item.source,newsId:String(item.id||''),title,original:stableOriginal(item),feed:item.feedText||item.text||'',language:item.language||'',time:item.time||''}).catch(()=>{});
-    return true;
+    try{return await this.client.notify({source:item.source,newsId:String(item.id||''),title,original:stableOriginal(item),feed:item.feedText||item.text||'',language:item.language||'',time:item.time||''})==='queued';}
+    catch{return false;}
   }
   cached(item){
     if(this.preference.original||!translationEligible(item))return null;
