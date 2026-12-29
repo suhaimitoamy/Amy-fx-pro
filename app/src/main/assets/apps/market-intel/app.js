@@ -668,13 +668,8 @@ function storySheet(item) {
   if (headline.length > 115) {
     lines.unshift(headline);
   }
-  const context = computeCompass();
   return `<h3 lang="${newsDisplayLang(item)}">${escapeHtml(headline.length > 115 ? truncate(headline,95) : headline)}</h3><p>${icon('clock')} ${dateLine(item.time)}</p>
     ${lines.map(line => `<p>${escapeHtml(line)}</p>`).join('')}
-    <p class="mi-news-provenance">${escapeHtml(newsSourceName(item))} · ${escapeHtml(newsDisplayLanguage(item))} ${newsBrand(item,true)}</p>
-    <h4>Konteks XAU/USD sekarang</h4><p>${reasoning(context)}</p>
-    ${item.textOriginal && item.textOriginal !== newsDisplayText(item) ? `<details><summary>Lihat teks asli</summary><p>${escapeHtml(item.textOriginal)}</p></details>` : ''}
-    ${item.link ? `<a class="mi-row" href="${escapeHtml(item.link)}" rel="noopener noreferrer" aria-label="Buka artikel">Baca sumber asli ${icon('external')}</a>` : ''}
     ${ev ? primary('event', `${ev.title} · ${dateLine(ev.date)}`, ev.id,'calendar') : primary('compass', 'Buka Kompas')}`;
 }
 
