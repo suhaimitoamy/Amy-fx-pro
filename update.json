@@ -1,19 +1,19 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.547/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.548/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Daftar Berita lebih ringkas: baris sumber dan bahasa berulang di bawah judul dihilangkan; identitas sumber dan pengaturan tetap tersedia. Badge Google Translate hanya muncul bila diperlukan. Tidak mengubah sumber, penerjemahan, atau pengambilan berita."
+    "Kompas dan ringkasan Beranda menampilkan referensi DXY, Gold dan Silver indikatif langsung dari Biquote serta US10Y harian resmi OFR tanpa Vercel. Perubahan D1 UTC ditandai referensi, VIX belum tersedia, dan skor makro tetap tidak dihitung sampai sumber pembanding valid; Mapping serta data jurnal tidak diubah."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.547/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.548/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950547,
-  "latest_version_name": "2.0.0-pro.547",
+  "latest_version_code": 950548,
+  "latest_version_name": "2.0.0-pro.548",
   "mandatory": false,
   "releaseDate": "2026-12-29",
   "release_notes": [
-    "Daftar Berita lebih ringkas: baris sumber dan bahasa berulang di bawah judul dihilangkan; identitas sumber dan pengaturan tetap tersedia. Badge Google Translate hanya muncul bila diperlukan. Tidak mengubah sumber, penerjemahan, atau pengambilan berita."
+    "Kompas dan ringkasan Beranda menampilkan referensi DXY, Gold dan Silver indikatif langsung dari Biquote serta US10Y harian resmi OFR tanpa Vercel. Perubahan D1 UTC ditandai referensi, VIX belum tersedia, dan skor makro tetap tidak dihitung sampai sumber pembanding valid; Mapping serta data jurnal tidak diubah."
   ],
-  "version": "2.0.0-pro.547",
-  "versionCode": 950547,
-  "sha256": "3aed7dd090798e5e74f2dffd459e12f5f85ffee39d72ea1483f05f60bc07e541"
+  "version": "2.0.0-pro.548",
+  "versionCode": 950548,
+  "sha256": "444cd8a1f4cbea173a0171f45b1a69f032a1465e6c82bcf8a5fdbbc3feccde13"
 }
