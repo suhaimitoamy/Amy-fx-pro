@@ -605,7 +605,9 @@ test('Phone & Web/API retire automatic setups while retaining Mapping history an
   assert.match(dashSrc,/renderMap\(/);
   assert.match(dashSrc,/bindMapScreen/);
   const workerSrc=fs.readFileSync('app/src/main/java/com/amyelitesuite/GoldWatchService.kt','utf8');
-  assert.match(workerSrc,/PriceAlertNativeEvaluator/);
+  assert.match(workerSrc,/PriceAlertSyncWorker\.reconcile/);
+  const priceWorkerSrc=fs.readFileSync('app/src/main/java/com/amyelitesuite/PriceAlertSyncWorker.kt','utf8');
+  assert.match(priceWorkerSrc,/PriceAlertNativeEvaluator\.evaluate/);
   assert.match(workerSrc,/remove\("pending"\)/);
   assert.doesNotMatch(workerSrc,/WAIT_RETRACEMENT|ENTRY_READY/);
   const gateSrc=fs.readFileSync('app/src/main/java/com/amyelitesuite/AmyFxNotificationGate.java','utf8');
