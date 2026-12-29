@@ -836,6 +836,30 @@ class MainActivity : Activity() {
     inner class WebAppInterface(private val mContext: Context) {
         private var backgroundVideoTransfer: BackgroundVideoTransferSession? = null
 
+        private var lastCalendarShareAt = -1000L
+
+        @JavascriptInterface
+        fun shareCalendarText(text: String) {
+            this@MainActivity.runOnUiThread {
+                val page = webView.url?.substringBefore('#')?.substringBefore('?')
+                if (!amyForeground || !amyLocalPage() || page != "${APP_ASSET_PREFIX}apps/market-intel/index.html" ||
+                    text.isBlank() || text.length > 2000 || !text.startsWith("AMY FX PRO | Kalender Ekonomi\n")) return@runOnUiThread
+                val now = SystemClock.elapsedRealtime()
+                if (now - lastCalendarShareAt < 1000L) return@runOnUiThread
+                lastCalendarShareAt = now
+                try {
+                    val intent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, text)
+                    }
+                    startActivity(Intent.createChooser(intent, "Bagikan agenda"))
+                } catch (_: Exception) {
+                    Toast.makeText(mContext, "Gagal membuka pilihan berbagi. Coba Salin teks.", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+
+
         @JavascriptInterface
         fun amyStartDictation(id: String) {
             this@MainActivity.runOnUiThread {

@@ -316,7 +316,8 @@ const panels = ['news', 'calendar', 'sentiment'];
 const scrollOffsets = {};
 const inflight = new Map();
 const lastAttempt = {};
-let model, intel, macro, kompas, selectedDay, today, queued, openSheet, timer;
+let model, intel, calendarShare, macro, kompas, selectedDay, today, queued, openSheet, timer;
+let calendarShareBusy = false;
 let saved = [], read = [], lastSync = 0, calendarAt = 0, newsOnline = false, calendarPending = true;
 let showHistory = false, lastLockRow = '';
 const sheetTrail = [];
@@ -332,6 +333,7 @@ const icons = {
   sliders: 'M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10M7 6a2 2 0 1 1 4 0 2 2 0 1 1-4 0Zm6 6a2 2 0 1 1 4 0 2 2 0 1 1-4 0ZM7 18a2 2 0 1 1 4 0 2 2 0 1 1-4 0Z',
   chart: 'M3 11h3v7H3zM4.5 8v3m0 7v3M10 6h3v8h-3zM11.5 3v3m0 8v3M17 9h3v8h-3zM18.5 6v3m0 8v3',
   external: 'M14 4h6v6M20 4l-9 9m-1-8H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5',
+  share: 'M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm12 7a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM8.5 10.5l7-4M8.5 13.5l7 4',
   diamond: 'm12 3 9 9-9 9-9-9Z'
 };
 const icon = (name, filled = false) => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[name]}"/></svg>`;
@@ -647,6 +649,10 @@ function eventSheet(ev) {
     ${analysis?.isReleased && analysis.scenarioDesc && diff && diff !== 'Sesuai Forecast' ? `<h4>Konteks XAU/USD</h4><p>${escapeHtml(model.terms(analysis.scenarioDesc))}</p>` : ''}
     ${lock ? `<div class="mi-lock">${icon('lock')} News Lock · ${lockRange(ev)}</div>` : ''}
     <small>${ev.source === 'biquote' ? 'Kalender ekonomi · Biquote' : ev.source === 'telegram_news_feed' ? 'Jadwal tentatif dari feed berita' : 'Kalender ekonomi tersimpan'}${isCalendarLive ? '' : ' · Belum terverifikasi'}</small>
+    ${calendarShare && currentTab === 'calendar' && ev.source === 'biquote' && ev.providerReleaseId ? `
+      ${primary('share-calendar','Bagikan agenda',ev.id,'share')}
+      <button type="button" class="mi-link" ${attr('copy-calendar',ev.id)}>Salin teks</button>
+      <p id="mi-calendar-share-status" role="status">Pilih WhatsApp, grup, lalu tekan Kirim.</p>` : ''}
     ${primary('compass','Buka Kompas','', 'chart')}`;
 }
 
@@ -745,6 +751,11 @@ function showSheet(type, id) {
   renderSheet(true);
   if (item) translateVisibleNews(item);
   if (['story','factor','basis'].includes(type)) refresh();
+  if (type === 'event' && currentTab === 'calendar') {
+    const now = Date.now();
+    const near = calendarEvents.some(ev => ev.country === 'USD' && ev.impact === 'high' && ev.timeMode === 'exact' && Math.abs(Date.parse(ev.date) - now) <= 30 * minute);
+    if (now - (lastAttempt.calendar || 0) >= (near || !isCalendarLive ? minute : 15 * minute)) loadCalendar();
+  }
 }
 
 function closeSheet() {
@@ -806,6 +817,29 @@ function activateTab(tab) {
   refresh();
 }
 
+async function handleCalendarShare(id, copy = false) {
+  if (!calendarShare || calendarShareBusy || currentTab !== 'calendar' || openSheet?.type !== 'event' || openSheet.id !== id) return;
+  const notice = message => {
+    const status = byId('mi-calendar-share-status');
+    if (status) status.textContent = message;
+    if (typeof window.AmyPlatform?.toast === 'function') window.AmyPlatform.toast(message);
+    else if (typeof window.Android?.showAppToast === 'function') window.Android.showAppToast(message);
+  };
+  const text = calendarShare.calendarShareText(eventById(id), intel.readBiquoteCalendar(localStorage), Date.now(), intel.calendarVerified);
+  if (!text) { notice('Agenda sudah berubah. Buka kembali kalender.'); return; }
+  calendarShareBusy = true;
+  try {
+    if (copy) {
+      notice(await calendarShare.copyCalendarText(text) ? 'Teks disalin. Tempel di WhatsApp.' : 'Gagal menyalin. Coba Bagikan agenda.');
+    } else {
+      const result = await calendarShare.shareCalendarText(text);
+      if (result === 'copied') notice('Teks disalin. Tempel di WhatsApp.');
+      if (result === 'unavailable') notice('Tidak dapat membuka pilihan berbagi. Coba Salin teks.');
+    }
+  } catch (_) { notice('Tidak dapat berbagi. Coba Salin teks.'); }
+  finally { calendarShareBusy = false; }
+}
+
 function bind() {
   document.querySelectorAll('[data-icon]').forEach(btn => { btn.innerHTML = icon(btn.dataset.icon); });
   window.__amyfxPageBackHandler = backSheet;
@@ -860,6 +894,8 @@ function bind() {
         }
         break;
       }
+      case 'share-calendar': handleCalendarShare(value); break;
+      case 'copy-calendar': handleCalendarShare(value,true); break;
       case 'close': closeSheet(); break;
       case 'agenda': activateTab('calendar'); break;
       case 'compass': activateTab('sentiment'); break;
@@ -1167,7 +1203,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     [model,intel] = await Promise.all([import('./intel-model.js'),import('../shared/biquote-intel.js')]);
     // Optional modules cannot prevent the released Biquote news/calendar from
     // mounting if one asset is unavailable during a PWA cache transition.
-    const extensions=await Promise.allSettled([import('./news-sources.js'),import('./news-translation.js')]);
+    const extensions=await Promise.allSettled([import('./news-sources.js'),import('./news-translation.js'),import('./calendar-share.js')]);
+    calendarShare=extensions[2].status==='fulfilled'?extensions[2].value:null;
     newsSources=extensions[0].status==='fulfilled'?extensions[0].value:null;
     translationTools=extensions[1].status==='fulfilled'?extensions[1].value:null;
     if(translationTools)try{newsTranslator=new translationTools.LocalNewsTranslator();}catch{}

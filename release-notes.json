@@ -1,4 +1,7 @@
 {
+  "2.0.0-pro.545": [
+    "Detail Kalender ekonomi menyediakan Bagikan agenda dan Salin teks. Ringkasan satu event berisi waktu WITA, Actual jika tersedia, Forecast, Previous, sumber serta status kesegaran. Pengguna memilih aplikasi dan tujuan sendiri; tidak ada pesan otomatis atau layanan berbayar."
+  ],
   "2.0.0-pro.544": [
     "Chart tidak otomatis membuka panel Mapping Live atau berpindah M5 saat pertama dibuka dalam area potensi. Auto M5 tetap bekerja untuk sentuhan zona baru yang terbukti oleh harga live; observasi, reaksi M5, dan tombol Lihat M5 tetap tersedia."
   ],
