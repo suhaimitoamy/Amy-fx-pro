@@ -13,7 +13,13 @@ internal object ReplayRefreshPolicy {
         "/assets/apps/mapping/legacy-index.html"
     )
 
-    fun blocksPullToRefresh(url: String?): Boolean {
+    fun isHome(url: String?): Boolean {
+        val uri = runCatching { URI(url ?: return false).normalize() }.getOrNull() ?: return false
+        return uri.scheme == "https" && uri.host == "appassets.androidplatform.net" && uri.path == "/assets/index.html"
+    }
+
+    fun blocksPullToRefresh(url: String?, homeFullscreen: Boolean = false): Boolean {
+        if (homeFullscreen && isHome(url)) return true
         if (url.isNullOrBlank()) return false
         val path = runCatching { URI(url).normalize().path }.getOrNull() ?: return false
         return BLOCKED_PATHS.contains(path) || path.contains("trading-practice")

@@ -22,6 +22,16 @@ class ReplayRefreshPolicyTest {
         assertFalse(ReplayRefreshPolicy.blocksPullToRefresh(base + "other/candle-replay.html"))
     }
 
+    @Test fun homeFullscreenOwnsSwipesWithoutDisablingNormalHomeOrOtherRoutes() {
+        val home = base + "index.html"
+        assertTrue(ReplayRefreshPolicy.blocksPullToRefresh(home, true))
+        assertTrue(ReplayRefreshPolicy.blocksPullToRefresh(home + "#section", true))
+        assertFalse(ReplayRefreshPolicy.blocksPullToRefresh(home, false))
+        assertFalse(ReplayRefreshPolicy.blocksPullToRefresh(base + "apps/academy/index.html", true))
+        assertFalse(ReplayRefreshPolicy.blocksPullToRefresh("https://example.com/assets/index.html", true))
+        assertTrue(ReplayRefreshPolicy.blocksPullToRefresh(replay, false))
+    }
+
     @Test fun missingOrMalformedUrlDoesNotCrashNavigation() {
         assertFalse(ReplayRefreshPolicy.blocksPullToRefresh(null))
         assertFalse(ReplayRefreshPolicy.blocksPullToRefresh(""))

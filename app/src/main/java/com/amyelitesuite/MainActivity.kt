@@ -81,6 +81,8 @@ class MainActivity : Activity() {
     private lateinit var assetLoader: WebViewAssetLoader
     private lateinit var swipeRefreshLayout: SwipeRefreshLayout
     private var refreshPageUrl: String? = null
+    private var homeChartFullscreen = false
+    private var jsRefreshEnabled = true
     private lateinit var rootLayout: FrameLayout
     private lateinit var permissionGate: LinearLayout
     private lateinit var batteryStatusText: TextView
@@ -280,6 +282,8 @@ class MainActivity : Activity() {
 
             override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
                 super.onPageStarted(view, url, favicon)
+                homeChartFullscreen = false
+                jsRefreshEnabled = true
                 updateRefreshPolicy(url)
             }
 
@@ -598,12 +602,12 @@ class MainActivity : Activity() {
     }
 
     private fun isReplayRefreshBlocked(): Boolean =
-        ReplayRefreshPolicy.blocksPullToRefresh(refreshPageUrl) ||
-            ReplayRefreshPolicy.blocksPullToRefresh(webView.url)
+        ReplayRefreshPolicy.blocksPullToRefresh(refreshPageUrl, homeChartFullscreen) ||
+            ReplayRefreshPolicy.blocksPullToRefresh(webView.url, homeChartFullscreen)
 
     private fun updateRefreshPolicy(url: String? = refreshPageUrl) {
         refreshPageUrl = url
-        val enabled = !ReplayRefreshPolicy.blocksPullToRefresh(url)
+        val enabled = jsRefreshEnabled && !ReplayRefreshPolicy.blocksPullToRefresh(url, homeChartFullscreen)
         swipeRefreshLayout.isEnabled = enabled
         if (!enabled) swipeRefreshLayout.isRefreshing = false
     }
@@ -1143,7 +1147,18 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun setSwipeRefreshEnabled(enabled: Boolean) {
             (mContext as Activity).runOnUiThread {
-                this@MainActivity.swipeRefreshLayout.isEnabled = enabled
+                this@MainActivity.jsRefreshEnabled = enabled
+                this@MainActivity.updateRefreshPolicy()
+            }
+        }
+
+        @JavascriptInterface
+        fun setHomeChartFullscreen(active: Boolean) {
+            (mContext as Activity).runOnUiThread {
+                val activity = this@MainActivity
+                if (!ReplayRefreshPolicy.isHome(activity.webView.url)) return@runOnUiThread
+                activity.homeChartFullscreen = active
+                activity.updateRefreshPolicy()
             }
         }
 

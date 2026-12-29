@@ -24,7 +24,7 @@
 #home-chart-error{color:#ef4444}
 
 /* Fullscreen mode for Beranda Peta Harga */
-body.home-chart-fullscreen {
+html.home-chart-fullscreen, body.home-chart-fullscreen {
   overflow: hidden !important;
   overscroll-behavior: none !important;
 }

@@ -39,6 +39,8 @@ function mountHomeFullscreen(panel, view, drawingTool) {
       panel.removeAttribute('aria-modal');
     }
     document.body.classList.toggle('home-chart-fullscreen', enabled);
+    document.documentElement?.classList.toggle('home-chart-fullscreen',enabled);
+    try{window.Android?.setHomeChartFullscreen?.(enabled);}catch(_){}
     panel.classList.toggle('is-fullscreen', enabled);
     button.classList.toggle('is-exit', enabled);
     button.innerHTML = enabled
