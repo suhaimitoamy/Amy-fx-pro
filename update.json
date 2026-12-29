@@ -1,19 +1,23 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.549/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.550/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Kaca pembesar saat menempatkan garis tren atau menggeser titik alat gambar di Chart melalui layar sentuh, agar wick lebih mudah dilihat dan posisi garis lebih presisi. Tidak mengubah mesin Mapping, Replay atau Beranda."
+    "Chart: hitung mundur candle di dekat harga ketika ruang cukup, dengan timer cadangan; navigasi M5 hanya atas pilihan pengguna tanpa mengganggu gambar.",
+    "Area Potensi: arah OB/FVG, bukti break pembentukan OB, prioritas pengamatan sesuai konteks, dan panel lebih ringkas tanpa riwayat yang berulang. Tidak ada sinyal masuk baru.",
+    "Peta Harga fullscreen Android: gestur chart tidak lagi memanggil refresh halaman native. Pemeriksaan freshness Mapping tetap berlaku."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.549/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.550/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950549,
-  "latest_version_name": "2.0.0-pro.549",
+  "latest_version_code": 950550,
+  "latest_version_name": "2.0.0-pro.550",
   "mandatory": false,
   "releaseDate": "2026-12-29",
   "release_notes": [
-    "Kaca pembesar saat menempatkan garis tren atau menggeser titik alat gambar di Chart melalui layar sentuh, agar wick lebih mudah dilihat dan posisi garis lebih presisi. Tidak mengubah mesin Mapping, Replay atau Beranda."
+    "Chart: hitung mundur candle di dekat harga ketika ruang cukup, dengan timer cadangan; navigasi M5 hanya atas pilihan pengguna tanpa mengganggu gambar.",
+    "Area Potensi: arah OB/FVG, bukti break pembentukan OB, prioritas pengamatan sesuai konteks, dan panel lebih ringkas tanpa riwayat yang berulang. Tidak ada sinyal masuk baru.",
+    "Peta Harga fullscreen Android: gestur chart tidak lagi memanggil refresh halaman native. Pemeriksaan freshness Mapping tetap berlaku."
   ],
-  "version": "2.0.0-pro.549",
-  "versionCode": 950549,
-  "sha256": "836eb38383a8578ae8567c5f93f7f200fc94c80a2b9d70ce63ec62d6b5984c2c"
+  "version": "2.0.0-pro.550",
+  "versionCode": 950550,
+  "sha256": "a158f1bf59c809426bab326f014636f2b4f5b5d0bdca98da5ee81d2be94d6efe"
 }
