@@ -113,13 +113,13 @@ object SmNewsDirectProxy {
      * Shared direct SM News fetch helper used by both WebView interception and
      * background NewsSyncWorker while Vercel (amy-fx.vercel.app) is HTTP 402.
      */
-    fun fetchNewsPayload(limit: Int = DEFAULT_LIMIT): JSONObject? {
+    fun fetchNewsPayload(limit: Int = DEFAULT_LIMIT, rawOnly: Boolean = false): JSONObject? {
         val safeLimit = limit.coerceIn(1, MAX_LIMIT)
         return try {
             val posts = getPosts()
             val sliced = posts.take(safeLimit)
             val updatedIso = Instant.ofEpochMilli(if (cachedAtMs > 0L) cachedAtMs else System.currentTimeMillis()).toString()
-            val newsArray = buildTranslatedNewsArray(sliced)
+            val newsArray = if (rawOnly) JSONArray(sliced.map { JSONObject(it.toString()) }) else buildTranslatedNewsArray(sliced)
 
             JSONObject()
                 .put("source", SOURCE)
@@ -132,7 +132,7 @@ object SmNewsDirectProxy {
             if (fallback.isNotEmpty()) {
                 val sliced = fallback.take(safeLimit)
                 val updatedIso = Instant.ofEpochMilli(if (cachedAtMs > 0L) cachedAtMs else System.currentTimeMillis()).toString()
-                val newsArray = buildTranslatedNewsArray(sliced)
+                val newsArray = if (rawOnly) JSONArray(sliced.map { JSONObject(it.toString()) }) else buildTranslatedNewsArray(sliced)
                 JSONObject()
                     .put("source", SOURCE)
                     .put("updated", updatedIso)
