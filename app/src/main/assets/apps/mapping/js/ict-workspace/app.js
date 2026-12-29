@@ -329,6 +329,7 @@ function draw(degraded=false){
   const presentation={settings:display||loadDisplay(),amy:context?.amy,context,candles:result.candles,tf,layers:chartLayers};
   presentation.live=studio?.update(result,closed,degraded||raw?.degraded);
   chart?.draw(result,activePlan,presentation);
+  studio?.afterDraw(result);
   drawingTool?.setCandles?.(result.candles);
   updateCandleCountdown();
   const last=result.candles.at(-1);

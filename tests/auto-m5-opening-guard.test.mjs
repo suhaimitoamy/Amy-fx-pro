@@ -57,9 +57,12 @@ test('quote may arrive before its matching observation; preserve baseline until 
  assert.equal(early.focus,false);
  assert.equal(run(early.baseline,obs(3613.66,1802),1802000).focus,true);
 });
-test('UI consumes baseline before checking Auto or calling focus; closing sheet does not reset; manual stays direct',()=>{
+test('UI consumes baseline before noting touch; no automatic focus and manual click is explicit',()=>{
  const src=readFileSync(new URL('../app/src/main/assets/apps/mapping/js/ict-workspace/live-studio.js',import.meta.url),'utf8');
- assert.match(src,/prevAuto=transition\.baseline;\s*if\(next\.focus&&transition\.focus&&autoM5&&!document\.hidden\)focusM5\(\)/);
+ assert.match(src,/prevAuto=transition\.baseline;[\s\S]*if\(next\.focus&&transition\.focus&&autoM5&&!document\.hidden&&visit\?\.active\)m5Notice=/);
+ assert.doesNotMatch(src.slice(src.indexOf('  function syncObservation(){'),src.indexOf('  function syncStatus(){')), /focusM5\(/);
+ assert.match(src,/m5NoticeButton\.onclick=.*focusM5\(\)/);
+ assert.match(src,/if\(drawingBusy\(\)\)return false/);
  assert.doesNotMatch(src.slice(src.indexOf('  function close(){'),src.indexOf('  function open(key){')),/prevAuto/);
  assert.match(src,/m5\.onclick=\(\)=>\{focusM5\(\);release\(0\);\}/);
 });

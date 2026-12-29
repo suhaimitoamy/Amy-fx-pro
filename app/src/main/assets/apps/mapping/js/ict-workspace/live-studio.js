@@ -354,7 +354,7 @@ export function mountLiveStudio(view){
   const read=(k,fallback)=>{try{return JSON.parse(storage.getItem('amyfx.live.tools.'+k))??fallback;}catch{return fallback;}};
   const save=(k,v)=>{try{storage.setItem('amyfx.live.tools.'+k,JSON.stringify(v));}catch{}};
   const frames=new LiveFrames(storage,{contextOnly:true}),hits=[];
-  let visit=null,prevAuto=null,autoM5=read('autoM5',true),frame,targetMode=false,tf='M15',selected=null,tab='frame',sheet=null,focus=false,base,px,fresh=false,tools,notifier,origin;
+  let visit=null,prevAuto=null,autoM5=read('autoM5',true),m5Notice=null,noticeConsumed=null,returnViewport=null,frame,targetMode=false,tf='M15',selected=null,tab='frame',sheet=null,focus=false,base,px,fresh=false,tools,notifier,origin;
   const header=node('rs-header',`<div class="lv-pair">
     <div aria-current="page" aria-label="Chart Emas / Dolar AS"><i></i>Chart · XAU/USD · <span id="lv-interval">15m</span></div>
     <div class="lv-ticker"><span id="lv-move"></span><span id="lv-feed">Memuat</span></div></div>`);
@@ -373,7 +373,7 @@ export function mountLiveStudio(view){
     pane.hidden=true;body.append(pane);
   }
   panes.map.innerHTML=`<div class="lv-tabs">${button('frame','Struktur')+button('setup','Area potensi')}</div>
-    <div id="lv-frames"></div><div id="lv-read"></div><div id="lv-setup" hidden><label class="lv-row">Auto M5 saat zona tersentuh <input id="lv-auto-m5" type="checkbox"></label><div id="lv-checks"></div></div>`;
+    <div id="lv-frames"></div><div id="lv-read"></div><div id="lv-setup" hidden><label class="lv-row">Pemberitahuan saat zona tersentuh <input id="lv-auto-m5" type="checkbox"></label><div id="lv-checks"></div></div>`;
   panes.more.innerHTML=button('tree','Daftar objek',svg('tree')+'Daftar objek')+button('assistant','Asisten Amy',svg('assistant')+'Asisten Amy');
   const tfSeg=root.querySelector('.gold-tf-seg');
   const alarm=id('btn-chart-custom-price-alert'),expand=id('chart-fullscreen'),drawer=id('btn-chart-draw'),layers=id('btn-chart-layers');
@@ -382,7 +382,9 @@ export function mountLiveStudio(view){
   header.prepend(id('amyfxNavBack'));
   header.querySelector('.lv-ticker').prepend(id('chart-price'));
   header.append(alarm,expand);
-  ribbon.append(id('chart-candle-countdown'));
+  const m5NoticeButton=document.createElement('button');
+  m5NoticeButton.type='button';m5NoticeButton.className='lv-m5-notice';m5NoticeButton.textContent='Zona tersentuh · Lihat M5';m5NoticeButton.hidden=true;
+  ribbon.append(m5NoticeButton,id('chart-candle-countdown'));
   nav.children[1].before(drawer,layers);
   panes.layers.append(id('chart-layer-popover'));
   window.AmyIndicators?.button(panes.layers);
@@ -400,7 +402,7 @@ export function mountLiveStudio(view){
   root.append(header,stage,ribbon,nav,shade,old);
   id('app').append(root);
   id('lv-auto-m5').checked=autoM5;
-  id('lv-auto-m5').onchange=e=>{autoM5=e.target.checked;save('autoM5',autoM5);};
+  id('lv-auto-m5').onchange=e=>{autoM5=e.target.checked;save('autoM5',autoM5);if(!autoM5)m5Notice=null;renderM5Notice();};
   const decisionPanel=document.querySelector('.nav-decision');
   const decisionDetails=document.createElement('details');
   decisionDetails.className='lv-area-disclosure lv-market-details';
@@ -415,22 +417,37 @@ export function mountLiveStudio(view){
     const box=id('lv-message');box.textContent=text;box.hidden=false;
     clearTimeout(notifier);notifier=setTimeout(()=>box.hidden=true,2400);
   }
-  function focusM5(){
-    if((c.activeTool&&c.activeTool!=='select') || c.selectedId || targetMode || (sheet && sheet!=='map'))return false;
-    tab='setup';
-    if(tf!=='M5')tfSeg.querySelector('[data-gold-tf=M5]')?.click();
-    open('map');return true;
+  function drawingBusy(){
+    return !!((c.activeTool&&c.activeTool!=='select')||c.selectedId||c.dragState||c.gesturePointerId!=null||c.draftPoints?.length||c.draftPath||c.magnifierGesture||targetMode||(sheet&&sheet!=='map'));
   }
+  function renderM5Notice(){
+    const observation=window.AmyAdaptivePlaybook?.observation;
+    m5NoticeButton.hidden=!(autoM5&&m5Notice&&m5Notice!==noticeConsumed&&tf!=='M5'&&observation?.fresh&&visit?.active&&!document.hidden);
+    m5NoticeButton.disabled=drawingBusy();
+  }
+  function focusM5(){
+    if(drawingBusy())return false;
+    if(tf!=='M5'){
+      const snapshot=view.captureViewport?.(),visible=c.chart.timeScale().getVisibleRange?.();
+      if(visible&&Number.isFinite(visible.from)&&Number.isFinite(visible.to))returnViewport={tf,visible,snapshot,follow:c.followReplay};
+      tfSeg.querySelector('[data-gold-tf=M5]')?.click();
+    }
+    if(m5Notice)noticeConsumed=m5Notice;
+    close();renderM5Notice();return true;
+  }
+  m5NoticeButton.onclick=()=>{if(!m5NoticeButton.hidden)focusM5();};
   function syncObservation(){
     const obs=window.AmyAdaptivePlaybook?.observation;
-    if(!obs){prevAuto=null;return;}
+    if(!obs){prevAuto=null;m5Notice=null;renderM5Notice();return;}
     const next=observationVisit(visit,obs);
     visit=next.visit;
     const nowMs=Date.now();
     const transition=autoM5Transition(prevAuto,obs,{tickAt:Number(window.amyfxTickAt),
       livePrice:Number(window.amyfxCurrentPrice),nowMs,visible:!document.hidden,marketOpen:isGoldMarketOpen(nowMs/1000)});
     prevAuto=transition.baseline;
-    if(next.focus&&transition.focus&&autoM5&&!document.hidden)focusM5();
+    if(!obs.fresh||!visit?.active||!transition.baseline)m5Notice=null;
+    if(next.focus&&transition.focus&&autoM5&&!document.hidden&&visit?.active)m5Notice=visit.started+':'+visit.ids[0];
+    renderM5Notice();
   }
   function syncStatus(){
     syncObservation();
@@ -443,6 +460,7 @@ export function mountLiveStudio(view){
     const state=id('lm-status');
     id('lv-state').textContent=state.textContent;
     id('lv-state').dataset.tone=state.dataset.tone||'';
+    renderM5Notice();
     if(sheet==='map' && tab==='setup')renderChecks();
     if(sheet==='map' && tab==='frame')renderFrame();
   }
@@ -615,11 +633,22 @@ export function mountLiveStudio(view){
   });
   window.addEventListener('amyfx:liquidity-map',syncStatus);
   window.addEventListener('offline',()=>{fresh=false;prevAuto=null;syncStatus();prevAuto=null;});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)prevAuto=null;});
-  window.addEventListener('pagehide',()=>{prevAuto=null;});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){prevAuto=null;m5Notice=null;}renderM5Notice();});
+  window.addEventListener('pagehide',()=>{prevAuto=null;m5Notice=null;});
   window.addEventListener('resize',()=>view.resize());
   requestAnimationFrame(()=>view.resize());
   return {open,close,syncStatus,
+    afterDraw(result){
+      const saved=returnViewport;
+      if(!saved||result?.tf!==saved.tf||!result.candles?.length)return;
+      const first=result.candles[0].time,last=result.candles.at(-1).time;
+      if(!Number.isFinite(first)||!Number.isFinite(last)||saved.visible.from<first||saved.visible.to>last+({M5:300,M15:900,H1:3600,H4:14400}[saved.tf]||900))return;
+      try{
+        view.restoreViewport?.(saved.snapshot?{...saved.snapshot,range:null}:null);
+        c.chart.timeScale().setVisibleRange?.(saved.visible);c.followReplay=saved.follow;
+        returnViewport=null;
+      }catch{}
+    },
     empty(_,failed){
       frame=null;fresh=false;hits.length=0;
       id('lv-empty').hidden=false;

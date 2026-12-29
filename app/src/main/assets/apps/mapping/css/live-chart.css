@@ -204,3 +204,8 @@
   .lv-active .lv-price-countdown.is-urgent {color:var(--accent);border-color:var(--accent)}
   .lv-active .lv-price-countdown[hidden] {display:none!important}
 }
+
+@layer live {
+  .lv-active .lv-ribbon .lv-m5-notice {flex:0 1 auto;max-width:46%;min-height:34px;white-space:normal;line-height:1.2;
+    border:1px solid var(--edge)!important;padding:3px 7px!important;border-radius:8px;background:var(--chip)!important;color:var(--accent);font-size:11px!important}
+}
