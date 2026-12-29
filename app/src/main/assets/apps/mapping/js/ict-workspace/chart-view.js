@@ -152,6 +152,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
     ? new window.AmyCandleChart.CandleChart(element, {
       storageKey: 'amyfx.live.drawings.v1', timeframeSeconds: 900, studio: true,
       followReplay: true, allowDrawingProjection: true,
+      drawingMagnifier: !homeMode && element.id === 'chart' && element.dataset?.liveStudio === 'true',
       ...(homeMode ? { mode:'home', storageKey, captureViewport:captureChartViewport, restoreViewport:restoreChartViewport } : {})
     }) : null;
   const chart = surface?.chart || window.LightweightCharts.createChart(element, {

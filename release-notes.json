@@ -1,4 +1,7 @@
 {
+  "2.0.0-pro.549": [
+    "Kaca pembesar saat menempatkan garis tren atau menggeser titik alat gambar di Chart melalui layar sentuh, agar wick lebih mudah dilihat dan posisi garis lebih presisi. Tidak mengubah mesin Mapping, Replay atau Beranda."
+  ],
   "2.0.0-pro.548": [
     "Kompas dan ringkasan Beranda menampilkan referensi DXY, Gold dan Silver indikatif langsung dari Biquote serta US10Y harian resmi OFR tanpa Vercel. Perubahan D1 UTC ditandai referensi, VIX belum tersedia, dan skor makro tetap tidak dihitung sampai sumber pembanding valid; Mapping serta data jurnal tidak diubah."
   ],

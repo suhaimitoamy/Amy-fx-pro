@@ -269,6 +269,21 @@
     this.overlay.addEventListener('pointermove', this.handlePointerMove);
     this.overlay.addEventListener('pointerup', this.handlePointerUp);
     this.overlay.addEventListener('pointercancel', this.handlePointerCancel);
+    if (this.options.drawingMagnifier === true) {
+      this.magnifierGesture = null;
+      this.magnifierInset = null;
+      this.handleMagnifierCaptureLost = function (event) {
+        if (this.magnifierGesture && this.magnifierGesture.pointerId === event.pointerId) this.hideDrawingMagnifier();
+      }.bind(this);
+      this.handleMagnifierBlur = this.hideDrawingMagnifier.bind(this);
+      this.handleMagnifierVisibility = function () {
+        if (document.hidden) this.hideDrawingMagnifier();
+      }.bind(this);
+      this.overlay.addEventListener('lostpointercapture', this.handleMagnifierCaptureLost);
+      root.addEventListener('blur', this.handleMagnifierBlur);
+      root.addEventListener('pagehide', this.handleMagnifierBlur);
+      document.addEventListener('visibilitychange', this.handleMagnifierVisibility);
+    }
     this.handleContextMenu = function (event) {
       if (this.options.studio && (event.pointerType==='touch' || event.sourceCapabilities?.firesTouchEvents)) {event.preventDefault(); return;}
       if (!this.onContextMenu) return;
@@ -497,12 +512,14 @@
 
   CandleChart.prototype.setDrawingsLocked = function (locked) {
     this.drawingsLocked = Boolean(locked);
+    if (this.drawingsLocked && this.magnifierGesture) this.hideDrawingMagnifier();
     this.renderDrawings();
     this.notify(this.drawingsLocked ? 'Semua objek gambar dikunci.' : 'Kunci objek gambar dibuka.');
   };
 
   CandleChart.prototype.setDrawingsHidden = function (hidden) {
     this.drawingsHidden = Boolean(hidden);
+    if (this.drawingsHidden && this.magnifierGesture) this.hideDrawingMagnifier();
     if (this.drawingsHidden) this.selectedId = null;
     this.renderDrawings();
     this.notify(this.drawingsHidden ? 'Semua objek gambar disembunyikan.' : 'Objek gambar ditampilkan kembali.');
@@ -876,6 +893,7 @@
   CandleChart.prototype.resize = function () {
     var cw = this.container.clientWidth;
     var ch = this.container.clientHeight;
+    if ((!cw || !ch) && this.magnifierGesture) this.hideDrawingMagnifier();
     if (!cw && !ch) return;
     var compact = document.body.classList.contains('rs-active');
     var width = Math.max(compact ? 1 : 240, cw || 800);
@@ -1031,6 +1049,7 @@
   };
 
   CandleChart.prototype.setTool = function (tool) {
+    if (this.magnifierGesture) this.hideDrawingMagnifier();
     if (this.cutMode && this.cutMode.active && tool !== null) {
       this.setCutMode(false);
     }
@@ -1488,6 +1507,187 @@
     this.notify(selected ? 'Style gambar tersimpan.' : 'Style untuk gambar berikutnya.');
   };
 
+  CandleChart.prototype.startDrawingMagnifier = function (event, mode, handle) {
+    if (this.options.drawingMagnifier !== true || event.isPrimary === false ||
+        !['touch', 'pen'].includes(event.pointerType) || event.pointerId == null ||
+        this.drawingsLocked || this.drawingsHidden || !Number.isFinite(event.clientX) ||
+        !Number.isFinite(event.clientY)) return;
+    this.magnifierGesture = {
+      pointerId: event.pointerId, mode: mode, tool: this.activeTool,
+      timeframe: this.options.timeframeSeconds,
+      id: handle && handle.id, timeIndex: handle && handle.timeIndex,
+      priceIndex: handle && handle.priceIndex,
+      clientX: event.clientX, clientY: event.clientY, center: null, corner: null
+    };
+  };
+
+  CandleChart.prototype.hideDrawingMagnifier = function () {
+    this.magnifierGesture = null;
+    if (this.magnifierInset) this.magnifierInset.node.hidden = true;
+  };
+
+  CandleChart.prototype.createDrawingMagnifier = function () {
+    var node = document.createElement('div');
+    node.className = 'practice-drawing-magnifier';
+    node.hidden = true;
+    node.setAttribute('aria-hidden', 'true');
+    var canvas = document.createElement('canvas');
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    var svg = this.svgElement('svg', { preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+    node.appendChild(canvas);
+    node.appendChild(svg);
+    this.container.appendChild(node);
+    return { node: node, canvas: canvas, ctx: ctx, svg: svg };
+  };
+
+  // Work in viewport CSS pixels for placement; crop and drawings use the overlay viewBox.
+  function magnifierCorner(rect, width, height, target, finger, obstacles, previous) {
+    var margin = 8, safety = 28;
+    var candidates = [];
+    ['tr', 'tl', 'br', 'bl'].forEach(function (corner) {
+      var right = corner[1] === 'r', bottom = corner[0] === 'b';
+      var x = right ? rect.right - margin - width : rect.left + margin;
+      var y = bottom ? rect.bottom - margin - height : rect.top + margin;
+      // Keep the inset just beyond any HUD/toolbar that occupies its corner.
+      for (var i = 0; i <= obstacles.length; i += 1) {
+        var blocked = obstacles.filter(function (o) {
+          return x < o.right + 6 && x + width > o.left - 6 &&
+                 y < o.bottom + 6 && y + height > o.top - 6;
+        });
+        if (!blocked.length) break;
+        y = bottom ? Math.min.apply(null, blocked.map(function (o) { return o.top - 6 - height; }))
+          : Math.max.apply(null, blocked.map(function (o) { return o.bottom + 6; }));
+      }
+      if (y < rect.top + margin || y + height > rect.bottom - margin) return;
+      var clear = Math.min.apply(null, [target, finger].map(function (p) {
+        return Math.hypot(Math.max(0, x - p.x, p.x - x - width),
+                          Math.max(0, y - p.y, p.y - y - height));
+      }));
+      if (clear >= safety) candidates.push({ corner: corner, x: x, y: y, clear: clear });
+    });
+    var stable = candidates.find(function (c) { return c.corner === previous; });
+    if (stable) return stable;
+    if (!previous && candidates.length && candidates[0].corner === 'tr') return candidates[0];
+    return candidates.sort(function (a, b) { return b.clear - a.clear; })[0] || null;
+  }
+
+  CandleChart.prototype.paintDrawingMagnifier = function () {
+    var state = this.magnifierGesture;
+    if (!state) return;
+    var previous = this.magnifierInset;
+    var conceal = function () { if (previous) previous.node.hidden = true; };
+    if (this.gesturePointerId !== state.pointerId || this.options.timeframeSeconds !== state.timeframe ||
+        this.drawingsLocked || this.drawingsHidden || this.cutMode?.active || this.tradeLevelDrag ||
+        this.activeTool !== state.tool || (state.mode === 'handle' &&
+          (!this.dragState || this.dragState.mode !== 'point' || this.selectedId !== state.id))) {
+      this.hideDrawingMagnifier();
+      return;
+    }
+    var active = state.mode === 'handle'
+      ? this.staticLayer.querySelector('.practice-drawing.is-selected')
+      : this.liveLayer.querySelector('.practice-drawing.is-draft');
+    var center = state.mode === 'handle' ? state.center : this.hoverPoint;
+    if (state.mode === 'handle' && (!center || !active)) { this.hideDrawingMagnifier(); return; }
+    if (!center || !Number.isFinite(center.x) || !Number.isFinite(center.y) ||
+        !this.gestureStart && state.mode === 'draft') { conceal(); return; }
+    try {
+      var plotW = this.plotWidth(), plotH = this.plotHeight();
+      var rect = this.overlay.getBoundingClientRect();
+      var containerRect = this.container.getBoundingClientRect();
+      if (!Number.isFinite(plotW) || !Number.isFinite(plotH) || !rect.width || !rect.height ||
+          plotW <= 0 || plotH <= 0 || center.x < 0 || center.x > plotW || center.y < 0 || center.y > plotH) {
+        conceal(); return;
+      }
+      var width = Math.min(128, Math.floor(rect.width * 0.45));
+      var height = Math.min(92, Math.floor(rect.height * 0.36));
+      if (width < 90 || height < 64) { conceal(); return; }
+      var unitX = plotW / rect.width, unitY = plotH / rect.height;
+      var target = { x: rect.left + center.x / unitX, y: rect.top + center.y / unitY };
+      var obstacles = Array.from(this.container.parentElement.querySelectorAll('#chart-ohlc-hud,.rs-tools,.rs-favorites,#rsHint,#rsFollow')).filter(function (el) {
+        return !el.hidden && root.getComputedStyle(el).display !== 'none' && root.getComputedStyle(el).visibility !== 'hidden';
+      }).map(function (el) { return el.getBoundingClientRect(); }).filter(function (r) { return r.width && r.height; });
+      var place = magnifierCorner(rect, width, height, target, { x: state.clientX, y: state.clientY }, obstacles, state.corner);
+      if (!place) { conceal(); return; }
+      var inset = previous || this.createDrawingMagnifier();
+      if (!inset) return;
+      this.magnifierInset = previous = inset;
+      state.corner = place.corner;
+      var zoom = 2.5, sourceW = width * unitX / zoom, sourceH = height * unitY / zoom;
+      var left = center.x - sourceW / 2, top = center.y - sourceH / 2;
+      var dpr = Math.max(1, Math.min(2, Number(root.devicePixelRatio) || 1));
+      var pixelW = Math.round(width * dpr), pixelH = Math.round(height * dpr);
+      if (inset.canvas.width !== pixelW) inset.canvas.width = pixelW;
+      if (inset.canvas.height !== pixelH) inset.canvas.height = pixelH;
+      var ctx = inset.ctx;
+      ctx.setTransform(pixelW / width, 0, 0, pixelH / height, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = document.documentElement.dataset.amyfxTheme === 'light' ? '#ffffff' : '#0b111a';
+      ctx.fillRect(0, 0, width, height);
+      var copied = false;
+      // The chart host contains pane canvases and axes; only copy intersections inside the plot.
+      this.host.querySelectorAll('canvas').forEach(function (canvas) {
+        var r = canvas.getBoundingClientRect(), style = root.getComputedStyle(canvas);
+        if (!r.width || !r.height || !canvas.width || !canvas.height ||
+            style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') return;
+        var x = (r.left - rect.left) * unitX, y = (r.top - rect.top) * unitY;
+        var w = r.width * unitX, h = r.height * unitY;
+        var x0 = Math.max(0, left, x), y0 = Math.max(0, top, y);
+        var x1 = Math.min(plotW, left + sourceW, x + w), y1 = Math.min(plotH, top + sourceH, y + h);
+        if (x1 <= x0 || y1 <= y0) return;
+        ctx.drawImage(canvas, (x0 - x) * canvas.width / w, (y0 - y) * canvas.height / h,
+          (x1 - x0) * canvas.width / w, (y1 - y0) * canvas.height / h,
+          (x0 - left) * zoom / unitX, (y0 - top) * zoom / unitY,
+          (x1 - x0) * zoom / unitX, (y1 - y0) * zoom / unitY);
+        copied = true;
+      });
+      if (!copied) { conceal(); return; }
+      var svg = inset.svg;
+      svg.setAttribute('viewBox', [left, top, sourceW, sourceH].join(' '));
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      if (active) {
+        var copy = active.cloneNode(true);
+        var ids = new Map();
+        Array.from(copy.querySelectorAll('[id]')).forEach(function (el, i) {
+          var old = el.id, next = 'amy-magnifier-' + i + '-' + state.pointerId;
+          ids.set(old, next);
+          el.id = next;
+        });
+        [copy].concat(Array.from(copy.querySelectorAll('*'))).forEach(function (el) {
+          Array.from(el.attributes).forEach(function (attr) {
+            if (attr.name.startsWith('data-') || attr.name.startsWith('on') || attr.name === 'pointer-events' ||
+                attr.name === 'tabindex' || attr.name === 'role') el.removeAttribute(attr.name);
+            else if (attr.value.startsWith('url(#') && ids.has(attr.value.slice(5, -1)))
+              el.setAttribute(attr.name, 'url(#' + ids.get(attr.value.slice(5, -1)) + ')');
+          });
+        });
+        copy.removeAttribute('id');
+        copy.querySelectorAll('.practice-drawing-handle,.practice-drawing-handle-hit').forEach(function (el) { el.remove(); });
+        svg.appendChild(copy);
+      }
+      // Reticle centre remains transparent, even when the selected endpoint
+      // coincides with a candle wick. Its size is independent of the crop scale.
+      var aim = this.svgElement('g', {
+        'class': 'practice-drawing-magnifier-aim',
+        transform: 'translate(' + center.x + ' ' + center.y + ') scale(' + unitX / zoom + ' ' + unitY / zoom + ')',
+        stroke: 'currentColor', 'stroke-width': 1.2, 'stroke-linecap': 'round', fill: 'none'
+      });
+      aim.appendChild(this.svgElement('circle', { cx: 0, cy: 0, r: 4 }));
+      [[-15,0,-7,0],[7,0,15,0],[0,-15,0,-7],[0,7,0,15]].forEach(function (line) {
+        aim.appendChild(this.svgElement('line', { x1: line[0], y1: line[1], x2: line[2], y2: line[3] }));
+      }, this);
+      svg.appendChild(aim);
+      inset.node.style.left = (place.x - containerRect.left) + 'px';
+      inset.node.style.top = (place.y - containerRect.top) + 'px';
+      inset.node.style.width = width + 'px';
+      inset.node.style.height = height + 'px';
+      inset.node.hidden = false;
+    } catch (_) {
+      // A missing or unavailable chart canvas must never interrupt drawing.
+      conceal();
+    }
+  };
+
   CandleChart.prototype.renderHandles = function (drawing) {
     var self = this;
     var handles = drawing.points.map(function (point, index) { return { point: point, timeIndex: index, priceIndex: index }; });
@@ -1508,6 +1708,11 @@
     handles.forEach(function (handle) {
       var point = self.screenPoint(handle.point);
       if (!point) return;
+      var magnifier = self.magnifierGesture;
+      if (magnifier && magnifier.mode === 'handle' && drawing.id === magnifier.id &&
+          handle.timeIndex === magnifier.timeIndex && handle.priceIndex === magnifier.priceIndex) {
+        magnifier.center = point;
+      }
       var attrs = { cx:point.x, cy:point.y, 'data-drawing-id':drawing.id,
         'data-point-index':handle.timeIndex, 'data-time-index':handle.timeIndex, 'data-price-index':handle.priceIndex };
       liveTarget.appendChild(self.svgElement('circle', Object.assign({}, attrs, {
@@ -1700,7 +1905,9 @@
       var updated=this.renderDrawing(selected,false);
       if(old && updated) old.replaceWith(updated);
     }
+    if (this.magnifierGesture && this.magnifierGesture.mode === 'handle') this.magnifierGesture.center = null;
     if (selectable && !this.drawingsLocked && !selected.locked) this.renderHandles(selected);
+    if (this.magnifierGesture) this.paintDrawingMagnifier();
   };
 
   CandleChart.prototype.renderDrawings = function () {
@@ -2140,6 +2347,8 @@
         original: this.model.clone(drawing),
         remembered: false
       } : null;
+      if (canDrag && handle && drawing.visible !== false && this.isDrawingVisible(drawing) &&
+          this.options.drawingMagnifier === true) this.startDrawingMagnifier(event, 'handle', this.dragState);
       this.renderDrawings();
       if (drawing && !canDrag) {
         this.notify('Gambar terpilih sedang dikunci. Buka kunci untuk menggeser.');
@@ -2160,6 +2369,8 @@
     }
     this.gestureStart = this.tapAnchor || point;
     this.hoverPoint = point;
+    if (this.options.drawingMagnifier === true && ['trend', 'ray', 'extended'].includes(this.activeTool))
+      this.startDrawingMagnifier(event, 'draft');
     if(this.options.studio)this.scheduleLiveSync();
   };
 
@@ -2188,6 +2399,11 @@
     }
     if (event.pointerId != null && this.gesturePointerId != null && event.pointerId !== this.gesturePointerId) return;
     if (!this.activeTool) return;
+    if (this.magnifierGesture && event.pointerId === this.magnifierGesture.pointerId) {
+      this.magnifierGesture.clientX = event.clientX;
+      this.magnifierGesture.clientY = event.clientY;
+      this.scheduleLiveSync();
+    }
     var point = this.pointFromEvent(event);
     if (!point) return;
     if (this.activeTool === 'measure' && this.measureBox && !this.measureBox.finalized) {
@@ -2263,6 +2479,7 @@
     }
     if (this.cutMode && this.cutMode.active) return;
     if (event.pointerId != null && this.gesturePointerId != null && event.pointerId !== this.gesturePointerId) return;
+    if (this.magnifierGesture) this.hideDrawingMagnifier();
     this.gesturePointerId = null;
     try { this.overlay.releasePointerCapture(event.pointerId); } catch (_) {}
     if (!this.activeTool) return;
@@ -2364,6 +2581,7 @@
 
   CandleChart.prototype.handlePointerCancel = function (event) {
     if (event && event.pointerId != null && this.gesturePointerId != null && event.pointerId !== this.gesturePointerId) return;
+    if (this.magnifierGesture) this.hideDrawingMagnifier();
     this.gesturePointerId = null;
     this.tradeLevelDrag = null;
     this.tapAnchor = null;
@@ -2708,6 +2926,15 @@
   };
 
   CandleChart.prototype.destroy = function () {
+    if (this.options.drawingMagnifier === true) {
+      this.hideDrawingMagnifier();
+      if (this.magnifierInset) this.magnifierInset.node.remove();
+      this.magnifierInset = null;
+      this.overlay.removeEventListener('lostpointercapture', this.handleMagnifierCaptureLost);
+      root.removeEventListener('blur', this.handleMagnifierBlur);
+      root.removeEventListener('pagehide', this.handleMagnifierBlur);
+      document.removeEventListener('visibilitychange', this.handleMagnifierVisibility);
+    }
     root.AmyIndicators?.dispose(this);
     if (this.liveSyncFrame != null) {
       var cancelFrame = root.cancelAnimationFrame || clearTimeout;
