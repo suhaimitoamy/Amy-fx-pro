@@ -26,10 +26,7 @@ let currentCalendarFilter = 'gold';
 const CALENDAR_CACHE_KEY = 'amy_economic_calendar_v1';
 const RELEASE_CACHE_KEY = 'amy.market.release_history.v1';
 const NEWS_CACHE_KEY = 'amyfx.assistant.news.v1';
-const MACRO_CACHE_KEY = 'amy_macro_snapshot_v1';
-const MACRO_MEMORY_TTL_MS = 45 * 1000;
-let latestMacroSnapshot = null;
-let macroFetchInFlight = null;
+let macroProvider;
 
 // ─── Shared Helpers ──────────────────────────────────────
 function newsId(item) {
@@ -218,73 +215,10 @@ function analyzeMacroEvent(ev) {
     `${title} ${delta > 0 ? 'di atas' : 'di bawah'} Forecast. Dalam model Kompas, selisih ini ${pressure > 0 ? 'menekan' : 'mendukung'} emas. Bandingkan dengan reaksi DXY dan US 10Y.`;
   return { title, category, bias, scenarioDesc, fVal, pVal, aVal, isReleased, inverseUsd };
 }
-// ─── Live Macro Snapshot Fetcher (DXY, US10Y, VIX, Gold, Silver) ───
-function readCachedMacroSnapshot() {
-  try {
-    const raw = localStorage.getItem(MACRO_CACHE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object' || !parsed.quotes) return null;
-    return parsed;
-  } catch (_) {
-    return null;
-  }
-}
-
-async function fetchMacroSnapshot(force = false) {
-  const now = Date.now();
-  if (!force && latestMacroSnapshot && (now - (latestMacroSnapshot._fetchedAt || 0)) < MACRO_MEMORY_TTL_MS
-      && Object.keys(model.recentQuotes(latestMacroSnapshot, now)).length) {
-    return latestMacroSnapshot;
-  }
-  if (macroFetchInFlight) {
-    return macroFetchInFlight;
-  }
-
-  const runFetch = (async () => {
-    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timer = controller ? setTimeout(() => controller.abort(), 5200) : null;
-    try {
-      const url = `${API_BASE}/macro-snapshot${force ? '?force=1' : ''}`;
-      const res = await fetch(url, {
-        cache: 'no-store',
-        signal: controller ? controller.signal : undefined
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      if (!data?.quotes) throw new Error('Feed Offline');
-      const at = Date.now();
-      const snap = { ...data, _fetchedAt: at, _sourceMode: 'live' };
-      const availableCount = Object.keys(model.recentQuotes(snap, at)).length;
-      if (!availableCount) throw new Error('Feed Offline');
-      snap.availableCount = availableCount;
-      latestMacroSnapshot = snap;
-      try { localStorage.setItem(MACRO_CACHE_KEY, JSON.stringify(snap)); } catch (_) {}
-      return snap;
-    } catch (_) {
-      // Do not refresh cached timestamps or reclassify the last successful fetch as live.
-      const cached = model.cachedMacroSnapshot(latestMacroSnapshot || readCachedMacroSnapshot(), Date.now());
-      latestMacroSnapshot = cached;
-      if (cached) return cached;
-    } finally {
-      if (timer) clearTimeout(timer);
-    }
-    return {
-      ok: false,
-      liveCount: 0,
-      quotes: { dxy: null, us10y: null, vix: null, gold: null, silver: null },
-      _fetchedAt: Date.now(),
-      _sourceMode: 'offline'
-    };
-  })();
-
-  {
-    macroFetchInFlight = runFetch;
-    runFetch.finally(() => {
-      if (macroFetchInFlight === runFetch) macroFetchInFlight = null;
-    });
-  }
-  return runFetch;
+// ─── Referensi Makro (tanpa skor) ───
+async function fetchMacroReference(force=false) {
+  if(!macroProvider)return null;
+  return macroProvider.loadMacroReference({storage:localStorage,force});
 }
 function getCachedCalendar() {
   try {
@@ -479,36 +413,11 @@ function renderCalendar() {
     ${!upcoming.length && next ? `<button class="mi-link" ${attr('day',model.dayKey(Date.parse(next.date)))}>Agenda berikutnya · ${model.dayLabel(Date.parse(next.date))} ${icon('arrow')}</button>` : ''}`;
   byId('mi-past')?.addEventListener('toggle', e => { if (e.target.isConnected) showHistory = e.target.open; });
 }
-function publishMacro(k, updatedAt) {
-
-  // Publish compact Kompas Makro Bridge for Mapping Cockpit Quant Risk Sizing
-  try {
-    const fDxy = k.factors?.find(f => f.key === 'dxy');
-    const fYield = k.factors?.find(f => f.key === 'us10y');
-    const fVix = k.factors?.find(f => f.key === 'vix');
-    localStorage.setItem('amy_kompas_macro_bridge_v1', JSON.stringify({
-      score: k.score,
-      tone: k.tone,
-      verdictTitle: k.verdictTitle,
-      isNewsLockWindow: Boolean(k.isNewsLockWindow),
-      activeFactorCount: Number(k.activeFactorCount) || 0,
-      dxyPrice: fDxy?.available ? fDxy.price : null,
-      dxyChangePct: fDxy?.available ? fDxy.changePct : null,
-      us10yPrice: fYield?.available ? fYield.price : null,
-      us10yChangeBps: fYield?.available ? fYield.changeBps : null,
-      vixPrice: fVix?.available ? fVix.price : null,
-      vixChangePct: fVix?.available ? fVix.changePct : null,
-      updatedAt
-    }));
-  } catch (_) {}
-
-}
-
 const factorInfo = {
-  dxy: ['DXY', 'Indeks dolar', 'DXY dibandingkan dengan penutupan sebelumnya. Pelemahan setidaknya 0,15% mendukung emas dalam model ini. Penguatan sebesar itu menekan emas.'],
-  us10y: ['US 10Y', 'Treasury Yield', 'Kenaikan yield minimal 3 bp menekan emas dalam model ini. Penurunan minimal 3 bp mendukung emas. Satu bp setara 0,01 poin persentase.'],
-  vix: ['VIX', 'Volatilitas', 'VIX ≥ 20 atau perubahan ≥ +6% diberi bobot positif untuk permintaan safe haven. VIX ≤ 13,5 dengan perubahan ≤ −3% memberi tekanan ringan.'],
-  metals: ['XAU / XAG', 'Gold / Silver', 'Kompas membandingkan perubahan Gold dan Silver. Pergerakan searah minimal 0,25% pada keduanya memberi setengah kontribusi arah.']
+  dxy: ['DXY', 'Indeks dolar', 'Harga tengah bid/ask DXY dari Biquote bersifat indikatif, bukan nilai indeks resmi. Perubahan D1 berasal dari satu seri candle harian UTC dan bukan perubahan tick terhadap penutupan broker.'],
+  us10y: ['US 10Y', 'Treasury Yield', 'Referensi yield Treasury 10 tahun dari OFR, berdasarkan observasi harian AS. Ini bukan kutipan intraday; tanggal observasi dapat tertinggal dari hari ini. Satu bp setara 0,01 poin persentase.'],
+  vix: ['VIX', 'Volatilitas', 'Sumber VIX yang dapat diverifikasi belum tersedia. Nilai tidak diisi dengan perkiraan dan tidak dihitung.'],
+  metals: ['XAU / XAG', 'Gold / Silver', 'Harga tengah bid/ask emas dan perak dari Biquote bersifat indikatif. Persentase D1 yang tersedia merupakan perubahan dalam seri candle UTC, bukan harga penutupan broker yang terverifikasi.']
 };
 const nyDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' });
 function mappingSnapshot() {
@@ -524,7 +433,7 @@ function computeCompass() {
   const engine = window.AmyKompasEngine;
   const newsLock = model.newsLock(isCalendarLive ? calendarEvents : [], nowMs);
   const state = engine.computeKompasState({
-    nowMs, macroQuotes: model.recentQuotes(macro, nowMs), liveCtx,
+    nowMs, macroQuotes: {}, liveCtx,
     usdTodayEvents: usd.filter(ev => nyDay.format(Date.parse(ev.date)) === nyDay.format(nowMs)),
     usdUpcomingEvents: usd.filter(ev => Date.parse(ev.date) > nowMs),
     goldNews: latestNewsItems.filter(isNewsRelevantForGold), newsLock
@@ -543,7 +452,7 @@ function reasoning(k) {
   const [dxy, yield10] = k.factors;
   if (dxy.available) facts.push('DXY ' + (dxy.changePct < 0 ? 'melemah' : dxy.changePct > 0 ? 'menguat' : 'datar'));
   if (yield10.available) facts.push('US 10Y ' + (yield10.changeBps > 0 ? 'naik' : yield10.changeBps < 0 ? 'turun' : 'datar'));
-  if (!facts.length && !k.activeFactorCount) return 'Belum ada data makro yang cukup baru.';
+  if (!facts.length && !k.activeFactorCount) return ['dxy','us10y','metals'].some(key=>referenceRows(key).length) ? 'Harga referensi tersedia. Belum cukup bukti untuk skor makro.' : 'Data makro belum tersedia.';
   if (!facts.length) return `${k.activeFactorCount} faktor tersedia.`;
   return facts.join(dxy.direction * yield10.direction < 0 ? ', tetapi ' : ', ') + '.';
 }
@@ -553,18 +462,25 @@ function effect(direction, available) {
   return `<span class="mi-pill ${available ? tone : 'missing'}">${!available ? 'Belum ada' : direction > 0 ? 'Mendukung' : direction < 0 ? 'Menekan' : 'Netral'}</span>`;
 }
 
-function factorValue(f) {
-  if (!f.available || !f.weight) return '—';
-  if (f.key === 'vix') return f.priceText;
-  if (f.key === 'us10y') return (f.changeBps > 0 ? '+' : '') + f.changeBps + ' bp';
-  if (f.key === 'metals') return (f.goldPrice / f.silverPrice).toFixed(2);
-  return f.deltaText;
+function referenceRows(key,now=Date.now()){
+  if(!macroProvider)return [];
+  if(key==='us10y'){
+    const q=macroProvider.yieldReference(macro,now);
+    return q?[{label:'US 10Y',value:q.value.toFixed(2)+'%',state:'Referensi harian · '+q.day,source:'U.S. Treasury / OFR',detail:Number.isFinite(q.changeBps)?'Perubahan harian '+(q.changeBps>0?'+':'')+q.changeBps.toFixed(1)+' bp (vs '+q.previousDay+')':'Perubahan harian belum tersedia'}]:[];
+  }
+  const symbols=key==='dxy'?['DXY']:key==='metals'?['XAUUSD','XAGUSD']:[];
+  return symbols.map(symbol=>{
+    const q=macroProvider.quoteReference(macro,symbol,now);
+    if(!q)return null;
+    const label=symbol==='XAUUSD'?'Gold':symbol==='XAGUSD'?'Silver':'DXY indikatif';
+    const when=dateLine(new Date(q.time).toISOString());
+    const d=q.daily;
+    return {label,value:q.price.toFixed(symbol==='XAGUSD'?3:2),state:q.state+' · '+when,source:'Biquote · '+q.source,
+      detail:d?'D1 Biquote UTC (referensi) '+(d.changePct>0?'+':'')+d.changePct.toFixed(2)+'% · '+d.day+' vs '+d.prevDay:'Pembanding D1 belum terverifikasi'};
+  }).filter(Boolean);
 }
-
 function renderCompass() {
   const k = kompas = computeCompass();
-  const active = k.factors.filter(f => f.available && f.weight).length;
-  const ts = Date.parse(macro?.updatedAt) || macro?._fetchedAt;
   const release = k.primaryReleased;
   const alignment = !k.hasM15 ? 'Belum ada data M15 terbaru' : `Struktur ${k.tech.m15Label}` +
     (k.activeFactorCount >= 2 && Math.abs(k.score) >= 24 && k.tech.m15Dir ? (k.score * k.tech.m15Dir > 0 ? ' · Selaras' : ' · Berlawanan') : '');
@@ -574,10 +490,13 @@ function renderCompass() {
       <strong class="mi-title">${macroLabel(k)}</strong>
       <span class="mi-summary">${reasoning(k)}</span>${cta('Lihat dasar penilaian')}</button>
     ${!isCalendarLive ? '<div class="mi-warn">Jadwal kalender belum terverifikasi.</div>' : ''}
-    <div class="mi-sub"><h2>Penggerak emas</h2>${syncBadge(active ? ts : 0, macro?._sourceMode === 'live')}</div>
-    ${k.factors.map(f => `<button class="mi-row mi-factor" ${attr('factor', f.key)}>
-      <span class="mi-grow"><b>${factorInfo[f.key][0]}</b><small>${factorInfo[f.key][1]}</small></span>
-      <b>${escapeHtml(factorValue(f))}</b>${effect(f.direction, f.available && f.weight)}${icon('next')}</button>`).join('')}
+    <div class="mi-sub"><h2>Penggerak emas</h2><small class="km-sync tone-cache">Referensi</small></div>
+    ${k.factors.map(f => {
+      const rows=referenceRows(f.key);
+      return `<button class="mi-row mi-factor" ${attr('factor',f.key)}>
+      <span class="mi-grow"><b>${factorInfo[f.key][0]}</b><small>${rows.map(r=>escapeHtml(r.label+' '+r.state)).join('<br>')||'Belum tersedia'}</small></span>
+      <b>${rows.map(r=>escapeHtml(r.value)).join(' / ')||'—'}</b><span class="mi-pill missing">${rows.length?'Referensi':'Belum ada'}</span>${icon('next')}</button>`;
+    }).join('')}
     ${release ? `<button class="mi-row" ${attr('event', release.ev.id)}><span class="mi-grow"><b>${escapeHtml(release.ev.title)}</b><small>Rilis USD · ${escapeHtml(release.ev.actual)}</small></span>${effect(release.evalRes.direction, true)}${icon('next')}</button>` : ''}
     <a class="mi-map" aria-label="Mapping XAU/USD" href="../mapping/index.html">${icon('chart')}<span class="mi-grow"><b>Mapping M15</b><small>${alignment}</small></span>${cta('Buka chart')}</a>
     </div>`;
@@ -601,27 +520,24 @@ const primary = (action, label, id = '', glyph = 'arrow') =>
   `<button class="mi-primary" ${attr(action, id)}>${icon(glyph)} ${escapeHtml(label)}</button>`;
 
 function factorSheet(key) {
-  const f = kompas.factors.find(row => row.key === key);
-  const q = macro?.quotes?.[key === 'metals' ? 'gold' : key];
-  const [name, title, copy] = factorInfo[key];
-  return `<h3>${title}</h3><p>${name} · ${q?.marketTime ? dateLine(new Date(q.marketTime).toISOString()) : 'Waktu belum tersedia'}</p>
-    <div class="mi-quote"><strong>${escapeHtml(factorValue(f))}</strong>${effect(f.direction, f.available && f.weight)}</div>
-    ${f.weight ? (key === 'metals' ? detailLine('Gold / Silver', f.deltaText) : sparkline(f.sparkline)) : empty('Data belum lengkap atau sudah lama. Faktor ini tidak dihitung.')}
+  const [name,title,copy]=factorInfo[key];
+  const rows=referenceRows(key);
+  return `<h3>${title}</h3><p>${name} · Harga referensi, tanpa skor arah.</p>
+    ${rows.map(r=>detailLine(r.label,r.value)+detailLine('Status',r.state)+detailLine('Sumber',r.source)+`<p>${escapeHtml(r.detail)}</p>`).join('')||empty('Data belum tersedia.')}
     <h4>Cara membaca</h4><p>${copy}</p>
-    ${f.weight && key !== 'metals' ? detailLine('Harga terakhir', f.priceText) : ''}
-    ${detailLine('Bobot aktif', f.weight)}${detailLine('Sumber', 'Yahoo Finance')}
+    <p>Referensi tidak dihitung karena sumber pembanding intraday belum terverifikasi sepenuhnya. Data harian US10Y bukan harga live.</p>
+    ${detailLine('Bobot aktif',0)}
     ${primary('compass','Kembali ke Kompas')}`;
 }
-
 function basisSheet() {
   const k = kompas;
   return `<h3>${macroLabel(k)}</h3><p>${reasoning(k)}</p>
-    ${detailLine('Skor makro', k.activeFactorCount ? k.score + ' / 100' : '—')}
+    ${detailLine('Skor makro', k.activeFactorCount >= 2 ? k.score + ' / 100' : '—')}
     ${detailLine('Faktor aktif', k.activeFactorCount)}
     <h4>Bobot dan pengaruh</h4>
     ${k.factors.map(f => detailLine(factorInfo[f.key][0], f.weight ? `${f.weight} × ${f.direction}` : 'Tidak dihitung')).join('')}
     ${k.primaryReleased ? detailLine(k.primaryReleased.ev.title, `${k.primaryReleased.ev.impact === 'high' ? 30 : 18} × ${k.primaryReleased.evalRes.direction}`) : ''}
-    <p>Skor adalah rata-rata arah berbobot dari −100 sampai +100. Skor ini tidak menunjukkan peluang profit. Mulai +24 mendukung emas, −24 ke bawah menekan emas. Kurang dari dua faktor ditandai sebagai data terbatas.</p>
+    <p>Harga DXY dan logam hanya referensi indikatif; data US10Y adalah observasi harian. VIX belum tersedia. Tidak ada skor arah sampai setidaknya dua faktor terbukti layak dihitung.</p>
     <p>Satu rilis USD prioritas dari hari perdagangan New York dapat ikut dihitung. Berita dan laporan awal tidak masuk skor.</p>
     ${primary('compass','Kembali ke Kompas')}`;
 }
@@ -782,6 +698,7 @@ function focusNewsItem(id) {
 }
 
 function routeNews() {
+  if(location.hash==='#kompas'){pendingNewsId='';activateTab('sentiment');return;}
   const calendarRoute = /^#calendar(?:=(\d+))?$/.exec(location.hash || '');
   if (calendarRoute) {
     pendingNewsId = '';
@@ -1154,15 +1071,8 @@ function refresh(force = false) {
   if(newsSources&&currentTab==='news'&&currentNewsSource!=='sm'&&due('news-id',NEWS_EDITION_REFRESH))loadLocalizedNews();
   if (currentTab === 'news' && currentNewsSource === 'sm' && due('news-sm', REFRESH_INTERVAL)) loadSmNews();
   if (due('calendar', near || !isCalendarLive ? minute : 15 * minute)) loadCalendar();
-  if ((currentTab === 'sentiment' || ['factor','story','basis'].includes(openSheet?.type)) && due('macro', minute)) {
-    request('macro', async () => {
-      macro = await fetchMacroSnapshot(force);
-      await inflight.get('calendar');
-      const k = computeCompass();
-      if (macro._sourceMode === 'live' && k.factors.some(f => f.weight) && isCalendarLive) {
-        publishMacro(k, Date.parse(macro.updatedAt) || macro._fetchedAt);
-      }
-    });
+  if ((currentTab === 'sentiment' || ['factor','basis'].includes(openSheet?.type)) && due('macro', minute)) {
+    request('macro', async () => { macro=await fetchMacroReference(force); });
   }
 }
 
@@ -1203,8 +1113,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     [model,intel] = await Promise.all([import('./intel-model.js'),import('../shared/biquote-intel.js')]);
     // Optional modules cannot prevent the released Biquote news/calendar from
     // mounting if one asset is unavailable during a PWA cache transition.
-    const extensions=await Promise.allSettled([import('./news-sources.js'),import('./news-translation.js'),import('./calendar-share.js')]);
+    const extensions=await Promise.allSettled([import('./news-sources.js'),import('./news-translation.js'),import('./calendar-share.js'),import('../shared/macro-reference-provider.js')]);
     calendarShare=extensions[2].status==='fulfilled'?extensions[2].value:null;
+    macroProvider=extensions[3].status==='fulfilled'?extensions[3].value:null;
     newsSources=extensions[0].status==='fulfilled'?extensions[0].value:null;
     translationTools=extensions[1].status==='fulfilled'?extensions[1].value:null;
     if(translationTools)try{newsTranslator=new translationTools.LocalNewsTranslator();}catch{}
@@ -1235,7 +1146,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const bookmarks = stored(savedKey), seen = stored(readKey);
     saved = Array.isArray(bookmarks) ? bookmarks.filter(Boolean).map(prepareNewsItem) : [];
     read = Array.isArray(seen) ? seen : [];
-    macro = model.cachedMacroSnapshot(readCachedMacroSnapshot(), Date.now());
+    macro = macroProvider?.readMacroReference(localStorage);
     selectedDay = today = model.dayKey(Date.now());
     bind();
     routeNews();

@@ -159,6 +159,14 @@ self.addEventListener('fetch', event => {
     event.respondWith(fetch(request, {cache:'no-store'}));
     return;
   }
+  // Kompas reference quotes and dated observations must reach their own loader
+  // directly. An HTTP cache must not relabel an old observation as live.
+  if ((url.origin==='https://biquote.io' && (
+    (url.pathname==='/api/latest' && url.searchParams.getAll('symbols').join(',')==='DXY,XAUUSD,XAGUSD') ||
+    (/^\/api\/(DXY|XAUUSD|XAGUSD)\/ohlc$/.test(url.pathname) && url.searchParams.get('interval')==='1d' && url.searchParams.get('limit')==='5')
+  )) || (url.origin==='https://data.financialresearch.gov' && url.pathname==='/v1/series/timeseries' && url.searchParams.get('mnemonic')==='TYLD-TCMR-10Yr-A')) {
+    event.respondWith(fetch(request,{cache:'no-store'}));return;
+  }
   // The Home/Kompas loader owns macro freshness and its last-good local snapshot.
   // Never return a previously cached HTTP 200 as a successful network refresh.
   if (url.pathname === '/api/macro-snapshot') {

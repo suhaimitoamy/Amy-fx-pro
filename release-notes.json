@@ -1,4 +1,7 @@
 {
+  "2.0.0-pro.548": [
+    "Kompas dan ringkasan Beranda menampilkan referensi DXY, Gold dan Silver indikatif langsung dari Biquote serta US10Y harian resmi OFR tanpa Vercel. Perubahan D1 UTC ditandai referensi, VIX belum tersedia, dan skor makro tetap tidak dihitung sampai sumber pembanding valid; Mapping serta data jurnal tidak diubah."
+  ],
   "2.0.0-pro.547": [
     "Daftar Berita lebih ringkas: baris sumber dan bahasa berulang di bawah judul dihilangkan; identitas sumber dan pengaturan tetap tersedia. Badge Google Translate hanya muncul bila diperlukan. Tidak mengubah sumber, penerjemahan, atau pengambilan berita."
   ],

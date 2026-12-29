@@ -466,40 +466,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function summarizeMacroSnapshotForHome(snap, macroPolicy, now = Date.now()) {
-    const q = macroPolicy.recentQuotes(snap, now);
-    const dxy = q.dxy;
-    const y10 = q.us10y;
-    const vix = q.vix;
-    const parts = [];
-    let score = 0;
-    let count = 0;
-    if (dxy && Number.isFinite(dxy.changePct)) {
-      count += 1;
-      score += Number(dxy.changePct) <= -0.1 ? 1 : (Number(dxy.changePct) >= 0.1 ? -1 : 0);
-      parts.push(`DXY ${Number(dxy.changePct) >= 0 ? '+' : ''}${Number(dxy.changePct).toFixed(2)}%`);
-    }
-    if (y10 && Number.isFinite(y10.changePct)) {
-      count += 1;
-      score += Number(y10.changePct) <= -0.3 ? 1 : (Number(y10.changePct) >= 0.3 ? -1 : 0);
-      parts.push(`10Y ${y10.price.toFixed(2)}%`);
-    }
-    if (vix && Number.isFinite(vix.price)) {
-      count += 1;
-      if (Number(vix.price) >= 22) score += 1;
-      parts.push(`VIX ${Number(vix.price).toFixed(1)}`);
-    }
-    if (!count) {
-      return { label: snap?._sourceMode === 'stale' || snap?.quotes && !Object.keys(q).length ? 'Data makro kedaluwarsa' : 'Data makro belum tersedia', tone: 'is-muted', sub: 'Ketuk untuk buka Kompas' };
-    }
-    const label = score >= 1 ? 'Dukung Bullish' : (score <= -1 ? 'Tekanan Bearish' : 'Makro Netral');
-    const tone = score >= 1 ? 'is-pos' : (score <= -1 ? 'is-neg' : 'is-flat');
-    const ts = macroPolicy.macroSnapshotTime(snap);
-    const wita = new Date(ts).toLocaleTimeString('id-ID', {timeZone:'Asia/Makassar',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-    const status = snap._sourceMode === 'live' ? 'Sinkron' : 'Cache';
-    return { label, tone, sub: [...parts.slice(0, 2), `${status} ${wita} WITA`].join(' · ') };
-  }
-
   function populateHomeCommandStrip() {
     const strip = document.getElementById('home-cmd-strip');
     if (!strip) return;
@@ -509,7 +475,7 @@ document.addEventListener('DOMContentLoaded', () => {
       openProject('intel', calendarDay === null ? '#calendar' : `#calendar=${calendarDay}`);
     });
     strip.querySelector('#home-cmd-macro')?.addEventListener('click', () => {
-      openProject('intel');
+      openProject('intel', '#kompas');
     });
     const sessValEl = strip.querySelector('#home-cmd-session-val');
     const sessSubEl = strip.querySelector('#home-cmd-session-sub');
@@ -548,44 +514,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const macroValEl = document.getElementById('home-cmd-macro-val');
     const macroSubEl = document.getElementById('home-cmd-macro-sub');
     if (macroValEl && macroSubEl) {
-      import('./apps/shared/macro-snapshot-policy.js').then(async macroPolicy => {
+      import('./apps/shared/macro-reference-provider.js').then(async provider => {
         if (stopped || !strip.isConnected) return;
-        const key = 'amy_macro_snapshot_v1';
-        const read = () => { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (_) { return null; } };
-        let snapshot = macroPolicy.cachedMacroSnapshot(read(), Date.now());
+        let snapshot=provider.readMacroReference(localStorage);
         const render = () => {
           if (stopped || !strip.isConnected) return;
-          const m = summarizeMacroSnapshotForHome(snapshot, macroPolicy);
-          macroValEl.textContent = m.label;
-          macroValEl.className = `home-cmd-val ${m.tone}`;
-          macroSubEl.textContent = m.sub;
+          const m=provider.referenceHome(snapshot);
+          macroValEl.textContent=m.label;
+          macroValEl.className=`home-cmd-val ${m.tone}`;
+          macroSubEl.textContent=m.sub;
         };
-        render();
-        // A cache must cease showing a valid macro label even if Home stays open.
-        macroTimer = setInterval(render, 30_000);
-        const ageMs = Date.now() - macroPolicy.macroSnapshotTime(snapshot);
-        if (!snapshot || !Object.keys(macroPolicy.recentQuotes(snapshot, Date.now())).length || ageMs > 8 * 60 * 1000) {
-          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          const tId = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
-          const isLocal = typeof location !== 'undefined' && /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(String(location.hostname || ''));
-          const macroUrl = isLocal ? '/api/macro-snapshot' : 'https://amy-fx.vercel.app/api/macro-snapshot';
-          try {
-            const response = await fetch(macroUrl, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
-            if (!response.ok) throw Error('Macro snapshot unavailable');
-            const data = await response.json();
-            const now = Date.now();
-            const snap = { ...data, _fetchedAt: now, _sourceMode: 'live' };
-            if (!Object.keys(macroPolicy.recentQuotes(snap, now)).length) throw Error('Macro quotes unavailable');
-            snapshot = snap;
-            try { localStorage.setItem(key, JSON.stringify(snap)); } catch (_) {}
-          } catch (_) {
-            // A failed/empty network response is not a fresh snapshot.
-            snapshot = macroPolicy.cachedMacroSnapshot(read(), Date.now()) || macroPolicy.cachedMacroSnapshot(snapshot, Date.now());
-          } finally {
-            if (tId) clearTimeout(tId);
-            render();
-          }
-        }
+        let nextAttempt=0;
+        const update=async()=>{
+          if(stopped||document.hidden||!strip.isConnected)return;
+          render();
+          if(Date.now()<nextAttempt)return;
+          nextAttempt=Date.now()+60000;
+          snapshot=await provider.loadMacroReference({storage:localStorage});
+          render();
+        };
+        render();update();
+        macroTimer=setInterval(update,30000);
       }).catch(() => {
         if (!stopped && strip.isConnected) {
           macroValEl.textContent = 'Data makro belum tersedia';

@@ -69,5 +69,6 @@ test('native bridge scoped to local foreground calendar page and generic chooser
   assert.doesNotMatch(fn,/setPackage|com\.whatsapp|ACTION_VIEW/);
   const script=readFileSync(new URL('../app/src/main/assets/apps/market-intel/app.js',import.meta.url),'utf8');
   assert.match(script,/case 'share-calendar': handleCalendarShare\(value\)/);assert.match(script,/calendarShareBusy/);
-  assert.match(script,/Promise\.allSettled\(\[import\('\.\/news-sources\.js'\),import\('\.\/news-translation\.js'\),import\('\.\/calendar-share\.js'\)\]\)/);
+  assert.match(script,/Promise\.allSettled\(\[import\('\.\/news-sources\.js'\),import\('\.\/news-translation\.js'\),import\('\.\/calendar-share\.js'\)\s*,import\('\.\.\/shared\/macro-reference-provider\.js'\)\]\)/);
+  assert.match(script,/calendarShare=extensions\[2\]\.status==='fulfilled'\?extensions\[2\]\.value:null/);
 });

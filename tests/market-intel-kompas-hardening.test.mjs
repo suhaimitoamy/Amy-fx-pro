@@ -22,7 +22,8 @@ test('Bug 1: Kompas uses real-data AmyKompasEngine with honest offline/live sync
   assert.match(appSource, /window\.AmyKompasEngine/);
   assert.match(appSource, /engine\.computeKompasState/);
   assert.match(appSource, /let text = 'Offline';/);
-  assert.match(appSource, /syncBadge\(active \? ts : 0, macro\?\._sourceMode === 'live'\)/);
+  assert.match(appSource, /macroProvider\.quoteReference/);
+  assert.match(appSource, /macroQuotes: \{\}/);
 });
 
 test('Bug 2: Macro event analyzer handles post-release actual vs forecast surprise', () => {

@@ -49,7 +49,10 @@ test('Market Intel clears stale macro visuals and labels backend freshness', () 
   const source = read('app/src/main/assets/apps/market-intel/app.js');
   const heatmap = read('app/src/main/assets/apps/market-intel/heatmap-v2.js');
   assert.match(heatmap, /AmyFXIntel\?\.freshness/);
-  assert.match(source, /_sourceMode/);
+  assert.match(source, /macroProvider\.quoteReference/);
+  const ref=read('app/src/main/assets/apps/shared/macro-reference-provider.js');
+  assert.match(ref,/Live indikatif/);assert.match(ref,/Harga terakhir/);
+  assert.match(source,/macroQuotes: \{\}/);
   assert.match(source, /AmyKompasEngine/);
   assert.match(source, /BIQUOTE_NEWS/);
 });
