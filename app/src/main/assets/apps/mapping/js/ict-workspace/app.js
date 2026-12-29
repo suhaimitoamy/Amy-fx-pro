@@ -208,6 +208,8 @@ function updateCandleCountdown(){
   const tf=$('timeframe')?.value||'M15';
   const nowSec=Date.now()/1000;
   if(!isGoldMarketOpen(nowSec)){
+    chart?.setCandleCountdown?.(null);
+    el.hidden=false;
     el.textContent='Pasar Tutup';
     el.classList.add('is-closed');
     el.classList.remove('is-urgent');
@@ -215,9 +217,13 @@ function updateCandleCountdown(){
   }
   const dur={M5:300,M15:900,H1:3600,H4:14400}[tf]||900;
   const rem=Math.max(1,dur-(Math.floor(nowSec)%dur));
-  const mins=String(Math.floor(rem/60)).padStart(2,'0');
+  const hours=Math.floor(rem/3600);
+  const mins=String(Math.floor(rem/60)%60).padStart(2,'0');
   const secs=String(rem%60).padStart(2,'0');
-  el.textContent=`${tf} · ${mins}:${secs}`;
+  const text=(hours?String(hours).padStart(2,'0')+':':'')+mins+':'+secs;
+  el.textContent=`${tf} · ${text}`;
+  const shown=chart?.setCandleCountdown?.({tf,nowSec,tickAt:Number(window.amyfxTickAt),period:dur,text,remaining:rem,marketOpen:true});
+  el.hidden=!!shown;
   el.classList.remove('is-closed');
   el.classList.toggle('is-urgent',rem<=60);
 }

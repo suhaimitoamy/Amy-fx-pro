@@ -137,12 +137,40 @@ export function restoreChartViewport(chart, snapshot) {
       price.setVisibleRange(snapshot.priceRange);
   } catch (_) {}
 }
+// A timer beside the price is meaningful only for the current active candle.
+export function activeCountdownPosition({activeBar,tf,activeTf,nowSec,tickAt,period,width,height,axisWidth,timeHeight,y}) {
+  if(!activeBar || tf!==activeTf || !Number.isFinite(nowSec) || !Number.isFinite(tickAt) ||
+    tickAt>nowSec*1000+5000 || nowSec*1000-tickAt>=90000 || !Number.isFinite(activeBar.close) ||
+    activeBar.time!==Math.floor(nowSec/period)*period || !Number.isFinite(y) ||
+    !Number.isFinite(width)||!Number.isFinite(height)||!Number.isFinite(axisWidth)||!Number.isFinite(timeHeight)||
+    width-axisWidth<90 || y<12 || y>height-timeHeight-12) return null;
+  return {top:y,right:axisWidth+4};
+}
+
 export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC = null, mode = 'mapping', storageKey = null, allowHomeStudio = true } = {}) {
   const homeMode=mode==='home';
   if(homeMode && storageKey!=='amyfx.home.drawings.v1')throw new Error('Home drawing storage must be isolated');
   const normalVerticalTouch=homeMode?false:Boolean(touchAxes);
   let lastClosePrice = null, lastResult = null, activeBar = null;
   let lastArgs;
+  let candleCountdown=null,countdownState=null;
+  function paintCandleCountdown(state=countdownState){
+    countdownState=state;
+    if(homeMode || element.id!=='chart' || !element.dataset?.liveStudio) return false;
+    let position=null;
+    if(state?.text && state.marketOpen && activeBar){
+      position=activeCountdownPosition({...state,activeBar,activeTf:lastResult?.tf,width:element.clientWidth,height:element.clientHeight,
+        axisWidth:chart.priceScale('right')?.width?.(),timeHeight:chart.timeScale()?.height?.(),y:series.priceToCoordinate?.(activeBar.close)});
+    }
+    if(!position){if(candleCountdown)candleCountdown.hidden=true;return false;}
+    if(!candleCountdown){
+      candleCountdown=element.ownerDocument.createElement('span');
+      candleCountdown.className='lv-price-countdown';candleCountdown.setAttribute('aria-hidden','true');element.append(candleCountdown);
+    }
+    candleCountdown.textContent=state.text; candleCountdown.classList.toggle('is-urgent',state.remaining<=60);
+    candleCountdown.style.top=position.top+'px';candleCountdown.style.right=position.right+'px';candleCountdown.hidden=false;return true;
+  }
+
   let activeLayers = { ...DEFAULT_CHART_LAYERS };
   let isHoveringCrosshair = false;
   let crosshairCallback = onCrosshairOHLC;
@@ -528,6 +556,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
 
   return {
     surface,
+    setCandleCountdown:paintCandleCountdown,
     invalidate: () => ict?.invalidate(),
     setOnCrosshairOHLC(fn) {
       crosshairCallback = fn;
@@ -763,6 +792,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
       rightBars = null;
       lastResult = null;
       activeBar = null;
+      paintCandleCountdown(null);
       lines.forEach(line => { try { series.removePriceLine(line); } catch (_) {} });
       lines = [];
       indicatorLines.forEach(line => { try { series.removePriceLine(line); } catch (_) {} });
@@ -798,6 +828,8 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
         series.update(activeBar);
       }
       if (!isHoveringCrosshair) emitOHLC(activeBar, false);
+      // Reposition immediately on an accepted quote; the existing clock supplies time.
+      if(countdownState) paintCandleCountdown(countdownState);
       ict?.invalidate();
     },
     autoPrice() {
@@ -845,6 +877,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
       ict?.invalidate();
     },
     destroy() {
+      candleCountdown?.remove();candleCountdown=null;countdownState=null;
       window.removeEventListener('amyfx:theme-change', theme);
       window.removeEventListener('amyfx:price-alerts-updated', drawAlertLines);
       if (typeof element?.removeEventListener === 'function') {
