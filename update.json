@@ -1,19 +1,19 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.548/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.549/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Kompas dan ringkasan Beranda menampilkan referensi DXY, Gold dan Silver indikatif langsung dari Biquote serta US10Y harian resmi OFR tanpa Vercel. Perubahan D1 UTC ditandai referensi, VIX belum tersedia, dan skor makro tetap tidak dihitung sampai sumber pembanding valid; Mapping serta data jurnal tidak diubah."
+    "Kaca pembesar saat menempatkan garis tren atau menggeser titik alat gambar di Chart melalui layar sentuh, agar wick lebih mudah dilihat dan posisi garis lebih presisi. Tidak mengubah mesin Mapping, Replay atau Beranda."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.548/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.549/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950548,
-  "latest_version_name": "2.0.0-pro.548",
+  "latest_version_code": 950549,
+  "latest_version_name": "2.0.0-pro.549",
   "mandatory": false,
   "releaseDate": "2026-12-29",
   "release_notes": [
-    "Kompas dan ringkasan Beranda menampilkan referensi DXY, Gold dan Silver indikatif langsung dari Biquote serta US10Y harian resmi OFR tanpa Vercel. Perubahan D1 UTC ditandai referensi, VIX belum tersedia, dan skor makro tetap tidak dihitung sampai sumber pembanding valid; Mapping serta data jurnal tidak diubah."
+    "Kaca pembesar saat menempatkan garis tren atau menggeser titik alat gambar di Chart melalui layar sentuh, agar wick lebih mudah dilihat dan posisi garis lebih presisi. Tidak mengubah mesin Mapping, Replay atau Beranda."
   ],
-  "version": "2.0.0-pro.548",
-  "versionCode": 950548,
-  "sha256": "444cd8a1f4cbea173a0171f45b1a69f032a1465e6c82bcf8a5fdbbc3feccde13"
+  "version": "2.0.0-pro.549",
+  "versionCode": 950549,
+  "sha256": "836eb38383a8578ae8567c5f93f7f200fc94c80a2b9d70ce63ec62d6b5984c2c"
 }
