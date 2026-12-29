@@ -155,3 +155,20 @@ test('numeric SM route waits for its own feed even when Biquote completes first'
   assert.equal(f.run('pendingNewsId'),'');
   assert.equal(f.run('currentNewsSource'),'sm');
 });
+
+test('future SM and Biquote headlines do not trigger or advance notification cursors',async()=>{
+  const f=fixture('appassets.androidplatform.net');
+  const before=Date.now()-60000, future=new Date(Date.now()+3600000).toISOString();
+  f.data.set('amyfx.sm.news.lastNoticeId','1');
+  f.data.set('amyfx.biquote.news.lastNoticeAt',String(before));
+  f.respond(async()=>payload([{...story,id:'999',time:future}],'android_direct_temp'));
+  f.respondBiquote(async()=>({...biquotePayload(),news:[{...biquoteStory,time:future}]}));
+  await f.run('loadSmNews()');await f.run('loadNews()');
+  assert.equal(f.notices.length,0);
+  assert.equal(f.data.get('amyfx.sm.news.lastNoticeId'),'1');
+  assert.equal(f.data.get('amyfx.biquote.news.lastNoticeAt'),String(before));
+  f.run("lastAttempt['news-sm']-=61000");
+  f.respond(async()=>payload([{...story,id:'999',time:future},story],'android_direct_temp'));
+  await f.run('loadSmNews()');assert.equal(f.notices.length,1);
+  assert.equal(f.data.get('amyfx.sm.news.lastNoticeId'),'123');
+});

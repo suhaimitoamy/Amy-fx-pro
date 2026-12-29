@@ -881,8 +881,10 @@ function loadNews() {
       lastSync = Date.parse(data.updated) || Date.now();
       const relevantNews = sortedNews.filter(isNewsRelevantForGold);
       try {
-        const latestRelevant = relevantNews[0];
-        const latestNews = sortedNews[0];
+        const now=Date.now();
+        const isFreshNotice=item=>{const at=Date.parse(item?.time);return Number.isFinite(at)&&at<=now&&now-at<90*minute;};
+        const latestRelevant = relevantNews.find(isFreshNotice);
+        const latestNews = sortedNews.find(isFreshNotice);
 
         if (latestNews) {
           const currentNewsId = newsId(latestNews);
@@ -890,14 +892,14 @@ function loadNews() {
           const candidate=latestRelevant;
           const candidateAt=Date.parse(candidate?.time);
           // Cold start establishes baseline, never sends historical headlines as new notifications.
-          if(previousNoticeAt>0&&Number.isFinite(candidateAt)&&candidateAt>previousNoticeAt&&Date.now()-candidateAt<90*minute){
+          if(previousNoticeAt>0&&Number.isFinite(candidateAt)&&candidateAt<=now&&candidateAt>previousNoticeAt&&now-candidateAt<90*minute){
             const targetId=newsId(candidate),title=getNewsImpactLevel(candidate)==='high'?'Breaking News Penting XAU/USD':'Breaking News XAU/USD';
             const msg=candidate.text||candidate.textOriginal;
             if(await newsTranslator?.notify(candidate,title)){}
             else if(window.Android?.showNotificationWithUrl)window.Android.showNotificationWithUrl(title,candidate.textOriginal||msg,newsTargetUrl(targetId));
             else if(typeof Notification!=='undefined'&&Notification.permission==='granted')new Notification(title,{body:msg,tag:`amy-news-${targetId}`});
           }
-          localStorage.setItem('amyfx.biquote.news.lastNoticeAt',String(Math.max(previousNoticeAt,Number.isFinite(candidateAt)?candidateAt:Date.now())));
+          if(Number.isFinite(candidateAt)&&candidateAt<=now&&now-candidateAt<90*minute)localStorage.setItem('amyfx.biquote.news.lastNoticeAt',String(Math.max(previousNoticeAt,candidateAt)));
           localStorage.setItem('amy_last_news_id', currentNewsId);
         }
 
@@ -1023,16 +1025,18 @@ function loadSmNews() {
       persist(SM_NEWS_CACHE_KEY, { updated: data?.updated || new Date().toISOString(), fetchedAt: smNewsAt, items: prepared.slice(0, 50) });
       try {
         const smNoticeKey = 'amyfx.sm.news.lastNoticeId';
-        const highestId = prepared.reduce((max, n) => {
+        const now=Date.now();
+        const freshPrepared=prepared.filter(n=>{const at=Date.parse(n.time);return Number.isFinite(at)&&at<=now&&now-at<90*minute;});
+        const highestId = freshPrepared.reduce((max, n) => {
           const num = Number.parseInt(String(n.id || '0'), 10);
           return Number.isFinite(num) && num > max ? num : max;
         }, 0);
         const prevNoticeId = Number.parseInt(String(localStorage.getItem(smNoticeKey) || '0'), 10) || 0;
-        const candidate = prepared.find(isNewsRelevantForGold);
+        const candidate = freshPrepared.find(isNewsRelevantForGold);
         const candidateId = Number.parseInt(String(candidate?.id || '0'), 10) || 0;
         const candidateAt = Date.parse(candidate?.time);
         // Cold start seeds baseline ID without spamming historical SM News headlines.
-        if (prevNoticeId > 0 && candidate && candidateId > prevNoticeId && (!Number.isFinite(candidateAt) || Date.now() - candidateAt < 90 * minute)) {
+        if (prevNoticeId > 0 && candidate && candidateId > prevNoticeId && (Number.isFinite(candidateAt) && candidateAt <= now && now - candidateAt < 90 * minute)) {
           const targetId = newsId(candidate);
           const title = getNewsImpactLevel(candidate) === 'high' ? 'Breaking News Penting XAU/USD' : 'Breaking News XAU/USD';
           const msg = candidate.text || candidate.textOriginal;
