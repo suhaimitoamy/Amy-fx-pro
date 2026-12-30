@@ -113,7 +113,7 @@ android {
         create("brokerBeta") {
             initWith(getByName("debug"))
             applicationIdSuffix = ".brokerbeta"
-            versionNameSuffix = "-broker-beta.2"
+            versionNameSuffix = "-broker-beta.3"
             manifestPlaceholders["appLabel"] = "Amy FX Pro · Exness Beta"
             manifestPlaceholders["amyFxScheme"] = "amyfxbrokerbeta"
             buildConfigField("boolean", "BROKER_BETA", "true")
@@ -143,7 +143,7 @@ android {
 
 androidComponents {
     onVariants(selector().withBuildType("brokerBeta")) { variant ->
-        variant.outputs.forEach { it.versionCode.set(950553) }
+        variant.outputs.forEach { it.versionCode.set(950554) }
     }
 }
 

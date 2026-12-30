@@ -1,6 +1,9 @@
 package com.amyelitesuite
 
 import android.content.Context
+import android.app.KeyguardManager
+import android.os.Build
+import java.security.MessageDigest
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
@@ -16,16 +19,17 @@ import java.security.spec.ECGenParameterSpec
 import java.util.concurrent.TimeUnit
 
 /** Isolated demo-beta transport. Exness credentials never enter Android. */
-internal class ExnessPilotDeviceClient(context: Context) {
+internal class ExnessPilotDeviceClient(private val context: Context) {
     private val prefs=context.getSharedPreferences("exness_pilot_device", Context.MODE_PRIVATE)
     private val alias="amy.exness.demo.pilot.device.v1"
+    private val confirmAlias="amy.exness.demo.pilot.confirm.v3"
     private val store=KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
     private val http=OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
         .retryOnConnectionFailure(false).connectTimeout(15,TimeUnit.SECONDS)
         .readTimeout(25,TimeUnit.SECONDS).callTimeout(30,TimeUnit.SECONDS).build()
     private val origin="https://amy-exness-demo-private-pilot.suhaimitoamy.workers.dev"
     private fun request(path:String,json:JSONObject):JSONObject {
-        require(path in setOf("/device/pair","/device/challenge","/demo/overview","/demo/quote"))
+        require(path in setOf("/device/pair","/device/challenge","/demo/overview","/demo/quote","/demo/capabilities","/demo/prepare","/demo/confirm","/demo/status","/demo/cancel"))
         val req=Request.Builder().url(origin+path).post(json.toString().toRequestBody("application/json".toMediaType())).build()
         http.newCall(req).execute().use { r ->
             val source=r.body?.source() ?: throw ExnessDemoFailure("PILOT_NO_RESPONSE")
@@ -49,7 +53,10 @@ internal class ExnessPilotDeviceClient(context: Context) {
     fun pair(code:String){
         require(code.matches(Regex("[A-Za-z0-9_-]{32}")))
         val publicKey=Base64.encodeToString(key().certificate.publicKey.encoded,Base64.NO_WRAP)
-        val result=request("/device/pair",JSONObject().put("code",code).put("publicKey",publicKey))
+        val pairInput=JSONObject().put("code",code).put("publicKey",publicKey)
+        val confirmation=runCatching{confirmationKey(true)}.getOrNull()
+        if(confirmation!=null)pairInput.put("confirmationPublicKey",Base64.encodeToString(confirmation.certificate.publicKey.encoded,Base64.NO_WRAP))
+        val result=request("/device/pair",pairInput)
         val device=result.getString("deviceId");val accountBinding=result.getString("accountBinding")
         require(device.matches(Regex("[A-Za-z0-9_-]{32}"))&&accountBinding.matches(Regex("[A-Za-z0-9_-]{32}")))
         check(prefs.edit().putString("deviceId",device).putString("accountBinding",accountBinding).commit())
@@ -57,7 +64,7 @@ internal class ExnessPilotDeviceClient(context: Context) {
     fun paired():Boolean = store.containsAlias(alias)&&prefs.contains("deviceId")&&prefs.contains("accountBinding")
     fun overview():JSONObject = signedRead("/demo/overview")
     fun quote():JSONObject = signedRead("/demo/quote")
-    fun forgetPairing(){prefs.edit().clear().commit();if(store.containsAlias(alias))store.deleteEntry(alias)}
+    fun forgetPairing(){prefs.edit().clear().commit();if(store.containsAlias(alias))store.deleteEntry(alias);if(store.containsAlias(confirmAlias))store.deleteEntry(confirmAlias)}
     private fun signedRead(path:String):JSONObject {
         require(path in setOf("/demo/overview","/demo/quote")&&paired())
         val device=prefs.getString("deviceId",null)!!;val accountBinding=prefs.getString("accountBinding",null)!!
@@ -73,6 +80,70 @@ internal class ExnessPilotDeviceClient(context: Context) {
             .put("signature",Base64.encodeToString(derToRaw(signature),Base64.NO_WRAP)))
         require(result.opt("isDemo")==true&&result.opt("tradeEnabled")==false)
         return result
+    }
+    private fun confirmationKey(create:Boolean=false):KeyStore.PrivateKeyEntry? {
+        if(Build.VERSION.SDK_INT<30||!context.getSystemService(KeyguardManager::class.java).isDeviceSecure)return null
+        if(!store.containsAlias(confirmAlias)&&create){
+            KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC,"AndroidKeyStore").apply{
+                initialize(KeyGenParameterSpec.Builder(confirmAlias,KeyProperties.PURPOSE_SIGN)
+                    .setAlgorithmParameterSpec(ECGenParameterSpec("secp256r1"))
+                    .setDigests(KeyProperties.DIGEST_SHA256)
+                    .setUserAuthenticationRequired(true)
+                    .setUserAuthenticationParameters(0,KeyProperties.AUTH_BIOMETRIC_STRONG or KeyProperties.AUTH_DEVICE_CREDENTIAL)
+                    .build())
+                generateKeyPair()
+            }
+        }
+        return store.getEntry(confirmAlias,null) as? KeyStore.PrivateKeyEntry
+    }
+    fun canConfirm():Boolean=runCatching{confirmationKey()!=null}.getOrDefault(false)
+    fun confirmationSignature():Signature=Signature.getInstance("SHA256withECDSA").apply{
+        initSign(confirmationKey()?.privateKey?:throw ExnessDemoFailure("DEVICE_AUTH_UNAVAILABLE"))
+    }
+    private fun canonical(data:JSONObject)=data.toString().replace("\\/","/")
+    fun capabilities():JSONObject=signedAction("/demo/capabilities",JSONObject()).also{
+        require(it.opt("isDemo")==true&&it.getInt("contractVersion")==3)
+    }
+    fun prepare(side:String):JSONObject {
+        require(side in setOf("buy","sell")&&canConfirm())
+        return signedAction("/demo/prepare",JSONObject().put("side",side).put("volume","0.01")).also{
+            require(it.getString("side")==side&&it.getString("instrument")=="XAUUSD"&&it.getString("volume")=="0.01")
+            require(it.getString("maskedAccount").matches(Regex("••••[0-9]{4}")))
+            require(it.getString("priceTolerance")=="0"&&it.getLong("expires")>System.currentTimeMillis())
+            for(k in listOf("bid","ask","marginEstimate"))require(it.getString(k).matches(Regex("[0-9]+(\\.[0-9]{1,8})?")))
+            for(k in listOf("id","nonce"))require(it.getString(k).matches(Regex("[A-Za-z0-9_-]{32}")))
+        }
+    }
+    fun signConfirmation(intent:JSONObject,signature:Signature):String {
+        require(canConfirm()&&intent.getLong("expires")>System.currentTimeMillis())
+        val payload=JSONObject().put("v",1).put("type","manual-demo").put("intentId",intent.getString("id"))
+            .put("deviceId",prefs.getString("deviceId",null)!!).put("accountBinding",prefs.getString("accountBinding",null)!!)
+        for(k in listOf("instrument","side","volume","bid","ask","quoteTimestamp","priceTolerance","marginEstimate"))payload.put(k,intent.getString(k))
+        payload.put("expires",intent.getLong("expires")).put("nonce",intent.getString("nonce"))
+        signature.update(canonical(payload).toByteArray(Charsets.UTF_8))
+        return Base64.encodeToString(derToRaw(signature.sign()),Base64.NO_WRAP)
+    }
+    fun confirm(id:String,signature:String,isForeground:()->Boolean):JSONObject {
+        require(isForeground())
+        return signedAction("/demo/confirm",JSONObject().put("id",id).put("signature",signature),isForeground)
+    }
+    fun status(id:String):JSONObject=signedAction("/demo/status",JSONObject().put("id",id))
+    fun cancel(id:String):JSONObject=signedAction("/demo/cancel",JSONObject().put("id",id))
+    private fun signedAction(path:String,body:JSONObject,mayDispatch:()->Boolean={true}):JSONObject {
+        require(paired()&&path in setOf("/demo/capabilities","/demo/prepare","/demo/confirm","/demo/status","/demo/cancel"))
+        val device=prefs.getString("deviceId",null)!!;val accountBinding=prefs.getString("accountBinding",null)!!
+        val raw=canonical(body)
+        val hash=Base64.encodeToString(MessageDigest.getInstance("SHA-256").digest(raw.toByteArray(Charsets.UTF_8)),Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
+        require(mayDispatch())
+        val challenge=request("/device/challenge",JSONObject().put("deviceId",device).put("path",path).put("bodyHash",hash))
+        val nonce=challenge.getString("nonce");val expires=challenge.getLong("expires")
+        require(nonce.matches(Regex("[A-Za-z0-9_-]{32}"))&&expires>0)
+        val data=JSONObject().put("v",3).put("deviceId",device).put("accountBinding",accountBinding).put("method","POST")
+            .put("path",path).put("nonce",nonce).put("expires",expires).put("bodyHash",hash)
+        val signature=Signature.getInstance("SHA256withECDSA").apply{initSign(key().privateKey);update(canonical(data).toByteArray(Charsets.UTF_8))}.sign()
+        require(mayDispatch())
+        return request(path,JSONObject().put("deviceId",device).put("nonce",nonce).put("payload",raw)
+            .put("signature",Base64.encodeToString(derToRaw(signature),Base64.NO_WRAP)))
     }
     companion object {
         internal fun derToRaw(der:ByteArray):ByteArray {

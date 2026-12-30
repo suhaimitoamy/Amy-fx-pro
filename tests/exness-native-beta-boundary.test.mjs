@@ -78,7 +78,7 @@ test('connection form discloses safe progress and failure without clearing retry
  assert.match(beta,/host=spinner\(listOf\("https:\/\/api.exness.com","https:\/\/api.exness-api.com"\)\).apply\{setSelection\(1\)\}/);
  for(const name of ['DISCOVERY','ACCOUNT','LIMITS','INSTRUMENT','SNAPSHOT']) assert.match(client,new RegExp('onStage\\(ExnessConnectStage\\.'+name+'\\)'));
 });
-test('server pairing beta contains no broker credential input, has explicit native read-only routes and strict demo response',()=>{
+test('server pairing beta contains no broker credential input and separates user-confirmed demo from strict read-only routes',()=>{
  const pilot=read('app/src/brokerBeta/java/com/amyelitesuite/ExnessPilotActivity.kt');
  const transport=read('app/src/brokerBeta/java/com/amyelitesuite/ExnessPilotDeviceClient.kt');
  assert.match(activity,/com\.amyelitesuite\.ExnessPilotActivity/);
@@ -88,13 +88,19 @@ test('server pairing beta contains no broker credential input, has explicit nati
  assert.match(pilot,/client\.quote\(\)/);
  assert.match(transport,/KeyStore\.getInstance\("AndroidKeyStore"\)/);
  assert.match(transport,/result\.opt\("isDemo"\)==true&&result\.opt\("tradeEnabled"\)==false/);
- assert.match(transport,/setOf\("\/device\/pair","\/device\/challenge","\/demo\/overview","\/demo\/quote"\)/);
+ assert.match(transport,/setOf\("\/device\/pair","\/device\/challenge","\/demo\/overview","\/demo\/quote","\/demo\/capabilities"/);
  assert.doesNotMatch(pilot,/private\.pem|exnsk-|API Key ID/);
- assert.doesNotMatch(transport,/EXN-SIGN|\/demo\/confirm|exnsk-/);
+ assert.doesNotMatch(transport,/EXN-SIGN|exnsk-/);
+ assert.match(transport,/setUserAuthenticationParameters\(0,KeyProperties.AUTH_BIOMETRIC_STRONG or KeyProperties.AUTH_DEVICE_CREDENTIAL\)/);
+ assert.match(transport,/put\("confirmationPublicKey"/);
+ assert.match(transport,/put\("bodyHash",hash\)/);
+ assert.match(pilot,/BiometricPrompt.CryptoObject\(signature\)/);
+ assert.match(pilot,/client.confirm\(intent.getString\("id"\),signed\)\{foreground&&generation==epoch\}/);
+ assert.match(pilot,/auth\?\.cancel\(\)/);
 });
 test('only Beta gets the private signer version code and CI retains unsigned APK',()=>{
  assert.match(gradle,/onVariants\(selector\(\)\.withBuildType\("brokerBeta"\)\)/);
- assert.match(gradle,/versionCode\.set\(950553\)/);
+ assert.match(gradle,/versionCode\.set\(950554\)/);
  const cfg=gradle.slice(gradle.indexOf('create("brokerBeta")'),gradle.indexOf("compileOptions"));
  assert.match(cfg,/signingConfig = null/);
  const workflow=read('.github/workflows/build-debug.yml');
