@@ -1,0 +1,71 @@
+name: Exness Worker pilot one-time deployment
+on:
+  push:
+    branches:
+      - experiment/exness-server-pilot-dec30
+    paths:
+      - '.github/workflows/exness-worker-pilot-once.yml'
+permissions:
+  contents: read
+concurrency:
+  group: exness-worker-pilot-once
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 68701b442f4699afa905e989a0c44cef42ada9bb
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify exact source and tests
+        run: |
+          sha256sum -c <<'EOF'
+          ecffe8e2970e6f3d0a43b82b9d831192714486711701e2f10e07428c926fb458  wrangler.toml
+          5d268e58db6de80ab99c8486add2298f274c95cd6479ace26900b5d3f8888d0d  src/core.mjs
+          cba79f8c77399dbd1cd9ac49e11a6326476748205a1142d35d95bccf39b35d04  src/worker.mjs
+          7c1c8fe8e50e9c194c8bf798d7e29d6406af801db0cc3e55823563a44807ebf9  tests/pilot.test.mjs
+          EOF
+          node --test tests/pilot.test.mjs
+  deploy:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: exness-pilot-deploy-once
+    if: >-
+      github.repository == 'suhaimitoamy/Amy-fx-pro' &&
+      github.ref == 'refs/heads/experiment/exness-server-pilot-dec30' &&
+      github.event.before == '68701b442f4699afa905e989a0c44cef42ada9bb' &&
+      github.run_attempt == '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 68701b442f4699afa905e989a0c44cef42ada9bb
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Prepare and verify exact reviewed deployment
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          sha256sum -c <<'EOF'
+          ecffe8e2970e6f3d0a43b82b9d831192714486711701e2f10e07428c926fb458  wrangler.toml
+          5d268e58db6de80ab99c8486add2298f274c95cd6479ace26900b5d3f8888d0d  src/core.mjs
+          cba79f8c77399dbd1cd9ac49e11a6326476748205a1142d35d95bccf39b35d04  src/worker.mjs
+          EOF
+          npm install --prefix "$RUNNER_TEMP/amy-wrangler" --no-audit --no-fund wrangler@4.177.0
+          "$RUNNER_TEMP/amy-wrangler/node_modules/.bin/wrangler" deploy --dry-run
+      - name: Deploy reviewed Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_EXNESS_PILOT_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          "$RUNNER_TEMP/amy-wrangler/node_modules/.bin/wrangler" deploy
