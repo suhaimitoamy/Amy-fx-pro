@@ -96,13 +96,13 @@ test("snapshot identity mismatch, missing data, and quota failure do not report 
  const c=harness({[paths.limits]:{limits:{rest:{global_account_rate:{limit:10,window_seconds:1},methods:[]}}}});await expectCode(probe(c.fetcher),"LIMITS_INVALID");
  assert.equal(c.calls.length,3);
 });
-function request(path,method="POST",token=admin,body=null,origin=null){
- const headers={Authorization:"Bearer "+token};if(body!==null)headers["Content-Type"]="application/json";if(origin)headers.Origin=origin;
+function request(path,method="POST",token=admin,body=null,origin=undefined){
+ const headers={Authorization:"Bearer "+token};if(method==="POST"){headers["Content-Type"]="application/json";if(body===null)body={};if(origin===undefined&&path.startsWith("/setup/")||origin===undefined&&path.startsWith("/probe"))origin="https://private.example.test"}if(origin)headers.Origin=origin;
  return new Request("https://private.example.test"+path,{method,headers,body:body===null?undefined:JSON.stringify(body)});
 }
 function local(){
  const map=new Map();const env={PILOT_ADMIN_TOKEN:admin,PILOT_MASTER_KEY:master,DEMO_ACCOUNT_ID:account};
- const storage={get:async k=>map.get(k),put:async(k,v)=>map.set(k,v),delete:async k=>map.delete(k)};
+ const storage={get:async k=>map.get(k),put:async(k,v)=>{if(typeof k==="object"){for(const [n,x] of Object.entries(k))map.set(n,x)}else map.set(k,v)},delete:async k=>map.delete(k)};
  const object=new DemoPilot({storage},env);
  env.PILOT={idFromName:s=>s,get:()=>object};
  return {env,map};
@@ -181,4 +181,137 @@ test("nested non-demo marker permanently blocks a configured pilot",async()=>{
   map.set("lastProbe",Date.now()-61_000);
   const second=await worker.fetch(request("/probe"),env);assert.equal(second.status,423);assert.equal((await second.json()).code,"AUTH_BLOCKED");assert.equal(calls,1);
  }finally{globalThis.fetch=originalFetch}
+});
+
+test("admin form is same-origin and has no embedded credential; pair is one-use and signed overview rejects replay",async()=>{
+ const {env,map}=local();
+ const page=await worker.fetch(request("/admin","GET",""),env);
+ assert.equal(page.status,200);assert.ok(page.headers.get("Content-Security-Policy").includes("frame-ancestors 'none'"));assert.ok(!(await page.text()).includes(admin));
+ const post=(path,body,token="")=>worker.fetch(request(path,"POST",token,body),env);
+ assert.equal((await post("/setup/pair",{},admin)).status,409);
+ map.set("pilot",{account,api:{test:true}});map.set("verified",{isDemo:true,balance:"500",checkedAt:new Date().toISOString()});
+ const p=await (await post("/setup/pair",{},admin)).json();
+ const keys=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]);
+ const pub=b64(await crypto.subtle.exportKey("spki",keys.publicKey));
+ const paired=await (await post("/device/pair",{code:p.code,publicKey:pub})).json();assert.ok(paired.deviceId);
+ assert.equal((await post("/device/pair",{code:p.code,publicKey:pub})).status,403);
+ const c=await (await post("/device/challenge",{deviceId:paired.deviceId,path:"/demo/overview"})).json();
+ const {challengePayload}=await import("../src/device.mjs");
+ const bytes=new TextEncoder().encode(challengePayload(paired.deviceId,paired.accountBinding,"/demo/overview",c.nonce,c.expires));
+ const signature=b64(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},keys.privateKey,bytes));
+ const input={deviceId:paired.deviceId,nonce:c.nonce,signature};
+ assert.equal((await post("/demo/overview",{...input,signature:b64(new Uint8Array(64))})).status,401);
+ const overview=await (await post("/demo/overview",input)).json();assert.equal(overview.balance,"500");assert.equal(overview.tradeEnabled,false);
+ assert.equal((await post("/demo/overview",input)).status,401);
+});
+test("reset preserves broker quota cooldown and refuses reset on auth lock",async()=>{
+ const {env,map}=local();map.set("rateBudget",{hits:[],blockedUntil:Date.now()+60000});map.set("lastProbe",Date.now());
+ const r=()=>worker.fetch(request("/setup/reset","POST",admin,{account,confirm:"CLEAR_LOCAL_PILOT_ONLY"}),env);
+ assert.equal((await r()).status,200);assert.ok(map.has("rateBudget"));assert.ok(map.has("lastProbe"));
+ map.set("authBlocked",true);assert.equal((await r()).status,423);
+});
+
+test("quote accepts only fresh XAUUSD tick and verifies demo provenance",async()=>{
+ const {parseTick,wsCooldown}=await import("../src/quotes.mjs");
+ const now=Date.now(),tick={instrument:"XAUUSD",bid:3549.527,ask:3549.727,timestamp:new Date(now).toISOString(),is_demo:true,account_id:account,stream_id:"demo-stream"};
+ assert.equal(parseTick(tick,account,"demo-stream",now).bid,3549.527);
+ for(const changed of [{bid:"3549.527"},{ask:1},{timestamp:new Date(now-16000).toISOString()},{instrument:"EURUSD"}])assert.equal(parseTick({...tick,...changed},account,"demo-stream",now),null);
+ assert.throws(()=>parseTick({...tick,is_demo:false},account,"demo-stream",now),PilotError);
+ assert.throws(()=>parseTick({...tick,stream_id:"other"},account,"demo-stream",now),PilotError);
+ const rule={limit:1,window_seconds:90};
+ const path="/v1/server-events/accounts/"+account+"/ws/ticks";
+ const limits={websocket:{global_account_limits:{max_active_connections:1,connection_rate:rule,inbound_message_rate:rule},endpoints:[{path:"/v1/server-events/accounts/{account_id}/ws/ticks",connection_rate:rule,inbound_message_rate:rule,subscription_operation_rate:{ticks:rule}}]}};
+ assert.equal(wsCooldown(limits,account,path),90000);
+ assert.throws(()=>wsCooldown({},account,path),PilotError);
+});
+test("stale or invalid verification cannot pair; unpair preserves broker access and quota",async()=>{
+ const {env,map}=local();
+ const post=(path,body)=>worker.fetch(request(path,"POST",admin,body),env);
+ map.set("pilot",{account,api:{dummy:true}});map.set("rateBudget",{hits:[],blockedUntil:123});
+ for(const checkedAt of ["2025-01-01","invalid",new Date(Date.now()+86400000).toISOString()]){
+  map.set("verified",{isDemo:true,checkedAt});assert.equal((await post("/setup/pair",{})).status,409);
+ }
+ map.set("verified",{isDemo:true,checkedAt:new Date().toISOString()});
+ assert.equal((await post("/setup/pair",{})).status,200);
+ map.set("device",{id:"synthetic"});
+ assert.equal((await post("/setup/unpair",{confirm:"REMOVE_DEVICE_ONLY"})).status,200);
+ assert.equal(map.has("device"),false);assert.equal(map.has("pilot"),true);assert.equal(map.has("rateBudget"),true);
+});
+test("manual demo intent rejects unsafe context and never duplicates dispatch after lost ACK",async()=>{
+ const {prepareIntent,confirmIntent,reconcileIntent,confirmationPayload}=await import("../src/execution.mjs");
+ const map=new Map(),storage={get:async key=>map.get(key),put:async(key,v)=>map.set(key,v)};let queue=Promise.resolve();storage.transaction=fn=>{const work=queue.then(()=>fn(storage));queue=work.catch(()=>{});return work};
+ const now=Date.now(),stamp=new Date(now).toISOString(),deviceId="dummy-device",accountBinding="dummy-binding";
+ const context={verified:{isDemo:true,positions:0,orders:0,checkedAt:stamp},condition:{instrument:"XAUUSD",trade_mode:"enabled",exec_mode:"market",point_digits:3,volume_min:"0.01",volume_max:"20",volume_step:"0.01"},quote:{isDemo:true,instrument:"XAUUSD",bid:3500,ask:3500.2,timestamp:stamp},marketOpen:true,marginAllowed:true};
+ const params={deviceId,accountBinding,side:"buy",volume:"0.01",context,now};
+ await expectCode(prepareIntent(storage,{...params,volume:"0.02"}),"VOLUME_DENIED");
+ await expectCode(prepareIntent(storage,{...params,context:{...context,verified:{...context.verified,isDemo:false}}}),"DEMO_VERIFICATION_REQUIRED");
+ const prepared=await prepareIntent(storage,params);let sends=0;
+ const keys=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]);map.set("device",{id:deviceId,accountBinding,confirmationPublicKey:b64(await crypto.subtle.exportKey("spki",keys.publicKey))});
+ const signature=b64(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},keys.privateKey,new TextEncoder().encode(confirmationPayload(map.get("intent")))));
+ const send=async()=>{sends++;throw Error("unknown ack")};
+ await expectCode(confirmIntent(storage,{...params,id:prepared.id,signature:"invalid",send}),"MANUAL_CONFIRMATION_REQUIRED");
+ const confirm=()=>confirmIntent(storage,{...params,id:prepared.id,signature,send});
+ const outcomes=await Promise.all([confirm(),confirm()]);assert.ok(outcomes.some(x=>x.status==="UNKNOWN"));assert.equal((await confirm()).status,"UNKNOWN");assert.equal(sends,1);
+ await expectCode(prepareIntent(storage,params),"INTENT_ACTIVE");
+ assert.equal((await reconcileIntent(storage,{id:prepared.id,deviceId,accountBinding,lookup:async()=>{throw Error("must not call")}})).status,"UNKNOWN");
+});
+
+test("device refreshes stale snapshot once, keeps cached data on temporary failure, locks on stream change",async()=>{
+ const {env,map}=local(),native=(path,body)=>worker.fetch(request(path,"POST","",body),env),adminCall=(path,body)=>worker.fetch(request(path,"POST",admin,body),env);
+ const original=globalThis.fetch;
+ try{
+  assert.equal((await adminCall("/setup/public-key")).status,200);
+  assert.equal((await adminCall("/setup/configure",{account,apiId:api,gateway})).status,200);
+  let h=harness();globalThis.fetch=h.fetcher;
+  assert.equal((await adminCall("/probe")).status,200);
+  const pairing=await (await adminCall("/setup/pair",{})).json(),keys=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]);
+  const d=await (await native("/device/pair",{code:pairing.code,publicKey:b64(await crypto.subtle.exportKey("spki",keys.publicKey))})).json();
+  const {challengePayload}=await import("../src/device.mjs");
+  async function read(){
+   map.delete("challenge");
+   const c=await (await native("/device/challenge",{deviceId:d.deviceId,path:"/demo/overview"})).json();
+   const signature=b64(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},keys.privateKey,new TextEncoder().encode(challengePayload(d.deviceId,d.accountBinding,"/demo/overview",c.nonce,c.expires))));
+   return native("/demo/overview",{deviceId:d.deviceId,nonce:c.nonce,signature});
+  }
+  function age(){map.set("verified",{...map.get("verified"),checkedAt:new Date(Date.now()-61000).toISOString()});map.set("lastProbe",Date.now()-61000)}
+  age();const snapshot=fixture()[paths.snapshot];h=harness({[paths.snapshot]:{...snapshot,account_state:{...snapshot.account_state,balance:"501.00"}}});globalThis.fetch=h.fetcher;
+  const updated=await (await read()).json();assert.equal(updated.balance,"501.00");assert.equal(updated.stale,false);assert.equal(h.calls.length,6);
+  await read();assert.equal(h.calls.length,6);
+  age();h=harness({[paths.discovery]:new Response("",{status:503})});globalThis.fetch=h.fetcher;
+  const cached=await (await read()).json();assert.equal(cached.balance,"501.00");assert.equal(cached.stale,true);assert.equal(cached.tradeEnabled,false);assert.equal(h.calls.length,1);
+  age();h=harness({[paths.account]:{account_id:account,is_demo:true,stream_id:"changed",settings:{currency:"USD"}}});globalThis.fetch=h.fetcher;map.set("quote",{isDemo:true});
+  const denied=await read();assert.equal(denied.status,502);assert.equal(map.get("authBlocked"),true);assert.equal(map.has("quote"),false);assert.equal(map.has("verified"),false);
+ }finally{globalThis.fetch=original}
+});
+test("quote preflight subscribes once, waits for ack, validates tick, and closes socket",async()=>{
+ const {readQuote}=await import("../src/quotes.mjs"),now=Date.now(),rule={limit:5,window_seconds:1};
+ const limits={websocket:{global_account_limits:{max_active_connections:1,connection_rate:rule,inbound_message_rate:rule},endpoints:[{path:"/v1/server-events/accounts/{account_id}/ws/ticks",connection_rate:rule,inbound_message_rate:rule,subscription_operation_rate:{ticks:rule}}]}};
+ const listeners={},sent=[],closed=[];
+ const ws={accept(){},addEventListener(t,fn){listeners[t]=fn},send(msg){sent.push(JSON.parse(msg));queueMicrotask(()=>{
+  listeners.message({data:JSON.stringify({id:"amy-pilot-ticks",code:200})});
+  listeners.message({data:JSON.stringify({account_id:account,is_demo:true,stream_id:"demo-stream",instrument:"XAUUSD",bid:3500,ask:3500.2,timestamp:new Date(now).toISOString()})});
+ })},close(){closed.push(true)}};
+ let attempts=0,charged=0;
+ const quote=await readQuote({account,stream:"demo-stream",accessPoint:ap,limits,api,key:signer,now:()=>now,beforeConnect:async()=>charged++,fetcher:async(url,options)=>{
+  attempts++;assert.equal(options.method,"GET");assert.ok(options.headers["EXN-SIGN"]);assert.equal(options.headers.Upgrade,"websocket");assert.equal(url,ap+"/v1/server-events/accounts/"+account+"/ws/ticks");
+  return {status:101,webSocket:ws,headers:new Headers({"Sec-WebSocket-Protocol":"exness-ws-protocol"})};
+ }});
+ assert.equal(attempts,1);assert.equal(charged,1);assert.equal(sent.length,1);assert.equal(sent[0].subscribe["send-last-ticks-on-subscribe"],true);assert.equal(quote.bid,3500);assert.equal(closed.length,1);
+});
+test("admin rejects missing Origin and wrong JSON; auth failure can recheck same signer after cooldown",async()=>{
+ const {env,map}=local(),adminCall=(path,body)=>worker.fetch(request(path,"POST",admin,body),env);
+ assert.equal((await worker.fetch(request("/setup/public-key","POST",admin,{},null),env)).status,401);
+ assert.equal((await worker.fetch(new Request("https://private.example.test/setup/public-key",{method:"POST",headers:{Origin:"https://private.example.test",Authorization:"Bearer "+admin,"Content-Type":"text/plain"},body:"{}"}),env)).status,415);
+ const created=await (await adminCall("/setup/public-key",{})).json();
+ assert.equal((await adminCall("/setup/configure",{account,apiId:api,gateway})).status,200);
+ const original=globalThis.fetch;
+ try{
+  let h=harness({[paths.discovery]:new Response("",{status:401})});globalThis.fetch=h.fetcher;
+  assert.equal((await adminCall("/probe",{})).status,502);
+  assert.ok(map.get("authRetryAfter")>Date.now());assert.equal(map.has("authBlocked"),false);
+  assert.equal((await adminCall("/probe",{})).status,429);assert.equal(h.calls.length,1);
+  map.set("lastProbe",Date.now()-61000);map.set("authRetryAfter",Date.now()-1);h=harness();globalThis.fetch=h.fetcher;
+  assert.equal((await adminCall("/probe",{})).status,200);
+  assert.equal(map.has("authRetryAfter"),false);assert.equal((await (await adminCall("/setup/public-key",{})).json()).publicKey,created.publicKey);
+ }finally{globalThis.fetch=original}
 });

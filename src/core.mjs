@@ -58,7 +58,7 @@ export function validatedAccessPoint(value){
  if(u.protocol!=="https:"||u.port||u.username||u.password||u.pathname!=="/"||u.search||u.hash||!hostRe.test(u.hostname))fail("ACCESS_POINT_INVALID",502);
  return u.origin;
 }
-function checkIdentity(value,account,stream=null){
+export function checkIdentity(value,account,stream=null){
  const stack=[{v:value,depth:0}];let nodes=0;
  while(stack.length){
   const {v,depth}=stack.pop();
@@ -112,7 +112,7 @@ async function limitedJson(response){
  const bytes=new Uint8Array(total);let off=0;for(const c of chunks){bytes.set(c,off);off+=c.byteLength}
  try{const data=JSON.parse(dec.decode(bytes));if(!data||Array.isArray(data)||typeof data!=="object")fail("BAD_RESPONSE",502);return data}catch{fail("BAD_RESPONSE",502)}
 }
-export async function probeDemo({account,gateway,api,key,fetcher=fetch,now=Date.now,budget=newBudget(),persistBudget=async()=>{},timeoutMs=12_000}){
+export async function probeDemo({account,gateway,api,key,fetcher=fetch,now=Date.now,budget=newBudget(),persistBudget=async()=>{},timeoutMs=12_000,onVerified=async()=>{}}){
  if(!isAccount(account)||!GATEWAYS.includes(gateway)||!Number.isSafeInteger(timeoutMs)||timeoutMs<1||timeoutMs>12_000)fail("SETUP_INVALID");
  const paths=getPaths(account);let accessPoint=null,stream=null,verified=false;
  if(!Array.isArray(budget.hits)||!Number.isFinite(budget.blockedUntil))fail("RATE_STATE_INVALID",503);
@@ -156,5 +156,6 @@ export async function probeDemo({account,gateway,api,key,fetcher=fetch,now=Date.
  const state=snapshot.account_state;
  function decimal(v){if(typeof v!=="string"||!/^-?\d+(?:\.\d+)?$/.test(v))fail("SNAPSHOT_INVALID",502);return v}
  for(const name of ["positions","orders"])if(Object.hasOwn(snapshot,name)&&!Array.isArray(snapshot[name]))fail("SNAPSHOT_INVALID",502);
+ await onVerified({accessPoint,stream,conditions,limits:l.limits,settings:{account_status:details.settings?.account_status,trade_mode:details.settings?.trade_mode,currency,leverage:details.settings?.leverage},state:{balance:decimal(state?.balance),equity:decimal(state?.equity),used_margin:decimal(state?.used_margin)}});
  return {mode:"demo-read-only-preflight",isDemo:true,maskedAccount:"••••"+account.slice(-4),currency,balance:decimal(state?.balance),equity:decimal(state?.equity),usedMargin:decimal(state?.used_margin),positions:snapshot.positions?.length??null,orders:snapshot.orders?.length??null,tradeEnabled:false,quoteVerified:false,checkedAt:new Date(now()).toISOString()};
 }
