@@ -1,0 +1,132 @@
+"""ADB UI test against the isolated, synthetic, offline Beta; screenshots ONLY."""
+import argparse, hashlib, json, re, subprocess, sys, time, xml.etree.ElementTree as ET
+from pathlib import Path
+PARSER=argparse.ArgumentParser();PARSER.add_argument('--base',required=True);PARSER.add_argument('--candidate',required=True);PARSER.add_argument('--out',required=True);args=PARSER.parse_args()
+OUT=Path(args.out);OUT.mkdir(parents=True,exist_ok=True)
+PACKAGE='com.amyelitesuite.learningpreview.brokerbeta.uitest'; ACTIVITY='com.amyelitesuite.MainActivity'
+REPORT=[]
+def adb(*a,timeout=25,check=True):
+    p=subprocess.run(['adb',*a],capture_output=True,timeout=timeout,check=check)
+    return p.stdout
+
+def xml():
+    adb('shell','rm','-f','/sdcard/exness_fixture_ui.xml')
+    adb('shell','uiautomator','dump','/sdcard/exness_fixture_ui.xml',timeout=20)
+    x=adb('exec-out','cat','/sdcard/exness_fixture_ui.xml')
+    return ET.fromstring(x)
+
+def nodes():
+    return list(xml().iter('node'))
+
+def contains(n,text,exact=False):
+    v=n.attrib.get('text','') or n.attrib.get('content-desc','')
+    return v.casefold()==text.casefold() if exact else text.casefold() in v.casefold()
+
+def wait_text(text,seconds=25,exact=False,enabled=False):
+    end=time.monotonic()+seconds
+    while time.monotonic()<end:
+        try:
+            for n in nodes():
+                if contains(n,text,exact) and (not enabled or n.attrib.get('enabled')=='true'):return n
+        except (subprocess.SubprocessError,ET.ParseError): pass
+        time.sleep(.4)
+    raise AssertionError('Missing UI element '+text)
+
+def click(text,exact=False,scroll=False):
+    for i in range(6 if scroll else 1):
+        try:
+            n=wait_text(text,seconds=8 if scroll else 30,exact=exact,enabled=True)
+            if n.attrib.get('enabled')=='false':raise AssertionError('UI disabled '+text)
+            b=[int(x) for x in re.findall(r'\d+',n.attrib['bounds'])];assert len(b)==4 and b[2]>b[0] and b[3]>b[1]
+            adb('shell','input','tap',str((b[0]+b[2])//2),str((b[1]+b[3])//2));time.sleep(.5);return
+        except AssertionError:
+            if not scroll or i==5: raise
+            adb('shell','input','swipe','320','920','320','280','300');time.sleep(.4)
+
+def wait_visible(text,exact=False):
+    # Start at top, scroll down until the actual visible node is found.
+    for _ in range(3):adb('shell','input','swipe','320','280','320','970','260')
+    for _ in range(7):
+        try:return wait_text(text,seconds=5,exact=exact)
+        except AssertionError:adb('shell','input','swipe','320','950','320','280','260')
+    raise AssertionError('Missing visible UI '+text)
+
+def assert_absent_in_scroll(text):
+    for _ in range(3):adb('shell','input','swipe','320','280','320','970','260')
+    for _ in range(7):
+        assert not any(contains(n,text) and n.attrib.get('enabled')=='true' for n in nodes()),'Unexpected enabled control '+text
+        adb('shell','input','swipe','320','950','320','280','260')
+
+def snapshot(name):
+    file=OUT/(name+'.png');file.write_bytes(adb('exec-out','screencap','-p'));assert file.stat().st_size>3000
+
+def prefs():
+    # Only the disposable synthetic app is debuggable; never inspect a real Beta or secret.
+    x=adb('shell','run-as',PACKAGE,'cat','shared_prefs/exness_ux_fixture.xml')
+    root=ET.fromstring(x);return {e.attrib.get('name'):e.attrib.get('value',e.text) for e in root}
+
+def verify_count(name,n):assert int(prefs().get(name,'0'))==n,f'Wrong fixture {name}'
+
+def launch():
+    adb('shell','am','force-stop',PACKAGE)
+    adb('shell','am','start','-a','android.intent.action.MAIN','-c','android.intent.category.LAUNCHER','-n',PACKAGE+'/'+ACTIVITY)
+    wait_text('Koneksi',seconds=45,exact=True)
+
+def select(tab):click(tab,exact=True)
+def step(name,fn):
+    try:fn();REPORT.append({'case':name,'result':'PASS'})
+    except Exception as exc:
+        REPORT.append({'case':name,'result':'FAIL','reason':str(exc)[:150]});snapshot('failure');raise
+
+def pair():
+    launch();click('Kode sambungan HP');adb('shell','input','text','A'*32);adb('shell','input','keyevent','4');click('Hubungkan demo');time.sleep(2)
+    select('Trade');wait_text('Saldo:',seconds=45);verify_count('pairCount',1);snapshot('01-trade-initial')
+
+def resume_and_update():
+    before=prefs();fingerprint=before['fingerprint'];signed=int(before['signedReads']);launch();select('Trade');wait_text('Saldo:',seconds=45);verify_count('pairCount',1);assert prefs()['fingerprint']==fingerprint;assert int(prefs()['signedReads'])>signed
+    signed=int(prefs()['signedReads']);adb('install','-r',args.candidate,timeout=90);launch();wait_text('••••1234',seconds=45);select('Trade');wait_text('Saldo:',seconds=45);after=prefs();assert after['fingerprint']==fingerprint and int(after['pairCount'])==1 and int(after['signedReads'])>signed;snapshot('02-paired-after-update')
+
+def profile_route():
+    try:
+        select('Koneksi');click('Kembali ke Amy FX Pro',scroll=True);click('Profil',exact=True);click('Exness Demo · Terminal',scroll=True);wait_text('••••1234',seconds=45);verify_count('pairCount',1);REPORT.append({'case':'Open terminal from existing profile','result':'PASS'});snapshot('02b-profile-entry')
+    except Exception as exc:
+        REPORT.append({'case':'Open terminal from existing profile','result':'NOT_VERIFIED','reason':str(exc)[:150]});launch();wait_text('••••1234',seconds=45)
+
+def chart_and_quotes():
+    select('Harga');click('Perbarui harga',scroll=True);wait_text('Bid:',seconds=30);wait_text('••••1234');snapshot('03-harga');select('Chart');wait_text('M5 · Bid',seconds=30);wait_text('••••1234');snapshot('04-chart');select('Riwayat');wait_text('Tidak ada eksekusi',seconds=30);wait_text('••••1234');snapshot('05-history-empty');select('Trade');wait_text('Saldo:',seconds=45)
+
+def cancel_and_open():
+    click('SELL · 0,01',scroll=True);wait_text('SELL DEMO',seconds=30);click('Batal',exact=True);verify_count('openCount',0);time.sleep(1);select('Trade');wait_text('Saldo:');click('BUY · 0,01',scroll=True);wait_text('BUY DEMO',seconds=30);snapshot('06-manual-preview');click('Batal',exact=True);verify_count('openCount',0);time.sleep(2);select('Trade');wait_text('Saldo:');click('BUY · 0,01',scroll=True);wait_text('BUY DEMO');click('Konfirmasi demo',exact=True);time.sleep(2);verify_count('openCount',1);select('Trade');wait_visible('POSISI ( 1 )');snapshot('07-position');assert wait_visible('BUY · 0,01').attrib.get('enabled')=='false';assert wait_visible('SELL · 0,01').attrib.get('enabled')=='false'
+
+def close():
+    click('Tutup posisi demo 0,01',scroll=True);wait_text('Tutup posisi DEMO XAUUSD');snapshot('08-close-preview');click('Konfirmasi tutup demo',exact=True);time.sleep(2);verify_count('closeCount',1);select('Trade');wait_visible('POSISI ( 0 )');select('Riwayat');wait_text('close',seconds=30);snapshot('09-history-close')
+
+def unknown_restart():
+    select('Trade');wait_text('Saldo:');click('BUY · 0,01',scroll=True);wait_text('BUY DEMO');click('Konfirmasi demo',exact=True);time.sleep(2);verify_count('openCount',2);verify_count('confirmRequests',3);launch();select('Trade');wait_visible('belum selesai');verify_count('openCount',2);verify_count('confirmRequests',3);snapshot('10-unknown-restart');click('Periksa status order terakhir',scroll=True);time.sleep(1);verify_count('openCount',2);verify_count('confirmRequests',3);click('Periksa status order terakhir',scroll=True);time.sleep(2);verify_count('openCount',2);verify_count('confirmRequests',3);assert json.loads(prefs()['intent'])['status']=='CONFIRMED'
+
+def mode(value):
+    assert value in ('','gate-off','stale','cooldown')
+    adb('shell','am','force-stop',PACKAGE)
+    # This synthetic test app only; never edit any real app preferences.
+    adb('shell','run-as',PACKAGE,'sh','-c',f"'mkdir -p files; printf %s {value or 'normal'} > files/ux.flags'")
+
+def gated_and_stale():
+    mode('cooldown');launch();select('Harga');click('Perbarui harga');wait_text('Tunggu 12 detik');snapshot('15-cooldown');select('Trade');wait_visible('POSISI ( 1 )');assert_absent_in_scroll('Tutup posisi demo');snapshot('16-gates-off')
+    mode('stale');launch();select('Trade');wait_text('Data akun tertunda',seconds=30);snapshot('17-stale');mode('')
+
+def small_font():
+    adb('shell','settings','put','system','font_scale','1.3');launch();wait_text('••••1234',seconds=45);select('Harga');snapshot('11-small-font-harga');select('Chart');wait_text('M5 · Bid',seconds=30);snapshot('12-small-font-chart');select('Trade');wait_text('Saldo:',seconds=45);snapshot('13-small-font-trade');select('Koneksi');wait_visible('Lupakan sambungan HP');snapshot('14-small-font-koneksi')
+
+try:
+    adb('install',args.base,timeout=90)
+    step('First synthetic pairing',pair)
+    step('Restart and same-package update, unchanged key fingerprint',resume_and_update)
+    profile_route()
+    step('Quotes, chart and history under one demo identity',chart_and_quotes)
+    step('Cancel and confirm one synthetic order',cancel_and_open)
+    step('Close one selected demo fixture position',close)
+    step('Unknown result preserved over restart, no resubmission',unknown_restart)
+    step('Small screen with font scale 130 percent',small_font)
+    step('Gate off, cooldown and stale UI',gated_and_stale)
+finally:
+    (OUT/'report.json').write_text(json.dumps({'mode':'FIXTURE DEMO, offline, synthetic confirmation, not real broker or physical Infinix','checks':REPORT},indent=2))

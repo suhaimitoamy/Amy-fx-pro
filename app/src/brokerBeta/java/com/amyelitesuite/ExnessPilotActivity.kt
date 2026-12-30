@@ -23,6 +23,9 @@ class ExnessPilotActivity : Activity() {
     private lateinit var client:ExnessPilotDeviceClient
     private lateinit var code:EditText
     private lateinit var status:TextView
+    private lateinit var terminalTitle:TextView
+    private var maskedAccount:String?=null
+    private var expectedMaskedAccount:String?=null
     private lateinit var connect:Button
     private lateinit var refresh:Button
     private lateinit var quote:Button
@@ -88,8 +91,8 @@ class ExnessPilotActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         val root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(12),dp(8),dp(12),dp(12));setBackgroundColor(Color.rgb(16,27,40))}
-        val title=TextView(this).apply{text="Amy FX Pro · Terminal DEMO";textSize=20f;setTextColor(Color.WHITE)}
-        root.addView(title)
+        terminalTitle=TextView(this).apply{text="DEMO · Belum terhubung";textSize=19f;setTextColor(Color.WHITE)}
+        root.addView(terminalTitle)
         status=label("Memeriksa sambungan…",13f);status.accessibilityLiveRegion=View.ACCESSIBILITY_LIVE_REGION_POLITE;root.addView(status)
         val scroll=ScrollView(this).apply{isSaveEnabled=false;isFillViewport=true}
         body=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
@@ -118,8 +121,8 @@ class ExnessPilotActivity : Activity() {
         val history=pages.getValue("Riwayat");history.addView(label("Eksekusi & biaya · 30 hari",20f));button(history,"Perbarui riwayat"){cursor=null;historyIds.clear();historyCursors.clear();historyView.text="";loadHistory()};historyView=label("Belum diperbarui.");history.addView(historyView);moreHistory=button(history,"Muat berikutnya"){loadHistory()};moreHistory.visibility=View.GONE
         val connection=pages.getValue("Koneksi");connection.addView(label("Exness · Akun virtual",22f));connection.addView(label("Sambungkan HP sekali menggunakan kode dari server (berlaku 5 menit). Kunci Exness tetap di server."))
         code=EditText(this).apply{hint="Kode sambungan HP (32 karakter)";inputType=InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD;isSaveEnabled=false;setSingleLine(true);setTextColor(Color.WHITE);setHintTextColor(Color.LTGRAY)};connection.addView(code)
-        connect=button(connection,"Hubungkan demo"){val value=code.text.toString().trim();if(!value.matches(Regex("[A-Za-z0-9_-]{32}"))){status.text="Kode sambungan belum lengkap.";return@button};code.text.clear();runTask("Menyambungkan…",{data->paintOverview(data);startPairedSession()}){client.pair(value);client.overview()}}
-        forget=button(connection,"Lupakan sambungan HP"){AlertDialog.Builder(this).setMessage("Hapus sambungan di HP ini? Pengelola server harus melepas pairing lama sebelum menyambungkan lagi.").setNegativeButton("Batal",null).setPositiveButton("Lupakan"){_,_->client.forgetPairing();resetDisplay();status.text="Sambungan dilupakan.";selectTab("Koneksi",false);showControls()}.show()}
+        connect=button(connection,"Hubungkan demo"){val value=code.text.toString().trim();if(!value.matches(Regex("[A-Za-z0-9_-]{32}"))){status.text="Kode sambungan belum lengkap.";return@button};code.text.clear();runTask("Menyambungkan…",{data->if(paintOverview(data))startPairedSession()}){client.pair(value);client.overview()}}
+        forget=button(connection,"Lupakan sambungan HP"){AlertDialog.Builder(this).setMessage("Hapus sambungan di HP ini? Pengelola server harus melepas pairing lama sebelum menyambungkan lagi.").setNegativeButton("Batal",null).setPositiveButton("Lupakan"){_,_->client.forgetPairing();expectedMaskedAccount=null;resetDisplay();status.text="Sambungan dilupakan.";selectTab("Koneksi",false);showControls()}.show()}
         button(connection,"Kembali ke Amy FX Pro"){finish()}
         connection.addView(label("DEMO saja. Tidak ada order otomatis. Aplikasi utama tetap utuh."))
         selectTab("Koneksi",false)
@@ -138,19 +141,29 @@ class ExnessPilotActivity : Activity() {
         for((k,v) in nav){v.isSelected=k==name;v.alpha=if(k==name)1f else .72f}
         if(load&&foreground&&!busy&&::client.isInitialized&&client.paired())when(name){"Harga"->if(sharedQuotes)loadPrice()else Unit;"Chart"->loadCandles();"Trade"->loadOverview();"Riwayat"->{cursor=null;historyIds.clear();historyCursors.clear();historyView.text="";loadHistory()}}
     }
-    private fun resetDisplay(){terminalReadEnabled=false;sharedQuotes=false;closeEnabled=false;selectedPosition=null;exposureKnown=false;exposureCheckedAt=0;isFlat=false;lastQuote=null;cursor=null;historyIds.clear();historyCursors.clear();priceView.text="Harga belum tersedia";accountView.text="Saldo —\nEkuitas —";positionView.text="Posisi belum diperbarui";historyView.text="Riwayat belum diperbarui";moreHistory.visibility=View.GONE;candleView.clear()}
+    private fun resetDisplay(){maskedAccount=null;terminalTitle.text="DEMO · Memeriksa akun";terminalReadEnabled=false;sharedQuotes=false;closeEnabled=false;selectedPosition=null;exposureKnown=false;exposureCheckedAt=0;isFlat=false;lastQuote=null;cursor=null;historyIds.clear();historyCursors.clear();priceView.text="Harga belum tersedia";accountView.text="Saldo —\nEkuitas —";positionView.text="Posisi belum diperbarui";historyView.text="Riwayat belum diperbarui";moreHistory.visibility=View.GONE;candleView.clear()}
     private fun value(o:JSONObject?,key:String):String=if(o==null||o.isNull(key))"—" else o.optString(key,"—")
     private fun priceText(d:JSONObject):String{
         val age=runCatching{System.currentTimeMillis()-java.time.Instant.parse(d.getString("timestamp")).toEpochMilli()}.getOrDefault(Long.MAX_VALUE)
         return "Bid: ${value(d,"bid")}   Ask: ${value(d,"ask")}\n${if(age in 0L..5000L)"Harga terbaru" else "Harga terakhir · bukan live"} · ${value(d,"timestamp") }"
     }
     private fun loadPrice(){runTask("Memperbarui harga…",{d->lastQuote=d;priceView.text=priceText(d);status.text="Harga Exness diperiksa."},{e->lastQuote=null;priceView.text="Harga belum tersedia / tertunda";status.text=explainFailure(e,true)}){if(sharedQuotes)client.sharedQuote()else client.quote()}}
-    private fun paintOverview(d:JSONObject){if(!d.optBoolean("stale"))overviewRefreshAt=System.currentTimeMillis()+240000L;if(!terminalReadEnabled){exposureKnown=!d.optBoolean("stale")&&!d.isNull("positions")&&!d.isNull("orders");exposureCheckedAt=if(exposureKnown)brokerTime(d) else 0L;isFlat=d.optInt("positions",-1)==0&&d.optInt("orders",-1)==0;accountView.text="Saldo: ${value(d,"balance")} ${value(d,"currency")}\nEkuitas: ${value(d,"equity")}\nMargin: ${value(d,"usedMargin")}\n${if(d.optBoolean("stale"))"Data terakhir" else "DEMO ${value(d,"maskedAccount")}"}"};status.text="Akun demo diperiksa."}
+    private fun lockIdentity(message:String){
+        maskedAccount=null;terminalTitle.text="DEMO · Akun belum terverifikasi";tradeEnabled=false;capabilitiesKnown=false;closeEnabled=false;sharedQuotes=false;exposureKnown=false;selectedPosition=null;status.text=message
+    }
+    private fun paintOverview(d:JSONObject):Boolean{
+        val identity=d.optString("maskedAccount")
+        if(d.optBoolean("stale")||!d.optBoolean("isDemo")||!identity.matches(Regex("••••[0-9]{4}"))){lockIdentity("Data akun tertunda · perbarui kembali.");return false}
+        if(expectedMaskedAccount!=null&&expectedMaskedAccount!=identity){lockIdentity("Identitas akun berubah. Sambungan perlu diperiksa.");return false}
+        expectedMaskedAccount=identity;maskedAccount=identity;terminalTitle.text="DEMO · $identity · XAUUSD";overviewRefreshAt=System.currentTimeMillis()+240000L
+        if(!terminalReadEnabled){exposureKnown=!d.isNull("positions")&&!d.isNull("orders");exposureCheckedAt=if(exposureKnown)brokerTime(d) else 0L;isFlat=d.optInt("positions",-1)==0&&d.optInt("orders",-1)==0;accountView.text="Saldo: ${value(d,"balance")} ${value(d,"currency")}\nEkuitas: ${value(d,"equity")}\nMargin: ${value(d,"usedMargin")}\nDEMO $identity"}
+        status.text="Akun demo diperiksa.";return true
+    }
     private fun brokerTime(d:JSONObject):Long=runCatching{java.time.Instant.parse(d.getString("checkedAt")).toEpochMilli()}.getOrDefault(0L)
     private fun fmtTime(t:Long):String=if(t<=0L)"—" else java.time.Instant.ofEpochMilli(t).atZone(java.time.ZoneId.of("Asia/Makassar")).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss"))+" WITA"
     private fun money(d:JSONObject,key:String):java.math.BigDecimal?=if(d.isNull(key))null else d.optString(key).toBigDecimalOrNull()
     private fun loadOverview(){
-        runTask("Memperbarui akun…",{d->paintOverview(d);if(terminalReadEnabled&&!d.optBoolean("stale"))loadPositions()else if(d.optBoolean("stale")){exposureKnown=false;selectedPosition=null;accountView.text="Data akun tertunda · perbarui kembali."}},{e->exposureKnown=false;selectedPosition=null;accountView.text="Data akun tertunda · perbarui kembali.";status.text=explainFailure(e,true)}){client.overview()}
+        runTask("Memperbarui akun…",{d->if(paintOverview(d)){if(!capabilitiesKnown)checkCapabilities()else if(terminalReadEnabled)loadPositions()}else accountView.text="Data akun tertunda · perbarui kembali."},{e->lockIdentity(explainFailure(e,true));accountView.text="Data akun tertunda · perbarui kembali."}){client.overview()}
     }
     private fun loadPositions(){if(!terminalReadEnabled)return;exposureKnown=false;selectedPosition=null;runTask("Memuat posisi…",{d->
         val positions=d.getJSONArray("positions");val orders=d.getJSONArray("orders");val pos=positions.optJSONObject(0);exposureCheckedAt=brokerTime(d);exposureKnown=System.currentTimeMillis()-exposureCheckedAt in 0L..60000L;isFlat=positions.length()==0&&orders.length()==0;val equity=money(d,"equity");val margin=money(d,"usedMargin");val free=money(d,"freeMargin")?:if(equity!=null&&margin!=null)equity.subtract(margin)else null;val level=money(d,"marginLevel")?:if(equity!=null&&margin!=null&&margin.signum()>0)equity.multiply(java.math.BigDecimal(100)).divide(margin,2,java.math.RoundingMode.HALF_UP)else null;val profit=money(d,"floatingProfit");accountView.text="Saldo: ${value(d,"balance")} ${value(d,"currency")}\nEkuitas: ${value(d,"equity")}\nMargin: ${value(d,"usedMargin")}\nMargin bebas: ${free?.toPlainString()?:"—"}\nLevel margin: ${level?.toPlainString()?.plus("%")?:"—"}\nP/L mengambang: ${profit?.toPlainString()?:"—"}\nData ${fmtTime(exposureCheckedAt)}";selectedPosition=if(positions.length()==1&&orders.length()==0&&pos!=null&&pos.optString("instrument")=="XAUUSD"&&pos.optBoolean("closeEligible")&&pos.optString("state")=="open"&&pos.optString("volume").matches(Regex("0\\.010*"))&&pos.optString("id").matches(Regex("[1-9][0-9]{0,19}")))pos.optString("id") else null;val rows=StringBuilder();for(field in listOf("positions","orders")){val arr=d.optJSONArray(field)?:JSONArray();rows.append(if(field=="positions")"POSISI" else "ORDER").append(" ( ").append(arr.length()).append(" )\n");for(i in 0 until arr.length()){val o=arr.optJSONObject(i)?:continue;rows.append("${value(o,"instrument")} · ${value(o,"direction")} · ${value(o,"volume")} lot\nHarga buka: ${value(o,"price")}  Sekarang: ${value(o,"currentPrice")}  Profit: ${value(o,"profit")} ${value(o,"currency")}\n")}};positionView.text=rows.toString();status.text="Posisi dan order diperbarui."
@@ -168,7 +181,7 @@ class ExnessPilotActivity : Activity() {
         quote.visibility=if(paired)View.VISIBLE else View.GONE
         forget.visibility=if(paired)View.VISIBLE else View.GONE
         for(v in listOf(code,connect,refresh,quote,forget))v.isEnabled=!busy
-        val canTrade=paired&&capabilitiesKnown&&!busy&&!manualConfirm&&tradeEnabled&&!unresolved&&client.canConfirm()
+        val canTrade=paired&&maskedAccount!=null&&capabilitiesKnown&&!busy&&!manualConfirm&&tradeEnabled&&!unresolved&&client.canConfirm()
         buy.isEnabled=canTrade&&exposureKnown&&isFlat;sell.isEnabled=canTrade&&exposureKnown&&isFlat
         for(v in listOf(buy,sell,checkTrade,lastOrder))v.visibility=if(paired)View.VISIBLE else View.GONE
         checkTrade.isEnabled=paired&&!busy&&!manualConfirm
@@ -221,7 +234,7 @@ class ExnessPilotActivity : Activity() {
         }){client.capabilities()}
     }
     private fun prepare(side:String){
-        if(!tradeEnabled||!exposureKnown||!isFlat||System.currentTimeMillis()-exposureCheckedAt>60000L||unresolved||!foreground||!client.canConfirm())return
+        if(maskedAccount==null||!tradeEnabled||!exposureKnown||!isFlat||System.currentTimeMillis()-exposureCheckedAt>60000L||unresolved||!foreground||!client.canConfirm())return
         tradeEnabled=false
         runTask("Memeriksa kondisi dan harga demo…",{intent->
             activeId=intent.getString("id");activeStatus="PREPARED";unresolved=true
@@ -230,15 +243,17 @@ class ExnessPilotActivity : Activity() {
         }){client.prepare(side)}
     }
     private fun prepareClose(positionId:String){
-        if(!closeEnabled||!tradeEnabled||!exposureKnown||System.currentTimeMillis()-exposureCheckedAt>60000L||unresolved||!foreground||!client.canConfirm())return
+        if(maskedAccount==null||!closeEnabled||!tradeEnabled||!exposureKnown||System.currentTimeMillis()-exposureCheckedAt>60000L||unresolved||!foreground||!client.canConfirm())return
         tradeEnabled=false;runTask("Memeriksa posisi demo…",{intent->activeId=intent.getString("id");activeStatus="PREPARED";unresolved=true;showClosePreview(intent)}){client.prepareClose(positionId)}
     }
     private fun showClosePreview(intent:JSONObject){
+        if(maskedAccount==null||intent.optString("maskedAccount")!=maskedAccount){lockIdentity("Identitas pratinjau tidak cocok. Tidak ada order dikirim.");cancelPreview(intent.getString("id"));return}
         val id=intent.getString("id");val direction=intent.getString("direction");val price=if(direction=="buy")intent.getString("bid")else intent.getString("ask")
         preview=AlertDialog.Builder(this).setTitle("Tutup posisi DEMO XAUUSD").setMessage("Posisi ${intent.getString("positionId")} · ${direction.uppercase()} 0,01 lot\nTutup seluruh posisi. Harga indikatif: $price. Harga eksekusi dapat berbeda.\nKonfirmasi PIN atau sidik jari HP.")
             .setNegativeButton("Batal"){_,_->cancelPreview(id)}.setPositiveButton("Konfirmasi tutup demo"){_,_->authenticate(intent)}.setOnCancelListener{cancelPreview(id)}.show()
     }
     private fun showPreview(intent:JSONObject){
+        if(maskedAccount==null||intent.optString("maskedAccount")!=maskedAccount){lockIdentity("Identitas pratinjau tidak cocok. Tidak ada order dikirim.");cancelPreview(intent.getString("id"));return}
         val side=intent.getString("side")
         val id=intent.getString("id")
         val price=if(side=="buy")intent.getString("ask")else intent.getString("bid")
@@ -256,7 +271,7 @@ class ExnessPilotActivity : Activity() {
         runTask("Membatalkan pratinjau…",{state->paintOrder(state)}){client.cancel(id)}
     }
     private fun authenticate(intent:JSONObject){
-        if(Build.VERSION.SDK_INT<30||!foreground||manualConfirm||intent.getLong("expires")<=System.currentTimeMillis()){
+        if(maskedAccount==null||intent.optString("maskedAccount")!=maskedAccount||Build.VERSION.SDK_INT<30||!foreground||manualConfirm||intent.getLong("expires")<=System.currentTimeMillis()){
             status.text="Pratinjau kedaluwarsa atau HP tidak mendukung konfirmasi aman. Periksa status.";return
         }
         val signature=runCatching{client.confirmationSignature()}.getOrElse{
