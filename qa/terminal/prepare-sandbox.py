@@ -41,6 +41,14 @@ replace_once(
         if (closed) return false'''
 )
 source=root/'app/src/brokerBeta/java/com/amyelitesuite'; client=source/'ExnessPilotDeviceClient.kt'; activity=source/'ExnessPilotActivity.kt'
+replace_once(
+    activity,
+    'code=EditText(this).apply{hint=',
+    'code=EditText(this).apply{'
+    'contentDescription="FIXTURE_PAIRING_CODE";'
+    'importantForAccessibility='
+    'View.IMPORTANT_FOR_ACCESSIBILITY_YES;hint='
+)
 # Eliminate the network client, including its hostname, from the compiled sandbox class.
 replace_region(client,'    private val http=','    private fun key() :','''    private fun request(path:String,json:JSONObject):JSONObject {
         check(context.packageName.endsWith(".brokerbeta.uitest"))

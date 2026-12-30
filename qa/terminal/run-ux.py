@@ -141,38 +141,58 @@ def require_terminal():
                for line in resumed):
         raise AssertionError('Terminal no longer resumed')
 
+def pairing_field(n):
+    return (n.get('package') == PACKAGE
+            and (n.get('class') == 'android.widget.EditText'
+                 or n.get('content-desc') == 'FIXTURE_PAIRING_CODE'))
+
 def focus_pairing_code():
     end = time.monotonic() + 15
     while time.monotonic() < end:
         require_terminal()
         try:
-            fields = [
-                n for n in nodes()
-                if n.get('package') == PACKAGE
-                and n.get('class') == 'android.widget.EditText'
-                and n.get('enabled') == 'true'
-                and n.get('password') == 'true'
-            ]
+            edits = [n for n in nodes() if pairing_field(n)]
         except (subprocess.SubprocessError, ET.ParseError):
             time.sleep(.5)
             continue
 
-        if len(fields) > 1:
-            raise AssertionError('Ambiguous fixture pairing fields')
-        if len(fields) == 1:
+        fields = []
+        for n in edits:
             b = list(map(int, re.findall(
-                r'-?\d+', fields[0].get('bounds', ''))))
-            if len(b) == 4 and b[2] > b[0] and b[3] > b[1]:
-                require_terminal()
-                adb('shell', 'input', 'tap',
-                    str((b[0]+b[2])//2),
-                    str((b[1]+b[3])//2))
-                time.sleep(.5)
-                require_terminal()
+                r'-?\d+', n.get('bounds', ''))))
+            if (n.get('enabled') == 'true'
+                    and len(b) == 4
+                    and 0 <= b[0] < b[2] <= 640
+                    and 0 <= b[1] < b[3] <= 1280):
+                fields.append((n, b))
+
+        print('Pairing EditText count:', len(edits),
+              'visible enabled:', len(fields),
+              'password true:', sum(
+                  n.get('password') == 'true' for n in edits),
+              flush=True)
+
+        if len(fields) > 1:
+            raise AssertionError('Ambiguous pairing fields')
+
+        if len(fields) == 1:
+            _, b = fields[0]
+            require_terminal()
+            adb('shell', 'input', 'tap',
+                str((b[0]+b[2])//2),
+                str((b[1]+b[3])//2))
+            time.sleep(.5)
+            require_terminal()
+            focused = [n for n in nodes() if pairing_field(n)
+                       and n.get('enabled') == 'true'
+                       and n.get('focused') == 'true']
+            if len(focused) == 1:
                 return
+            print('Pairing field focus not verified', flush=True)
+
         time.sleep(.5)
 
-    raise AssertionError('No unique enabled pairing EditText')
+    raise AssertionError('No visible enabled focused fixture EditText')
 
 def launch():
     adb('shell', 'am', 'force-stop', PACKAGE)
