@@ -1,5 +1,0 @@
-name = "amy-backtest"
-main = "worker.mjs"
-compatibility_date = "2025-09-01"
-workers_dev = true
-preview_urls = false

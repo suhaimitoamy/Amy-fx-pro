@@ -1,0 +1,16 @@
+name = "amy-exness-demo-private-pilot"
+main = "src/worker.mjs"
+compatibility_date = "2026-12-30"
+workers_dev = true
+preview_urls = false
+
+[observability]
+enabled = false
+
+[[durable_objects.bindings]]
+name = "PILOT"
+class_name = "DemoPilot"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["DemoPilot"]
