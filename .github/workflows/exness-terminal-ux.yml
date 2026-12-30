@@ -29,6 +29,23 @@ jobs:
       - uses: android-actions/setup-android@v4.0.4
       - name: Install free standard Android test tools
         run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'emulator' 'system-images;android-35;google_apis;x86_64'
+      - name: Install Android emulator runtime dependency
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libpulse0
+          emu="$ANDROID_HOME/emulator"
+          qemu="$emu/qemu/linux-x86_64/qemu-system-x86_64"
+          test -x "$qemu"
+          libs="$emu/lib64:$emu/lib64/qt/lib:$emu/lib64/gles_swiftshader"
+          deps=$(LD_LIBRARY_PATH="$libs:${LD_LIBRARY_PATH:-}" ldd "$qemu")
+          missing=$(printf '%s\n' "$deps" | grep 'not found' || true)
+          if [[ -n "$missing" ]]; then
+            echo "::error::Missing emulator runtime libraries"
+            printf '%s\n' "$missing"
+            exit 1
+          fi
       - name: Prepare isolated offline fixture copies
         shell: bash
         run: |
