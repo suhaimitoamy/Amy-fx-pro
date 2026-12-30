@@ -24,7 +24,7 @@
     for(let i=0;i<lines.length;i++){
       const line=lines[i].trim();
       if(!line || line==='---' || line.startsWith('<!--')) continue;
-      if(line.startsWith('!chart ')){const {rows,pins,bands}=chartSpec(line);out.push(root.StudyVisual?.chart(rows,false,{pins,bands})||'');continue;}
+      if(line.startsWith('!chart ')){const {rows,pins,bands,market}=chartSpec(line);out.push(root.StudyVisual?.chart(rows,false,{pins,bands,market})||'');continue;}
       if(line.startsWith('!sim ')){out.push(root.StudyVisual?.demo(line.slice(5).trim())||'');continue;}
       if(['<details>','</details>'].includes(line)){out.push(line);continue}
       if(line.startsWith('<summary>')){out.push('<summary>'+inline(line.slice(9,-10))+'</summary>');continue}
@@ -61,7 +61,7 @@
     const [data,...options]=line.slice(7).trim().split(/\s+\|\s+/);
     const rows=data.split(/\s+/).map(x=>x.split('/').map(Number));
     if(rows.some(r=>r.length!==4||!r.every(Number.isFinite)||r[1]<Math.max(r[0],r[3])||r[2]>Math.min(r[0],r[3])))throw Error('OHLC tidak valid');
-    const pins=[],bands=[];
+    const pins=[],bands=[];let market=null;
     for(const option of options){
       if(option.startsWith('pins=')){
         if(pins.length)throw Error('Anotasi chart ganda');
@@ -75,9 +75,13 @@
         const min=Math.min(...rows.map(r=>r[2])),max=Math.max(...rows.map(r=>r[1]));
         if(bands.length||values.length!==2||!values.every(Number.isFinite)||values[0]>=values[1]||values[0]<min||values[1]>max)throw Error('Batas chart tidak valid');
         bands.push(values);
+      }else if(option.startsWith('market=')){
+        const m=/^(\d{2}):(\d{2})\/(\d+)$/.exec(option.slice(7));
+        if(market||!m||+m[1]>23||+m[2]>59||![1,5,15,30,60,240].includes(+m[3])||rows.length>96)throw Error('Waktu chart tidak valid');
+        market={start:+m[1]*60+(+m[2]),interval:+m[3]};
       }else throw Error('Anotasi chart tidak dikenal');
     }
-    return {rows,pins,bands};
+    return {rows,pins,bands,market};
   }
   function chartData(text){return chartSpec(text).rows;}
   function questionBlock(text, mode, n){
