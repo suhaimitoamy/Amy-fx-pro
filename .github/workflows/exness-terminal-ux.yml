@@ -61,12 +61,58 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          EMU="$ANDROID_HOME/emulator/emulator"
+          LOG="$RUNNER_TEMP/emulator.log"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          export ANDROID_SERIAL=emulator-5554
+          mkdir -p "$ANDROID_AVD_HOME"
           test -c /dev/kvm
           sudo chmod a+rw /dev/kvm
-          echo no | avdmanager create avd --force --name exness-ux --package 'system-images;android-35;google_apis;x86_64'
-          nohup "$ANDROID_HOME/emulator/emulator" -avd exness-ux -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -wipe-data > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          timeout 240 adb wait-for-device
-          timeout 240 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 5; done'
+          "$EMU" -version
+          "$EMU" -accel-check
+          df -h "$RUNNER_TEMP"
+          free_kb=$(df -Pk "$RUNNER_TEMP" | awk 'NR==2 {print $4}')
+          if (( free_kb < 5242880 )); then
+            # Delete only the disposable build copies after APKs were signed and verified.
+            test -s "$RUNNER_TEMP/fixture-a.apk" && test -s "$RUNNER_TEMP/fixture-b.apk"
+            rm -rf "$RUNNER_TEMP/exness-ux-a" "$RUNNER_TEMP/exness-ux-b"
+            free_kb=$(df -Pk "$RUNNER_TEMP" | awk 'NR==2 {print $4}')
+          fi
+          if (( free_kb < 5242880 )); then echo 'Insufficient disk for Android emulator'; exit 1; fi
+          avdmanager create avd --force --name exness-ux --package 'system-images;android-35;google_apis;x86_64' --device pixel_2 <<< no
+          "$EMU" -list-avds
+          test -s "$ANDROID_AVD_HOME/exness-ux.avd/config.ini"
+          "$EMU" -list-avds | grep -Fx exness-ux
+          adb start-server
+          diagnose_boot() {
+            echo 'Android emulator boot diagnostics (before any app installation)'
+            df -h "$RUNNER_TEMP"
+            adb devices || true
+            grep -Ei 'error|fatal|panic|warning|kvm|accel|gpu|vulkan|disk|avd|failed|space|library' "$LOG" | tail -60 | sed -E 's#https?://[^ ]+#[URL]#g; s#(/home/|/tmp/)[^ ]+#[PATH]#g' || true
+          }
+          nohup "$EMU" -avd exness-ux -port 5554 -no-window -no-audio -no-boot-anim -gpu software -accel on -cores 2 -memory 2048 -no-snapshot -wipe-data > "$LOG" 2>&1 </dev/null &
+          pid=$!
+          echo "Emulator PID $pid"
+          deadline=$((SECONDS + 300))
+          ready=0
+          while (( SECONDS < deadline )); do
+            if ! kill -0 "$pid" 2>/dev/null; then
+              rc=0; wait "$pid" || rc=$?
+              echo "Emulator exited early, code $rc"
+              diagnose_boot
+              exit 1
+            fi
+            state=$(timeout 5 adb get-state 2>/dev/null || true)
+            if [[ "$state" == device ]]; then
+              boot=$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
+              if [[ "$boot" == 1 ]]; then ready=1; break; fi
+            fi
+            sleep 5
+          done
+          if (( ready != 1 )); then diagnose_boot; kill "$pid" 2>/dev/null || true; exit 1; fi
+          timeout 60 bash -c 'until adb shell pm path android >/dev/null 2>&1; do sleep 3; done'
+          echo 'Android emulator boot completed'
+          echo 'ANDROID_SERIAL=emulator-5554' >> "$GITHUB_ENV"
           adb shell input keyevent 82
           adb shell wm size 640x1280
           adb shell wm density 320
