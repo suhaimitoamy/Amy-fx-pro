@@ -118,6 +118,52 @@ def launch_diagnostics():
 
     if not found:
         print('No matching Java crash frames', flush=True)
+        if not pid:
+            exits = read('shell', 'dumpsys', 'activity', 'exit-info', PACKAGE)
+            for reason in re.findall(r'\breason\s*=\s*(\d+)', exits)[:3]:
+                print('Fixture exit reason:', reason, flush=True)
+
+def require_terminal():
+    raw = adb('shell', 'dumpsys', 'activity', 'activities',
+              timeout=10).decode('utf-8', 'replace')
+    resumed = [line for line in raw.splitlines()
+               if re.search(r'topResumedActivity|mResumedActivity', line)]
+    if not any(PACKAGE in line and 'ExnessPilotActivity' in line
+               for line in resumed):
+        raise AssertionError('Terminal no longer resumed')
+
+def focus_pairing_code():
+    end = time.monotonic() + 15
+    while time.monotonic() < end:
+        require_terminal()
+        try:
+            fields = [
+                n for n in nodes()
+                if n.get('package') == PACKAGE
+                and n.get('class') == 'android.widget.EditText'
+                and n.get('enabled') == 'true'
+                and n.get('password') == 'true'
+            ]
+        except (subprocess.SubprocessError, ET.ParseError):
+            time.sleep(.5)
+            continue
+
+        if len(fields) > 1:
+            raise AssertionError('Ambiguous fixture pairing fields')
+        if len(fields) == 1:
+            b = list(map(int, re.findall(
+                r'-?\d+', fields[0].get('bounds', ''))))
+            if len(b) == 4 and b[2] > b[0] and b[3] > b[1]:
+                require_terminal()
+                adb('shell', 'input', 'tap',
+                    str((b[0]+b[2])//2),
+                    str((b[1]+b[3])//2))
+                time.sleep(.5)
+                require_terminal()
+                return
+        time.sleep(.5)
+
+    raise AssertionError('No unique enabled pairing EditText')
 
 def launch():
     adb('shell', 'am', 'force-stop', PACKAGE)
@@ -154,14 +200,39 @@ def launch():
         raise
 
 def select(tab):click(tab,exact=True)
-def step(name,fn):
-    try:fn();REPORT.append({'case':name,'result':'PASS'})
+def step(name, fn):
+    try:
+        fn()
+        REPORT.append({'case': name, 'result': 'PASS'})
     except Exception as exc:
-        REPORT.append({'case':name,'result':'FAIL','reason':str(exc)[:150]});snapshot('failure');raise
+        REPORT.append({'case': name, 'result': 'FAIL',
+                       'reason': str(exc)[:150]})
+        try:
+            launch_diagnostics()
+        except Exception:
+            print('Failure diagnostics unavailable', flush=True)
+        try:
+            require_terminal()
+            snapshot('failure')
+        except Exception:
+            print('Terminal screenshot unavailable', flush=True)
+        raise
 
 def pair():
-    launch();click('Kode sambungan HP');adb('shell','input','text','A'*32);adb('shell','input','keyevent','4');click('Hubungkan demo');time.sleep(2)
-    select('Trade');wait_text('Saldo:',seconds=45);verify_count('pairCount',1);snapshot('01-trade-initial')
+    launch()
+    require_terminal()
+    snapshot('00-connection')
+    focus_pairing_code()
+    require_terminal()
+    adb('shell', 'input', 'text', 'A'*32)
+    time.sleep(.5)
+    require_terminal()
+    click('Hubungkan demo', scroll=True)
+    time.sleep(2)
+    select('Trade')
+    wait_text('Saldo:', seconds=45)
+    verify_count('pairCount', 1)
+    snapshot('01-trade-initial')
 
 def resume_and_update():
     before=prefs();fingerprint=before['fingerprint'];signed=int(before['signedReads']);launch();select('Trade');wait_text('Saldo:',seconds=45);verify_count('pairCount',1);assert prefs()['fingerprint']==fingerprint;assert int(prefs()['signedReads'])>signed
