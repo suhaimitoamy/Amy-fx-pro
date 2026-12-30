@@ -5,6 +5,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {isolatePersonalStorage,disabledCloudSync} from '../../../tools/pwa-personal-isolation.mjs';
+import {pwaSmNewsAccess} from '../../../tools/pwa-sm-news-access.mjs';
 const src=path.resolve(process.env.AMYFX_SOURCE_ROOT||process.argv[2]||'../../app/src/main/assets');
 const repo=path.resolve(src,'../../../..');
 const read=p=>fs.readFileSync(p);
@@ -16,7 +17,8 @@ let compared=0;
 for(const rel of files){
  if(rel.endsWith('.html')||expectedOverlay.has(rel))continue;
  const canonical=read(path.join(src,rel));
- const expected=rel==='apps/shared/github-cloud-sync.js'?Buffer.from(disabledCloudSync):
+ const expected=rel==='apps/market-intel/app.js'?Buffer.from(pwaSmNewsAccess(isolatePersonalStorage(canonical.toString('utf8')))):
+   rel==='apps/shared/github-cloud-sync.js'?Buffer.from(disabledCloudSync):
    rel.endsWith('.js')&&!rel.endsWith('.min.js')?Buffer.from(isolatePersonalStorage(canonical.toString('utf8'))):canonical;
  assert.deepEqual(read(path.join('assets',rel)),expected,'asset drift: '+rel);
  compared++;

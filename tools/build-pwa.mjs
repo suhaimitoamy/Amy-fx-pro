@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import {isolatePersonalStorage,disabledCloudSync} from './pwa-personal-isolation.mjs';
+import {pwaSmNewsAccess} from './pwa-sm-news-access.mjs';
 
 const repo=path.resolve(import.meta.dirname,'..');
 const src=path.join(repo,'app/src/main/assets');
@@ -90,6 +91,7 @@ try{
   write(path.join(staging,'apps/shared/github-cloud-sync.js'),disabledCloudSync);
   patch('app.js',t=>t.replace(/<section class="profile-panel gh-sync-panel slide-up" aria-label="Sinkronisasi Cloud GitHub">[\s\S]*?<\/section>/,'<section class="profile-panel slide-up"><p>Cloud Sync pribadi dinonaktifkan di PWA. Jurnal tersimpan hanya di browser ini.</p></section>'));
   // Pro implementations remain identical, with narrow web-only adapters.
+  patch('apps/market-intel/app.js',pwaSmNewsAccess);
   patch('app-version.js',t=>t.replace(/window\.AmyFXUpdateManifestUrl = [^;]+;/,'window.AmyFXUpdateManifestUrl = null;').replaceAll('Amy FX Pro · v','Amy FX Pro PWA · v'));
   patch('apps/shared/market-preferences.js',t=>t.replace('function mount(host){','function mount(host){\n    if(window.AmyPlatform?.isPWA && window.AmyPwaMarketHours)return window.AmyPwaMarketHours.mount(host);'));
   patch('app.js',t=>t.replace('<summary class="settings-group-label">Notifikasi</summary>', '<summary class="settings-group-label">Notifikasi</summary><section id="amy-pwa-guest-control-host" class="profile-panel" hidden></section>'));
