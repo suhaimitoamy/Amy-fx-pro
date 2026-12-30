@@ -97,6 +97,12 @@ def launch_diagnostics():
         print('Fixture UID unavailable', flush=True)
         return
 
+    marker = read('logcat', '-b', 'main', '-d',
+                  '--uid=' + match.group(1), '-v', 'raw',
+                  'ExnessUxFixture:I', '*:S')
+    print('Home feed suppression observed:',
+          'HOME_FEED_SUPPRESSED' in marker, flush=True)
+
     crash = read('logcat', '-b', 'crash', '-d',
                  '--uid=' + match.group(1), '-v', 'raw')
 
@@ -107,7 +113,10 @@ def launch_diagnostics():
             r'([\w.$]+(?:Exception|Error))\b', line)
         frame = re.match(
             r'^\s*at\s+'
-            r'(com\.amyelitesuite\.[\w.$<>]+)'
+            r'((?:com\.amyelitesuite|okhttp3|okio|'
+            r'com\.google\.firebase|com\.google\.android|'
+            r'androidx|android\.webkit|org\.chromium|'
+            r'java\.net|libcore\.io)\.[\w.$<>]+)'
             r'\(([\w.-]+\.(?:kt|java):\d+)\)', line)
         if exception:
             print('Exception:', exception.group(1), flush=True)

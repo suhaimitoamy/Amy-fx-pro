@@ -22,6 +22,24 @@ replace_once(gradle,'abiFilters += listOf("arm64-v8a", "armeabi-v7a")','abiFilte
 replace_once(gradle,'it.versionCode.set(950554)',f'it.versionCode.set({version})')
 manifest=root/'app/src/brokerBeta/AndroidManifest.xml'
 replace_once(manifest,'    <uses-permission android:name="android.permission.USE_BIOMETRIC" />','    <uses-permission android:name="android.permission.USE_BIOMETRIC" />\n    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />')
+# Isolate the regular Beranda live network bridge in this sandbox only.
+bridge = root / 'app/src/main/java/com/amyelitesuite' / 'TwelveDataPriceBridge.kt'
+replace_once(
+    bridge,
+    '    @JavascriptInterface @Synchronized fun connect(): Boolean {\n'
+    '        if (closed) return false',
+    '''    @JavascriptInterface @Synchronized fun connect(): Boolean {
+        if (appContext.packageName ==
+            "com.amyelitesuite.learningpreview.brokerbeta.uitest") {
+            check(BuildConfig.BROKER_BETA)
+            check(appContext.checkSelfPermission(
+                android.Manifest.permission.INTERNET
+            ) == android.content.pm.PackageManager.PERMISSION_DENIED)
+            android.util.Log.i("ExnessUxFixture", "HOME_FEED_SUPPRESSED")
+            return false
+        }
+        if (closed) return false'''
+)
 source=root/'app/src/brokerBeta/java/com/amyelitesuite'; client=source/'ExnessPilotDeviceClient.kt'; activity=source/'ExnessPilotActivity.kt'
 # Eliminate the network client, including its hostname, from the compiled sandbox class.
 replace_region(client,'    private val http=','    private fun key() :','''    private fun request(path:String,json:JSONObject):JSONObject {
