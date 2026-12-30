@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
+import android.view.ViewConfiguration
 import org.json.JSONArray
 import kotlin.math.abs
 import kotlin.math.max
@@ -14,27 +15,121 @@ import kotlin.math.min
 
 internal class ExnessTerminalCandleView(context:Context):View(context){
     private data class Bar(val time:String,val open:Double,val high:Double,val low:Double,val close:Double)
+    private data class Plot(val start:Int,val end:Int,val high:Double,val low:Double,val width:Float,val top:Float,val bottom:Float){
+        val step:Float get()=width/(end-start).coerceAtLeast(1)
+        fun y(v:Double)=bottom-((v-low)/max(high-low,0.001)).toFloat()*(bottom-top)
+    }
     private var rows=emptyList<Bar>()
     private val paint=Paint(Paint.ANTI_ALIAS_FLAG)
     private var visible=40
     private var offset=0
     private var selected=-1
     private var downX=0f
+    private var downY=0f
     private var downOffset=0
-    private var scaling=false
-    private val scale=ScaleGestureDetector(context,object:ScaleGestureDetector.SimpleOnScaleGestureListener(){
-        override fun onScaleBegin(d:ScaleGestureDetector):Boolean{scaling=true;return true}
-        override fun onScale(d:ScaleGestureDetector):Boolean{visible=(visible/d.scaleFactor).toInt().coerceIn(8,60);offset=offset.coerceIn(0,max(0,rows.size-visible));invalidate();return true}
-    })
-    fun clear(){rows=emptyList();selected=-1;offset=0;invalidate()}
-    fun setCandles(data:JSONArray){rows=(0 until data.length()).mapNotNull{i->runCatching{val o=data.getJSONObject(i);val b=Bar(o.getString("time"),o.getDouble("open"),o.getDouble("high"),o.getDouble("low"),o.getDouble("close"));require(listOf(b.open,b.high,b.low,b.close).all{it.isFinite()&&it>0}&&b.high>=max(b.open,b.close)&&b.low<=min(b.open,b.close));b}.getOrNull()};offset=0;selected=-1;invalidate()}
-    override fun onDraw(c:Canvas){super.onDraw(c);c.drawColor(Color.rgb(12,20,29));paint.color=Color.LTGRAY;paint.textSize=12f*resources.displayMetrics.scaledDensity
-        if(rows.isEmpty()){c.drawText("Belum ada candle tertutup",16f,height/2f,paint);return}
-        val end=(rows.size-offset).coerceIn(1,rows.size);val start=max(0,end-visible);val shown=rows.subList(start,end);val h=shown.maxOf{it.high};val l=shown.minOf{it.low};val range=max(h-l,0.001);val plotW=max(1f,width-72f*resources.displayMetrics.density);val density=resources.displayMetrics.density;val top=44f*density;val bottom=max(top+1,height-28f*density);val dx=plotW/shown.size;fun y(v:Double)=bottom-((v-l)/range).toFloat()*(bottom-top)
-        for(i in 0..4){val p=l+range*i/4;val yy=y(p);paint.color=Color.rgb(39,52,63);c.drawLine(0f,yy,plotW,yy,paint);paint.color=Color.LTGRAY;c.drawText(String.format(java.util.Locale.US,"%.3f",p),plotW+4f,yy,paint)}
-        for((i,b) in shown.withIndex()){val x=(i+.5f)*dx;paint.color=if(b.close>=b.open)Color.rgb(45,205,149) else Color.rgb(240,91,105);c.drawLine(x,y(b.high),x,y(b.low),paint);val a=y(max(b.open,b.close));val z=y(min(b.open,b.close));c.drawRect(x-dx*.28f,a,x+dx*.28f,max(a+1f,z),paint)}
-        paint.color=Color.LTGRAY;val selectedBar=rows.getOrNull(selected);val title=if(selectedBar!=null) "O ${selectedBar.open}  H ${selectedBar.high}" else "Bid · candle tertutup";c.drawText(title,4f*density,16f*density,paint);if(selectedBar!=null)c.drawText("L ${selectedBar.low}  C ${selectedBar.close}",4f*density,32f*density,paint);val time=runCatching{java.time.Instant.parse((selectedBar?:shown.last()).time).atZone(java.time.ZoneId.of("Asia/Makassar")).format(java.time.format.DateTimeFormatter.ofPattern("dd MMM HH:mm"))}.getOrDefault("—");c.drawText(time+" WITA",4f*density,height-6f*density,paint)
+    private var downStep=1f
+    private var gesture=0
+    private var scaled=false
+    private val slop=ViewConfiguration.get(context).scaledTouchSlop
+    private val density get()=resources.displayMetrics.density
+    private fun fmt(v:Double)=String.format(java.util.Locale.US,"%.3f",v)
+    private fun plot():Plot?{
+        if(rows.isEmpty()||width<=0||height<=0)return null
+        paint.textSize=12f*resources.displayMetrics.scaledDensity
+        val end=(rows.size-offset).coerceIn(1,rows.size)
+        val start=max(0,end-visible)
+        val shown=rows.subList(start,end)
+        val h=shown.maxOf{it.high};val l=shown.minOf{it.low}
+        val range=max(h-l,0.001)
+        val axis=(0..4).maxOf{paint.measureText(fmt(l+range*it/4))}+14f*density
+        val textHeight=paint.fontMetrics.let{it.descent-it.ascent}
+        val top=2*textHeight+12f*density
+        val bottom=max(top+1f,height-textHeight-10f*density)
+        return Plot(start,end,h,l,max(1f,width-axis),top,bottom)
     }
-    override fun onTouchEvent(event:MotionEvent):Boolean{parent?.requestDisallowInterceptTouchEvent(true);scale.onTouchEvent(event);when(event.actionMasked){MotionEvent.ACTION_DOWN->{downX=event.x;downOffset=offset;scaling=false;return true};MotionEvent.ACTION_MOVE->{if(!scaling&&event.pointerCount==1){val dx=max(1f,width.toFloat()/visible);offset=(downOffset+((event.x-downX)/dx).toInt()).coerceIn(0,max(0,rows.size-visible));invalidate()}};MotionEvent.ACTION_UP->{if(!scaling&&abs(event.x-downX)<8&&rows.isNotEmpty()){val end=rows.size-offset;val start=max(0,end-visible);val w=max(1f,width-72f*resources.displayMetrics.density);selected=start+(event.x/w*(end-start)).toInt().coerceIn(0,end-start-1);performClick();invalidate()};parent?.requestDisallowInterceptTouchEvent(false)};MotionEvent.ACTION_CANCEL->{parent?.requestDisallowInterceptTouchEvent(false)}};return true}
+    private fun describeSelection(){
+        val b=rows.getOrNull(selected)
+        contentDescription=if(b==null)"Chart Bid, candle tertutup" else {
+            val time=runCatching{java.time.Instant.parse(b.time).atZone(java.time.ZoneId.of("Asia/Makassar")).format(java.time.format.DateTimeFormatter.ofPattern("dd MMM HH:mm"))}.getOrDefault("—")
+            "$time WITA, buka ${fmt(b.open)}, tertinggi ${fmt(b.high)}, terendah ${fmt(b.low)}, tutup ${fmt(b.close)}"
+        }
+    }
+    init{importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_YES;describeSelection()}
+    private fun keepSelection(){val p=plot();if(p==null||selected !in p.start until p.end){selected=-1;describeSelection()}}
+    private val scale=ScaleGestureDetector(context,object:ScaleGestureDetector.SimpleOnScaleGestureListener(){
+        override fun onScaleBegin(d:ScaleGestureDetector):Boolean{
+            scaled=true;gesture=1;parent?.requestDisallowInterceptTouchEvent(true);return true
+        }
+        override fun onScale(d:ScaleGestureDetector):Boolean{
+            visible=(visible/d.scaleFactor).toInt().coerceIn(8,60)
+            offset=offset.coerceIn(0,max(0,rows.size-visible));keepSelection();invalidate();return true
+        }
+    })
+    fun clear(){rows=emptyList();selected=-1;offset=0;describeSelection();invalidate()}
+    fun setCandles(data:JSONArray){rows=(0 until data.length()).mapNotNull{i->runCatching{val o=data.getJSONObject(i);val b=Bar(o.getString("time"),o.getDouble("open"),o.getDouble("high"),o.getDouble("low"),o.getDouble("close"));require(listOf(b.open,b.high,b.low,b.close).all{it.isFinite()&&it>0}&&b.high>=max(b.open,b.close)&&b.low<=min(b.open,b.close));b}.getOrNull()};offset=0;selected=-1;describeSelection();invalidate()}
+    override fun onDraw(c:Canvas){
+        super.onDraw(c);c.drawColor(Color.rgb(13,21,32));paint.color=Color.rgb(176,189,204);paint.textSize=12f*resources.displayMetrics.scaledDensity
+        val p=plot()
+        if(p==null){c.drawText("Belum ada candle tertutup",8f*density,height/2f,paint);return}
+        val shown=rows.subList(p.start,p.end)
+        val range=max(p.high-p.low,0.001)
+        val fm=paint.fontMetrics
+        val lh=fm.descent-fm.ascent
+        for(i in 0..4){
+            val price=p.low+range*i/4;val y=p.y(price)
+            paint.color=Color.rgb(44,60,80);c.drawLine(0f,y,p.width,y,paint)
+            paint.color=Color.rgb(176,189,204);c.drawText(fmt(price),p.width+5f*density,y.coerceIn(p.top-fm.ascent,p.bottom-fm.descent),paint)
+        }
+        c.save();c.clipRect(0f,p.top,p.width,p.bottom)
+        for((i,b) in shown.withIndex()){
+            val x=(i+.5f)*p.step
+            paint.color=if(b.close>=b.open)Color.rgb(66,214,170) else Color.rgb(255,133,143)
+            c.drawLine(x,p.y(b.high),x,p.y(b.low),paint)
+            val a=p.y(max(b.open,b.close));val z=p.y(kotlin.math.min(b.open,b.close))
+            c.drawRect(x-p.step*.28f,a,x+p.step*.28f,max(a+1f,z),paint)
+        }
+        if(selected in p.start until p.end){
+            val x=(selected-p.start+.5f)*p.step
+            paint.color=Color.rgb(84,181,255);c.drawLine(x,p.top,x,p.bottom,paint)
+        }
+        c.restore()
+        paint.color=Color.rgb(176,189,204)
+        val b=rows.getOrNull(selected.takeIf{it in p.start until p.end}?:-1)
+        val title=if(b!=null)"O ${fmt(b.open)}   H ${fmt(b.high)}" else "Bid · candle tertutup"
+        val y=4f*density-fm.ascent
+        c.drawText(title,5f*density,y,paint)
+        if(b!=null)c.drawText("L ${fmt(b.low)}   C ${fmt(b.close)}",5f*density,y+lh,paint)
+        val time=runCatching{java.time.Instant.parse((b?:shown.last()).time).atZone(java.time.ZoneId.of("Asia/Makassar")).format(java.time.format.DateTimeFormatter.ofPattern("dd MMM HH:mm"))}.getOrDefault("—")
+        c.drawText(time+" WITA",5f*density,height-4f*density-fm.descent,paint)
+    }
+    override fun onTouchEvent(event:MotionEvent):Boolean{
+        if(event.actionMasked==MotionEvent.ACTION_DOWN){
+            downX=event.x;downY=event.y;downOffset=offset;downStep=plot()?.step?:1f;gesture=0;scaled=false
+            parent?.requestDisallowInterceptTouchEvent(false)
+        }
+        if(event.pointerCount>1){gesture=1;parent?.requestDisallowInterceptTouchEvent(true)}
+        scale.onTouchEvent(event)
+        when(event.actionMasked){
+            MotionEvent.ACTION_DOWN->return true
+            MotionEvent.ACTION_MOVE->{
+                val dx=event.x-downX;val dy=event.y-downY
+                if(gesture==0&&(abs(dx)>slop||abs(dy)>slop)){
+                    gesture=if(abs(dx)>abs(dy))1 else 2
+                    if(gesture==1)parent?.requestDisallowInterceptTouchEvent(true)
+                }
+                if(gesture==1&&!scaled&&event.pointerCount==1){
+                    offset=(downOffset+(dx/max(1f,downStep)).toInt()).coerceIn(0,max(0,rows.size-visible));keepSelection();invalidate()
+                }
+            }
+            MotionEvent.ACTION_UP->{
+                if(!scaled&&gesture==0){val p=plot();if(p!=null&&event.x in 0f..p.width&&event.y in p.top..p.bottom){
+                    selected=p.start+(event.x/p.step).toInt().coerceIn(0,p.end-p.start-1);describeSelection();performClick();invalidate()
+                }}
+                parent?.requestDisallowInterceptTouchEvent(false)
+            }
+            MotionEvent.ACTION_CANCEL->parent?.requestDisallowInterceptTouchEvent(false)
+        }
+        return true
+    }
     override fun performClick():Boolean{super.performClick();return true}
 }

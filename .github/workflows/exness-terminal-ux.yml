@@ -6,6 +6,7 @@ on:
       - 'qa/terminal/**'
       - '.github/workflows/exness-terminal-ux.yml'
       - 'app/src/brokerBeta/java/com/amyelitesuite/ExnessPilotActivity.kt'
+      - 'app/src/brokerBeta/java/com/amyelitesuite/ExnessTerminalCandleView.kt'
 permissions:
   contents: read
 concurrency:
@@ -16,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      BASELINE_SHA: 8ba65ec0318c0aa41385cc9131af855fa629ac5a
+      BASELINE_SHA: 48d1fbadb128ff7796c21ccc7fe733e8e8f349dd
     steps:
       - uses: actions/checkout@v4
         with:
