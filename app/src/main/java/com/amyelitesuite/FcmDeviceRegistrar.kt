@@ -52,6 +52,7 @@ object FcmDeviceRegistrar {
     }
 
     fun registerCurrentToken(context: Context, force: Boolean = false) {
+        if (BuildConfig.BROKER_BETA) return
         val appContext = context.applicationContext
         FirebaseMessaging.getInstance().token
             .addOnSuccessListener { token ->
@@ -63,6 +64,7 @@ object FcmDeviceRegistrar {
     }
 
     fun register(context: Context, token: String, force: Boolean = false) {
+        if (BuildConfig.BROKER_BETA) return
         if (token.isBlank()) return
         val appContext = context.applicationContext
         val prefs = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

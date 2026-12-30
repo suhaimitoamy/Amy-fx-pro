@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <application android:allowBackup="false">
+        <activity android:name=".ExnessDemoActivity" android:exported="false" android:excludeFromRecents="true" />
+        <service android:name=".AmyFirebaseMessagingService" tools:node="remove" />
+        <receiver android:name=".BootReceiver" tools:node="remove" />
+        <provider android:name="com.google.firebase.provider.FirebaseInitProvider" tools:node="remove" />
+    </application>
+</manifest>

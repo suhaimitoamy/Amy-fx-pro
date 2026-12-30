@@ -40,6 +40,7 @@ class NativeAppUpdater(
         expectedVersionCode: Int,
         expectedSha256: String? = null
     ) {
+        if (BuildConfig.BROKER_BETA) { emitError("Pembaruan produksi dinonaktifkan pada beta."); return }
         val safeUri = runCatching { Uri.parse(downloadUrl) }.getOrNull()
         if (!isAllowedDownloadUri(safeUri)) {
             emitError("Alamat update tidak diizinkan.")
@@ -145,6 +146,7 @@ class NativeAppUpdater(
     }
 
     fun resumePendingInstall() {
+        if (BuildConfig.BROKER_BETA) return
         val file = pendingInstall ?: return
         if (!file.exists()) {
             pendingInstall = null

@@ -67,6 +67,7 @@ android {
         manifestPlaceholders["amyFxScheme"] = configuredUriScheme
         buildConfigField("String", "UPDATE_MANIFEST_URL", buildConfigString(configuredUpdateManifestUrl))
         buildConfigField("String", "TWELVE_DATA_API_KEY", buildConfigString(configuredTwelveDataApiKey))
+        buildConfigField("boolean", "BROKER_BETA", "false")
 
         ndk {
             // Keep ARM ABIs for physical Android devices; exclude x86/x86_64 emulator native libs.
@@ -109,6 +110,20 @@ android {
                 "proguard-rules.pro"
             )
         }
+        create("brokerBeta") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".brokerbeta"
+            versionNameSuffix = "-broker-beta"
+            manifestPlaceholders["appLabel"] = "Amy FX Pro · Exness Beta"
+            manifestPlaceholders["amyFxScheme"] = "amyfxbrokerbeta"
+            buildConfigField("boolean", "BROKER_BETA", "true")
+            buildConfigField("String", "UPDATE_MANIFEST_URL", buildConfigString(""))
+            isDebuggable = false
+            isMinifyEnabled = false
+            isShrinkResources = false
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("debug")
+        }
     }
 
     compileOptions {
@@ -126,6 +141,7 @@ android {
 }
 
 tasks.named("preBuild") { dependsOn(packageAcademy) }
+tasks.matching { it.name == "processBrokerBetaGoogleServices" }.configureEach { enabled = false }
 
 val releaseOutput = layout.buildDirectory.dir("outputs/apk/release")
 tasks.matching { it.name == "assembleRelease" }.configureEach {

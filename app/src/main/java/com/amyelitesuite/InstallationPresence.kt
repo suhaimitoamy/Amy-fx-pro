@@ -21,6 +21,7 @@ object InstallationPresence {
     fun enabled(c:Context)=prefs(c).getBoolean("optIn",false)
     fun status(c:Context)=prefs(c).getString("status","")?:""
     fun consent(c:Context,yes:Boolean){
+        if (BuildConfig.BROKER_BETA) return
         val ctx=c.applicationContext
         loop.post {
             if(!prefs(ctx).edit().putBoolean("optIn",yes).putBoolean("revoke",!yes)
@@ -29,6 +30,7 @@ object InstallationPresence {
         }
     }
     fun lifecycle(c:Context,foreground:Boolean){
+        if (BuildConfig.BROKER_BETA) return
         val ctx=c.applicationContext
         visible=foreground
         job?.let{loop.removeCallbacks(it)}

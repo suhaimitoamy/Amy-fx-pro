@@ -67,8 +67,11 @@
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   }
 
+  function isBrokerBeta() {
+    try { return window.Android?.isBrokerBeta?.() === true; } catch (_) { return false; }
+  }
   function hasNativeUpdater() {
-    return Boolean(window.Android && typeof window.Android.startAppUpdate === 'function');
+    return !isBrokerBeta() && Boolean(window.Android && typeof window.Android.startAppUpdate === 'function');
   }
 
   function setNativeState(state, message) {
@@ -317,6 +320,7 @@
   }
 
   async function checkUpdate(options = {}) {
+    if (isBrokerBeta()) return { status: 'beta_disabled' };
     const force = Boolean(options.force);
     const announce = Boolean(options.announce);
     const now = Date.now();

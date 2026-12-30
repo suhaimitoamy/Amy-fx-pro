@@ -19,6 +19,7 @@ class AmyFxApplication : android.app.Application() {
         super.onCreate()
 
         createNotificationChannels()
+        if (BuildConfig.BROKER_BETA) return
         ProUpdateWorker.schedule(this)
         ProUpdateWorker.checkSoon(this)
 

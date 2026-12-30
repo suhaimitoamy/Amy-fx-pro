@@ -2239,6 +2239,8 @@ document.addEventListener('DOMContentLoaded', () => {
         <!-- Akun Pro Simulasi & Parameter Modal -->
         <div class="profile-akun-layout">
           <section id="home-account-cockpit-slot" class="home-account-cockpit-slot profile-cockpit-slot" aria-label="Cockpit Akun Simulasi Pro"></section>
+          ${typeof window.AmyExnessBeta?.postMessage === 'function' ? '<button type="button" id="exnessDemoBetaBtn" class="profile-btn-ghost">Exness Demo · Hanya baca</button>' : ''}
+
 
           <div class="lux-menu">
           <details>
@@ -2966,6 +2968,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Sync unified appearance presets & sliders
     window.AmyFXProfileSettings?.sync?.();
+    document.getElementById('exnessDemoBetaBtn')?.addEventListener('click', () => {
+      window.AmyExnessBeta?.postMessage?.('open');
+    });
 
     document.getElementById('profileClearCacheBtn')?.addEventListener('click', () => {
       if (typeof window.Android?.clearAppCache === 'function') {

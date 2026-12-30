@@ -78,6 +78,7 @@ class MainActivity : Activity() {
     private lateinit var nativeUpdater: NativeAppUpdater
     private lateinit var twelveDataPriceBridge: TwelveDataPriceBridge
     private var newsTranslationBridge: NewsTranslationBridge? = null
+    private var exnessBetaListenerRegistered = false
     private lateinit var assetLoader: WebViewAssetLoader
     private lateinit var swipeRefreshLayout: SwipeRefreshLayout
     private var refreshPageUrl: String? = null
@@ -130,7 +131,7 @@ class MainActivity : Activity() {
 
         createNotificationChannels()
         PriceAlertNativeEvaluator.createAlarmChannel(this)
-        try {
+        if (!BuildConfig.BROKER_BETA) try {
             androidx.work.WorkManager.getInstance(this).enqueue(
                 androidx.work.OneTimeWorkRequestBuilder<NewsSyncWorker>().build()
             )
@@ -181,6 +182,18 @@ class MainActivity : Activity() {
         webView.addJavascriptInterface(AmyFxAiProviderRepairBridge(this), "AmyNativeAIRepair")
         webView.addJavascriptInterface(AmyFxAiBridge(this, webView), "AmyNativeAI")
         newsTranslationBridge = NewsTranslationBridge(this, webView).also { it.register() }
+        if (BuildConfig.BROKER_BETA && androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            val intent = Intent().setClassName(this, "com.amyelitesuite.ExnessDemoActivity")
+            if (intent.resolveActivity(packageManager) != null) {
+                androidx.webkit.WebViewCompat.addWebMessageListener(webView, "AmyExnessBeta", setOf("https://appassets.androidplatform.net")) { view, message, origin, mainFrame, _ ->
+                    if (BuildConfig.BROKER_BETA && mainFrame && origin.toString().trimEnd('/') == "https://appassets.androidplatform.net" &&
+                        view.url?.substringBefore('#') == HOME_URL && message.data == "open" && !isFinishing && !isDestroyed) {
+                        runCatching { startActivity(intent) }
+                    }
+                }
+                exnessBetaListenerRegistered = true
+            }
+        }
 
         webView.webChromeClient = object : WebChromeClient() {
             override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
@@ -375,13 +388,13 @@ class MainActivity : Activity() {
         webView.loadUrl(targetUrl)
 
         updatePermissionGate()
-        maybeRequestNotificationPermission()
+        if (!BuildConfig.BROKER_BETA) maybeRequestNotificationPermission()
     }
 
     override fun onPause() {
         amyForeground = false
         amyStopTts()
-        InstallationPresence.lifecycle(this,false)
+        if (!BuildConfig.BROKER_BETA) InstallationPresence.lifecycle(this,false)
         if (::webView.isInitialized) {
             webView.evaluateJavascript(
                 "window.AmyLivePause?.(); window.AmyBackgroundVideo?.handoffFromNativeLifecycle?.();",
@@ -395,13 +408,15 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         amyForeground = true
-        InstallationPresence.lifecycle(this,true)
-        MarketReminder.schedule(this)
-        runCatching { DisciplineReminder.schedule(this) }
-        ProUpdateWorker.checkOnResume(this)
-        FcmDeviceRegistrar.registerCurrentToken(this)
-        FcmDeviceRegistrar.flushPendingSync(this)
-        GoldWatchService.ensure(this, resume = true)
+        if (!BuildConfig.BROKER_BETA) {
+            InstallationPresence.lifecycle(this,true)
+            MarketReminder.schedule(this)
+            runCatching { DisciplineReminder.schedule(this) }
+            ProUpdateWorker.checkOnResume(this)
+            FcmDeviceRegistrar.registerCurrentToken(this)
+            FcmDeviceRegistrar.flushPendingSync(this)
+            GoldWatchService.ensure(this, resume = true)
+        }
         if (::webView.isInitialized) {
             webView.onResume()
             webView.post {
@@ -411,7 +426,7 @@ class MainActivity : Activity() {
                 )
             }
         }
-        if (::nativeUpdater.isInitialized) nativeUpdater.resumePendingInstall()
+        if (!BuildConfig.BROKER_BETA && ::nativeUpdater.isInitialized) nativeUpdater.resumePendingInstall()
         updatePermissionGate()
     }
 
@@ -425,6 +440,8 @@ class MainActivity : Activity() {
         if (::webView.isInitialized) {
             (webView.parent as? android.view.ViewGroup)?.removeView(webView)
             webView.stopLoading()
+            if (exnessBetaListenerRegistered) androidx.webkit.WebViewCompat.removeWebMessageListener(webView, "AmyExnessBeta")
+            exnessBetaListenerRegistered = false
             webView.removeJavascriptInterface("Android")
             webView.removeJavascriptInterface("AmyLivePrice")
             webView.removeJavascriptInterface("AmyNativeAIRepair")
@@ -449,7 +466,7 @@ class MainActivity : Activity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == NOTIFICATION_REQUEST_CODE) {
-            GoldWatchService.ensure(this)
+            if (!BuildConfig.BROKER_BETA) GoldWatchService.ensure(this)
             updatePermissionGate()
         }
     }
@@ -830,6 +847,8 @@ class MainActivity : Activity() {
     }
 
     inner class WebAppInterface(private val mContext: Context) {
+        @JavascriptInterface
+        fun isBrokerBeta(): Boolean = BuildConfig.BROKER_BETA
         private var backgroundVideoTransfer: BackgroundVideoTransferSession? = null
 
         private var lastCalendarShareAt = -1000L

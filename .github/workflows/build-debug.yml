@@ -57,3 +57,10 @@ jobs:
 
       - name: Validate debug build only
         run: ./gradlew assembleDebug --no-configuration-cache --stacktrace
+
+      - name: Validate isolated Exness demo beta and unchanged release
+        if: github.event_name == 'workflow_dispatch' && github.ref_name == 'experiment/exness-android-native-dec30'
+        run: |
+          ./gradlew testBrokerBetaUnitTest lintBrokerBeta assembleBrokerBeta testReleaseUnitTest lintRelease assembleRelease --no-configuration-cache --stacktrace
+          npm run test:platforms
+          python3 tools/verify-exness-beta-artifacts.py

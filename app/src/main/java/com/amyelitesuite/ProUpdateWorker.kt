@@ -19,6 +19,7 @@ import java.util.concurrent.TimeUnit
 
 class ProUpdateWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
     override fun doWork(): Result {
+        if (BuildConfig.BROKER_BETA) return Result.success()
         val client = OkHttpClient.Builder().callTimeout(15, TimeUnit.SECONDS).build()
         val now = System.currentTimeMillis()
         for (url in listOf(
@@ -61,6 +62,7 @@ class ProUpdateWorker(context: Context, params: WorkerParameters) : Worker(conte
         private const val RESUME_CHECK_COOLDOWN_MS = 5L * 60L * 1000L
 
         fun schedule(c: Context) {
+            if (BuildConfig.BROKER_BETA) return
             val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
             val work = PeriodicWorkRequestBuilder<ProUpdateWorker>(30, TimeUnit.MINUTES)
                 .setConstraints(constraints).build()
@@ -68,6 +70,7 @@ class ProUpdateWorker(context: Context, params: WorkerParameters) : Worker(conte
         }
 
         fun checkSoon(c: Context) {
+            if (BuildConfig.BROKER_BETA) return
             val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
             val once = OneTimeWorkRequestBuilder<ProUpdateWorker>()
                 .setConstraints(constraints)
@@ -77,6 +80,7 @@ class ProUpdateWorker(context: Context, params: WorkerParameters) : Worker(conte
         }
 
         fun checkOnResume(c: Context) {
+            if (BuildConfig.BROKER_BETA) return
             val prefs = c.getSharedPreferences(CHANNEL, Context.MODE_PRIVATE)
             val last = prefs.getLong(KEY_LAST_CHECK_AT, 0L)
             if (System.currentTimeMillis() - last < RESUME_CHECK_COOLDOWN_MS) return
@@ -84,6 +88,7 @@ class ProUpdateWorker(context: Context, params: WorkerParameters) : Worker(conte
         }
 
         @Synchronized fun announce(c: Context, code: Int, name: String): Boolean {
+            if (BuildConfig.BROKER_BETA) return false
             if (code <= BuildConfig.VERSION_CODE || name.isBlank() || name.length > 64) return false
             if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(
                     c, Manifest.permission.POST_NOTIFICATIONS
