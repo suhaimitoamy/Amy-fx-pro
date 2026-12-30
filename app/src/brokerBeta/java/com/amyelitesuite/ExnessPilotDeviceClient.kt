@@ -18,6 +18,8 @@ import java.security.Signature
 import java.security.spec.ECGenParameterSpec
 import java.util.concurrent.TimeUnit
 
+internal class ExnessPilotCooldown(val code:String,val retryAfterMs:Long):java.io.IOException(code)
+
 /** Isolated demo-beta transport. Exness credentials never enter Android. */
 internal class ExnessPilotDeviceClient(private val context: Context) {
     private val prefs=context.getSharedPreferences("exness_pilot_device", Context.MODE_PRIVATE)
@@ -29,13 +31,13 @@ internal class ExnessPilotDeviceClient(private val context: Context) {
         .readTimeout(25,TimeUnit.SECONDS).callTimeout(30,TimeUnit.SECONDS).build()
     private val origin="https://amy-exness-demo-private-pilot.suhaimitoamy.workers.dev"
     private fun request(path:String,json:JSONObject):JSONObject {
-        require(path in setOf("/device/pair","/device/challenge","/demo/overview","/demo/quote","/demo/capabilities","/demo/prepare","/demo/confirm","/demo/status","/demo/cancel","/demo/terminal/positions","/demo/terminal/candles","/demo/terminal/history"))
+        require(path in setOf("/device/pair","/device/challenge","/demo/overview","/demo/quote","/demo/capabilities","/demo/prepare","/demo/confirm","/demo/status","/demo/cancel","/demo/terminal/positions","/demo/terminal/candles","/demo/terminal/history","/demo/close/prepare","/demo/close/confirm","/demo/terminal/quote"))
         val req=Request.Builder().url(origin+path).post(json.toString().toRequestBody("application/json".toMediaType())).build()
         http.newCall(req).execute().use { r ->
             val source=r.body?.source() ?: throw ExnessDemoFailure("PILOT_NO_RESPONSE")
             if(source.request(32769)) throw ExnessDemoFailure("PILOT_INVALID_RESPONSE")
             val result=runCatching { JSONObject(source.readUtf8()) }.getOrElse { throw ExnessDemoFailure("PILOT_INVALID_RESPONSE") }
-            if(!r.isSuccessful||result.opt("ok")!=true) throw ExnessDemoFailure(result.optString("code","PILOT_FAILED"),r.code)
+            if(!r.isSuccessful||result.opt("ok")!=true){val retry=result.optLong("retryAfterMs",-1L);if(r.code==429&&retry>=0)throw ExnessPilotCooldown(result.optString("code","PILOT_FAILED"),retry);throw ExnessDemoFailure(result.optString("code","PILOT_FAILED"),r.code)}
             return result
         }
     }
@@ -104,6 +106,7 @@ internal class ExnessPilotDeviceClient(private val context: Context) {
     fun capabilities():JSONObject=signedAction("/demo/capabilities",JSONObject()).also{
         require(it.opt("isDemo")==true&&it.getInt("contractVersion")==3)
     }
+    fun sharedQuote():JSONObject=terminalRead("/demo/terminal/quote",JSONObject())
     fun positions():JSONObject=terminalRead("/demo/terminal/positions",JSONObject())
     fun candles(tf:String):JSONObject {
         require(tf in setOf("M1","M5","M15","M30","H1","H4"))
@@ -121,6 +124,23 @@ internal class ExnessPilotDeviceClient(private val context: Context) {
             for(k in listOf("id","nonce"))require(it.getString(k).matches(Regex("[A-Za-z0-9_-]{32}")))
         }
     }
+    fun prepareClose(positionId:String):JSONObject {
+        require(positionId.matches(Regex("[1-9][0-9]{0,19}"))&&canConfirm())
+        return signedAction("/demo/close/prepare",JSONObject().put("positionId",positionId)).also{
+            require(it.optString("kind")=="close"&&it.optString("instrument")=="XAUUSD"&&it.optString("positionId")==positionId&&it.optString("volume")=="0.01"&&it.optString("direction") in setOf("buy","sell")&&it.getLong("expires")>System.currentTimeMillis())
+            for(k in listOf("id","nonce"))require(it.optString(k).matches(Regex("[A-Za-z0-9_-]{32}")))
+            for(k in listOf("bid","ask"))require(it.optString(k).matches(Regex("[0-9]+(\\.[0-9]{1,8})?")))
+        }
+    }
+    fun signCloseConfirmation(intent:JSONObject,signature:Signature):String {
+        require(canConfirm()&&intent.optString("kind")=="close"&&intent.getLong("expires")>System.currentTimeMillis())
+        val payload=JSONObject().put("v",1).put("type","manual-demo-close").put("intentId",intent.getString("id"))
+            .put("deviceId",prefs.getString("deviceId",null)!!).put("accountBinding",prefs.getString("accountBinding",null)!!)
+        for(k in listOf("instrument","positionId","direction","volume","bid","ask","quoteTimestamp"))payload.put(k,intent.getString(k))
+        payload.put("expires",intent.getLong("expires")).put("nonce",intent.getString("nonce"))
+        signature.update(canonical(payload).toByteArray(Charsets.UTF_8));return Base64.encodeToString(derToRaw(signature.sign()),Base64.NO_WRAP)
+    }
+    fun confirmClose(id:String,signature:String,isForeground:()->Boolean):JSONObject=signedAction("/demo/close/confirm",JSONObject().put("id",id).put("signature",signature),isForeground)
     fun signConfirmation(intent:JSONObject,signature:Signature):String {
         require(canConfirm()&&intent.getLong("expires")>System.currentTimeMillis())
         val payload=JSONObject().put("v",1).put("type","manual-demo").put("intentId",intent.getString("id"))
@@ -137,7 +157,7 @@ internal class ExnessPilotDeviceClient(private val context: Context) {
     fun status(id:String):JSONObject=signedAction("/demo/status",JSONObject().put("id",id))
     fun cancel(id:String):JSONObject=signedAction("/demo/cancel",JSONObject().put("id",id))
     private fun signedAction(path:String,body:JSONObject,mayDispatch:()->Boolean={true}):JSONObject {
-        require(paired()&&path in setOf("/demo/capabilities","/demo/prepare","/demo/confirm","/demo/status","/demo/cancel","/demo/terminal/positions","/demo/terminal/candles","/demo/terminal/history"))
+        require(paired()&&path in setOf("/demo/capabilities","/demo/prepare","/demo/confirm","/demo/status","/demo/cancel","/demo/terminal/positions","/demo/terminal/candles","/demo/terminal/history","/demo/close/prepare","/demo/close/confirm","/demo/terminal/quote"))
         val device=prefs.getString("deviceId",null)!!;val accountBinding=prefs.getString("accountBinding",null)!!
         val raw=canonical(body)
         val hash=Base64.encodeToString(MessageDigest.getInstance("SHA-256").digest(raw.toByteArray(Charsets.UTF_8)),Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
