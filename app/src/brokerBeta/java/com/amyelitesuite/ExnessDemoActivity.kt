@@ -7,6 +7,10 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.content.Context
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.graphics.Rect
+import android.view.inputmethod.InputMethodManager
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -42,6 +46,11 @@ class ExnessDemoActivity : Activity() {
     private var busy=false
     private var signingReady=false
     private var connectBlockedUntil=0L
+    private lateinit var scroll:ScrollView
+    private lateinit var formFeedback:TextView
+    private lateinit var loading:ProgressBar
+    private lateinit var copyDiagnostic:Button
+    private var diagnostic:ExnessConnectDiagnostic?=null
     private lateinit var form:LinearLayout
     private lateinit var controls:LinearLayout
     private lateinit var account:EditText
@@ -83,7 +92,7 @@ class ExnessDemoActivity : Activity() {
     override fun onCreate(savedInstanceState:Bundle?){
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        val scroll=ScrollView(this).apply{setBackgroundColor(dark);isSaveEnabled=false;importantForAutofill=View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS}
+        scroll=ScrollView(this).apply{setBackgroundColor(dark);isSaveEnabled=false;importantForAutofill=View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS}
         val root=column().apply{setPadding(dp(18),dp(16),dp(18),dp(24))}
         scroll.addView(root);setContentView(scroll)
         root.addView(button("Kembali"){finish()})
@@ -94,12 +103,23 @@ class ExnessDemoActivity : Activity() {
         account=input("Nomor akun DEMO").apply{inputType=InputType.TYPE_CLASS_NUMBER}
         api=input("ID kunci API baca-saja",true)
         key=input("Private key PKCS#8 (Base64) atau 128 hex",true)
-        host=spinner(listOf("https://api.exness.com","https://api.exness-api.com"))
+        host=spinner(listOf("https://api.exness.com","https://api.exness-api.com")).apply{setSelection(1)}
         confirm=CheckBox(this).apply{text="Saya menggunakan akun demo dan kunci yang diberi izin Baca saja.";setTextColor(light);isSaveEnabled=false}
         form.addView(label("Gateway resmi dari Manajemen API Exness"));form.addView(host)
         form.addView(account);form.addView(api);form.addView(key);form.addView(confirm)
         form.addView(label("Kunci hanya dipakai dalam sesi ini. Boleh pindah aplikasi saat mengisi. Isian dihapus setelah 2 menit di luar aplikasi atau saat keluar. Tempel kunci dari penyimpanan privat HP, bukan melalui chat."))
         connectButton=button("Hubungkan demo"){connect()};form.addView(connectButton)
+        loading=ProgressBar(this).apply{visibility=View.GONE;isSaveEnabled=false}
+        form.addView(loading,LinearLayout.LayoutParams(dp(32),dp(32)))
+        formFeedback=label("Belum terhubung");formFeedback.accessibilityLiveRegion=View.ACCESSIBILITY_LIVE_REGION_POLITE
+        form.addView(formFeedback)
+        copyDiagnostic=button("Salin kode kendala"){
+            diagnostic?.let { d ->
+                (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Kode kendala",d.code))
+                Toast.makeText(this,"Kode kendala disalin",Toast.LENGTH_SHORT).show()
+            }
+        }.apply{visibility=View.GONE}
+        form.addView(copyDiagnostic)
         controls=column().apply{visibility=View.GONE};root.addView(controls)
         controls.addView(button("Perbarui saldo & posisi"){fetchOverview()})
         tfSpinner=spinner(ExnessDemoClient.periods.keys.toList());controls.addView(tfSpinner)
@@ -110,29 +130,57 @@ class ExnessDemoActivity : Activity() {
         content=column();root.addView(content)
         chart=ClosedCandleView(this)
         setFormEnabled(false)
-        if(Build.VERSION.SDK_INT<33){status.text="Penandatanganan aman membutuhkan Android 13 atau lebih baru.";return}
+        if(Build.VERSION.SDK_INT<33){showFormFeedback("Penandatanganan aman membutuhkan Android 13 atau lebih baru.");return}
         executor.execute {
             val ok=ExnessDemoSigner.selfTest()
-            main.post{if(!isFinishing&&!isDestroyed){signingReady=ok;setFormEnabled(ok);status.text=if(ok)"Belum terhubung" else "Penandatanganan aman belum tersedia di perangkat ini."}}
+            main.post{if(!isFinishing&&!isDestroyed){signingReady=ok;setFormEnabled(ok);showFormFeedback(if(ok)"Belum terhubung" else "Penandatanganan aman belum tersedia di perangkat ini.")}}
         }
     }
     private fun setFormEnabled(enabled:Boolean){
         for(v in listOf(account,api,key,host,confirm,connectButton))v.isEnabled=enabled
         connectButton.isEnabled=enabled&&android.os.SystemClock.elapsedRealtime()>=connectBlockedUntil
     }
+    private fun showFormFeedback(message:String, working:Boolean=false, failure:ExnessConnectDiagnostic?=null, reveal:Boolean=false){
+        diagnostic=failure
+        if(::status.isInitialized)status.text=message
+        if(::formFeedback.isInitialized)formFeedback.text=if(failure==null)message else "$message\nKode: ${failure.code}"
+        if(::loading.isInitialized)loading.visibility=if(working)View.VISIBLE else View.GONE
+        if(::copyDiagnostic.isInitialized)copyDiagnostic.visibility=if(failure!=null)View.VISIBLE else View.GONE
+        if(reveal && ::formFeedback.isInitialized)formFeedback.post{
+            if(!isFinishing&&!isDestroyed&&::form.isInitialized&&form.visibility==View.VISIBLE){
+                val v=if(failure!=null)copyDiagnostic else formFeedback
+                v.requestRectangleOnScreen(Rect(0,0,v.width,v.height),false)
+            }
+        }
+    }
+    private fun clearPrivateKey(){if(::key.isInitialized)key.text.clear()}
+    private fun clearSession(){
+        val stale=synchronized(sessionLock) {
+            generation.incrementAndGet();session?.close();session=null
+            val old=broker;broker=null;old
+        }
+        stale?.cancelSession()
+        if(stale!=null)executor.execute{stale.close()}
+        busy=false
+        if(::chart.isInitialized)chart.setBars(emptyList())
+        if(::content.isInitialized)content.removeAllViews()
+    }
     private fun connect(){
         if(busy||!connectButton.isEnabled||android.os.SystemClock.elapsedRealtime()<connectBlockedUntil)return
         val number=account.text.toString().trim()
-        if(!confirm.isChecked||!ExnessDemoClient.validAccount(number)){status.text="Pilih akun DEMO dan konfirmasi kunci baca-saja.";return}
+        if(!confirm.isChecked||!ExnessDemoClient.validAccount(number)){showFormFeedback("Isi nomor akun DEMO dan centang kunci baca-saja.",reveal=true);return}
         val apiText=api.text.toString().trim()
         val privateText=key.text.toString()
-        if(apiText.isBlank()||privateText.isBlank()){status.text="Isi kedua kunci demo.";return}
+        if(apiText.isBlank()||privateText.isBlank()){showFormFeedback("Isi kedua kunci demo.",reveal=true);return}
         val gateway=host.selectedItem.toString()
-        reset("Memverifikasi akun demo…")
+        clearSession();clearPrivateKey()
         val epoch=generation.get()
         val next=ExnessDemoSession();session=next;busy=true;setFormEnabled(false)
+        (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(connectButton.windowToken,0)
+        showFormFeedback(ExnessConnectStage.KEY.label,working=true,reveal=true)
         executor.execute {
             var candidate:ExnessDemoClient?=null
+            var stage=ExnessConnectStage.KEY
             try {
                 next.requireActive()
                 val signer=ExnessDemoSigner.importPrivate(apiText,privateText)
@@ -143,17 +191,25 @@ class ExnessDemoActivity : Activity() {
                     if(epoch!=generation.get()) throw IllegalStateException("SESSION_ENDED")
                     broker=connected
                 }
-                val result=connected.connect()
+                val result=connected.connect { reached ->
+                    stage=reached
+                    main.post{if(epoch==generation.get()&&next.isActive()&&!isDestroyed)showFormFeedback(reached.label,working=true)}
+                }
                 next.requireActive()
                 main.post{
-                    if(epoch!=generation.get()||!next.isActive()||isDestroyed){connected.close();return@post}
+                    if(epoch!=generation.get()||!next.isActive()||isDestroyed){connected.cancelSession();return@post}
                     busy=false;form.visibility=View.GONE;controls.visibility=View.VISIBLE
-                    status.text="Demo terverifikasi · Baca saja · ${DateFormat.getDateTimeInstance().format(Date())}"
+                    showFormFeedback("Demo terverifikasi · Baca saja · ${DateFormat.getDateTimeInstance().format(Date())}")
                     renderOverview(result)
+                    scroll.post{if(!isFinishing&&!isDestroyed)scroll.smoothScrollTo(0,0)}
                 }
             }catch(e:Exception){candidate?.close();next.close();main.post{if(epoch==generation.get()&&!isDestroyed){
                 applyRateCooldown(e)
-                reset(errorText(e))
+                val failure=ExnessConnectDiagnostic.from(stage,e)
+                clearSession();clearPrivateKey()
+                form.visibility=View.VISIBLE;controls.visibility=View.GONE
+                setFormEnabled(signingReady)
+                showFormFeedback(failure.message+" Masukkan kembali private key sebelum mencoba lagi.",failure=failure,reveal=true)
             }}}
         }
     }
@@ -226,15 +282,12 @@ class ExnessDemoActivity : Activity() {
     }
     private fun reset(message:String){
         main.removeCallbacks(expireDraft);draftWindow.clear()
-        synchronized(sessionLock) { generation.incrementAndGet();session?.close();session=null;broker?.close();broker=null }
-        busy=false
-        if(::key.isInitialized){key.text.clear();api.text.clear();account.text.clear();confirm.isChecked=false}
-        if(::chart.isInitialized)chart.setBars(emptyList())
-        if(::content.isInitialized)content.removeAllViews()
+        clearSession();clearPrivateKey()
+        if(::key.isInitialized){api.text.clear();account.text.clear();confirm.isChecked=false}
         if(::form.isInitialized)form.visibility=View.VISIBLE
         if(::controls.isInitialized)controls.visibility=View.GONE
         if(::connectButton.isInitialized)setFormEnabled(signingReady)
-        if(::status.isInitialized)status.text=message
+        showFormFeedback(message)
     }
     override fun onStart(){
         super.onStart()
@@ -251,7 +304,7 @@ class ExnessDemoActivity : Activity() {
     }
     override fun onDestroy(){
         reset("Sesi ditutup demi keamanan.")
-        executor.shutdownNow();main.removeCallbacksAndMessages(null);super.onDestroy()
+        executor.shutdown();main.removeCallbacksAndMessages(null);super.onDestroy()
     }
 }
 private class ClosedCandleView(context:Context):View(context){

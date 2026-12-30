@@ -38,11 +38,14 @@ test('Private beta isolated package, no backup, secure activity, no active sessi
  assert.match(beta,/if\(draftWindow.background\(SystemClock.elapsedRealtime\(\),mayKeepDraft\)\)\{\s*main.postDelayed\(expireDraft,ExnessDemoDraftWindow.GRACE_MS\)\s*\}else reset/);
  assert.match(beta,/override fun onStart\(\)\{[\s\S]*?draftWindow.resume\(SystemClock.elapsedRealtime\(\)\)/);
  assert.match(beta,/override fun onDestroy\(\)\{\s*reset\(/);
- assert.match(beta,/private fun reset\(message:String\)\{[\s\S]*?generation.incrementAndGet\(\);session\?\.close\(\);session=null;broker\?\.close\(\);broker=null/);
- assert.match(beta,/key.text.clear\(\);api.text.clear\(\);account.text.clear\(\);confirm.isChecked=false/);
+ assert.match(beta,/private fun clearSession\(\)\{[\s\S]*?generation.incrementAndGet\(\);session\?\.close\(\);session=null[\s\S]*?val old=broker;broker=null;old[\s\S]*?stale\?\.cancelSession\(\)/);
+ assert.match(beta,/private fun clearPrivateKey\(\)\{if\(::key.isInitialized\)key.text.clear\(\)\}/);
+ assert.match(beta,/private fun reset\(message:String\)\{[\s\S]*?clearSession\(\);clearPrivateKey\(\)[\s\S]*?api.text.clear\(\);account.text.clear\(\);confirm.isChecked=false/);
  assert.match(beta,/isSaveEnabled=false/);
  assert.doesNotMatch(beta,/onSaveInstanceState|ViewModel|SavedStateHandle|putString|putCharSequence/);
- assert.doesNotMatch(beta,/SharedPreferences|evaluateJavascript|ClipboardManager/);
+ assert.doesNotMatch(beta,/SharedPreferences|evaluateJavascript/);
+ assert.equal((beta.match(/setPrimaryClip\(/g)||[]).length,1);
+ assert.match(beta,/setPrimaryClip\(ClipData.newPlainText\("Kode kendala",d.code\)\)/);
  assert.equal(JSON.parse(read('vercel.json')).git.deploymentEnabled['experiment/exness-android-native-dec30'],false);
 });
 
@@ -57,4 +60,21 @@ test('fresh beta launcher directly opens native activity, not on resume',()=>{
  assert.match(activity,/else if \(savedInstanceState == null && intent.action == Intent.ACTION_MAIN && intent.hasCategory\(Intent.CATEGORY_LAUNCHER\)\) \{\s*[^}]*openExnessBetaActivity\(\)/);
  const resume=activity.slice(activity.indexOf('override fun onResume()'),activity.indexOf('override fun onDestroy()'));
  assert.doesNotMatch(resume,/openExnessBetaActivity/);
+});
+
+test('connection form discloses safe progress and failure without clearing retry fields',()=>{
+ const connect=beta.slice(beta.indexOf('private fun connect(){'),beta.indexOf('private fun <T> fetch'));
+ assert.match(connect,/if\(busy\|\|!connectButton.isEnabled/);
+ assert.match(connect,/clearSession\(\);clearPrivateKey\(\)/);
+ assert.match(connect,/busy=true;setFormEnabled\(false\)/);
+ assert.match(connect,/hideSoftInputFromWindow/);
+ assert.match(connect,/showFormFeedback\(ExnessConnectStage.KEY.label,working=true,reveal=true\)/);
+ assert.match(connect,/connected.connect \{ reached ->[\s\S]*?epoch==generation.get\(\)&&next.isActive\(\)&&!isDestroyed/);
+ assert.match(connect,/ExnessConnectDiagnostic.from\(stage,e\)/);
+ assert.match(connect,/showFormFeedback\(failure.message\+" Masukkan kembali private key sebelum mencoba lagi.",failure=failure,reveal=true\)/);
+ assert.doesNotMatch(connect,/reset\(|account.text.clear|api.text.clear|confirm.isChecked=false/);
+ assert.match(beta,/form.addView\(connectButton\)[\s\S]*?form.addView\(loading[\s\S]*?form.addView\(formFeedback\)/);
+ assert.match(beta,/requestRectangleOnScreen/);
+ assert.match(beta,/host=spinner\(listOf\("https:\/\/api.exness.com","https:\/\/api.exness-api.com"\)\).apply\{setSelection\(1\)\}/);
+ for(const name of ['DISCOVERY','ACCOUNT','LIMITS','INSTRUMENT','SNAPSHOT']) assert.match(client,new RegExp('onStage\\(ExnessConnectStage\\.'+name+'\\)'));
 });

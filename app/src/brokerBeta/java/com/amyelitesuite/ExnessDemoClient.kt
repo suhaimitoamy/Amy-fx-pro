@@ -19,7 +19,7 @@ import java.util.concurrent.atomic.AtomicReference
 internal data class ExnessCandle(val time: Long, val open: Double, val high: Double, val low: Double, val close: Double)
 internal data class ExnessOverview(val maskedAccount: String, val balance: String, val equity: String, val currency: String, val positions: List<String>, val orders: Int)
 internal data class ExnessHistory(val records: List<String>, val hasMore: Boolean)
-internal class ExnessDemoFailure(val code: String) : IOException(code)
+internal class ExnessDemoFailure(val code: String, val httpStatus: Int? = null) : IOException(code)
 
 internal class ExnessDemoClient(
     private val account: String,
@@ -76,7 +76,7 @@ internal class ExnessDemoClient(
             session.requireActive()
             val signed = request.newBuilder().apply { h.forEach { (name,value) -> header(name,value) } }.build()
             val response = chain.proceed(signed)
-            if (terminalAuth(response.code)) { session.close(); signer.close(); response.close(); throw ExnessDemoFailure("AUTH_BLOCKED") }
+            if (terminalAuth(response.code)) { session.close(); signer.close(); response.close(); throw ExnessDemoFailure("AUTH_BLOCKED",response.code) }
             response
         }.build()
 
@@ -130,8 +130,8 @@ internal class ExnessDemoClient(
         try {
             session.requireActive()
             call.execute().use { response ->
-                if(response.code==429){rateBlockedUntil=nowMs()+60_000;throw ExnessDemoFailure("RATE_LIMITED")}
-                if(response.code!=200)throw ExnessDemoFailure("BROKER_HTTP_${response.code}")
+                if(response.code==429){rateBlockedUntil=nowMs()+60_000;throw ExnessDemoFailure("RATE_LIMITED",429)}
+                if(response.code!=200)throw ExnessDemoFailure("BROKER_HTTP_${response.code}",response.code)
                 val body=response.body ?: throw ExnessDemoFailure("INVALID_RESPONSE")
                 if(body.contentType()?.subtype != "json")throw ExnessDemoFailure("INVALID_RESPONSE")
                 val source=body.source()
@@ -158,22 +158,27 @@ internal class ExnessDemoClient(
             is JSONArray -> for(i in 0 until value.length())provenance(value.get(i),expectedInstrument)
         }
     }
-    fun connect(): ExnessOverview {
+    fun connect(onStage:(ExnessConnectStage)->Unit = {}): ExnessOverview {
         session.requireActive()
+        onStage(ExnessConnectStage.DISCOVERY)
         val d=get(url(gatewayUrl,discovery,mapOf("account_id" to account)))
         if(!exactAccount(account,d.opt("account_id")))throw ExnessDemoFailure("ACCOUNT_MISMATCH")
         provenance(d)
         accessPoint=validatedHost(d.getString("access_point"))
         val ap=accessPoint!!
+        onStage(ExnessConnectStage.ACCOUNT)
         val a=get(url(ap,"$base/account"))
         stream=verifiedStream(account,a.opt("account_id"),a.opt("is_demo"),a.opt("stream_id"))
         provenance(a)
         currency=a.optJSONObject("settings")?.optString("currency")?.takeIf{it.matches(Regex("[A-Z]{3}"))} ?: throw ExnessDemoFailure("INVALID_RESPONSE")
         verified=true
+        onStage(ExnessConnectStage.LIMITS)
         limits=get(url(ap,"$base/limits")).also{provenance(it)}.getJSONObject("limits")
+        onStage(ExnessConnectStage.INSTRUMENT)
         val instruments=get(url(ap,"$base/instruments")).also{provenance(it)}.getJSONArray("instruments")
         if((0 until instruments.length()).none{instruments.optString(it)=="XAUUSD"})throw ExnessDemoFailure("INSTRUMENT_MISMATCH")
         provenance(get(url(ap,"$base/instruments/XAUUSD/conditions")),"XAUUSD")
+        onStage(ExnessConnectStage.SNAPSHOT)
         return overview()
     }
     fun overview(): ExnessOverview {
@@ -243,5 +248,6 @@ internal class ExnessDemoClient(
         session.requireActive()
         return ExnessHistory(records,data.getBoolean("has_more"))
     }
-    override fun close(){session.close();activeCall.getAndSet(null)?.cancel();client.dispatcher.cancelAll();client.connectionPool.evictAll();signer.close();verified=false;stream=null;currency=null;limits=null}
+    fun cancelSession(){session.close();activeCall.getAndSet(null)?.cancel()}
+    override fun close(){cancelSession();client.dispatcher.cancelAll();client.connectionPool.evictAll();signer.close();verified=false;stream=null;currency=null;limits=null}
 }
