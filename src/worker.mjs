@@ -1,13 +1,14 @@
 import {PilotError,isAdmin,isAccount,GATEWAYS,createSignerRecord,sealApi,loadApi,loadSigner,probeDemo,newBudget} from "./core.mjs";
 
 import {TradeController,tradeAdminRoutes,tradeDeviceRoutes} from "./trade-controller.mjs";
+import {terminalRoutes,readTerminal} from './terminal-data.mjs';
 import {readQuote} from "./quotes.mjs";
 import {adminPage} from "./admin.mjs";
 import {issuePair,pairDevice,issueChallenge,deviceOverview,freshVerified,verifyDevice,storedOverview} from "./device.mjs";
 
 const response=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","X-Frame-Options":"DENY","Content-Security-Policy":"default-src 'none'"}});
 const routes=new Set(["/setup/public-key","/setup/configure","/setup/reset","/setup/pair","/setup/unpair","/setup/recover","/probe","/probe/quote",...tradeAdminRoutes]);
-const deviceRoutes=new Set(["/device/pair","/device/challenge","/demo/overview","/demo/quote",...tradeDeviceRoutes]);
+const deviceRoutes=new Set(["/device/pair","/device/challenge","/demo/overview","/demo/quote",...terminalRoutes,...tradeDeviceRoutes]);
 const sameOrigin=(request,u)=>routes.has(u.pathname)?request.headers.get("origin")===u.origin:(!request.headers.has("origin")||request.headers.get("origin")===u.origin);
 const incoming=new Map();
 function admit(request,now=Date.now()){
@@ -64,6 +65,12 @@ export class DemoPilot {
   if(record&&record.account!==account)throw new PilotError("PILOT_ACCOUNT_CHANGED",403);
   let cachedOverview=null;
   if(tradeAdminRoutes.has(u.pathname))return response(await this.trade.admin(u.pathname,await bodyJson(request)));
+  if(terminalRoutes.has(u.pathname)){
+   const device=await verifyDevice(storage,await bodyJson(request),account,u.pathname);if(!device.payload)throw new PilotError("V3_REQUIRED",400);
+   try{return response(await readTerminal(storage,env,u.pathname,device))}catch(e){
+    if(identityConflict(e)){await this.trade.block(e)}else if(authFailure(e)){await storage.put({authRetryAfter:Date.now()+60000,tradeEnabled:false});this.trade.closeFeed();for(const k of ["verified","quote","brokerDetails"])await storage.delete(k)}throw e;
+   }
+  }
   if(tradeDeviceRoutes.has(u.pathname)){const device=await verifyDevice(storage,await bodyJson(request),account,u.pathname);if(!device.payload)throw new PilotError("V3_REQUIRED",400);return response(await this.trade.handle(u.pathname,device));}
   if(u.pathname==="/device/pair")return response({ok:true,...await pairDevice(storage,await bodyJson(request),account)});
   if(u.pathname==="/device/challenge")return response({ok:true,...await issueChallenge(storage,await bodyJson(request),account)});

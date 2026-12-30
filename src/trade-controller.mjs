@@ -28,14 +28,15 @@ export const tradeAdminRoutes=new Set(["/setup/trade/public-key","/setup/trade/c
 export const tradeDeviceRoutes=new Set(["/demo/capabilities","/demo/prepare","/demo/confirm","/demo/status","/demo/cancel"]);
 export class TradeController{
  constructor(storage,env,{fetcher=fetch,clock=Date.now,feedFactory=openTradeFeed,transportFactory=demoTransport}={}){
-  this.s=storage;this.env=env;this.fetcher=fetcher;this.clock=clock;this.feedFactory=feedFactory;this.transportFactory=transportFactory;this.feed=null;
+  this.s=storage;this.env=env;this.fetcher=fetcher;this.clock=clock;this.feedFactory=feedFactory;this.transportFactory=transportFactory;this.feed=null;this.feedIdentity=null;
  }
- closeFeed(){try{this.feed?.close()}catch{}this.feed=null}
+ closeFeed(){try{this.feed?.close()}catch{}this.feed=null;this.feedIdentity=null}
  async block(e){
   if(conflict(e)){await this.s.put({authBlocked:true,tradeEnabled:false});for(const k of ["verified","quote","brokerDetails","tradeVerified","tradeDetails"])await this.s.delete(k)}
   else if(auth(e)){await this.s.put({tradeEnabled:false,tradeAuthBlocked:true});await this.s.delete("tradeVerified");await this.s.delete("tradeDetails")}
   this.closeFeed();
  }
+ feedMatches(ctx){return !!(this.feed&&this.feedIdentity&&this.feedIdentity.account===ctx.credentials.account&&this.feedIdentity.stream===ctx.details.stream&&this.feedIdentity.accessPoint===ctx.details.accessPoint)}
  async credentials(){
   const record=await this.s.get("tradePilot"),account=this.env.DEMO_ACCOUNT_ID,master=this.env.PILOT_MASTER_KEY;
   if(!record||record.account!==account||!record.api||await this.s.get("authBlocked")||await this.s.get("tradeAuthBlocked"))deny("TRADE_KEY_UNAVAILABLE");
@@ -129,7 +130,7 @@ export class TradeController{
   const enabled=await this.s.get("tradeEnabled")===true&&this.env.ALLOW_MANUAL_DEMO_ACTIVATION==="true"&&!await this.s.get("authBlocked")&&!await this.s.get("tradeAuthBlocked")&&!!device.confirmationPublicKey&&!!(await this.s.get("tradePilot"))?.api;
   let active=await this.s.get("intent");
   if(active?.status==="PREPARED"&&active.expires<=this.clock()){await cancelIntent(this.s,{deviceId:active.deviceId,accountBinding:active.accountBinding,id:active.id});active=await this.s.get("intent");this.closeFeed()}
-  return {ok:true,contractVersion:3,isDemo:true,tradeEnabled:enabled,reason:enabled?null:"DEMO_TRADE_LOCKED",maxVolume:"0.01",activeIntent:active&&active.deviceId===device.id?{id:active.id,status:active.status}:null};
+  return {ok:true,contractVersion:3,isDemo:true,terminalRead:true,closeEnabled:false,sharedQuotes:false,tradeEnabled:enabled,reason:enabled?null:"DEMO_TRADE_LOCKED",maxVolume:"0.01",activeIntent:active&&active.deviceId===device.id?{id:active.id,status:active.status}:null};
  }
  async handle(path,device){
   const p=device.payload??{};
@@ -163,7 +164,7 @@ export class TradeController{
      const b=await this.s.get("rateBudget")??newBudget(),until=await this.s.get("wsBlockedUntil")??0,now=this.clock();
      if(now<b.blockedUntil||now<until)deny("WS_COOLDOWN",429);await this.s.put("wsBlockedUntil",now+window);
     }});
-    this.feed=feed;
+    this.feed=feed;this.feedIdentity={account:ctx.credentials.account,stream:ctx.details.stream,accessPoint:ctx.details.accessPoint};
     const context=riskContext({...ctx,...feed.preview,side:p.side,volume:p.volume,now:this.clock()});
     const prepared=await prepareIntent(this.s,{...base,side:p.side,volume:p.volume,context,now:this.clock()});
     this.feed.intentId=prepared.id;return {ok:true,...prepared,maskedAccount:ctx.verified.maskedAccount};
@@ -176,12 +177,12 @@ export class TradeController{
    if(!this.feed||this.feed.intentId!==current.id||this.clock()>=current.expires)deny("NEW_PREVIEW_REQUIRED");
    const receivedAt=this.clock();
    try{
-    const ctx=await this.verifyTrade(),data=await this.feed.nextAfter(Math.max(receivedAt,Date.parse(current.quoteTimestamp)),5000);
+    const ctx=await this.verifyTrade();if(!this.feedMatches(ctx))deny("NEW_PREVIEW_REQUIRED");const data=await this.feed.nextAfter(Math.max(receivedAt,Date.parse(current.quoteTimestamp)),5000);
     const context=riskContext({...ctx,...data,side:current.side,volume:current.volume,now:this.clock()});
     const feed=this.feed;
     const transport=await this.transport(ctx,async()=>{
      // All checks run again immediately before actual network fetch. No dispatch on local failure.
-     if(await this.s.get("tradeEnabled")!==true||await this.s.get("authBlocked")||await this.s.get("tradeAuthBlocked"))deny("INTENT_DENIED");
+     if(!this.feedMatches(ctx)||await this.s.get("tradeEnabled")!==true||await this.s.get("authBlocked")||await this.s.get("tradeAuthBlocked"))deny("INTENT_DENIED");
      const t=this.clock(),latest=feed.latest(),r=riskContext({...ctx,...latest,side:current.side,volume:current.volume,now:t});
      if(t>=current.expires||Date.parse(latest.quote.timestamp)<=receivedAt)deny("INTENT_DENIED");
      if(current.side==="buy"?Number(r.ask)>Number(current.ask):Number(r.bid)<Number(current.bid))deny("PRICE_CHANGED");
