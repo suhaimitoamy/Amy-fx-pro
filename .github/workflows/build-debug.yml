@@ -65,7 +65,7 @@ jobs:
           npm run test:platforms
           python3 tools/verify-exness-beta-artifacts.py
 
-      - name: Verify and stage only the isolated beta APK
+      - name: Verify and stage unsigned isolated Beta build
         if: github.ref == 'refs/heads/experiment/exness-android-native-dec30'
         shell: bash
         run: |
@@ -73,17 +73,18 @@ jobs:
           shopt -s nullglob
           apks=(app/build/outputs/apk/brokerBeta/*.apk)
           test "${#apks[@]}" -eq 1
-          "${ANDROID_HOME}/build-tools/35.0.0/apksigner" verify --verbose --print-certs "${apks[0]}"
+          # No public or ephemeral debug signing key. The final Beta is signed privately.
+          if "${ANDROID_HOME}/build-tools/35.0.0/apksigner" verify "${apks[0]}" >/dev/null 2>&1; then echo "Unexpected signed Beta artifact"; exit 1; fi
           mkdir -p beta-delivery
-          cp "${apks[0]}" beta-delivery/Amy-FX-Pro-Exness-Beta.apk
-          sha256sum beta-delivery/Amy-FX-Pro-Exness-Beta.apk
+          cp "${apks[0]}" beta-delivery/Amy-FX-Pro-Exness-Beta-UNSIGNED.apk
+          sha256sum beta-delivery/Amy-FX-Pro-Exness-Beta-UNSIGNED.apk
 
-      - name: Retain verified Exness Beta APK for internal download
+      - name: Retain unsigned Beta only for private signing
         if: github.ref == 'refs/heads/experiment/exness-android-native-dec30'
         uses: actions/upload-artifact@v4
         with:
-          name: Amy-FX-Pro-Exness-Beta
-          path: beta-delivery/Amy-FX-Pro-Exness-Beta.apk
+          name: Amy-FX-Pro-Exness-Beta-UNSIGNED
+          path: beta-delivery/Amy-FX-Pro-Exness-Beta-UNSIGNED.apk
           if-no-files-found: error
           retention-days: 1
           compression-level: 0

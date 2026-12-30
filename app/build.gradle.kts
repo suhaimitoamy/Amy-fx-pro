@@ -113,7 +113,7 @@ android {
         create("brokerBeta") {
             initWith(getByName("debug"))
             applicationIdSuffix = ".brokerbeta"
-            versionNameSuffix = "-broker-beta"
+            versionNameSuffix = "-broker-beta.2"
             manifestPlaceholders["appLabel"] = "Amy FX Pro · Exness Beta"
             manifestPlaceholders["amyFxScheme"] = "amyfxbrokerbeta"
             buildConfigField("boolean", "BROKER_BETA", "true")
@@ -121,7 +121,8 @@ android {
             isDebuggable = false
             isMinifyEnabled = false
             isShrinkResources = false
-            signingConfig = signingConfigs.getByName("debug")
+            // Final Beta APK is signed separately with the dedicated private Beta key.
+            signingConfig = null
             matchingFallbacks += listOf("debug")
         }
     }
@@ -137,6 +138,12 @@ android {
     lint {
         abortOnError = false
         checkReleaseBuilds = false
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("brokerBeta")) { variant ->
+        variant.outputs.forEach { it.versionCode.set(950553) }
     }
 }
 

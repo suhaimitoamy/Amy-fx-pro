@@ -17,7 +17,7 @@ def check(file,expect):
   entries=z.namelist()
   assert not any('private.pem' in x or 'api_id.txt' in x or 'private_server.py' in x for x in entries)
   dex=b''.join(z.read(x) for x in entries if re.fullmatch(r'classes\d*\.dex',x))
-  for name in ('ExnessDemoActivity','ExnessDemoSigner','ExnessDemoClient','ExnessDemoSession'):
+  for name in ('ExnessDemoActivity','ExnessDemoSigner','ExnessDemoClient','ExnessDemoSession','ExnessPilotActivity','ExnessPilotDeviceClient'):
    assert (('Lcom/amyelitesuite/'+name+';').encode() in dex)==expect
   xml=subprocess.check_output([str(aapt),'dump','xmltree',str(file),'AndroidManifest.xml'],text=True)
   if expect:
@@ -34,12 +34,12 @@ def check(file,expect):
     elif attrs is not None and stripped.startswith('A:'):
      attrs.append(stripped)
    if attrs is not None: blocks.append(attrs)
-   activity=[x for x in blocks if any('com.amyelitesuite.ExnessDemoActivity' in line for line in x)]
+   activity=[x for x in blocks if any('com.amyelitesuite.ExnessPilotActivity' in line for line in x)]
    assert len(activity)==1
    assert any('android:exported' in line and '(type 0x12)0x0' in line for line in activity[0])
 
   else:
-   assert 'com.amyelitesuite.ExnessDemoActivity' not in xml
+   assert 'com.amyelitesuite.ExnessDemoActivity' not in xml and 'com.amyelitesuite.ExnessPilotActivity' not in xml
   for x in entries:
    if x.startswith('assets/') and x.endswith(('.js','.html','.json')):
     raw=z.read(x)

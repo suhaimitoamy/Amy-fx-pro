@@ -31,7 +31,7 @@ test('Private beta isolated package, no backup, secure activity, no active sessi
  assert.match(gradle,/applicationIdSuffix = "\.brokerbeta"/);
  assert.match(gradle,/isDebuggable = false/);
  const manifest=read('app/src/brokerBeta/AndroidManifest.xml');
- assert.match(manifest,/ExnessDemoActivity" android:exported="false"/);
+ assert.match(manifest,/ExnessPilotActivity" android:exported="false"/);
  assert.match(manifest,/allowBackup="false"/);
  assert.match(beta,/FLAG_SECURE/);
  assert.match(beta,/override fun onStop\(\)\{[\s\S]*?mayKeepDraft=!isFinishing&&!isChangingConfigurations&&!busy&&session==null&&broker==null/);
@@ -77,4 +77,27 @@ test('connection form discloses safe progress and failure without clearing retry
  assert.match(beta,/requestRectangleOnScreen/);
  assert.match(beta,/host=spinner\(listOf\("https:\/\/api.exness.com","https:\/\/api.exness-api.com"\)\).apply\{setSelection\(1\)\}/);
  for(const name of ['DISCOVERY','ACCOUNT','LIMITS','INSTRUMENT','SNAPSHOT']) assert.match(client,new RegExp('onStage\\(ExnessConnectStage\\.'+name+'\\)'));
+});
+test('server pairing beta contains no broker credential input, has explicit native read-only routes and strict demo response',()=>{
+ const pilot=read('app/src/brokerBeta/java/com/amyelitesuite/ExnessPilotActivity.kt');
+ const transport=read('app/src/brokerBeta/java/com/amyelitesuite/ExnessPilotDeviceClient.kt');
+ assert.match(activity,/com\.amyelitesuite\.ExnessPilotActivity/);
+ assert.match(pilot,/FLAG_SECURE/);
+ assert.match(pilot,/code\.text\.clear\(\)/);
+ assert.match(pilot,/client\.pair\(value\)/);
+ assert.match(pilot,/client\.quote\(\)/);
+ assert.match(transport,/KeyStore\.getInstance\("AndroidKeyStore"\)/);
+ assert.match(transport,/result\.opt\("isDemo"\)==true&&result\.opt\("tradeEnabled"\)==false/);
+ assert.match(transport,/setOf\("\/device\/pair","\/device\/challenge","\/demo\/overview","\/demo\/quote"\)/);
+ assert.doesNotMatch(pilot,/private\.pem|exnsk-|API Key ID/);
+ assert.doesNotMatch(transport,/EXN-SIGN|\/demo\/confirm|exnsk-/);
+});
+test('only Beta gets the private signer version code and CI retains unsigned APK',()=>{
+ assert.match(gradle,/onVariants\(selector\(\)\.withBuildType\("brokerBeta"\)\)/);
+ assert.match(gradle,/versionCode\.set\(950553\)/);
+ const cfg=gradle.slice(gradle.indexOf('create("brokerBeta")'),gradle.indexOf("compileOptions"));
+ assert.match(cfg,/signingConfig = null/);
+ const workflow=read('.github/workflows/build-debug.yml');
+ assert.match(workflow,/Amy-FX-Pro-Exness-Beta-UNSIGNED\.apk/);
+ assert.match(workflow,/Unexpected signed Beta artifact/);
 });

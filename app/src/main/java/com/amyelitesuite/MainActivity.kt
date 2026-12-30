@@ -84,7 +84,7 @@ class MainActivity : Activity() {
         if (!BuildConfig.BROKER_BETA || isFinishing || isDestroyed) return false
         val now = SystemClock.elapsedRealtime()
         if (now - lastExnessBetaLaunchAt < 1200L) return true
-        val target = Intent().setClassName(this, "com.amyelitesuite.ExnessDemoActivity")
+        val target = Intent().setClassName(this, "com.amyelitesuite.ExnessPilotActivity")
         return try {
             startActivity(target)
             lastExnessBetaLaunchAt = now
@@ -198,7 +198,7 @@ class MainActivity : Activity() {
         webView.addJavascriptInterface(AmyFxAiBridge(this, webView), "AmyNativeAI")
         newsTranslationBridge = NewsTranslationBridge(this, webView).also { it.register() }
         if (BuildConfig.BROKER_BETA && androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.WEB_MESSAGE_LISTENER)) {
-            val target = Intent().setClassName(this, "com.amyelitesuite.ExnessDemoActivity")
+            val target = Intent().setClassName(this, "com.amyelitesuite.ExnessPilotActivity")
             if (target.resolveActivity(packageManager) != null) {
                 androidx.webkit.WebViewCompat.addWebMessageListener(webView, "AmyExnessBeta", setOf("https://appassets.androidplatform.net")) { view, message, origin, mainFrame, replyProxy ->
                     val page = runCatching { Uri.parse(view.url ?: "") }.getOrNull()
