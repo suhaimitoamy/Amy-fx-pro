@@ -22,7 +22,7 @@ test("risk calculation derives margin from actual broker modes and rejects stale
   {...context,details:{...details,conditions:{...details.conditions,margin_currency:"EUR"}}},
   {...context,details:{...details,state:{equity:"1",used_margin:"0"}}},
   {...context,hmr:null},
-  {...context,hmr:{...context.hmr,periods:[{instruments:["XAUUSD"],start_time:"2026-12-30 09:59:00",end_time:"2026-12-30 10:01:00"}]}},
+  {...context,hmr:{...context.hmr,periods:[{event_type:"regular",instruments:["XAUUSD"],start_time:"2026-12-30 09:59:00",end_time:"2026-12-30 10:01:00"}]}},
   {...context,quote:{...context.quote,timestamp:new Date(now-6000).toISOString()}}
  ])assert.throws(()=>riskContext(variant),PilotError);
  assert.throws(()=>marketSession(details.conditions,Date.parse("2027-01-01T00:00:00Z")),/MARKET_CLOSED/);
@@ -99,4 +99,11 @@ test("whole controller: user-bound confirmation, fixed mock dispatch, duplicate 
  assert.equal(openCalls,1);
  assert.equal((await ctl.handle("/demo/status",{...device,payload:{id:p2.id}})).status,"CONFIRMED");
  assert.equal(openCalls,1);
+});
+
+test("HMR regular and weekly periods require explicit type; wrapped UTC week is blocked",()=>{
+ const h=periods=>({instrument:"XAUUSD",complete:true,receivedAt:now,periods});
+ assert.equal(validateHmr(h([{event_type:"periodic",instruments:["XAUUSD"],start_time:"Fri, 17:00:00",end_time:"Sun, 23:00:00"}]),now),true);
+ assert.throws(()=>validateHmr(h([{event_type:"periodic",instruments:["XAUUSD"],start_time:"Tue, 00:00:00",end_time:"Thu, 23:59:59"}]),now),/HMR_ACTIVE/);
+ assert.throws(()=>validateHmr(h([{event_type:"unknown",instruments:["XAUUSD"],start_time:"Wed, 00:00:00",end_time:"Thu, 23:59:59"}]),now),/HMR_UNKNOWN/);
 });

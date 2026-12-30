@@ -59,7 +59,7 @@ export class TradeController{
    const v=await this.s.get("verified"),d=await this.s.get("brokerDetails");
    if(!v?.isDemo||!d)deny("VERIFY_READ_FIRST");
    // Only broker instrument, account settings and quotas; no keys, host, stream or account ID.
-   return {ok:true,diagnostics:diagnostics(d,v,account)};
+   return {ok:true,diagnostics:{...diagnostics(d,v,account),activationFlag:this.env.ALLOW_MANUAL_DEMO_ACTIVATION==="true",tradeEnabled:await this.s.get("tradeEnabled")===true,tradeKeyConfigured:!!(await this.s.get("tradePilot"))?.api}};
   }
   if(path==="/setup/trade/market-evidence"){
    if(!shape(input,""))deny("BAD_REQUEST",400);
@@ -72,7 +72,7 @@ export class TradeController{
      if(now<b.blockedUntil||now<until)deny("WS_COOLDOWN",429);await this.s.put("wsBlockedUntil",now+window);
     }});
     const {quote,hmr}=feed.preview;
-    return {ok:true,diagnostics:{quote:{instrument:quote.instrument,bid:quote.bid,ask:quote.ask,timestamp:quote.timestamp},hmr:{event_type:hmr.event_type,complete:hmr.complete,receivedAt:hmr.receivedAt,periods:hmr.periods.map(p=>pick(p,["period_id","type","period_type","start_time","end_time","week_start_time","week_end_time","instruments"]))}}};
+    return {ok:true,diagnostics:{quote:{instrument:quote.instrument,bid:quote.bid,ask:quote.ask,timestamp:quote.timestamp},hmr:{event_type:hmr.event_type,complete:hmr.complete,receivedAt:hmr.receivedAt,periods:hmr.periods.map(p=>pick(p,["period_id","event_type","leverage","start_time","end_time","instruments"]))}}};
    }catch(e){await this.block(e);throw e}finally{feed?.close()}
   }
   if(path==="/setup/trade/disable"){if(!shape(input,"confirm")||input.confirm!=="DISABLE_MANUAL_DEMO")deny("INVALID_CONFIRMATION");await this.s.put("tradeEnabled",false);this.closeFeed();return {ok:true,tradeEnabled:false}}

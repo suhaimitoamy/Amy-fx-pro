@@ -44,8 +44,16 @@ export function validateHmr(snapshot,now=Date.now()){
  for(const p of snapshot.periods){
   if(!Array.isArray(p.instruments)||p.instruments.some(i=>typeof i!=="string"))fail("HMR_UNKNOWN");
   if(!p.instruments.includes("XAUUSD"))continue;
-  const start=hmrTime(p.start_time),end=hmrTime(p.end_time);
-  if(start>=end)fail("HMR_UNKNOWN");if(now>=start&&now<end)fail("HMR_ACTIVE");
+  if(p.event_type==="regular"){
+   const start=hmrTime(p.start_time),end=hmrTime(p.end_time);
+   if(start>=end)fail("HMR_UNKNOWN");if(now>=start&&now<end)fail("HMR_ACTIVE");
+  }else if(p.event_type==="periodic"){
+   // Exness trading servers use UTC+0; periodic HMR is weekly server time.
+   const start=weekTime(p.start_time),end=weekTime(p.end_time);
+   if(start===end)fail("HMR_UNKNOWN");
+   const d=new Date(now),point=d.getUTCDay()*86400000+d.getUTCHours()*3600000+d.getUTCMinutes()*60000+d.getUTCSeconds()*1000+d.getUTCMilliseconds();
+   if(start<end?point>=start&&point<end:point>=start||point<end)fail("HMR_ACTIVE");
+  }else fail("HMR_UNKNOWN");
  }
  return true;
 }
