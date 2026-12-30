@@ -9,6 +9,7 @@ import android.graphics.Paint
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.text.InputType
 import android.view.View
 import android.view.WindowManager
@@ -26,6 +27,14 @@ import java.util.concurrent.atomic.AtomicLong
 class ExnessDemoActivity : Activity() {
     private val executor=Executors.newSingleThreadExecutor()
     private val main=Handler(Looper.getMainLooper())
+    private val draftWindow=ExnessDemoDraftWindow()
+    private val expireDraft=object:Runnable{
+        override fun run(){
+            val remaining=draftWindow.remaining(SystemClock.elapsedRealtime()) ?: return
+            if(remaining<=0L)reset("Isian kedaluwarsa. Isi kembali demi keamanan.")
+            else main.postDelayed(this,remaining)
+        }
+    }
     private val generation=AtomicLong()
     private val sessionLock=Any()
     @Volatile private var broker:ExnessDemoClient?=null
@@ -89,7 +98,7 @@ class ExnessDemoActivity : Activity() {
         confirm=CheckBox(this).apply{text="Saya menggunakan akun demo dan kunci yang diberi izin Baca saja.";setTextColor(light);isSaveEnabled=false}
         form.addView(label("Gateway resmi dari Manajemen API Exness"));form.addView(host)
         form.addView(account);form.addView(api);form.addView(key);form.addView(confirm)
-        form.addView(label("Kunci hanya dipakai dalam sesi ini. Tempel kunci dari penyimpanan privat HP langsung di layar ini, bukan melalui chat."))
+        form.addView(label("Kunci hanya dipakai dalam sesi ini. Boleh pindah aplikasi saat mengisi. Isian dihapus setelah 2 menit di luar aplikasi atau saat keluar. Tempel kunci dari penyimpanan privat HP, bukan melalui chat."))
         connectButton=button("Hubungkan demo"){connect()};form.addView(connectButton)
         controls=column().apply{visibility=View.GONE};root.addView(controls)
         controls.addView(button("Perbarui saldo & posisi"){fetchOverview()})
@@ -216,6 +225,7 @@ class ExnessDemoActivity : Activity() {
         }
     }
     private fun reset(message:String){
+        main.removeCallbacks(expireDraft);draftWindow.clear()
         synchronized(sessionLock) { generation.incrementAndGet();session?.close();session=null;broker?.close();broker=null }
         busy=false
         if(::key.isInitialized){key.text.clear();api.text.clear();account.text.clear();confirm.isChecked=false}
@@ -226,8 +236,23 @@ class ExnessDemoActivity : Activity() {
         if(::connectButton.isInitialized)setFormEnabled(signingReady)
         if(::status.isInitialized)status.text=message
     }
-    override fun onStop(){reset("Sesi ditutup demi keamanan. Hubungkan lagi.");super.onStop()}
-    override fun onDestroy(){synchronized(sessionLock){generation.incrementAndGet();session?.close();broker?.close();broker=null};executor.shutdownNow();main.removeCallbacksAndMessages(null);super.onDestroy()}
+    override fun onStart(){
+        super.onStart()
+        main.removeCallbacks(expireDraft)
+        if(draftWindow.resume(SystemClock.elapsedRealtime()))reset("Isian kedaluwarsa. Isi kembali demi keamanan.")
+    }
+    override fun onStop(){
+        main.removeCallbacks(expireDraft)
+        val mayKeepDraft=!isFinishing&&!isChangingConfigurations&&!busy&&session==null&&broker==null&&::form.isInitialized&&form.visibility==View.VISIBLE
+        if(draftWindow.background(SystemClock.elapsedRealtime(),mayKeepDraft)){
+            main.postDelayed(expireDraft,ExnessDemoDraftWindow.GRACE_MS)
+        }else reset("Sesi ditutup demi keamanan. Hubungkan lagi.")
+        super.onStop()
+    }
+    override fun onDestroy(){
+        reset("Sesi ditutup demi keamanan.")
+        executor.shutdownNow();main.removeCallbacksAndMessages(null);super.onDestroy()
+    }
 }
 private class ClosedCandleView(context:Context):View(context){
     private var bars:List<ExnessCandle> = emptyList()

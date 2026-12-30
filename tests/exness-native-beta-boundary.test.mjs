@@ -34,7 +34,14 @@ test('Private beta isolated package, no backup, secure activity, no active sessi
  assert.match(manifest,/ExnessDemoActivity" android:exported="false"/);
  assert.match(manifest,/allowBackup="false"/);
  assert.match(beta,/FLAG_SECURE/);
- assert.match(beta,/override fun onStop\(\)\{reset/);
+ assert.match(beta,/override fun onStop\(\)\{[\s\S]*?mayKeepDraft=!isFinishing&&!isChangingConfigurations&&!busy&&session==null&&broker==null/);
+ assert.match(beta,/if\(draftWindow.background\(SystemClock.elapsedRealtime\(\),mayKeepDraft\)\)\{\s*main.postDelayed\(expireDraft,ExnessDemoDraftWindow.GRACE_MS\)\s*\}else reset/);
+ assert.match(beta,/override fun onStart\(\)\{[\s\S]*?draftWindow.resume\(SystemClock.elapsedRealtime\(\)\)/);
+ assert.match(beta,/override fun onDestroy\(\)\{\s*reset\(/);
+ assert.match(beta,/private fun reset\(message:String\)\{[\s\S]*?generation.incrementAndGet\(\);session\?\.close\(\);session=null;broker\?\.close\(\);broker=null/);
+ assert.match(beta,/key.text.clear\(\);api.text.clear\(\);account.text.clear\(\);confirm.isChecked=false/);
+ assert.match(beta,/isSaveEnabled=false/);
+ assert.doesNotMatch(beta,/onSaveInstanceState|ViewModel|SavedStateHandle|putString|putCharSequence/);
  assert.doesNotMatch(beta,/SharedPreferences|evaluateJavascript|ClipboardManager/);
  assert.equal(JSON.parse(read('vercel.json')).git.deploymentEnabled['experiment/exness-android-native-dec30'],false);
 });
