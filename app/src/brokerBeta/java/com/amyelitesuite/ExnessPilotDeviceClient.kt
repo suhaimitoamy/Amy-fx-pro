@@ -29,7 +29,7 @@ internal class ExnessPilotDeviceClient(private val context: Context) {
         .readTimeout(25,TimeUnit.SECONDS).callTimeout(30,TimeUnit.SECONDS).build()
     private val origin="https://amy-exness-demo-private-pilot.suhaimitoamy.workers.dev"
     private fun request(path:String,json:JSONObject):JSONObject {
-        require(path in setOf("/device/pair","/device/challenge","/demo/overview","/demo/quote","/demo/capabilities","/demo/prepare","/demo/confirm","/demo/status","/demo/cancel"))
+        require(path in setOf("/device/pair","/device/challenge","/demo/overview","/demo/quote","/demo/capabilities","/demo/prepare","/demo/confirm","/demo/status","/demo/cancel","/demo/terminal/positions","/demo/terminal/candles","/demo/terminal/history"))
         val req=Request.Builder().url(origin+path).post(json.toString().toRequestBody("application/json".toMediaType())).build()
         http.newCall(req).execute().use { r ->
             val source=r.body?.source() ?: throw ExnessDemoFailure("PILOT_NO_RESPONSE")
@@ -104,6 +104,13 @@ internal class ExnessPilotDeviceClient(private val context: Context) {
     fun capabilities():JSONObject=signedAction("/demo/capabilities",JSONObject()).also{
         require(it.opt("isDemo")==true&&it.getInt("contractVersion")==3)
     }
+    fun positions():JSONObject=terminalRead("/demo/terminal/positions",JSONObject())
+    fun candles(tf:String):JSONObject {
+        require(tf in setOf("M1","M5","M15","M30","H1","H4"))
+        return terminalRead("/demo/terminal/candles",JSONObject().put("timeframe",tf))
+    }
+    fun history(cursor:String?):JSONObject=terminalRead("/demo/terminal/history",JSONObject().apply{if(cursor!=null)put("cursor",cursor)})
+    private fun terminalRead(path:String,body:JSONObject):JSONObject=signedAction(path,body).also{require(it.opt("isDemo")==true)}
     fun prepare(side:String):JSONObject {
         require(side in setOf("buy","sell")&&canConfirm())
         return signedAction("/demo/prepare",JSONObject().put("side",side).put("volume","0.01")).also{
@@ -130,7 +137,7 @@ internal class ExnessPilotDeviceClient(private val context: Context) {
     fun status(id:String):JSONObject=signedAction("/demo/status",JSONObject().put("id",id))
     fun cancel(id:String):JSONObject=signedAction("/demo/cancel",JSONObject().put("id",id))
     private fun signedAction(path:String,body:JSONObject,mayDispatch:()->Boolean={true}):JSONObject {
-        require(paired()&&path in setOf("/demo/capabilities","/demo/prepare","/demo/confirm","/demo/status","/demo/cancel"))
+        require(paired()&&path in setOf("/demo/capabilities","/demo/prepare","/demo/confirm","/demo/status","/demo/cancel","/demo/terminal/positions","/demo/terminal/candles","/demo/terminal/history"))
         val device=prefs.getString("deviceId",null)!!;val accountBinding=prefs.getString("accountBinding",null)!!
         val raw=canonical(body)
         val hash=Base64.encodeToString(MessageDigest.getInstance("SHA-256").digest(raw.toByteArray(Charsets.UTF_8)),Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)

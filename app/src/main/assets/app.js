@@ -2239,7 +2239,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <!-- Akun Pro Simulasi & Parameter Modal -->
         <div class="profile-akun-layout">
           <section id="home-account-cockpit-slot" class="home-account-cockpit-slot profile-cockpit-slot" aria-label="Cockpit Akun Simulasi Pro"></section>
-          ${typeof window.AmyExnessBeta?.postMessage === 'function' ? '<button type="button" id="exnessDemoBetaBtn" class="profile-btn-ghost">Exness Demo · Hanya baca</button>' : ''}
+          ${typeof window.AmyExnessBeta?.postMessage === 'function' ? '<button type="button" id="exnessDemoBetaBtn" class="profile-btn-ghost">Exness Demo · Terminal</button>' : ''}
 
 
           <div class="lux-menu">
@@ -4016,7 +4016,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function launchExnessBeta(button) {
     if (button.dataset.exnessOpening === '1') return;
     const bridge = window.AmyExnessBeta;
-    const label = 'Exness Demo · Hanya baca';
+    const label = 'Exness Demo · Terminal';
     const failed = message => {
       button.dataset.exnessOpening = '0';
       button.disabled = false;
