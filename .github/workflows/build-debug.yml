@@ -3,7 +3,7 @@ name: Internal Build Validation
 on:
   workflow_dispatch:
   push:
-    branches: [ "develop" ]
+    branches: [ "develop", "experiment/exness-android-native-dec30" ]
   pull_request:
     branches: [ "develop", "main" ]
     paths:
@@ -59,7 +59,7 @@ jobs:
         run: ./gradlew assembleDebug --no-configuration-cache --stacktrace
 
       - name: Validate isolated Exness demo beta and unchanged release
-        if: github.event_name == 'workflow_dispatch' && github.ref_name == 'experiment/exness-android-native-dec30'
+        if: github.ref == 'refs/heads/experiment/exness-android-native-dec30'
         run: |
           ./gradlew testBrokerBetaUnitTest lintBrokerBeta assembleBrokerBeta testReleaseUnitTest lintRelease assembleRelease --no-configuration-cache --stacktrace
           npm run test:platforms
