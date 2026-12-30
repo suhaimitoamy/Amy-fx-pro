@@ -250,7 +250,7 @@ test("manual demo intent rejects unsafe context and never duplicates dispatch af
  const signature=b64(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},keys.privateKey,new TextEncoder().encode(confirmationPayload(map.get("intent")))));
  const send=async()=>{sends++;throw Error("unknown ack")};
  await expectCode(confirmIntent(storage,{...params,id:prepared.id,signature:"invalid",send}),"MANUAL_CONFIRMATION_REQUIRED");
- const confirm=()=>confirmIntent(storage,{...params,id:prepared.id,signature,send});
+ const confirm=()=>confirmIntent(storage,{...params,now:now+10,context:{...context,quote:{...context.quote,timestamp:new Date(now+1).toISOString()}},id:prepared.id,signature,send});
  const outcomes=await Promise.all([confirm(),confirm()]);assert.ok(outcomes.some(x=>x.status==="UNKNOWN"));assert.equal((await confirm()).status,"UNKNOWN");assert.equal(sends,1);
  await expectCode(prepareIntent(storage,params),"INTENT_ACTIVE");
  assert.equal((await reconcileIntent(storage,{id:prepared.id,deviceId,accountBinding,lookup:async()=>{throw Error("must not call")}})).status,"UNKNOWN");

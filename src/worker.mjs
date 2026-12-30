@@ -1,12 +1,13 @@
 import {PilotError,isAdmin,isAccount,GATEWAYS,createSignerRecord,sealApi,loadApi,loadSigner,probeDemo,newBudget} from "./core.mjs";
 
+import {TradeController,tradeAdminRoutes,tradeDeviceRoutes} from "./trade-controller.mjs";
 import {readQuote} from "./quotes.mjs";
 import {adminPage} from "./admin.mjs";
 import {issuePair,pairDevice,issueChallenge,deviceOverview,freshVerified,verifyDevice,storedOverview} from "./device.mjs";
 
 const response=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","X-Frame-Options":"DENY","Content-Security-Policy":"default-src 'none'"}});
-const routes=new Set(["/setup/public-key","/setup/configure","/setup/reset","/setup/pair","/setup/unpair","/setup/recover","/probe","/probe/quote"]);
-const deviceRoutes=new Set(["/device/pair","/device/challenge","/demo/overview","/demo/quote"]);
+const routes=new Set(["/setup/public-key","/setup/configure","/setup/reset","/setup/pair","/setup/unpair","/setup/recover","/probe","/probe/quote",...tradeAdminRoutes]);
+const deviceRoutes=new Set(["/device/pair","/device/challenge","/demo/overview","/demo/quote",...tradeDeviceRoutes]);
 const sameOrigin=(request,u)=>routes.has(u.pathname)?request.headers.get("origin")===u.origin:(!request.headers.has("origin")||request.headers.get("origin")===u.origin);
 const incoming=new Map();
 function admit(request,now=Date.now()){
@@ -31,7 +32,7 @@ export default {
   try{
    const u=new URL(request.url);
    if(u.search||u.protocol!=="https:")return response({ok:false,code:"ROUTE_DENIED"},403);
-   if(request.method==="GET"&&u.pathname==="/health")return response({ok:true,mode:"isolated-demo-preflight",revision:"pairing-v2",tradeEnabled:false});
+   if(request.method==="GET"&&u.pathname==="/health")return response({ok:true,mode:"isolated-demo-preflight",revision:"manual-demo-v3",tradeEnabled:false});
    if(request.method==="GET"&&["/admin","/admin.js"].includes(u.pathname))return adminPage(u.pathname);
    // No order or generic proxy route. No cross-origin credentials.
    if(request.method!=="POST"||(!routes.has(u.pathname)&&!deviceRoutes.has(u.pathname)))return response({ok:false,code:"ROUTE_DENIED"},404);
@@ -45,7 +46,7 @@ export default {
  }
 };
 export class DemoPilot {
- constructor(state,env){this.state=state;this.env=env;this.queue=Promise.resolve();this.queued=0}
+ constructor(state,env){this.state=state;this.env=env;this.queue=Promise.resolve();this.queued=0;this.trade=new TradeController(state.storage,env)}
  fetch(request){
   if(this.queued>=8)return Promise.resolve(response({ok:false,code:"BUSY"},429));
   this.queued++;const task=this.queue.then(()=>this.handle(request)).finally(()=>this.queued--);
@@ -60,8 +61,10 @@ export class DemoPilot {
   if(!isAccount(account)||!master)throw new PilotError("PILOT_NOT_CONFIGURED",503);
   const storage=state.storage;
   let record=await storage.get("pilot");
-  let cachedOverview=null;
   if(record&&record.account!==account)throw new PilotError("PILOT_ACCOUNT_CHANGED",403);
+  let cachedOverview=null;
+  if(tradeAdminRoutes.has(u.pathname))return response(await this.trade.admin(u.pathname,await bodyJson(request)));
+  if(tradeDeviceRoutes.has(u.pathname)){const device=await verifyDevice(storage,await bodyJson(request),account,u.pathname);if(!device.payload)throw new PilotError("V3_REQUIRED",400);return response(await this.trade.handle(u.pathname,device));}
   if(u.pathname==="/device/pair")return response({ok:true,...await pairDevice(storage,await bodyJson(request),account)});
   if(u.pathname==="/device/challenge")return response({ok:true,...await issueChallenge(storage,await bodyJson(request),account)});
   if(u.pathname==="/demo/overview"){
@@ -72,16 +75,18 @@ export class DemoPilot {
   if(u.pathname==="/demo/quote")await verifyDevice(storage,await bodyJson(request),account,u.pathname);
   if(u.pathname==="/setup/pair")return response({ok:true,...await issuePair(storage,account)});
   if(u.pathname==="/setup/unpair"){
+   const intent=await storage.get("intent");if(intent&&!["CONFIRMED","REJECTED","FAILED","EXPIRED","CANCELLED"].includes(intent.status))throw new PilotError("UNRESOLVED_INTENT",409);
+   await storage.put("tradeEnabled",false);this.trade.closeFeed();
    const input=await bodyJson(request);
    if(Object.keys(input).join(",")!=="confirm"||input.confirm!=="REMOVE_DEVICE_ONLY")throw new PilotError("UNPAIR_CONFIRMATION_REQUIRED");
    for(const k of ["device","pair","challenge"])await storage.delete(k);return response({ok:true,unpaired:true});
   }
   if(u.pathname==="/setup/recover"){
-   const intent=await storage.get("intent");if(intent&&!["CONFIRMED","REJECTED","FAILED","EXPIRED"].includes(intent.status))throw new PilotError("UNRESOLVED_INTENT",409);
+   const intent=await storage.get("intent");if(intent&&!["CONFIRMED","REJECTED","FAILED","EXPIRED","CANCELLED"].includes(intent.status))throw new PilotError("UNRESOLVED_INTENT",409);
    const input=await bodyJson(request);
    if(Object.keys(input).sort().join(",")!=="account,confirm"||input.account!==account||input.confirm!=="OLD_BROKER_KEY_RETIRED")throw new PilotError("RECOVERY_CONFIRMATION_REQUIRED");
    if(!await storage.get("authBlocked"))throw new PilotError("NOT_LOCKED",409);
-   for(const k of ["pilot","verified","verifiedIdentity","brokerDetails","quote","device","pair","challenge"])await storage.delete(k);
+   await storage.put("tradeEnabled",false);this.trade.closeFeed();for(const k of ["pilot","verified","verifiedIdentity","brokerDetails","quote","device","pair","challenge","tradeVerified","tradeDetails"])await storage.delete(k);
    await storage.delete("authBlocked");return response({ok:true,recovered:true,brokerKeyRevoked:false});
   }
   if(u.pathname==="/setup/public-key"){
@@ -89,11 +94,11 @@ export class DemoPilot {
    return response({ok:true,publicKey:record.publicKey,configured:!!record.api,tradeEnabled:false,maskedAccount:"••••"+account.slice(-4)});
   }
   if(u.pathname==="/setup/reset"){
-   const intent=await storage.get("intent");if(intent&&!["CONFIRMED","REJECTED","FAILED","EXPIRED"].includes(intent.status))throw new PilotError("UNRESOLVED_INTENT",409);
+   const intent=await storage.get("intent");if(intent&&!["CONFIRMED","REJECTED","FAILED","EXPIRED","CANCELLED"].includes(intent.status))throw new PilotError("UNRESOLVED_INTENT",409);
    const input=await bodyJson(request);
    if(Object.keys(input).sort().join(",")!=="account,confirm"||input.account!==account||input.confirm!=="CLEAR_LOCAL_PILOT_ONLY")throw new PilotError("RESET_CONFIRMATION_REQUIRED");
    if(await storage.get("authBlocked"))throw new PilotError("AUTH_BLOCKED",423);
-   for(const key of ["pilot","verified","verifiedIdentity","brokerDetails","quote","device","pair","challenge"])await storage.delete(key);
+   await storage.put("tradeEnabled",false);this.trade.closeFeed();for(const key of ["pilot","verified","verifiedIdentity","brokerDetails","quote","device","pair","challenge","tradeVerified","tradeDetails"])await storage.delete(key);
    return response({ok:true,reset:true,brokerKeyRevoked:false});
   }
   if(!record)throw new PilotError("GENERATE_FIRST",409);
@@ -121,7 +126,7 @@ export class DemoPilot {
     await storage.put("quote",quote);return response({ok:true,...quote,tradeEnabled:false});
    }catch(e){
     await storage.delete("quote");
-    if(identityConflict(e)){await storage.put("authBlocked",true);await storage.delete("verified");await storage.delete("brokerDetails")}else if(authFailure(e)){await storage.put("authRetryAfter",Date.now()+60000);await storage.delete("verified");await storage.delete("brokerDetails")}
+    if(identityConflict(e)){await storage.put({authBlocked:true,tradeEnabled:false});this.trade.closeFeed();await storage.delete("verified");await storage.delete("brokerDetails")}else if(authFailure(e)){await storage.put("authRetryAfter",Date.now()+60000);await storage.delete("verified");await storage.delete("brokerDetails")}
     throw e;
    }
   }
@@ -135,6 +140,6 @@ export class DemoPilot {
   await storage.put("lastProbe",now);
   const key=await loadSigner(master,account,record.signer),api=await loadApi(master,account,record.api);
   try{let details;const result=await probeDemo({account,gateway:record.gateway,api,key,budget,persistBudget:next=>storage.put("rateBudget",next),onVerified:async value=>{details=value}});const previous=await storage.get("verifiedIdentity");if(previous&&(previous.account!==account||previous.stream!==details.stream))throw new PilotError("STREAM_MISMATCH",502);await storage.delete("quote");await storage.put({brokerDetails:details,verified:result,verifiedIdentity:{account,stream:details.stream}});await storage.delete("authRetryAfter");return response({ok:true,...result,stale:false})}
-  catch(e){if(identityConflict(e)){await storage.put("authBlocked",true);for(const k of ["verified","quote","brokerDetails"])await storage.delete(k);throw e}if(authFailure(e)){await storage.put("authRetryAfter",Date.now()+60000);for(const k of ["verified","quote","brokerDetails"])await storage.delete(k);throw e}if(cachedOverview&&e instanceof PilotError)return response({ok:true,...cachedOverview,stale:true,tradeEnabled:false,refreshCode:e.code});throw e}
+  catch(e){if(identityConflict(e)){await storage.put({authBlocked:true,tradeEnabled:false});this.trade.closeFeed();for(const k of ["verified","quote","brokerDetails"])await storage.delete(k);throw e}if(authFailure(e)){await storage.put("authRetryAfter",Date.now()+60000);for(const k of ["verified","quote","brokerDetails"])await storage.delete(k);throw e}if(cachedOverview&&e instanceof PilotError)return response({ok:true,...cachedOverview,stale:true,tradeEnabled:false,refreshCode:e.code});throw e}
  }
 }

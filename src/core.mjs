@@ -22,7 +22,7 @@ export async function aesKey(master){
  const raw=from64(master);if(raw.length!==32)fail("MASTER_KEY_INVALID",503);
  try{return await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["encrypt","decrypt"])}finally{raw.fill(0)}
 }
-function aad(account,kind){if(!isAccount(account)||!["signer","api"].includes(kind))fail("INVALID_BINDING");return enc.encode("amy-exness-demo-v1:"+account+":"+kind)}
+function aad(account,kind){if(!isAccount(account)||!["signer","api","trade-signer","trade-api"].includes(kind))fail("INVALID_BINDING");return enc.encode("amy-exness-demo-v1:"+account+":"+kind)}
 export async function seal(master,account,kind,plaintext){
  const key=await aesKey(master),iv=crypto.getRandomValues(new Uint8Array(12));
  const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:aad(account,kind)},key,plaintext);
@@ -32,21 +32,21 @@ export async function unseal(master,account,kind,envelope){
  if(envelope?.v!==1)fail("ENVELOPE_INVALID",503);
  try{return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:from64(envelope.iv),additionalData:aad(account,kind)},await aesKey(master),from64(envelope.cipher)))}catch{fail("ENVELOPE_INVALID",503)}
 }
-export async function createSignerRecord(master,account){
+export async function createSignerRecord(master,account,kind="signer"){
  const pair=await crypto.subtle.generateKey({name:"Ed25519"},true,["sign","verify"]);
  const raw=new Uint8Array(await crypto.subtle.exportKey("pkcs8",pair.privateKey));
  try{
    const publicKey=b64(await crypto.subtle.exportKey("spki",pair.publicKey));
-   const record=await seal(master,account,"signer",raw);
+   const record=await seal(master,account,kind,raw);
    return {publicKey,encrypted:record};
  }finally{raw.fill(0)}
 }
-export async function loadSigner(master,account,encrypted){
- const raw=await unseal(master,account,"signer",encrypted);
+export async function loadSigner(master,account,encrypted,kind="signer"){
+ const raw=await unseal(master,account,kind,encrypted);
  try{return await crypto.subtle.importKey("pkcs8",raw,{name:"Ed25519"},false,["sign"])}finally{raw.fill(0)}
 }
-export async function sealApi(master,account,api){if(typeof api!=="string"||!apiRe.test(api))fail("API_ID_INVALID");const raw=enc.encode(api);try{return await seal(master,account,"api",raw)}finally{raw.fill(0)}}
-export async function loadApi(master,account,encrypted){const raw=await unseal(master,account,"api",encrypted);try{const value=dec.decode(raw);if(!apiRe.test(value))fail("API_ID_INVALID",503);return value}finally{raw.fill(0)}}
+export async function sealApi(master,account,api,kind="api"){if(typeof api!=="string"||!apiRe.test(api))fail("API_ID_INVALID");const raw=enc.encode(api);try{return await seal(master,account,kind,raw)}finally{raw.fill(0)}}
+export async function loadApi(master,account,encrypted,kind="api"){const raw=await unseal(master,account,kind,encrypted);try{const value=dec.decode(raw);if(!apiRe.test(value))fail("API_ID_INVALID",503);return value}finally{raw.fill(0)}}
 export async function signedGetHeaders(api,key,path,timestamp=Date.now()){
  if(typeof api!=="string"||!apiRe.test(api)||!/^\/[!-~]+$/.test(path)||path.includes("#")||!Number.isSafeInteger(timestamp)||timestamp<=0)fail("SIGN_INPUT_INVALID");
  const payload=enc.encode(JSON.stringify({api_key:api,idempotency_key:"",timestamp,sign_version:1,method:"GET",path,body_hash:b64url(await digest(new Uint8Array()))}));
@@ -83,16 +83,17 @@ const rateWindow=rule=>{
  if(!Number.isSafeInteger(rule?.limit)||rule.limit<1||typeof rule.window_seconds!=="number"||!Number.isFinite(rule.window_seconds)||rule.window_seconds<=0||rule.window_seconds>600)fail("LIMITS_INVALID",502);
  return rule.window_seconds*1000;
 };
-export function checkRate(limits,path,account,hits,now){
+export function checkRate(limits,path,account,hits,now,method="GET",operationId=null){
  const global=limits?.rest?.global_account_rate,methods=limits?.rest?.methods;
  if(!Array.isArray(methods)||!global)fail("LIMITS_INVALID",502);
- const matching=methods.filter(x=>x?.http_method==="GET"&&typeof x.path==="string"&&x.path.replace("{account_id}",account).replace("{instrument}","XAUUSD")===path);
+ const matching=methods.filter(x=>x?.http_method===method&&typeof x.path==="string"&&x.path.replace("{account_id}",account).replace("{instrument}","XAUUSD").replace("{operation_id}",operationId??"{operation_id}")===path);
  if(matching.length!==1||typeof matching[0].api_operation_id!=="string"||!matching[0].api_operation_id)fail("LIMITS_INVALID",502);
  const m=matching[0];
  for(const [rule,scope] of [[global,null],[m.rate_limit,path]]){
   const window=rateWindow(rule);
-  if(hits.filter(x=>now-x.at<window&&(scope===null||scope===x.path)).length>=rule.limit)fail("LOCAL_RATE_LIMIT",429);
+  if(hits.filter(x=>now-x.at<window&&(scope===null||x.rateKey===m.api_operation_id||scope===x.path)).length>=rule.limit)fail("LOCAL_RATE_LIMIT",429);
  }
+ return m.api_operation_id;
 }
 export const newBudget=()=>({limits:null,hits:[],blockedUntil:0});
 export function retryDelayMs(header,body,now){
@@ -104,7 +105,7 @@ export function retryDelayMs(header,body,now){
  if(typeof body?.retry_after==="number"&&Number.isFinite(body.retry_after)&&body.retry_after>=0)candidates.push(body.retry_after*1000);
  return Math.max(...candidates);
 }
-async function limitedJson(response){
+export async function limitedJson(response){
  if(!/^application\/json(?:\s*;|$)/i.test(response.headers.get("content-type")??""))fail("BAD_RESPONSE",502);
  if(!response.body)fail("BAD_RESPONSE",502);
  const reader=response.body.getReader(),chunks=[];let total=0;
@@ -122,10 +123,10 @@ export async function probeDemo({account,gateway,api,key,fetcher=fetch,now=Date.
   if(!allowed)fail("ENDPOINT_DENIED",403);
   if(stage!=="discovery"){
    const t=now();budget.hits=budget.hits.filter(h=>t-h.at<600_000);
-   if(budget.limits)checkRate(budget.limits,path,account,budget.hits,t);
+   let rateKey=null;if(budget.limits)rateKey=checkRate(budget.limits,path,account,budget.hits,t);
    else if(!["account","limits"].includes(stage))fail("LIMITS_REQUIRED",502);
    // Charge all access-point GETs, including bootstrap account/limits, even if the broker rejects them.
-   budget.hits.push({at:t,path});await persistBudget(budget);
+   budget.hits.push({at:t,path,rateKey});await persistBudget(budget);
   }
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeoutMs);
   try{
@@ -156,6 +157,15 @@ export async function probeDemo({account,gateway,api,key,fetcher=fetch,now=Date.
  const state=snapshot.account_state;
  function decimal(v){if(typeof v!=="string"||!/^-?\d+(?:\.\d+)?$/.test(v))fail("SNAPSHOT_INVALID",502);return v}
  for(const name of ["positions","orders"])if(Object.hasOwn(snapshot,name)&&!Array.isArray(snapshot[name]))fail("SNAPSHOT_INVALID",502);
- await onVerified({accessPoint,stream,conditions,limits:l.limits,settings:{account_status:details.settings?.account_status,trade_mode:details.settings?.trade_mode,currency,leverage:details.settings?.leverage},state:{balance:decimal(state?.balance),equity:decimal(state?.equity),used_margin:decimal(state?.used_margin)}});
+ await onVerified({accessPoint,stream,conditions,limits:l.limits,settings:{account_status:details.settings?.account_status,trade_mode:details.settings?.trade_mode,execution_mode:details.settings?.execution_mode,currency,leverage:details.settings?.leverage},state:{balance:decimal(state?.balance),equity:decimal(state?.equity),used_margin:decimal(state?.used_margin)}});
  return {mode:"demo-read-only-preflight",isDemo:true,maskedAccount:"••••"+account.slice(-4),currency,balance:decimal(state?.balance),equity:decimal(state?.equity),usedMargin:decimal(state?.used_margin),positions:snapshot.positions?.length??null,orders:snapshot.orders?.length??null,tradeEnabled:false,quoteVerified:false,checkedAt:new Date(now()).toISOString()};
+}
+
+export async function signedDemoOpenHeaders(api,key,account,body,idempotencyKey,timestamp=Date.now()){
+ if(!isAccount(account)||typeof api!=="string"||!apiRe.test(api)||typeof idempotencyKey!=="string"||!/^[-_A-Za-z0-9]{32}$/.test(idempotencyKey)||!Number.isSafeInteger(timestamp)||timestamp<=0||typeof body!=="string")fail("SIGN_INPUT_INVALID");
+ let v;try{v=JSON.parse(body)}catch{fail("SIGN_INPUT_INVALID")}
+ if(Object.keys(v).join(",")!=="instrument,side,volume"||v.instrument!=="XAUUSD"||!["buy","sell"].includes(v.side)||v.volume!=="0.01"||JSON.stringify(v)!==body)fail("ORDER_BODY_DENIED",403);
+ const path="/v1/trading/accounts/"+account+"/positions";
+ const payload=enc.encode(JSON.stringify({api_key:api,idempotency_key:idempotencyKey,timestamp,sign_version:1,method:"POST",path,body_hash:b64url(await digest(enc.encode(body)))}));
+ return {"EXN-API-KEY":api,"EXN-IDEMPOTENCY-KEY":idempotencyKey,"EXN-TIMESTAMP":String(timestamp),"EXN-SIGN-VERSION":"1","EXN-DATA":b64url(payload),"EXN-SIGN":b64url(await crypto.subtle.sign("Ed25519",key,payload)),"Accept":"application/json","Content-Type":"application/json","User-Agent":"AmyFXDemoPilot/3"};
 }
