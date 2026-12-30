@@ -67,10 +67,91 @@ def prefs():
 
 def verify_count(name,n):assert int(prefs().get(name,'0'))==n,f'Wrong fixture {name}'
 
+def launch_diagnostics():
+    def read(*args):
+        try:
+            return adb(*args, timeout=10, check=False).decode(
+                'utf-8', 'replace')
+        except subprocess.SubprocessError:
+            return ''
+
+    activities = read('shell', 'dumpsys', 'activity', 'activities')
+    for line in activities.splitlines():
+        if not re.search(r'topResumedActivity|mResumedActivity', line):
+            continue
+        if PACKAGE in line:
+            resumed = ('Terminal' if 'ExnessPilotActivity' in line
+                       else 'Main' if 'MainActivity' in line
+                       else 'Other fixture activity')
+        else:
+            resumed = 'Outside fixture'
+        print('Resumed:', resumed, flush=True)
+
+    pid = read('shell', 'pidof', PACKAGE).strip()
+    print('Fixture process alive:', bool(pid), flush=True)
+
+    packages = read('shell', 'pm', 'list', 'packages', '-U', PACKAGE)
+    match = re.search(
+        r'package:' + re.escape(PACKAGE) + r'\s+uid:(\d+)', packages)
+    if not match:
+        print('Fixture UID unavailable', flush=True)
+        return
+
+    crash = read('logcat', '-b', 'crash', '-d',
+                 '--uid=' + match.group(1), '-v', 'raw')
+
+    found = False
+    for line in crash.splitlines()[-180:]:
+        exception = re.match(
+            r'^\s*(?:Caused by:\s*)?'
+            r'([\w.$]+(?:Exception|Error))\b', line)
+        frame = re.match(
+            r'^\s*at\s+'
+            r'(com\.amyelitesuite\.[\w.$<>]+)'
+            r'\(([\w.-]+\.(?:kt|java):\d+)\)', line)
+        if exception:
+            print('Exception:', exception.group(1), flush=True)
+            found = True
+        elif frame:
+            print('Fixture frame:', *frame.groups(), flush=True)
+            found = True
+
+    if not found:
+        print('No matching Java crash frames', flush=True)
+
 def launch():
-    adb('shell','am','force-stop',PACKAGE)
-    adb('shell','am','start','-a','android.intent.action.MAIN','-c','android.intent.category.LAUNCHER','-n',PACKAGE+'/'+ACTIVITY)
-    wait_text('Koneksi',seconds=45,exact=True)
+    adb('shell', 'am', 'force-stop', PACKAGE)
+    adb('logcat', '-b', 'crash', '-c', check=False)
+    try:
+        p = subprocess.run([
+            'adb', 'shell', 'am', 'start', '-W',
+            '-a', 'android.intent.action.MAIN',
+            '-c', 'android.intent.category.LAUNCHER',
+            '-n', PACKAGE + '/' + ACTIVITY
+        ], capture_output=True, text=True, timeout=40)
+
+        result = p.stdout + '\n' + p.stderr
+        status = re.search(r'(?m)^Status:\s*(\w+)', result)
+        print('Launch exit:', p.returncode,
+              'status:', status.group(1) if status else 'unknown',
+              flush=True)
+
+        for field in ('TotalTime', 'WaitTime'):
+            m = re.search(r'(?m)^' + field + r':\s*(\d+)', result)
+            if m:
+                print(field, m.group(1), flush=True)
+
+        if p.returncode or re.search(
+                r'(?im)^Error|SecurityException|Permission Denial',
+                result):
+            raise AssertionError('Fixture launcher rejected')
+
+        launch_diagnostics()
+        wait_text('Koneksi', seconds=45, exact=True)
+
+    except Exception:
+        launch_diagnostics()
+        raise
 
 def select(tab):click(tab,exact=True)
 def step(name,fn):
