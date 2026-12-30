@@ -2382,6 +2382,9 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>
     `;
 
+    if (window.AmyExnessPrivateBuild === true) {
+      import('./apps/shared/exness-demo-profile.js').then(m => m.mountExnessDemoProfile(document.getElementById('home-account-cockpit-slot'))).catch(() => {});
+    }
     const cashPanel = document.getElementById('lux-cash');
     function showCashHistory() {
       if (!cashPanel?.open) return;

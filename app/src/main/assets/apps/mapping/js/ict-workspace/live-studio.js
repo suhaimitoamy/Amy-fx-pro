@@ -346,6 +346,14 @@ export function mountLiveStudio(view){
   header.prepend(id('amyfxNavBack'));
   header.querySelector('.lv-ticker').prepend(id('chart-price'));
   header.append(alarm,expand);
+  if(window.AmyExnessPrivateBuild===true){
+    const switcher=document.createElement('select');
+    switcher.setAttribute('aria-label','Sumber harga Chart');
+    switcher.className='lv-source-selector';
+    switcher.innerHTML='<option value="biquote" selected>Biquote</option><option value="exness-demo">Exness Demo</option>';
+    switcher.addEventListener('change',()=>{if(switcher.value==='exness-demo')location.href='../exness-demo/index.html';});
+    header.append(switcher);
+  }
   ribbon.append(id('chart-candle-countdown'));
   nav.children[1].before(drawer,layers);
   panes.layers.append(id('chart-layer-popover'));

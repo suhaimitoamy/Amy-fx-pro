@@ -60,7 +60,7 @@ function walk(dir){
 }
 try{
   // Only copy the tracked, public asset tree from the pinned Pro checkout.
-  const tracked=execFileSync('git',['-C',repo,'ls-files','-z','app/src/main/assets'],{encoding:'utf8',maxBuffer:10*1024*1024}).split('\0').filter(Boolean);
+  const tracked=execFileSync('git',['-C',repo,'ls-files','-z','app/src/main/assets'],{encoding:'utf8',maxBuffer:10*1024*1024}).split('\0').filter(Boolean).filter(f=>!f.includes('/apps/exness-demo/')&&!f.includes('/apps/shared/exness-demo-')&&!f.endsWith('/apps/shared/demo-journal-store.js')&&!f.endsWith('/apps/shared/market-source-controller.js'));
   for(const file of tracked){
     const rel=file.slice('app/src/main/assets/'.length);
     if(rel==='update-checker.js') continue;

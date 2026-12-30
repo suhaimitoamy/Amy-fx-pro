@@ -64,7 +64,8 @@ export function analyzeLiquidityMap(input={}){
   const h1=hours.slice(-168), h4=f4.bars, m15=quarters.slice(-160);
   const all5=input.frames?.M5.bars??closed(input.m5Candles,300);
   const m5=all5.slice(-160);
-  const tf=frameHealth({h1,h4,m15,m5,nowMs,calendar:input.calendarRules});
+  const brokerPolicy=input.observationOnly&&input.observationSourcePolicy;
+  const tf=brokerPolicy?.frameHealth??frameHealth({h1,h4,m15,m5,nowMs,calendar:input.calendarRules});
   const validQuote=Number.isFinite(livePrice) && livePrice>0;
   const fresh=!degraded && validQuote && Object.values(tf).every(v=>v.valid) && tf.M5.age<300;
   const price=validQuote?livePrice:m5.at(-1)?.c;
@@ -101,7 +102,7 @@ export function analyzeLiquidityMap(input={}){
   const context=marketContext(sources,tf,nowMs/1000,price,input.daily,input.calendarRules,degraded);
   if(input.frameStore)Object.defineProperty(context,'view',{value:(key,quote)=>sources[key].view(quote,context.frames[key])});
   if(input.observationOnly){
-    const open=!killzone.isWeekendClosed&&!killzone.isRollover;
+    const open=brokerPolicy?brokerPolicy.marketOpen===true:!killzone.isWeekendClosed&&!killzone.isRollover;
     const usable=fresh&&open;
     const observation=buildObservation(sources,context,price,nowMs/1000,usable,input.observationSample);
     const oi=observation.closest;
