@@ -64,3 +64,26 @@ jobs:
           ./gradlew testBrokerBetaUnitTest lintBrokerBeta assembleBrokerBeta testReleaseUnitTest lintRelease assembleRelease --no-configuration-cache --stacktrace
           npm run test:platforms
           python3 tools/verify-exness-beta-artifacts.py
+
+      - name: Verify and stage only the isolated beta APK
+        if: github.ref == 'refs/heads/experiment/exness-android-native-dec30'
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          apks=(app/build/outputs/apk/brokerBeta/*.apk)
+          test "${#apks[@]}" -eq 1
+          "${ANDROID_HOME}/build-tools/35.0.0/apksigner" verify --verbose --print-certs "${apks[0]}"
+          mkdir -p beta-delivery
+          cp "${apks[0]}" beta-delivery/Amy-FX-Pro-Exness-Beta.apk
+          sha256sum beta-delivery/Amy-FX-Pro-Exness-Beta.apk
+
+      - name: Retain verified Exness Beta APK for internal download
+        if: github.ref == 'refs/heads/experiment/exness-android-native-dec30'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Amy-FX-Pro-Exness-Beta
+          path: beta-delivery/Amy-FX-Pro-Exness-Beta.apk
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
