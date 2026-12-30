@@ -34,9 +34,13 @@
       ${interactive?rows.map((r,i)=>[1,2].map(k=>{const mid=(y(r[1])+y(r[2]))/2;return `<rect data-point="${i},${k}" x="${x(i)-dx/2}" y="${k===1?0:mid}" height="${k===1?mid:190-mid}" width="${dx}" fill="transparent"/>`}).join('')).join(''):''}
     </svg>`;
   }
-  function chart(rows,interactive=false){
+  function chart(rows,interactive=false,{pins=[],bands=[]}={}){
     const labels=rows.map((_,i)=>String.fromCharCode(65+i));
-    return `<figure class="lesson-chart"><div class="flex"><small>Chart ilustratif · OHLC</small><button class="icon" data-do="expand" aria-label="Perbesar chart">${icon('expand')}</button></div>${candles(rows,labels,[],[],interactive)}
+    const marks=pins.map(([i,k])=>`${labels[i]} · ${k===1?'high':'low'} ${price(rows[i][k])}`);
+    const range=bands.map(([lo,hi])=>`Range ${price(lo)}–${price(hi)}`);
+    const annotation=[...range,...marks].join(' · ');
+    return `<figure class="lesson-chart"><div class="flex"><small>Chart ilustratif · OHLC</small><button class="icon" data-do="expand" aria-label="Perbesar chart">${icon('expand')}</button></div>${candles(rows,labels,pins,bands,interactive)}
+      ${annotation?`<p class="chart-annotation"><small>${esc(annotation)}</small></p>`:''}
       <details><summary>Lihat data OHLC</summary><div class="scroll"><table><thead><tr><th>Batang</th><th>O</th><th>H</th><th>L</th><th>C</th></tr></thead><tbody>${rows.map((r,i)=>'<tr><th>'+labels[i]+'</th>'+r.map(v=>'<td>'+price(v)+'</td>').join('')+'</tr>').join('')}</tbody></table></div></details><figcaption>Simulasi pendidikan, bukan harga real-time.</figcaption></figure>`;
   }
   const sims={

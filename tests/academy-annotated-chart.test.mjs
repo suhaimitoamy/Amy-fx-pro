@@ -1,0 +1,61 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const ctx=vm.createContext({TextDecoder,atob});
+const base='app/src/main/assets/apps/';
+for(const f of ['shared/academy-catalog.js','shared/academy-store.js','academy/belajar/course.js','academy/belajar/visual.js'])vm.runInContext(fs.readFileSync(base+f,'utf8'),ctx);
+const C=ctx.AmyCourse;
+const raw=fs.readFileSync('docs/academy/bab/26-dealing-range.md','utf8');
+test('Bab 26 explains relevant confirmed range with chart, not old code version',()=>{
+  const c=C.parse(raw,26);
+  assert.equal(c.id,'dealing-range');assert.equal(c.revision,2);
+  assert.equal(ctx.AmyAcademyCatalog.chapters[25].revision,c.revision);
+  assert.doesNotMatch(raw,/pro\.521|versi aplikasi/i);
+  const charts=raw.split('\n').filter(l=>l.startsWith('!chart '));
+  assert.equal(charts.length,3);
+  const first=C.chartSpec(charts[0]);
+  assert.equal(first.rows.length,8);assert.equal(JSON.stringify(first.pins),'[[3,1],[4,2]]');assert.equal(JSON.stringify(first.bands),'[[2410,2430]]');
+  const second=C.chartSpec(charts[1]);assert.equal(second.rows[9][1],2431);assert.equal(second.rows[9][3],2428);assert.equal(second.rows[10][3],2433);
+  assert.equal(c.practiceQuestions.length,5);assert.equal(c.questions.length,5);
+  const html=C.renderText(c.parts[1].text);
+  assert.match(html,/<svg class="candle"/);assert.match(html,/<circle /);assert.match(html,/Range 2\.410–2\.430/);
+  assert.doesNotMatch(html,/!chart/);
+});
+test('Legacy chart grammar preserved; invalid or unknown annotations rejected',()=>{
+  assert.equal(C.chartData('!chart 1/2/0/1 1/3/0/2').length,2);
+  assert.throws(()=>C.chartSpec('!chart 1/2/0/1 | pins=B:H'),/Titik chart/);
+  assert.throws(()=>C.chartSpec('!chart 1/2/0/1 | range=3:4'),/Batas chart/);
+  assert.throws(()=>C.chartSpec('!chart 1/2/0/1 | other=1'),/Anotasi chart/);
+});
+test('Bab 28 measures the swing origin, not the broken level; Bab 30 distinguishes impulse and range',()=>{
+  const a=fs.readFileSync('docs/academy/bab/28-impuls-anchor.md','utf8');
+  const b=fs.readFileSync('docs/academy/bab/30-reset-range.md','utf8');
+  const specs=s=>s.split('\n').filter(l=>l.startsWith('!chart ')).map(C.chartSpec);
+  const [up,down,practice]=specs(a);
+  assert.equal(up.rows[1][1],2426);
+  assert.equal(up.rows[3][2],2413);
+  assert.ok(up.rows[5][1]>2426 && up.rows[5][3]<2426);
+  assert.ok(up.rows[6][3]>2426);
+  assert.equal(up.rows[6][1]-up.rows[3][2],16);
+  assert.ok(down.rows[5][3]<down.rows[1][2]);
+  assert.equal(down.rows[3][1]-down.rows[5][2],10.5);
+  assert.equal(practice.rows.length,7);
+  const [initial,invalidated,breaks,exercise]=specs(b);
+  assert.equal(JSON.stringify(initial.bands),'[[2410,2430]]');
+  assert.equal(invalidated.rows[7][3],2420);
+  assert.ok(invalidated.rows[7][3]>2410 && invalidated.rows[7][3]<2430);
+  assert.equal(breaks.rows[5][3],2428);
+  assert.equal(breaks.rows[6][3],2430);
+  assert.ok(breaks.rows[7][3]>2430);
+  assert.equal(exercise.rows[6][3],114);
+  for (const [n,source] of [[28,a],[30,b]]) {
+    const c=C.parse(source,n);
+    assert.equal(c.revision,2);
+    assert.equal(ctx.AmyAcademyCatalog.chapters[n-1].revision,c.revision);
+    assert.doesNotMatch(source,/pro\.521|versi aplikasi/i);
+    assert.equal(c.practiceQuestions.length,5);
+    assert.equal(c.questions.length,5);
+    assert.ok(c.parts.some(p=>C.renderText(p.text).includes('<svg class="candle"')));
+  }
+});

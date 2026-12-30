@@ -1,64 +1,61 @@
 # Bab 28 · Impuls dan pemilihan anchor
-<!-- impuls-anchor@1 -->
-> Tentukan pangkal, garis struktur yang ditembus dan ujung dorongan secara terpisah sebelum mengukur retracement.
+<!-- impuls-anchor@2 -->
+> Pilih swing asal gerakan, garis struktur yang ditembus, dan ujung impuls. Ketiganya punya fungsi berbeda.
 
-## Tiga harga, tiga fungsi
+## Jangan mulai dari garis yang dipatahkan
 
-Di chart, kamu ingin mengukur seberapa dalam harga kembali setelah dorongan naik. Di titik mana memasang penggaris?
+Bayangkan kamu sedang membaca M15. Struktur lokal sebelumnya turun. Range konteks dari riwayat sebelumnya memiliki batas 2410 dan 2430. Kita ingin mengetahui apakah dorongan naik terbaru mengubah struktur lokal.
 
-Misalkan range mayor 2410–2430. Di dalamnya, swing high minor 2426 terkonfirmasi dan low lawan 2413 terkonfirmasi. Struktur minor sebelumnya turun. Harga kemudian naik dari 2413.
+Lihat chart ilustrasi. B adalah swing high minor, D swing low berikutnya. E sudah selesai sebelum F muncul.
 
-!chart 2415/2417/2413/2416 2416/2423/2415/2421 2421/2427/2420/2425.8 2425.8/2429/2424/2428
+!chart 2418/2422/2410/2419 2419/2426/2418/2423 2423/2424/2416/2418 2418/2419/2413/2416 2416/2423/2415/2421 2421/2427/2420/2425.8 2425.8/2429/2424/2428 | pins=B:H,D:L,F:H,G:H
 
-Pada candle ketiga, high 2427 sempat melampaui 2426, tetapi close 2425,80. Belum ada penembusan close. Candle keempat benar-benar menutup 2428, melewati acuan. Jika struktur sebelumnya bearish, penembusan naik ini mendukung perubahan struktur minor menurut definisi close. Ia tidak menembus high mayor 2430.
+F sempat melewati high B tetapi tutup kembali di bawahnya. Ini sapuan atas, belum break berdasarkan aturan penutupan yang kita gunakan. G akhirnya tutup di atas high B. Bila B benar-benar swing yang melindungi struktur lokal bearish dan G punya dorongan yang memadai, peristiwa ini menjadi kandidat MSS bullish internal. Kalau dorongannya tidak cukup menurut model kita, jangan buru-buru menyebutnya MSS berkualitas.
 
-Ada tiga harga berbeda:
-- **Garis break:** 2426, puncak yang dilewati penutupan.
-- **Origin/pangkal:** 2413, low yang menjadi acuan dorongan pada skala ini.
-- **Ujung impuls:** 2429, high tertinggi yang saat ini sudah diketahui.
+Ada tiga titik untuk tujuan berbeda:
 
-Panjang pengukuran dari pangkal ke ujung = 2429 − 2413 = 16. Bukan dari garis break 2426, karena itu hanya level yang dipatahkan. Bukan juga dari low mayor 2410 jika tugasnya mengukur impuls lokal yang baru dipicu.
+- **Garis break:** high B, 2426. Ini level yang ditembus.
+- **Pangkal impuls:** low D, 2413. Ini swing asal dorongan yang mematahkan B.
+- **Ujung impuls:** high G, 2429. Ini ekstrem sementara yang sudah diketahui.
 
-Bila pola eksekusi yang kamu pakai meminta MSS berkualitas dengan displacement, periksa bukti itu juga. Kita tidak menganggap setiap close-break sebagai dorongan yang cukup untuk semua model.
+Tarik Fibonacci dari D menuju G untuk mengukur dorongan naik lokal. Jangan mulai dari B: B adalah level break, bukan asal gerakan. Jangan pula menarik dari 2410 semata-mata karena itu low yang lebih jauh.
 
-## Apa yang terjadi bila harga masih berkembang?
+## Apakah ujung impuls sudah pasti?
 
-Setelah break di 2426, candle berikut membentuk high 2431 dan close 2430,50. Ujung dorongan dapat diperpanjang dari 2429 ke 2431 selama aturan impuls menerimanya dan pangkal belum invalid. Panjangnya sekarang 18. Pada saat chart sebelumnya berhenti di 2429, jangan mengukur ke 2431 yang belum muncul.
+Ketika G tutup, high 2429 belum tentu menjadi swing high terkonfirmasi; kita belum melihat candle di sebelah kanannya. Pengukuran itu masih sementara.
 
-Ada strategi yang menahan anchor ujung setelah struktur berikutnya terkonfirmasi; ada yang memperbarui ujung seiring ekstrem baru terbentuk. Keduanya harus punya definisi sebelum digunakan. Jangan mengubah pengukuran bolak-balik hanya agar satu FVG pilihan masuk zona retracement.
+Jika setelah G muncul high yang lebih tinggi, model pengukuran impuls yang aktif dapat memperpanjang ujungnya selama pangkal belum invalid. Jika strategi membutuhkan swing terkonfirmasi, tunggu konfirmasi sebelum mengunci ujung. Jangan menggunakan ekstrem yang belum muncul, dan jangan memindahkan anchor hanya supaya FVG favorit berada di OTE.
 
-## Cermin pada gerakan turun
+## Cermin untuk dorongan turun
 
-Simulasi lain: low struktur 2480, high lawan 2489, close sebelumnya 2481,40, candle penembus low 2478,50 dan close 2479,20.
+Sekarang lihat ilustrasi lain. Struktur internal sebelumnya naik; B adalah swing low yang relevan. D adalah swing high asal dorongan turun. Setelah candle E mengonfirmasi D, periksa F.
 
-- Jika arah sebelumnya bearish, terjadi BOS turun.
-- Jika arah sebelumnya bullish, terjadi perubahan lawan arah pada skala itu.
-- Gerakan pengukuran dari high 2489 ke low 2478,50, panjang 10,50.
+!chart 2485/2487/2482/2484 2484/2485/2480/2482 2482/2487/2481/2486 2486/2489/2485/2487 2487/2488/2482/2483 2483/2484/2478.5/2479.2 | pins=B:L,D:H,F:L
 
-Pada pengukuran turun, pangkal berasal dari atas dan ujung di bawah. Koreksi setelahnya bergerak naik dari ujung. Kalau kamu salah memilih high sebelum beberapa dorongan lain, angka persentase retracement berubah besar walaupun bentuk garis terlihat rapi.
+F tutup di bawah low B. Untuk mengukur dorongan turun, pilih D menuju F, bukan B menuju F. Pangkal berada di atas, ujung berada di bawah. Koreksi setelahnya bergerak naik dari ujung.
 
-## Range konteks bukan penggaris impuls
+Penembusan searah tren sebelumnya disebut BOS; penembusan swing relevan yang berlawanan arah menjadi kandidat perubahan struktur. Kita tetap memeriksa displacement, konteks dan swing yang relevan, bukan hanya warna candle.
 
-Katakanlah range mayor H1 2450–2500, sedangkan impuls M15 turun dari 2489 ke 2478,50. Kedua pengukuran bermanfaat: H1 memberi lokasi luas dan batas penting; impuls M15 memberi kedalaman koreksi dari gerakan kecil. Kita tidak perlu mengganti range H1 menjadi 2478,50–2489. Posisi terhadap konteks besar dan kedalaman retracement lokal harus disebut dengan anchor masing-masing.
-
-Jika tidak ada close-break valid, kamu bisa mengukur jarak gerakan secara deskriptif, tetapi jangan memberinya label impuls break yang memenuhi syarat model. Simpan alasan dan waktu pembentukan.
+Range konteks H1 dapat tetap luas walaupun impuls M15 lebih kecil. Bab 26 membahas range konteks; bab ini mengukur dorongan lokal. Keduanya tidak harus berubah bersama.
 
 ## Praktik · Pilih ujung dan pangkal
 
-Struktur turun minor, high yang ingin diuji 2426. Low lawan aktif 2413. Candle A high 2427 close 2425,80, candle B high 2429 close 2428; close sebelumnya masih di bawah 2426.
+Gunakan chart ini. Anggap B adalah high yang melindungi struktur bearish minor, lalu D terkonfirmasi ketika E tutup. F adalah candle percobaan dan G candle berikutnya.
 
-1. Apakah A sudah close-break high 2426? | Ya karena high di luar | Ya | Belum
-2. Ketika B selesai, level break? | 2426 | 2429 | 2413
-3. Pangkal impuls yang diberikan? | 2429 | 2413 | 2426
-4. Panjang impuls sampai high 2429? | 3 | 16 | 19
-5. Jika high baru 2431 baru muncul kemudian, apakah boleh digunakan dalam replay yang berhenti sebelum itu? | Tidak | Ya karena kita tahu akhirnya | Ya
+!chart 2418/2422/2410/2419 2419/2426/2418/2423 2423/2424/2416/2418 2418/2419/2413/2416 2416/2423/2415/2421 2421/2427/2420/2425.8 2425.8/2429/2424/2428
+
+1. Apakah F sudah close-break high B? | Ya karena wick melewati | Ya | Belum
+2. Ketika G selesai, candle mana yang menjadi level break? | B | G | D
+3. Candle mana yang menjadi pangkal impuls? | G | D | B
+4. Panjang impuls sampai high G? | 3 | 16 | 19
+5. Jika high baru 2431 baru muncul kemudian, apakah boleh dipakai pada replay yang berhenti di G? | Tidak | Ya karena kita tahu akhirnya | Ya
 
 <details>
-<summary>Periksa tiga angka</summary>
+<summary>Periksa tiga titikmu</summary>
 
-1. C · Close 2425,80 masih di bawah.
-2. A · B melampaui acuan 2426.
-3. B · Low lawan aktif 2413 adalah pangkal yang diberikan.
+1. C · F close 2425,80 masih di bawah high B.
+2. A · G menutup melewati high B, 2426.
+3. B · D membentuk low asal dorongan, 2413, terkonfirmasi oleh E.
 4. B · 2429 − 2413 = 16.
 5. A · Gunakan ekstrem yang tersedia pada waktu pengamatan.
 
@@ -70,7 +67,7 @@ Struktur turun minor, high yang ingin diuji 2426. Low lawan aktif 2413. Candle A
 2. Apakah wick yang lewat garis tanpa close di luar membuktikan close-break? | Ya | Ya pada H1 saja | Tidak
 3. Dari 2489 ke 2478,50 panjang dorongan turun? | 9 | 10,50 | 11,50
 4. Bila range H1 dan impuls M15 berbeda, bagaimana menuliskannya? | Ukur terpisah menurut tujuan | Paksa sama | Hapus range H1
-5. Jika origin impuls batal sesuai aturan model, apakah garis lama tetap wajib dipakai? | Ya | Tidak, evaluasi ulang | Ya sampai target tercapai
+5. Apakah ujung impuls langsung terkonfirmasi sebagai swing saat candle penembus masih menjadi candle terakhir? | Ya | Belum, perlu candle berikutnya | Ya jika candle besar
 
 <details>
 <summary>Pembahasan</summary>
@@ -78,8 +75,7 @@ Struktur turun minor, high yang ingin diuji 2426. Low lawan aktif 2413. Candle A
 1. A/3 · Dorongan turun berawal dari atas.
 2. C/1 · Syarat penutupan tidak terpenuhi.
 3. B/3 · 2489 − 2478,50 = 10,50.
-4. A/4 · Keduanya menjawab pertanyaan berbeda.
-5. B/2 · Invalidasi memerlukan peninjauan acuan ukur.
+4. A/3 · Keduanya menjawab pertanyaan berbeda.
+5. B/2 · Ekstrem yang baru terbentuk belum tentu swing terkonfirmasi.
 
 </details>
-

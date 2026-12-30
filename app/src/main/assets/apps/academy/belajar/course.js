@@ -24,7 +24,7 @@
     for(let i=0;i<lines.length;i++){
       const line=lines[i].trim();
       if(!line || line==='---' || line.startsWith('<!--')) continue;
-      if(line.startsWith('!chart ')){const rows=chartData(line);out.push(root.StudyVisual?.chart(rows)||'');continue;}
+      if(line.startsWith('!chart ')){const {rows,pins,bands}=chartSpec(line);out.push(root.StudyVisual?.chart(rows,false,{pins,bands})||'');continue;}
       if(line.startsWith('!sim ')){out.push(root.StudyVisual?.demo(line.slice(5).trim())||'');continue;}
       if(['<details>','</details>'].includes(line)){out.push(line);continue}
       if(line.startsWith('<summary>')){out.push('<summary>'+inline(line.slice(9,-10))+'</summary>');continue}
@@ -55,13 +55,31 @@
   const subjects=['Harga dan akun','Struktur','Liquidity','Range dan bias','POI','Waktu dan konteks','Manajemen posisi','Model eksekusi','Latihan dan evaluasi','Kemandirian'];
   const clean=t=>t.replace(/[*`]/g,'').replace(/^\d+\.\s*/,'');
   const book=[];
-  function chartData(text){
+  function chartSpec(text){
     const line=text.split('\n').find(x=>x.startsWith('!chart '));
-    if(!line)return [];
-    const rows=line.slice(7).trim().split(/\s+/).map(x=>x.split('/').map(Number));
+    if(!line)return {rows:[],pins:[],bands:[]};
+    const [data,...options]=line.slice(7).trim().split(/\s+\|\s+/);
+    const rows=data.split(/\s+/).map(x=>x.split('/').map(Number));
     if(rows.some(r=>r.length!==4||!r.every(Number.isFinite)||r[1]<Math.max(r[0],r[3])||r[2]>Math.min(r[0],r[3])))throw Error('OHLC tidak valid');
-    return rows;
+    const pins=[],bands=[];
+    for(const option of options){
+      if(option.startsWith('pins=')){
+        if(pins.length)throw Error('Anotasi chart ganda');
+        for(const pin of option.slice(5).split(',')){
+          const m=/^([A-Z]):([HL])$/.exec(pin);
+          if(!m||m[1].charCodeAt(0)-65>=rows.length)throw Error('Titik chart tidak valid');
+          pins.push([m[1].charCodeAt(0)-65,m[2]==='H'?1:2]);
+        }
+      }else if(option.startsWith('range=')){
+        const values=option.slice(6).split(':').map(Number);
+        const min=Math.min(...rows.map(r=>r[2])),max=Math.max(...rows.map(r=>r[1]));
+        if(bands.length||values.length!==2||!values.every(Number.isFinite)||values[0]>=values[1]||values[0]<min||values[1]>max)throw Error('Batas chart tidak valid');
+        bands.push(values);
+      }else throw Error('Anotasi chart tidak dikenal');
+    }
+    return {rows,pins,bands};
   }
+  function chartData(text){return chartSpec(text).rows;}
   function questionBlock(text, mode, n){
     const answerBlock=/<details>\s*<summary>[^]*?<\/summary>([^]*?)<\/details>/.exec(text);
     if(!answerBlock)throw Error('Kunci '+mode+' Bab '+n+' belum lengkap');
@@ -120,5 +138,5 @@
     if(!passed(t))return ['kuis/'+c.n,'Mulai kuis'];
     return ['selesai/'+c.n,'Lihat hasil bab'];
   }
-  root.AmyCourse={goals,open,parse,book,levels,ends,targets,skills,subjects,references,passed,complete,next,esc,pad,inline,clean,renderText,chartData,checkPractice,scorePractice};
+  root.AmyCourse={goals,open,parse,book,levels,ends,targets,skills,subjects,references,passed,complete,next,esc,pad,inline,clean,renderText,chartData,chartSpec,checkPractice,scorePractice};
 })(globalThis);
