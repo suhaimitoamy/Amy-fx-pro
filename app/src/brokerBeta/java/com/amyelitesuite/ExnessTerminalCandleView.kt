@@ -66,7 +66,7 @@ internal class ExnessTerminalCandleView(context:Context):View(context){
         }
     })
     fun clear(){rows=emptyList();selected=-1;offset=0;describeSelection();invalidate()}
-    fun setCandles(data:JSONArray){rows=(0 until data.length()).mapNotNull{i->runCatching{val o=data.getJSONObject(i);val b=Bar(o.getString("time"),o.getDouble("open"),o.getDouble("high"),o.getDouble("low"),o.getDouble("close"));require(listOf(b.open,b.high,b.low,b.close).all{it.isFinite()&&it>0}&&b.high>=max(b.open,b.close)&&b.low<=min(b.open,b.close));b}.getOrNull()};offset=0;selected=-1;describeSelection();invalidate()}
+    fun setCandles(data:JSONArray):Int{rows=(0 until data.length()).mapNotNull{i->runCatching{val o=data.getJSONObject(i);val b=Bar(o.getString("time"),o.getDouble("open"),o.getDouble("high"),o.getDouble("low"),o.getDouble("close"));require(listOf(b.open,b.high,b.low,b.close).all{it.isFinite()&&it>0}&&b.high>=max(b.open,b.close)&&b.low<=min(b.open,b.close));b}.getOrNull()};offset=0;selected=-1;describeSelection();invalidate();return rows.size}
     override fun onDraw(c:Canvas){
         super.onDraw(c);c.drawColor(Color.rgb(13,21,32));paint.color=Color.rgb(176,189,204);paint.textSize=12f*resources.displayMetrics.scaledDensity
         val p=plot()

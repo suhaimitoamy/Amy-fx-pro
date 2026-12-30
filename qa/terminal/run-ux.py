@@ -270,14 +270,26 @@ def resume_and_update():
 def profile_route():
     select('Koneksi');click('Kembali ke Amy FX Pro',scroll=True);click('Profil',exact=True);click('Exness Demo · Terminal',scroll=True);wait_text('••••1234',seconds=45);verify_count('pairCount',1);snapshot('02b-profile-entry')
 
+def wait_chart_loaded(tf):
+    return wait_text(f'{tf} · Bid · 60 candle tertutup',seconds=30,exact=True)
+
+def wait_quote_loaded():
+    wait_text('3500.1',seconds=30,exact=True);wait_text('3500.3',seconds=30,exact=True)
+
 def chart_and_quotes():
-    select('Harga');click('Perbarui harga',scroll=True);wait_text('Bid:',seconds=30);wait_text('••••1234');snapshot('03-harga');select('Chart');wait_text('M5 · Bid',seconds=30);wait_text('••••1234');snapshot('04-chart');select('Riwayat');wait_text('Tidak ada eksekusi',seconds=30);wait_text('••••1234');snapshot('05-history-empty');select('Trade');wait_text('Saldo:',seconds=45)
+    select('Harga');click('Perbarui harga',scroll=True);wait_text('Bid:',seconds=30);wait_quote_loaded();wait_text('••••1234');snapshot('03-harga');select('Chart');wait_chart_loaded('M5');wait_text('••••1234');snapshot('04-chart');select('Riwayat');wait_text('Tidak ada eksekusi',seconds=30);wait_text('••••1234');snapshot('05-history-empty');select('Trade');wait_text('Saldo:',seconds=45)
 
 def chart_timeframes():
     select('Chart')
     for tf in ('M1','M5','M15','M30','H1','H4'):
-        click(tf,exact=True);wait_text(tf+' · Bid',seconds=30)
-    click('M5',exact=True);wait_text('M5 · Bid',seconds=30)
+        click(tf,exact=True);wait_chart_loaded(tf)
+    click('M5',exact=True);wait_chart_loaded('M5')
+    signed=int(prefs()['signedReads'])
+    end=time.monotonic()+25
+    while int(prefs()['signedReads'])<=signed and time.monotonic()<end:time.sleep(.5)
+    assert int(prefs()['signedReads'])>signed,'No ticker read while chart open'
+    wait_text('Harga Exness diperiksa.',seconds=25,exact=True)
+    wait_chart_loaded('M5')
     snapshot('04b-chart-timeframes')
     select('Trade');wait_text('Saldo:',seconds=45)
 
@@ -301,7 +313,7 @@ def gated_and_stale():
     mode('stale');launch();select('Trade');wait_text('Data akun tertunda',seconds=30);snapshot('17-stale');mode('')
 
 def small_font():
-    adb('shell','settings','put','system','font_scale','1.3');launch();wait_text('••••1234',seconds=45);select('Harga');snapshot('11-small-font-harga');select('Chart');wait_text('M5 · Bid',seconds=30);snapshot('12-small-font-chart');select('Trade');wait_text('Saldo:',seconds=45);snapshot('13-small-font-trade');select('Koneksi');wait_visible('Lupakan sambungan HP');snapshot('14-small-font-koneksi')
+    adb('shell','settings','put','system','font_scale','1.3');launch();wait_text('••••1234',seconds=45);select('Harga');wait_quote_loaded();snapshot('11-small-font-harga');select('Chart');wait_chart_loaded('M5');snapshot('12-small-font-chart');select('Trade');wait_text('Saldo:',seconds=45);snapshot('13-small-font-trade');select('Koneksi');wait_visible('Lupakan sambungan HP');snapshot('14-small-font-koneksi')
 
 def candidate_fresh_connection():
     # Clear only the disposable fixture after preserving all update evidence.
@@ -315,8 +327,9 @@ def candidate_fresh_connection():
     focus_pairing_code();require_terminal()
     adb('shell','input','text','A'*32);time.sleep(.5);require_terminal()
     snapshot('19-candidate-masked-pairing')
-    click('Hubungkan demo',scroll=True);time.sleep(2)
-    select('Trade');wait_text('Saldo:',seconds=45);verify_count('pairCount',1)
+    click('Hubungkan demo',scroll=True)
+    wait_text('••••1234',seconds=45);require_terminal();verify_count('pairCount',1)
+    select('Trade');wait_text('Saldo:',seconds=45);wait_text('500.00 USD',seconds=45,exact=True);wait_text('••••1234');verify_count('pairCount',1)
     snapshot('20-candidate-paired')
 
 try:
