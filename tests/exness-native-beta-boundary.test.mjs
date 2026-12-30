@@ -9,9 +9,10 @@ const beta=read('app/src/brokerBeta/java/com/amyelitesuite/ExnessDemoActivity.kt
 const gradle=read('app/build.gradle.kts');
 test('Exness profile button only for native beta listener, no web credentials',()=>{
  assert.match(main,/typeof window\.AmyExnessBeta\?\.postMessage === 'function'/);
- assert.match(main,/AmyExnessBeta\?\.postMessage\?\.\('open'\)/);
+ assert.match(main,/bridge\.postMessage\('open'\)/);
  assert.match(activity,/WEB_MESSAGE_LISTENER/);
- assert.match(activity,/view\.url\?\.substringBefore\('#'\) == HOME_URL && message\.data == "open"/);
+ assert.match(activity,/page\.path == "\/assets\/index\.html"/);
+ assert.match(activity,/message\.data == "open"/);
  assert.match(activity,/removeWebMessageListener\(webView, "AmyExnessBeta"\)/);
  assert.doesNotMatch(main,/exnsk-[0-9a-f]{40}|BEGIN PRIVATE KEY/);
 });
@@ -43,4 +44,10 @@ test('beta disables production updater even when manual check is forced',()=>{
  assert.match(updater,/window.Android\?\.isBrokerBeta\?\.\(\) === true/);
  assert.match(updater,/if \(isBrokerBeta\(\)\) return \{ status: 'beta_disabled' \}/);
  assert.match(activity,/fun isBrokerBeta\(\): Boolean = BuildConfig\.BROKER_BETA/);
+});
+
+test('fresh beta launcher directly opens native activity, not on resume',()=>{
+ assert.match(activity,/else if \(savedInstanceState == null && intent.action == Intent.ACTION_MAIN && intent.hasCategory\(Intent.CATEGORY_LAUNCHER\)\) \{\s*[^}]*openExnessBetaActivity\(\)/);
+ const resume=activity.slice(activity.indexOf('override fun onResume()'),activity.indexOf('override fun onDestroy()'));
+ assert.doesNotMatch(resume,/openExnessBetaActivity/);
 });

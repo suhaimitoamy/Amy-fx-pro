@@ -2968,9 +2968,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Sync unified appearance presets & sliders
     window.AmyFXProfileSettings?.sync?.();
-    document.getElementById('exnessDemoBetaBtn')?.addEventListener('click', () => {
-      window.AmyExnessBeta?.postMessage?.('open');
-    });
 
     document.getElementById('profileClearCacheBtn')?.addEventListener('click', () => {
       if (typeof window.Android?.clearAppCache === 'function') {
@@ -4015,7 +4012,56 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // Native beta button exists only in Profil; use delegated click so re-rendering cannot lose its binding.
+  function launchExnessBeta(button) {
+    if (button.dataset.exnessOpening === '1') return;
+    const bridge = window.AmyExnessBeta;
+    const label = 'Exness Demo · Hanya baca';
+    const failed = message => {
+      button.dataset.exnessOpening = '0';
+      button.disabled = false;
+      button.textContent = message;
+      button.removeAttribute('aria-busy');
+    };
+    if (typeof bridge?.postMessage !== 'function') {
+      failed('Exness tidak tersedia · Coba lagi');
+      return;
+    }
+    button.dataset.exnessOpening = '1';
+    button.disabled = true;
+    button.textContent = 'Membuka Exness Demo…';
+    button.setAttribute('aria-busy', 'true');
+    let done = false;
+    const complete = status => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      bridge.onmessage = null;
+      if (status === 'opening') {
+        setTimeout(() => failed(label), 1200);
+      } else {
+        failed(status === 'denied' ? 'Akses Exness ditolak · Coba lagi' : 'Gagal membuka Exness · Coba lagi');
+      }
+    };
+    const timer = setTimeout(() => complete('timeout'), 3000);
+    try {
+      bridge.onmessage = event => {
+        const state = typeof event.data === 'string' ? event.data : '';
+        if (['opening', 'denied', 'launch_failed'].includes(state)) complete(state);
+      };
+      bridge.postMessage('open');
+    } catch (_) {
+      complete('launch_failed');
+    }
+  }
+
   document.addEventListener('click', async event => {
+    const exnessButton = event.target.closest('#exnessDemoBetaBtn');
+    if (exnessButton) {
+      event.preventDefault();
+      launchExnessBeta(exnessButton);
+      return;
+    }
     const openBtn = event.target.closest('[data-open]');
     const navBtn = event.target.closest('[data-nav]');
     const indicatorBtn = event.target.closest('[data-select-indicator]');

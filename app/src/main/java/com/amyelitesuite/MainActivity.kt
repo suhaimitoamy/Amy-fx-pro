@@ -79,6 +79,21 @@ class MainActivity : Activity() {
     private lateinit var twelveDataPriceBridge: TwelveDataPriceBridge
     private var newsTranslationBridge: NewsTranslationBridge? = null
     private var exnessBetaListenerRegistered = false
+    private var lastExnessBetaLaunchAt = -2000L
+    private fun openExnessBetaActivity(): Boolean {
+        if (!BuildConfig.BROKER_BETA || isFinishing || isDestroyed) return false
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastExnessBetaLaunchAt < 1200L) return true
+        val target = Intent().setClassName(this, "com.amyelitesuite.ExnessDemoActivity")
+        return try {
+            startActivity(target)
+            lastExnessBetaLaunchAt = now
+            true
+        } catch (_: Exception) {
+            Toast.makeText(this, "Gagal membuka Exness Demo. Coba dari Profil.", Toast.LENGTH_LONG).show()
+            false
+        }
+    }
     private lateinit var assetLoader: WebViewAssetLoader
     private lateinit var swipeRefreshLayout: SwipeRefreshLayout
     private var refreshPageUrl: String? = null
@@ -183,13 +198,17 @@ class MainActivity : Activity() {
         webView.addJavascriptInterface(AmyFxAiBridge(this, webView), "AmyNativeAI")
         newsTranslationBridge = NewsTranslationBridge(this, webView).also { it.register() }
         if (BuildConfig.BROKER_BETA && androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.WEB_MESSAGE_LISTENER)) {
-            val intent = Intent().setClassName(this, "com.amyelitesuite.ExnessDemoActivity")
-            if (intent.resolveActivity(packageManager) != null) {
-                androidx.webkit.WebViewCompat.addWebMessageListener(webView, "AmyExnessBeta", setOf("https://appassets.androidplatform.net")) { view, message, origin, mainFrame, _ ->
-                    if (BuildConfig.BROKER_BETA && mainFrame && origin.toString().trimEnd('/') == "https://appassets.androidplatform.net" &&
-                        view.url?.substringBefore('#') == HOME_URL && message.data == "open" && !isFinishing && !isDestroyed) {
-                        runCatching { startActivity(intent) }
-                    }
+            val target = Intent().setClassName(this, "com.amyelitesuite.ExnessDemoActivity")
+            if (target.resolveActivity(packageManager) != null) {
+                androidx.webkit.WebViewCompat.addWebMessageListener(webView, "AmyExnessBeta", setOf("https://appassets.androidplatform.net")) { view, message, origin, mainFrame, replyProxy ->
+                    val page = runCatching { Uri.parse(view.url ?: "") }.getOrNull()
+                    val permitted = BuildConfig.BROKER_BETA && mainFrame && view === webView &&
+                        origin.toString().trimEnd('/') == "https://appassets.androidplatform.net" &&
+                        page != null && page.scheme == "https" && page.host == APP_ASSET_HOST && page.port in listOf(-1, 443) &&
+                        page.userInfo == null && page.path == "/assets/index.html" &&
+                        message.data == "open" && amyForeground && !isFinishing && !isDestroyed
+                    val response = if (!permitted) "denied" else if (openExnessBetaActivity()) "opening" else "launch_failed"
+                    runCatching { replyProxy.postMessage(response) }
                 }
                 exnessBetaListenerRegistered = true
             }
@@ -372,13 +391,13 @@ class MainActivity : Activity() {
             }
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+        if (!BuildConfig.BROKER_BETA && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             if (checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
                 requestPermissions(arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE), 1)
             }
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        if (!BuildConfig.BROKER_BETA && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                 requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), RECORD_AUDIO_REQUEST_CODE)
             }
@@ -389,6 +408,10 @@ class MainActivity : Activity() {
 
         updatePermissionGate()
         if (!BuildConfig.BROKER_BETA) maybeRequestNotificationPermission()
+        else if (savedInstanceState == null && intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_LAUNCHER)) {
+            // A fresh launcher tap opens the demo once. Back returns to beta Home; no resume launch.
+            openExnessBetaActivity()
+        }
     }
 
     override fun onPause() {
