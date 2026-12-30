@@ -26,8 +26,11 @@ export function marketSession(condition,now=Date.now(),calendar=holidayCalendar)
  if(!Number.isFinite(now)||!calendar||now<calendar.validFrom||now>=calendar.validUntil||!Array.isArray(calendar.blocked))fail("HOLIDAY_UNKNOWN");
  if(calendar.blocked.some(x=>!Number.isFinite(x.start)||!Number.isFinite(x.end)||x.end<=x.start))fail("HOLIDAY_UNKNOWN");
  if(calendar.blocked.some(x=>now>=x.start&&now<x.end))fail("MARKET_CLOSED");
- if(condition?.instrument!=="XAUUSD"||condition.trade_mode!=="enabled"||condition.exec_mode!=="market"||!Array.isArray(condition.trade_sessions)||!condition.trade_sessions.length||!Array.isArray(condition.order_types)||!condition.order_types.includes("market"))fail("SESSION_UNKNOWN");
+ if(condition?.instrument!=="XAUUSD"||condition.trade_mode!=="enabled"||condition.exec_mode!=="market"||!Array.isArray(condition.trade_sessions)||!condition.trade_sessions.length||(Object.hasOwn(condition,"order_types")&&(!Array.isArray(condition.order_types)||condition.order_types.length>0&&!condition.order_types.includes("market"))))fail("SESSION_UNKNOWN");
  const d=new Date(now),point=d.getUTCDay()*86400000+d.getUTCHours()*3600000+d.getUTCMinutes()*60000+d.getUTCSeconds()*1000+d.getUTCMilliseconds();
+ // Broker's first reopening windows are quote/close-only even where API labels simply enabled.
+ if(point>=weekTime("Sun, 23:01:30")&&point<weekTime("Sun, 23:05:00"))fail("MARKET_CLOSED");
+ for(const day of ["Mon","Tue","Wed","Thu"])if(point>=weekTime(day+", 23:00:30")&&point<weekTime(day+", 23:02:00"))fail("MARKET_CLOSED");
  const matches=condition.trade_sessions.filter(x=>{
   const start=weekTime(x.week_start_time),end=weekTime(x.week_end_time);if(start===end)fail("SESSION_UNKNOWN");
   return start<end?point>=start&&point<end:point>=start||point<end;
@@ -77,9 +80,22 @@ export function riskContext({verified,details,quote,hmr,side,volume,now=Date.now
  // Each input is scaled by S; output scaled by S. Round upward.
  const margin=ceil(vol*contract*conversion*price,lev*S*S);
  const commission=c.commission_settings;
- if(!commission?.commission_value||commission.commission_value.currency!=="USD"||!["per_lot_per_side","per_lot_per_trade"].includes(commission.commission_type))fail("COMMISSION_UNKNOWN");
- const fee=ceil(rate(commission.commission_value.amount)*vol,S);
+ let fee,commissionEvidence;
+ if(!Object.hasOwn(c,"commission_settings")&&details.accountType==="Standard"){
+  // Verified broker account type; Exness Standard accounts are commission-free.
+  // Source: https://get.exness.help/hc/en-us/articles/360012007919-Are-trading-accounts-charged-a-commission-fee
+  fee=0n;commissionEvidence="STANDARD_DOCUMENTED_NO_COMMISSION";
+ }else{
+  if(!commission?.commission_value||commission.commission_value.currency!=="USD"||!["per_lot_per_side","per_lot_per_trade"].includes(commission.commission_type))fail("COMMISSION_UNKNOWN");
+  fee=ceil(rate(commission.commission_value.amount)*vol,S);
+  if(commission.commission_type==="per_lot_per_side")fee*=2n;
+  if(details.accountType==="Standard"&&fee!==0n)fail("COMMISSION_CONFLICT");
+  commissionEvidence="BROKER_EXPLICIT_COMMISSION";
+ }
  const free=rate(a?.equity)-rate(a?.used_margin);
- if(free<=0n||free<margin+fee)fail("MARGIN_INSUFFICIENT");
- return {verified,condition:c,quote,marketOpen:true,marginAllowed:true,marginEstimate:str(margin+fee),bid,ask};
+ // USD quote currency is verified. Reserve opening spread and round margin upward to cents.
+ const spread=ceil(vol*contract*(rate(ask)-rate(bid)),S*S);
+ const cent=1000000n,roundedMargin=ceil(margin,cent)*cent,required=ceil(roundedMargin+spread+fee,cent)*cent;
+ if(free<=0n||free<required)fail("MARGIN_INSUFFICIENT");
+ return {verified,condition:c,quote,marketOpen:true,marginAllowed:true,marginEstimate:str(required),marginOnly:str(roundedMargin),spreadReserve:str(spread),commissionEvidence,bid,ask};
 }

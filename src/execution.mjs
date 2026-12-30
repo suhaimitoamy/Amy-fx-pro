@@ -60,8 +60,8 @@ export async function confirmIntent(storage,{id:requested,deviceId,accountBindin
  });
  if(!claimed){const current=await storage.get("intent");return {id:intent.id,status:current?.id===intent.id?current.status:"UNKNOWN"}}
  let ack;
- try{ack=await send({instrument:intent.instrument,side:intent.side,volume:intent.volume},intent.idempotencyKey)}catch{
-  await persist(storage,{...intent,status:"UNKNOWN"});return {id:intent.id,status:"UNKNOWN"};
+ try{ack=await send({instrument:intent.instrument,side:intent.side,volume:intent.volume},intent.idempotencyKey)}catch(e){
+  const status=e?.noDispatch===true?"FAILED":"UNKNOWN",reason=e?.noDispatch===true?"FAILED_PRE_SEND":null;await persist(storage,{...intent,status,reason});return {id:intent.id,status,reason};
  }
  if(ack?.httpStatus!==202||ack.status!=="accepted"||!isAccount(ack.operation_id)||ack.client_request_id!==intent.idempotencyKey){
   await persist(storage,{...intent,status:"UNKNOWN"});return {id:intent.id,status:"UNKNOWN"};
@@ -82,3 +82,13 @@ export async function cancelIntent(storage,{id:requested,deviceId,accountBinding
  if(intent.status==="PREPARED"){await persist(tx,{...intent,status:"CANCELLED"});return {id:intent.id,status:"CANCELLED"}}
  return {id:intent.id,status:intent.status};
 })}
+
+// Only a directly observed broker transaction with the exact signed request correlation can resolve UNKNOWN.
+export async function reconcileEvent(storage,{deviceId,accountBinding,id:requested,event}){
+ return storage.transaction(async tx=>{
+  const intent=await tx.get("intent");if(!intent||intent.id!==requested||intent.deviceId!==deviceId||intent.accountBinding!==accountBinding)fail("INTENT_DENIED",403);
+  if(!["UNKNOWN","PENDING","SENDING"].includes(intent.status))return {id:intent.id,status:intent.status};
+  if(!event||event.client_request_id!==intent.idempotencyKey||!isAccount(event.operation_id)||intent.operationId&&event.operation_id!==intent.operationId||!["success","rejected","failed"].includes(event.status))return {id:intent.id,status:intent.status};
+  const status=event.status==="success"?"CONFIRMED":event.status.toUpperCase();await persist(tx,{...intent,operationId:event.operation_id,status});return {id:intent.id,status};
+ });
+}

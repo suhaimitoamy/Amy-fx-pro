@@ -2,7 +2,7 @@
 import {PilotError,createSignerRecord,sealApi,loadApi,loadSigner,probeDemo,newBudget,GATEWAYS} from "./core.mjs";
 import {openTradeFeed} from "./trade-feed.mjs";
 import {riskContext} from "./trade-risk.mjs";
-import {prepareIntent,confirmIntent,reconcileIntent,cancelIntent} from "./execution.mjs";
+import {prepareIntent,confirmIntent,reconcileIntent,cancelIntent,reconcileEvent} from "./execution.mjs";
 import {demoTransport} from "./demo-transport.mjs";
 const deny=(code,status=409)=>{throw new PilotError(code,status)};
 const terminal=new Set(["CONFIRMED","REJECTED","FAILED","EXPIRED","CANCELLED"]);
@@ -13,18 +13,18 @@ function diagnostics(d,v,account){
  const c=pick(d.conditions,["instrument","base_currency","quote_currency","margin_currency","volume_min","volume_max","volume_step","point_digits","contract_size","calc_mode","exec_mode","trade_mode","order_types"]);
  c.trade_sessions=Array.isArray(d.conditions?.trade_sessions)?d.conditions.trade_sessions.map(x=>pick(x,["trade_mode","week_start_time","week_end_time"])):null;
  const cm=d.conditions?.commission_settings;
- c.commission_settings=cm?{...pick(cm,["commission_type"]),commission_value:pick(cm.commission_value,["amount","currency"])}:null;
+ if(Object.hasOwn(d.conditions??{},"commission_settings"))c.commission_settings=cm?{...pick(cm,["commission_type"]),commission_value:pick(cm.commission_value,["amount","currency"])}:cm;
  const rest=d.limits?.rest,ws=d.limits?.websocket,g=ws?.global_account_limits;
  const path=x=>typeof x==="string"?x.replaceAll(account,"{account_id}"):null;
  const windows=x=>pick(x,rateFields);
- return {settings:pick(d.settings,["account_status","trade_mode","execution_mode","currency","leverage"]),conditions:c,limits:{
+ return {accountType:d.accountType,settings:pick(d.settings,["account_status","trade_mode","execution_mode","currency","leverage"]),conditions:c,limits:{
   rest:{global_account_rate:windows(rest?.global_account_rate),methods:Array.isArray(rest?.methods)?rest.methods.map(x=>({...pick(x,["http_method","api_operation_id"]),path:path(x.path),rate_limit:windows(x.rate_limit)})):null},
-  websocket:{global_account_limits:{...pick(g,["max_active_connections"]),connection_rate:windows(g?.connection_rate),inbound_message_rate:windows(g?.inbound_message_rate)},endpoints:Array.isArray(ws?.endpoints)?ws.endpoints.map(x=>({path:path(x.path),connection_rate:windows(x.connection_rate),inbound_message_rate:windows(x.inbound_message_rate),subscription_operation_rate:{ticks:windows(x.subscription_operation_rate?.ticks),hmr:windows(x.subscription_operation_rate?.hmr)}})):null}},
+  websocket:{global_account_limits:{...pick(g,["max_active_connections"]),connection_rate:windows(g?.connection_rate),inbound_message_rate:windows(g?.inbound_message_rate)},endpoints:Array.isArray(ws?.endpoints)?ws.endpoints.map(x=>({path:path(x.path),connection_rate:windows(x.connection_rate),inbound_message_rate:windows(x.inbound_message_rate),subscription_operation_rate:{ticks:windows(x.subscription_operation_rate?.ticks),hmr:windows(x.subscription_operation_rate?.hmr),transactions:windows(x.subscription_operation_rate?.transactions)}})):null}},
   positions:v.positions,orders:v.orders,checkedAt:v.checkedAt};
 }
 const conflict=e=>e instanceof PilotError&&["ACCOUNT_NOT_DEMO","NOT_DEMO","ACCOUNT_MISMATCH","DISCOVERY_ACCOUNT_MISMATCH","STREAM_MISMATCH"].includes(e.code);
 const auth=e=>e instanceof PilotError&&/_AUTH_40[13]$/.test(e.code);
-export const tradeAdminRoutes=new Set(["/setup/trade/public-key","/setup/trade/configure","/setup/trade/verify","/setup/trade/enable","/setup/trade/disable","/setup/trade/diagnostics","/setup/trade/market-evidence","/setup/trade/recover"]);
+export const tradeAdminRoutes=new Set(["/setup/trade/public-key","/setup/trade/configure","/setup/trade/verify","/setup/trade/enable","/setup/trade/disable","/setup/trade/diagnostics","/setup/trade/market-evidence","/setup/trade/risk-preview","/setup/trade/recover"]);
 export const tradeDeviceRoutes=new Set(["/demo/capabilities","/demo/prepare","/demo/confirm","/demo/status","/demo/cancel"]);
 export class TradeController{
  constructor(storage,env,{fetcher=fetch,clock=Date.now,feedFactory=openTradeFeed,transportFactory=demoTransport}={}){
@@ -61,18 +61,25 @@ export class TradeController{
    // Only broker instrument, account settings and quotas; no keys, host, stream or account ID.
    return {ok:true,diagnostics:{...diagnostics(d,v,account),activationFlag:this.env.ALLOW_MANUAL_DEMO_ACTIVATION==="true",tradeEnabled:await this.s.get("tradeEnabled")===true,tradeKeyConfigured:!!(await this.s.get("tradePilot"))?.api}};
   }
-  if(path==="/setup/trade/market-evidence"){
+  if(path==="/setup/trade/market-evidence"||path==="/setup/trade/risk-preview"){
    if(!shape(input,""))deny("BAD_REQUEST",400);
    const record=await this.s.get("pilot"),d=await this.s.get("brokerDetails"),v=await this.s.get("verified");
    if(!record?.api||record.account!==account||!d||v?.isDemo!==true||await this.s.get("authBlocked")||this.clock()-Date.parse(v.checkedAt)>60000)deny("VERIFY_READ_FIRST");
    let feed;
    try{
-    feed=await this.feedFactory({account,stream:d.stream,accessPoint:d.accessPoint,limits:d.limits,api:await loadApi(master,account,record.api),key:await loadSigner(master,account,record.signer),fetcher:this.fetcher,now:this.clock,beforeConnect:async window=>{
+    feed=await this.feedFactory({captureTransactions:true,account,stream:d.stream,accessPoint:d.accessPoint,limits:d.limits,api:await loadApi(master,account,record.api),key:await loadSigner(master,account,record.signer),fetcher:this.fetcher,now:this.clock,beforeConnect:async window=>{
      const b=await this.s.get("rateBudget")??newBudget(),until=await this.s.get("wsBlockedUntil")??0,now=this.clock();
      if(now<b.blockedUntil||now<until)deny("WS_COOLDOWN",429);await this.s.put("wsBlockedUntil",now+window);
     }});
     const {quote,hmr}=feed.preview;
-    return {ok:true,diagnostics:{quote:{instrument:quote.instrument,bid:quote.bid,ask:quote.ask,timestamp:quote.timestamp},hmr:{event_type:hmr.event_type,complete:hmr.complete,receivedAt:hmr.receivedAt,periods:hmr.periods.map(p=>pick(p,["period_id","event_type","leverage","start_time","end_time","instruments"]))}}};
+    if(path==="/setup/trade/risk-preview"){
+     const risks={};for(const side of ["buy","sell"]){
+      try{const r=riskContext({verified:v,details:d,quote,hmr,side,volume:"0.01",now:this.clock()});risks[side]={ok:true,marginEstimate:r.marginEstimate,marginOnly:r.marginOnly,spreadReserve:r.spreadReserve,commissionEvidence:r.commissionEvidence}}
+      catch(e){risks[side]={ok:false,code:e instanceof PilotError?e.code:"RISK_UNKNOWN"}}
+     }
+     return {ok:true,diagnostics:{accountType:d.accountType,positions:v.positions,orders:v.orders,quote:{instrument:quote.instrument,bid:quote.bid,ask:quote.ask,timestamp:quote.timestamp},hmrCount:hmr.periods.length,transactionsReady:true,activationFlag:this.env.ALLOW_MANUAL_DEMO_ACTIVATION==="true",tradeEnabled:await this.s.get("tradeEnabled")===true,risks}};
+    }
+    return {ok:true,diagnostics:{quote:{instrument:quote.instrument,bid:quote.bid,ask:quote.ask,timestamp:quote.timestamp},transactionsReady:true,hmr:{event_type:hmr.event_type,complete:hmr.complete,receivedAt:hmr.receivedAt,periods:hmr.periods.map(p=>pick(p,["period_id","event_type","leverage","start_time","end_time","instruments"]))}}};
    }catch(e){await this.block(e);throw e}finally{feed?.close()}
   }
   if(path==="/setup/trade/disable"){if(!shape(input,"confirm")||input.confirm!=="DISABLE_MANUAL_DEMO")deny("INVALID_CONFIRMATION");await this.s.put("tradeEnabled",false);this.closeFeed();return {ok:true,tradeEnabled:false}}
@@ -152,7 +159,7 @@ export class TradeController{
    this.closeFeed();
    const ctx=await this.verifyTrade();
    try{
-    const feed=await this.feedFactory({account:ctx.credentials.account,stream:ctx.details.stream,accessPoint:ctx.details.accessPoint,limits:ctx.details.limits,api:ctx.credentials.api,key:ctx.credentials.key,fetcher:this.fetcher,now:this.clock,beforeConnect:async window=>{
+    const feed=await this.feedFactory({captureTransactions:true,account:ctx.credentials.account,stream:ctx.details.stream,accessPoint:ctx.details.accessPoint,limits:ctx.details.limits,api:ctx.credentials.api,key:ctx.credentials.key,fetcher:this.fetcher,now:this.clock,beforeConnect:async window=>{
      const b=await this.s.get("rateBudget")??newBudget(),until=await this.s.get("wsBlockedUntil")??0,now=this.clock();
      if(now<b.blockedUntil||now<until)deny("WS_COOLDOWN",429);await this.s.put("wsBlockedUntil",now+window);
     }});
@@ -171,15 +178,26 @@ export class TradeController{
    try{
     const ctx=await this.verifyTrade(),data=await this.feed.nextAfter(Math.max(receivedAt,Date.parse(current.quoteTimestamp)),5000);
     const context=riskContext({...ctx,...data,side:current.side,volume:current.volume,now:this.clock()});
-    const transport=await this.transport(ctx);
+    const feed=this.feed;
+    const transport=await this.transport(ctx,async()=>{
+     // All checks run again immediately before actual network fetch. No dispatch on local failure.
+     if(await this.s.get("tradeEnabled")!==true||await this.s.get("authBlocked")||await this.s.get("tradeAuthBlocked"))deny("INTENT_DENIED");
+     const t=this.clock(),latest=feed.latest(),r=riskContext({...ctx,...latest,side:current.side,volume:current.volume,now:t});
+     if(t>=current.expires||Date.parse(latest.quote.timestamp)<=receivedAt)deny("INTENT_DENIED");
+     if(current.side==="buy"?Number(r.ask)>Number(current.ask):Number(r.bid)<Number(current.bid))deny("PRICE_CHANGED");
+    });
     const result=await confirmIntent(this.s,{...base,id:p.id,context,signature:p.signature,now:this.clock(),clock:this.clock,requireEnabled:true,send:(body,key)=>transport.open(body,key)});
+    if(["UNKNOWN","PENDING"].includes(result.status)){
+     const event=await feed.resultFor(current.idempotencyKey,1500);
+     if(event)return {ok:true,...await reconcileEvent(this.s,{...base,id:p.id,event})};
+    }
     return {ok:true,...result};
    }catch(e){await this.block(e);throw e}finally{this.closeFeed()}
   }
   deny("ROUTE_DENIED",404);
  }
- async transport(ctx){
+ async transport(ctx,beforeDispatch=()=>{}){
   const budget=await this.s.get("rateBudget")??newBudget();
-  return this.transportFactory({account:ctx.credentials.account,identity:{account:ctx.credentials.account,isDemo:ctx.verified.isDemo,stream:ctx.details.stream,checkedAt:Date.parse(ctx.verified.checkedAt)},accessPoint:ctx.details.accessPoint,api:ctx.credentials.api,key:ctx.credentials.key,budget,persistBudget:next=>this.s.put("rateBudget",next),fetcher:this.fetcher,now:this.clock});
+  return this.transportFactory({account:ctx.credentials.account,identity:{account:ctx.credentials.account,isDemo:ctx.verified.isDemo,stream:ctx.details.stream,checkedAt:Date.parse(ctx.verified.checkedAt)},accessPoint:ctx.details.accessPoint,api:ctx.credentials.api,key:ctx.credentials.key,budget,persistBudget:next=>this.s.put("rateBudget",next),fetcher:this.fetcher,now:this.clock,beforeDispatch});
  }
 }

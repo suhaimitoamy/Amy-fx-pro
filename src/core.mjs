@@ -157,7 +157,7 @@ export async function probeDemo({account,gateway,api,key,fetcher=fetch,now=Date.
  const state=snapshot.account_state;
  function decimal(v){if(typeof v!=="string"||!/^-?\d+(?:\.\d+)?$/.test(v))fail("SNAPSHOT_INVALID",502);return v}
  for(const name of ["positions","orders"])if(Object.hasOwn(snapshot,name)&&!Array.isArray(snapshot[name]))fail("SNAPSHOT_INVALID",502);
- await onVerified({accessPoint,stream,conditions,limits:l.limits,settings:{account_status:details.settings?.account_status,trade_mode:details.settings?.trade_mode,execution_mode:details.settings?.execution_mode,currency,leverage:details.settings?.leverage},state:{balance:decimal(state?.balance),equity:decimal(state?.equity),used_margin:decimal(state?.used_margin)}});
+ await onVerified({accessPoint,stream,accountType:typeof details.account_type==="string"?details.account_type:null,conditions,limits:l.limits,settings:{account_status:details.settings?.account_status,trade_mode:details.settings?.trade_mode,execution_mode:details.settings?.execution_mode,currency,leverage:details.settings?.leverage},state:{balance:decimal(state?.balance),equity:decimal(state?.equity),used_margin:decimal(state?.used_margin)}});
  return {mode:"demo-read-only-preflight",isDemo:true,maskedAccount:"••••"+account.slice(-4),currency,balance:decimal(state?.balance),equity:decimal(state?.equity),usedMargin:decimal(state?.used_margin),positions:snapshot.positions?.length??null,orders:snapshot.orders?.length??null,tradeEnabled:false,quoteVerified:false,checkedAt:new Date(now()).toISOString()};
 }
 
