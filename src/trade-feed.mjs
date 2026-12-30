@@ -1,4 +1,4 @@
-import {PilotError,validatedAccessPoint,signedGetHeaders,checkIdentity,isAccount} from "./core.mjs";
+import {PilotError,validatedAccessPoint,signedGetHeaders,checkIdentity,isAccount,closeExposure} from "./core.mjs";
 import {parseTick} from "./quotes.mjs";
 const fail=(code,status=502)=>{throw new PilotError(code,status)};
 const pause=(ms)=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -22,8 +22,8 @@ export function reserveWindow(limits,account,captureTransactions=false){
  }
  return ms;
 }
-export async function openTradeFeed({account,stream,accessPoint,limits,api,key,beforeConnect,fetcher=fetch,now=Date.now,maxMs=35000,captureTransactions=false}){
- if(!isAccount(account)||typeof stream!=="string"||!stream.trim()||typeof beforeConnect!=="function"||!Number.isSafeInteger(maxMs)||maxMs<8000||maxMs>40000)fail("WS_IDENTITY_INVALID");
+export async function openTradeFeed({account,stream,accessPoint,limits,api,key,beforeConnect,fetcher=fetch,now=Date.now,maxMs=35000,captureTransactions=false,expectedPosition=null}){
+ if(!isAccount(account)||typeof stream!=="string"||!stream.trim()||typeof beforeConnect!=="function"||!Number.isSafeInteger(maxMs)||maxMs<8000||maxMs>90000)fail("WS_IDENTITY_INVALID");
  const origin=validatedAccessPoint(accessPoint);
  await beforeConnect(reserveWindow(limits,account,captureTransactions));
  let closed=false,error=null,quote=null,hmr=null,lastTick=-1,periods=new Map(),connects=[],transactionReady=!captureTransactions,transactions=new Map(),exposureChanged=false;
@@ -51,7 +51,8 @@ export async function openTradeFeed({account,stream,accessPoint,limits,api,key,b
     if(o.id===reqId){if(String(o.code)!=="200")fail("WS_SUBSCRIBE_REJECTED");ack=true;return}
     if(type==="events"&&captureTransactions&&o.id==="amy-demo-transactions"){if(String(o.code)!=="200")fail("WS_SUBSCRIBE_REJECTED");txAck=true;return}
     if(type==="events"&&captureTransactions&&txAck&&o.event_type==="trading_state_snapshot"){
-     const p=o.payload;if(!p||!Array.isArray(p.positions)||!Array.isArray(p.orders)||p.positions.length!==0||p.orders.length!==0)fail("WS_EXPOSURE_UNVERIFIED");
+     const p=o.payload;if(!p||!Array.isArray(p.positions)||!Array.isArray(p.orders)||p.orders.length!==0)fail("WS_EXPOSURE_UNVERIFIED");
+     if(expectedPosition){const a=closeExposure(p.positions[0]),e=closeExposure(expectedPosition);if(p.positions.length!==1||!a||!e||JSON.stringify(a)!==JSON.stringify(e))fail("WS_EXPOSURE_UNVERIFIED");}else if(p.positions.length!==0)fail("WS_EXPOSURE_UNVERIFIED");
      transactionReady=true;return;
     }
     if(type==="events"&&captureTransactions&&txAck&&o.event_type==="transaction_event"){
@@ -105,6 +106,7 @@ export async function openTradeFeed({account,stream,accessPoint,limits,api,key,b
     if(closed||now()>=end)return null;await pause(50);
    }return null;
   }
-  return {preview:first,nextAfter,latest,resultFor,close,deadline};
+  function latestQuote(){healthy();if(!transactionReady||exposureChanged||!quote||Date.parse(quote.timestamp)>now()||now()-Date.parse(quote.timestamp)>5000)fail("QUOTE_UNAVAILABLE");return quote;}
+  return {preview:first,nextAfter,latest,latestQuote,resultFor,close,deadline};
  }catch(e){abort(e);throw e}
 }

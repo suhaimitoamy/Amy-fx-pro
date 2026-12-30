@@ -73,7 +73,7 @@ export async function reconcileIntent(storage,{id:requested,deviceId,accountBind
  if(intent.status==="SENDING"){if(Number.isFinite(intent.startedAt)&&Date.now()-intent.startedAt<15000)return {id:intent.id,status:"SENDING"};await persist(storage,{...intent,status:"UNKNOWN"});return {id:intent.id,status:"UNKNOWN"}}
  if(intent.status!=="PENDING")return {id:intent.id,status:intent.status};
  let result;try{result=await lookup(intent.operationId)}catch{return {id:intent.id,status:"PENDING"}}
- if(result?.operation_id!==intent.operationId||result?.client_request_id!==intent.idempotencyKey||result?.request_type&&result.request_type!=="open_position"||!["pending","confirmed","failed","rejected"].includes(result.status))return {id:intent.id,status:"PENDING"};
+ if(result?.operation_id!==intent.operationId||result?.client_request_id!==intent.idempotencyKey||result?.request_type&&result.request_type!==(intent.kind==="close"?"close_position":"open_position")||!["pending","confirmed","failed","rejected"].includes(result.status))return {id:intent.id,status:"PENDING"};
  const status=result.status.toUpperCase();await persist(storage,{...intent,status});return {id:intent.id,status};
 }
 

@@ -19,7 +19,7 @@ function admit(request,now=Date.now()){
 }
 const identityConflict=e=>e instanceof PilotError&&["ACCOUNT_NOT_DEMO","NOT_DEMO","ACCOUNT_MISMATCH","DISCOVERY_ACCOUNT_MISMATCH","STREAM_MISMATCH"].includes(e.code);
 const authFailure=e=>e instanceof PilotError&&/_AUTH_40[13]$/.test(e.code);
-const failure=e=>e instanceof PilotError?response({ok:false,code:e.code},e.status):response({ok:false,code:"PILOT_INTERNAL"},500);
+const failure=e=>e instanceof PilotError?response({ok:false,code:e.code,...(e.status===429&&Number.isFinite(e.retryAfterMs)?{retryAfterMs:e.retryAfterMs}:{})},e.status):response({ok:false,code:"PILOT_INTERNAL"},500);
 async function bodyJson(request){
  if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type")??""))throw new PilotError("JSON_REQUIRED",415);
  const reader=request.body?.getReader();if(!reader)throw new PilotError("BODY_REQUIRED");
@@ -127,7 +127,7 @@ export class DemoPilot {
    try{
     const quote=await readQuote({account,api,key,accessPoint:details.accessPoint,stream:details.stream,limits:details.limits,beforeConnect:async cooldown=>{
      const budget=await storage.get("rateBudget")??newBudget();const now=Date.now(),until=await storage.get("wsBlockedUntil")??0;
-     if(now<budget.blockedUntil||now<until)throw new PilotError("WS_COOLDOWN",429);
+     if(now<budget.blockedUntil||now<until)throw new PilotError("WS_COOLDOWN",429,Math.max(budget.blockedUntil,until)-now);
      await storage.put("wsBlockedUntil",now+cooldown);
     }});
     await storage.put("quote",quote);return response({ok:true,...quote,tradeEnabled:false});
@@ -143,7 +143,7 @@ export class DemoPilot {
   const retryAfter=await storage.get("authRetryAfter")??0;
   if(retryAfter&&(u.pathname!=="/probe"||now<retryAfter))throw new PilotError("AUTH_RECHECK_ADMIN",423);
   const budget=await storage.get("rateBudget")??newBudget();
-  if(Date.now()<budget.blockedUntil){if(cachedOverview)return response({ok:true,...cachedOverview,refreshCode:"BROKER_COOLDOWN"});throw new PilotError("BROKER_COOLDOWN",429)}
+  if(Date.now()<budget.blockedUntil){if(cachedOverview)return response({ok:true,...cachedOverview,refreshCode:"BROKER_COOLDOWN"});throw new PilotError("BROKER_COOLDOWN",429,budget.blockedUntil-Date.now())}
   await storage.put("lastProbe",now);
   const key=await loadSigner(master,account,record.signer),api=await loadApi(master,account,record.api);
   try{let details;const result=await probeDemo({account,gateway:record.gateway,api,key,budget,persistBudget:next=>storage.put("rateBudget",next),onVerified:async value=>{details=value}});const previous=await storage.get("verifiedIdentity");if(previous&&(previous.account!==account||previous.stream!==details.stream))throw new PilotError("STREAM_MISMATCH",502);await storage.delete("quote");await storage.put({brokerDetails:details,verified:result,verifiedIdentity:{account,stream:details.stream}});await storage.delete("authRetryAfter");return response({ok:true,...result,stale:false})}

@@ -4,10 +4,12 @@ const apiRe = /^exnsk-[a-zA-Z0-9_-]{8,120}$/;
 const hostRe = /^ap-[a-z0-9-]{1,90}\.exness(?:-api)?\.com$/;
 export const GATEWAYS = Object.freeze(["https://api.exness.com","https://api.exness-api.com"]);
 export class PilotError extends Error {
-  constructor(code,status=400){super(code);this.code=code;this.status=status;}
+  constructor(code,status=400,retryAfterMs=null){super(code);this.code=code;this.status=status;if(Number.isFinite(retryAfterMs)&&retryAfterMs>=0)this.retryAfterMs=Math.ceil(retryAfterMs);}
 }
 const fail=(code,status)=>{throw new PilotError(code,status)};
 export const isAccount=s=>typeof s==="string"&&/^[1-9][0-9]{0,19}$/.test(s)&&BigInt(s)<=18446744073709551615n;
+export const exactPositionId=v=>typeof v==="string"&&isAccount(v)?v:Number.isSafeInteger(v)&&v>0&&isAccount(String(v))?String(v):null;
+export function closeExposure(p){if(p?.id!=null&&p?.position_id!=null&&(!exactPositionId(p.id)||!exactPositionId(p.position_id)||exactPositionId(p.id)!==exactPositionId(p.position_id)))return null;const id=exactPositionId(p?.id??p?.position_id);if(!id||p.instrument!=="XAUUSD"||p.state!=="open"||!["buy","sell"].includes(p.direction)||typeof p.volume!=="string"||!/^0\.010*$/.test(p.volume))return null;return {id,instrument:"XAUUSD",direction:p.direction,volume:"0.01",state:"open"};}
 export const sameAccount=(expected,value)=>typeof value==="string"?value===expected:Number.isSafeInteger(value)&&String(value)===expected;
 export function b64(bytes){let s="";for(const b of new Uint8Array(bytes))s+=String.fromCharCode(b);return btoa(s)}
 export function from64(s){if(typeof s!=="string"||!/^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(s))fail("BAD_ENCODING");return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
@@ -83,10 +85,10 @@ const rateWindow=rule=>{
  if(!Number.isSafeInteger(rule?.limit)||rule.limit<1||typeof rule.window_seconds!=="number"||!Number.isFinite(rule.window_seconds)||rule.window_seconds<=0||rule.window_seconds>600)fail("LIMITS_INVALID",502);
  return rule.window_seconds*1000;
 };
-export function checkRate(limits,path,account,hits,now,method="GET",operationId=null){
+export function checkRate(limits,path,account,hits,now,method="GET",operationId=null,positionId=null){
  const global=limits?.rest?.global_account_rate,methods=limits?.rest?.methods;
  if(!Array.isArray(methods)||!global)fail("LIMITS_INVALID",502);
- const matching=methods.filter(x=>x?.http_method===method&&typeof x.path==="string"&&x.path.replace("{account_id}",account).replace("{instrument}","XAUUSD").replace("{operation_id}",operationId??"{operation_id}")===path);
+ const matching=methods.filter(x=>x?.http_method===method&&typeof x.path==="string"&&x.path.replace("{account_id}",account).replace("{instrument}","XAUUSD").replace("{operation_id}",operationId??"{operation_id}").replace("{position_id}",positionId??"{position_id}")===path);
  if(matching.length!==1||typeof matching[0].api_operation_id!=="string"||!matching[0].api_operation_id)fail("LIMITS_INVALID",502);
  const m=matching[0];
  for(const [rule,scope] of [[global,null],[m.rate_limit,path]]){
@@ -157,7 +159,7 @@ export async function probeDemo({account,gateway,api,key,fetcher=fetch,now=Date.
  const state=snapshot.account_state;
  function decimal(v){if(typeof v!=="string"||!/^-?\d+(?:\.\d+)?$/.test(v))fail("SNAPSHOT_INVALID",502);return v}
  for(const name of ["positions","orders"])if(Object.hasOwn(snapshot,name)&&!Array.isArray(snapshot[name]))fail("SNAPSHOT_INVALID",502);
- await onVerified({accessPoint,stream,accountType:typeof details.account_type==="string"?details.account_type:null,conditions,limits:l.limits,settings:{account_status:details.settings?.account_status,trade_mode:details.settings?.trade_mode,execution_mode:details.settings?.execution_mode,currency,leverage:details.settings?.leverage},state:{balance:decimal(state?.balance),equity:decimal(state?.equity),used_margin:decimal(state?.used_margin)}});
+ await onVerified({accessPoint,stream,openPositions:Array.isArray(snapshot.positions)?snapshot.positions.map(p=>({id:exactPositionId(p?.position_id)&&(p?.id==null||exactPositionId(p.id)===exactPositionId(p.position_id))?exactPositionId(p.position_id):null,instrument:p?.instrument,direction:p?.direction,volume:p?.volume,state:p?.state})):null,accountType:typeof details.account_type==="string"?details.account_type:null,conditions,limits:l.limits,settings:{account_status:details.settings?.account_status,trade_mode:details.settings?.trade_mode,execution_mode:details.settings?.execution_mode,currency,leverage:details.settings?.leverage},state:{balance:decimal(state?.balance),equity:decimal(state?.equity),used_margin:decimal(state?.used_margin)}});
  return {mode:"demo-read-only-preflight",isDemo:true,maskedAccount:"••••"+account.slice(-4),currency,balance:decimal(state?.balance),equity:decimal(state?.equity),usedMargin:decimal(state?.used_margin),positions:snapshot.positions?.length??null,orders:snapshot.orders?.length??null,tradeEnabled:false,quoteVerified:false,checkedAt:new Date(now()).toISOString()};
 }
 
@@ -168,4 +170,11 @@ export async function signedDemoOpenHeaders(api,key,account,body,idempotencyKey,
  const path="/v1/trading/accounts/"+account+"/positions";
  const payload=enc.encode(JSON.stringify({api_key:api,idempotency_key:idempotencyKey,timestamp,sign_version:1,method:"POST",path,body_hash:b64url(await digest(enc.encode(body)))}));
  return {"EXN-API-KEY":api,"EXN-IDEMPOTENCY-KEY":idempotencyKey,"EXN-TIMESTAMP":String(timestamp),"EXN-SIGN-VERSION":"1","EXN-DATA":b64url(payload),"EXN-SIGN":b64url(await crypto.subtle.sign("Ed25519",key,payload)),"Accept":"application/json","Content-Type":"application/json","User-Agent":"AmyFXDemoPilot/3"};
+}
+
+export async function signedDemoCloseHeaders(api,key,account,positionId,idempotencyKey,timestamp=Date.now()){
+ if(!isAccount(account)||!isAccount(positionId)||typeof api!=="string"||!apiRe.test(api)||typeof idempotencyKey!=="string"||!/^[-_A-Za-z0-9]{32}$/.test(idempotencyKey)||!Number.isSafeInteger(timestamp)||timestamp<=0)fail("SIGN_INPUT_INVALID");
+ const path="/v1/trading/accounts/"+account+"/positions/"+positionId;
+ const payload=enc.encode(JSON.stringify({api_key:api,idempotency_key:idempotencyKey,timestamp,sign_version:1,method:"DELETE",path,body_hash:b64url(await digest(new Uint8Array()))}));
+ return {"EXN-API-KEY":api,"EXN-IDEMPOTENCY-KEY":idempotencyKey,"EXN-TIMESTAMP":String(timestamp),"EXN-SIGN-VERSION":"1","EXN-DATA":b64url(payload),"EXN-SIGN":b64url(await crypto.subtle.sign("Ed25519",key,payload)),"Accept":"application/json","User-Agent":"AmyFXDemoPilot/3"};
 }

@@ -1,8 +1,9 @@
 // Offline-reviewed manual demo controller. Default locked until separate admin authorization.
-import {PilotError,createSignerRecord,sealApi,loadApi,loadSigner,probeDemo,newBudget,GATEWAYS} from "./core.mjs";
+import {PilotError,createSignerRecord,sealApi,loadApi,loadSigner,probeDemo,newBudget,GATEWAYS,closeExposure} from "./core.mjs";
 import {openTradeFeed} from "./trade-feed.mjs";
 import {riskContext} from "./trade-risk.mjs";
 import {prepareIntent,confirmIntent,reconcileIntent,cancelIntent,reconcileEvent} from "./execution.mjs";
+import {prepareClose,confirmClose,closePositionContext} from './close-intent.mjs';
 import {demoTransport} from "./demo-transport.mjs";
 const deny=(code,status=409)=>{throw new PilotError(code,status)};
 const terminal=new Set(["CONFIRMED","REJECTED","FAILED","EXPIRED","CANCELLED"]);
@@ -25,7 +26,7 @@ function diagnostics(d,v,account){
 const conflict=e=>e instanceof PilotError&&["ACCOUNT_NOT_DEMO","NOT_DEMO","ACCOUNT_MISMATCH","DISCOVERY_ACCOUNT_MISMATCH","STREAM_MISMATCH"].includes(e.code);
 const auth=e=>e instanceof PilotError&&/_AUTH_40[13]$/.test(e.code);
 export const tradeAdminRoutes=new Set(["/setup/trade/public-key","/setup/trade/configure","/setup/trade/verify","/setup/trade/enable","/setup/trade/disable","/setup/trade/diagnostics","/setup/trade/market-evidence","/setup/trade/risk-preview","/setup/trade/recover"]);
-export const tradeDeviceRoutes=new Set(["/demo/capabilities","/demo/prepare","/demo/confirm","/demo/status","/demo/cancel"]);
+export const tradeDeviceRoutes=new Set(["/demo/capabilities","/demo/prepare","/demo/confirm","/demo/status","/demo/cancel","/demo/close/prepare","/demo/close/confirm","/demo/terminal/quote"]);
 export class TradeController{
  constructor(storage,env,{fetcher=fetch,clock=Date.now,feedFactory=openTradeFeed,transportFactory=demoTransport}={}){
   this.s=storage;this.env=env;this.fetcher=fetcher;this.clock=clock;this.feedFactory=feedFactory;this.transportFactory=transportFactory;this.feed=null;this.feedIdentity=null;
@@ -70,7 +71,7 @@ export class TradeController{
    try{
     feed=await this.feedFactory({captureTransactions:true,account,stream:d.stream,accessPoint:d.accessPoint,limits:d.limits,api:await loadApi(master,account,record.api),key:await loadSigner(master,account,record.signer),fetcher:this.fetcher,now:this.clock,beforeConnect:async window=>{
      const b=await this.s.get("rateBudget")??newBudget(),until=await this.s.get("wsBlockedUntil")??0,now=this.clock();
-     if(now<b.blockedUntil||now<until)deny("WS_COOLDOWN",429);await this.s.put("wsBlockedUntil",now+window);
+     if(now<b.blockedUntil||now<until)throw new PilotError("WS_COOLDOWN",429,Math.max(b.blockedUntil,until)-now);await this.s.put("wsBlockedUntil",now+window);
     }});
     const {quote,hmr}=feed.preview;
     if(path==="/setup/trade/risk-preview"){
@@ -130,7 +131,7 @@ export class TradeController{
   const enabled=await this.s.get("tradeEnabled")===true&&this.env.ALLOW_MANUAL_DEMO_ACTIVATION==="true"&&!await this.s.get("authBlocked")&&!await this.s.get("tradeAuthBlocked")&&!!device.confirmationPublicKey&&!!(await this.s.get("tradePilot"))?.api;
   let active=await this.s.get("intent");
   if(active?.status==="PREPARED"&&active.expires<=this.clock()){await cancelIntent(this.s,{deviceId:active.deviceId,accountBinding:active.accountBinding,id:active.id});active=await this.s.get("intent");this.closeFeed()}
-  return {ok:true,contractVersion:3,isDemo:true,terminalRead:true,closeEnabled:false,sharedQuotes:false,tradeEnabled:enabled,reason:enabled?null:"DEMO_TRADE_LOCKED",maxVolume:"0.01",activeIntent:active&&active.deviceId===device.id?{id:active.id,status:active.status}:null};
+  return {ok:true,contractVersion:3,isDemo:true,terminalRead:true,closeEnabled:enabled&&this.env.ALLOW_MANUAL_DEMO_CLOSE==="true",sharedQuotes:enabled&&this.env.ALLOW_TERMINAL_SHARED_FEED==="true",tradeEnabled:enabled,reason:enabled?null:"DEMO_TRADE_LOCKED",maxVolume:"0.01",activeIntent:active&&active.deviceId===device.id?{id:active.id,status:active.status}:null};
  }
  async handle(path,device){
   const p=device.payload??{};
@@ -138,41 +139,72 @@ export class TradeController{
   if(path==="/demo/capabilities"){if(!shape(p,""))deny("BAD_REQUEST",400);return this.capabilities(device)}
   const current=await this.s.get("intent");
   if(path==="/demo/cancel"){
-   if(!shape(p,"id"))deny("BAD_REQUEST",400);const v=await cancelIntent(this.s,{...base,id:p.id});this.closeFeed();return {ok:true,...v};
+   if(!shape(p,"id"))deny("BAD_REQUEST",400);const v=await cancelIntent(this.s,{...base,id:p.id});if(terminal.has(v.status))this.closeFeed();return {ok:true,...v};
   }
   if(path==="/demo/status"){
    if(!shape(p,"id")||typeof p.id!=="string")deny("BAD_REQUEST",400);
    // PENDING read-only status after an actual user-originated request.
    const saved=await this.s.get("intent:"+p.id);
    if(!saved||saved.deviceId!==device.id||saved.accountBinding!==device.accountBinding)deny("INTENT_DENIED",403);
-   if(!current||current.id!==saved.id||terminal.has(saved.status)||saved.status==="UNKNOWN")return{ok:true,id:saved.id,status:saved.status};
+   if(!current||current.id!==saved.id||terminal.has(saved.status))return{ok:true,id:saved.id,status:saved.status};
+   if(["PENDING","UNKNOWN","SENDING"].includes(saved.status)&&this.feed?.intentId===saved.id){
+    const event=await this.feed.resultFor(saved.idempotencyKey,1000);if(event){const result=await reconcileEvent(this.s,{...base,id:saved.id,event});if(terminal.has(result.status))this.closeFeed();return {ok:true,...result}}
+   }
+   if(saved.status==="UNKNOWN")return {ok:true,id:saved.id,status:"UNKNOWN"};
    if(saved.status==="PREPARED"&&saved.expires<=this.clock()){this.closeFeed();return {ok:true,...await cancelIntent(this.s,{...base,id:p.id})}}
    if(saved.status!=="PENDING")return {ok:true,...await reconcileIntent(this.s,{...base,id:p.id,lookup:async()=>{throw Error("not pending")}})};
    try{
     const ctx=await this.verifyTrade(),transport=await this.transport(ctx);
-    return {ok:true,...await reconcileIntent(this.s,{...base,id:p.id,lookup:id=>transport.status(id)})};
+    const result=await reconcileIntent(this.s,{...base,id:p.id,lookup:id=>transport.status(id)});if(terminal.has(result.status))this.closeFeed();return {ok:true,...result};
    }catch(e){return {ok:true,id:saved.id,status:"PENDING",reason:e instanceof PilotError?e.code:"STATUS_UNAVAILABLE"}}
   }
   const cap=await this.capabilities(device);if(!cap.tradeEnabled)deny("DEMO_TRADE_LOCKED",403);
+  if(path==="/demo/terminal/quote"){
+   if(!cap.sharedQuotes||!shape(p,""))deny("SHARED_QUOTE_LOCKED",403);
+   if(current&&!terminal.has(current.status))deny("INTENT_ACTIVE");
+   // Avoid new signed requests while a valid matching feed remains fresh. Revalidate identity for the next bundle.
+   if(this.feedIdentity?.shared&&this.feed&&!this.feed.intentId){
+    try{const v=await this.s.get("tradeVerified"),d=await this.s.get("tradeDetails");if(v?.isDemo===true&&this.feedMatches({credentials:{account:this.env.DEMO_ACCOUNT_ID},details:d})&&this.clock()>=Date.parse(v.checkedAt)&&this.clock()-Date.parse(v.checkedAt)<=90000){const quote=this.feed.latestQuote();return {ok:true,...quote,tradeEnabled:false}}}
+    catch(e){if(conflict(e)||auth(e)){await this.block(e);throw e}this.closeFeed()}
+   }
+   const ctx=await this.verifyTrade();let position=null;if(ctx.verified.positions===1&&ctx.verified.orders===0&&ctx.details.openPositions?.length===1){position=closeExposure(ctx.details.openPositions[0]);if(!position)deny("WS_EXPOSURE_UNVERIFIED")}else if(ctx.verified.positions!==0||ctx.verified.orders!==0)deny("WS_EXPOSURE_UNVERIFIED");
+   try{const result=await this.acquireTerminalFeed(ctx,position,true,false);return {ok:true,...result.quote,tradeEnabled:false}}catch(e){await this.block(e);throw e}
+  }
+  if(path==="/demo/close/prepare"){
+   if(!cap.closeEnabled)deny("DEMO_CLOSE_LOCKED",403);
+   if(!shape(p,"positionId")||typeof p.positionId!=="string")deny("BAD_REQUEST",400);
+   if(current&&!terminal.has(current.status)&&!(current.status==="PREPARED"&&current.expires<=this.clock()))deny("INTENT_ACTIVE");
+   const ctx=await this.verifyTrade();
+   try{const position=closeExposure(ctx.details.openPositions?.[0]);if(ctx.verified.positions!==1||ctx.verified.orders!==0||position?.id!==p.positionId)deny("CLOSE_EXPOSURE_UNVERIFIED");
+    const {feed,data}=await this.acquireTerminalFeed(ctx,position,cap.sharedQuotes,true);const prepared=await prepareClose(this.s,{...base,positionId:p.positionId,context:{...ctx,...data},now:this.clock()});feed.intentId=prepared.id;return {ok:true,...prepared,maskedAccount:ctx.verified.maskedAccount};
+   }catch(e){await this.block(e);throw e}
+  }
+  if(path==="/demo/close/confirm"){
+   if(!cap.closeEnabled)deny("DEMO_CLOSE_LOCKED",403);
+   if(!shape(p,"id,signature")||typeof p.id!=="string"||typeof p.signature!=="string"||current?.kind!=="close"||current.id!==p.id||current.deviceId!==device.id||current.accountBinding!==device.accountBinding)deny("INTENT_DENIED",403);
+   if(current.status!=="PREPARED")return {ok:true,id:current.id,status:current.status};
+   if(!this.feed||this.feed.intentId!==current.id||this.clock()>=current.expires)deny("NEW_PREVIEW_REQUIRED");const receivedAt=this.clock();
+   try{const ctx=await this.verifyTrade();if(!this.feedMatches(ctx))deny("NEW_PREVIEW_REQUIRED");const data=await this.feed.nextAfter(Math.max(receivedAt,Date.parse(current.quoteTimestamp)),5000),feed=this.feed;
+    const transport=await this.transport(ctx,async()=>{if(!this.feedMatches(ctx)||this.env.ALLOW_MANUAL_DEMO_CLOSE!=="true"||await this.s.get("tradeEnabled")!==true||await this.s.get("authBlocked")||await this.s.get("tradeAuthBlocked"))deny("INTENT_DENIED");const t=this.clock(),latest=feed.latest(),check=closePositionContext({...ctx,...latest},current.positionId,t);if(t>=current.expires||Date.parse(check.quoteTimestamp)<=receivedAt||check.direction!==current.direction||(current.direction==="buy"?Number(check.bid)<Number(current.bid):Number(check.ask)>Number(current.ask)))deny("NEW_PREVIEW_REQUIRED");});
+    const result=await confirmClose(this.s,{...base,id:p.id,context:{...ctx,...data},signature:p.signature,clock:this.clock,enabled:()=>this.env.ALLOW_MANUAL_DEMO_CLOSE==="true"&&this.env.ALLOW_MANUAL_DEMO_ACTIVATION==="true",send:(id,key)=>transport.close(id,key)});
+    if(["UNKNOWN","PENDING"].includes(result.status)){const event=await feed.resultFor(current.idempotencyKey,1500);if(event)return {ok:true,...await reconcileEvent(this.s,{...base,id:p.id,event})}}
+    return {ok:true,...result};
+   }catch(e){await this.block(e);throw e}finally{const remaining=await this.s.get("intent");if(remaining?.id!==current.id||!["PENDING","UNKNOWN","SENDING"].includes(remaining.status))this.closeFeed()}
+  }
   if(path==="/demo/prepare"){
    if(!shape(p,"side,volume")||!["buy","sell"].includes(p.side)||p.volume!=="0.01")deny("BAD_REQUEST",400);
    if(current&&!terminal.has(current.status)&&!(current.status==="PREPARED"&&current.expires<=this.clock()))deny("INTENT_ACTIVE");
-   this.closeFeed();
    const ctx=await this.verifyTrade();
    try{
-    const feed=await this.feedFactory({captureTransactions:true,account:ctx.credentials.account,stream:ctx.details.stream,accessPoint:ctx.details.accessPoint,limits:ctx.details.limits,api:ctx.credentials.api,key:ctx.credentials.key,fetcher:this.fetcher,now:this.clock,beforeConnect:async window=>{
-     const b=await this.s.get("rateBudget")??newBudget(),until=await this.s.get("wsBlockedUntil")??0,now=this.clock();
-     if(now<b.blockedUntil||now<until)deny("WS_COOLDOWN",429);await this.s.put("wsBlockedUntil",now+window);
-    }});
-    this.feed=feed;this.feedIdentity={account:ctx.credentials.account,stream:ctx.details.stream,accessPoint:ctx.details.accessPoint};
-    const context=riskContext({...ctx,...feed.preview,side:p.side,volume:p.volume,now:this.clock()});
+    const {feed,data}=await this.acquireTerminalFeed(ctx,null,cap.sharedQuotes,true);
+    const context=riskContext({...ctx,...data,side:p.side,volume:p.volume,now:this.clock()});
     const prepared=await prepareIntent(this.s,{...base,side:p.side,volume:p.volume,context,now:this.clock()});
     this.feed.intentId=prepared.id;return {ok:true,...prepared,maskedAccount:ctx.verified.maskedAccount};
    }catch(e){await this.block(e);throw e}
   }
   if(path==="/demo/confirm"){
    if(!shape(p,"id,signature")||typeof p.id!=="string"||typeof p.signature!=="string")deny("BAD_REQUEST",400);
-   if(!current||current.id!==p.id||current.deviceId!==device.id||current.accountBinding!==device.accountBinding)deny("INTENT_DENIED",403);
+   if(!current||current.kind==="close"||current.id!==p.id||current.deviceId!==device.id||current.accountBinding!==device.accountBinding)deny("INTENT_DENIED",403);
    if(current.status!=="PREPARED")return {ok:true,id:current.id,status:current.status};
    if(!this.feed||this.feed.intentId!==current.id||this.clock()>=current.expires)deny("NEW_PREVIEW_REQUIRED");
    const receivedAt=this.clock();
@@ -193,9 +225,18 @@ export class TradeController{
      if(event)return {ok:true,...await reconcileEvent(this.s,{...base,id:p.id,event})};
     }
     return {ok:true,...result};
-   }catch(e){await this.block(e);throw e}finally{this.closeFeed()}
+   }catch(e){await this.block(e);throw e}finally{const remaining=await this.s.get("intent");if(remaining?.id!==current.id||!["PENDING","UNKNOWN","SENDING"].includes(remaining.status))this.closeFeed()}
   }
   deny("ROUTE_DENIED",404);
+ }
+ async acquireTerminalFeed(ctx,position=null,shared=false,forOrder=false){
+  const exposure=position?closeExposure(position):null;if(position&&!exposure)deny("CLOSE_EXPOSURE_UNVERIFIED");const exposureKey=JSON.stringify(exposure);
+  if(this.feedMatches(ctx)&&this.feedIdentity.exposureKey===exposureKey&&!this.feed.intentId&&this.feedIdentity.shared){
+   try{const quote=this.feed.latestQuote();if(forOrder){const data=this.feed.latest();if(this.feed.deadline-this.clock()<35000||this.clock()-data.hmr.receivedAt>30000)deny("QUOTE_OR_HMR_UNAVAILABLE");return {feed:this.feed,data}}return {feed:this.feed,quote};}
+   catch(e){if(conflict(e)||auth(e)){await this.block(e);throw e}this.closeFeed();}
+  }else this.closeFeed();
+  const feed=await this.feedFactory({captureTransactions:true,expectedPosition:position,account:ctx.credentials.account,stream:ctx.details.stream,accessPoint:ctx.details.accessPoint,limits:ctx.details.limits,api:ctx.credentials.api,key:ctx.credentials.key,fetcher:this.fetcher,now:this.clock,maxMs:shared?90000:60000,beforeConnect:async window=>{const b=await this.s.get("rateBudget")??newBudget(),until=await this.s.get("wsBlockedUntil")??0,now=this.clock();if(now<b.blockedUntil||now<until)throw new PilotError("WS_COOLDOWN",429,Math.max(b.blockedUntil,until)-now);await this.s.put("wsBlockedUntil",now+window)}});
+  this.feed=feed;this.feedIdentity={account:ctx.credentials.account,stream:ctx.details.stream,accessPoint:ctx.details.accessPoint,exposureKey,shared};if(forOrder&&Number.isFinite(feed.deadline)&&feed.deadline-this.clock()<35000){this.closeFeed();deny("QUOTE_OR_HMR_UNAVAILABLE")}return {feed,data:feed.preview,quote:feed.preview.quote};
  }
  async transport(ctx,beforeDispatch=()=>{}){
   const budget=await this.s.get("rateBudget")??newBudget();

@@ -27,7 +27,7 @@ export async function pairDevice(storage,input,account,now=Date.now()){
 export async function issueChallenge(storage,input,account,now=Date.now()){
  const shape=Object.keys(input).sort().join(",");const v3=shape==="bodyHash,deviceId,path";
  if(!v3&&(shape!=="deviceId,path"||!["/demo/overview","/demo/quote"].includes(input.path)))deny("CHALLENGE_INVALID");
- if(v3&&(!["/demo/capabilities","/demo/prepare","/demo/confirm","/demo/status","/demo/cancel","/demo/terminal/positions","/demo/terminal/candles","/demo/terminal/history"].includes(input.path)||typeof input.bodyHash!=="string"||!/^[-_A-Za-z0-9]{43}$/.test(input.bodyHash)))deny("CHALLENGE_INVALID");
+ if(v3&&(!["/demo/capabilities","/demo/prepare","/demo/confirm","/demo/status","/demo/cancel","/demo/terminal/positions","/demo/terminal/candles","/demo/terminal/history","/demo/close/prepare","/demo/close/confirm","/demo/terminal/quote"].includes(input.path)||typeof input.bodyHash!=="string"||!/^[-_A-Za-z0-9]{43}$/.test(input.bodyHash)))deny("CHALLENGE_INVALID");
  const d=await storage.get("device");if(!d||d.account!==account||d.id!==input.deviceId||await storage.get("authBlocked"))deny("DEVICE_DENIED",401);
  const previous=await storage.get("challenge");if(previous&&now-previous.created<500)deny("CHALLENGE_COOLDOWN",429);
  const nonce=random(),created=now,expires=now+30000;
