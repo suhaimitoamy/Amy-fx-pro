@@ -1,0 +1,92 @@
+name: Exness Worker locked manual pilot deployment
+on:
+  push:
+    branches:
+      - experiment/exness-server-pilot-dec30
+    paths:
+      - '.github/workflows/exness-worker-pilot-once.yml'
+permissions:
+  contents: read
+concurrency:
+  group: exness-worker-pilot-once
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: bda8e2567122020f546638714e76149e6d3b005e
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify exact reviewed source and tests
+        run: |
+          sha256sum -c <<'EOF'
+          998f582677ac1a98db818341519bc0a31531a532fb123a1d57c7185ea5cb1d11  src/admin.mjs
+          cab701d9df65a307847339b7dded4be83473be34204389a5429df69f39a76955  src/core.mjs
+          57f124d69aff27263fce29570d5bfe889298d64f88504a80d44996b98bc40e2e  src/demo-transport.mjs
+          e9fec099c5e95885a426b38c8452f2976fe7c1e19841a559eefc0201530c0fbb  src/device.mjs
+          5552a6b78cbbbc193896b4f54a7deb3f351e26cc25dfc67e493a9b07f7d45b8f  src/execution.mjs
+          1c5952e59dbff3591c3308346c1d32f3e8666202f6375f2b915d9c1772a3d91a  src/quotes.mjs
+          22449f3f9e88ad531afc7f0c736c674f5a2677481d0e96bfc36afb2edf04d43c  src/trade-controller.mjs
+          fba7aefb2f8dd2627a08b02f5e2b50d34989351d13f9a6db7d55782e976823b5  src/trade-feed.mjs
+          72f6ddc355f84a3e64d4a433c17d77a01c7188300241729cc5ad33cf2a6d9cfa  src/trade-risk.mjs
+          de4eda1caca19e77e9499068645e05d0827a1dedd34ad2e71fcbff8d608d81a6  src/worker.mjs
+          ef73f33a0cad96fba8506044fca40b4033c14b23b1a71fd908b847bb22e6dbac  tests/pilot.test.mjs
+          9c8ee0b611b2efa7f67a332401dff892b01d44b2b92d159e580d8ff60fb8ce72  tests/trade-v3.test.mjs
+          480c8f6b53eed3b04b4d75cbcac328977819de92657aaac0bb1074ba89b1b722  tests/workerd-smoke.mjs
+          ecffe8e2970e6f3d0a43b82b9d831192714486711701e2f10e07428c926fb458  wrangler.toml
+          EOF
+          node --test tests/pilot.test.mjs tests/trade-v3.test.mjs
+  deploy:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: exness-pilot-deploy-once
+    if: >-
+      github.repository == 'suhaimitoamy/Amy-fx-pro' &&
+      github.ref == 'refs/heads/experiment/exness-server-pilot-dec30' &&
+      github.event.before == 'bda8e2567122020f546638714e76149e6d3b005e' &&
+      github.run_attempt == '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: bda8e2567122020f546638714e76149e6d3b005e
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Prepare reviewed locked version
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          sha256sum -c <<'EOF'
+          998f582677ac1a98db818341519bc0a31531a532fb123a1d57c7185ea5cb1d11  src/admin.mjs
+          cab701d9df65a307847339b7dded4be83473be34204389a5429df69f39a76955  src/core.mjs
+          57f124d69aff27263fce29570d5bfe889298d64f88504a80d44996b98bc40e2e  src/demo-transport.mjs
+          e9fec099c5e95885a426b38c8452f2976fe7c1e19841a559eefc0201530c0fbb  src/device.mjs
+          5552a6b78cbbbc193896b4f54a7deb3f351e26cc25dfc67e493a9b07f7d45b8f  src/execution.mjs
+          1c5952e59dbff3591c3308346c1d32f3e8666202f6375f2b915d9c1772a3d91a  src/quotes.mjs
+          22449f3f9e88ad531afc7f0c736c674f5a2677481d0e96bfc36afb2edf04d43c  src/trade-controller.mjs
+          fba7aefb2f8dd2627a08b02f5e2b50d34989351d13f9a6db7d55782e976823b5  src/trade-feed.mjs
+          72f6ddc355f84a3e64d4a433c17d77a01c7188300241729cc5ad33cf2a6d9cfa  src/trade-risk.mjs
+          de4eda1caca19e77e9499068645e05d0827a1dedd34ad2e71fcbff8d608d81a6  src/worker.mjs
+          ef73f33a0cad96fba8506044fca40b4033c14b23b1a71fd908b847bb22e6dbac  tests/pilot.test.mjs
+          9c8ee0b611b2efa7f67a332401dff892b01d44b2b92d159e580d8ff60fb8ce72  tests/trade-v3.test.mjs
+          480c8f6b53eed3b04b4d75cbcac328977819de92657aaac0bb1074ba89b1b722  tests/workerd-smoke.mjs
+          ecffe8e2970e6f3d0a43b82b9d831192714486711701e2f10e07428c926fb458  wrangler.toml
+          EOF
+          npm install --prefix "$RUNNER_TEMP/amy-wrangler" --no-audit --no-fund wrangler@4.177.0
+          "$RUNNER_TEMP/amy-wrangler/node_modules/.bin/wrangler" deploy --dry-run
+      - name: Deploy reviewed locked Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_EXNESS_PILOT_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          "$RUNNER_TEMP/amy-wrangler/node_modules/.bin/wrangler" deploy --keep-vars
