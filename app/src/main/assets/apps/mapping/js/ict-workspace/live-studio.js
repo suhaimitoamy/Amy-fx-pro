@@ -38,7 +38,7 @@ const band=z=>price(z.lo)+' – '+price(z.hi);
 const localBreakLabel=e=>e.scope==='swing'?'Break swing minor':'Break '+(e.dir>0?'high':'low')+' candle lokal';
 const localImpulseLabel=e=>e.displacement===true?'displacement':e.displacement===false?'tanpa displacement kuat':'impuls belum terukur';
 const zoneText=z=>z.kind+' '+side(z.dir)+' '+band(z)+' ('+z.status+'; terbentuk '+localTime(z.formed)+')';
-function localBreakText(tf,context,fresh,summary=false){
+export function localBreakText(tf,context,fresh,summary=false){
   if(!context?.local||!context.valid)return '';
   const swing=context.local.swing,candle=context.local.candle;
   const events=[swing,candle].filter(e=>e&&(summary?e.recent:e.scope==='swing'||e.recent));
@@ -46,7 +46,9 @@ function localBreakText(tf,context,fresh,summary=false){
     const confirmedMss=context.event?.type==='MSS'&&context.event.displacement===true&&context.event.confirmed===e.confirmed&&context.event.level===e.level;
     const scope=e.scope==='candle'?' · belum swing/MSS':confirmedMss?' · sesuai MSS struktural':' · belum konfirmasi MSS';
     const returned=e.closedBackAt?' · close kembali melewati level '+price(e.closedBackPrice)+' ('+localTime(e.closedBackAt)+')':'';
-    const counter=e.counterMajorNow||e.counterParentNow?' · kini berlawanan struktur besar':e.counterGuardNow?' · kini berlawanan arah internal terlindungi':'';
+    const parentTf=tf==='M5'?'M15':tf==='M15'?'H1':null;
+    const opposing=[e.counterMajorNow?'struktur mayor '+tf:'',e.counterParentNow&&parentTf?'arah '+parentTf:'',e.counterGuardNow?'arah internal '+tf:''].filter(Boolean);
+    const counter=opposing.length?' · '+(fresh?'kini':'pada data terakhir')+' berlawanan dengan '+opposing.join(' dan '):'';
     // Historical area and current area use distinct time cutoffs and labels.
     const historical=e.watchAtBreak?' · Area saat break (histori tersedia): '+zoneText(e.watchAtBreak):'';
     const same=e.watchNow&&e.watchAtBreak&&e.watchNow.formed===e.watchAtBreak.formed&&e.watchNow.lo===e.watchAtBreak.lo&&e.watchNow.hi===e.watchAtBreak.hi&&e.watchNow.kind===e.watchAtBreak.kind;
@@ -106,10 +108,21 @@ export function rankObservationAreas(obs,context,range,decision){
   const frames=context?.frames||{},h4=frames.H4,h1=frames.H1,m15=frames.M15;
   const validRange=!!(range&&!range.broken&&Number.isFinite(range.lo)&&Number.isFinite(range.hi)&&Number.isFinite(range.eq)&&range.lo<range.eq&&range.eq<range.hi);
   const direction=h4?.dir===h1?.dir&&(h4?.dir===1||h4?.dir===-1)?h4.dir:0;
-  const confirmed=f=>f?.valid&& !f.sequenceConflict&&!f.guardMissing&&!f.historyEvidence?.directionProvisional;
-  const reason=!obs?.fresh||decision?.fresh!==true?'Data tertunda atau pasar tutup':!direction?'Arah H4/H1 belum selaras':
-    !confirmed(h4)||!confirmed(h1)?'Arah H4/H1 masih belum pasti':!validRange||!m15?.valid?'Range M15 belum valid':
-    !confirmed(m15)||m15.dir!==direction?'Struktur M15 belum selaras':
+  const structurallyValid=f=>f?.valid&&!f.sequenceConflict&&!f.guardMissing;
+  const confirmed=f=>structurallyValid(f)&&!f.historyEvidence?.directionProvisional&&!['gap','limited'].includes(f.historyEvidence?.status);
+  const shortHistory=f=>f?.historyEvidence?.status==='limited'&&f.historyEvidence.directionProvisional===true&&
+    Number.isInteger(f.historyEvidence.consecutiveClosedCount)&&f.historyEvidence.consecutiveClosedCount>=168&&f.historyEvidence.consecutiveClosedCount<720;
+  const provisionalHistory=[h4,h1].some(f=>f?.historyEvidence?.directionProvisional||f?.historyEvidence?.status==='limited');
+  const temporaryContext=!!(direction&&shortHistory(h4)&&shortHistory(h1)&&
+    h4.historyEvidence.consecutiveClosedCount===h1.historyEvidence.consecutiveClosedCount&&
+    [h4,h1].every(f=>structurallyValid(f)&&Number.isFinite(f.guard)));
+  // A shorter but continuous H1 history may support observation only, not a confirmed HTF direction.
+  const reason=obs?.fresh!==true||decision?.fresh!==true||['CLOSED','DATA_INVALID'].includes(decision?.code)?'Data tertunda atau pasar tutup':
+    !h4?.valid||!h1?.valid||!m15?.valid||frames.M5?.valid===false||(provisionalHistory&&frames.M5?.valid!==true)?'Data timeframe belum valid':
+    [h4,h1].some(f=>f.historyEvidence?.status==='gap')?'Histori H1 terputus':!direction?'Arah H4/H1 belum selaras':
+    !structurallyValid(h4)||!structurallyValid(h1)||(provisionalHistory&&![h4,h1].every(f=>Number.isFinite(f.guard)))?'Swing H4/H1 atau protected swing belum valid':
+    (!confirmed(h4)||!confirmed(h1))&&!temporaryContext?'Histori H1 belum cukup atau bukti belum konsisten':!validRange?'Range M15 belum valid':
+    !confirmed(m15)||m15.dir!==direction||(temporaryContext&&!Number.isFinite(m15.guard))?'Struktur M15 belum selaras atau protected swing belum valid':
     !Number.isFinite(obs.price)||obs.price<range.lo||obs.price>range.hi?'Harga berada di luar range M15':'';
   const items=(obs?.areas||[]).filter(z=>z.status!=='Invalid'&&z.status!=='Termitigasi');
   const byId=new Map();
@@ -118,18 +131,23 @@ export function rankObservationAreas(obs,context,range,decision){
     const location=inside?(z.hi<=range.eq?'Discount':z.lo>=range.eq?'Premium':'Melintasi EQ'): 'Di luar range / belum diketahui';
     const aligned=inside&&z.dir===direction&&(direction===1?location==='Discount':location==='Premium');
     const proof=z.kind!=='OB'||!!z.obBreak?.descriptive?.matched;
-    const category=!reason&&aligned&&proof?'priority':inside&&location!=='Melintasi EQ'?'secondary':'other';
-    const detail=category==='priority'?'Searah konteks dan lokasi range':!inside?'Di luar range atau range belum tersedia':location==='Melintasi EQ'?'Melintasi EQ':reason||(!aligned?'Arah atau lokasi tidak selaras':'Bukti break OB terbatas');
+    const temporaryZone=temporaryContext&&['OB','FVG'].includes(z.kind)&&['Fresh','Tested'].includes(z.status)&&
+      Number.isFinite(obs.at)&&Number.isFinite(z.formed)&&z.formed<=obs.at;
+    const category=!reason&&aligned&&proof?temporaryContext?(temporaryZone?'provisional':'secondary'):'priority':inside&&location!=='Melintasi EQ'?'secondary':'other';
+    const detail=category==='priority'?'Searah konteks dan lokasi range':category==='provisional'?'Searah konteks sementara dan lokasi range. Pantau saja; histori H1 belum penuh.':!inside?'Di luar range atau range belum tersedia':location==='Melintasi EQ'?'Melintasi EQ':reason||(!aligned?'Arah atau lokasi tidak selaras':!proof?'Bukti break OB terbatas':'Bukti zona belum cukup');
     byId.set(z.id,{category,detail,location});
   }
-  const primary=items.filter(z=>byId.get(z.id)?.category==='priority').sort((a,b)=>Number(b.status==='Fresh')-Number(a.status==='Fresh')||(a.distance??Infinity)-(b.distance??Infinity)||b.formed-a.formed||a.id.localeCompare(b.id));
-  return {primary,byId,reason:reason||(!primary.length?'Belum ada zona yang memenuhi konteks':'')};
+  const prioritized=category=>items.filter(z=>byId.get(z.id)?.category===category).sort((a,b)=>Number(b.status==='Fresh')-Number(a.status==='Fresh')||(a.distance??Infinity)-(b.distance??Infinity)||b.formed-a.formed||a.id.localeCompare(b.id));
+  const primary=prioritized('priority'),candidates=prioritized('provisional'),provisional=candidates.slice(0,1);
+  for(const z of candidates.slice(1))byId.set(z.id,{...byId.get(z.id),category:'secondary',detail:'Searah konteks sementara; ada area pengamatan yang lebih diprioritaskan.'});
+  return {primary,provisional,byId,reason:reason||(!primary.length&&!provisional.length?'Belum ada zona yang memenuhi konteks':'')};
 }
 
 // Display grouping uses only the observation snapshot, never changes the assessed zones.
 export function groupObservationZones(obs,ranking){
   const quote=obs?.price,validPrice=Number.isFinite(quote);
-  const priority=ranking?.primary?.filter(z=>!z.inZone).slice(0,1)||[];
+  const ranked=ranking?.primary?.length?ranking.primary:ranking?.provisional||[];
+  const priority=ranked.filter(z=>!z.inZone).slice(0,1);
   const items=[...new Map([...(obs?.nearby||[]),...(obs?.areas||[]).filter(z=>z.inZone),...priority].map(z=>[z.id,z])).values()].filter(z=>!priority.some(p=>p.id===z.id));
   const above=[],below=[],inside=[],unknown=[];
   for(const z of items){
@@ -187,7 +205,7 @@ export function createAreaChecksRenderer(el,focusM5,autoControl){
         const position=!Number.isFinite(obs.price)||!Number.isFinite(z.lo)||!Number.isFinite(z.hi)||z.lo>z.hi?'Posisi belum diketahui':z.lo>obs.price?'Di atas harga':z.hi<obs.price?'Di bawah harga':'Di dalam zona';
         setText(kind,zoneDirectionLabel(z));setText(range,band(z));
         const ranked=ranking?.byId.get(z.id);
-        setText(state,z.status+(ranked?' · '+(obs.fresh?({priority:'Prioritas',secondary:'Sekunder',other:'Lainnya'}[ranked.category]):'Referensi'):'')+(['other','priority'].includes(key)?' · '+position:''));
+        setText(state,z.status+(ranked?' · '+(obs.fresh?({priority:'Prioritas',provisional:'Prioritas sementara',secondary:'Sekunder',other:'Lainnya'}[ranked.category]):'Referensi'):'')+(['other','priority'].includes(key)?' · '+position:''));
         setText(distance,Number.isFinite(obs.price)&&Number.isFinite(z.lo)&&Number.isFinite(z.hi)&&z.lo<=z.hi?'$'+price(Math.max(0,z.lo-obs.price,obs.price-z.hi)):'—');
         setText(details,[ranked?.location||z.location,ranked?.detail,z.kind==='OB'?orderBlockEvidenceLabel(z):'Celah tiga candle M15.'].filter(Boolean).join(' · '));
         if(key==='other'&&card.open&&card.parentNode!==container)other.open=true;
@@ -203,7 +221,7 @@ export function createAreaChecksRenderer(el,focusM5,autoControl){
       const primaryOnSide=grouped.priority.some(z=>key==='above'?z.lo>obs.price:key==='below'?z.hi<obs.price:false);
       setText(g.none,primaryOnSide?'Lihat zona prioritas di sisi ini':'Tidak ada zona di sisi ini');
     }
-    priority.section.hidden=!grouped.priority.length;priority.none.hidden=true;setText(priority.section.children[0],'Prioritas pengamatan');
+    priority.section.hidden=!grouped.priority.length;priority.none.hidden=true;setText(priority.section.children[0],ranking?.primary.length?'Prioritas pengamatan':'Prioritas sementara · histori H1 terbatas');
     setText(inside.section.children[0],obs.fresh?'Harga di dalam zona':'Harga referensi di dalam zona');
     other.hidden=!grouped.other.length;
     setText(otherTitle,grouped.other.length+' area lainnya'+(!Number.isFinite(obs.price)?' · posisi belum diketahui':''));
@@ -230,7 +248,7 @@ export function createAreaChecksRenderer(el,focusM5,autoControl){
     const position=!range||range.broken||!Number.isFinite(range.eq)||!Number.isFinite(obs.price)?'Range M15 belum aktif.':
       obs.price<range.lo||obs.price>range.hi?'Harga di luar range M15.':obs.price<range.eq?'Harga di Discount M15.':obs.price>range.eq?'Harga di Premium M15.':'Harga di EQ M15.';
     const local=['M15','M5'].map(tf=>localBreakText(tf,context?.frames?.[tf],true,true)).filter(Boolean).join(' ');
-    return base+' '+position+' '+(ranking.primary.length?'Prioritas pengamatan mengikuti arah dan lokasi range.':'Belum ada prioritas: '+ranking.reason+'.')+(local?' '+local:'');
+    return base+' '+position+' '+(ranking.primary.length?'Prioritas pengamatan mengikuti arah dan lokasi range.':ranking.provisional.length?'Prioritas sementara mengikuti arah dan lokasi range. '+h1.historyEvidence.consecutiveClosedCount+'/720 candle H1 beruntun. Pantau saja, bukan sinyal entry.':'Belum ada prioritas: '+ranking.reason+'.')+(local?' '+local:'');
   }
   function draw(obs,lines,rangeEvidence,context,decision,visit,range){
     el.hidden=!obs&&!autoControl;
@@ -269,16 +287,17 @@ export function createAreaChecksRenderer(el,focusM5,autoControl){
     if(pressing){
       // Remove unsafe stale claims now, without moving the pointer target.
       setText(heading,contextNarrative(obs,context,range,ranking));
-      const heldPrimary=[...priority.list.children].some(card=>ranking.byId.get(card.dataset.areaKey)?.category==='priority');
-      setText(priority.section.children[0],heldPrimary?'Prioritas pengamatan':'Zona referensi');
+      const held=[...priority.list.children].map(card=>ranking.byId.get(card.dataset.areaKey)?.category);
+      setText(priority.section.children[0],held.includes('priority')?'Prioritas pengamatan':held.includes('provisional')?'Prioritas sementara · histori H1 terbatas':'Zona referensi');
+      if(!held.some(k=>k==='priority'||k==='provisional'))for(const g of [above,below]){
+        if(g.none.textContent==='Lihat zona prioritas di sisi ini')setText(g.none,'Lihat zona referensi di sisi ini');
+      }
       for(const [key,card] of zoneNodes){
         const state=card.children[0].children[2],detail=card.children[1];
         const rank=ranking.byId.get(key),zone=obs?.areas?.find(z=>z.id===key);
-        if(!obs?.fresh||decision?.fresh===false||rank?.category!=='priority'){
-          const label=!obs?.fresh||decision?.fresh===false||!rank?'Referensi':rank.category==='secondary'?'Sekunder':'Lainnya';
-          setText(state,state.textContent.replace(/ · (Prioritas|Sekunder|Lainnya|Referensi)/,' · '+label));
-          setText(detail,[rank?.location||zone?.location,ranking.reason||rank?.detail||'Zona tidak lagi aktif',zone?.kind==='OB'?orderBlockEvidenceLabel(zone):zone?'Celah tiga candle M15.':''].filter(Boolean).join(' · '));
-        }
+        const label=!obs?.fresh||decision?.fresh!==true||!rank?'Referensi':({priority:'Prioritas',provisional:'Prioritas sementara',secondary:'Sekunder',other:'Lainnya'}[rank.category]);
+        setText(state,state.textContent.replace(/ · (Prioritas sementara|Prioritas|Sekunder|Lainnya|Referensi)/,' · '+label));
+        setText(detail,[rank?.location||zone?.location,ranking.reason||rank?.detail||'Zona tidak lagi aktif',zone?.kind==='OB'?orderBlockEvidenceLabel(zone):zone?'Celah tiga candle M15.':''].filter(Boolean).join(' · '));
       }
     }
     if(pressing){pending=[obs,lines,rangeEvidence,context,decision,visit,range];return;}

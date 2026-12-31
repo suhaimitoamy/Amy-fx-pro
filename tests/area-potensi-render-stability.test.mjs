@@ -183,3 +183,22 @@ test('area summary shows both timeframes as local observations; priority and sta
   assert.doesNotMatch(cls(root,'lv-area-context').textContent,/Area saat break|M5: Break/);
   assert.equal(cls(root,'lv-area-warning').hidden,false);
 });
+
+
+test('temporary priority card downgrades immediately on held pointer and never duplicates',()=>{
+ const {root,update}=fixture();const z=zone('eligible',90,95,{dir:1,formed:900});
+ const data={...obs([z],100),at:1800};const range={lo:80,eq:110,hi:140,broken:false};
+ const evidence={status:'limited',label:'Histori H1 terbatas',consecutiveClosedCount:192,directionProvisional:true};
+ const h={valid:true,dir:1,guard:82,historyEvidence:evidence};
+ const context={frames:{H4:h,H1:h,M15:{valid:true,dir:1,guard:86},M5:{valid:true,dir:1}}};
+ update(data,[],null,context,{fresh:true},null,range);
+ assert.match(group(root,'priority').children[0].textContent,/Prioritas sementara/);
+ const cardNode=card(root,'eligible');assert.equal(card(group(root,'priority'),'eligible'),cardNode);
+ assert.match(cls(cardNode,'lv-area-status').textContent,/Prioritas sementara/);
+ cardNode.open=true;root.emit('pointerdown');
+ update({...data,fresh:false},[],null,context,{fresh:false},null,range);
+ assert.equal(card(root,'eligible'),cardNode);assert.equal(cardNode.open,true);
+ assert.doesNotMatch(cls(cardNode,'lv-area-status').textContent,/Prioritas sementara/);assert.match(cls(cardNode,'lv-area-status').textContent,/Referensi/);
+ assert.equal(group(root,'priority').children[0].textContent,'Zona referensi');
+ assert.equal(group(root,'below').children[2].textContent,'Lihat zona referensi di sisi ini');
+});
