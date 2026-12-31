@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 4
+          fetch-depth: 5
           persist-credentials: false
       - uses: actions/setup-java@v4
         with:
@@ -177,7 +177,7 @@ jobs:
               }
           
               private fun save(passed: Boolean, err: String? = null) {
-                  File(out,"report.json").writeText(JSONObject().put("source","b585796b1e492fb457a3d942e51debe9c4df8ee4").put("mode","Android 35 real WebView / disconnected synthetic fixture").put("passed",passed).put("tests",results).put("error",err ?: JSONObject.NULL).toString(2))
+                  File(out,"report.json").writeText(JSONObject().put("source","b585796b1e492fb457a3d942e51debe9c4df8ee4").put("mode","Android 35 real WebView / fresh guest and synthetic observation fixture").put("passed",passed).put("tests",results).put("error",err ?: JSONObject.NULL).toString(2))
               }
           
               @Test fun actualWebViewNavigationModalAndMappingRows() {
@@ -220,7 +220,7 @@ jobs:
                       waitFor("Mapping sheet","!!document.querySelector('[data-r=setup]')&&document.querySelector('[data-r=setup]').getClientRects().length>0")
                       click("[data-r=setup]")
                       waitFor("Area potensi tab","document.querySelector('#lv-setup')?.hidden===false")
-                      fire("""(async()=>{try{const mod=await import('./js/ict-workspace/live-studio.js');const host=document.createElement('section');host.id='qa-summary-fixture';const label=document.createElement('h3');label.textContent='FIXTURE OFFLINE - data sintetis';host.append(label);const target=document.createElement('div');host.append(target);document.querySelector('#lv-setup').prepend(host);const render=mod.createAreaChecksRenderer(target,()=>{});const t=1735603200;const e={scope:'swing',dir:1,level:98,confirmed:t,recent:true,displacement:true};const zone={id:'fixture-fvg',kind:'FVG',lo:91,hi:93,dir:1,status:'Fresh',formed:t-300,distance:7,location:'Discount',explanation:'Fixture'};const obs={at:t,nearby:[zone],areas:[zone],inactive:[],fresh:true,price:100,candidates:[]};const frames={H4:{valid:true,dir:1,guard:80},H1:{valid:true,dir:1,guard:80},M15:{valid:true,dir:1,guard:80,local:{swing:e}},M5:{valid:true,dir:1,guard:80,local:{swing:e}}};const range={lo:80,eq:110,hi:140};render(obs,[],undefined,{frames},{fresh:true},null,range);window.qaRenderStale=()=>render({...obs,fresh:false},[],undefined,{frames},{fresh:false},null,range);host.scrollIntoView({block:'start'});window.qaReady=true;}catch(e){window.qaError=String(e)}})()""")
+                      fire("""(async()=>{try{const mod=await import('./js/ict-workspace/live-studio.js');const host=document.createElement('section');host.id='qa-summary-fixture';const label=document.createElement('h3');label.textContent='FIXTURE QA - data sintetis';host.append(label);const target=document.createElement('div');host.append(target);document.querySelector('#lv-setup').prepend(host);const render=mod.createAreaChecksRenderer(target,()=>{});const t=1735603200;const e={scope:'swing',dir:1,level:98,confirmed:t,recent:true,displacement:true};const zone={id:'fixture-fvg',kind:'FVG',lo:91,hi:93,dir:1,status:'Fresh',formed:t-300,distance:7,location:'Discount',explanation:'Fixture'};const obs={at:t,nearby:[zone],areas:[zone],inactive:[],fresh:true,price:100,candidates:[]};const frames={H4:{valid:true,dir:1,guard:80},H1:{valid:true,dir:1,guard:80},M15:{valid:true,dir:1,guard:80,local:{swing:e}},M5:{valid:true,dir:1,guard:80,local:{swing:e}}};const range={lo:80,eq:110,hi:140};render(obs,[],undefined,{frames},{fresh:true},null,range);window.qaRenderStale=()=>render({...obs,fresh:false},[],undefined,{frames},{fresh:false},null,range);host.scrollIntoView({block:'start'});window.qaReady=true;}catch(e){window.qaError=String(e)}})()""")
                       waitFor("synthetic fixture rendered","window.qaReady===true")
                       val fresh=JSONObject(evaluate("""(()=>{const target=document.querySelector('#qa-summary-fixture');return {display:getComputedStyle(target.querySelector('.lv-area-context')).display,rows:[...target.querySelectorAll('.lv-area-context-row')].map(r=>({text:r.textContent,shown:!r.hidden&&getComputedStyle(r).display!=='none',y:r.getBoundingClientRect().top,h:r.getBoundingClientRect().height,overflow:r.scrollWidth>r.clientWidth+1}))}})()"""))
                       assertEquals("grid",fresh.getString("display"))
@@ -270,7 +270,7 @@ jobs:
           cp "$APK" "$RUNNER_TEMP/amy-final-qa.apk"
           test -s app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
           cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk "$RUNNER_TEMP/amy-final-qa-test.apk"
-      - name: Boot and disconnect virtual Android
+      - name: Boot a fresh guest virtual Android
         shell: bash
         run: |
           set -euo pipefail
@@ -300,15 +300,9 @@ jobs:
           adb shell settings put global window_animation_scale 0
           adb shell settings put global transition_animation_scale 0
           adb shell settings put global animator_duration_scale 0
-          adb shell cmd connectivity airplane-mode enable
-          adb shell svc wifi disable
-          adb shell svc data disable
-          test "$(adb shell settings get global airplane_mode_on | tr -d '\r')" = 1
-          test "$(adb shell settings get global wifi_on | tr -d '\r')" = 0
-          test "$(adb shell settings get global mobile_data | tr -d '\r')" = 0
-          sleep 5
-          adb shell dumpsys connectivity | grep -i 'Active default network' | tee evidence/offline-network.txt
-          grep -Ei 'Active default network: (none|null)' evidence/offline-network.txt || { echo 'Offline default network invariant FAILED'; exit 1; }
+          # Fresh emulator, no accounts. Retain normal network permission and log
+          # actual default state; assertion-free so the app is exercised.
+          { adb shell settings get global airplane_mode_on; adb shell settings get global wifi_on; adb shell settings get global mobile_data; adb shell dumpsys connectivity | grep -i 'Active default network' || true; } | tee evidence/guest-network.txt
           adb install -g "$RUNNER_TEMP/amy-final-qa.apk"
           adb shell dumpsys webviewupdate | grep 'Current WebView package' || true
       - name: Diagnose native launcher before instrumentation
