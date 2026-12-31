@@ -35,8 +35,8 @@
   const fold=(k,t,html)=>'<details data-fold="'+k+'"><summary>'+t+'</summary>'+html+'</details>';
   const layer={};
   const hits=new WeakMap();
-  let charts=()=>[],openPanel,model,selected,focus,chartTf,objects=[],pending=false,autoM5=true;
-  try{autoM5=JSON.parse(localStorage.getItem('amy.replay.observation.autoM5')||'true');}catch{}
+  let charts=()=>[],openPanel,model,selected,focus,chartTf,objects=[],pending=false,autoM5=false;
+  try{autoM5=JSON.parse(localStorage.getItem('amy.replay.observation.autoM5')||'false')===true;}catch{}
   const allowed=()=>model && !pending && id('mapOverlay').checked && !id('labBlind').checked;
   const refresh=()=>charts().forEach(c=>c.scheduleDrawingSync());
 
@@ -126,7 +126,7 @@
     html+=block('target','Likuiditas · '+v.tf,
       (v.minor.length?row('Minor terdekat',v.minor[0].label+' · '+price(v.minor[0].price)):'<p>Belum ada likuiditas minor dalam range.</p>')+
       (minor||external||sessions||sweeps?fold('pools','Level dan sapuan',minor+external+sessions+sweeps):''));
-    html+='<label class="rm-row">Otomatis buka M5 saat zona tersentuh <input type="checkbox" id="rmAutoM5" '+(autoM5?'checked':'')+'></label>';
+    html+='<label class="rm-row">Pindah otomatis ke M5 (opsional) <input type="checkbox" id="rmAutoM5" '+(autoM5?'checked':'')+'></label>';
     if(selected==='M5') html+=block('check','Observasi M5',model.observationLines.map(line=>'<p>'+line+'</p>').join(''));
     else html+='<button type="button" class="rm-next" data-observe-m5>Lihat observasi M5 <span>→</span></button>';
     host.innerHTML=html;

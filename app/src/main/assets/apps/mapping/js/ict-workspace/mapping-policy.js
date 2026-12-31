@@ -7,7 +7,7 @@ export function frameHealth({m5,m15,h1,h4,nowMs,calendar={}}) {
     const end=bars.at(-1)?.t+period,now=Math.floor(nowMs/1000);
     const age=now-end;
     let gap=false,missingAt=null,activeAge=age;
-    const skipped=t=>isGoldHoliday(t,period)||(period===14400?[0,3600,7200,10800].some(d=>closedHour(t+d,calendar)):closedHour(t,calendar));
+    const skipped=t=>(t+period<=now&&calendar.replayNoTradeBuckets?.[key]?.includes(t))||isGoldHoliday(t,period)||(period===14400?[0,3600,7200,10800].some(d=>closedHour(t+d,calendar)):closedHour(t,calendar));
     for(let i=Math.max(1,bars.length-min+1);i<bars.length;i++){
       const previous=bars[i-1].t, next=bars[i].t;
       if(next-previous===period) continue;
@@ -18,7 +18,11 @@ export function frameHealth({m5,m15,h1,h4,nowMs,calendar={}}) {
     if(age>0 && age<10*86400){
       for(let t=end;t<now;t+=3600-t%3600){
         const span=Math.min(now-t,3600-t%3600);
-        activeAge-=closedHour(t,calendar)?span:goldHolidaySeconds(t,t+span);
+        if(closedHour(t,calendar))activeAge-=span;
+        else{
+          const replayBreak=(calendar.replayNoTradeBreaks||[]).reduce((total,[from,to])=>total+Math.max(0,Math.min(t+span,to)-Math.max(t,from)),0);
+          activeAge-=Math.min(span,goldHolidaySeconds(t,t+span)+replayBreak);
+        }
       }
     }
     let stale=activeAge>maxAge || (key==='M5' && age>=300);

@@ -39,8 +39,11 @@ export async function replayDecision(payload,provider,base,end,costFor){
   const {sourceId,symbol,cursor,previous}=payload;
   let calendarRules=payload.calendarRules;
   async function closed(timeframe){
-    const {candles,source,dukascopy}=await provider.getCandles({sourceId,symbol,cursor,timeframe});
-    if(timeframe==='H1'&&!calendarRules&&(dukascopy||/dukascopy/i.test(source)))calendarRules={sundayOpenNY:18};
+    const {candles,source,dukascopy,replayCalendar}=await provider.getCandles({sourceId,symbol,cursor,timeframe});
+    if(timeframe==='H1'&&(dukascopy||/dukascopy/i.test(source))){
+      calendarRules=calendarRules||{sundayOpenNY:18};
+      if(base===60&&replayCalendar)calendarRules={...calendarRules,...replayCalendar};
+    }
     const size=periods[timeframe]||86400;
     return candles.filter(b=>!b.synthetic&&!b.amyfxSyntheticCurrent&&b.closed!==false&&b.isClosed!==false&&b.is_closed!==false&&
       !isGoldHoliday(b.time,size)&&b.time+size<=end && (b.lastSourceTime??b.time)<=cursor &&

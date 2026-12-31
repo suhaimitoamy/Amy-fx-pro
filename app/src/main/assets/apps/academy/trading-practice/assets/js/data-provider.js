@@ -315,6 +315,32 @@
     return results;
   }
 
+  // Provider-specific dated Labor Day break. The archive itself must prove the no-quote
+  // minutes and every active minute in each affected bucket. Never return flat bars as prices.
+  function verifiedReplayCalendar(candles, meta, dukascopy) {
+    if (!dukascopy || meta.symbol !== 'XAUUSD' || meta.timeframe !== 'M1') return null;
+    // https://www.dukascopy.com/europe/english/about/ournews/market-closures-on-labor-day-in-the-united-states-dbl203555/
+    // The exact minute boundaries are from the audited XAUUSD archive (UTC).
+    const from=Date.parse('2026-09-07T18:29:00Z')/1000, to=Date.parse('2026-09-07T22:00:00Z')/1000;
+    const raw=new Map(candles.filter(b=>b.time>=from-14400&&b.time<to+14400).map(b=>[b.time,b]));
+    const flat=b=>b && b.volume===0 && b.high===b.low;
+    for(let t=from;t<to;t+=60) if(!flat(raw.get(t))) return null;
+    const replayNoTradeBuckets={};
+    for(const [tf,sec] of [['M5',300],['M15',900],['H1',3600],['H4',14400]]){
+      const skipped=[];
+      for(let t=Math.floor(from/sec)*sec;t<to;t+=sec){
+        let complete=true;
+        for(let m=t;m<t+sec;m+=60){
+          const b=raw.get(m),closed=m>=from&&m<to;
+          if(!b || (closed?!flat(b):flat(b))){complete=false;break;}
+        }
+        if(complete) skipped.push(t);
+      }
+      replayNoTradeBuckets[tf]=skipped;
+    }
+    return {replayNoTradeBuckets,replayNoTradeBreaks:[[from,to]]};
+  }
+
   async function loadPackCandles(id) {
     if (candleCache.has(id)) return candleCache.get(id);
     var stored = await storage.loadHistoricalPack(id);
@@ -336,11 +362,12 @@
       candles = core.parseCsv(compatibleCsv(text));
     }
     const dukascopy=/dukascopy/i.test([meta.source,meta.fileName,meta.entryPath,meta.provenance].join(' '));
+    const replayCalendar=verifiedReplayCalendar(candles,meta,dukascopy);
     if(dukascopy)candles=candles.filter(b=>!(b.volume===0&&b.high===b.low));
     if (candles.length < 20) throw new Error('Pack historis rusak atau tidak lagi memiliki candle valid.');
     return cachePut(id, {
       id: id, kind: 'pack', symbol: meta.symbol, timeframe: meta.timeframe,
-      dukascopy,source: meta.source, sampleOnly: false, start: meta.start, end: meta.end,
+      dukascopy,replayCalendar,source: meta.source, sampleOnly: false, start: meta.start, end: meta.end,
       rowCount: meta.rowCount, candles: candles, aggregatedByTf: {}
     });
   }
@@ -357,18 +384,21 @@
     if (!packs.length) return loadSample();
     if (new Set(packs.map(p=>p.timeframe || 'M1')).size>1)
       throw Error('Pilih satu pack. Timeframe dasar berbeda tidak dapat digabung tanpa mengubah urutan harga.');
-    var seriesList = [];
+    var seriesList = [], calendars = [];
     var finestTf = 'D1';
     for (var i = 0; i < packs.length; i += 1) {
       var loaded = await loadPackCandles(packs[i].id);
       if (loaded && Array.isArray(loaded.candles) && loaded.candles.length) {
         seriesList.push(loaded.candles);
+        if(loaded.replayCalendar) calendars.push(loaded.replayCalendar);
         if (timeframeRank(loaded.timeframe || 'M1') < timeframeRank(finestTf)) {
           finestTf = loaded.timeframe || 'M1';
         }
       }
     }
     var merged = core.mergeCandleSeries(seriesList);
+    var replayCalendar=calendars.length===1?calendars[0]:null;
+    if(replayCalendar&&merged.some(b=>replayCalendar.replayNoTradeBreaks.some(([from,to])=>b.time>=from&&b.time<to)))replayCalendar=null;
     if (!merged.length) return loadSample();
     var startTs = merged[0].time;
     var endTs = merged[merged.length - 1].time;
@@ -380,6 +410,7 @@
       symbol: requested,
       timeframe: finestTf,
       dukascopy:packs.every(p=>/dukascopy/i.test([p.source,p.fileName,p.entryPath,p.provenance].join(' '))),
+      replayCalendar,
       source: 'Lintas Bulan ' + startYm + ' → ' + endYm + ' (' + packs.length + ' pack)',
       sampleOnly: false,
       start: startTs,
@@ -544,6 +575,16 @@
       if (source.candles[mid].time < lastTime) low=mid+1;
       else high=mid;
     }
+    let replayCalendar=source.replayCalendar||null;
+    if(replayCalendar&&cursor!=null){
+      const closedThrough=cursor+core.timeframeSeconds(source.timeframe);
+      const breaks=replayCalendar.replayNoTradeBreaks.filter(([,to])=>to<=closedThrough);
+      replayCalendar=breaks.length?{
+        replayNoTradeBreaks:breaks,
+        replayNoTradeBuckets:Object.fromEntries(Object.entries(replayCalendar.replayNoTradeBuckets).map(([tf,slots])=>
+          [tf,slots.filter(t=>t+core.timeframeSeconds(tf)<=closedThrough)]))
+      }:null;
+    }
     return {
       sourceId: source.id,
       baseCandle: last && source.candles[low]?.time===lastTime ? source.candles[low] : null,
@@ -552,6 +593,7 @@
       sourceTimeframe: source.timeframe,
       source: source.source,
       dukascopy:source.dukascopy,
+      replayCalendar,
       sampleOnly: Boolean(source.sampleOnly),
       start: source.start,
       end: source.end,
