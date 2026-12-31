@@ -230,14 +230,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cat > /tmp/release-notes.md <<NOTES
-          Amy FX Pro $AMYFX_VERSION_NAME
-
-          - Mapping: enam driver kini memiliki evaluasi entry, invalidasi, target dan alasan menunggu dari backend.
-          - OTE/CHoCH/Ensemble: anchor Fib nyata, konfirmasi M5 berurutan, quorum dua model searah dan target likuiditas terarah.
-          - Lifecycle model: open setelah observasi, TP/SL, BE Adaptive, early exit Rapid, batas risiko Shield dan expiry.
-          - Statistik: hasil simulasi dalam R bruto, BE/time exit, dan pengecualian outcome ambigu; skor bukan gate entry.
-          NOTES
+          python3 - <<'PYNOTES'
+          import json, os, pathlib
+          name = os.environ['AMYFX_VERSION_NAME']
+          notes = json.loads(pathlib.Path('release-notes.json').read_text()).get(name)
+          if not isinstance(notes, list) or not notes or any(not isinstance(note, str) or not note.strip() for note in notes):
+              raise SystemExit('Missing or invalid release notes for ' + name)
+          pathlib.Path('/tmp/release-notes.md').write_text('Amy FX Pro ' + name + '\n\n' + '\n'.join('- ' + note for note in notes) + '\n', encoding='utf-8')
+          PYNOTES
           if gh release view "$AMYFX_RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$AMYFX_RELEASE_TAG" AmyFX-Pro-latest.apk AmyFX-Pro-latest.apk.sha256 --repo "$GITHUB_REPOSITORY" --clobber
           else

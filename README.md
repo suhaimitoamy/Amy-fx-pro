@@ -12,7 +12,7 @@ Amy FX Pro adalah **hybrid trading workspace untuk XAU/USD (Gold)** yang menggab
 |---|---|
 | **Source Branch** | `main` |
 | **Source Version** | [app-version.js](app/src/main/assets/app-version.js) |
-| **Published Version** | 2.0.0-pro.528 (950528), per 28 Desember 2026; [kanal update](https://github.com/suhaimitoamy/Amy-fx-pro/blob/main/update.json) |
+| **Published Version** | Versi APK aktif mengikuti [kanal update resmi](https://github.com/suhaimitoamy/Amy-fx-pro/blob/main/update.json), setelah verifikasi hasil build dan checksum. |
 | **Update Channel** | `main/update.json` |
 | **Android Package** | `com.amyelitesuite.learningpreview` |
 | **Published APK** | [GitHub Releases](https://github.com/suhaimitoamy/Amy-fx-pro/releases/latest) |
@@ -28,18 +28,17 @@ Satu kode inti di `app/src/main/assets`, dua platform: APK Android dan PWA iOS/S
 
 ---
 
-### Status aktual pro.528 — 28 Desember 2026
+### Status source pro.553 — 31 Desember 2026
 
-- **Rilis resmi:** APK Android dan PWA diterbitkan dari satu repo, versi 2.0.0-pro.528 (950528). Build rilis berhasil; 275 berkas pengujian regresi dan 28 tes PWA lulus untuk kandidat data-only. Observasi browser aktual lulus pada alur yang diperiksa, bukan jaminan seluruh perangkat fisik.
-- **Market live:** Beranda dan Mapping memakai Biquote langsung untuk tick dan candle indikatif (metadata sumber mencatat broker tick aktual). Feed terkini bukan jaminan harga eksekusi broker. Vercel dan Supabase lama masih tidak diandalkan untuk pemulihan inti.
-- **Berita dan kalender:** Biquote langsung; hasil aktual, forecast, previous, revisi dan waktu rilis dibedakan. Cache mempertahankan data yang terverifikasi tanpa menyebut data usang sebagai terkini. Cakupan berita/kalender mayor bersifat terbatas.
-- **Histori:** Candle tertutup terverifikasi disimpan persisten per sumber. Cold start dapat memiliki histori terbatas; gap tidak diisi secara sintetis.
-- **Mapping:** Sweep dan sejumlah perubahan status Fresh → Tested telah cocok dengan candle tertutup pada observasi aktual. Dua keterbatasan yang teramati: H4 salah dianggap stale sebelum jadwal penutupan H4 penuh setelah libur, dan pembaruan Area Potensi masih dapat membangun ulang panel saat tick berubah. Mapping berfokus pada konteks market; Area Potensi adalah area observasi, bukan ajakan entry.
-- **Amy Live:** Arsitektur broker Worker terpisah tetap tersedia. Pemulihan pro.528 menghubungkan data konteks baru; percakapan suara menyeluruh pada perangkat fisik belum divalidasi kembali.
-- **Notifikasi background:** Tidak diaktifkan dalam rilis pro.528; notifikasi lama tidak diklaim pulih.
+- **Rilis:** source Pro.553 / 950553 menggabungkan perbaikan yang telah ditinjau dan dipublikasikan di PWA. APK resmi hanya dianggap aktif setelah workflow menandatangani, memverifikasi, dan memperbarui kanal update. Identitas paket tetap sama.
+- **Academy:** 78 bab, 10 level, 150 soal evaluasi akhir level. Ilustrasi chart dan materi telah ditinjau; hasil evaluasi lama tetap sebagai arsip.
+- **Mapping dan Replay:** struktur internal dan mayor dibedakan, prioritas area observasi dan narasi diperjelas; M5 tidak dipaksakan ketika pengguna sedang melakukan mapping. Validasi historis mesin Chart memakai 52.644 snapshot Januari–September 2026, bukan jumlah transaksi atau bukti win rate. Biquote tetap sumber live.
+- **Kalender:** Actual Chicago PMI dan Jobless Claims dicocokkan dengan sumber resmi. Interval satu menit menjelang rilis tetap dipertahankan; pengukuran jeda aktual belum selesai.
+- **Berita:** aturan terjemahan istilah finansial diperbaiki; terjemahan live dan pengambilan feed SM News PWA belum terverifikasi. Tautan kanal resmi tersedia.
+- **Android:** debug APK dari source yang sama sebelum bump berhasil dibangun; 17 unit native, 304 file pengujian JS dan 35 tes PWA lulus. Emulator berhasil membuka Beranda, Chart, dan kembali ke Beranda. Pengujian runtime kalkulator lot/Mapping belum lengkap karena pemeriksa otomatis; perangkat fisik belum diverifikasi.
+- **Batasan:** Exness tetap proyek terpisah dan tidak disertakan. Pengiriman FCM produksi belum terbukti. Tidak ada sinyal entry otomatis atau jaminan hasil transaksi.
 
-Lihat [status verifikasi rilis](docs/STATUS_PRO_528.md) untuk batas bukti dan keterbatasan yang teramati.
-
+Rollback referensi: [rilis Pro.552 Biquote](https://github.com/suhaimitoamy/Amy-fx-pro/releases/tag/amyfx-pro-2.0.0-pro.552). Rincian per versi tersedia di [release-notes.json](release-notes.json).
 ---
 
 ## 🏛️ Arsitektur Sistem
