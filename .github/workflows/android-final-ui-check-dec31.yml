@@ -1,0 +1,247 @@
+name: Final Android WebView Offline QA
+on:
+  push:
+    branches: [experiment/android-final-ui-check-dec31]
+    paths: ['.github/workflows/android-final-ui-check-dec31.yml']
+permissions:
+  contents: read
+concurrency:
+  group: android-final-ui-check-dec31
+  cancel-in-progress: true
+jobs:
+  webview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      BASE_SHA: b585796b1e492fb457a3d942e51debe9c4df8ee4
+      BASE_TREE: c490b9fcba31c357a239f66050838526b7308885
+      PKG: com.amyelitesuite.learningpreview
+      ANDROID_SERIAL: emulator-5554
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: android-actions/setup-android@v4.0.4
+      - name: Install standard free Android emulator
+        run: |
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'emulator' 'system-images;android-35;google_apis;x86_64'
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libpulse0
+      - name: Prepare offline test-only copy from exact final tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse "$BASE_SHA^{tree}")" = "$BASE_TREE"
+          mkdir -p "$RUNNER_TEMP/amy-final-qa" evidence
+          git archive "$BASE_SHA" | tar -x -C "$RUNNER_TEMP/amy-final-qa"
+          python3 - <<'PY'
+          import pathlib, os
+          r=pathlib.Path(os.environ['RUNNER_TEMP'])/'amy-final-qa'
+          def replace(p,a,b):
+              s=p.read_text()
+              assert s.count(a)==1,(p,a)
+              p.write_text(s.replace(a,b,1))
+          g=r/'app/build.gradle.kts'
+          replace(g,'abiFilters += listOf("arm64-v8a", "armeabi-v7a")','abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")')
+          m=r/'app/src/main/AndroidManifest.xml'
+          replace(m,'xmlns:android="http://schemas.android.com/apk/res/android"','xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools"')
+          replace(m,'<uses-permission android:name="android.permission.INTERNET" />','<uses-permission android:name="android.permission.INTERNET" tools:node="remove" />')
+          replace(m,'        <meta-data\n            android:name="com.google.firebase.messaging.default_notification_icon"','        <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />\n        <meta-data android:name="firebase_analytics_collection_enabled" android:value="false" />\n        <meta-data\n            android:name="com.google.firebase.messaging.default_notification_icon"')
+          f=r/'app/src/main/java/com/amyelitesuite/FcmDeviceRegistrar.kt'
+          s=f.read_text()
+          a=s.index('    fun registerCurrentToken(')
+          b=s.index('    fun register(context:',a)
+          s=s[:a]+'    fun registerCurrentToken(context: Context, force: Boolean = false) { /* offline QA only */ }\n\n'+s[b:]
+          f.write_text(s)
+          a=r/'app/src/main/java/com/amyelitesuite/MainActivity.kt'
+          replace(a,'        webView = WebView(this)','        WebView.setWebContentsDebuggingEnabled(true)\n        webView = WebView(this)')
+          print('Offline QA copy: exact product web assets; test-only ABI, no internet, no FCM registration, WebView debugging.')
+          PY
+      - name: Build debug and verify identical web content in fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/amy-final-qa"
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --no-configuration-cache --stacktrace
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E '^package:|^application-label:|^native-code:'
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions "$APK" > "$RUNNER_TEMP/permissions.txt"
+          if grep -q 'android.permission.INTERNET' "$RUNNER_TEMP/permissions.txt"; then echo 'OFFLINE INVARIANT FAILED'; exit 1; fi
+          python3 - <<'PY'
+          import zipfile, pathlib
+          p=pathlib.Path('app/src/main/assets')
+          with zipfile.ZipFile('app/build/outputs/apk/debug/app-debug.apk') as z:
+              for f in ['apps/mapping/css/live-chart.css','apps/mapping/js/ict-workspace/live-studio.js','apps/mapping/js/ict-workspace/lot-calculator.js','apps/shared/amyfx-universal-nav.js']:
+                  assert z.read('assets/'+f)==(p/f).read_bytes(),f
+              assert z.read('assets/apps/academy/belajar/chapters.js')==pathlib.Path('app/build/generated/academyAssets/apps/academy/belajar/chapters.js').read_bytes()
+          print('Four changed UI files and Academy bundle in APK verified exact.')
+          PY
+          cp "$APK" "$RUNNER_TEMP/amy-final-qa.apk"
+      - name: Boot and disconnect virtual Android
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          sudo chmod a+rw /dev/kvm
+          emu="$ANDROID_HOME/emulator/emulator"
+          "$emu" -accel-check
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          avdmanager create avd --force --name final-ui-qa --package 'system-images;android-35;google_apis;x86_64' --device pixel_2 <<< no
+          adb start-server
+          nohup "$emu" -avd final-ui-qa -port 5554 -no-window -no-audio -no-boot-anim -gpu software -accel on -cores 2 -memory 2048 -no-snapshot -wipe-data > "$RUNNER_TEMP/emulator.log" 2>&1 </dev/null &
+          pid=$!
+          ready=0
+          deadline=$((SECONDS+300))
+          while (( SECONDS < deadline )); do
+            if ! kill -0 "$pid" 2>/dev/null; then tail -60 "$RUNNER_TEMP/emulator.log"; exit 1; fi
+            boot=$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
+            if [[ "$boot" == 1 ]]; then ready=1; break; fi
+            sleep 5
+          done
+          if (( ready != 1 )); then tail -60 "$RUNNER_TEMP/emulator.log"; exit 1; fi
+          adb shell input keyevent 82
+          adb shell wm size 720x1600
+          adb shell wm density 320
+          adb shell settings put system font_scale 1.0
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb shell cmd connectivity airplane-mode enable
+          adb shell svc wifi disable
+          adb shell svc data disable
+          test "$(adb shell settings get global airplane_mode_on | tr -d '\r')" = 1
+          adb install -g "$RUNNER_TEMP/amy-final-qa.apk"
+          adb shell dumpsys webviewupdate | grep 'Current WebView package' || true
+      - name: Test real Android WebView with synthetic observation fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/ui.mjs" <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          const pkg=process.env.PKG,home='/assets/index.html',chart='/assets/apps/mapping/index.html';
+          const root='https://appassets.androidplatform.net';
+          const evidence='evidence', report={source:process.env.BASE_SHA,mode:'Android 35, offline synthetic fixture',tests:[]};
+          const delay=ms=>new Promise(r=>setTimeout(r,ms));
+          const adb=(...args)=>execFileSync('adb',args,{encoding:'utf8',timeout:15000}).trim();
+          let forwarded='';
+          async function evaluate(expression){
+            const pid=adb('shell','pidof','-s',pkg).split(/\s+/)[0];
+            if(!pid)throw Error('App process missing');
+            if(pid!==forwarded){
+              adb('forward','tcp:9222','localabstract:webview_devtools_remote_'+pid);
+              forwarded=pid;
+            }
+            const targets=await (await fetch('http://127.0.0.1:9222/json',{signal:AbortSignal.timeout(5000)})).json();
+            const target=targets.find(t=>t.type==='page'&&t.url.startsWith(root))||targets.find(t=>t.type==='page');
+            if(!target)throw Error('Debug WebView target missing');
+            const ws=new WebSocket(target.webSocketDebuggerUrl);
+            try {
+              await new Promise((resolve,reject)=>{
+                const timer=setTimeout(()=>reject(Error('WebSocket open timeout')),5000);
+                ws.addEventListener('open',()=>{clearTimeout(timer);resolve();},{once:true});
+                ws.addEventListener('error',()=>{clearTimeout(timer);reject(Error('WebSocket unavailable'));},{once:true});
+              });
+              return await new Promise((resolve,reject)=>{
+                const timer=setTimeout(()=>reject(Error('Runtime.evaluate timeout')),12000);
+                ws.addEventListener('message',event=>{
+                  const response=JSON.parse(event.data);
+                  if(response.id!==1)return;
+                  clearTimeout(timer);
+                  if(response.error||response.result?.exceptionDetails)reject(Error(JSON.stringify(response.error||response.result.exceptionDetails)));
+                  else resolve(response.result?.result?.value);
+                });
+                ws.send(JSON.stringify({id:1,method:'Runtime.evaluate',params:{expression,awaitPromise:true,returnByValue:true,userGesture:true}}));
+              });
+            } finally {ws.close();}
+          }
+          async function wait(label,expression,time=45000){
+            const end=Date.now()+time;let error='';
+            while(Date.now()<end){
+              try{const v=await evaluate(expression);if(v)return v;}catch(e){error=String(e);}
+              await delay(900);
+            }
+            throw Error(label+' timed out: '+error);
+          }
+          function screenshot(name){fs.writeFileSync(evidence+'/'+name+'.png',execFileSync('adb',['exec-out','screencap','-p'],{timeout:15000,maxBuffer:10*1024*1024}));}
+          function pass(name,details){report.tests.push({name,pass:true,details});console.log('PASS '+name);fs.writeFileSync(evidence+'/report.json',JSON.stringify(report,null,2));}
+          async function launch(path){
+            adb('shell','am','force-stop',pkg);forwarded='';
+            adb('shell','am','start','-W','-n',pkg+'/com.amyelitesuite.MainActivity','--es','target_url',root+path);
+            await wait('local page '+path,'location.pathname==='+JSON.stringify(path.split('?')[0])+' && document.readyState==="complete"');
+          }
+          async function click(selector){
+            const expr='(()=>{const e=document.querySelector('+JSON.stringify(selector)+');if(!e)throw Error("Missing click target");e.scrollIntoView({block:"center"});e.click();return true})()';
+            try{await evaluate(expr);}catch(e){if(!String(e).includes('context')&&!String(e).includes('closed'))throw e;}
+          }
+          try {
+            await launch(chart);
+            const direct=await wait('chart mounted','Boolean(document.querySelector("#amyfxNavBack") && document.querySelector("#chart") && document.querySelector("[data-r=map]"))');
+            assert.ok(direct);screenshot('01-direct-chart');
+            pass('Direct Chart native launch','Android MainActivity loaded actual packaged local Chart page; no live market.');
+            await click('#amyfxNavBack');
+            await wait('direct chart returns home','location.pathname==='+JSON.stringify(home)+' && !!document.querySelector("[data-target=chart]")');
+            await delay(1500);assert.equal(await evaluate('location.pathname'),home);
+            screenshot('02-home-after-direct-back');pass('Direct Chart header Back','Returned to Beranda without relaunch loop.');
+            await click('[data-target=chart]');
+            await wait('Home opens Chart','location.pathname==='+JSON.stringify(chart)+' && !!document.querySelector("[data-r=map]")');
+            screenshot('03-chart-from-home');
+            await click('#amyfxNavBack');
+            await wait('Home Chart header Back','location.pathname==='+JSON.stringify(home));
+            await delay(1500);assert.equal(await evaluate('location.pathname'),home);
+            screenshot('04-home-after-normal-back');pass('Home Chart open and header Back','Chart open from Beranda then back to same Beranda, no repeat.');
+            await launch(chart+'?tool=lot-calc');
+            await wait('lot modal visible','document.querySelector("#amy-lot-calc-modal")?.classList.contains("active")===true');
+            const opened=await evaluate('({focus:document.activeElement.id,inert:document.querySelector("#amy-lot-calc-modal").hasAttribute("inert"),aria:document.querySelector("#amy-lot-calc-modal").getAttribute("aria-hidden")})');
+            assert.equal(opened.focus,'lot-calc-close');assert.equal(opened.inert,false);assert.equal(opened.aria,'false');
+            screenshot('05-lot-open');await click('#lot-calc-close');
+            const closed=await wait('lot modal closed','(()=>{const m=document.querySelector("#amy-lot-calc-modal");return m&&!m.classList.contains("active")&&m.hasAttribute("inert")&&m.getAttribute("aria-hidden")==="true"&&!m.contains(document.activeElement)?{focus:document.activeElement.id||document.activeElement.dataset.r,aria:m.getAttribute("aria-hidden")}:null})()');
+            assert.ok(['more','amyfxNavBack'].includes(closed.focus),JSON.stringify(closed));
+            screenshot('06-lot-closed');pass('Lot deep-link focus and direct close',closed);
+            await evaluate('(()=>{const b=document.querySelector("[data-r=more]");b.focus();window.dispatchEvent(new CustomEvent("amyfx:open-lot-calc"));return true})()');
+            await wait('lot reopen','document.querySelector("#amy-lot-calc-modal")?.classList.contains("active")===true');
+            await click('#lot-calc-close');
+            const returned=await wait('lot restored opener','document.activeElement?.dataset.r==="more" && document.querySelector("#amy-lot-calc-modal").hasAttribute("inert")');
+            assert.ok(returned);pass('Lot reopen restores opener focus','Actual More control receives focus; closed modal inert.');
+            await click('[data-r=map]');await wait('Mapping sheet','!!document.querySelector("[data-r=setup]")&&document.querySelector("[data-r=setup]").getClientRects().length>0');
+            await click('[data-r=setup]');await wait('Area potensi tab','document.querySelector("#lv-setup")?.hidden===false');
+            const fresh=await evaluate('(async()=>{const mod=await import("./js/ict-workspace/live-studio.js");const host=document.createElement("section");host.id="qa-summary-fixture";const label=document.createElement("h3");label.textContent="FIXTURE OFFLINE - data sintetis";host.append(label);const target=document.createElement("div");host.append(target);document.querySelector("#lv-setup").prepend(host);const render=mod.createAreaChecksRenderer(target,()=>{});const t=1735603200;const e={scope:"swing",dir:1,level:98,confirmed:t,recent:true,displacement:true};const zone={id:"fixture-fvg",kind:"FVG",lo:91,hi:93,dir:1,status:"Fresh",formed:t-300,distance:7,location:"Discount",explanation:"Fixture"};const obs={at:t,nearby:[zone],areas:[zone],inactive:[],fresh:true,price:100,candidates:[]};const frames={H4:{valid:true,dir:1,guard:80},H1:{valid:true,dir:1,guard:80},M15:{valid:true,dir:1,guard:80,local:{swing:e}},M5:{valid:true,dir:1,guard:80,local:{swing:e}}};const range={lo:80,eq:110,hi:140};render(obs,[],undefined,{frames},{fresh:true},null,range);window.qaRenderStale=()=>render({...obs,fresh:false},[],undefined,{frames},{fresh:false},null,range);const rows=[...target.querySelectorAll(".lv-area-context-row")];const info=rows.map(row=>({text:row.textContent,shown:!row.hidden&&getComputedStyle(row).display!=="none",y:row.getBoundingClientRect().top,h:row.getBoundingClientRect().height,overflow:row.scrollWidth>row.clientWidth+1}));host.scrollIntoView({block:"start"});return {display:getComputedStyle(target.querySelector(".lv-area-context")).display,rows:info};})()');
+            assert.equal(fresh.display,'grid');assert.equal(fresh.rows.length,5);assert.ok(fresh.rows.every(r=>r.shown&&r.h>0&&!r.overflow),JSON.stringify(fresh));assert.ok(fresh.rows.every((r,i)=>i===0||r.y>=fresh.rows[i-1].y+fresh.rows[i-1].h-1));
+            screenshot('07-mapping-summary-fresh-fixture');pass('Mapping summary five readable rows',fresh);
+            await evaluate('window.qaRenderStale();true');
+            const stale=await evaluate('[...document.querySelectorAll("#qa-summary-fixture .lv-area-context-row")].map(x=>({shown:!x.hidden&&getComputedStyle(x).display!=="none",text:x.textContent}))');
+            assert.equal(stale.filter(r=>r.shown).length,1);assert.match(stale.find(r=>r.shown).text,/hanya referensi/);
+            screenshot('08-mapping-summary-stale-fixture');pass('Stale summary hides directional and local rows',stale);
+            report.passed=true;
+          }catch(err){
+            report.passed=false;report.error=String(err);console.error(err);
+            try{screenshot('failure');}catch{}
+            process.exitCode=1;
+          }finally{
+            fs.writeFileSync(evidence+'/report.json',JSON.stringify(report,null,2));
+          }
+          JS
+          node "$RUNNER_TEMP/ui.mjs"
+      - name: Retain only synthetic QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Android-Final-Offline-UI-evidence
+          path: |
+            evidence/*.png
+            evidence/report.json
+          retention-days: 1
+          if-no-files-found: warn
