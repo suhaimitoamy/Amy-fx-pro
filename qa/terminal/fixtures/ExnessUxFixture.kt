@@ -73,7 +73,42 @@ internal object ExnessUxFixture {
                 return quote.put("timestamp",timestamp)
             }
             "/demo/terminal/positions"->return balance.put("positions",if(position)JSONArray().put(positionRow())else JSONArray()).put("orders",JSONArray()).put("floatingProfit",if(position)"-0.20" else "0.00")
-            "/demo/terminal/candles"->{p.edit().putInt("candlesCount",p.getInt("candlesCount",0)+1).commit();val tf=body.getString("timeframe");val step=mapOf("M1" to 60L,"M5" to 300L,"M15" to 900L,"M30" to 1800L,"H1" to 3600L,"H4" to 14400L).getValue(tf);val end=(Instant.now().epochSecond/step)*step;val rows=JSONArray();for(i in 60 downTo 1){val o=3500.0+(i%7)*.12;val c=o+(if(i%2==0)0.11 else -0.07);rows.put(JSONObject().put("time",Instant.ofEpochSecond(end-i*step).toString()).put("open",o).put("high",maxOf(o,c)+.1).put("low",minOf(o,c)-.1).put("close",c))};return ok().put("timeframe",tf).put("priceSide","bid").put("rows",rows).put("activeCandleAvailable",false)}
+            "/demo/terminal/candles"->{
+                val tf=body.getString("timeframe");val both=body.optString("priceSide")=="both"
+                require(if(both)body.length()==2 else body.length()==1)
+                val counter=if(both)"candlesBothCount" else "candlesLegacyCount"
+                p.edit().putInt("candlesCount",p.getInt("candlesCount",0)+1).putInt(counter,p.getInt(counter,0)+1).commit()
+                if(both&&mode=="candle-legacy")throw ExnessDemoFailure("BAD_REQUEST",400)
+                if(both&&mode=="candle-429")throw ExnessPilotCooldown("BROKER_COOLDOWN",12000)
+                if(both&&mode=="candle-401")throw ExnessDemoFailure("TERMINAL_AUTH_401",401)
+                if(both&&mode=="candle-403")throw ExnessDemoFailure("TERMINAL_AUTH_403",403)
+                if(both&&mode=="candle-timeout")throw java.io.IOException("FIXTURE_TIMEOUT")
+                require(both||tf in listOf("M1","M5","M15","M30","H1","H4"))
+                val step=mapOf("M1" to 60L,"M3" to 180L,"M5" to 300L,"M15" to 900L,"M30" to 1800L,"H1" to 3600L,"H4" to 14400L).getValue(tf)
+                val checkedAt=Instant.now();val end=((checkedAt.epochSecond-5)/step)*step
+                p.edit().putLong("lastCandleEnd",end).putString("lastCandleTf",tf).commit()
+                val rows=JSONArray()
+                fun px(n:Int)=String.format(java.util.Locale.US,"%.3f",n/1000.0)
+                fun side(o:Int,hi:Int,lo:Int,c:Int)=JSONObject().put("open",px(o)).put("high",px(hi)).put("low",px(lo)).put("close",px(c))
+                if(mode!="candle-empty")for(i in 60 downTo 1){
+                    if(mode=="candle-gap"&&i==30)continue
+                    val o=3500000+(i%7)*120;val c=o+(if(i%2==0)110 else -70)
+                    val ao=o+100+(i%3)*20;val ac=c+180+(i%4)*10
+                    val row=JSONObject().put("time",Instant.ofEpochSecond(if(mode=="candle-unsealed"&&i==1)end else end-i*step).toString())
+                    val bid=side(o,maxOf(o,c)+100,minOf(o,c)-100,c)
+                    val ask=side(ao,maxOf(ao,ac)+150,minOf(ao,ac)-50,ac)
+                    if(both){
+                        row.put("bid",bid)
+                        if(!(mode=="candle-missing-ask"&&i==30))row.put("ask",ask)
+                        if(mode=="candle-invalid-ohlc"&&i==30)ask.put("high","1")
+                    }else for(k in listOf("open","high","low","close"))row.put(k,bid.getString(k))
+                    rows.put(row)
+                }
+                val result=ok().put("checkedAt",checkedAt.toString()).put("timeframe",if(mode=="candle-wrong-tf")"H4" else tf).put("priceSide",if(both)"both" else "bid").put("rows",rows).put("activeCandleAvailable",mode=="candle-active")
+                if(both)result.put("contractVersion",if(mode=="candle-rubbish")2 else 3)
+                if(mode=="candle-identity")result.put("isDemo",false)
+                return result
+            }
             "/demo/terminal/history"->{val rows=JSONArray();if(p.getInt("openCount",0)>0)rows.put(JSONObject().put("id","901").put("type","open").put("instrument","XAUUSD").put("direction","buy").put("time",now()).put("volume","0.01").put("price","3500.3").put("profit",JSONObject.NULL).put("currency","USD"));if(p.getInt("closeCount",0)>0)rows.put(JSONObject().put("id","902").put("type","close").put("instrument","XAUUSD").put("direction","sell").put("time",now()).put("volume","0.01").put("price","3500.1").put("profit","-0.20").put("currency","USD"));return ok().put("rows",rows).put("hasMore",false).put("cursor",JSONObject.NULL)}
             "/demo/prepare","/demo/close/prepare"->{val close=path.contains("/close/");require(if(close)position&&body.getString("positionId")=="5678" else !position&&body.getString("volume")=="0.01");require(intent==null||intent.optString("status") in setOf("CONFIRMED","CANCELLED","EXPIRED","FAILED","REJECTED"));val v=ok().put("id",token()).put("nonce",token()).put("expires",System.currentTimeMillis()+30000L).put("instrument","XAUUSD").put("maskedAccount",demoId).put("volume","0.01").put("bid","3500.100").put("ask","3500.300").put("quoteTimestamp",now()).put("status","PREPARED");if(close)v.put("kind","close").put("positionId","5678").put("direction",p.getString("direction","buy"))else v.put("side",body.getString("side")).put("priceTolerance","0").put("marginEstimate","1.80");p.edit().putString("intent",v.toString()).commit();return v}
             "/demo/cancel","/demo/status"->{val v=intent?:error("FIXTURE no intent");require(v.getString("id")==body.getString("id"));if(path.endsWith("cancel")&&v.getString("status")=="PREPARED")v.put("status","CANCELLED");if(path.endsWith("status")&&v.getString("status")=="UNKNOWN"){val n=p.getInt("unknownReads",0)+1;p.edit().putInt("unknownReads",n).commit();if(n>=2)v.put("status","CONFIRMED")};p.edit().putString("intent",v.toString()).commit();return ok().put("id",v.getString("id")).put("status",v.getString("status"))}

@@ -37,7 +37,7 @@ internal class ExnessPilotDeviceClient(private val context: Context) {
             val source=r.body?.source() ?: throw ExnessDemoFailure("PILOT_NO_RESPONSE")
             if(source.request(32769)) throw ExnessDemoFailure("PILOT_INVALID_RESPONSE")
             val result=runCatching { JSONObject(source.readUtf8()) }.getOrElse { throw ExnessDemoFailure("PILOT_INVALID_RESPONSE") }
-            if(!r.isSuccessful||result.opt("ok")!=true){val retry=result.optLong("retryAfterMs",-1L);if(r.code==429&&retry>=0)throw ExnessPilotCooldown(result.optString("code","PILOT_FAILED"),retry);throw ExnessDemoFailure(result.optString("code","PILOT_FAILED"),r.code)}
+            if(!r.isSuccessful||result.opt("ok")!=true){val retry=result.optLong("retryAfterMs",-1L);if(r.code==429&&retry>=0)throw ExnessPilotCooldown(result.optString("code","PILOT_FAILED"),retry);if(path=="/demo/terminal/candles"&&r.code==400&&result.optString("code")=="BAD_REQUEST"&&(result.opt("ok")!=false||result.opt("code")!="BAD_REQUEST"))throw ExnessDemoFailure("PILOT_INVALID_RESPONSE",r.code);throw ExnessDemoFailure(result.optString("code","PILOT_FAILED"),r.code)}
             return result
         }
     }
@@ -112,8 +112,12 @@ internal class ExnessPilotDeviceClient(private val context: Context) {
         require(tf in setOf("M1","M5","M15","M30","H1","H4"))
         return terminalRead("/demo/terminal/candles",JSONObject().put("timeframe",tf))
     }
+    fun candlesBoth(tf:String):JSONObject{
+        require(tf in EXNESS_BOTH_TF)
+        return terminalRead("/demo/terminal/candles",JSONObject().put("timeframe",tf).put("priceSide","both"),true)
+    }
     fun history(cursor:String?):JSONObject=terminalRead("/demo/terminal/history",JSONObject().apply{if(cursor!=null)put("cursor",cursor)})
-    private fun terminalRead(path:String,body:JSONObject):JSONObject=signedAction(path,body).also{require(it.opt("isDemo")==true)}
+    private fun terminalRead(path:String,body:JSONObject,allowBothUnsupported:Boolean=false):JSONObject=signedAction(path,body,allowBothUnsupported=allowBothUnsupported).also{if(path=="/demo/terminal/candles"&&it.opt("isDemo")!=true)throw ExnessDemoFailure("NOT_DEMO");require(it.opt("isDemo")==true)}
     fun prepare(side:String):JSONObject {
         require(side in setOf("buy","sell")&&canConfirm())
         return signedAction("/demo/prepare",JSONObject().put("side",side).put("volume","0.01")).also{
@@ -156,7 +160,7 @@ internal class ExnessPilotDeviceClient(private val context: Context) {
     }
     fun status(id:String):JSONObject=signedAction("/demo/status",JSONObject().put("id",id))
     fun cancel(id:String):JSONObject=signedAction("/demo/cancel",JSONObject().put("id",id))
-    private fun signedAction(path:String,body:JSONObject,mayDispatch:()->Boolean={true}):JSONObject {
+    private fun signedAction(path:String,body:JSONObject,mayDispatch:()->Boolean={true},allowBothUnsupported:Boolean=false):JSONObject {
         require(paired()&&path in setOf("/demo/capabilities","/demo/prepare","/demo/confirm","/demo/status","/demo/cancel","/demo/terminal/positions","/demo/terminal/candles","/demo/terminal/history","/demo/close/prepare","/demo/close/confirm","/demo/terminal/quote"))
         val device=prefs.getString("deviceId",null)!!;val accountBinding=prefs.getString("accountBinding",null)!!
         val raw=canonical(body)
@@ -169,8 +173,14 @@ internal class ExnessPilotDeviceClient(private val context: Context) {
             .put("path",path).put("nonce",nonce).put("expires",expires).put("bodyHash",hash)
         val signature=Signature.getInstance("SHA256withECDSA").apply{initSign(key().privateKey);update(canonical(data).toByteArray(Charsets.UTF_8))}.sign()
         require(mayDispatch())
-        return request(path,JSONObject().put("deviceId",device).put("nonce",nonce).put("payload",raw)
-            .put("signature",Base64.encodeToString(derToRaw(signature),Base64.NO_WRAP)))
+        // Only the signed target response, never a failed challenge, may opt
+        // into the old Worker candle contract.
+        return try{request(path,JSONObject().put("deviceId",device).put("nonce",nonce).put("payload",raw)
+            .put("signature",Base64.encodeToString(derToRaw(signature),Base64.NO_WRAP)))}
+        catch(e:ExnessDemoFailure){
+            if(allowBothUnsupported&&path=="/demo/terminal/candles"&&e.httpStatus==400&&e.code=="BAD_REQUEST")throw ExnessBothCandlesUnsupported()
+            throw e
+        }
     }
     companion object {
         internal fun derToRaw(der:ByteArray):ByteArray {

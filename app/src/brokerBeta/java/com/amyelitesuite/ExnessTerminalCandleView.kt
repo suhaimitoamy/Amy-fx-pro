@@ -8,18 +8,18 @@ import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
 import android.view.ViewConfiguration
-import org.json.JSONArray
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
 internal class ExnessTerminalCandleView(context:Context):View(context){
-    private data class Bar(val time:String,val open:Double,val high:Double,val low:Double,val close:Double)
+    private data class Bar(val time:String,val open:Double,val high:Double,val low:Double,val close:Double,val exact:ExnessCandleBar)
     private data class Plot(val start:Int,val end:Int,val high:Double,val low:Double,val width:Float,val top:Float,val bottom:Float){
         val step:Float get()=width/(end-start).coerceAtLeast(1)
         fun y(v:Double)=bottom-((v-low)/max(high-low,0.001)).toFloat()*(bottom-top)
     }
     private var rows=emptyList<Bar>()
+    private var side="Bid"
     private val paint=Paint(Paint.ANTI_ALIAS_FLAG)
     private var visible=40
     private var offset=0
@@ -49,11 +49,12 @@ internal class ExnessTerminalCandleView(context:Context):View(context){
     }
     private fun describeSelection(){
         val b=rows.getOrNull(selected)
-        contentDescription=if(b==null)"Chart Bid, candle tertutup" else {
-            val time=runCatching{java.time.Instant.parse(b.time).atZone(java.time.ZoneId.of("Asia/Makassar")).format(java.time.format.DateTimeFormatter.ofPattern("dd MMM HH:mm"))}.getOrDefault("—")
-            "$time WITA, buka ${fmt(b.open)}, tertinggi ${fmt(b.high)}, terendah ${fmt(b.low)}, tutup ${fmt(b.close)}"
+        contentDescription=if(b==null)"Chart $side, candle tertutup" else {
+            val time=witaTime(b.time);val x=b.exact
+            "Chart $side, $time WITA, buka ${x.open.toPlainString()}, tertinggi ${x.high.toPlainString()}, terendah ${x.low.toPlainString()}, tutup ${x.close.toPlainString()}"
         }
     }
+    private fun witaTime(value:String)=java.time.Instant.parse(value).atZone(java.time.ZoneId.of("Asia/Makassar")).format(java.time.format.DateTimeFormatter.ofPattern("dd MMM HH:mm",java.util.Locale.US))
     init{importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_YES;describeSelection()}
     private fun keepSelection(){val p=plot();if(p==null||selected !in p.start until p.end){selected=-1;describeSelection()}}
     private val scale=ScaleGestureDetector(context,object:ScaleGestureDetector.SimpleOnScaleGestureListener(){
@@ -65,8 +66,23 @@ internal class ExnessTerminalCandleView(context:Context):View(context){
             offset=offset.coerceIn(0,max(0,rows.size-visible));keepSelection();invalidate();return true
         }
     })
-    fun clear(){rows=emptyList();selected=-1;offset=0;describeSelection();invalidate()}
-    fun setCandles(data:JSONArray):Int{rows=(0 until data.length()).mapNotNull{i->runCatching{val o=data.getJSONObject(i);val b=Bar(o.getString("time"),o.getDouble("open"),o.getDouble("high"),o.getDouble("low"),o.getDouble("close"));require(listOf(b.open,b.high,b.low,b.close).all{it.isFinite()&&it>0}&&b.high>=max(b.open,b.close)&&b.low<=min(b.open,b.close));b}.getOrNull()};offset=0;selected=-1;describeSelection();invalidate();return rows.size}
+    fun clear(sideValue:String="Bid"){rows=emptyList();side=sideValue;selected=-1;offset=0;visible=40;describeSelection();invalidate()}
+    fun setCandles(data:List<ExnessCandleBar>,sideValue:String,preserveViewport:Boolean):Int{
+        val selectedTime=rows.getOrNull(selected)?.time
+        val panned=offset>0
+        val endTime=rows.getOrNull(rows.lastIndex-offset)?.time
+        rows=data.map{b->Bar(b.time,b.open.toDouble(),b.high.toDouble(),b.low.toDouble(),b.close.toDouble(),b)}
+        side=sideValue
+        if(!preserveViewport){visible=40;offset=0;selected=-1}
+        else{
+            // Use candle open time, not index, so a refresh that drops older
+            // candles preserves the user's anchor when that candle remains.
+            val endIndex=if(panned&&endTime!=null)rows.indexOfLast{java.time.Instant.parse(it.time)<=java.time.Instant.parse(endTime)} else rows.lastIndex
+            offset=if(panned&&endIndex>=0)(rows.lastIndex-endIndex).coerceIn(0,max(0,rows.size-visible)) else 0
+            selected=if(selectedTime==null)-1 else rows.indexOfFirst{it.time==selectedTime}
+        }
+        keepSelection();describeSelection();invalidate();return rows.size
+    }
     override fun onDraw(c:Canvas){
         super.onDraw(c);c.drawColor(Color.rgb(13,21,32));paint.color=Color.rgb(176,189,204);paint.textSize=12f*resources.displayMetrics.scaledDensity
         val p=plot()
@@ -95,11 +111,11 @@ internal class ExnessTerminalCandleView(context:Context):View(context){
         c.restore()
         paint.color=Color.rgb(176,189,204)
         val b=rows.getOrNull(selected.takeIf{it in p.start until p.end}?:-1)
-        val title=if(b!=null)"O ${fmt(b.open)}   H ${fmt(b.high)}" else "Bid · candle tertutup"
+        val title=if(b!=null)"$side · O ${b.exact.open.toPlainString()}   H ${b.exact.high.toPlainString()}" else "$side · candle tertutup"
         val y=4f*density-fm.ascent
         c.drawText(title,5f*density,y,paint)
-        if(b!=null)c.drawText("L ${fmt(b.low)}   C ${fmt(b.close)}",5f*density,y+lh,paint)
-        val time=runCatching{java.time.Instant.parse((b?:shown.last()).time).atZone(java.time.ZoneId.of("Asia/Makassar")).format(java.time.format.DateTimeFormatter.ofPattern("dd MMM HH:mm"))}.getOrDefault("—")
+        if(b!=null)c.drawText("L ${b.exact.low.toPlainString()}   C ${b.exact.close.toPlainString()}",5f*density,y+lh,paint)
+        val time=witaTime((b?:shown.last()).time)
         c.drawText(time+" WITA",5f*density,height-4f*density-fm.descent,paint)
     }
     override fun onTouchEvent(event:MotionEvent):Boolean{

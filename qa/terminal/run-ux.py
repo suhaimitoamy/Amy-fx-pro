@@ -57,7 +57,7 @@ def bounds(n):
     return values if len(values) == 4 else (0, 0, 0, 0)
 
 
-def full_chart_refresh_bounds(root):
+def full_chart_refresh_bounds(root, require_enabled=True):
     parents = {child: parent for parent in root.iter() for child in parent}
     matching = [n for n in root.iter('node')
                 if n.get('package') == PACKAGE
@@ -66,7 +66,7 @@ def full_chart_refresh_bounds(root):
     if len(matching) != 1:
         return None
     n = matching[0]
-    if n.get('enabled') != 'true' or n.get('clickable') != 'true':
+    if (require_enabled and n.get('enabled') != 'true') or n.get('clickable') != 'true':
         return None
     parent = parents.get(n)
     while parent is not None and parent.get('class') != 'android.widget.ScrollView':
@@ -110,34 +110,42 @@ def scroll_chart_to_top():
         time.sleep(.3)
 
 
-def verify_chart_refresh_at_large_font():
-    assert adb('shell', 'settings', 'get', 'system', 'font_scale').decode().strip() == '1.3'
+def verify_chart_refresh_at_large_font(tf="M5", side="Bid", font="1.3", before_shot="12b-small-font-chart-controls", after_shot="12c-small-font-chart-refreshed"):
+    assert float(adb('shell', 'settings', 'get', 'system', 'font_scale').decode().strip()) == float(font)
     # Start on Chart at the top; only swipe when the current node is clipped.
     # Use the actual scrollable viewport to avoid tapping a sticky nav button.
     for _ in range(6):
         root = xml()
         b = full_chart_refresh_bounds(root)
         if b is not None:
-            snapshot('12b-small-font-chart-controls')
+            snapshot(before_shot)
             # Specific candles endpoint counter, not a general signed read:
             # concurrent quote ticker activity cannot be mistaken for a tap.
             before = int(prefs().get('candlesCount', '0'))
             for attempt in range(2):
                 # A live fixture ticker can briefly occupy the executor. Retry
                 # once only if no candle request occurred, using fresh bounds.
-                b = full_chart_refresh_bounds(xml())
-                assert b is not None, 'Chart refresh clipped or disabled before tap'
                 if int(prefs().get('candlesCount', '0')) <= before:
+                    deadline = time.monotonic()+8
+                    b = full_chart_refresh_bounds(xml())
+                    while b is None and time.monotonic()<deadline:
+                        time.sleep(.3)
+                        b = full_chart_refresh_bounds(xml())
+                    assert b is not None, 'Chart refresh clipped or disabled before tap'
                     adb('shell', 'input', 'tap', str((b[0]+b[2])//2), str((b[1]+b[3])//2))
                 end = time.monotonic()+(5 if attempt==0 else 20)
                 while time.monotonic() < end:
                     if int(prefs().get('candlesCount', '0')) > before:
                         scroll_chart_to_top()
-                        wait_chart_loaded('M5')
-                        snapshot('12c-small-font-chart-refreshed')
+                        assert int(prefs().get('candlesCount','0'))==before+1
+                        wait_chart_loaded(tf,side)
+                        snapshot(after_shot)
                         return
                     time.sleep(.3)
             raise AssertionError('Fully visible chart refresh did not request candles')
+        if full_chart_refresh_bounds(root, require_enabled=False) is not None:
+            time.sleep(.5)
+            continue
         scroll, (x1, y1, x2, y2) = chart_scroll_viewport(root)
         assert scroll.get('scrollable') == 'true', 'Missing scrollable chart viewport'
         x = (x1+x2)//2
@@ -366,8 +374,35 @@ def resume_and_update():
 def profile_route():
     select('Koneksi');click('Kembali ke Amy FX Pro',scroll=True);click('Profil',exact=True);click('Exness Demo · Terminal',scroll=True);wait_text('••••1234',seconds=45);verify_count('pairCount',1);snapshot('02b-profile-entry')
 
-def wait_chart_loaded(tf):
-    return wait_text(f'{tf} · Bid · 60 candle tertutup',seconds=30,exact=True)
+def wait_chart_loaded(tf,side='Bid',count=60):
+    label=f'{tf} · {side} · {count} candle tertutup' if count else f'{tf} · {side} · Belum ada candle tertutup'
+    return wait_text(label,seconds=30,exact=True)
+
+
+def click_timeframe(tf):
+    # Scroll horizontally within the visible timeframe strip (not the chart).
+    order=('M1','M3','M5','M15','M30','H1','H4')
+    for _ in range(8):
+        tree=xml()
+        strips=[n for n in tree.iter('node') if n.get('class')=='android.widget.HorizontalScrollView' and n.get('content-desc')=='Timeframe chart']
+        assert len(strips)==1,'Missing timeframe strip'
+        sx1,sy1,sx2,sy2=bounds(strips[0])
+        controls=[n for n in strips[0].iter('node') if n.get('class')=='android.widget.Button' and n.get('text') in order]
+        matching=[n for n in controls if n.get('text')==tf]
+        if matching:
+            b=bounds(matching[0])
+            if sx1<=b[0]<b[2]<=sx2 and sy1<=b[1]<b[3]<=sy2 and b[2]-b[0]>=96 and b[3]-b[1]>=96:
+                n=matching[0]
+                if n.get('enabled')=='true' and n.get('clickable')=='true':
+                    adb('shell','input','tap',str((b[0]+b[2])//2),str((b[1]+b[3])//2));time.sleep(.5);return
+                time.sleep(.4);continue
+        displayed=[order.index(n.get('text')) for n in controls if bounds(n)[2]-bounds(n)[0]>=96]
+        left=not displayed or order.index(tf)>max(displayed)
+        y=(sy1+sy2)//2;x1=sx1+(sx2-sx1)//5;x2=sx2-(sx2-sx1)//5
+        adb('shell','input','swipe',str(x2 if left else x1),str(y),str(x1 if left else x2),str(y),'350')
+        time.sleep(.4)
+    raise AssertionError('Timeframe control was not wholly visible/clickable: '+tf)
+
 
 QUOTE_ROLLOVER_UTC='2026-01-01T20:15:30Z'
 WITA = timezone(timedelta(hours=8))
@@ -426,8 +461,8 @@ def chart_and_quotes():
 def chart_timeframes():
     select('Chart')
     for tf in ('M1','M5','M15','M30','H1','H4'):
-        click(tf,exact=True);wait_chart_loaded(tf)
-    click('M5',exact=True);wait_chart_loaded('M5')
+        click_timeframe(tf);wait_chart_loaded(tf)
+    click_timeframe('M5');wait_chart_loaded('M5')
     signed=int(prefs()['signedReads'])
     end=time.monotonic()+25
     while int(prefs()['signedReads'])<=signed and time.monotonic()<end:time.sleep(.5)
@@ -436,6 +471,109 @@ def chart_timeframes():
     wait_chart_loaded('M5')
     snapshot('04b-chart-timeframes')
     select('Trade');wait_text('Saldo:',seconds=45)
+
+SELECTED_CANDLE=re.compile(r'Chart (Bid|Ask), (.+?) WITA, buka ([0-9.]+), tertinggi ([0-9.]+), terendah ([0-9.]+), tutup ([0-9.]+)')
+
+
+def selected_candle(side):
+    def read():
+        for n in nodes():
+            m=SELECTED_CANDLE.fullmatch(n.get('content-desc',''))
+            if m and m[1]==side:return m.groups()
+    end=time.monotonic()+15
+    while time.monotonic()<end:
+        m=read()
+        if m:return m
+        time.sleep(.3)
+    raise AssertionError('Missing selected candle '+side)
+
+
+def pick_chart_candle():
+    n=wait_text('Chart Bid, candle tertutup',exact=True)
+    x1,y1,x2,y2=bounds(n)
+    assert x2-x1>=200 and y2-y1>=160,'Chart not accessible to select'
+    adb('shell','input','tap',str(x1+(x2-x1)//3),str(y1+2*(y2-y1)//3))
+    return selected_candle('Bid')
+
+
+def assert_fixture_ohlc(selected,tf='M3'):
+    side,local,*values=selected
+    data=prefs();assert data['lastCandleTf']==tf
+    step={'M1':60,'M3':180,'M5':300,'M15':900,'M30':1800,'H1':3600,'H4':14400}[tf]
+    end=int(data['lastCandleEnd'])
+    hits=[i for i in range(1,61) if datetime.fromtimestamp(end-i*step,WITA).strftime('%d %b %H:%M')==local]
+    assert len(hits)==1,(local,hits)
+    i=hits[0]
+    o=3500000+(i%7)*120;c=o+(110 if i%2==0 else -70)
+    if side=='Ask':
+        o=o+100+(i%3)*20;c=c+180+(i%4)*10
+        expected=(o,max(o,c)+150,min(o,c)-50,c)
+    else:expected=(o,max(o,c)+100,min(o,c)-100,c)
+    assert tuple(values)==tuple(f'{v/1000:.3f}' for v in expected), (selected,expected)
+
+
+def both_candle_controls():
+    for font in ('1.0','1.3'):
+        adb('shell','settings','put','system','font_scale',font)
+        launch();select('Chart');wait_chart_loaded('M5')
+        before=int(prefs().get('candlesCount','0'))
+        click_timeframe('M3');wait_chart_loaded('M3')
+        assert int(prefs()['candlesCount'])==before+1
+        suffix='100' if font=='1.0' else '130'
+        snapshot('21-m3-bid-'+suffix)
+        base=pick_chart_candle();assert_fixture_ohlc(base)
+        count=int(prefs()['candlesCount'])
+        click('Ask',exact=True);wait_chart_loaded('M3','Ask')
+        other=selected_candle('Ask');assert_fixture_ohlc(other)
+        assert other[1]==base[1] and other[2:]!=base[2:]
+        assert int(prefs()['candlesCount'])==count
+        snapshot('22-m3-ask-'+suffix)
+        click('Bid',exact=True);wait_chart_loaded('M3','Bid');assert selected_candle('Bid')==base
+        assert int(prefs()['candlesCount'])==count
+        click('Ask',exact=True);wait_chart_loaded('M3','Ask')
+        verify_chart_refresh_at_large_font('M3','Ask',font,
+            '23-m3-ask-refresh-control-'+suffix,'24-m3-ask-refreshed-'+suffix)
+        assert int(prefs()['candlesCount'])==count+1
+        fresh=selected_candle('Ask');assert fresh[1]==other[1];assert_fixture_ohlc(fresh)
+        snapshot('25-m3-ask-selected-'+suffix)
+    adb('shell','settings','put','system','font_scale','1.0')
+    launch();select('Trade');wait_text('Saldo:',seconds=45)
+
+
+def count_candle_reads():
+    data=prefs()
+    return int(data.get('candlesBothCount',0)),int(data.get('candlesLegacyCount',0))
+
+
+def candle_contract_fixtures():
+    mode('candle-legacy');launch();before=count_candle_reads()
+    select('Chart');wait_chart_loaded('M5');wait_text('Mode Bid lama')
+    assert count_candle_reads()==(before[0]+1,before[1]+1)
+    assert wait_text('M3',exact=True).get('enabled')=='false'
+    assert wait_text('Ask',exact=True).get('enabled')=='false'
+    click_timeframe('M1');wait_chart_loaded('M1')
+    assert count_candle_reads()==(before[0]+1,before[1]+2)
+    snapshot('26-candle-legacy')
+    for flag,count in (('candle-empty',0),('candle-gap',59)):
+        mode(flag);launch();before=count_candle_reads()
+        select('Chart');wait_chart_loaded('M5','Bid',count)
+        assert count_candle_reads()==(before[0]+1,before[1])
+        click('Ask',exact=True);wait_chart_loaded('M5','Ask',count)
+        assert count_candle_reads()==(before[0]+1,before[1])
+        snapshot('26-'+flag)
+    for flag in ('candle-missing-ask','candle-invalid-ohlc','candle-wrong-tf','candle-active','candle-unsealed','candle-429','candle-401','candle-403','candle-timeout','candle-identity','candle-rubbish'):
+        mode(flag);launch();before=count_candle_reads()
+        select('Chart')
+        end=time.monotonic()+25
+        while time.monotonic()<end and count_candle_reads()==before:time.sleep(.3)
+        assert count_candle_reads()==(before[0]+1,before[1])
+        wait_text('Candle belum tersedia')
+        # No valid page, no Ask button and no implicit legacy request.
+        assert wait_text('Ask',exact=True).get('enabled')=='false'
+        assert count_candle_reads()==(before[0]+1,before[1])
+        snapshot('27-'+flag)
+    mode('');launch();select('Trade');wait_text('Saldo:',seconds=45)
+
 
 def cancel_and_open():
     click('SELL · 0,01',scroll=True);wait_text('SELL DEMO',seconds=30);click('Batal',exact=True);verify_count('openCount',0);time.sleep(1);select('Trade');wait_text('Saldo:');click('BUY · 0,01',scroll=True);wait_text('BUY DEMO',seconds=30);snapshot('06-manual-preview');click('Batal',exact=True);verify_count('openCount',0);time.sleep(2);select('Trade');wait_text('Saldo:');click('BUY · 0,01',scroll=True);wait_text('BUY DEMO');click('Konfirmasi demo',exact=True);time.sleep(2);verify_count('openCount',1);select('Trade');wait_visible('POSISI ( 1 )');snapshot('07-position');assert wait_visible('BUY · 0,01').attrib.get('enabled')=='false';assert wait_visible('SELL · 0,01').attrib.get('enabled')=='false'
@@ -447,7 +585,7 @@ def unknown_restart():
     select('Trade');wait_text('Saldo:');click('BUY · 0,01',scroll=True);wait_text('BUY DEMO');click('Konfirmasi demo',exact=True);time.sleep(2);verify_count('openCount',2);verify_count('confirmRequests',3);launch();select('Trade');wait_visible('belum selesai');verify_count('openCount',2);verify_count('confirmRequests',3);snapshot('10-unknown-restart');click('Periksa status order terakhir',scroll=True);time.sleep(1);verify_count('openCount',2);verify_count('confirmRequests',3);click('Periksa status order terakhir',scroll=True);time.sleep(2);verify_count('openCount',2);verify_count('confirmRequests',3);assert json.loads(prefs()['intent'])['status']=='CONFIRMED'
 
 def mode(value):
-    assert value in ('','gate-off','stale','cooldown','quote-rollover','quote-near-stale','quote-future')
+    assert value in ('','gate-off','stale','cooldown','quote-rollover','quote-near-stale','quote-future','candle-legacy','candle-empty','candle-gap','candle-missing-ask','candle-invalid-ohlc','candle-wrong-tf','candle-active','candle-unsealed','candle-429','candle-401','candle-403','candle-timeout','candle-identity','candle-rubbish')
     adb('shell','am','force-stop',PACKAGE)
     # This synthetic test app only; never edit any real app preferences.
     adb('shell','run-as',PACKAGE,'sh','-c',f"'mkdir -p files; printf %s {value or 'normal'} > files/ux.flags'")
@@ -516,6 +654,8 @@ try:
     step('Quotes, chart and history under one demo identity',chart_and_quotes)
     step('Exact WITA day rollover, stale and fresh quote labels',quote_recency_and_rollover)
     step('All six supported chart timeframes',chart_timeframes)
+    step('Native M3 Bid/Ask, retained selected candle and refresh at 100/130 percent',both_candle_controls)
+    step('Legacy and malformed candle contract fixtures fail closed',candle_contract_fixtures)
     step('Cancel and confirm one synthetic order',cancel_and_open)
     step('Close one selected demo fixture position',close)
     step('Unknown result preserved over restart, no resubmission',unknown_restart)
