@@ -95,7 +95,7 @@ test('provisional M5 events and simultaneous confirmed events do not become entr
 test('structure preserves rationale, evidence and distinct sweep timestamps',()=>{
   globalThis.window={AmyAdaptivePlaybook:{context:{frames:{H4:{valid:true,dir:0},H1:{valid:true,dir:-1,guard:3690.36}},narrative:'Narasi utuh',sessions:[],levels:{},weekSource:null},decision:{fresh:true}}};
   const c={valid:true,dir:1,displayDir:1,phase:'Koreksi',directionText:'Break terakhir bullish',detail:'Major LH · LL / Minor HH · HL',reason:'Alasan struktur lengkap',impulse:'displacement',candidates:[{kind:'Low',price:3597.46}],correction:true,rangeEvidence:{historyLimited:true,label:'Checkpoint cocok'}};
-  const v={tf:'M15',dir:1,end:1000,event:{type:'MSS',dir:1,level:3598.68},guard:3592.35,range:{broken:true},context:c,sweeps:[{label:'SSL',price:3592.35,at:900},{label:'BSL',price:3596.66,at:900}]};
+  const v={tf:'M15',dir:1,end:1000,event:{type:'MSS',dir:1,level:3598.68,displacement:true},guard:3592.35,range:{broken:true},context:c,sweeps:[{label:'SSL',price:3592.35,at:900},{label:'BSL',price:3596.66,at:900}]};
   const html=describe(v,null,3603.12,new Set(['lv-structure-reason']));
   for(const token of ['Koreksi','Major LH','H4 Netral','H1 Bearish','Batas H1','3690.36','MSS · displacement','3598.68','Protected Low','3592.35','Kandidat','3597.46','Range ditembus','SSL 3592.35 · BSL 3596.66','Histori awal M15 terbatas','Alasan struktur lengkap','Narasi utuh','Checkpoint cocok'])assert.ok(html.includes(token),token);
   assert.match(html,/id="lv-structure-reason"[^>]* open/);
@@ -161,4 +161,25 @@ test('held priority card loses live claim immediately on stale, conflict, broken
   assert.equal(card(root,'a'),node);assert.equal(node.open,true);assert.doesNotMatch(cls(node,'lv-area-status').textContent,/Prioritas/);
   assert.doesNotMatch(cls(node,'lv-area-explanation').textContent,/Searah konteks/);assert.match(cls(root,'lv-area-context').textContent,/Belum ada prioritas/);
  }
+});
+
+test('area summary shows both timeframes as local observations; priority and stale gates stay unchanged',()=>{
+  const {root,update}=fixture();
+  const z=zone('a',110,113,{dir:-1});
+  const local={scope:'candle',dir:-1,level:105,confirmed:1200,displacement:false,counterGuardNow:true,executionAuthority:false,recent:true,crossM5Available:true,
+    watchAtBreak:{kind:'FVG',dir:-1,lo:110,hi:113,status:'Fresh',formed:900},watchNow:{kind:'FVG',dir:-1,lo:110,hi:113,status:'Fresh',formed:900}};
+  const frames={H4:{valid:true,dir:1},H1:{valid:true,dir:1},M15:{valid:true,dir:1,local:{candle:{...local,confirmed:900}}},M5:{valid:true,dir:1,local:{candle:local}}};
+  const range={lo:80,eq:100,hi:120},ctx={frames};
+  const data=obs([z],100);
+  update(data,[],undefined,ctx,{fresh:true},null,range);
+  const summary=cls(root,'lv-area-context').textContent;
+  assert.match(summary,/M5: Break low candle lokal Bearish 105.00/);
+  assert.match(summary,/belum swing\/MSS/);
+  assert.match(summary,/Area saat break.*FVG Bearish 110.00 – 113.00/);
+  assert.match(summary,/Bukan sinyal entry/);
+  assert.match(summary,/M15: Break/);assert.match(summary,/Area sekarang/);
+  assert.ok(group(root,'priority').hidden);
+  update({...data,fresh:false},[],undefined,ctx,{fresh:false},null,range);
+  assert.doesNotMatch(cls(root,'lv-area-context').textContent,/Area saat break|M5: Break/);
+  assert.equal(cls(root,'lv-area-warning').hidden,false);
 });

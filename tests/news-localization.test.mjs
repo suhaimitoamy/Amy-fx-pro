@@ -267,3 +267,123 @@ test('requested edition never proves language: English ID-edition titles, contra
   assert.equal(runInContext('newsDisplayText(__item)',context),enTitle);
   assert.equal(english.textOriginal,enTitle);assert.equal(english.edition,'id-ID');
 });
+
+
+test('exact visible SM screenshot wording: terse English enters local translation while known Indonesian and mixed headlines stay original',async()=>{
+  // First title is complete; other lines use only visible, complete prefixes of the screenshot.
+  const samples=[
+    ['Russian strike temporarily halts gas flows via Ukraine - Operator','Serangan Rusia menghentikan sementara aliran gas melalui Ukraina - Operator'],
+    ['TREASURY YIELDS EDGE HIGHER AHEAD OF FED MINUTES','Imbal hasil Treasury naik tipis menjelang risalah Fed'],
+    ['CUBA HOLDS STRATEGIC NICKEL AND COBALT RESERVES CRITICAL TO GLOBAL SUPPLY CHAIN','Kuba memiliki cadangan nikel dan kobalt strategis yang penting bagi rantai pasokan global'],
+    ['GOOGLE GEMINI CODE THEFT RAISES FEARS OF MAJOR AI SECURITY BREACH','Pencurian kode Google Gemini menimbulkan kekhawatiran akan pelanggaran besar keamanan AI']
+  ];
+  let calls=0;
+  const client={engine:'android',available:async()=> 'available',create:async()=>{},translate:async text=>{calls++;return samples.find(([source])=>source===text)?.[1];}};
+  const t=new LocalNewsTranslator({scope:{},storage:storage(),client,clock:()=>now});
+  await t.enable();
+  for(const [source,id] of samples){
+    const item={source:'SM_News_24h',textOriginal:source,time:new Date(now).toISOString()};
+    assert.equal(originalNewsLanguage(item),'en',source);
+    assert.equal(translationEligible(item),true,source);
+    assert.equal(feedTranslation({...item,feedText:id})?.text,id);
+    assert.equal((await t.translate(item))?.text,id);
+    assert.equal(item.textOriginal,source);
+    assert.equal(translationEligible({...item,source:'biquote',edition:'id-ID'}),true);
+    assert.equal(translationEligible({...item,textOriginal:id}),false);
+  }
+  assert.equal(calls,samples.length);
+  assert.equal(translationEligible({source:'SM_News_24h',textOriginal:'Yield Treasury naik tipis menjelang risalah Fed'}),false);
+  assert.equal(translationEligible({source:'SM_News_24h',language:'en',textOriginal:'Gold rises dan harga emas naik'}),false);
+  assert.equal(translationEligible({source:'SM_News_24h',textOriginal:'Treasury, Fed, Google Gemini'}),false);
+  assert.equal(translationEligible({source:'SM_News_24h',textOriginal:'XAU/USD +0.3%'}),false);
+  assert.equal(translationEligible({source:'SM_News_24h',textOriginal:'Gold rises after Ukraine, harga emas naik'}),false);
+  assert.equal(validateDirectTranslation(samples[0][0],samples[0][1].replace('Rusia','Ukraina').replace('melalui Ukraina','melalui Rusia')),null);
+  assert.equal(validateDirectTranslation(samples[1][0],samples[1][1].replace('naik','turun')),null);
+  assert.equal(validateDirectTranslation('TREASURY YIELDS EDGE HIGHER +0.2%','Imbal hasil Treasury naik tipis -0.2%'),null);
+  assert.equal(validateDirectTranslation(samples[3][0],samples[3][1].replace('Google Gemini','Google')),null);
+});
+
+test('choosing Indonesia reuses only an already downloaded native model and keeps original toggle',async()=>{
+  let creates=0;
+  const store=storage();
+  const downloaded=new LocalNewsTranslator({scope:{},storage:store,client:{engine:'android',available:async()=> 'available',create:async()=>{creates++;}}});
+  await downloaded.initialize();
+  assert.equal(creates,0);
+  assert.equal(await downloaded.preferIndonesia(),true);
+  assert.equal(creates,1);assert.equal(downloaded.preference.enabled,true);
+  downloaded.setPreference({original:true});
+  const restarted=new LocalNewsTranslator({scope:{},storage:store,client:{engine:'android',available:async()=> 'available',create:async()=>{creates++;}}});
+  await restarted.initialize();assert.equal(creates,1);
+  assert.equal(await restarted.preferIndonesia(),true);assert.equal(creates,2);
+  const missing=new LocalNewsTranslator({scope:{},storage:storage(),client:{engine:'android',available:async()=> 'downloadable',create:async()=>{creates++;}}});
+  assert.equal(await missing.preferIndonesia(),false);assert.equal(creates,2);
+  assert.equal(missing.preference.enabled,false);
+  const browser=new LocalNewsTranslator({scope:{},storage:storage(),client:{engine:'browser',available:async()=> 'available',create:async()=>{creates++;}}});
+  assert.equal(await browser.preferIndonesia(),false);assert.equal(creates,2);
+});
+
+test('a temporary translation failure gets one delayed retry, but rejected quality never silently retries',async()=>{
+  let clock=now,attempts=0;
+  const t=new LocalNewsTranslator({scope:{},storage:storage(),clock:()=>clock,client:{engine:'android',create:async()=>{},translate:async()=>{if(++attempts===1)throw Error('Model belum siap');return 'Emas naik karena CPI mencapai +0.3% dan USD melemah';}}});
+  await t.enable();
+  assert.equal(await t.translate(example),null);await Promise.resolve();
+  assert.equal(await t.translate(example),null);assert.equal(attempts,1);
+  clock+=60_000;
+  assert.equal((await t.translate(example)).text,'Emas naik karena CPI mencapai +0.3% dan USD melemah');
+  assert.equal(attempts,2);
+  let bad=0;
+  const broken=new LocalNewsTranslator({scope:{},storage:storage(),clock:()=>clock,client:{engine:'android',create:async()=>{},translate:async()=>{bad++;return 'Emas turun karena CPI mencapai +0.3% dan USD melemah';}}});
+  await broken.enable();assert.equal(await broken.translate(example),null);
+  const count=bad;clock+=120_000;await Promise.resolve();
+  assert.equal(await broken.translate(example),null);assert.equal(bad,count);
+});
+
+test('news entry renders English fallback honestly and original preference disables fallback status',async()=>{
+  const item={source:'SM_News_24h',id:'plain-en',text:'Russian strike temporarily halts gas flows via Ukraine - Operator',textOriginal:'Russian strike temporarily halts gas flows via Ukraine - Operator',time:new Date(now).toISOString(),relevant:true,impact:'high'};
+  const els=new Map(),getElementById=id=>{if(!els.has(id))els.set(id,{innerHTML:'',hidden:false});return els.get(id)};
+  const translator=new LocalNewsTranslator({scope:{},storage:storage(),clock:()=>now});
+  const context=createContext({window:{},document:{querySelector(){return null},addEventListener(){},getElementById,querySelectorAll(){return[]}},Date,
+    __model:model,__sources:sourceModule,__translation:{feedTranslation,originalNewsLanguage},__item:item,__translator:translator});
+  runInContext(fs.readFileSync(new URL('../app/src/main/assets/apps/market-intel/app.js',import.meta.url),'utf8'),context);
+  runInContext("model=__model;newsSources=__sources;translationTools=__translation;newsTranslator=__translator;currentNewsSource='sm';currentNewsFilter='all';today=model.dayKey(Date.now());smNewsItems=[__item];renderNews()",context);
+  assert.match(getElementById('news-list').innerHTML,/Russian strike/);
+  assert.match(getElementById('news-list').innerHTML,/Terjemahan perangkat belum tersedia/);
+  assert.match(runInContext('storySheet(__item)',context),/Terjemahan perangkat belum tersedia/);
+  translator.setPreference({original:true});
+  runInContext('renderNews()',context);
+  assert.doesNotMatch(getElementById('news-list').innerHTML,/Terjemahan perangkat belum tersedia/);
+  assert.match(getElementById('news-list').innerHTML,/Russian strike/);
+});
+
+
+test('older stored translations are revalidated and polished without replacing the source',()=>{
+  const store=storage();
+  const original='I feel strongly that the government will act';
+  const item={source:'SM_News_24h',textOriginal:original};
+  store.setItem(TRANSLATION_KEY,JSON.stringify([{key:JSON.stringify([3,'android',item.source,'','','',original]),text:'Saya merasa kuat bahwa pemerintah akan bertindak',engine:'android',at:now}]));
+  const t=new LocalNewsTranslator({scope:{},storage:store,clock:()=>now});
+  assert.equal(t.cached(item)?.text,'Saya sangat yakin bahwa pemerintah akan bertindak');
+  assert.equal(item.textOriginal,original);
+  store.setItem(TRANSLATION_KEY,JSON.stringify([{key:JSON.stringify([3,'android',item.source,'','','',original]),text:'The government will act dan',engine:'android',at:now}]));
+  assert.equal(new LocalNewsTranslator({scope:{},storage:store,clock:()=>now}).cached(item),null);
+});
+
+
+test('cached output from an older validator cannot attach a quantity to the wrong subject or change a route',()=>{
+  const store=storage();
+  const cases=[
+    ['Russian strike temporarily halts gas flows via Ukraine - Operator','Serangan Rusia menghentikan sementara aliran gas dari Ukraina - Operator'],
+    ['Russian strike temporarily halts gas flows via Ukraine - Operator','Serangan terhadap Rusia menghentikan sementara aliran gas melalui Ukraina - Operator'],
+    ['US halts gas flows via UK','Inggris menghentikan aliran gas melalui AS'],
+    ['China halts gas flows via Germany','Jerman menghentikan aliran gas melalui Tiongkok'],
+    ['US imports rise while exports fall','Ekspor AS naik sementara impor turun'],
+    ['GOOGLE GEMINI CODE THEFT RAISES FEARS OF MAJOR AI SECURITY BREACH','Pencurian kode Google Gemini menimbulkan kekhawatiran akan pelanggaran besar keamanan TI'],
+    ['Gold rises 2% while oil falls 1%','Emas naik sementara minyak turun 2% dan 1%']
+  ];
+  for(const [original,bad] of cases){
+    const item={source:'SM_News_24h',textOriginal:original};
+    store.setItem(TRANSLATION_KEY,JSON.stringify([{key:JSON.stringify([3,'android',item.source,'','','',original]),text:bad,engine:'android',at:now}]));
+    assert.equal(new LocalNewsTranslator({scope:{},storage:store,clock:()=>now}).cached(item),null,original);
+    assert.equal(feedTranslation({...item,feedText:bad}),null,original);
+  }
+});

@@ -12,7 +12,7 @@ test('new OB records actual internal pivot and same close descriptive evidence w
  for(const d of [null,{}, {type:'MSS',displacement:false},{type:'Break',displacement:null},{level:106,from:0}]){
   const f=fixture(d),z=f.zones[0];assert.equal(f.zones.length,1);assert.deepEqual([z.kind,z.dir,z.lo,z.hi,z.origin,z.formed,z.status],['OB',1,98,104,1800,3600,'Fresh']);
   assert.equal(z.obBreak.pivotLevel,105);assert.equal(z.obBreak.descriptive?.matched,d?d.level!==106:undefined);
-  assert.match(orderBlockEvidenceLabel(z),d?.level===106?/Event struktur terpisah/:d?/OB dari (BOS|MSS|Break) M15/:/break pivot internal/);
+  assert.match(orderBlockEvidenceLabel(z),d?.level===106?/Event struktur terpisah/:d?.type==='MSS'&&d.displacement!==true?/OB dari Break protected \(MSS belum kuat\) M15.*tanpa displacement kuat/:d?/OB dari (BOS|MSS|Break) M15/:/break pivot internal/);
  }
 });
 test('old or deduplicated area never receives retroactive evidence; wick alone forms no OB',()=>{

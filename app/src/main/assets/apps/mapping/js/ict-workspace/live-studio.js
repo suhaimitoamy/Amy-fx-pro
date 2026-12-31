@@ -1,5 +1,5 @@
 import {anchoredViewport} from './chart-view.js';
-import {observationVisit,zoneDirectionLabel,orderBlockEvidenceLabel} from './market-observation.js';
+import {observationVisit,zoneDirectionLabel,orderBlockEvidenceLabel,structureEventLabel,projectZoneStates} from './market-observation.js';
 import {LiveFrames,paintStructure,zoneKey,side,price,edgeName} from './live-structure.js';
 import {resolveSyncedProfileAccount} from './lot-calculator.js';
 import {isGoldMarketOpen} from './ict-presentation.js';
@@ -34,6 +34,29 @@ const localTime=t=>new Date(t*1000).toLocaleString('id-ID',{timeZone:'Asia/Makas
 const row=(name,value)=>`<div class="lv-row"><span>${name}</span><strong>${value}</strong></div>`;
 const pill=(dir,label)=>`<span class="lv-tone" data-dir="${dir}">${label}</span>`;
 const band=z=>price(z.lo)+' – '+price(z.hi);
+
+const localBreakLabel=e=>e.scope==='swing'?'Break swing minor':'Break '+(e.dir>0?'high':'low')+' candle lokal';
+const localImpulseLabel=e=>e.displacement===true?'displacement':e.displacement===false?'tanpa displacement kuat':'impuls belum terukur';
+const zoneText=z=>z.kind+' '+side(z.dir)+' '+band(z)+' ('+z.status+'; terbentuk '+localTime(z.formed)+')';
+function localBreakText(tf,context,fresh,summary=false){
+  if(!context?.local||!context.valid)return '';
+  const swing=context.local.swing,candle=context.local.candle;
+  const events=[swing,candle].filter(e=>e&&(summary?e.recent:e.scope==='swing'||e.recent));
+  return events.map(e=>{
+    const confirmedMss=context.event?.type==='MSS'&&context.event.displacement===true&&context.event.confirmed===e.confirmed&&context.event.level===e.level;
+    const scope=e.scope==='candle'?' · belum swing/MSS':confirmedMss?' · sesuai MSS struktural':' · belum konfirmasi MSS';
+    const returned=e.closedBackAt?' · close kembali melewati level '+price(e.closedBackPrice)+' ('+localTime(e.closedBackAt)+')':'';
+    const counter=e.counterMajorNow||e.counterParentNow?' · kini berlawanan struktur besar':e.counterGuardNow?' · kini berlawanan arah internal terlindungi':'';
+    // Historical area and current area use distinct time cutoffs and labels.
+    const historical=e.watchAtBreak?' · Area saat break (histori tersedia): '+zoneText(e.watchAtBreak):'';
+    const same=e.watchNow&&e.watchAtBreak&&e.watchNow.formed===e.watchAtBreak.formed&&e.watchNow.lo===e.watchAtBreak.lo&&e.watchNow.hi===e.watchAtBreak.hi&&e.watchNow.kind===e.watchAtBreak.kind;
+    const eventState=fresh&&e.eventZoneNow&&e.eventZoneNow.status!==e.watchAtBreak?.status?' · Area saat break kini '+e.eventZoneNow.status:'';
+    const current=fresh&&e.watchNow?' · Area sekarang (pantau saja): '+(same?'zona sama · '+e.watchNow.status:zoneText(e.watchNow))+(e.watchRangeNow?'; '+e.watchRangeNow:''):'';
+    const cross=tf==='M15'&&!e.crossM5Available?' · M5 belum diperiksa':'';
+    return (fresh?'':'Referensi candle · ')+tf+': '+localBreakLabel(e)+' '+side(e.dir)+' '+price(e.level)+' · '+localTime(e.confirmed)+
+      ' · '+localImpulseLabel(e)+scope+returned+counter+historical+eventState+current+cross+'. Bukan sinyal entry.';
+  }).join(' ');
+}
 
 // UI-only gate: keep the observation history independent of automatic navigation.
 export function autoM5Transition(previous,obs,{tickAt,livePrice,nowMs,visible=true,marketOpen=true}={}){
@@ -206,7 +229,8 @@ export function createAreaChecksRenderer(el,focusM5,autoControl){
     const base='H4 '+name(h4)+(h4?.historyEvidence?.directionProvisional?' sementara':'')+'; H1 '+name(h1)+(h1?.historyEvidence?.directionProvisional?' sementara':'')+'.';
     const position=!range||range.broken||!Number.isFinite(range.eq)||!Number.isFinite(obs.price)?'Range M15 belum aktif.':
       obs.price<range.lo||obs.price>range.hi?'Harga di luar range M15.':obs.price<range.eq?'Harga di Discount M15.':obs.price>range.eq?'Harga di Premium M15.':'Harga di EQ M15.';
-    return base+' '+position+' '+(ranking.primary.length?'Prioritas pengamatan mengikuti arah dan lokasi range.':'Belum ada prioritas: '+ranking.reason+'.');
+    const local=['M15','M5'].map(tf=>localBreakText(tf,context?.frames?.[tf],true,true)).filter(Boolean).join(' ');
+    return base+' '+position+' '+(ranking.primary.length?'Prioritas pengamatan mengikuti arah dan lokasi range.':'Belum ada prioritas: '+ranking.reason+'.')+(local?' '+local:'');
   }
   function draw(obs,lines,rangeEvidence,context,decision,visit,range){
     el.hidden=!obs&&!autoControl;
@@ -224,7 +248,7 @@ export function createAreaChecksRenderer(el,focusM5,autoControl){
     const label=!obs.fresh?'Observasi M5 tertunda':visit?.active?'Observasi M5 aktif':visit?.started?'Observasi M5 selesai':'Menunggu sentuhan';
     const last=visit?.active&&obs.fresh?visit.events?.at(-1):null;
     const simultaneous=last&&visit.events.filter(e=>e.time===last.time).length>1;
-    setText(status,label+(last?(simultaneous?' · Beberapa reaksi pada satu candle':' · '+last.type+' '+side(last.dir)+' '+price(last.level)) :''));
+    setText(status,label+(last?(simultaneous?' · Beberapa reaksi pada satu candle':' · '+structureEventLabel(last)+' '+side(last.dir)+' '+price(last.level)) :''));
   }
   // Preserve the pointer target for disclosure controls and M5 as live quotes update.
   el.addEventListener('pointerdown',()=>{clearTimeout(releaseTimer);pressing=true;});
@@ -279,10 +303,19 @@ export function describe(v,selected,quote,openDetails=new Set()){
   }
   if(!c.valid||s?.decision?.fresh===false)html+=`<div class="lv-area-warning">${s?.decision?.code==='CLOSED'?'Pasar tutup · struktur referensi.':'Data belum valid / tertunda · '+c.reason}</div>`;
   if(c.correction&&tf==='M15'&&Number.isFinite(context?.frames?.H1?.guard))html+=row('Batas H1',price(context.frames.H1.guard));
-  if(e)html+=row(e.type+' · '+c.impulse,price(e.level));
-  if(Number.isFinite(v.guard))html+=row(dir>0?'Protected Low':'Protected High',price(v.guard));
+  const lower=['M15','M5'].includes(tf);
+  const eventType=structureEventLabel(e);
+  if(lower&&c.majorStructure){
+    const major=c.majorStructure;
+    html+=row('Arah struktur mayor',major.dir?side(major.dir):'Belum terbentuk');
+    if(Number.isFinite(major.guard))html+=row(major.dir>0?'Protected Low mayor':'Protected High mayor',price(major.guard));
+  }
+  if(e)html+=row((lower?'Internal · ':'')+eventType+' · '+c.impulse,price(e.level)+(Number.isFinite(e.confirmed)?' · '+localTime(e.confirmed):''));
+  if(Number.isFinite(v.guard))html+=row((dir>0?'Protected Low':'Protected High')+(lower?' internal':''),price(v.guard));
+  const local=localBreakText(tf,c,c.valid&&s?.decision?.fresh!==false);
+  if(lower&&local)html+='<p class="lv-note">'+local+'</p>';
   if(c.candidates.length)html+=row('Kandidat',c.candidates.map(p=>p.kind+' '+price(p.price)).join(' · '));
-  if(c.ote)html+=row('OTE '+tf,c.ote.map(price).join(' – '));
+  if(c.ote)html+=row('OTE range '+tf,c.ote.map(price).join(' – '));
   if(c.rangeEvidence?.historyLimited)html+=`<small class="lv-note">Histori awal ${tf} terbatas</small>`;
   if(!r || r.broken)html+=`<p class="lv-wait">${r?'Range ditembus · tunggu swing baru':'Range belum terbentuk · tunggu swing baru'}</p>`;
   else {
@@ -291,8 +324,9 @@ export function describe(v,selected,quote,openDetails=new Set()){
       row(area+' · '+pct.toFixed(0)+'%','EQ '+price(r.eq))+row('ERL · '+edgeName(r.low),price(r.lo));
     if(v.dol&&c.valid&&s?.decision?.fresh)html+=row(c.rangeEvidence?.status==='provisional'?'Potensi DOL · range sementara':'Potensi DOL',v.dol.name+' · '+price(v.dol.price));
     html+=`<h3>IRL · Zona di dalam range</h3>`;
-    if(!v.zones.length)html+='<p>Belum ada OB, FVG, BB atau IFVG di dalam range ini.</p>';
-    const groups=groupDisplayZones(v.zones,quote,selected);
+    const visibleZones=projectZoneStates(v.zones,c.zoneStates);
+    if(!visibleZones.length)html+='<p>Belum ada OB, FVG, BB atau IFVG di dalam range ini.</p>';
+    const groups=groupDisplayZones(visibleZones,quote,selected);
     const renderZone=z=>{
       const on=zoneKey(z)===selected;
       let out=`<button type="button" class="lv-zone" data-zone="${zoneKey(z)}" aria-pressed="${on}">
@@ -317,7 +351,7 @@ export function describe(v,selected,quote,openDetails=new Set()){
     if(sweeps.length===2&&sweeps[0].at===sweeps[1].at)html+=`<h3>Sweep terakhir</h3>${row(localTime(sweeps[0].at),sweeps.map(p=>p.label+' '+price(p.price)).join(' · '))}`;
     else html+='<h3>Sweep terakhir</h3>'+sweeps.map(p=>row(p.label+' · '+price(p.price),localTime(p.at))).join('');
   }
-  html+=detailed('lv-structure-reason','Rincian struktur',`<p>${c.reason}</p>${e?`<p>Break terakhir · ${e.type} · ${side(e.dir)} · ${price(e.level)}</p>`:''}${context?.narrative?`<p>${context.narrative}</p>`:''}${c.rangeEvidence?`<p>${c.rangeEvidence.label}</p>`:''}${r?.broken?'<p>Range ditembus oleh penutupan candle. Menunggu pasangan swing mayor baru.</p>':''}`);
+  html+=detailed('lv-structure-reason','Rincian struktur',`<p>${c.reason}</p>${e?`<p>Break terakhir · ${eventType} · ${side(e.dir)} · ${price(e.level)}</p>`:''}${lower&&c.majorStructure?.event?`<p>Break mayor terakhir · ${side(c.majorStructure.event.dir)} · ${price(c.majorStructure.event.level)} · ${localTime(c.majorStructure.event.confirmed)}</p>`:''}${context?.narrative?`<p>${context.narrative}</p>`:''}${c.rangeEvidence?`<p>${c.rangeEvidence.label}</p>`:''}${r?.broken?'<p>Range ditembus oleh penutupan candle. Menunggu pasangan swing mayor baru.</p>':''}`);
   return html+`<small>Penutupan terakhir · ${localTime(v.end)}</small>`;
 }
 

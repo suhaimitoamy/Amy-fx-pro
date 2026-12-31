@@ -1,6 +1,7 @@
 import {ReplayFrame,periods} from '../../../academy/trading-practice/assets/js/replay-structure.js';
 import {isGoldHoliday,closedHour} from '../../../shared/market-time.js';
 import {normalize} from './engine.js';
+import {structureEventLabel,projectZoneStates} from './market-observation.js';
 
 function combine(group){
   return {...(group.every(b=>Number.isFinite(b.volume))?{volume:group.reduce((s,b)=>s+b.volume,0)}:{}),time:group[0].time,open:group[0].open,close:group.at(-1).close,
@@ -169,9 +170,9 @@ export function paintStructure(v,hits,selected,{ctx,y,leftAt,line,label,plotBott
   }
   if(layers.idm && !inTrade) for(const p of v.minor.slice(0,3)) line(p.price,p.label+' minor',neutral,p.time,null,true);
   const e=v.event;
-  if(layers.structure && e && !inTrade) line(e.level,e.type+' '+v.tf+(e.displacement?' · D':''),color(e.dir),e.from,e.time);
+  if(layers.structure && e && !inTrade) line(e.level,structureEventLabel(e)+' '+v.tf+(e.displacement?' · D':''),color(e.dir),e.from,e.time);
   const observed=map?.observation?.fresh&&['M15','M5'].includes(v.tf)&&layers.poi?map.observation.nearby:[];
-  const zones=[...observed,...v.zones.filter(z=>!(map?.observation&&v.tf==='M15'&&['OB','FVG'].includes(z.kind))&&!observed.some(o=>zoneKey(o)===zoneKey(z)))].filter(z=>['IFVG','BB'].includes(z.kind)?layers.inverse:layers.poi);
+  const zones=[...observed,...projectZoneStates(v.zones,v.context?.zoneStates).filter(z=>!(map?.observation&&v.tf==='M15'&&['OB','FVG'].includes(z.kind))&&!observed.some(o=>zoneKey(o)===zoneKey(z)))].filter(z=>['IFVG','BB'].includes(z.kind)?layers.inverse:layers.poi);
   const picked=zones.find(z=>zoneKey(z)===selected);
   const shown=zones.filter(z=>z.status!=='Termitigasi' && z!==picked &&
     y(z.lo)>=0 && y(z.hi)<=plotBottom).slice(0,inTrade?0:2).reverse();

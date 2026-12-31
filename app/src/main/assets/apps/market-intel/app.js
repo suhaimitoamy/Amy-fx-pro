@@ -317,7 +317,7 @@ function renderLock() {
   if (ev) {
     const title = lock.locked ? 'News Lock' : 'Menjelang rilis';
     const caption = currentTab !== 'calendar' && lock.minsUntil > 0
-      ? `${escapeHtml(ev.title)} dalam ${lock.minsUntil} menit` : lockRange(ev);
+      ? `${escapeHtml(model.calendarTitle(ev))} dalam ${lock.minsUntil} menit` : lockRange(ev);
     row = `<button class="mi-lock" ${attr('event', ev.id)}>${icon(lock.locked ? 'lock' : 'clock')}<span><b>${title}</b> · ${caption}${isCalendarLive ? '' : ' · Tentatif'}</span>${icon('next')}</button>`;
   } else if (!isCalendarLive && !calendarPending) {
     row = `<button class="mi-lock" ${attr('agenda')}>${icon('clock')}<span>Jadwal belum terverifikasi</span>${icon('next')}</button>`;
@@ -345,7 +345,16 @@ function retainCalendarPreliminary(news = latestNewsItems, now = Date.now()) {
   saveCalendarToCache(calendarEvents, calendarAt);
 }
 
-function calendarGrid(ev, now = Date.now()) {
+function calendarRenderRecord() {
+  return intel?.readBiquoteCalendar?.(localStorage);
+}
+
+function calendarRenderEvent(ev, now, record) {
+  return model.calendarDisplayEvent(ev, now, isCalendarLive, record, intel?.calendarVerified);
+}
+
+function calendarGrid(ev, now = Date.now(), record = calendarRenderRecord()) {
+  ev = calendarRenderEvent(ev, now, record);
   const actual = resolveCalendarActual(ev, now);
   const label = actual.preliminary ? 'Actual <small>(SM News)</small>' : 'Actual';
   const rendered = actual.value ? (actual.preliminary ? escapeHtml(actual.value) : escapeHtml(ev.actual)) : '—';
@@ -356,32 +365,38 @@ function calendarGrid(ev, now = Date.now()) {
   </span>`;
 }
 
-function agendaRow(ev) {
+function missingCalendarActual(ev, now, record) {
+  return model.calendarMissingActualLabel(ev, now, isCalendarLive, record, intel?.calendarVerified);
+}
+
+function agendaRow(ev, record = calendarRenderRecord()) {
   const now = Date.now();
+  ev = calendarRenderEvent(ev, now, record);
   const due = Date.parse(ev.date) <= now;
   const actual = due ? resolveCalendarActual(ev, now) : { value: '', preliminary: false };
   const result = due
     ? actual.value
       ? ' · ' + escapeHtml(actual.value) + (actual.preliminary ? ' (SM News)' : '')
-      : ' · Hasil belum tersedia'
+      : ' · ' + escapeHtml(missingCalendarActual(ev, now, record))
     : '';
   return `<button class="mi-row" ${attr('event', ev.id)}><span class="mi-tile">${icon('calendar')}</span>
-    <span class="mi-grow"><b>${escapeHtml(ev.title)}</b><small><i class="mi-dot ${escapeHtml(ev.impact)}"></i>${escapeHtml(ev.country)} · ${labelImpact(ev)}${result}</small></span>
+    <span class="mi-grow"><b>${escapeHtml(model.calendarTitle(ev))}</b><small><i class="mi-dot ${escapeHtml(ev.impact)}"></i>${escapeHtml(ev.country)} · ${labelImpact(ev)}${result}</small></span>
     <b>${ev.timeMode&&ev.timeMode!=='exact'?'Tentatif':model.wita(Date.parse(ev.date))}</b>${icon('next')}</button>`;
 }
 
-function calendarHero(ev, now) {
+function calendarHero(ev, now, record = calendarRenderRecord()) {
   if (!ev) return '';
+  ev = calendarRenderEvent(ev, now, record);
   const ts = Date.parse(ev.date);
   const scheduled = isCalendarLive && ts > now && (!ev.timeMode||ev.timeMode==='exact');
   const actual = resolveCalendarActual(ev, now);
   const wait = !scheduled && !actual.value;
   return `<button class="mi-hero mi-agenda" ${attr('event', ev.id)}>${artwork('watch')}
     <span class="mi-kicker">${escapeHtml(ev.country)} &nbsp;/&nbsp; Dampak ${labelImpact(ev)}${!isCalendarLive?' · Tersimpan':ev.source === 'telegram_news_feed'||ev.timeMode&&ev.timeMode!=='exact' ? ' · Tentatif' : ''}</span>
-    <strong class="mi-title">${escapeHtml(ev.title)}</strong>
-    <span class="mi-count"><strong ${scheduled ? `data-count="${ts}"` : ''}>${!isCalendarLive?'Jadwal belum terverifikasi':ev.timeMode&&ev.timeMode!=='exact'?'Jadwal tentatif':scheduled ? model.countdown(ev.date, now) : wait ? (now - ts > 60 * minute ? 'Belum tersedia' : 'Menunggu hasil') : actual.preliminary ? 'Laporan awal · SM News' : 'Dirilis'}</strong>
+    <strong class="mi-title">${escapeHtml(model.calendarTitle(ev))}</strong>
+    <span class="mi-count"><strong ${scheduled ? `data-count="${ts}"` : ''}>${!isCalendarLive?'Jadwal belum terverifikasi':ev.timeMode&&ev.timeMode!=='exact'?'Jadwal tentatif':scheduled ? model.countdown(ev.date, now) : wait ? escapeHtml(missingCalendarActual(ev, now, record)) : actual.preliminary ? 'Laporan awal · SM News' : 'Dirilis'}</strong>
     <span>${icon('clock')} ${ev.timeMode&&ev.timeMode!=='exact'?'Jam belum pasti':model.wita(ts)+' WITA'}</span></span>
-    ${calendarGrid(ev, now)}</button>`;
+    ${calendarGrid(ev, now, record)}</button>`;
 }
 
 function dayTitle(key) {
@@ -391,8 +406,9 @@ function dayTitle(key) {
 function renderCalendar() {
   const now = Date.now();
   const type = currentCalendarFilter;
+  const record = calendarRenderRecord();
   const filtered = calendarEvents.filter(ev => model.dayKey(Date.parse(ev.date)) === selectedDay &&
-    (type === 'all' || (type === 'gold' ? ev.country === 'USD' && ['high','medium'].includes(ev.impact) : ev.impact === type)));
+    (type === 'all' || (type === 'gold' ? ev.country === 'USD' && ['high','medium'].includes(ev.impact) : ev.impact === type))).map(ev => calendarRenderEvent(ev, now, record));
   filtered.sort((a,b) => (new Date(a.date).getTime() || 0) - (new Date(b.date).getTime() || 0));
   const upcoming = filtered.filter(ev => Date.parse(ev.date) > now);
   const past = filtered.filter(ev => Date.parse(ev.date) <= now);
@@ -401,15 +417,15 @@ function renderCalendar() {
   const next = calendarEvents.find(ev => model.dayKey(Date.parse(ev.date)) > selectedDay &&
     (type === 'gold' ? ev.country === 'USD' && ['medium','high'].includes(ev.impact) : type === 'all' || type === ev.impact));
   const retry = !isCalendarLive && !calendarPending ? `<div class="mi-warn">${calendarEvents.length ? 'Jadwal tentatif atau tersimpan.' : 'Kalender belum tersedia.'}
-    <button type="button" class="cal-retry-btn" onclick="loadCalendar()">Coba Lagi</button></div>` : '';
-  byId('panel-calendar').innerHTML = `${calendarHero(hero, now)}
+    <button type="button" class="cal-retry-btn" onclick="loadCalendar(true)">Coba Lagi</button></div>` : '';
+  byId('panel-calendar').innerHTML = `${calendarHero(hero, now, record)}
     <div class="mi-day"><button ${attr('day', selectedDay - 1)} aria-label="Hari sebelumnya">${icon('back')}</button>
     <button ${attr('dates')}>${dayTitle(selectedDay)} ${icon('down')}</button>
     <button ${attr('day', selectedDay + 1)} aria-label="Hari berikutnya">${icon('arrow')}</button></div>
     ${filters('cal-filter', type, [['gold','Fokus Gold'], ['high','Tinggi'], ['all','Semua']], 'sliders', 'Filter dampak')}
     ${retry}<div class="mi-sub"><h2>Agenda ${type === 'gold' ? 'USD' : type === 'medium' ? 'sedang' : 'ekonomi'}</h2>${syncBadge(calendarAt, isCalendarLive)}</div>
-    ${upcoming.map(agendaRow).join('') || (!past.length ? empty(calendarPending ? 'Memuat agenda…' : !calendarEvents.length ? 'Coba lagi saat koneksi tersedia.' : 'Tidak ada agenda di filter ini.') : '')}
-    ${past.length ? `<details id="mi-past" ${showHistory || !upcoming.length || past.some(ev=>now-Date.parse(ev.date)<86400000) ? 'open' : ''}><summary>Sudah lewat · ${past.length}</summary>${past.slice().reverse().map(agendaRow).join('')}</details>` : ''}
+    ${upcoming.map(ev => agendaRow(ev, record)).join('') || (!past.length ? empty(calendarPending ? 'Memuat agenda…' : !calendarEvents.length ? 'Coba lagi saat koneksi tersedia.' : 'Tidak ada agenda di filter ini.') : '')}
+    ${past.length ? `<details id="mi-past" ${showHistory || !upcoming.length || past.some(ev=>now-Date.parse(ev.date)<86400000) ? 'open' : ''}><summary>Sudah lewat · ${past.length}</summary>${past.slice().reverse().map(ev => agendaRow(ev, record)).join('')}</details>` : ''}
     ${!upcoming.length && next ? `<button class="mi-link" ${attr('day',model.dayKey(Date.parse(next.date)))}>Agenda berikutnya · ${model.dayLabel(Date.parse(next.date))} ${icon('arrow')}</button>` : ''}`;
   byId('mi-past')?.addEventListener('toggle', e => { if (e.target.isConnected) showHistory = e.target.open; });
 }
@@ -497,7 +513,7 @@ function renderCompass() {
       <span class="mi-grow"><b>${factorInfo[f.key][0]}</b><small>${rows.map(r=>escapeHtml(r.label+' '+r.state)).join('<br>')||'Belum tersedia'}</small></span>
       <b>${rows.map(r=>escapeHtml(r.value)).join(' / ')||'—'}</b><span class="mi-pill missing">${rows.length?'Referensi':'Belum ada'}</span>${icon('next')}</button>`;
     }).join('')}
-    ${release ? `<button class="mi-row" ${attr('event', release.ev.id)}><span class="mi-grow"><b>${escapeHtml(release.ev.title)}</b><small>Rilis USD · ${escapeHtml(release.ev.actual)}</small></span>${effect(release.evalRes.direction, true)}${icon('next')}</button>` : ''}
+    ${release ? `<button class="mi-row" ${attr('event', release.ev.id)}><span class="mi-grow"><b>${escapeHtml(model.calendarTitle(release.ev))}</b><small>Rilis USD · ${escapeHtml(release.ev.actual)}</small></span>${effect(release.evalRes.direction, true)}${icon('next')}</button>` : ''}
     <a class="mi-map" aria-label="Mapping XAU/USD" href="../mapping/index.html">${icon('chart')}<span class="mi-grow"><b>Mapping M15</b><small>${alignment}</small></span>${cta('Buka chart')}</a>
     </div>`;
 }
@@ -536,14 +552,16 @@ function basisSheet() {
     ${detailLine('Faktor aktif', k.activeFactorCount)}
     <h4>Bobot dan pengaruh</h4>
     ${k.factors.map(f => detailLine(factorInfo[f.key][0], f.weight ? `${f.weight} × ${f.direction}` : 'Tidak dihitung')).join('')}
-    ${k.primaryReleased ? detailLine(k.primaryReleased.ev.title, `${k.primaryReleased.ev.impact === 'high' ? 30 : 18} × ${k.primaryReleased.evalRes.direction}`) : ''}
+    ${k.primaryReleased ? detailLine(model.calendarTitle(k.primaryReleased.ev), `${k.primaryReleased.ev.impact === 'high' ? 30 : 18} × ${k.primaryReleased.evalRes.direction}`) : ''}
     <p>Harga DXY dan logam hanya referensi indikatif; data US10Y adalah observasi harian. VIX belum tersedia. Tidak ada skor arah sampai setidaknya dua faktor terbukti layak dihitung.</p>
     <p>Satu rilis USD prioritas dari hari perdagangan New York dapat ikut dihitung. Berita dan laporan awal tidak masuk skor.</p>
     ${primary('compass','Kembali ke Kompas')}`;
 }
 
 function eventSheet(ev) {
-  const now = Date.now(), ts = Date.parse(ev.date);
+  const now = Date.now(), record = calendarRenderRecord();
+  ev = calendarRenderEvent(ev, now, record);
+  const ts = Date.parse(ev.date);
   const due = ts <= now;
   const actual = due ? resolveCalendarActual(ev, now) : { value: '', preliminary: false, item: null };
   const released = due && Boolean(actual.value);
@@ -554,11 +572,11 @@ function eventSheet(ev) {
   const status = released
     ? (actual.preliminary ? `${diff ? diff + ' · ' : ''}Laporan awal SM News` : diff || 'Actual tersedia')
     : due
-      ? (now - ts > 60 * minute ? 'Hasil belum tersedia' : 'Menunggu data kalender')
+      ? missingCalendarActual(ev, now, record)
       : ev.timeMode&&ev.timeMode!=='exact'?'Jadwal tentatif':model.countdown(ev.date, now);
-  return `<h3>${escapeHtml(ev.title)}</h3>
+  return `<h3>${escapeHtml(model.calendarTitle(ev))}</h3>
     <p>${icon('clock')} ${ev.timeMode&&ev.timeMode!=='exact'?model.dayLabel(ts)+' · Jam belum pasti':dateLine(ev.date)} · Dampak ${labelImpact(ev)}</p>
-    <div class="mi-box">${calendarGrid(ev, now)}<div class="mi-result" ${due||ev.timeMode&&ev.timeMode!=='exact' ? '' : `data-count="${ts}"`}>${escapeHtml(status)}</div></div>
+    <div class="mi-box">${calendarGrid(ev, now, record)}<div class="mi-result" ${due||ev.timeMode&&ev.timeMode!=='exact' ? '' : `data-count="${ts}"`}>${escapeHtml(status)}</div></div>
     ${ev.revisions?.length ? '<p>Actual pertama '+escapeHtml(ev.firstActual)+' · Revisi '+ev.revisions.map(r=>escapeHtml(r.value)+' ('+dateLine(r.at)+')').join(' · ')+'</p>':''}
     ${ev.initialForecast && ev.initialForecast!==ev.forecast?'<p>Forecast awal '+escapeHtml(ev.initialForecast)+'</p>':''}
     ${link ? `<button class="mi-link" ${attr('story', newsId(link))}>Baca berita terkait ${icon('arrow')}</button>` : ''}
@@ -583,7 +601,8 @@ function storySheet(item) {
   }
   return `<h3 lang="${newsDisplayLang(item)}">${escapeHtml(headline.length > 115 ? truncate(headline,95) : headline)}</h3><p>${icon('clock')} ${dateLine(item.time)}</p>
     ${lines.map(line => `<p lang="${newsDisplayLang(item)}">${escapeHtml(line)}</p>`).join('')}
-    ${ev ? primary('event', `${ev.title} · ${dateLine(ev.date)}`, ev.id,'calendar') : primary('compass', 'Buka Kompas')}`;
+    ${newsFallbackBadge(item)}
+    ${ev ? primary('event', `${model.calendarTitle(ev)} · ${dateLine(ev.date)}`, ev.id,'calendar') : primary('compass', 'Buka Kompas')}`;
 }
 
 function renderSheet(reset = false) {
@@ -637,13 +656,13 @@ function renderSheet(reset = false) {
 function searchItems(value) {
   openSheet.query = value;
   const q = model.terms(value).toLowerCase();
-  const found = q ? calendarEvents.filter(ev => (ev.title + ' ' + ev.country + ' ' + model.topic(ev.title)).toLowerCase().includes(q)) : [];
+  const found = q ? calendarEvents.filter(ev => model.calendarMatchesSearch(ev, q)) : [];
   const feed = q ? combinedNews(saved,latestNewsItems,localizedNewsItems)
     .filter(n => (newsDisplayText(n) + ' ' + n.textOriginal).toLowerCase().includes(q)) : [];
   const factors = Object.entries(factorInfo).filter(([, names]) => q && names.slice(0,2).join(' ').toLowerCase().includes(q));
   byId('mi-results').innerHTML = !q ? empty('Cari berita, agenda ekonomi atau penggerak emas.') :
     factors.map(([key,[name,title]]) => `<button class="mi-row" ${attr('factor',key)}>${name} · ${title}${icon('next')}</button>`).join('') +
-    found.map(ev => `<button class="mi-row" ${attr('event',ev.id)}><span>${escapeHtml(ev.title)}<small>${escapeHtml(ev.country)} · ${dateLine(ev.date)}</small></span>${icon('next')}</button>`).join('') +
+    found.map(ev => `<button class="mi-row" ${attr('event',ev.id)}><span>${escapeHtml(model.calendarTitle(ev))}<small>${escapeHtml(ev.country)} · ${dateLine(ev.date)}</small></span>${icon('next')}</button>`).join('') +
     feed.map(n => `<button class="mi-row" ${attr('story',newsId(n))}><span><span lang="${newsDisplayLang(n)}">${escapeHtml(truncate(newsDisplayText(n),105))}</span><small>${dateLine(n.time)} · ${escapeHtml(newsDisplayLanguage(n))} ${newsBrand(n)}</small></span>${icon('next')}</button>`).join('') || empty('Tidak ada hasil.');
 }
 
@@ -794,7 +813,11 @@ function bind() {
         break;
       case 'news-translate': enableNewsTranslation(); break;
       case 'news-language':
-        if(newsTranslator){newsTranslator.setPreference({original:value==='original'});renderNews();if(openSheet?.type==='story')renderSheet();}
+        if(newsTranslator){
+          if(value==='original')newsTranslator.setPreference({original:true});
+          else newsTranslator.preferIndonesia().then(()=>{if(currentTab==='news')renderNews();}).catch(()=>{});
+          renderNews(); if(openSheet?.type==='story')renderSheet();
+        }
         break;
       case 'saved': setNewsFilter(currentNewsFilter === 'saved' ? 'gold' : 'saved'); break;
       case 'new':
@@ -1064,10 +1087,10 @@ function loadSmNews() {
   return task;
 }
 
-function loadCalendar() {
+function loadCalendar(force = false) {
   return request('calendar', async () => {
     calendarPending=true;
-    const data=await intel.loadBiquoteCalendar({force:false});
+    const data=await intel.loadBiquoteCalendar({force});
     calendarPending=false;
     isCalendarLive=data.state==='ready'&&intel.calendarVerified(data,Date.now(),15*minute);
     if(data.fetchedAt){
@@ -1086,7 +1109,7 @@ function refresh(force = false) {
   if (due('news', REFRESH_INTERVAL)) loadNews();
   if(newsSources&&currentTab==='news'&&currentNewsSource!=='sm'&&due('news-id',NEWS_EDITION_REFRESH))loadLocalizedNews();
   if (currentTab === 'news' && currentNewsSource === 'sm' && due('news-sm', REFRESH_INTERVAL)) loadSmNews();
-  if (due('calendar', near || !isCalendarLive ? minute : 15 * minute)) loadCalendar();
+  if (due('calendar', near || !isCalendarLive ? minute : 15 * minute)) loadCalendar(force);
   if ((currentTab === 'sentiment' || ['factor','basis'].includes(openSheet?.type)) && due('macro', minute)) {
     request('macro', async () => { macro=await fetchMacroReference(force); });
   }
@@ -1193,7 +1216,7 @@ function spotlight(news) {
   if (!event && !item) return '';
   const category = event ? 'event' : classifyNewsCategory(item).cls;
   const art = ({ 'cat-gold':'gold','cat-geo':'globe','cat-energy':'globe','cat-global':'globe','cat-macro':'coins' })[category] || 'capitol';
-  const title = event ? event.title + (event.actual && Date.parse(event.date) <= now ? ' · ' + event.actual : '') : newsDisplayText(item);
+  const title = event ? model.calendarTitle(event) + (event.actual && Date.parse(event.date) <= now ? ' · ' + event.actual : '') : newsDisplayText(item);
   const caption = event ? 'Rilis ' + dateLine(event.date) : dateLine(item.time);
   const bookmark = event ? '' : `<button class="mi-bookmark" ${attr('bookmark',newsId(item))} aria-label="Simpan sorotan" aria-pressed="${isSaved(newsId(item))}">${icon('saved', isSaved(newsId(item)))}</button>`;
   return `<div class="mi-feature"><button class="mi-hero mi-news" ${event ? attr('event',event.id) : attr('story',newsId(item))}>
@@ -1228,6 +1251,14 @@ function newsDisplayText(item){return newsPresentation(item).text;}
 function newsDisplayLanguage(item){return newsPresentation(item).description;}
 function newsListLanguage(item){return newsPresentation(item).badge;}
 function newsDisplayLang(item){return newsPresentation(item).lang;}
+function newsFallbackText(item){
+  if(!newsTranslator||newsTranslator.preference.original||newsPresentation(item).lang!=='en')return '';
+  return newsTranslator.state==='unsupported'?'Terjemahan perangkat belum tersedia':'Belum diterjemahkan';
+}
+function newsFallbackBadge(item){
+  const label=newsFallbackText(item);
+  return '<small data-news-fallback="'+escapeHtml(newsId(item))+'"'+(label?'':' hidden')+'>'+escapeHtml(label)+'</small>';
+}
 // Official, complete full-colour attribution sample from Google's Translation
 // attribution documentation, bundled locally; never fetch a logo at runtime.
 function googleTranslationBadge(){
@@ -1310,6 +1341,9 @@ function applyNewsTranslation(item,row) {
   document.querySelectorAll('[data-news-lang]').forEach(el=>{
     if(el.dataset.newsLang===id){el.textContent=el.dataset.newsCompact==='true'?newsListLanguage(item):newsDisplayLanguage(item);el.title=newsDisplayLanguage(item);}
   });
+  document.querySelectorAll('[data-news-fallback]').forEach(el=>{
+    if(el.dataset.newsFallback===id){const label=newsFallbackText(item);el.textContent=label;el.hidden=!label;}
+  });
   document.querySelectorAll('[data-news-brand]').forEach(el=>{
     if(el.dataset.newsBrand===id)el.innerHTML=newsBrand(item);
   });
@@ -1374,6 +1408,7 @@ function renderNews() {
         return `<button class="mi-row mi-article ${read.includes(id)?'seen':''}" data-news-id="${escapeHtml(id)}" title="${escapeHtml(newsSourceName(item))}" ${attr('story',id)}>
           <span class="mi-grow"><small>${model.wita(Date.parse(item.time))} &nbsp;·&nbsp; ${classifyNewsCategory(item).label} ${isSaved(id)?icon('saved',true):''}</small>
           <b data-news-title="${escapeHtml(id)}" lang="${newsDisplayLang(item)}">${escapeHtml(newsDisplayText(item))}</b>
+          ${newsFallbackBadge(item)}
           <span data-news-brand="${escapeHtml(id)}">${newsBrand(item)}</span></span>${icon('next')}</button>`;
       }).join('')}</div>`).join('');
     byId('news-list').innerHTML=
@@ -1400,6 +1435,7 @@ function renderNews() {
       return `<button class="mi-row mi-article ${read.includes(id)?'seen':''}" data-news-id="${escapeHtml(id)}" title="${escapeHtml(newsSourceName(item))}" ${attr('story',id)}>
         <span class="mi-grow"><small>${model.wita(Date.parse(item.time))} &nbsp;·&nbsp; ${classifyNewsCategory(item).label} ${isSaved(id)?icon('saved',true):''}</small>
         <b data-news-title="${escapeHtml(id)}" lang="${newsDisplayLang(item)}">${escapeHtml(newsDisplayText(item))}</b>
+        ${newsFallbackBadge(item)}
         <span data-news-brand="${escapeHtml(id)}">${newsBrand(item)}</span></span>${icon('next')}</button>`;
     }).join('')}</div>`).join('');
   const oldOnly=mode!=='saved'&&items.length&&!items.some(n=>Date.parse(n.time)<=Date.now()&&Date.now()-Date.parse(n.time)<=86400000);

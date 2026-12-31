@@ -4,6 +4,12 @@ import fs from 'node:fs';
 import {validateDirectTranslation,LocalNewsTranslator,TRANSLATION_KEY,translationEligible} from '../app/src/main/assets/apps/market-intel/news-translation.js';
 const rows=fs.readFileSync('tests/fixtures/news-finance-policy.tsv','utf8').trim().split('\n').map(l=>l.split('\t'));
 for(const [original,rendered,expected] of rows)test('finance: '+original+' '+expected,()=>{
+  if(expected==='not-en'){
+    for(const source of ['SM_News_24h','biquote']){
+      for(const language of ['', 'en'])assert.equal(translationEligible({source,textOriginal:original,language,edition:'en-US'}),false,original);
+    }
+    return;
+  }
   const result=validateDirectTranslation(original,rendered);
   if(expected==='invalid')assert.equal(result,null);
   else if(expected==='polish')assert(result&&result!==rendered,result);

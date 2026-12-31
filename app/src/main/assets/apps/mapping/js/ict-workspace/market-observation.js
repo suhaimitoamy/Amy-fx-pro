@@ -3,8 +3,38 @@ const fmt=n=>Number.isFinite(n)?n.toFixed(2):'—';
 const side=d=>d>0?'bullish':d<0?'bearish':'netral';
 const touches=(z,b)=>b.h>=z.lo&&b.l<=z.hi;
 const inside=(z,p)=>p>=z.lo&&p<=z.hi;
-const zoneKey=z=>[z.kind,z.dir,z.formed,z.lo,z.hi].join(':');
+export const observationZoneKey=z=>[z.kind,z.dir,z.formed,z.lo,z.hi].join(':');
 const dist=(z,p)=>Math.max(0,z.lo-p,p-z.hi);
+// Display an unqualified protected close as a break, not a confirmed MSS.
+export const structureEventLabel=e=>e?.type==='MSS'&&e.displacement!==true?'Break protected (MSS belum kuat)':e?.type;
+
+// Native lifecycle timestamps are candle-open for touch/mitigation and a
+// candle-close for invalidation. Use only evidence known by the requested
+// cutoff; never borrow the status of a later close for an earlier break.
+export function closedZoneState(z,at,sec,m5Bars=[],snapshotEnd=at){
+  if(!Number.isFinite(z.formed)||z.formed>at)return null;
+  const snapshot=at===snapshotEnd;
+  if(Number.isFinite(z.invalid)?z.invalid<=at:z.status==='Invalid'&&snapshot)return 'Invalid';
+  if(Number.isFinite(z.mitigated)?z.mitigated+sec<=at:z.status==='Termitigasi'&&snapshot)return 'Termitigasi '+(sec===900?'M15':'M5');
+  const after=sec===900?m5Bars.filter(b=>b.t>=z.formed&&b.t+300<=at):[];
+  if(after.some(b=>z.dir>0?b.l<=z.lo:b.h>=z.hi))return 'Termitigasi M5';
+  if((Number.isFinite(z.touch)?z.touch+sec<=at:snapshot&&['Tersentuh','Tested'].includes(z.status))||after.some(b=>touches(z,b)))return 'Tested';
+  // A legacy terminal record with no timestamp cannot establish its exact
+  // earlier lifecycle. Omit rather than presenting a guessed fresh zone.
+  if(!snapshot&&((z.status==='Invalid'&&!Number.isFinite(z.invalid))||
+    (z.status==='Termitigasi'&&!Number.isFinite(z.mitigated))||
+    (['Tersentuh','Tested'].includes(z.status)&&!Number.isFinite(z.touch))))return 'Belum diketahui';
+  return 'Fresh';
+}
+
+// Apply the closed lifecycle to shared Mapping display rows without changing
+// ReplayFrame zones or the existing Area Potensi priority rules.
+export function projectZoneStates(zones,states={}){
+  return zones.flatMap(z=>{
+    const status=states?.[observationZoneKey(z)];
+    return status&&status!=='Fresh'&&status!=='Tested'?[]:[status?{...z,status}:z];
+  });
+}
 export const zoneDirectionLabel=z=>z.kind+' '+(z.dir===1?'Bullish':z.dir===-1?'Bearish':'(arah belum tersedia)');
 
 export function orderBlockEvidenceLabel(z){
@@ -13,8 +43,9 @@ export function orderBlockEvidenceLabel(z){
   const d=b.descriptive,tf=b.tf||'M15',pivot=b.tier==='major'?'pivot mayor':'pivot internal';
   if(!d)return 'OB dari break '+pivot+' '+tf+' · '+fmt(b.pivotLevel)+'.';
   const impulse=d.displacement===true?' · displacement':d.displacement===false?' · tanpa displacement kuat':' · impuls belum terukur';
-  return d.matched?'OB dari '+d.type+' '+tf+' · '+fmt(d.level)+impulse+'.':
-    'OB dari break '+pivot+' '+tf+' · '+fmt(b.pivotLevel)+'. Event struktur terpisah: '+d.type+' '+fmt(d.level)+impulse+'.';
+  const label=structureEventLabel(d);
+  return d.matched?'OB dari '+label+' '+tf+' · '+fmt(d.level)+impulse+'.':
+    'OB dari break '+pivot+' '+tf+' · '+fmt(b.pivotLevel)+'. Event struktur terpisah: '+label+' '+fmt(d.level)+impulse+'.';
 }
 
 export function observationAreas(frame,m5,price,context,at,sample){
@@ -24,7 +55,8 @@ export function observationAreas(frame,m5,price,context,at,sample){
     .flatMap(z=>{
       const after=m5.bars.filter(b=>b.t>=z.formed&&b.t+300<=at);
       // Partial M15 lifecycle comes from available closed M5 bars only.
-      if(after.some(b=>z.dir>0?b.l<=z.lo:b.h>=z.hi))return [];
+      const lifecycle=closedZoneState(z,at,900,m5.bars);
+      if(lifecycle!=='Fresh'&&lifecycle!=='Tested')return [];
       const tap=after.find(b=>touches(z,b));
       const inZone=inside(z,price),distance=dist(z,price);
       const last=after.at(-1);
@@ -38,9 +70,9 @@ export function observationAreas(frame,m5,price,context,at,sample){
         const c=context.frames[k];
         return k+' '+(c.valid?side(c.dir)+(c.historyEvidence?.directionProvisional?' sementara':''):'data belum valid');
       }).join(' · ');
-      const status=z.touch||tap||inZone?'Tested':'Fresh';
+      const status=lifecycle==='Tested'||tap||inZone?'Tested':'Fresh';
       const historyLimited=!context.frames.M15?.valid||!context.frames.M5?.valid;
-      return [{...z,id:zoneKey(z),tf:'M15',status,distance,position:inZone?'Di dalam':price>z.hi?'Di atas':'Di bawah',
+      return [{...z,id:observationZoneKey(z),tf:'M15',status,distance,position:inZone?'Di dalam':price>z.hi?'Di atas':'Di bawah',
         touch: z.touch??tap?.t??null,recentTouch,touchFrame,inZone,location,historyLimited,
         explanation:(z.kind==='OB'?orderBlockEvidenceLabel(z):'Celah tiga candle M15.')+' '+alignment+'.'}];
     }).sort((a,b)=>a.distance-b.distance||b.formed-a.formed||a.id.localeCompare(b.id));
@@ -57,7 +89,7 @@ export function buildObservation(frames,context,price,at,fresh,sample){
   const areas=observationAreas(frames.M15,m5,price,context,at,sample);
   const closest=areas[0]||null;
   const inactive=[...frames.M15.zones,...(frames.M15.history||[])].filter(z=>['OB','FVG'].includes(z.kind)&&z.formed<=at&&(z.status==='Invalid'||z.status==='Termitigasi'||m5.bars.some(b=>b.t>=z.formed&&b.t+300<=at&&(z.dir>0?b.l<=z.lo:b.h>=z.hi)))).map(z=>({
-    ...z,id:zoneKey(z),tf:'M15',status:z.status==='Invalid'?'Invalid':z.status==='Termitigasi'?'Termitigasi M15':'Termitigasi M5'
+    ...z,id:observationZoneKey(z),tf:'M15',status:z.status==='Invalid'?'Invalid':z.status==='Termitigasi'?'Termitigasi M15':'Termitigasi M5'
   })).sort((a,b)=>(b.invalid||b.mitigated||b.formed)-(a.invalid||a.mitigated||a.formed)).slice(0,12);
 
   const events=[
@@ -124,7 +156,7 @@ export function observationLines(obs,visit){
     const clock=t=>new Date(t*1000).toLocaleTimeString('id-ID',{timeZone:'Asia/Makassar',hour12:false})+' WITA';
     lines.push(clock(visit.started)+' · '+(visit.startReason||visit.reason));
     if(visit.historyLimited)lines.push('Awal observasi Replay menggunakan histori tersedia; reaksi sebelumnya mungkin tidak tercatat.');
-    for(const e of visit.events)lines.push(e.type+' '+side(e.dir)+' · '+fmt(e.level)+(e.type==='Sweep'?' · Wick kembali ke dalam':'')+(e.close!=null?' · Close '+fmt(e.close):'')+
+    for(const e of visit.events)lines.push(structureEventLabel(e)+' '+side(e.dir)+' · '+fmt(e.level)+(e.type==='Sweep'?' · Wick kembali ke dalam':'')+(e.close!=null?' · Close '+fmt(e.close):'')+
       (e.displacement===true?' · displacement':e.displacement===false?' · tanpa displacement kuat':'')+' · '+new Date(e.time*1000).toLocaleTimeString('id-ID',{timeZone:'Asia/Makassar',hour12:false})+' WITA');
     if(visit.events.some((e,i)=>i>0&&visit.events[i-1].time===e.time))lines.push('Peristiwa pada candle yang sama; urutan intrabar tidak diketahui.');
     if(visit.active&&obs?.fresh)for(const e of obs.candidates)lines.push(e.type+' · '+fmt(e.level));

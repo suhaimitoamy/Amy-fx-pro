@@ -48,9 +48,9 @@ object NewsNotificationDispatcher {
         val key=AmyFxNotificationGate.newsIdentityKey(sourceKey(source,id),id,original)
         val translated=try{NewsLocalTranslator.translate(context,original,language,feed)}catch(error:kotlinx.coroutines.CancellationException){throw error}catch(_:Exception){original}
         if(!allowed(context)||!fresh(time,required=requiredTime))return Outcome.SKIPPED
-        val selected=if(NewsLocalTranslator.preference(context).original)original else translated
-        val safe=NewsLanguagePolicy.safeBody(selected,if(selected!=original)876 else 900)
-        val body=if(selected!=original&&safe.isNotBlank())"$safe\n(Terjemahan otomatis)" else safe
+        val preference=NewsLocalTranslator.preference(context)
+        val selected=if(preference.original)original else translated
+        val body=NewsLanguagePolicy.notificationBody(original,selected,preference.original,preference.enabled,language)
         val target="https://appassets.androidplatform.net/assets/apps/market-intel/index.html"+if(id.isNotBlank())"#news=${Uri.encode(id)}" else ""
         val intent=Intent(context,MainActivity::class.java).apply{
             flags=Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP

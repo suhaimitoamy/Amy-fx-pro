@@ -11,15 +11,18 @@ const read=(storage,key)=>{try{return JSON.parse(storage?.getItem(key)||'null');
 const write=(storage,key,value)=>{try{storage?.setItem(key,JSON.stringify(value));}catch{}};
 const stableOriginal=item=>String(item?.textOriginal||item?.text||'').trim();
 export const isSmNews=item=>['SM_News_24h','telegram'].includes(item?.source);
-const EN_WORDS=/\b(?:the|and|are|has|have|had|is|was|were|will|would|could|said|says|that|this|with|from|into|for|of|to|on|in|not|after|before|while|over|by|against|about|according|reports?|announces?|rejects?|plans?|warns?|calls?|rises?|falls?|surges?|cuts?|raises?|amid|as|at|its|their|he|she|it|we|they|must|no|vs|less|more|hawkish|dovish|core CPI|crude|natural gas|gasoline|forecast|revised)\b/gi;
-const ID_WORDS=/\b(?:yang|dan|atau|dengan|untuk|dari|pada|dalam|oleh|ke|di|akan|telah|sudah|tidak|belum|bahwa|karena|setelah|sebelum|ketika|saat|menurut|mengatakan|menyatakan|melaporkan|mengumumkan|menolak|rencana|naik|turun|harga|emas|pasar|dolar|negara|pemerintah|terhadap|meminta|peringatan|memperingatkan|mencapai|mengenai|adalah|ini|itu|terbaru|lebih|jika|kemudian|mereka|kami|kita|bisa|juga|masih|tanpa|minyak|bensin|mungkin|prakiraan|revisi|direvisi|dibanding|dibandingkan|inti|kurang|menjadi)\b/gi;
-const isSharedTechnicalWord=word=>/^(?:hawkish|dovish|core CPI|vs)$/i.test(word);
+const EN_WORDS=/\b(?:the|and|are|has|have|had|is|was|were|will|would|could|said|says|that|this|with|from|into|for|of|to|on|in|not|after|before|while|over|by|against|about|according|reports?|announces?|rejects?|plans?|warns?|calls?|rises?|falls?|surges?|cuts?|raises?|amid|as|at|its|their|he|she|it|we|they|must|no|vs|less|more|hawkish|dovish|core CPI|crude|natural gas|gasoline|forecast|revised|temporarily|halts?|halted|flows?|strikes?|yields?|edges?|higher|lower|via|suspend(?:s|ed)?|resumes?|imports?|exports?|holds?|reserves?|critical|ahead|traders?|weighs?|fears?|breaches?|confirmed)\b/gi;
+const ID_WORDS=/\b(?:yang|dan|atau|dengan|untuk|dari|pada|dalam|oleh|ke|di|akan|telah|sudah|tidak|belum|bahwa|karena|setelah|sebelum|ketika|saat|menurut|mengatakan|menyatakan|melaporkan|mengumumkan|menolak|rencana|naik|turun|harga|emas|pasar|dolar|negara|pemerintah|terhadap|meminta|peringatan|memperingatkan|mencapai|mengenai|adalah|ini|itu|terbaru|lebih|jika|kemudian|mereka|kami|kita|bisa|juga|masih|tanpa|minyak|bensin|mungkin|prakiraan|revisi|direvisi|dibanding|dibandingkan|inti|kurang|menjadi|serangan|menghentikan|dihentikan|terhenti|aliran|melalui|sementara|imbal hasil|tipis|tertahan|kembali|impor|ekspor|meningkat|menurun|melemah|menguat|melanjutkan|cadangan|nikel|kobalt|rantai pasok(?:an)?|strategis|penting|menjelang|pedagang|pelaku pasar|mempertimbangkan|risalah|kekhawatiran|pencurian|keamanan|mengonfirmasi|sangat|yakin|waspada|melandai|aplikasi)\b/gi;
+// Shared terms can occur in Indonesian financial headlines. Uppercase AS is
+// the Indonesian abbreviation of Amerika Serikat, not an English conjunction.
+const isSharedTechnicalWord=word=>word==='AS'||/^(?:hawkish|dovish|core CPI|vs|traders?|yields?|via)$/i.test(word);
+const strongEnglishWords=text=>(String(text||'').match(EN_WORDS)||[]).filter(word=>!isSharedTechnicalWord(word));
+const englishCoreComparison=text=>/\bcore CPI\b/i.test(text)&&/\bvs\b/i.test(text)&&/\d/.test(text);
 function smLanguage(text){
   const value=String(text||'');
-  const english=value.match(EN_WORDS)||[],id=(value.match(ID_WORDS)||[]).length;
-  if(english.length>=2&&id===0)return 'en';
-  // AS is the Indonesian abbreviation for Amerika Serikat, not the English conjunction.
-  if(id>=2&&english.every(word=>word==='AS'||isSharedTechnicalWord(word)))return 'id';
+  const english=strongEnglishWords(value),id=(value.match(ID_WORDS)||[]).length;
+  if((english.length>=2||englishCoreComparison(value))&&id===0)return 'en';
+  if(id>0&&english.length===0)return 'id';
   return '';
 }
 // Edition is a request preference, not the language of the publisher's title.
@@ -32,31 +35,31 @@ export function originalNewsLanguage(item){
   if(detected==='en')return 'en';
   if(detected==='id')return declared==='en'?'und':'id';
   const idCount=(original.match(ID_WORDS)||[]).length;
-  const enCount=(original.match(EN_WORDS)||[]).filter(word=>!(idCount&&(word==='AS'||isSharedTechnicalWord(word)))).length;
+  const enCount=strongEnglishWords(original).length;
   if((idCount&&enCount)||(declared==='id'&&enCount)||(declared==='en'&&idCount))return 'und';
-  return declared||'und';
+  return declared==='en'&&!enCount?'und':(declared||'und');
 }
 export function translationEligible(item){
   const original=stableOriginal(item);
   if(isSmNews(item)){
     // SM messages do not consistently carry language metadata. Do not translate
     // known Indonesian, ambiguous or mixed-language originals as English.
-    const en=item.language==='en'||(!item.language&&smLanguage(original)==='en');
+    const en=(!item.language||item.language==='en')&&originalNewsLanguage(item)==='en';
     return en&&original.length>0&&original.length<=1000;
   }
   const lang=originalNewsLanguage(item);
   // Existing English-edition fallback is limited to originals without
   // Indonesian markers. Strong English from an Indonesian edition may use
   // the same opt-in local translator, never a remote translation service.
-  const en=lang==='en'||(lang==='und'&&!item?.language&&item?.edition==='en-US'&&!(original.match(ID_WORDS)||[]).length);
+  const en=lang==='en'||(lang==='und'&&!item?.language&&item?.edition==='en-US'&&!(original.match(ID_WORDS)||[]).length&&strongEnglishWords(original).length>0);
   return item?.source==='biquote'&&en&&original.length>0&&original.length<=300;
 }
 export function feedTranslation(item){
   if(!isSmNews(item)||!translationEligible(item))return null;
   const original=stableOriginal(item),candidate=String(item.feedText||'').trim();
-  if(!candidate||candidate===original||smLanguage(candidate)!=='id')return null;
+  if(!candidate||candidate===original)return null;
   const text=validateDirectTranslation(original,candidate);
-  return text?{text,engine:'feed'}:null;
+  return text&&smLanguage(text)==='id'?{text,engine:'feed'}:null;
 }
 const cleanResult=text=>typeof text==='string'&&text.trim()&&text.length<=1200&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(text)?text.trim():null;
 const SEMANTICS={
@@ -100,6 +103,24 @@ const GLOSSARY=[
   [/\boil prices?\b/i,/\bharga minyak\b/i],
   [/\boil\b/i,/\bminyak\b/i],
   [/\bnatural gas\b/i,/\bgas alam\b/i],
+  [/\btemporarily\b/i,/\bsementara\b/i],
+  [/\b(?:halts?|halted)\b/i,/\b(?:menghentikan|dihentikan|terhenti|berhenti)\b/i],
+  [/\b(?:gas flows?)\b/i,/\baliran gas\b/i],
+  [/\bvia\b/i,/\bmelalui\b/i],
+  [/\b(?:China|Chinese)\b/i,/\b(?:Tiongkok|Cina)\b/i],
+  [/\b(?:Germany|German)\b/i,/\bJerman\b/i],
+  [/\b(?:imports?)\b/i,/\bimpor\b/i],
+  [/\b(?:exports?)\b/i,/\bekspor\b/i],
+  [/\b(?:AI|artificial intelligence)\b/i,/\b(?:AI|kecerdasan buatan|kecerdasan artifisial)\b/i],
+  [/\btreasury yields?\b/i,/\bimbal hasil\b/i],
+  [/\b(?:Russia|Russian)\b/i,/\bRusia\b/i],
+  [/\bUkraine\b/i,/\bUkraina\b/i],
+  [/\bCuba\b/i,/\bKuba\b/i],
+  [/\bnickel\b/i,/\bnikel\b/i],
+  [/\bcobalt\b/i,/\bkobalt\b/i],
+  [/\bsupply chain\b/i,/\brantai pasok(?:an)?\b/i],
+  [/\bFed minutes\b/i,/\brisalah\b/i],
+  [/\bGoogle Gemini\b/i,/\bGoogle Gemini\b/i],
   [/\bgasoline\b/i,/\bbensin\b/i],
   [/\bgold\b/i,/\bemas\b/i],
   [/\bcore CPI\b/i,/\b(?:Core CPI|CPI inti)\b/i],
@@ -110,6 +131,10 @@ export function polishFinancialTranslation(original,result){
   let text=cleanResult(result);if(!text)return null;
   if(/\bnatural gas\b/i.test(original))text=text.replace(/\bgas alami\b/gi,'gas alam');
   if(/\bgasoline\b/i.test(original))text=text.replace(/\bgasolin\b/gi,'bensin');
+  if(/\btreasury yields?\b/i.test(original))text=text.replace(/\b(?:yields? Treasury|Treasury yields?)\b/gi,'imbal hasil Treasury');
+  if(/\bvia\b/i.test(original))text=text.replace(/\bvia\b/gi,'melalui');
+  if(/\bedges? higher\b/i.test(original))text=text.replace(/\bbergerak lebih tinggi\b/gi,'naik tipis');
+  if(/\bI feel strongly that\b/i.test(original))text=text.replace(/\bmerasa kuat bahwa\b/gi,'sangat yakin bahwa');
   if(/\bcrude oil\b|\b(?:WTI|Brent) crude\b/i.test(original))text=text.replace(/\bminyak kasar\b/gi,'minyak mentah');
   if(/\boil\b|\b(?:WTI|Brent) crude\b/i.test(original)&&!/\bcooking oil\b/i.test(original)&&/\bminyak goreng\b/i.test(text))return null;
   if(GLOSSARY.some(([source,target])=>source.test(original)&&!target.test(text)))return null;
@@ -117,6 +142,14 @@ export function polishFinancialTranslation(original,result){
 }
 const SUBJECTS={
   en:[
+    ['us',/\b(?:US|U\.S\.?)(?=\W|$)/g],['us',/\bUnited States(?: of America)?\b/gi],
+    ['uk',/\b(?:UK|U\.K\.?)(?=\W|$)/g],['uk',/\b(?:United Kingdom|Britain|British)\b/gi],
+    ['china',/\b(?:China|Chinese)\b/gi],['germany',/\b(?:Germany|German)\b/gi],
+    ['us-import',/\b(?:US|U\.S\.|United States)\s+imports?\b/gi],['us-export',/\b(?:US|U\.S\.|United States)\s+exports?\b/gi],
+    ['import',/\bimports?\b/gi],['export',/\bexports?\b/gi],['via',/\bvia\b/gi],['origin',/\bfrom\b/gi],
+    ['ai',/\b(?:AI|artificial intelligence)\b/gi],['google-gemini',/\bGoogle Gemini\b/gi],
+    ['russia',/\b(?:Russia|Russian)\b/gi],['ukraine',/\bUkraine\b/gi],['cuba',/\bCuba\b/gi],
+    ['halt',/\b(?:halts?|halted)\b/gi],['gasflow',/\bgas flows?\b/gi],
     ['wti',/\bWTI(?: crude(?: oil)?)?\b/gi],['brent',/\bBrent(?: crude(?: oil)?)?\b/gi],
     ['gas',/\bnatural gas\b/gi],['gasoline',/\bgasoline\b/gi],['gold',/\bgold\b/gi],['oil',/\b(?:crude oil|oil prices?|oil)\b/gi],
     ['core-cpi',/\bcore CPI\b/gi],['cpi',/\bCPI\b/gi],
@@ -124,6 +157,14 @@ const SUBJECTS={
     ['less-dovish',/\bless dovish\b/gi],['more-dovish',/\bmore dovish\b/gi]
   ],
   id:[
+    ['us',/\bAS\b/g],['us',/\bAmerika Serikat\b/gi],
+    ['uk',/\b(?:Inggris|Britania Raya|Kerajaan Bersatu)\b/gi],
+    ['china',/\b(?:Tiongkok|Cina)\b/gi],['germany',/\bJerman\b/gi],
+    ['us-import',/\bimpor\s+(?:AS|Amerika Serikat)\b/gi],['us-export',/\bekspor\s+(?:AS|Amerika Serikat)\b/gi],
+    ['import',/\bimpor\b/gi],['export',/\bekspor\b/gi],['via',/\bmelalui\b/gi],['origin',/\bdari\b/gi],
+    ['ai',/\b(?:AI|kecerdasan buatan|kecerdasan artifisial)\b/gi],['google-gemini',/\bGoogle Gemini\b/gi],
+    ['russia',/\bRusia\b/gi],['ukraine',/\bUkraina\b/gi],['cuba',/\bKuba\b/gi],
+    ['halt',/\b(?:menghentikan|dihentikan|terhenti|berhenti)\b/gi],['gasflow',/\baliran gas\b/gi],
     ['wti',/\b(?:minyak mentah WTI|WTI(?: minyak mentah)?)\b/gi],['brent',/\b(?:minyak mentah Brent|Brent(?: minyak mentah)?)\b/gi],
     ['gas',/\bgas alam\b/gi],['gasoline',/\bbensin\b/gi],['gold',/\bemas\b/gi],['oil',/\b(?:harga minyak(?: mentah)?|minyak mentah|minyak)\b/gi],
     ['core-cpi',/\b(?:Core CPI|CPI inti)\b/gi],['cpi',/\bCPI\b/gi],
@@ -131,15 +172,43 @@ const SUBJECTS={
     ['less-dovish',/\bkurang dovish\b/gi],['more-dovish',/\blebih dovish\b/gi]
   ]
 };
+// Preserve the roles of named countries in strike headlines. "Russian strike"
+// means the country is the actor; "strike against Russia" means the target.
+// Match the whole equivalent phrase before matching its individual country name.
+const strikeCountries=[
+  ['russia','(?:Russia|Russian)','Rusia'],['ukraine','(?:Ukraine|Ukrainian)','Ukraina'],
+  ['cuba','(?:Cuba|Cuban)','Kuba'],['china','(?:China|Chinese)','(?:Tiongkok|Cina)'],
+  ['germany','(?:Germany|German)','Jerman'],
+  ['us','(?:US|U[.]S[.]?|United States(?: of America)?)','(?:AS|Amerika Serikat)'],
+  ['uk','(?:UK|U[.]K[.]?|United Kingdom|Britain|British)','(?:Inggris|Britania Raya|Kerajaan Bersatu)']
+];
+const strikeRolePatterns=lang=>strikeCountries.flatMap(([kind,en,id])=>lang==='en'?[
+  ['strike-actor:'+kind,new RegExp('\\b'+en+"(?:['’]s)?\\s+(?:strikes?|struck|striking)\\b",'gi')],
+  ['strike-target:'+kind,new RegExp('\\b(?:on|against|at|targeting)\\s+'+en+'(?=\\W|$)','gi')],
+  ['strike-agent:'+kind,new RegExp('\\bby\\s+'+en+'(?=\\W|$)','gi')]
+]:[
+  ['strike-actor:'+kind,new RegExp('\\b(?:serangan(?:\\s+(?:oleh|dari|yang dilakukan))?\\s+'+id+'|'+id+'\\s+(?:menyerang|melancarkan serangan))\\b','gi')],
+  ['strike-target:'+kind,new RegExp('\\b(?:terhadap|ke arah|ke|atas|yang menargetkan|menargetkan)\\s+'+id+'\\b','gi')],
+  ['strike-agent:'+kind,new RegExp('\\boleh\\s+'+id+'\\b','gi')]
+]);
 export function preservesSubjects(original,translated){
-  const patterns=lang=>[...SUBJECTS[lang],...SEMANTICS[lang].filter(([kind])=>['up','down','neg','flat'].includes(kind))];
+  // Preserve relations, not merely independent lists of subjects and amounts.
+  // Numbers remain attached to the matching direction/subject in the ordered signature.
+  // A different valid sentence arrangement that cannot be established safely keeps the original.
+  const route=/\bgas flows?\b/i.test(original)&&/\b(?:via|from)\b/i.test(original);
+  const strike=/\b(?:strike|strikes|struck|striking)\b/i.test(original);
+  const patterns=lang=>[...(strike?strikeRolePatterns(lang):[]),...SUBJECTS[lang].filter(([kind])=>(kind!=='via'||route||/\bvia\b/i.test(original))&&(kind!=='origin'||route)),...SEMANTICS[lang].filter(([kind])=>['up','down','neg','flat'].includes(kind)),['amount',/[+−-]?\s?[$€£¥]?[+−-]?\d+(?:[.,:/]\d+)*(?:\s?(?:%|bps?\b|basis points?\b|percentage points?\b|percent\b|[KMBT]\b|million\b|billion\b|trillion\b))?/gi]];
   const a=semanticSignature(original,'en',patterns('en')),b=semanticSignature(translated,'id',patterns('id'));
   return a.length===b.length&&a.every((kind,i)=>kind===b[i]);
 }
 export function validateDirectTranslation(original,result){
   const text=polishFinancialTranslation(original,result);if(!text)return null;
   const before=financialParts(original),after=financialParts(text);
-  if(before.length!==after.length||before.some((v,i)=>v.value!==after[i].value))return null;
+  // Casing alone does not change a named marker, but every numeric token remains exact.
+  if(before.length!==after.length||before.some((v,i)=>v.value!==after[i].value&&(/\d/.test(v.value)||v.value.toLowerCase()!==after[i].value.toLowerCase())))return null;
+  const idCount=(text.match(ID_WORDS)||[]).length;
+  const enCount=strongEnglishWords(text).length;
+  if(!idCount||enCount>idCount)return null;
   return preservesKnownDirection(original,text)&&preservesSubjects(original,text)?text:null;
 }
 function segmentsFor(original){
@@ -155,7 +224,7 @@ function segmentsFor(original){
   const count=parts.filter(p=>!p.immutable&&/[a-z]/i.test(p.text)).length;
   return count>0&&count<=MAX_SEGMENTS?parts:null;
 }
-export async function translateFinancialHeadline(original,translate,{timeout=TITLE_TIMEOUT}={}){
+export async function translateFinancialHeadline(original,translate,{timeout=TITLE_TIMEOUT,onTransientFailure}={}){
   const deadline=Date.now()+timeout;
   const timer=new AbortController();
   let timeoutId;
@@ -179,7 +248,7 @@ export async function translateFinancialHeadline(original,translate,{timeout=TIT
     }
     const result=validateDirectTranslation(original,rendered.join(''));
     return result&&result!==original?result:null;
-  }catch{return null;}finally{clearTimeout(timeoutId);timer.abort();}
+  }catch{onTransientFailure?.();return null;}finally{clearTimeout(timeoutId);timer.abort();}
 }
 function cacheKey(item,engine){
   // Use full source identity and original text for exact matching; no hash collisions.
@@ -237,7 +306,7 @@ export class LocalNewsTranslator {
   constructor({scope=globalThis,storage=scope.localStorage,client=null,clock=Date.now}={}){
     this.client=client||nativeClient(scope)||browserClient(scope);
     this.scope=scope;this.storage=storage;this.clock=clock;this.rows=readCache(storage,clock());
-    this.state=this.client?'idle':'unsupported';this.active=0;this.jobs=[];this.pending=new Map();this.failed=new Set();
+    this.state=this.client?'idle':'unsupported';this.active=0;this.jobs=[];this.pending=new Map();this.failed=new Map();
     this.preference=translationPreference(storage);
   }
   setPreference(patch){this.preference={...this.preference,...patch};saveTranslationPreference(this.preference,this.storage);this.syncNativePreference();}
@@ -252,7 +321,11 @@ export class LocalNewsTranslator {
     for(const engine of ['android','browser']){
       const key=cacheKey(item,engine);
       const row=this.rows.find(r=>r.key===key&&this.clock()>=r.at&&this.clock()-r.at<MAX_AGE);
-      if(row)return row;
+      if(row){
+        // Recheck persisted rows with the current policy, including safe corrections to old awkward wording.
+        const text=validateDirectTranslation(stableOriginal(item),row.text);
+        if(text&&text!==stableOriginal(item))return {...row,text};
+      }
     }
     return null;
   }
@@ -268,6 +341,21 @@ export class LocalNewsTranslator {
         this.state='loading';await this.client.create();this.state='ready';
       }
     }catch{if(this.state!=='ready')this.state='idle';}
+  }
+  async preferIndonesia(){
+    this.setPreference({original:false});
+    // Existing consent and downloaded model may be reused. Never start a new download from language selection.
+    if(this.preference.enabled&&this.state==='idle')await this.initialize();
+    else if(this.client?.engine==='android'&&this.state==='idle'){
+      // Explicitly choosing Indonesia can reuse a model already downloaded in a previous app version.
+      // Do not prompt or initiate a model download if no local model is available.
+      try{
+        if(await this.client.available()==='available'&&!this.preference.original&&this.state==='idle'){
+          this.setPreference({enabled:true});this.state='loading';await this.client.create();this.state='ready';
+        }
+      }catch{if(this.state==='loading')this.state='idle';}
+    }
+    return this.state==='ready';
   }
   async enable(){
     if(!this.client){this.state='unsupported';return false;}
@@ -285,7 +373,8 @@ export class LocalNewsTranslator {
     const cached=this.cached(item);if(cached)return Promise.resolve(cached);
     if(!translationEligible(item)||this.preference.original||this.state!=='ready'||!this.client)return Promise.resolve(null);
     const key=cacheKey(item,this.client.engine);
-    if(this.failed.has(key)||this.jobs.length>=30)return Promise.resolve(null);
+    const failed=this.failed.get(key);
+    if((failed&&this.clock()<failed.retryAt)||this.jobs.length>=30)return Promise.resolve(null);
     if(this.pending.has(key))return this.pending.get(key);
     const work=new Promise(resolve=>this.jobs.push({key,item,resolve}));
     this.pending.set(key,work);this.drain();
@@ -298,12 +387,19 @@ export class LocalNewsTranslator {
         try{
           if(this.preference.original)return null;
           const original=stableOriginal(job.item);
-          const result=await translateFinancialHeadline(original,(text,signal,remaining)=>this.client.translate(text,signal,remaining));
-          if(!result||this.preference.original){this.failed.add(job.key);return null;}
+          let transient=false;
+          const result=await translateFinancialHeadline(original,(text,signal,remaining)=>this.client.translate(text,signal,remaining),{onTransientFailure:()=>{transient=true;}});
+          if(this.preference.original)return null;
+          if(!result){
+            // Retry one temporary SDK/timeout failure after a minute; never retry a rejected translation automatically.
+            this.failed.set(job.key,{retryAt:transient&&!this.failed.has(job.key)?this.clock()+60000:Infinity});
+            return null;
+          }
+          this.failed.delete(job.key);
           const row={key:job.key,text:result,engine:this.client.engine,at:this.clock()};
           this.rows=[row,...this.rows.filter(r=>r.key!==job.key&&row.at-r.at<MAX_AGE)].slice(0,MAX_CACHE);
           write(this.storage,TRANSLATION_KEY,this.rows);return row;
-        }catch{this.failed.add(job.key);return null;}
+        }catch{this.failed.set(job.key,{retryAt:Infinity});return null;}
       })().then(job.resolve).finally(()=>{this.active--;this.pending.delete(job.key);this.drain();});
     }
   }

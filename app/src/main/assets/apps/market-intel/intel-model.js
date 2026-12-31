@@ -49,6 +49,53 @@ export function topic(text) {
   return topics.find(([, pattern]) => pattern.test(terms(text)))?.[0] || '';
 }
 
+// Display/search alias only: provider titles and release identities stay untouched.
+export function calendarTitle(ev) {
+  const title = String(ev?.title || '');
+  return ev?.country === 'USD' && /^MNI\s+Chicago\s+Business\s+Barometer$/i.test(title.trim())
+    ? 'Chicago PMI (' + title + ')' : title;
+}
+
+export function calendarMatchesSearch(ev, query) {
+  const q = terms(query).toLowerCase();
+  if (!q) return false;
+  const title = calendarTitle(ev);
+  const alias = title !== ev.title ? ' MNI Chicago PMI' : '';
+  return (title + ' ' + ev.country + ' ' + topic(ev.title) + alias).toLowerCase().includes(q);
+}
+
+// Match the same exact provider release and freshness window used by sharing.
+// A recent global calendar record alone is not proof about an old UI row.
+export function verifiedCalendarRelease(ev, now, live, record, verified) {
+  const ts = Date.parse(ev?.date);
+  if (!live || ev?.source !== 'biquote' || record?.source !== 'biquote' || !ev.providerReleaseId || !ev.id ||
+      !Number.isFinite(ts) || !Array.isArray(record.events) || typeof verified !== 'function') return null;
+  const matches = record.events.filter(row => row?.source === 'biquote' && row.providerReleaseId === ev.providerReleaseId);
+  if (matches.length !== 1 || matches[0].id !== ev.id || matches[0].date !== ev.date) return null;
+  const near = record.events.some(row => row?.country === 'USD' && row.impact === 'high' && row.timeMode === 'exact' &&
+    Math.abs(Date.parse(row.date) - now) <= 30 * MINUTE);
+  if (!verified(record, now, near ? MINUTE : 15 * MINUTE) || !(record.coverageStart <= ts && ts < record.coverageEnd) ||
+      (ts <= now && record.fetchedAt < ts)) return null;
+  return matches[0];
+}
+
+export function calendarDisplayEvent(ev, now, live, record, verified) {
+  if (numericResult(ev.actual) || Date.parse(ev.date) > now) return ev;
+  const match = verifiedCalendarRelease(ev, now, live, record, verified);
+  return match && match.timeMode === 'exact' && match.origin !== 'matched' && match.actualSource !== 'news_feed' && numericResult(match.actual) ? match : ev;
+}
+
+export function calendarMissingActualLabel(ev, now, live, record, verified) {
+  const ts = Date.parse(ev.date);
+  if (ev.timeMode && ev.timeMode !== 'exact') return 'Jadwal tentatif';
+  if (ev.source !== 'biquote') return now - ts > 60 * MINUTE ? 'Hasil belum tersedia' : 'Menunggu data kalender';
+  const match = verifiedCalendarRelease(ev, now, live, record, verified);
+  if (!match || match.timeMode !== 'exact' || match.origin === 'matched' || match.actualSource === 'news_feed' || String(match.actual ?? '').trim())
+    return 'Data rilis belum terverifikasi';
+  if (match.type === 'event' && !match.forecast && !match.previous) return 'Agenda tanpa angka Actual';
+  return 'Sumber belum memuat angka Actual';
+}
+
 export function related(ev, news) {
   const tag = topic(ev.title);
   if (ev.country !== 'USD' || !tag) return [];

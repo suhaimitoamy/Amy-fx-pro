@@ -72,7 +72,7 @@ export async function loadBiquoteCalendar({storage=globalThis.localStorage,fetch
  if(calendarOffline()){calendarAttempt=0;return failedCalendar(prior,storage,now);}
  if(!force&&calendarVerified(prior,now,calendarTTL(prior,now)))return {...prior,state:'ready'};
  if(calendarJob)return calendarJob;
- if(calendarAttempt&&now>=calendarAttempt&&now-calendarAttempt<MINUTE)return prior?{...prior,state:'failed'}:{events:[],source:INTEL_SOURCE,state:'failed',fetchedAt:0};
+ if(calendarAttempt&&now>=calendarAttempt&&now-calendarAttempt<MINUTE)return prior?{...prior,state:calendarVerified(prior,now,calendarTTL(prior,now))?'ready':'failed'}:{events:[],source:INTEL_SOURCE,state:'failed',fetchedAt:0};
  calendarAttempt=now;
  calendarJob=(async()=>{
    try{

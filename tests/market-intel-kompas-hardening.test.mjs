@@ -102,7 +102,7 @@ test('Bug 5: loadNews preserves cached news DOM on fetch failure', () => {
 
 test('Bug 6: Calendar engine enforces per-endpoint timeout and displays retry button on error', () => {
   assert.match(appSource, /controller\.abort\(\)/);
-  assert.match(appSource, /<button type="button" class="cal-retry-btn" onclick="loadCalendar\(\)">Coba Lagi<\/button>/);
+  assert.match(appSource, /<button type="button" class="cal-retry-btn" onclick="loadCalendar\(true\)">Coba Lagi<\/button>/);
 });
 
 test('Bug 7: Deep link expands fetch limit to 50 items when pendingNewsId is present', () => {
@@ -128,7 +128,7 @@ test('Bug 11: Dynamic calendar values are escaped before HTML insertion', () => 
   assert.match(appSource, /escapeHtml\(ev\.forecast \|\| '—'\)/);
   assert.match(appSource, /escapeHtml\(ev\.previous \|\| '—'\)/);
   assert.match(appSource, /escapeHtml\(ev\.actual\)/);
-  assert.match(appSource, /escapeHtml\(ev\.title\)/);
+  assert.match(appSource, /escapeHtml\(model\.calendarTitle\(ev\)\)/);
 });
 
 test('Market Intel opens on Berita, retains evidence links and three working tabs', () => {
