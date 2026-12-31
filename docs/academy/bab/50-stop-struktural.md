@@ -1,78 +1,34 @@
-# Bab 50 · Structural Stop Loss: tentukan titik salah
-<!-- stop-struktural@1 -->
-> Pilih batas invalidasi ide dari struktur, tentukan stop yang sesuai, dan bedakan pemicu order dengan penilaian close.
+# Bab 50 · Structural Stop Loss
+<!-- stop-struktural@3 -->
+<!-- materi-saja -->
+> Menentukan batas yang membatalkan ide transaksi, bukan memilih jarak stop secara sembarangan.
 
-## Apa yang harus terjadi agar alasanmu tidak berlaku lagi?
+Sebelum membayangkan keuntungan, cari tahu bagian struktur mana yang membuat sebuah ide BUY atau SELL tidak berlaku. **Structural Stop Loss (SL)** menggunakan extreme wick dari swing yang relevan sebagai acuan risiko. Letaknya bisa ditambah buffer sesuai aturan yang diuji terlebih dahulu. SL adalah instruksi penutupan posisi, sedangkan invalidasi adalah perubahan kondisi analisis. Keduanya berbeda.
 
-Bayangkan kamu mempelajari posisi demo BUY. Ada zona 2406–2410. Harga bergerak turun menyapu low lokal sampai 2407,20, lalu re-entry, displacement dan close mematahkan swing high pemicu 2412 (sesuai contoh model). Harga entry direncanakan 2413. Kamu perlu tahu letak kondisi yang membuat alasan pembalikan lokal tidak utuh.
+Semua contoh transaksi pada level ini hanya pembelajaran demo dan angka simulasi, bukan posisi sungguhan. Chart historis XAU/USD memakai candle Biquote yang sudah tutup; waktu pada sumbu chart menunjukkan pembukaan candle dalam WITA.
 
-Jika ide transaksi didukung oleh low sapuan tersebut, harga di bawahnya dapat menjadi batas invalidasi menurut model. **Structural Stop Loss** adalah stop yang dihubungkan dengan titik salah yang relevan dalam struktur, bukan sekadar angka pips yang terasa nyaman.
+## 50.1 Stop di bawah struktur BUY
 
-Tiga garis punya pekerjaan yang berbeda:
+!illustration l7-sl-buy
 
-| Garis | Harga simulasi | Peran |
-|---|---:|---|
-| LH yang ditembus | 2412 | Pemicu konfirmasi naik |
-| Low asal dorongan | 2407,20 | Kandidat invalidasi struktur lokal |
-| Tepi jauh POI M15 | 2406 | Batas area yang mungkin membatalkan tiket tertunda sesuai model |
+Pada 31 Desember, candle M5 02.40 selesai pukul 02.45. Swing high 3523,564 sudah terkonfirmasi pada candle kanan sebelumnya. Low 3520,693 pada candle 02.35 juga sudah terkonfirmasi oleh candle 02.40. Close 3528,537 melewati high pemicu dengan jelas.
 
-Jika kamu menempatkan stop persis di level pemicu 2412, retracement yang justru diperbolehkan model dapat menyentuhnya. Sebaliknya menaruh stop jauh di bawah semua range HTF bisa membuat risiko besar tanpa sesuai skala eksekusi. Pilih acuan yang benar-benar mendasari ide. Dalam contoh BUY dari sapuan, low 2407,20 bisa menjadi acuan stop. Model penambahan buffer tertentu mungkin meletakkan order sedikit di bawahnya, misalnya 2406,70 (jarak buffer 0,50). Stop bukan persis harga alasan salah jika ada buffer; sebutkan keduanya.
+Untuk model contoh yang menjadikan HL terbaru 3520,693 sebagai acuan proteksi BUY, buffer 0,500 menghasilkan SL 3520,193. Garis biru menunjukkan high pemicu, sedangkan garis oranye menunjukkan low yang mendasari ide, dan garis merah menunjukkan stop. High yang ditembus bukan otomatis acuan stop.
 
-!chart 2409/2410/2407.2/2408 2408/2411/2407.8/2410.8 2410.8/2413.5/2410.2/2413
+## 50.2 Stop di atas struktur SELL
 
-## Kenapa SL tidak selalu 50 pips?
+!illustration l7-sl-sell
 
-Posisi dengan entry 2413 dan stop 2406,70 punya jarak $6,30 per ounce. Jika pada broker tertentu satu pip emas didefinisikan $0,10, jaraknya 63 pip. Tetapi definisi pip/point berbeda antar simbol/platform; gunakan selisih harga asli dan spesifikasi kontrak agar tidak salah ukuran.
+Pada M15 yang berakhir pukul 01.00, close 3519,836 mematahkan low 3522,178. High lokal 3529,695 pada candle 00.30 menjadi acuan asal dorongan. Dalam model SELL ini, letakkan stop ilustratif di atas wick high tersebut: 3529,695 + 0,500 = 3530,195.
 
-Pada setup lain entry 2413 dan low asal 2410, buffer sama 0,50, stop 2409,50. Jaraknya $3,50. Memaksakan SL 50 pips pada semua transaksi tidak menjaga risiko uang tetap, dan dapat menempatkan order di tempat yang tidak sesuai alasan transaksi.
+Jangan memakai tepi POI, swing internal atau swing mayor sembarangan hanya karena salah satu garis memberi jarak SL yang lebih pendek. Pilih skala yang sesuai alasan analisis. Jika jarak stop structural terlalu besar untuk batas risiko uang yang telah ditentukan, volume perlu dikurangi atau rencana tidak memenuhi syarat.
 
-Pertama tetapkan invalidasi sesuai struktur dan aturan yang dipakai. Kemudian perhitungkan buffer dan kondisi eksekusi. Terakhir hitung lot dari anggaran risiko. Bila jarak tersebut terlalu besar bagi lot minimum yang tersedia, keputusan yang sesuai ialah tidak membuka posisi, bukan menarik SL mendekati harga agar tiket bisa lolos.
+## 50.3 Wick menyentuh stop sebelum candle close
 
-## Hard stop, harga Bid/Ask dan slippage
+!illustration l7-stop-wick
 
-Stop loss aktif membantu membatasi risiko ketika kamu tidak melihat chart, tetapi tidak menjamin harga fill persis. Pada banyak broker, BUY ditutup berdasarkan Bid dan SELL berdasarkan Ask. Spread melebar, gap, atau slippage dapat memicu order/menyebabkan hasil berbeda dari perhitungan. Verifikasi mekanisme simbol dan order yang dipakai.
+Chart simulasi menggunakan harga Bid. Wick mencapai 98,8, melewati SL BUY di 99,5, kemudian close kembali di 103,6. Meskipun menurut aturan analisis close harga belum menutup di bawah batas 100, order stop sudah bisa aktif lebih dahulu.
 
-Ada model struktur yang menunggu close untuk mengatakan ide analisis berubah. Tetapi stop loss order dapat terpicu intrabar. Itu dua proses berbeda; jangan berharap order aktif menunggu close candle jika aturan broker tidak demikian. Hindari “mental stop” tanpa rencana eksekusi; ia mudah berubah ketika kamu merasa market akan berbalik.
+Umumnya BUY ditutup melalui Bid dan SELL melalui Ask. Mekanisme pemicu mengikuti jenis instrumen serta ketentuan broker; chart satu sisi tidak selalu memperlihatkan harga yang memicu stop pada sisi lain. Slippage dan gap dapat menyebabkan fill lebih buruk dari angka stop. Jangan memperlebar SL di tengah kerugian hanya karena ingin menunggu candle menutup.
 
-Begitu posisi dibuka, jangan melebarkan SL melawan arah untuk menghindari kerugian. Anggaran awal telah dihitung dari stop awal; menggeser lebih jauh meningkatkan potensi kerugian. Jika ada aturan pengelolaan yang menggeser stop ke arah perlindungan setelah bukti baru, itu dibahas tersendiri.
-
-## Praktik · Cermin posisi SELL
-
-Contoh SELL demo, entry 2500, swing high yang menopang perubahan 2504,20, zona SELL 2502–2505, pemicu break low 2501. Buffer simulasi 0,50.
-
-1. Acuan struktur untuk SL menurut ide ini? | 2504,20 | 2500 | 2501
-2. Dengan buffer simulasi, stop SELL berapa? | 2503,70 | 2505 | 2504,70
-3. Jarak harga entry-stop? | 3,70 | 4,70 | 0,50
-4. Harga menyentuh Ask stop intrabar. Apakah stop order pasti menunggu close H1? | Tidak | Ya | Ya jika candle merah
-5. Jika lot minimum melebihi anggaran risiko dengan stop yang sah? | Abaikan SL | Tolak tiket | Geser SL sembarang
-
-<details>
-<summary>Pembahasan batas ide dan order</summary>
-
-1. A · High yang menopang penurunan merupakan acuan lokal.
-2. C · SELL menempatkan buffer di atas high: 2504,20+0,50.
-3. B · 2504,70−2500=4,70.
-4. A · Pemicu order mengikuti syarat harga broker, bukan analisis close.
-5. B · Jaga risiko, jangan memaksa ukuran.
-
-</details>
-
-## Uji paham
-
-1. Pada BUY, invalidasi yang terkait low asal biasanya mengarah ke stop di? | Bawah low sesuai model dan buffer | High target | Di atas entry
-2. Harga masuk 100, stop BUY 97, jarak? | 97 | 3 | 100
-3. Apakah stop aktif menjamin fill tepat? | Ya | Tidak | Ya tanpa spread
-4. Saat rugi, SL digeser lebih jauh. Akibat? | Risiko berkurang pasti | Tidak ada perubahan | Risiko awal dapat meningkat
-5. Ukuran posisi ditentukan setelah? | Menetapkan stop dan anggaran risiko | Memilih leverage tertinggi | Mengira target profit harian
-
-<details>
-<summary>Pembahasan</summary>
-
-1. A/1 · Low asal merupakan batas skenario pada contoh bullish.
-2. B/2 · 100−97=3.
-3. B/3 · Gap dan slippage dapat mengubah fill.
-4. C/3 · Jarak dari entry bertambah jika stop melebar.
-5. A/2 · Risiko per unit berasal dari stop yang telah dipilih.
-
-</details>
-
+Rujukan mekanisme order: MetaTrader 5 Help, Trading Operations — Basic Principles.

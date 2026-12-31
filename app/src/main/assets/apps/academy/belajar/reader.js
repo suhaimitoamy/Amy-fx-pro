@@ -11,7 +11,7 @@
   }).observe(nav);
   const tabs={belajar:['Belajar','book'],jalur:['Jalur','path'],praktik:['Praktik','chart'],progres:['Progres','bars']};
   const get=n=>data.chapters[book[n-1]?.id]||{};
-  const done=c=>complete(get(c.n));
+  const done=c=>complete(get(c.n),c);
   const count=(list=book)=>list.filter(done).length;
   const group=i=>book.filter(c=>c.level===i);
   const percent=(a,b)=>b?Math.round(a*100/b)+'%':'Belum dinilai';
@@ -90,6 +90,8 @@
   const saved=t=>marked(t)||t.note||Object.values(t.notes||{}).some(Boolean);
   function status(c){
     const t=get(c.n);
+    if(c.materialOnly)return t.read?'Selesai membaca':t.visited?'Bagian '+((t.part||0)+1)+' dari '+c.parts.length:'Belum dimulai';
+    if(c.levelAssessment){if(complete(t))return 'Evaluasi Level '+(c.level+1)+' lulus';if(t.read)return 'Materi dibaca · Evaluasi belum lulus';}
     if(complete(t))return 'Selesai · Kuis '+t.best+'/5';
     if(t.pendingReview!=null)return 'Ulangi bagian '+(t.pendingReview+1);
     if(t.quizActive)return 'Kuis · '+Object.keys(t.answers).length+'/5 dijawab';
@@ -99,7 +101,7 @@
   }
   function row(c,open=false){
     const t=get(c.n),active=c.n===data.last;
-    return item(open?'bab/'+c.n:done(c)?'selesai/'+c.n:next(c,t)[0],num(c.n,done(c),active),esc(c.title),status(c)+(marked(t)?' · Ditandai':''),active);
+    return item(open?'bab/'+c.n:done(c)&&!c.materialOnly?'selesai/'+c.n:next(c,t)[0],num(c.n,done(c),active),esc(c.title),status(c)+(marked(t)?' · Ditandai':''),active);
   }
   function activeChapter(){
     const last=book[data.last-1];
@@ -119,7 +121,7 @@
     const part=(c.parts[t.part]?.i||0)+1,len=c.parts.length;
     const stage=t.quizActive?['Kuis',Object.keys(t.answers).length,5]:['Bagian',part,len];
     const sub=activity?activity[2]:finished?'78 dari 78 bab selesai':t.read&&!t.quizActive?status(c):stage[0]+' '+stage[1]+' dari '+stage[2];
-    const after=t.quizActive?'Lihat pembahasan':!t.read?'Praktik bab':!t.practiced?'Kuis · 5 soal':t.pendingReview!=null?'Coba kuis lagi':'Lihat hasil';
+    const after=c.materialOnly?'Bab berikutnya':c.levelAssessment?'Evaluasi Level '+(c.level+1):t.quizActive?'Lihat pembahasan':!t.read?'Praktik bab':!t.practiced?'Kuis · 5 soal':t.pendingReview!=null?'Coba kuis lagi':'Lihat hasil';
     main.innerHTML=`<section class="hero"><span class="k">${finished?'Seluruh level selesai':tier(c)}</span>${icon(finished?'award':'book','art')}
       <h1>${finished?'Academy selesai':esc(c.title)}</h1><small>${sub}</small>${finished?bar(78,78):bar(stage[1],stage[2])}
       ${!t.read&&!t.quizActive&&!finished?'<p>'+esc(c.parts[part-1].label)+'</p>':''}
@@ -148,16 +150,14 @@
     const list=group(i),a=count(list),b=list.length;
     main.innerHTML=`<span class="k">Bab ${pad(list[0].n)}–${pad(ends[i])}</span><h1>${levels[i]}</h1>
       <p>${targets[i]}</p><small>${a} dari ${b} bab selesai</small>${bar(a,b)}
-      ${a===b?link('lulus/'+(i+1),'Lihat hasil level'):''}
+      ${a===b?link('lulus/'+(i+1),'Lihat hasil level'):list.find(c=>c.levelAssessment&&get(c.n).read)?link('latihan/'+ends[i],'Evaluasi Level '+(i+1)):''}
       ${segments(['Semua','Tersisa','Ditandai'],filter,'filter')}
       ${list.filter(c=>filter===1?!done(c):filter===2?marked(get(c.n)):true).map(c=>row(c)).join('')||'<p class="empty">Tidak ada bab dengan filter ini.</p>'}`;
   }
   function contents(c,t){
     frame(label(c),'level/'+(c.level+1));
     main.innerHTML=`<h1>${esc(c.title)}</h1>${c.parts.map(p=>item('bab/'+c.n+'/'+p.i,num(p.i+1,t.seen?.includes(p.i)),esc(p.label),'',t.part===p.i)).join('')}
-      ${item('latihan/'+c.n,icon('chart'),'Praktik',t.practiced?'Selesai':'')}
-      ${item('kuis/'+c.n,icon('check'),'Kuis',t.best>=0?'Terbaik '+t.best+'/5':'5 soal')}
-      ${t.history?.length?item('selesai/'+c.n,icon('award'),'Hasil dan pembahasan'):''}
+      ${c.materialOnly?'':item('latihan/'+c.n,icon('chart'),c.levelAssessment?'Latihan Level '+(c.level+1):'Praktik',t.practiced?'Selesai':'')+item('kuis/'+c.n,icon('check'),c.levelAssessment?'Kuis Level '+(c.level+1):'Kuis',t.best>=0?'Terbaik '+t.best+'/5':'5 soal')+(t.history?.length?item('selesai/'+c.n,icon('award'),'Hasil dan pembahasan'):'')}
       ${book[c.n]?link('bab/'+(c.n+1),'Buka '+label(book[c.n]),'textlink'):link('progres','Lihat progres','textlink')}`;
   }
 
@@ -209,7 +209,7 @@
       <h1>${esc(c.title)}</h1>${policy?'<p class="advice">'+policy+'</p>':''}
       <article>${md(p.text)}</article>
       <div class="flex">${link('isi/'+c.n,'Isi bab','textlink')}
-      ${last?(book[c.n]?link('bab/'+(c.n+1)+'/0','Bab berikutnya','textlink'):link('progres','Progres','textlink')):''}</div>`;
+      ${last?(c.materialOnly?btn('nextPart','Bab berikutnya','textlink'):c.levelAssessment?btn('nextPart','Evaluasi Level '+(c.level+1),'textlink'):(book[c.n]?link('bab/'+(c.n+1)+'/0','Bab berikutnya','textlink'):link('progres','Progres','textlink'))):''}</div>`;
     if(glossary)for(const el of main.querySelectorAll('article p,article li')){
       if(!el.querySelector('a,button,li'))el.innerHTML=glossary.annotateTermsHtml(el.innerHTML)
         .replace(/\bXAU\/USD\b/,'<button class="acd-term-btn" data-glossary-term="xau">XAU/USD</button>');
@@ -218,7 +218,7 @@
     nav.classList.add('reader-pair');
     nav.innerHTML='<div>'+ib('toc','Daftar isi','list')+ib('note','Catatan','note',!!t.notes?.[part])+'</div>'+
       (back?link(back,'Sebelumnya','action plain'):'<button class="action plain" disabled>Sebelumnya</button>')+
-      btn(returnQuiz?'returnQuiz':review?'retry':'nextPart',(returnQuiz?'Kembali ke soal':review?'Ulangi kuis':last?'Lanjut praktik':'Berikutnya'));
+      btn(returnQuiz?'returnQuiz':review?'retry':'nextPart',(returnQuiz?'Kembali ke soal':review?'Ulangi kuis':last?(c.materialOnly?'Bab berikutnya':c.levelAssessment?'Evaluasi Level '+(c.level+1):'Lanjut praktik'):'Berikutnya'));
     if(!returnQuiz){
       t.part=part;t.positions||={};t.seen=[...new Set([...(t.seen||[]),part])];
       remember(c,p);
@@ -227,10 +227,11 @@
     if(!returnQuiz)position(t.positions,part);
   }
   function practice(c,t){
-    frame('Praktik','isi/'+c.n,tier(c),ib('note','Catatan','note'));
+    frame(c.levelAssessment?'Latihan Level '+(c.level+1):'Praktik','isi/'+c.n,tier(c),ib('note','Catatan','note'));
     const answers=t.practiceAnswers||={};
     const locked=!!t.practiceLocked&&!t.redo;
     const questions=c.practiceQuestions;
+    const examFigures=c.levelAssessment&&c.n===8?{"2":["eval-level1-soal-02.svg","Harga Ask 2.400,30 dolar dan Bid 2.400,00 dolar. Berapa selisihnya?"],"3":["eval-level1-soal-03.svg","Ukuran kontrak 100 oz per lot dan volume posisi 0,01 lot."],"4":["eval-level1-soal-04.svg","Posisi BUY 1 oz, dibuka pada Ask 2.400,30 dan ditutup pada Bid 2.401,00."],"5":["eval-level1-soal-05.svg","Harga pembelian yang diinginkan berada di bawah Ask sekarang."],"6":["eval-level1-soal-06.svg","Tiga candle M5 XAU/USD Biquote dimulai pada 23.45, 23.50 dan 23.55 WITA tanggal 30 Desember 2026."],"7":["eval-level1-soal-07.svg","Satu candle dengan Open 3540,493 dan Close 3539,504; warna netral."],"8":["eval-level1-soal-08.svg","Saat New York memakai EST, jam menunjukkan 17.00. Waktu WITA belum diisi."],"9":["eval-level1-soal-09.svg","Batas risiko latihan 2 dolar; risiko terencana 3,50 dolar."],"10":["eval-level1-soal-10.svg","Balance 100 dolar, floating loss 5 dolar, margin terpakai 24 dolar."]}:c.levelAssessment&&c.n===16?{"1":["l2-exam-01.svg","Tiga candle M15 tertutup: high A 3563,361, B 3568,364, C 3560,924."],"2":["l2-exam-02.svg","Candle mulai 21.00, 21.15 dan 21.30 WITA. Tiga candle sudah tertutup, waktu akhir tidak ditulis."],"3":["l2-exam-03.svg","Lembah X 3521,487 pada 21.15; lembah Y 3540,145 pada 22.30."],"4":["l2-exam-04.svg","High A 3529,695 pada 00.30; high B 3522,697 pada 01.05."],"5":["l2-exam-05.svg","Diagram konsep dengan puncak dan lembah berulang di dekat dua batas."],"6":["l2-exam-06.svg","Acuan low 3522,178. Candle X mulai 00.55 close 3519,836."],"7":["l2-exam-07.svg","High luas 3522,697, high internal 3520,027. Candle X mulai 02.15 close 3520,358."],"8":["l2-exam-08.svg","Acuan 3540,145; candle X mulai 23.30 dengan low 3538,599 dan close 3540,747."],"9":["l2-exam-09.svg","Level 3522,697; A adalah candle 02.25, B candle 02.30."],"10":["l2-exam-10.svg","Candle konsep O 2500, H 2502,5, L 2499,5, C 2502,2. Hitung proporsi body terhadap range."]}:c.levelAssessment&&c.n===25?{"1":["l3-exam-01.svg","Diagram konsep: arsiran X di atas high, arsiran Y di bawah low."],"2":["l3-exam-02.svg","Dua ekstrem lokal. X pada high, Y pada low."],"3":["l3-exam-03.svg","Diagram konsep: dua high terkonfirmasi 2500,00 dan 2500,08; toleransi 0,10."],"4":["l3-exam-04.svg","Asia 09.00–13.00 WITA. High periode 3556,587; X di luar jendela."],"5":["l3-exam-05.svg","Diagram konsep: range 100–120; X 108, Y 120."],"6":["l3-exam-06.svg","High X 3558,897, close X 3553,210, level 3558,681."],"7":["l3-exam-07.svg","Low X melewati 3540,145, close kembali di atas. Tidak ada label jawaban."],"8":["l3-exam-08.svg","Candle penutupan setelah level acuan 3540,145. Perhatikan arah penutupan dan ekstrem."],"9":["l3-exam-09.svg","Diagram konsep: X dan Y adalah level yang sudah terbentuk sebelumnya."],"10":["l3-exam-10.svg","M5 berhenti pada 23.40. Acuan bawah 3521,487 belum tercapai; tidak ada candle masa depan."]}:c.levelAssessment&&c.n===34?{"1":["l4-exam-01.svg","A, B, C merupakan titik wick; garis X ditembus candle 22.45."],"2":["l4-exam-02.svg","Range 100–120; titik X di 110, close acuan 112."],"3":["l4-exam-03.svg","Snapshot M15 sampai 23.00: high terakhir 3558,681."],"4":["l4-exam-04.svg","A 100, B 120; garis X 110, Y 107,6, Z 104,2."],"5":["l4-exam-05.svg","Close 3537,700 terhadap X 3540,145 dan range besar."],"6":["l4-exam-06.svg","Range besar 100–140; kecil 104–114; harga 111."],"7":["l4-exam-07.svg","Dua struktur di skala berbeda; baca urutan swing masing-masing."],"8":["l4-exam-08.svg","Open 2440, high 2480, low 2420, close 2445."],"9":["l4-exam-09.svg","X 3522,178, Y 3521,487; akhir snapshot 00.45."],"10":["l4-exam-10.svg","Close terbaru 3519,836; dua batas X dan Y."]}:c.levelAssessment&&c.n===49?{"1":["l6-exam-01.svg","Diagram konsep. Harga acuan range high 110, range low 100; label X/P menunjukkan candle terakhir."],"2":["l6-exam-02.svg","Diagram konsep. Amati perubahan candle P, Q dan R terhadap range 100–110."],"3":["l6-exam-03.svg","Diagram konsep. Jendela X memakai waktu New York pada tanggal hipotetis 15 Juli (EDT)."],"4":["l6-exam-04.svg","M15 historis. Arsiran X mengikuti London Killzone 15.00–18.00 WITA; waktu bawah adalah bukaan candle."],"5":["l6-exam-05.svg","M5. Area horizontal muncul saat C3 (23.30) selesai. Jendela X berakhir 00.00."],"6":["l6-exam-06.svg","XAU/USD dan XAG/USD, timeframe dan timestamp sama. Perhatikan High A dan B masing-masing aset."],"7":["l6-exam-07.svg","M5. A adalah high acuan 3558,681; B adalah wick 3558,897; C adalah close 3553,210."],"8":["l6-exam-08.svg","M5 historis; kalender arsip mencatat jadwal rilis 23.30 WITA. Data order tidak ditampilkan."],"9":["l6-exam-09.svg","M5. Zona lama A–B; konteks model mengharuskan trigger M5 tambahan sebelum rencana digunakan."],"10":["l6-exam-10.svg","Diagram konsep SELL. P 110, Q 102, SL 115, TP 100. Spread, slippage, dan komisi tidak dihitung."]}:c.levelAssessment&&c.n===58?{"1":["l7-exam-01.svg","M5 pada close 02.45. A high dan B low terkonfirmasi."],"2":["l7-exam-02.svg","Simulasi candle Bid melewati garis X namun menutup di atas Y."],"3":["l7-exam-03.svg","Simulasi previous close 96, H 102, L 98."],"4":["l7-exam-04.svg","M15 close 23.30; dua kandidat bawah, X dan Y."],"5":["l7-exam-05.svg","Simulasi BUY; risiko harga dan reward dihitung dari entry ke SL/TP."],"6":["l7-exam-06.svg","Input hitungan lot: batas risiko, jarak stop dan biaya."],"7":["l7-exam-07.svg","Simulasi A 2 oz, B 1 oz, SL sama; biaya 0,30 per oz."],"8":["l7-exam-08.svg","Input simulasi break-even runner."],"9":["l7-exam-09.svg","M5 saat 02.45; HL B, high A dan close C, stop lama 3519,00."],"10":["l7-exam-10.svg","Input perhitungan batas risiko harian."]}:c.levelAssessment&&c.n===66?{"1":["l8-exam-01.svg","Panel A H1 tutup 01.00; panel B M5 tutup 01.15. X 3521,487 dan Y 3522,697."],"2":["l8-exam-02.svg","Area X 100–104, low A 105, B 104, C 104,4."],"3":["l8-exam-03.svg","X 3517,721; candle terakhir high 3518,856 dan close 3517,516."],"4":["l8-exam-04.svg","X 3517,721; Y 3520,027; close 3519,869."],"5":["l8-exam-05.svg","Candle terakhir O 109, H 111,4, L 108,8, C 111; X 110."],"6":["l8-exam-06.svg","Kedua panel tutup 02.45. X 3523,564; Y 3529,695. Close yang sama 3528,537."],"7":["l8-exam-07.svg","Candle terakhir open 3522,805, close 3528,537."],"8":["l8-exam-08.svg","Entry 100, stop 97, target 105; biaya belum tercermin 0,25 per unit."],"9":["l8-exam-09.svg","Harga tunggu 120; target 126. Low semua candle >120, high terakhir 126."],"10":["l8-exam-10.svg","X high candle terakhir 3534,032; Y acuan 3529,695; close 3533,593."]}:c.levelAssessment&&c.n===78?{"1":["l10-exam-01.svg","A dan B adalah high H4 dari dua swing terkonfirmasi. Candle H4 berjalan tidak ditampilkan."],"2":["l10-exam-02.svg","A = high 3529,695; C = close 3533,593. Snapshot historis M15."],"3":["l10-exam-03.svg","Zona bullish semula terbentuk ketika candle 03.15 selesai. C adalah close terakhir."],"4":["l10-exam-04.svg","Range besar 100–140; range kecil 104–120; harga C 112 sebagai harga acuan."],"5":["l10-exam-05.svg","Harga tunggu ditetapkan setelah 02.50. Tidak ada fill yang tercatat."],"6":["l10-exam-06.svg","Data rencana hipotetis BUY. Biaya belum tercakup dalam harga."],"7":["l10-exam-07.svg","Volume harus dibulatkan ke bawah agar estimasi risiko tidak melampaui anggaran."],"8":["l10-exam-08.svg","Posisi berikutnya direncanakan dengan risiko 3R untuk memulihkan loss."],"9":["l10-exam-09.svg","Dana cadangan tidak boleh digunakan untuk evaluasi atau trading."],"10":["l10-exam-10.svg","Nilai risiko tambahan belum tercermin pada equity; slippage dan cadangan belum diperhitungkan."]}:c.levelAssessment&&c.n===42?{"1":["l5-exam-01.svg","Diagram konsep. High A 104, low C 105."],"2":["l5-exam-02.svg","Diagram konsep. High pertama 104, low ketiga 103,5."],"3":["l5-exam-03.svg","Diagram konsep candle B dengan high 106 dan low 100."],"4":["l5-exam-04.svg","Diagram konsep. Struktur X 108, high calon OB Y 109, close terakhir 108,5."],"5":["l5-exam-05.svg","FVG bullish tua X 3525,711 sampai Y 3525,989, close terakhir 3522,499."],"6":["l5-exam-06.svg","Diagram konsep zona 100–104 dengan lima candle berurutan."],"7":["l5-exam-07.svg","Diagram konsep range 2460–2480, zona BUY 2469–2472."],"8":["l5-exam-08.svg","Diagram konsep A 2471–2474 dan B 2473–2476."],"9":["l5-exam-09.svg","Diagram konsep A OB asli yang belum gagal, B FVG, rentang diketahui."],"10":["l5-exam-10.svg","Diagram konsep zona BUY 102–104, low terakhir 104,2."]}:c.levelAssessment&&c.n===72?{"1":["l9-exam-01.svg","A 3572,974; B 3521,487; C 3558,897; close 3519,836 sejak 01.00."],"2":["l9-exam-02.svg","X adalah low candle terakhir M15 pukul 01.00, ditutup 01.15."],"3":["l9-exam-03.svg","Area 3523,234–3525,279; candle terakhir low 3525,259 dan close 3525,265."],"4":["l9-exam-04.svg","Simulasi pending BUY 104; TP 109; SL 101; open 106,20; candle range 103,8–109."],"5":["l9-exam-05.svg","Dua transaksi hipotetis."],"6":["l9-exam-06.svg","Data jurnal satu trade."],"7":["l9-exam-07.svg","BE didefinisikan hasil bersih nol."],"8":["l9-exam-08.svg","Saldo awal $100, kemudian $110, kemudian $94."],"9":["l9-exam-09.svg","Satuan observasi dan trade terisi berbeda."],"10":["l9-exam-10.svg","Dua periode terpisah."]}:{};
     const choiceText=(q,value)=>q.options.find(o=>o.key===value)?.v||String(value??'—');
     main.innerHTML=`<article>${md(c.practice)}</article>
       <form id="practiceForm" autocomplete="off">
@@ -240,6 +241,7 @@
           const field=q.type==='number'?`<label>Jawaban (${esc(q.unit)})<input name="practice-${q.id}" data-practice="${q.id}" inputmode="decimal" placeholder="Masukkan angka" type="text" value="${esc(value??'')}" ${locked?'disabled':''} required></label>`:
             q.options.map(o=>`<label class="option ${locked?o.key===q.answer?'good':o.key===value?'bad':'':''}"><b>${esc(o.key)}</b><span>${inline(o.v)}</span><input type="radio" name="practice-${q.id}" data-practice="${q.id}" value="${esc(o.key)}" ${o.key===value?'checked':''} ${locked?'disabled':''} required></label>`).join('');
           return `<fieldset class="practice-question"><legend>${q.id}. ${inline(q.prompt)}</legend>
+             ${examFigures[q.id]?'<figure class="exam-figure"><img src="assets/'+esc(examFigures[q.id][0])+'" alt="'+esc(examFigures[q.id][1])+'" style="display:block;width:100%;height:auto;border-radius:10px"></figure>':''}
              ${q.type==='chart'?'<div data-practice-chart="'+q.id+'">'+StudyVisual.chart(c.practiceRows,!locked)+'</div>':''}
              ${field}
              ${locked?`<p class="${correct?'good':'bad'}" role="status">${correct?'Tepat':'Jawaban tepat: '+esc(choiceText(q,q.answer))} · ${inline(q.reason)}</p>`:''}
@@ -253,7 +255,7 @@
     position(t,'exercise');
   }
   function quiz(c,t){
-    frame('Kuis','isi/'+c.n,tier(c),ib('toc','Daftar isi','list'));
+    frame(c.levelAssessment?'Kuis Level '+(c.level+1):'Kuis','isi/'+c.n,tier(c),ib('toc','Daftar isi','list'));
     t.quizActive=true;
     const q=c.questions.find(q=>q.id===t.reviewing)||c.questions.find(q=>!t.answers[q.id])||c.questions[4];
     const selected=t.answers[q.id],locked=!!selected,correct=q.answer===selected;
@@ -265,7 +267,7 @@
       ${q.options.map(({key,v})=>`<label class="option ${locked?key===q.answer?'good':key===selected?'bad':'':''}">
         <b>${key}</b><span>${inline(v)}</span><input type="radio" name="answer" value="${key}" ${locked?'disabled':''} ${(selected||t.choice)===key?'checked':''}></label>`).join('')}
       ${locked?`<section id="reason" class="panel" role="status"><strong class="${correct?'good':'bad'}">${correct?'Jawaban tepat':'Jawabanmu '+esc(selected)+' · yang tepat '+q.answer}</strong>
-        ${md(q.reason)}${link('bab/'+c.n+'/'+q.part+'/soal','Baca bagian '+(q.part+1)+' · '+esc(c.parts[q.part].label),'textlink')}</section>`:''}`;
+        ${md(q.reason)}${c.levelAssessment?'<small>Rujuk Bab '+pad(q.referenceChapter)+'</small>':link('bab/'+c.n+'/'+q.part+'/soal','Baca bagian '+(q.part+1)+' · '+esc(c.parts[q.part].label),'textlink')}</section>`:''}`;
     nav.innerHTML=locked?btn('nextQuestion',(end?'Lihat hasil':'Soal berikutnya')+icon('arrow')):btn('answer','Periksa jawaban','action primary',t.choice?'':'disabled');
   }
   function finishQuiz(c,t){
@@ -274,14 +276,14 @@
     t.score=c.questions.filter(q=>t.answers[q.id]===q.answer).length;
     t.best=Math.max(t.best??-1,t.score);
     t.history.push({at:Date.now(),score:t.score,answers:{...t.answers}});
-    if(t.score<4&&!passed(t))t.pendingReview=c.questions.find(q=>t.answers[q.id]!==q.answer).part;
+    if(!c.levelAssessment&&t.score<4&&!passed(t))t.pendingReview=c.questions.find(q=>t.answers[q.id]!==q.answer).part;
     save();go('selesai/'+c.n,true);
   }
 
 
   const gradeLine=t=>t.grade!=null?t.grade+'% · objektif':t.practiced?'Tercatat':'Belum dinilai';
   function result(c,t){
-    frame('Hasil bab','isi/'+c.n,tier(c));
+    frame(c.levelAssessment?'Hasil evaluasi Level '+(c.level+1):'Hasil bab','isi/'+c.n,tier(c));
     const ok=complete(t),all=count(group(c.level))===group(c.level).length;
     const following=group(c.level).find(x=>x.n>c.n&&!done(x))||group(c.level).find(x=>!done(x));
     const [path,cta]=ok?all?['lulus/'+(c.level+1),'Lihat hasil level']:
@@ -289,7 +291,7 @@
     const previous=t.history.at(-1);
     const failed=t.score!=null&&!passed(t)&&t.pendingReview==null;
     const review=failed?c.questions.find(q=>t.answers[q.id]!==q.answer)?.part??0:null;
-    main.innerHTML=`<section class="finish">${icon(ok?'award':'book')}<h1>${label(c)} ${ok?'selesai':passed(t)?'· Kuis lulus':'· Ayo tinjau lagi'}</h1>
+    main.innerHTML=`<section class="finish">${icon(ok?'award':'book')}<h1>${c.levelAssessment?'Evaluasi Level '+(c.level+1):label(c)} ${ok?'selesai':passed(t)?'· Kuis lulus':'· Ayo tinjau lagi'}</h1>
       <p>${esc(c.title)}</p><strong class="large">${previous?previous.score+'/5':'—'}</strong>
       <small>Kuis terakhir · Lulus 4/5${t.best>=0?' · Terbaik '+t.best+'/5':''}</small></section>
       <div class="panel"><p>Materi · ${t.read?'Sudah dibaca':'Belum selesai'}</p><p>Praktik · ${gradeLine(t)}</p>
@@ -297,25 +299,25 @@
       ${t.grade<80?mentor('Perlu latihan','Coba lagi praktik ini dan periksa bukti yang tadi terlewat.'):''}
       ${previous?`<h2>Pembahasan kuis</h2>${c.questions.map(q=>`<details><summary class="${q.answer===previous.answers?.[q.id]?'good':'bad'}">Soal ${q.id} · ${q.answer===previous.answers?.[q.id]?'Benar':'Tinjau lagi'}</summary>
         ${md(q.prompt)}<p>Jawabanmu · ${esc(previous.answers?.[q.id]||'—')}</p>${md(q.reason)}
-        ${link('bab/'+c.n+'/'+q.part,esc(c.parts[q.part].label),'textlink')}</details>`).join('')}
+        ${c.levelAssessment?link('bab/'+q.referenceChapter+'/0','Baca Bab '+pad(q.referenceChapter),'textlink'):link('bab/'+c.n+'/'+q.part,esc(c.parts[q.part].label),'textlink')}</details>`).join('')}
         <article>${md(c.closing)}</article>${c.n===72?mentor('Berlanjut ke Level 10','Level 10 melanjutkan perkembangan kebiasaan dan sistem mandiri.'):''}`:''}
       ${btn('replay','Latih di Backtest','action')}
       ${item('latihan/'+c.n,icon('chart'),'Tinjau praktik')+item('bab/'+c.n+'/0',icon('book'),'Baca dari awal')}
       ${t.quizActive?link('kuis/'+c.n,'Lanjutkan kuis','textlink'):previous?btn('retry','Ulangi kuis','textlink'):''}`;
-    nav.innerHTML=failed?btn('review:'+review,'Ulangi bagian '+(review+1)):link(path,cta+icon('arrow'));
+    nav.innerHTML=failed?(c.levelAssessment?btn('retry','Ulangi kuis Level '+(c.level+1)):btn('review:'+review,'Ulangi bagian '+(review+1))):link(path,cta+icon('arrow'));
   }
   function passedLevel(i,final=false){
     const list=final?book:group(i),total=count(list),doneAll=total===list.length;
     const after=i<9?i+1:levels.findIndex((_,j)=>group(j).some(c=>!done(c)));
     frame(final?'Hasil akhir':'Hasil level',final?'progres':'level/'+(i+1));
-    const avg=list.reduce((s,c)=>s+Math.max(0,get(c.n).best||0),0);
+    const graded=list.filter(c=>!c.materialOnly),avg=graded.reduce((s,c)=>s+Math.max(0,get(c.n).best||0),0);
     main.innerHTML=`<section class="finish">${icon('award')}<span class="k">Amy FX Academy</span>
       <h1>${final?'Academy':'Level '+(i+1)} ${doneAll?'selesai':'masih berjalan'}</h1>
       <p>${final?'10 level · 78 bab':levels[i]}</p>
       <div class="panel"><b>${total} dari ${list.length} bab selesai</b>${bar(total,list.length)}
-      ${doneAll?'<p>Rata-rata kuis terbaik · '+percent(avg,list.length*5)+'</p>':''}</div></section>
+      ${doneAll?'<p>Rata-rata kuis terbaik · '+percent(avg,graded.length*5)+'</p>':''}</div></section>
       ${mentor(doneAll?'Refleksi':'Langkah berikutnya',doneAll?'Coba jelaskan satu keputusan yang berubah setelah latihan ini. Bukti apa yang membuatmu berubah pikiran?':'Selesaikan materi, praktik dan kuis dari bab yang tersisa.')}
-      ${list.filter(c=>!done(c)||get(c.n).grade<80||get(c.n).best<5).map(c=>row(c)).join('')}
+      ${list.filter(c=>!done(c)||!c.materialOnly&&(get(c.n).grade<80||get(c.n).best<5)).map(c=>row(c)).join('')}
       ${doneAll&&after>=0&&!final?item('level/'+(after+1),icon('path'),'Level '+(after+1),levels[after]):''}
       ${item('progres',icon('bars'),'Statistik belajar')}`;
     nav.innerHTML=!doneAll?link('jalur','Kembali ke jalur'):final?link('praktik','Lanjut latihan mandiri'):
@@ -329,13 +331,13 @@
     frame('Praktik');
     const c=activeChapter(),id=weakest()||c.lab,styles=['guided','solo','blind'];
     const target=variant==='blind'?'blind':id;
-    const start=target?'<a class="action primary" href="'+labLink(target,c)+'">Mulai latihan '+icon('arrow')+'</a>':link('latihan/'+c.n,'Latihan '+label(c));
+    const start=c.materialOnly?link('level/'+(c.level+1),'Baca materi level'):target?'<a class="action primary" href="'+labLink(target,c)+'">Mulai latihan '+icon('arrow')+'</a>':link('latihan/'+c.n,'Latihan '+label(c));
     main.innerHTML=`${segments(['Terbimbing','Mandiri','Blind'],styles.indexOf(variant),'style')}
       <section class="hero"><span class="k">${weakest()&&target===id?'Perlu diulang':'Rekomendasi'}</span>
       <h1>${esc(skills[target]||c.title)}</h1>
       <p>${variant==='blind'?'Kunci setiap keputusan. Pembahasan terbuka di akhir.':variant==='solo'?'Tentukan jawaban sendiri, lalu periksa alasannya.':target?'Ikuti petunjuk chart dan periksa setiap langkah.':esc(c.goal)}</p>${start}</section>
       ${Object.hasOwn(skills,session.mode)&&!session.finished?item(labLink(session.mode,book[session.from-1]||c,session.style),icon('time'),'Lanjutkan sesi',skills[session.mode]):''}
-      ${item('latihan/'+c.n,icon('book'),'Praktik '+label(c),esc(c.title))}
+      ${c.materialOnly?'':item('latihan/'+c.n,icon('book'),'Praktik '+label(c),esc(c.title))}
       ${item('!replay',icon('replay'),'Latih di Backtest','Replay XAU/USD · Sesi terpisah')}
       <h2>Latihan chart</h2><small>Simulasi offline · Setiap kesalahan perlu dua jawaban benar untuk diperbaiki.</small>
       ${Object.entries(skills).map(([key,name])=>item(labLink(key,book[references[key]-1]),icon('chart'),name,metrics(key))).join('')}
@@ -343,24 +345,24 @@
   }
   function progress(){
     frame('Progres belajar');
-    const total=count(),read=book.filter(c=>get(c.n).read).length,quiz=book.filter(c=>passed(get(c.n))).length;
-    const tests=book.map(c=>get(c.n)).filter(t=>t.best>=0),practices=book.map(c=>get(c.n)).filter(t=>t.grade!=null);
+    const total=count(),read=book.filter(c=>get(c.n).read).length,quiz=book.filter(c=>!c.materialOnly&&passed(get(c.n))).length;
+    const tests=book.filter(c=>!c.materialOnly).map(c=>get(c.n)).filter(t=>t.best>=0),practices=book.filter(c=>!c.materialOnly).map(c=>get(c.n)).filter(t=>t.grade!=null);
     const average=(a,b)=>b?Math.round(a*100/b):null;
     const chart=ids=>average(...['right','total'].map(key=>ids.reduce((v,id)=>v+Number(stats[id]?.[key]||0),0)));
     const values=[average(tests.reduce((s,t)=>s+t.best,0),tests.length*5),chart(['tap','structure','zone','hunt','fib']),
       average(practices.reduce((s,t)=>s+t.grade,0),practices.length*100),chart(['blind','replay','manage'])];
-    const weak=weakest(),redo=book.find(c=>get(c.n).pendingReview!=null||get(c.n).grade<80);
+    const weak=weakest(),redo=book.find(c=>!c.materialOnly&&(get(c.n).pendingReview!=null||get(c.n).grade<80));
     const ready=values.every(x=>x!==null)&&values[2]>=80;
     const index=values.reduce((s,x,k)=>s+x*[.2,.25,.35,.2][k],0);
     main.innerHTML=`<section class="hero"><span class="k">Kurikulum</span><div class="large">${total}<small style="display:inline"> / 78 bab selesai</small></div>
-      ${bar(total,78)}<small>${read} dibaca · ${quiz} kuis lulus · ${book.filter(c=>get(c.n).practiced).length} praktik</small>
+      ${bar(total,78)}<small>${read} dibaca · ${quiz} kuis lulus · ${book.filter(c=>!c.materialOnly&&get(c.n).practiced).length} praktik</small>
       ${total===78?link('tamat','Hasil akhir'):''}</section>
       ${weak?item(labLink(weak,book[references[weak]-1]),icon('focus'),'Perkuat '+skills[weak],Number(stats[weak].debt)+' koreksi tersisa'):redo?row(redo):!total?mentor('Mulai dari satu bab','Baca materinya, coba praktik, lalu jawab lima soal. Nilai akan muncul setelah ada hasil.'):''}
       <h2>Pemahaman</h2><div class="panel">${['Teori · kuis terbaik','Visual · chart','Praktik · hasil objektif','Keputusan · simulasi'].map((name,k)=>`<div class="flex"><span>${name}</span><b>${values[k]==null?'Belum dinilai':values[k]+'%'}</b></div>${bar(values[k]||0,100)}`).join('')}
       <b>Indeks belajar · ${ready?Math.round(index)+'%':'Belum dinilai'}</b>
       <small>Bobot 20% teori, 25% visual, 35% praktik dan 20% keputusan. Hanya hasil yang tersedia dihitung per kategori. Indeks membutuhkan empat kategori dan rata-rata praktik minimal 80%.</small></div>
       <details><summary>Rincian keterampilan</summary>${Object.keys(skills).map(id=>item(labLink(id,book[references[id]-1]),icon('chart'),skills[id],metrics(id))).join('')}</details>
-      <details><summary>Riwayat kuis · ${tests.length} bab</summary>${book.filter(c=>get(c.n).history?.length).map(c=>item('selesai/'+c.n,num(c.n,done(c)),esc(c.title),get(c.n).history.map(a=>a.score+'/5').join(' → '))).join('')||'Belum ada kuis selesai.'}</details>
+      <details><summary>Riwayat kuis · ${tests.length} bab</summary>${book.filter(c=>!c.materialOnly&&get(c.n).history?.length).map(c=>item('selesai/'+c.n,num(c.n,done(c)),esc(c.title),get(c.n).history.map(a=>a.score+'/5').join(' → '))).join('')||'Belum ada kuis selesai.'}</details>
       ${item('!saved',icon('note'),'Catatan dan penanda')+item('jalur',icon('path'),'Progres per level')}
       ${item('../index.html?legacy=1',icon('book'),'Arsip dan progres lama')}`;
   }
@@ -407,7 +409,7 @@
     const term=terms.find(x=>x.id===id);
     if(!term)return;
     sheet(term.term,`<h3>${esc(term.fullName)}</h3><article><p>${esc(term.simple)}</p></article>
-      <div class="advice">${esc(term.example)}</div>${btn('close','Kembali')}${btn('glossary','Semua istilah','textlink')}`);
+      ${current?.materialOnly?'':'<div class="advice">'+esc(term.example)+'</div>'}${btn('close','Kembali')}${btn('glossary','Semua istilah','textlink')}`);
   }
   function replaySheet(c){
     const other=replay.chapter&&+replay.chapter!==c.n&&book[replay.chapter-1]&&!replay.result;
@@ -440,7 +442,7 @@
       case 'replay':replaySheet(c);break;
       case 'toc':
         sheet(label(c),c.parts.map(p=>item('bab/'+c.n+'/'+p.i,num(p.i+1,t.seen?.includes(p.i)),esc(p.label),'',kind==='bab'&&p.i===part)).join('')+
-          item('latihan/'+c.n,icon('chart'),'Praktik')+item('kuis/'+c.n,icon('check'),'Kuis')+item('level/'+(c.level+1),icon('path'),'Daftar bab'));break;
+          (c.materialOnly?'':item('latihan/'+c.n,icon('chart'),c.levelAssessment?'Latihan Level '+(c.level+1):'Praktik')+item('kuis/'+c.n,icon('check'),c.levelAssessment?'Kuis Level '+(c.level+1):'Kuis'))+item('level/'+(c.level+1),icon('path'),'Daftar bab'));break;
       case 'mark':
         t.marks||={};t.marks[part]=!(t.marks[part]||part===0&&t.mark);
         if(part===0)t.mark=false;
@@ -456,7 +458,7 @@
       case 'returnQuiz':go('kuis/'+c.n,true);break;
       case 'nextPart':
         if(part<c.parts.length-1)go('bab/'+c.n+'/'+(part+1),true);
-        else{t.read=true;go('latihan/'+c.n)}break;
+        else{t.read=true;if(c.materialOnly)go(book[c.n]?'bab/'+(c.n+1)+'/0':'level/'+(c.level+1));else go('latihan/'+c.n)}break;
       case 'pin':{
         const chart=element.closest('[data-practice-chart]');
         if(!chart||t.practiceLocked)return;
@@ -514,6 +516,7 @@
     else if(kind==='tamat')passedLevel(9,true);
     else if(current&&['bab','isi','latihan','kuis','selesai'].includes(kind)){
       const c=current,t=data.chapters[c.id]||=Store.newChapter(c);
+      if(c.materialOnly&&['latihan','kuis','selesai'].includes(kind)){kind='bab';section='0';returnQuiz=false;history.replaceState({},'','#bab/'+c.id+'/0')}
       if(!returnQuiz&&kind!=='isi'){data.last=c.n;data.lastId=c.id;data.at=t.at=Date.now();t.visited=true;t.title=c.title}
       if(kind==='isi')contents(c,t);
       if(kind==='bab')reader(c,t,section);
@@ -532,6 +535,7 @@
   }
   try{snapshot=localStorage.getItem(Store.study);data=Store.load(localStorage);
     for(const c of book){const t=data.chapters[c.id];if(!t)continue;
+      if(c.materialOnly)continue;
       t.history=(t.history||[]).filter(h=>c.questions.every(q=>h.answers?.[q.id])).map(h=>({...h,score:c.questions.filter(q=>h.answers[q.id]===q.answer).length}));
       t.best=t.history.reduce((best,h)=>Math.max(best,h.score),-1);
       if(t.score!=null)t.score=c.questions.filter(q=>t.answers?.[q.id]===q.answer).length;

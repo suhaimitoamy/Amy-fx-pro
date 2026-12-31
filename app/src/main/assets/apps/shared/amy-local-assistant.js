@@ -559,11 +559,17 @@
     let active;try{active=window.AmyStudyData?.load(localStorage)}catch{}
     active=active||read('amyfx.academy.study.v3',null);
     if(active?.chapters){
-      const chapters=Object.values(active.chapters).filter(Boolean);
-      const done=chapters.filter(c=>c.read&&c.practiced&&c.grade>=80&&Math.max(c.best??-1,c.score??-1)>=4).length;
-      const passed=chapters.filter(c=>Math.max(c.best??-1,c.score??-1)>=4).length;
-      return ['Progres Amy FX Academy · 10 level',done+'/78 bab selesai · '+chapters.filter(c=>c.read).length+' dibaca · '+passed+' kuis lulus',
-        'Terakhir dipelajari · Bab '+String(active.last).padStart(2,'0')+' '+(active.chapters[active.lastId]?.title||window.AmyAcademyCatalog?.chapters.find(c=>c.id===active.lastId)?.title||''),
+      const catalog=window.AmyAcademyCatalog?.chapters;
+      if(!Array.isArray(catalog)||catalog.length!==78)return 'Progres Amy FX Academy belum dapat diverifikasi. Buka Academy untuk melihat hasil.';
+      const evaluationEnds=new Set([8,16,25,34,42,49,58,66,72,78]);
+      const chapters=catalog.map(lesson=>({lesson,record:active.chapters[lesson.id]}))
+        .filter(({lesson,record})=>record?.lessonId===lesson.id&&record.revision===lesson.revision);
+      const quizPassed=record=>Math.max(record.best??-1,record.score??-1)>=4;
+      const done=chapters.filter(({lesson,record})=>record.read&&(!evaluationEnds.has(lesson.n)||(record.practiced&&record.grade>=80&&quizPassed(record)))).length;
+      const passed=chapters.filter(({lesson,record})=>evaluationEnds.has(lesson.n)&&quizPassed(record)).length;
+      const last=catalog.find(c=>c.id===active.lastId)||catalog[Number(active.last)-1]||catalog[0];
+      return ['Progres Amy FX Academy · 10 level',done+'/78 bab selesai · '+chapters.filter(({record})=>record.read).length+' dibaca · '+passed+' kuis lulus',
+        'Terakhir dipelajari · Bab '+String(last.n).padStart(2,'0')+' '+last.title,
         'Progres arsip dihitung terpisah.'].join('\n');
     }
     const progV2=read('amy_academy_progress_v2',{})||{};

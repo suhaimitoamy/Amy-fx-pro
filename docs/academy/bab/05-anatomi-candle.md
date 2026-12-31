@@ -1,93 +1,65 @@
-# Bab 05 · Empat harga di dalam satu candle
-<!-- anatomi-candle@1 -->
-> Baca badan dan sumbu, lalu bedakan informasi yang tersimpan dari urutan yang hilang.
+# Bab 05 · Anatomi Candlestick
+<!-- anatomi-candle@3 -->
+<!-- materi-saja -->
+> Mengenali Open, High, Low, Close, badan dan sumbu candle.
 
-## Dari catatan harga ke gambar
+Harga emas mengalami perubahan dari waktu ke waktu. Apabila semua perubahan tersebut ditampilkan dalam bentuk angka satu per satu, perjalanan harga akan sulit diamati.
 
-Kita amati harga Bid emas selama lima menit di akun latihan. Kamu mencatat setiap perubahan, sementara saya hanya mendapat satu gambar kecil di akhir. Mari kita periksa berapa banyak informasi yang masih bisa saya baca dari gambar itu.
+Candlestick menyederhanakan perjalanan tersebut ke dalam sejumlah informasi harga pada suatu periode waktu. Setiap batang pada chart mewakili satu periode tertentu.
 
-| Urutan pengamatan | Bid simulasi |
-|---|---|
-| Pertama | 2.400 |
-| Kedua | 2.398 |
-| Ketiga | 2.403 |
-| Keempat | 2.406 |
-| Terakhir | 2.404 |
+## 5.1 Empat Harga dalam Candlestick
 
-Harga pertama 2.400. Selama pengamatan, angka paling tinggi 2.406 dan paling rendah 2.398. Angka terakhir 2.404. Empat harga ini cukup untuk menggambar satu batang yang disebut **candlestick**, biasanya disingkat *candle*.
+Sebuah candle menyimpan empat informasi utama yang dikenal dengan istilah OHLC.
 
-Urutan penyebutan bakunya adalah **O**pen (awal), **H**igh (tertinggi), **L**ow (terendah) dan **C**lose (akhir). Kita singkat **OHLC**. Huruf H disebut lebih dahulu daripada L di dalam nama tersebut. Di catatanmu justru harga terendah terjadi dahulu.
+- **Open (O):** harga pembukaan pada awal periode.
+- **High (H):** harga tertinggi selama periode berlangsung.
+- **Low (L):** harga terendah selama periode berlangsung.
+- **Close (C):** harga penutupan setelah periode selesai.
 
-## Kalau warna layar diubah
+High tidak mungkin lebih rendah daripada open atau close, karena high merupakan harga tertinggi yang tercatat. Low juga tidak mungkin lebih tinggi daripada open atau close.
 
-!chart 2400/2406/2398/2404 2404/2405/2396/2399 2399/2403/2397/2399
+Keempat informasi ini digunakan untuk menggambarkan bentuk candle pada chart.
 
-Lihat batang A. Kotak tebal yang menghubungkan open dan close disebut **body** atau badan. Dari 2.400 ke 2.404, panjangnya 4 dolar per oz. Karena harga berakhir lebih tinggi daripada saat mulai, kita sebut candle naik atau *bullish*.
+!illustration candle-anatomy
 
-Garis tipis yang memanjang keluar dari badan disebut **wick** atau sumbu. Di A, sumbu atas dari 2.404 ke 2.406 panjangnya 2. Sumbu bawah dari 2.400 ke 2.398 juga 2. Seluruh rentang (*range*) dari low ke high adalah 8. Kamu bisa mengecek gambar dengan menjumlahkan 2 + 4 + 2.
+## 5.2 Badan dan Sumbu Candle
 
-Sekarang pindah ke B. Open 2.404 justru di atas close 2.399. Ini candle turun atau *bearish*. Sumbu atas dimulai dari **open**, karena itulah sisi badan yang lebih tinggi. Kalau kamu selalu mengukur dari close, panjang badan ikut terhitung sebagai sumbu.
+Bagian tebal pada candle disebut body atau badan. Body menunjukkan jarak antara harga open dan close. Semakin besar jarak keduanya, semakin panjang badan candle.
 
-Pada C, harga awal sama dengan akhir. Badannya nyaris berupa satu garis, sering disebut *doji*. Walaupun selisih awal dan akhir nol, harga sempat berpindah dari satu ujung rentang ke ujung lain. Jadi kecilnya badan tidak otomatis berarti risiko kecil.
+Garis tipis yang dapat muncul di bagian atas atau bawah badan disebut wick atau sumbu. Sumbu atas menghubungkan bagian tertinggi badan dengan high. Sumbu bawah menghubungkan bagian terendah badan dengan low.
 
-Warna bisa diubah oleh pemakai grafik. Jika ragu, buka rincian OHLC. Pastikan high setidaknya setinggi kedua ujung badan dan low tidak lebih tinggi dari keduanya. Jika syarat itu gagal, periksa urutan data sebelum mengartikan grafik.
+Seluruh jarak dari high sampai low disebut range candle. Range tidak sama dengan panjang badan, karena range juga mencakup sumbu.
 
-## Dua perjalanan yang menghasilkan gambar sama
+!illustration candle-body-wicks
 
-Bandingkan dua catatan ilustratif berikut. Keduanya mulai di 100.
+## 5.3 Candle Bullish, Bearish dan Doji
 
-- Rekaman satu bergerak 100 → 97 → 106 → 104.
-- Rekaman dua bergerak 100 → 106 → 97 → 104.
+Candle disebut bullish apabila close berada lebih tinggi daripada open. Candle tersebut menunjukkan bahwa pada akhir periode, harga berada lebih tinggi dibandingkan awal periode.
 
-Kamu bisa menggambar satu candle yang sama untuk keduanya. Sekarang bayangkan ada dua tanda pada 98 dan 105. Pada cerita pertama, tanda bawah dilewati dahulu. Pada cerita kedua, tanda atas yang lebih dahulu. Jika kedua tanda itu batas keluar transaksi, hasilnya bisa berlawanan.
+Candle disebut bearish apabila close berada lebih rendah daripada open. Artinya, harga pada akhir periode berada lebih rendah dibandingkan awal periode.
 
-Saat kamu mengulang chart lama, jangan memilih hasil yang paling enak dilihat. Cari rekaman yang lebih rinci, misalnya potongan waktu lebih kecil atau urutan perubahan harga. Jika data itu juga belum memisahkan dua kejadian, catat **urutan tak diketahui**. Nanti ini penting saat menguji strategi.
+Jika harga open dan close sama atau sangat berdekatan, candle dapat memiliki badan yang sangat kecil. Bentuk seperti ini umumnya disebut doji.
 
-Sumbu atas yang panjang memberitahumu bahwa harga pernah lebih tinggi dari kedua ujung badan. Ia belum menjelaskan siapa yang menjual, berapa banyak order yang menunggu, atau apakah batang berikutnya akan turun. Bahkan bentuk batang yang masih berjalan bisa berubah sampai interval berakhir.
+!illustration candle-types
 
-## Praktik · Periksa tiga batang
+Warna candle bergantung pada pengaturan chart. Karena itu, penentuan bullish dan bearish harus berpatokan pada hubungan open dan close, bukan semata-mata pada warna.
 
-Simulasi Bid. Semua batang di bawah sudah selesai. Ketuk batang pada grafik atau gunakan pilihan yang tersedia. Gunakan satuan dolar per oz untuk panjang.
+## 5.4 Informasi yang Tidak Ditunjukkan oleh Candle
 
-!chart 100/106/98/104 104/107/99/101 101/103/96/101
+Candle mencatat empat harga, tetapi tidak menunjukkan secara lengkap urutan pergerakan harga di antara keempatnya.
 
-1. Pilih candle dengan harga tertinggi seluruh rangkaian. | @high
-2. Berapa panjang badan candle B? | #USD
-3. Berapa panjang sumbu atas B? | #USD
-4. Pilih candle dengan badan nol walaupun harga sempat turun. | @candle
-5. Untuk candle A, apakah 98 terjadi lebih dahulu daripada 106? | Tidak, high selalu dulu | Belum dapat diketahui | Ya, karena A naik
+Dari sebuah candle saja, kita belum tentu bisa mengetahui apakah high terbentuk terlebih dahulu atau low yang terbentuk terlebih dahulu. Untuk mengetahui urutan tersebut, diperlukan data dengan resolusi waktu lebih kecil atau rekaman tick yang lebih rinci.
 
-<details>
-<summary>Ukur kembali dari tepi badan</summary>
+!illustration candle-paths
 
-1. B · High B di 107 melampaui 106 dan 103. Tinggi badan tidak menentukan puncak.
-2. 3 · B dibuka 104 dan ditutup 101. Panjang selalu positif meskipun perubahan harganya negatif.
-3. 3 · Tepi badan atas di 104. Selisih 107 − 104 = 3. Jika kamu mendapat 6, badan ikut terhitung.
-4. C · Open dan close sama-sama 101, sementara low 96. Hasil akhir datar tidak menghapus perjalanan di dalamnya.
-5. B · Candle hanya menyimpan nilai ekstrem. Dua urutan berbeda tetap bisa memberi bentuk A.
+Sumbu yang panjang menunjukkan adanya jarak antara ekstrem harga dan badan candle. Namun, bentuk tersebut tidak dengan sendirinya membuktikan siapa yang menyebabkan pergerakan atau ke mana harga berikutnya akan bergerak.
 
-</details>
+## 5.5 Candle Berjalan dan Candle Tertutup
 
-## Uji paham
+Selama periode masih berlangsung, high, low, close sementara dan bentuk badan candle dapat berubah. Candle tersebut disebut candle berjalan.
 
-1. Sebuah catatan berisi O 41, H 46, L 38, C 39. Mana harga terakhir? | 46 | 39 | 38
-2. Dengan O 41 dan C 39, tepi badan bawah berada di mana? | 38 | 41 | 39
-3. Candle dengan high 108 dan low 97 memiliki rentang berapa? | 11 | 10 | 9
-4. Data mana yang perlu diperiksa ulang karena tidak mungkin membentuk satu candle? | O 8, H 9, L 7, C 7 | O 8, H 9, L 7, C 8 | O 8, H 9, L 7, C 10
-5. Harga menyentuh target dan stop dalam batang yang sama. Bukti mana paling membantu menentukan urutan? | Bentuk candle satu jam berikut | Riwayat perubahan harga | Warna batang sebelum transaksi
+Setelah periode berakhir dan data lengkap tersedia, candle dapat disebut tertutup. Informasi yang tercatat pada candle tertutup menjadi acuan yang lebih stabil untuk membaca pergerakan sebelumnya.
 
-<details>
-<summary>Pembahasan OHLC</summary>
+!illustration candle-live-close
 
-1. B/1 · Close adalah harga terakhir. High dan low adalah ekstrem selama interval.
-2. C/2 · Ambil yang lebih rendah di antara open dan close. Low 38 berada di ujung sumbu.
-3. A/2 · Seluruh rentang mencakup kedua sumbu. Kurangi 108 dengan 97.
-4. C/2 · Close 10 tidak dapat melampaui high 9 pada data dari sisi dan waktu yang sama.
-5. B/3 · Catatan harga berurutan dapat menunjukkan sentuhan pertama. Periksa juga sisi harga yang dipakai untuk keluar.
-
-</details>
-
-<details>
-<summary>Catatan untuk peninjau</summary>
-Seluruh grafik ilustratif. Episode 10 ditinjau dengan batas inferensi OHLC. Harga Bid contoh berbeda dari Last pada produk lain.
-</details>
+Untuk mengetahui kapan suatu periode berakhir, kita perlu memahami timeframe yang akan dibahas pada Bab 6.

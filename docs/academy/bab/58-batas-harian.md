@@ -1,80 +1,74 @@
-# Bab 58 · Batas risiko harian dan circuit breaker
-<!-- batas-harian@1 -->
-> Hitung kerugian harian, transaksi aktif dan sisa anggaran; hentikan keputusan baru ketika batas yang disepakati tercapai.
+# Bab 58 · Batas Risiko Harian dan Circuit Breaker
+<!-- batas-harian@4 -->
+<!-- evaluasi-level -->
+> Menghitung batas uang, eksposur yang masih aktif dan alasan menghentikan risiko baru.
 
-## Mengapa setelah dua loss kamu ingin entry lebih besar?
+Circuit breaker adalah aturan yang menghentikan pembukaan risiko baru ketika batas yang telah ditetapkan sebelumnya tercapai. Tujuannya mengurangi keputusan emosional seperti balas rugi atau memperbesar volume setelah loss, bukan menjamin batas rugi tidak akan terlampaui.
 
-Satu loss tidak berarti metode pasti buruk. Namun trader yang ingin segera mengembalikan kerugian hari itu dapat membuka terlalu banyak posisi, memperbesar lot, dan mengabaikan stop. Kerugian berikutnya membuatnya ingin mengejar lebih keras.
+## 58.1 Batas jumlah loss berbeda dari batas uang
 
-**Circuit breaker** adalah batas yang ditetapkan sebelum sesi untuk menghentikan pengambilan risiko baru. Kita bisa memilih batas uang/R harian, jumlah transaksi rugi, atau jeda setelah beberapa kerugian sesuai model yang diuji. Jumlah transaksi bukan jaminan disiplin; fungsinya menghindari eskalasi keputusan dalam satu hari.
+!illustration l7-day-count
 
-Contoh aturan demo yang secara eksplisit ditetapkan: maksimal dua transaksi rugi yang telah selesai, atau kerugian bersih harian mencapai $40, mana yang lebih dahulu terjadi. Hari dicatat berdasarkan zona WITA; jika mengikuti kalender broker atau kontrak tertentu gunakan batas waktunya sesuai definisi. Angka contoh bukan saran untuk setiap akun.
+Dalam aturan demo ini, sesi berakhir saat sudah terjadi dua transaksi rugi atau realisasi neto mencapai rugi $40, mana yang lebih dulu. Hasil tiga transaksi berurutan −$12, +$18, −$10. Akumulasi −$4 tetapi jumlah transaksi rugi dua. Model menutup kesempatan menambah risiko baru.
 
-| Posisi selesai | Hasil bersih | Akumulasi | Jumlah loss |
-|---|---:|---:|---:|
-| 09.20 | −$12 | −$12 | 1 |
-| 11.10 | +$18 | +$6 | 1 |
-| 13.40 | −$10 | −$4 | 2 |
+Aturan lain dapat menggunakan batas uang saja, atau batas R; tetapkan basis yang dipakai sebelum sesi. Pilih waktu reset secara konsisten, misalnya hari kalender WITA. Itu definisi jurnal latihan, bukan sesi perdagangan broker.
 
-Meskipun hari itu baru rugi $4 bersih, jumlah loss mencapai batas dua. Model terkunci. Satu kemenangan di tengah hari tidak menghapus riwayat loss. Jika model menggunakan batas uang saja, tidak harus terkunci pada jumlah yang sama; sebutkan aturan harian yang diuji.
+## 58.2 Eksposur terbuka belum sama dengan hasil selesai
 
-## Posisi terbuka juga membawa risiko
+!illustration l7-day-budget
 
-Misalnya batas uang rugi bersih $40, akumulasi saat ini −$25. Sisa ruang terhadap batas = $15. Ada posisi yang masih terbuka dan dapat mengalami kerugian tambahan sekitar $8 bila stop terisi. Ruang untuk rencana baru menurut pendekatan konservatif tinggal sekitar $7. Jika tiket berikut membutuhkan risiko $10, tidak sesuai anggaran gabungan.
+Contoh lain memakai batas rugi realisasi neto harian $40. Hasil yang sudah ditutup −$25. Posisi terbuka memiliki estimasi kerugian total $8 dari acuan entry sampai stop, termasuk biaya belum terealisasi. Bila pending order dapat terisi bersamaan, risikonya ikut dihitung. Ruang untuk risiko baru tersisa $40 − $25 − $8 = $7.
 
-Perhitungan dapat dibedakan sebagai berikut:
-- Hasil harian transaksi yang sudah ditutup, termasuk partial/runner yang digabung sesuai identitas dan perlakuan tanggalnya.
-- Risiko posisi terbuka sampai stop dari acuan yang konsisten, dengan biaya yang belum tercermin.
-- Risiko pending order yang dapat terisi bersamaan.
-- Sisa batas yang tersedia untuk risiko berikutnya.
+Rencana baru berisiko $10 akan membuat estimasi rugi total $43, melampaui anggaran. Jangan mencampur metode realisasi dengan metode equity terkini; jika floating sudah termasuk equity, hitung hanya tambahan perubahan hingga stop agar tidak dihitung dua kali.
 
-Jangan menghitung floating loss dua kali apabila batas dihitung dari equity berjalan. Bila menggunakan hasil realisasi sebagai dasar, tambahkan eksposur terbuka yang belum terealisasi sesuai definisi. Ingat slippage dan gap dapat melampaui estimasi; circuit breaker membatasi keputusan baru, bukan menjanjikan kerugian tidak pernah lebih besar.
+Jika batas tercapai, hentikan pembukaan risiko baru dan batalkan rencana pending yang akan menambah risiko. Posisi aktif tetap dikelola sesuai aturan yang ditetapkan. Circuit breaker tidak meniadakan gap, slippage atau kerugian yang lebih besar daripada estimasi.
 
-## Jurnal satu posisi, bukan dua kemenangan
+## Praktik · Evaluasi Level 7
 
-Satu BUY ditutup sebagian +$18,25; runner ditutup oleh stop baru dengan laba bersih +$9,45. Seluruh transaksi menghasilkan +$27,70. Meskipun alasan keluar runner tercatat "SL", hasil posisi gabungan positif. Jangan otomatis menghitung semua baris berlabel SL sebagai loss. Gabungkan fill parsial untuk statistik per transaksi. Jika fill melewati tanggal, tentukan pembukuan hasil harian dan identitas transaksi secara konsisten agar tidak menggandakan hasil.
+Gunakan snapshot historis dan diagram simulasi sesuai data pada setiap soal. Pilih satu jawaban.
 
-Ambang peringatan dapat digunakan sebelum batas penuh. Pada contoh model yang memperingatkan ketika rugi bersih mencapai 70% dari $40, −$28 memicu peringatan. −$40 menutup izin risiko baru. Peringatan bukan kesempatan bernegosiasi menaikkan batas.
-
-Bila batas tercapai, hentikan entry baru, pertahankan pengelolaan posisi sesuai rencana risiko sebelumnya, dan lakukan review saat emosi reda. Tidak perlu menyetor dana untuk memperbaiki hasil hari itu. Evaluasi catatan demo: aturan apa yang dipenuhi, apa yang dilanggar, dan apa yang akan diuji besok.
-
-## Praktik · Catatan hari ini
-
-Aturan demo: maksimum 3 loss atau kerugian bersih $30. Penutupan posisi berturut-turut: −$8, +$10, −$12, −$5. Tidak ada biaya tambahan di luar hasil yang sudah bersih.
-
-1. Hasil bersih setelah empat transaksi? | −$25 | −$15 | +$15
-2. Jumlah loss? | 2 | 4 | 3
-3. Bolehkah membuka posisi baru menurut kedua batas? | Ya karena rugi <30 | Tidak, batas jumlah sudah dicapai | Ya bila lot kecil
-4. Pada hari lain, realisasi −$20, batas $30, risiko posisi terbuka $6. Sisa konservatif untuk risiko baru? | $10 | $16 | $4
-5. Posisi selesai partial +$6, runner −$8. Hasil gabungan? | −$2 | +$6 | +$14
+1. B pada chart adalah HL yang mendasari model BUY, 3520,693. Buffer 0,500. Harga SL model? | 3521,193 | 3520,193 | 3523,564
+2. Pada chart Bid, SL BUY di X 99,5; low 98,8, close 103,6. Aturan analisis memakai close di bawah Y 100. Apa yang mungkin terjadi? | Wick tidak pernah memicu stop | SL dapat aktif walau close kembali di atas Y | SL harus menunggu close
+3. High 102, low 98 dan close sebelumnya 96. Nilai TR candle? | 4 | 2 | 6
+4. Dalam snapshot SELL, model memilih calon Liquidity bawah terdekat dari harga terakhir 3546,192. Wilayah pool belum dikunjungi kembali berada di bawah acuan X 3540,145 dan Y 3521,487. Kandidat pertama? | Y selalu pasti tercapai | Pool di atas Y | Pool di bawah X
+5. Rencana BUY entry 2400, stop 2398, TP 2404. Friksi skenario menang/rugi masing-masing 0,35 per oz belum masuk harga. Net reward-to-risk? | Sekitar 1,55 | 4,35 | 2,00
+6. Anggaran $25, risiko jarak 2 dan biaya 0,35 per oz. Kontrak 100 oz/lot, step 0,01. Lot tertinggi yang masih memenuhi estimasi anggaran? | 0,25 | 0,11 | 0,10
+7. Isian BUY A 2 oz di 2400 dan B 1 oz di 2398, stop 2394, biaya 0,30/oz. Estimasi jika seluruh isian aktif dan mengenai stop? | $12,60 | $16,90 | $4,30
+8. Runner BUY masuk dari harga acuan 2400, biaya 0,35/oz belum tercermin di harga. BE estimasi pada harga? | 2400,35 | 2404 | 2399,65
+9. Chart terbaru M5 close 02.45: B adalah HL 3520,693, close melewati high pemicu A. SL lama BUY 3519, buffer 0,750. Calon SL dan keputusan model? | 3518,250, perlebar | 3519,943, lebih ketat jika order valid | 3521,443, di atas HL
+10. Batas rugi $40, realisasi −$25, estimasi rugi total posisi aktif $8 belum terealisasi. Rencana baru $10. Keputusan sesuai model? | Buka karena batas tersisa $25 | Buka karena baru rugi $25 | Tidak buka karena estimasi total $43
 
 <details>
-<summary>Pembahasan dua penghitung</summary>
+<summary>Pembahasan latihan</summary>
 
-1. B · −8+10−12−5=−15.
-2. C · Terdapat tiga posisi bersih negatif.
-3. B · Salah satu batas tercapai, model berhenti.
-4. C · 30−20−6=4.
-5. A · 6−8=−2, satu posisi secara keseluruhan rugi.
+1. B · SL BUY berada di bawah wick acuan, 3520,693 − 0,500.
+2. B · Stop dapat terpicu pada Bid yang menyentuh batas; penilaian close adalah aturan analisis berbeda.
+3. C · TR = maksimum dari 4, 6, 2, yaitu 6.
+4. C · X lebih dekat daripada Y pada skala yang dipilih, area potensial berada di sisi bawah wick.
+5. A · (4 − 0,35) dibagi (2 + 0,35) ≈ 1,55.
+6. C · 25 ÷ 2,35 ÷ 100 ≈ 0,106383; bulatkan turun.
+7. B · 2 × 6,30 + 1 × 4,30 = 16,90.
+8. A · BUY membutuhkan tambahan 0,35 di atas entry untuk menutup biaya estimasi per oz.
+9. B · HL dikurangi buffer 0,750 menghasilkan 3519,943, lebih tinggi daripada SL lama.
+10. C · 25 + 8 + 10 = 43, melewati batas.
 
 </details>
 
 ## Uji paham
 
-1. Kemenangan di tengah sesi menghapus jumlah loss sebelumnya pada model contoh? | Ya jika profit menutup semua | Tidak | Ya
-2. Batas $40, peringatan 70% = rugi bersih berapa? | $28 | $40 | $14
-3. Posisi belum ditutup semuanya. Apakah risiko tersisa perlu dipertimbangkan? | Ya | Hanya jika profit | Tidak
-4. Circuit breaker terkunci. Keputusan ketika setup terlihat bagus? | Naikkan lot | Jangan membuka risiko baru | Abaikan aturan
-5. Satu posisi partial +$12, runner +$3 lewat SL yang telah maju. Hasil posisi? | Loss karena label SL | Dua loss | Win bersih +$15
+1. Apakah SL SELL struktural dalam contoh ditempatkan di atas high acuan dengan buffer? | Tidak, selalu di bawah low | Tergantung warna candle | Ya, sesuai model yang ditetapkan
+2. Apakah ATR menentukan arah harga berikutnya? | Tidak, ATR mengukur volatilitas | Pasti turun saat ATR tinggi | Pasti naik saat ATR tinggi
+3. Fill BUY masuk Ask dan keluar Bid sudah memuat spread. Apa yang dilakukan pada estimasi biaya? | Hitung hanya biaya yang belum tercermin | Tambah spread penuh sekali lagi | Hilangkan semua komisi
+4. Jika minimum lot saja melewati anggaran risiko, keputusan latihan? | Perbesar leverage agar rugi harga hilang | Ukuran tidak memenuhi syarat, jangan buka | Pindah SL tanpa alasan struktur
+5. Apakah circuit breaker menjamin kerugian aktual tidak akan melewati batas? | Ya selalu | Tidak, gap dan slippage tetap dapat memperbesar rugi | Ya jika posisi tanpa stop
 
 <details>
 <summary>Pembahasan</summary>
 
-1. B/1 · Hitungan posisi rugi tetap tersimpan.
-2. A/3 · 0,70×40=28.
-3. A/2 · Posisi dapat terhenti sebelum target, dan stop bisa slippage.
-4. B/3 · Batas dibuat agar keputusan tidak dilonggarkan saat tergoda.
-5. C/3 · Tanda exit tidak menggantikan hitungan hasil keseluruhan.
+1. C/1 · SL SELL berada di sisi atas high acuan pada model struktural tersebut.
+2. A/1 · ATR mengukur besar gerak, bukan arah.
+3. A/1 · Jangan menghitung friksi yang sama dua kali.
+4. B/1 · Risiko uang lebih penting daripada memaksa entry.
+5. B/1 · Batas risiko mengendalikan keputusan, bukan jaminan fill.
 
 </details>
-

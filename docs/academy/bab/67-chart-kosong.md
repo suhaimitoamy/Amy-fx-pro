@@ -1,73 +1,40 @@
-# Bab 67 · Mapping chart kosong secara mandiri
-<!-- chart-kosong@1 -->
-> Susun peta dari data dan struktur, lalu nilai apakah setiap tanda dapat dijelaskan tanpa bergantung pada indikator.
+# Bab 67 · Mapping Chart Kosong Secara Mandiri
+<!-- chart-kosong@3 -->
+<!-- materi-saja -->
+> Membuat peta yang dapat dijelaskan dari posisi swing, range, Liquidity dan reaksi harga.
 
-## Mulai dari layar bersih
+Kamu sudah mempelajari struktur, Liquidity, Dealing Range, POI, dan konfirmasi. Sekarang hubungkan semuanya dari chart yang belum diberi label. Tujuan mapping adalah memahami perjalanan harga, bukan sekadar membuat banyak garis atau segera entry.
 
-Ada perbedaan besar antara mengenali label BOS ketika aplikasi menggambarnya dan menemukan sendiri garis yang layak ditembus. Latihan ini meminta kamu berhenti melihat indikator untuk sementara. Kamu boleh memakai chart kosong dan alat garis/box manual.
+## 67.1 Mulai dari data dan struktur besar
 
-Urutan kerjanya bukan memperbanyak gambar: periksa waktu dan data, tentukan struktur besar, pilih pasangan range, tandai likuiditas dan riwayatnya, lalu pilih POI yang relevan. Pada setiap langkah, tulis bukti, keputusan, dan kondisi yang mengubahnya. Jika gambar indikator berbeda, bandingkan definisi dan waktu data sebelum menyimpulkan aplikasi atau analis salah.
+Tentukan waktu pengamatan dan timeframe. Pastikan candle yang dipakai sudah selesai; cek juga apakah ada data hilang. Mulailah dari H4 dan H1 untuk mengetahui struktur besar, batas yang masih berlaku, serta perubahan yang sudah terbukti.
 
-## Rekaman simulasi, Kamis pukul 11.30 WITA
+!illustration l9-map-htf
 
-Anggap semua data lengkap dan kalender latihan diketahui. H4 terbaru berakhir 08.00, H1 terbaru 11.00. Pasangan mayor tertutup:
+Pada contoh XAU/USD tanggal 31 Desember 2026, kita berhenti pukul 01.15 WITA. Candle H4 terakhir selesai pada 00.00 dan H1 terakhir selesai pada 01.00. H4 membentuk high lebih rendah; wick candle H4 terakhir melewati low 3530,562, tetapi close 3537,700 kembali di atasnya. H1 telah membentuk Lower High 3558,897 dan menutup 3519,836 di bawah low 3521,487.
 
-| Skala | High | Low |
-|---|---|---|
-| H4 | 2550 → 2534 | 2498 → 2486 |
-| H1 | 2532 → 2524 | 2502 → 2496 |
+H1 menunjukkan penembusan bawah dalam konteks tekanan turun yang lebih luas. Namun jangan menyatakan H4 sudah close-break level 3530,562 hanya karena H1 melakukannya. Bukti tiap timeframe harus ditulis terpisah.
 
-M15 high mayor 2520 diketahui 09.30, low mayor 2500 dikenal 10.00. Harga sekarang 2508. Di bawah harga, low 2507 sudah disamai, SSL M5 2505 masih utuh, batas 2500 juga utuh. Di atas harga, high 2517 belum dikunjungi.
+## 67.2 Lanjut ke M15: pilih range, Liquidity, dan lokasi
 
-Tiga candle M15 ilustratif:
+!illustration l9-map-blank
 
-!chart 2516.2/2516.8/2515/2515.4 2515.4/2515.6/2512/2512.2 2512.2/2513/2508.4/2509
+Pada chart kosong ini, cari swing yang membentuk gerakan penting. Jangan langsung menarik kotak dari high dan low terakhir. Pasangan acuan harus memiliki fungsi jelas, misalnya range yang sedang diukur atau pangkal impuls penembus struktur.
 
-Candle dimulai 10.15, 10.30, dan 10.45. Ada OB SELL 2514–2518 yang bentuk, penembusan dan riwayatnya telah diberikan sebagai sah dalam skenario. Pita OTE SELL 2514,60–2516,20. Ada pula OB BUY 2501–2503 yang masih utuh.
+!illustration l9-map-range
 
-Coba buat peta pada kertas atau chart. Pertama pilih arah, lalu EQ dan lokasi harga. Coret target yang telah disamai. Temukan batas FVG sendiri dari high/low candle terluar. Hitung irisan OB dan FVG, serta apakah berhubungan dengan OTE. Jangan melihat pembahasan dahulu.
+Range konteks yang sebelumnya terbentuk adalah 3521,487–3558,897. EQ-nya 3540,192. Pada close 01.00, harga sudah di bawah batas bawah; tidak lagi sekadar berada di discount range lama. Low 3515,776 milik candle 01.00 masih calon swing pada pukul 01.15. Candle kanan belum ada. Simpan range yang telah patah dan tunggu bukti pasangan baru.
 
-## Praktik · Buat keputusan peta satu demi satu
+Tandai Liquidity Pool di ruang luar ekstrem. BSL berada di atas high; SSL di bawah low. Arsiran di gambar hanya memperlihatkan lokasi kandidat order, bukan jumlah atau harga seluruh stop yang diketahui. Pool di bawah low lama sudah dikunjungi. Bila low baru terkonfirmasi, nilai kandidat berikutnya.
 
-1. Struktur mayor H4/H1 dalam data? | Range pasti | Bullish | Bearish
-2. EQ M15 dan posisi 2508? | EQ 2508, premium | EQ 2520, discount | EQ 2510, discount
-3. Target bawah fresh terdekat? | 2505 | 2500 | 2507
-4. Batas FVG SELL? | 2512–2515,60 | 2513–2515 | 2515–2516,80
-5. Irisan OB SELL 2514–2518 dengan FVG tadi? | 2514–2515 | 2515–2518 | 2513–2518
-6. Kapan FVG baru tersedia? | 11.00 | 10.30 | 10.45
-7. OB BUY 2501–2503 dalam konteks ini tugasnya? | Entry BUY wajib | Zona reaksi yang mungkin diamati | Hapus seluruh peta bearish
+Setelah mempunyai range aktif, cari OB atau FVG yang relevan. Catat arah, batas harga, kapan area terbentuk dan apakah sudah disentuh atau ditembus. POI lawan arah bisa menjadi area reaksi, tetapi belum otomatis menjadi alasan untuk melawan konteks.
 
-<details>
-<summary>Nyalakan pembanding setelah membuat peta</summary>
+## 67.3 Turun ke M5 untuk melihat bukti lokal
 
-1. C · High dan low turun pada kedua skala tertutup.
-2. C · (2500+2520)÷2=2510, harga 2508 berada 40% dari range.
-3. A · 2507 sudah dikunjungi, 2505 masih tersedia.
-4. B · High C3 2513 < low C1 2515.
-5. A · Max(2514,2513)=2514; min(2518,2515)=2515. Beririsan dengan OTE pada 2514,60–2515.
-6. A · Candle ketiga 10.45 selesai 11.00.
-7. B · Zona lawan dapat menjadi area reaksi; bukan POI searah bias SELL.
+!illustration l9-map-local
 
-</details>
+Pada snapshot berbeda, yaitu pukul 02.50 WITA, candle M5 02.40 telah menutup 3528,537 melewati high internal 3523,564 dengan gerakan tegas. FVG bullish 3523,234–3525,279 baru tersedia setelah candle ketiga selesai pukul 02.50. Ini bukti dorongan naik lokal. High M15 3529,695 belum dilampaui saat itu.
 
-Setelah peta selesai, pastikan kamu bisa menjelaskan mengapa lokasi entry potensial berada di atas harga sekarang tetapi tujuan bearish di bawah. Itu bukan kontradiksi. M15 sedang discount, sehingga pada model mencari SELL di premium kamu menunggu koreksi ke zona. Peta bukan izin entry sebelum reaksi dan risiko diperiksa.
+Perubahan internal dapat relevan bagi scalper tanpa otomatis membalik struktur H1 atau H4. Untuk menyebut MSS, periksa struktur sebelum break, swing yang relevan, dan displacement; break yang searah struktur sebelumnya bisa menjadi BOS. Catat fakta dari M5 tanpa memaksanya menjadi sinyal BUY atau SELL. Jika model menunggu sentuhan POI dan konfirmasi, pastikan urutannya benar.
 
-## Uji paham
-
-1. Langkah awal sebelum menandai chart? | Pilih fitur sinyal | Isi lot | Periksa data/waktu dan struktur besar
-2. Jika sebuah garis muncul sebelum swing terkonfirmasi, apakah boleh dipakai sebagai bukti final pada replay saat itu? | Ya bila warna tebal | Ya | Belum
-3. Jika level telah disamai sesudah pembentukan, status fresh? | Tidak | Ya jika close balik | Ya
-4. Arah bearish, harga lokal discount, model mencari SELL premium. Tindakan? | Ubah timeframe sampai bullish | Tunggu kemungkinan koreksi dan bukti sesuai SOP | Langsung sell
-5. Setelah menyembunyikan POI, arah besar tetap dapat dijelaskan dari? | Struktur HTF | Indikator warna | Lot akun
-
-<details>
-<summary>Pembahasan</summary>
-
-1. C/1 · Data dan konteks mendasari lapisan lain.
-2. C/2 · Hindari lookahead.
-3. A/2 · Riwayat kunjungan mengubah status.
-4. B/2 · Lokasi entry berbeda dari target.
-5. A/1 · Arah tidak boleh bergantung pada kotak entry semata.
-
-</details>
-
+Peta akhir harus memungkinkan kamu menjawab empat pertanyaan: bagaimana konteks besar, di mana range dan area yang relevan, apa yang baru terbukti di skala lokal, dan kondisi apa yang membuat dugaan perlu berubah. Jika sebuah garis tidak punya alasan, tidak perlu digambar.

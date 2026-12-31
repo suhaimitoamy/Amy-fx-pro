@@ -1,82 +1,39 @@
 # Bab 44 · ICT Killzones, Time and Price
-<!-- killzones@1 -->
-> Konversi jadwal ICT mengikuti jam New York yang berlaku pada tanggal itu, dan pisahkan jendela observasi dari jam buka broker.
+<!-- killzones@3 -->
+<!-- materi-saja -->
+> Membaca jendela observasi ICT berdasarkan waktu New York serta membedakannya dari jam buka market.
 
-## Jam sekolah berbeda dengan jam latihan
+Killzone adalah jendela waktu observasi dalam kerangka ICT. Bukan waktu ketika harga pasti naik, turun, atau seluruh broker sedang membuka perdagangan. Jam membantu kita mengatur kapan mengamati harga. Struktur dan konteks tetap menentukan bagaimana harga dibaca.
 
-Bayangkan tempat olahraga buka sepanjang hari, tetapi kamu memilih waktu latihan dari pukul 16.00 hingga 17.00. Jam buka tempat itu bukan jam latihanmu. Begitu pula market: jam perdagangan suatu produk dan **Killzone**, jendela observasi yang didefinisikan dalam model ICT, berbeda.
+## 44.1 Memahami EST dan EDT
 
-Dalam konvensi waktu Academy, Killzone menggunakan waktu dinding New York (America/New_York). Waktu di Indonesia WITA tetap UTC+8. New York:
+Jadwal ICT menggunakan jam dinding New York (America/New_York). WITA tetap UTC+8. Ketika New York berada di EST (UTC−5), tambah 13 jam; ketika EDT (UTC−4), tambah 12 jam. Jangan menggunakan offset sama sepanjang tahun.
 
-- **EST = UTC−5**, sehingga WITA di depan 13 jam.
-- **EDT = UTC−4**, sehingga WITA di depan 12 jam.
+Amerika Serikat menerapkan DST dari Minggu kedua Maret hingga Minggu pertama November. Transisi pada pukul 02.00 waktu setempat: jam maju pada awal DST, mundur pada akhirnya. Pada 2027, tanggalnya 14 Maret dan 7 November. Bila hasil penambahan melewati tengah malam, gunakan tanggal WITA berikutnya.
 
-Perubahan DST Amerika mengikuti hari Minggu kedua Maret (mulai DST) dan Minggu pertama November (kembali standard time), bukan tanggal yang selalu sama setiap tahun. Jika kamu mengatur alarm, gunakan zona waktu New York dengan konversi otomatis agar tidak perlu mengubah jam manual ketika musim berganti.
+!illustration l6-kill-schedule
 
-!sim timezone
-
-## Jendela observasi ICT
-
-Berikut konvensi Killzones yang digunakan di Amy FX Pro pro.521. Batas akhir dikeluarkan (02.00 sampai sebelum 05.00, misalnya).
-
-| Jendela | Jam New York | Saat EST, WITA | Saat EDT, WITA |
+| Jendela | Jam New York | WITA EST | WITA EDT |
 |---|---|---|---|
-| Asia Killzone/range | 20.00–00.00 | 09.00–13.00 esok hari | 08.00–12.00 esok hari |
+| Asia Range | 20.00–00.00 | 09.00–13.00 (esok) | 08.00–12.00 (esok) |
 | London Killzone | 02.00–05.00 | 15.00–18.00 | 14.00–17.00 |
-| New York Killzone | 07.00–10.00 | 20.00–23.00 | 19.00–22.00 |
-| London Close | 10.00–12.00 | 23.00–01.00 esok hari | 22.00–00.00 esok hari |
+| NY Killzone | 07.00–10.00 | 20.00–23.00 | 19.00–22.00 |
+| London Close | 10.00–12.00 | 23.00–01.00 | 22.00–00.00 |
 
-Asia Killzone pada 20.00 New York hari Senin berarti Selasa pagi WITA. Perhatikan pergantian tanggal. Jika hari perdagangan produk tutup atau ada jeda, jangan menyamakan jam Killzone dengan produk benar-benar bisa ditransaksikan.
+Ini konvensi jendela yang digunakan Academy. Variasi model lain dapat memakai batas waktu berbeda. Batas akhir jendela tidak termasuk. Contoh: M15 yang dibuka 17.45 saat EST masih berada di London Killzone, candle 18.00 sudah berada di luar.
 
-Misalnya tanggal 15 Januari, EST, 03.00 New York = 16.00 WITA hari sama. Tanggal 15 Juli ketika EDT: 03.00 = 15.00 WITA. Jam referensi NY tetap 03.00. Jam WITA yang berbeda.
+## 44.2 Jam buka sesi bukan Killzone
 
-## Sesungguhnya kapan sesi pasar buka?
+!illustration l6-kill-london
 
-Tokyo, London dan New York memiliki jam lokalnya masing-masing. Sebagai referensi umum, pukul 09.00 JST Tokyo adalah 08.00 WITA sepanjang tahun. Pukul 08.00 London: 16.00 ketika GMT (UTC+0) atau 15.00 ketika BST (UTC+1). New York pukul 08.00: 21.00 pada EST atau 20.00 pada EDT. Ini contoh referensi pusat perdagangan, bukan jaminan jam buka XAU/USD suatu broker.
+Pada 30 Desember 2026, New York EST, London Killzone mulai 15.00 WITA dan berakhir 18.00. Acuan jam pembukaan London, yaitu pukul 08.00 GMT, berlangsung pukul 16.00 WITA. Jadi pada contoh ini awal Killzone satu jam lebih awal dari jam acuan pembukaan London.
 
-Inggris dan AS tidak selalu mengubah DST pada hari yang sama. Pada minggu transisi, selisih waktu antara London dan New York dapat berubah sementara. Killzone London dalam model ini tetap 02.00–05.00 waktu New York. Untuk membedakan jam pembukaan London yang sebenarnya, konversikan zona London pada tanggal itu. Untuk jam broker, baca spesifikasi simbol dan kalender hari libur. Pada akhir pekan, hari libur atau rollover, data bisa berhenti atau kondisi eksekusi berbeda.
+Tokyo pukul 09.00 JST (UTC+9) setara 08.00 WITA sepanjang tahun. London pukul 08.00 setara 16.00 WITA pada GMT dan 15.00 pada BST. New York pukul 08.00 setara 21.00 WITA pada EST dan 20.00 pada EDT. Ini acuan pusat perdagangan, bukan jadwal pasti produk XAU/USD milik broker. Inggris dan Amerika Serikat tidak selalu beralih DST pada tanggal yang sama; untuk London gunakan zona Europe/London.
 
-## Waktu membantu mengelola perhatian
+## 44.3 Time and Price
 
-Pola harga yang sama dapat berkembang berbeda pada kondisi volatilitas yang berbeda. Jendela tertentu memberi jadwal untuk observasi dan evaluasi, bukan alasan menyimpulkan hasil. Gunakan replay dan jurnal untuk membandingkan kualitas pada jam-jam tersebut tanpa mengambil kesimpulan universal dari satu contoh.
+Catat jendela waktu, range yang tersedia ketika jendela dimulai, dan Liquidity Pool di luar high/low yang relevan. Setelah itu baca sweep, close-break, displacement atau reaksi POI sesuai model. Jangan menandai akhir range sesi ketika sesi itu belum selesai.
 
-Jika kamu hanya punya 15 menit senggang, tidak perlu membuka semua jendela. Pilih waktu yang cocok dengan pekerjaanmu dan catat kriteria model yang diuji. Killzone tidak membuat risiko hilang. Kamu boleh tidak trading, bahkan ketika jam sedang berada dalam jendela.
+Pada hari libur, akhir pekan, atau rollover, periksa jam simbol broker. Jendela ICT yang aktif di jam tidak berarti market benar-benar buka. Pilih waktu latihan yang sesuai rutinitasmu; tidak semua Killzone harus ditransaksikan.
 
-## Praktik · Konversikan tanggal
-
-1. London Killzone 02.00–05.00 NY saat EST menjadi? | 15.00–18.00 WITA | 14.00–17.00 | 16.00–19.00
-2. Sama saat EDT? | 02.00–05.00 | 15.00–18.00 | 14.00–17.00
-3. NY Killzone mulai 07.00 NY saat EST, mulai jam? | 19.00 WITA | 20.00 WITA | 21.00 WITA
-4. Asia mulai Senin 20.00 NY saat EST, waktunya? | Selasa 09.00 WITA | Senin 09.00 | Selasa 08.00
-5. Killzone sedang aktif pada hari libur produk yang terverifikasi tutup. Apakah berarti broker buka? | Ya | Tidak | Ya jika jam London
-
-<details>
-<summary>Hitung dengan offset yang benar</summary>
-
-1. A · Tambah 13 jam.
-2. C · Tambah 12 jam.
-3. B · 07 +13 =20.
-4. A · 20 +13 =33, berarti esok 09.
-5. B · Jendela model bukan jadwal produk.
-
-</details>
-
-## Uji paham
-
-1. EDT adalah? | UTC−4 | UTC−5 | UTC+8
-2. WITA saat New York EST lebih cepat? | 12 jam | 8 jam | 13 jam
-3. London mengubah DST selalu pada tanggal sama dengan AS? | Ya pada semua tahun | Tidak | Ya
-4. Tokyo 09.00 JST setara? | WITA 09.00 hanya EST | WITA 08.00 | WITA 10.00
-5. Jam sudah memasuki Killzone, model harga belum terbentuk. Apa keputusan yang sah? | Langsung pakai lot besar | Wajib entry | Menunggu
-
-<details>
-<summary>Pembahasan</summary>
-
-1. A/1 · Eastern Daylight Time UTC minus empat.
-2. C/1 · WITA UTC+8 dikurangi UTC−5 = 13.
-3. B/3 · Aturan transisi waktunya berbeda.
-4. B/3 · JST UTC+9, WITA UTC+8.
-5. C/4 · Waktu hanyalah informasi/filter, bukan trigger mandiri.
-
-</details>
-
+Rujukan konsep: The Inner Circle Trader, The ICT New York Killzone dan The ICT London Close Killzone (2017). Ketentuan DST: NIST, Daylight Saving Time Rules.

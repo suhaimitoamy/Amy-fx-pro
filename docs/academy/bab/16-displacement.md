@@ -1,100 +1,94 @@
-# Bab 16 · Displacement dan kekuatan impuls
-<!-- displacement@1 -->
-> Nilai kekuatan dorongan secara relatif, bedakan badan, rentang, posisi close, dan konteks penembusan.
+# Bab 16 · Displacement dan Kekuatan Impuls
+<!-- displacement@4 -->
+<!-- evaluasi-level -->
+> Menilai dorongan harga, lalu menggabungkan seluruh konsep struktur dalam evaluasi Level 2.
 
-## Dua candle yang menutup pada harga yang sama
+Displacement adalah dorongan harga yang tegas menjauh dari area awal. Dalam pembelajaran ICT, dorongan seperti ini sering diperhatikan ketika harga mematahkan struktur atau meninggalkan ketidakseimbangan. Namun besar candle saja tidak cukup untuk menyimpulkan bahwa sebuah peluang trading sudah valid.
 
-Pernah melihat harga naik cepat dengan candle berbadan panjang? Dalam banyak materi ICT, gerakan tegas seperti ini disebut **displacement**: pergerakan harga kuat yang menjauh dari area awal atau mematahkan struktur. Biasanya kita melihat ekspansi body dan close dekat ujung arah gerak. Kadang rangkaiannya juga meninggalkan FVG, yang akan kamu pelajari di bab berikutnya.
+## 16.1 Body dan Posisi Close
 
-Sekarang lihat dua candle alternatif M5 dengan harga simulasi. Garis high terkonfirmasi berada pada 2497,80.
+Perhatikan body candle dalam hubungan dengan keseluruhan range (High − Low). Body yang besar menunjukkan bahwa harga menutup cukup jauh dari open. Close yang mendekati ujung arah gerak memperlihatkan bahwa dorongan belum banyak dikembalikan pada saat candle selesai.
 
-!chart 2496.2/2498.5/2496/2498.2 2496.2/2499/2496/2498.2
+!illustration l2-displacement-measure
 
-Keduanya dibuka 2496,20 dan ditutup 2498,20, jadi body sama-sama $2. Keduanya menutup di atas garis. Namun high dan low membuat rentang berbeda.
+Untuk candle bullish, jarak dari close ke ujung arah adalah High − Close. Untuk candle bearish, jarak tersebut adalah Close − Low. Body candle dihitung dari selisih mutlak Open dan Close. Range selalu dihitung dari High − Low.
 
-| Pengukuran | A | B |
-|---|---:|---:|
-| Body (close − open) | 2,00 | 2,00 |
-| Rentang (high − low) | 2,50 | 3,00 |
-| Jarak close ke high | 0,30 | 0,80 |
-| Body dibanding rentang | 80% | 66,67% |
-| Sisa atas dibanding rentang | 12% | 26,67% |
+!illustration l2-displacement-history
 
-Mengapa ini penting? B sempat lebih jauh naik tetapi menyerahkan lebih banyak jarak sebelum close. A mempertahankan close lebih dekat ke high. Bukan berarti A pasti diteruskan; kita hanya mempunyai ukuran bukti dorongan yang berbeda.
+Pada chart M5 historis, candle 00.55 menembus low 3522,178 dengan body bearish 4,223 dan close hanya 0,053 di atas low. Candle 01.00 tetap berwarna merah, namun body-nya lebih kecil dan close berada lebih jauh dari low. Warna yang sama tidak menunjukkan dorongan yang sama kuat.
 
-## Besar dibanding apa?
+## 16.2 Mengukur Kekuatan Secara Relatif
 
-Candle $2 bisa sangat besar saat market tenang, tetapi biasa saat volatilitas tinggi. Untuk menilai ukuran relatif terhadap kondisi sebelumnya, kita dapat memakai perbandingan body dengan ATR, ukuran rata-rata rentang gerak. ATR dihitung dari candle-candle sebelumnya, bukan dari candle yang sedang kita uji atau data masa depan. Detail true range akan dibahas lagi pada bab manajemen risiko.
+Besar candle harus dibandingkan dengan keadaan pasar di timeframe tersebut. Candle dengan body dua dolar dapat menjadi besar pada pasar yang tenang, tetapi kecil dalam kondisi sangat aktif.
 
-Dalam model pemeriksaan khusus M5 Amy FX Pro pro.521, tiga batas kuantitatif digunakan bersamaan. Ini **konvensi aplikasi**, bukan hukum wajib seluruh metode ICT:
+Salah satu alat pembanding adalah Average True Range (ATR), ukuran volatilitas dari rentang candle dan penutupan sebelumnya. Untuk pengukuran Academy, gunakan ATR14 sebelum candle yang sedang dinilai, bukan data setelah candle itu selesai. Sebut metode: SMA 14 true range atau pemulusan Wilder (Bab 51), dan pakai metode yang sama sepanjang satu pengujian.
 
-- Body searah minimal 0,7 × ATR14 sebelumnya.
-- Body minimal 60% dari rentang candle.
-- Jarak close ke ujung yang dituju maksimal 25% dari rentang.
+!illustration l2-displacement-relative
 
-Misalkan ATR sebelum kedua contoh adalah $2. Ambang body 0,7 × 2 = 1,40. A dan B memiliki body $2, melewati syarat pertama. A memenuhi 80% dan tail 12%. B juga memenuhi proporsi body 66,67%, tetapi tail 26,67% tidak sesuai ambang. Dalam model ini A lulus, B tidak. Jangan menebus syarat B yang gagal dengan alasan body lebih besar atau chart kelihatan bagus.
+Sebagai konvensi latihan, dorongan dapat dinilai melalui tiga kriteria: body searah minimal 0,7 kali ATR14 sebelumnya, body minimal 60% dari range, dan jarak close ke ujung arah tidak melebihi 25% range. Ambang ini adalah aturan pengukuran latihan, bukan definisi universal dari ICT. Semua syarat diperiksa bersama; besar salah satu ukuran tidak menggantikan syarat yang gagal.
 
-Model tersebut juga menggolongkan body yang melebihi 1,2 × ATR sebagai dorongan besar bila tiga syarat awal terpenuhi. Itu deskripsi kekuatan, bukan alasan mengejar entry. Jika dorongan terlalu jauh, jarak risiko ke invalidasi bisa melebar.
+## 16.3 Hubungan dengan Perubahan Struktur
 
-## Bagaimana mengukur sisi SELL?
+Displacement menunjukkan kualitas dorongan. BOS dan CHoCH menunjukkan hubungan penembusan dengan arah struktur sebelumnya. MSS dalam model Academy membutuhkan penembusan lawan arah yang relevan dengan dorongan kuat. Karena itu, candle besar yang tidak mematahkan swing penting belum otomatis menjadi MSS.
 
-Untuk dorongan turun, arah body adalah open − close. Rentang tetap high − low. Sisa pada arah tujuan sekarang dihitung dari **low ke close**, bukan high ke close.
+!illustration l2-displacement-break
 
-Contoh: open 2531,40, close 2530,00, high 2531,60, low 2529,60. ATR sebelumnya $2,00.
+Ketika candle memenuhi syarat, catat peristiwa pada saat penutupannya. Ketika hanya terjadi close-break yang lemah, jangan menyamakan kekuatan dorongannya dengan displacement. Jika data bertambah, perbarui kondisi berdasarkan bukti baru, tanpa mengubah informasi masa lalu.
 
-- Body turun = 1,40.
-- Rentang = 2,00.
-- Proporsi body = 70%.
-- Sisa bagian bawah = 0,40 / 2,00 = 20%.
+## 16.4 Kesiapan Melanjutkan Level
 
-Ketiga syarat model M5 terpenuhi, tepat pada ambang ATR pertama. Sekarang low diturunkan pada versi alternatif menjadi 2529,40. Body sama, rentang menjadi 2,20, sisa bawah 0,60 atau 27,27%. Kualitas lokasi close gagal meskipun high-low justru lebih panjang.
+Kini pemetaan dasar dapat dimulai dari swing terkonfirmasi, kemudian dipisahkan menjadi struktur internal dan utama. Hubungkan puncak dengan puncak dan lembah dengan lembah. Tentukan kondisi pasar, pertahankan protected swing yang berlaku, lalu catat break dan kekuatannya pada timeframe yang sesuai.
 
-Candle besar yang tidak mematahkan struktur tetap dapat disebut dorongan kuat secara deskriptif. Namun bila model entry membutuhkan MSS yang diikuti displacement, kamu harus memeriksa struktur, urutan, lokasi dan kualitas secara terpisah. Jangan menarik kesimpulan entry hanya karena lolos pengukuran. Pada H1 atau M15, gunakan volatilitas dan candle pada timeframe yang sesuai bila menguji ukuran relatif; jangan memindahkan ATR M5 ke H1 tanpa definisi yang jelas.
+Struktur membantu memahami konteks, bukan memastikan masa depan. Sebelum belajar tentang liquidity di Level 3, selesaikan evaluasi berikut untuk menguji pemahaman seluruh Level 2.
 
-## Praktik · Ukur sebelum menentukan label
+## Praktik · Evaluasi Level 2
 
-Simulasi BUY, ATR sebelum candle $2,00, tanpa data masa depan. Semua harga sudah ditutup.
+### Latihan membaca struktur
 
-| Candle | Open | High | Low | Close |
-|---|---:|---:|---:|---:|
-| P | 2500 | 2502,5 | 2499,5 | 2502,2 |
-| Q | 2500 | 2503 | 2499,5 | 2502 |
-| R | 2500 | 2501,3 | 2499,9 | 2501,2 |
+Semua chart pada soal sudah tertutup pada waktu yang dinyatakan. Soal berdiri sendiri; beberapa menggunakan data historis XAU/USD WITA, beberapa memakai diagram konsep. Jangan memakai candle yang belum tersedia atau menebak arah perdagangan.
 
-1. Berapa ambang body pertama? | $2,40 | $0,70 | $1,40
-2. Body P sebesar? | $3 | $0,30 | $2,20
-3. Proporsi body P sekitar? | 73,33% | 100% | 55%
-4. Q menyisakan $1 dari high ke close, rentang $3,50. Apakah tail memenuhi batas 25%? | Ya | Tidak | Sama persis
-5. R memiliki body $1,20. Apakah lulus syarat 0,7×ATR? | Tidak | Ya, karena range kecil | Ya, karena close dekat high
+1. Pada tiga candle M15 tertutup ini, high A 3563,361, B 3568,364, C 3560,924. Huruf mana menunjukkan Swing High terkonfirmasi menurut aturan ketat? | Candle C | Candle A | Candle B
+2. Swing Low M15 terletak pada candle 21.15. Candle di sebelah kanannya sudah lengkap. Pukul berapa low tersebut pertama kali bisa dipastikan? | 21.30 | 21.15 | 21.45
+3. Pada chart M15, lembah X terbentuk lebih dahulu dibanding lembah Y. Y berada di dalam dorongan luas dari X. Apakah patahnya Y otomatis membuktikan X telah patah? | Tidak | Hanya jika candle merah | Ya
+4. Pada diagram dua high terkonfirmasi, high B terbentuk setelah A dan lebih rendah daripada A. Apa label B? | LL | LH | HL
+5. Puncak dan lembah pada chart berulang di sekitar batas yang sama tanpa kelanjutan searah. Apa kondisi paling sesuai? | Bearish pasti | Ranging | Bullish pasti
+6. Struktur M5 bearish; low acuan 3522,178 telah terkonfirmasi. Candle X close 3519,836 setelah candle sebelumnya masih di atas acuan. Apa peristiwanya? | BOS bearish | Wick break | CHoCH bullish
+7. Acuan internal bearish 3520,027. Candle X close 3520,358 di atasnya, tetapi high lebih luas 3522,697 masih utuh dan body kecil. Apa yang sudah terbukti? | Belum ada close-break lokal | Perubahan lokal; MSS kuat dan perubahan utama belum terbukti | Struktur H1 pasti bullish
+8. Acuan low 3540,145. Wick candle X mencapai 3538,599, lalu close 3540,747. Apa status penembusannya? | BOS turun sah | Tidak mencapai garis | Wick break, bukan close-break
+9. Dua candle berurutan terhadap high acuan 3522,697: A close 3523,163 dan B close 3521,478. Dalam aturan kembali pada candle berikutnya, kapan failed break baru diketahui? | Saat B tutup | Ketika A masih berjalan | Saat A tutup
+10. Candle konsep memiliki O 2500, H 2502,5, L 2499,5, C 2502,2. Berapa proporsi body terhadap range (dibulatkan dua desimal)? | 60,00% | 91,67% | 73,33%
 
 <details>
-<summary>Periksa setiap penggaris</summary>
+<summary>Pembahasan latihan Level 2</summary>
 
-1. C · 0,7 × 2 = 1,40.
-2. C · 2502,20 − 2500 = 2,20.
-3. A · 2,20 ÷ 3,00 ≈ 73,33%; P juga menyisakan 10% di atas, sehingga lulus tiga ukuran.
-4. B · 1 ÷ 3,50 ≈ 28,57%, melebihi 25%; proporsi body juga 57,14%.
-5. A · 1,20 < 1,40. Kualitas lokasi close tidak menggantikan syarat body.
+1. C · High B lebih tinggi daripada high A dan C. Ketiganya telah tertutup.
+2. C · Candle kanan mulai 21.30 dan selesai 21.45.
+3. A · Penembusan acuan internal tidak sama dengan penembusan acuan utama.
+4. B · Lower High membandingkan puncak terbaru dengan puncak sebelumnya.
+5. B · Batas atas dan bawah berulang tanpa kelanjutan searah.
+6. A · Close di bawah low relevan pada struktur bearish adalah penembusan searah.
+7. B · Close telah melewati acuan internal. Dorongan lemah, sedangkan acuan luas tetap utuh.
+8. C · Low melewati garis tetapi close kembali di atasnya.
+9. A · Setelah candle berikutnya menutup kembali di sisi asal, kriteria gagal baru terpenuhi.
+10. C · Body 2,2 dibagi range 3,0 lalu dikali 100 ≈ 73,33%.
 
 </details>
 
-## Uji paham
+## Uji paham · Level 2
 
-1. ATR untuk menilai candle 10.00–10.05 dalam model ini dihitung dari? | Candle sampai 10.05 termasuk candle uji | Riwayat yang sudah selesai sebelum 10.00 | Candle berikutnya
-2. Untuk candle SELL, sisa ujung arah dihitung dengan? | High − close | Close − low | Open − high
-3. Body sebesar $2, rentang $4. Berapa proporsinya? | 50% | 80% | 25%
-4. Ketiga batas model terpenuhi persis. Apakah ketiganya lulus? | Lulus hanya dua | Tidak karena harus lebih besar/kecil | Ya
-5. Candle dinilai kuat, tetapi level swing belum terkonfirmasi. Apakah entry otomatis valid? | Ya jika ATR besar | Ya | Belum, syarat struktur terpisah
+1. Calon Swing High sudah lebih tinggi dari candle kiri, tetapi candle kanan belum tertutup. Apa statusnya? | Gagal otomatis | Terkonfirmasi | Calon swing
+2. Dalam arah naik, sebuah low baru sudah terkonfirmasi tetapi belum menghasilkan kelanjutan melewati high relevan. Apakah otomatis mengganti protected low lama? | Ya kalau warnanya hijau | Ya, selalu | Tidak
+3. Harga menutup di atas swing high relevan dalam struktur yang telah bullish. Apa nama penembusan searah itu dalam Academy? | Wick break | BOS bullish | MSS bearish
+4. Struktur internal M5 bearish; close dengan displacement kuat mematahkan protected high internal, tetapi acuan H1 belum patah. Apa label yang tepat dalam model Academy? | Tidak ada perubahan pada M5 | MSS bullish pada M5, bukan otomatis reversal H1 | BOS bearish H1
+5. Body sebuah candle turun panjang tetapi close-nya jauh dari low. Apakah besar body saja cukup untuk menyatakan ketiga kriteria displacement terpenuhi? | Tidak, posisi close dan range juga perlu diperiksa | Ya | Ya jika candle berwarna merah
 
 <details>
-<summary>Pembahasan ukuran relatif</summary>
+<summary>Pembahasan kuis Level 2</summary>
 
-1. B/2 · Ukuran pembanding harus tersedia sebelum candle dinilai.
-2. B/3 · SELL bergerak menuju sisi bawah.
-3. A/1 · Body dibagi rentang = 2 ÷ 4.
-4. C/2 · Model menggunakan minimal/maksimal inklusif.
-5. C/3 · Bukti kekuatan berbeda dari bukti penembusan dan kesiapan transaksi.
+1. C/1 · Candle kanan belum memberikan bukti final.
+2. C/1 · Protected swing berubah menurut peran dalam kelanjutan yang dikonfirmasi, bukan setiap swing baru.
+3. B/1 · Penembusan high searah dengan struktur yang telah bullish.
+4. B/1 · Penembusan lawan arah dengan dorongan kuat memenuhi MSS internal pada model tersebut; H1 dinilai tersendiri.
+5. A/2 · Ketiga ukuran harus diperiksa, bukan hanya ukuran body.
 
 </details>
-
-Sekarang kamu sudah mempunyai kosa kata struktur dan cara menilai penembusan. Kita pindah ke pertanyaan selanjutnya: di mana kemungkinan harga mencari likuiditas, dan apa batas dari kesimpulan tersebut?

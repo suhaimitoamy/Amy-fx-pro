@@ -40,34 +40,47 @@
       return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
     });
   }
-  function marketCandles(rows,labels,pins,bands){
+  function marketCandles(rows,labels,pins,bands,levels=[],window=null,zone=null,symbol="XAU/USD"){
     const high=Math.max(...rows.map(r=>r[1])),low=Math.min(...rows.map(r=>r[2]));
     const span=high-low||1,hi=high+span*.16,lo=low-span*.16;
     const left=7,right=296,top=21,bottom=225,dx=(right-left)/rows.length;
     const x=i=>left+(i+.5)*dx,y=v=>top+(hi-v)*(bottom-top)/(hi-lo),w=Math.max(2,Math.min(9,dx*.68));
     const line=(x1,y1,x2,y2,color,stroke=1,dash='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${stroke}"${dash?' stroke-dasharray="'+dash+'"':''}/>`;
-    const fmt=v=>v.toLocaleString('en-US',{useGrouping:false,minimumFractionDigits:2,maximumFractionDigits:2});
+    const digits=symbol==='XAG/USD'?3:2;
+    const fmt=v=>v.toLocaleString('en-US',{useGrouping:false,minimumFractionDigits:digits,maximumFractionDigits:digits});
     const ticks=[0,1,2,3,4,5].map(i=>lo+(hi-lo)*i/5);
+    const tagValues=[...new Set([...levels,...(zone?[zone[1],zone[2]]:[]),...bands.flatMap(([a,b])=>[a,(a+b)/2,b])])].sort((a,b)=>b-a);
+    const tagPositions=tagValues.map(v=>y(v));
+    for(let i=1;i<tagPositions.length;i++)tagPositions[i]=Math.max(tagPositions[i],tagPositions[i-1]+17);
+    if(tagPositions.length&&tagPositions.at(-1)>bottom-8){
+      tagPositions[tagPositions.length-1]=bottom-8;
+      for(let i=tagPositions.length-2;i>=0;i--)tagPositions[i]=Math.min(tagPositions[i],tagPositions[i+1]-17);
+    }
+    const tagY=v=>tagPositions[tagValues.indexOf(v)];
+    const priceTag=(v,bg,fg)=>`${tagY(v)!==y(v)?line(right,y(v),right+3,tagY(v),bg,1):''}<rect x="${right+3}" y="${tagY(v)-8}" width="61" height="16" rx="2" fill="${bg}"/><text x="356" text-anchor="end" y="${tagY(v)+3.4}" style="font:600 10px system-ui;fill:${fg}">${fmt(v)}</text>`;
     const timeIndices=[0,Math.round((rows.length-1)/3),Math.round((rows.length-1)*2/3),rows.length-1].filter((i,j,a)=>a.indexOf(i)===j);
-    return `<svg class="candle" viewBox="0 0 360 254" role="img" aria-label="Chart candlestick historis XAU/USD dengan sumbu waktu WITA dan level harga">
+    return `<svg class="candle" viewBox="0 0 360 254" role="img" aria-label="Chart candlestick historis ${symbol} dengan sumbu waktu WITA dan level harga">
       <rect width="360" height="254" rx="9" fill="#0d1420"/>
-      <text x="9" y="14" style="font:600 10px system-ui;fill:#dce6f3">XAU/USD · historis</text>
+      <text x="9" y="14" style="font:600 10px system-ui;fill:#dce6f3">${symbol} · historis</text>
+      ${window?`<rect x="${left+dx*window[0]}" y="${top}" width="${dx*(window[1]-window[0]+1)}" height="${bottom-top}" fill="#6387ba" opacity=".16"/>`:""}
       ${timeIndices.map((i,j)=>line(x(i),top,x(i),bottom,'#253244',.65)+`<text x="${x(i)}" y="245" text-anchor="${j===0?'start':j===timeIndices.length-1?'end':'middle'}" style="font:10px system-ui;fill:#95a1b4">${labels[i]}</text>`).join('')}
-      ${ticks.map(v=>line(left,y(v),right,y(v),'#253244',.65)+`<text x="356" y="${y(v)+3.5}" text-anchor="end" style="font:10px system-ui;fill:#95a1b4">${fmt(v)}</text>`).join('')}
-      ${bands.map(([a,b])=>`<rect x="${left}" y="${y(b)}" width="${right-left}" height="${y(a)-y(b)}" fill="#7c90b5" opacity=".06"/>`+[a,(a+b)/2,b].map((v,i)=>line(left,y(v),right,y(v),i===1?'#8192a7':'#e8bf63',i===1?.7:1.4,i===1?'3 4':'5 3')+`<rect x="${right}" y="${y(v)-8}" width="64" height="16" rx="2" fill="${i===1?'#344459':'#e8bf63'}"/><text x="356" text-anchor="end" y="${y(v)+3.4}" style="font:600 10px system-ui;fill:${i===1?'#dce6f3':'#182132'}">${fmt(v)}</text>`).join('')).join('')}
+      ${ticks.map(v=>line(left,y(v),right,y(v),'#253244',.65)+(tagPositions.some(q=>Math.abs(q-y(v))<12)?'':`<text x="356" y="${y(v)+3.5}" text-anchor="end" style="font:10px system-ui;fill:#95a1b4">${fmt(v)}</text>`)).join('')}
+      ${bands.map(([a,b])=>`<rect x="${left}" y="${y(b)}" width="${right-left}" height="${y(a)-y(b)}" fill="#7c90b5" opacity=".06"/>`+[a,(a+b)/2,b].map((v,i)=>line(left,y(v),right,y(v),i===1?'#8192a7':'#e8bf63',i===1?.7:1.4,i===1?'3 4':'5 3')+priceTag(v,i===1?'#344459':'#e8bf63',i===1?'#dce6f3':'#182132')).join('')).join('')}
+      ${levels.map(v=>line(left,y(v),right,y(v),'#56b8d5',1.2,'5 3')+priceTag(v,'#307b92','#fff')).join('')}
+      ${zone?(()=>{const [i,a,b,dir]=zone,xx=left+dx*(i+1),c=dir==='bull'?'#34bca3':'#ef7975',bg=dir==='bull'?'#226b62':'#884946';return `<rect x="${xx}" y="${y(b)}" width="${right-xx}" height="${y(a)-y(b)}" fill="${c}" opacity=".20" stroke="${c}" stroke-width="1"/>`+priceTag(a,bg,'#fff')+priceTag(b,bg,'#fff');})():''}
       ${rows.map(([o,h,l,c],i)=>{const color=c>=o?'#26a69a':'#ef5350';return line(x(i),y(h),x(i),y(l),color,1.05)+`<rect x="${x(i)-w/2}" y="${y(Math.max(o,c))}" width="${w}" height="${Math.max(1,Math.abs(y(o)-y(c)))}" fill="${color}"/>`;}).join('')}
       ${pins.map(([i,k])=>{const px=x(i),py=y(rows[i][k]),dy=k===1?-7:11,anchor=px>right*.7?'end':px<left+30?'start':'middle';return `<circle cx="${px}" cy="${py}" r="2.8" stroke="#f3d88e" stroke-width="1.4" fill="#0d1420"/><text x="${px}" y="${py+dy}" text-anchor="${anchor}" style="font:600 9px system-ui;fill:#f3d88e;paint-order:stroke;stroke:#0d1420;stroke-width:2px">${k===1?'SH':'SL'}</text>`;}).join('')}
       ${line(right,top,right,bottom,'#526078',.8)}${line(left,bottom,right,bottom,'#526078',.8)}
     </svg>`;
   }
-  function chart(rows,interactive=false,{pins=[],bands=[],market=null}={}){
+  function chart(rows,interactive=false,{pins=[],bands=[],market=null,levels=[],window=null,zone=null}={}){
     const labels=market?marketLabels(rows,market):rows.map((_,i)=>String.fromCharCode(65+i));
     const marks=pins.map(([i,k])=>`${labels[i]} · ${k===1?'high':'low'} ${price(rows[i][k])}`);
     const range=bands.map(([lo,hi])=>`Range ${price(lo)}–${price(hi)}`);
-    const annotation=[...range,...marks].join(' · ');
-    return `<figure class="lesson-chart"><div class="flex"><small>${market?'XAU/USD · M'+market.interval+' · WITA':'Chart ilustratif · OHLC'}</small><button class="icon" data-do="expand" aria-label="Perbesar chart">${icon('expand')}</button></div>${market&&!interactive?marketCandles(rows,labels,pins,bands):candles(rows,labels,pins,bands,interactive)}
+    const annotation=[...(window?[`Periode disorot ${labels[window[0]]}–${labels[window[1]]} (awal candle)`]:[]),...range,...(zone?[`Zona ${zone[3]==='bull'?'bullish':'bearish'} ${price(zone[1])}–${price(zone[2])} · tersedia setelah candle ${labels[zone[0]]} selesai`]:[]),...levels.map(v=>`Level ${price(v)}`),...marks].join(' · ');
+    return `<figure class="lesson-chart"><div class="flex"><small>${market?(market.symbol||'XAU/USD')+' · '+(market.interval>=60?'H'+market.interval/60:'M'+market.interval)+' · WITA':'Chart ilustratif · OHLC'}</small><button class="icon" data-do="expand" aria-label="Perbesar chart">${icon('expand')}</button></div>${market&&!interactive?marketCandles(rows,labels,pins,bands,levels,window,zone,market.symbol):candles(rows,labels,pins,bands,interactive)}
       ${annotation?`<p class="chart-annotation"><small>${esc(annotation)}</small></p>`:''}
-      <details><summary>Lihat data OHLC</summary><div class="scroll"><table><thead><tr><th>Batang</th><th>O</th><th>H</th><th>L</th><th>C</th></tr></thead><tbody>${rows.map((r,i)=>'<tr><th>'+labels[i]+'</th>'+r.map(v=>'<td>'+price(v)+'</td>').join('')+'</tr>').join('')}</tbody></table></div></details><figcaption>${market?'Candle historis tertutup, bukan harga real-time. SH = Swing High · SL = Swing Low.':'Simulasi pendidikan, bukan harga real-time.'}</figcaption></figure>`;
+      <details><summary>Lihat data OHLC</summary><div class="scroll"><table><thead><tr><th>Batang</th><th>O</th><th>H</th><th>L</th><th>C</th></tr></thead><tbody>${rows.map((r,i)=>'<tr><th>'+labels[i]+'</th>'+r.map(v=>'<td>'+price(v)+'</td>').join('')+'</tr>').join('')}</tbody></table></div></details><figcaption>${market?('Candle historis tertutup, bukan harga real-time.'+(pins.length?' SH = Swing High · SL = Swing Low.':'')):'Simulasi pendidikan, bukan harga real-time.'}</figcaption></figure>`;
   }
   const sims={
     price:['Harga keluar · masuk 2.400',2395,2405,2403,.5,v=>`Harga ${price(v)} · BUY ${price(v-2400)} USD/oz · SELL ${price(2400-v)} USD/oz sebelum biaya.`],

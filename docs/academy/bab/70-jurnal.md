@@ -1,76 +1,38 @@
-# Bab 70 · Jurnal trading yang membantu belajar
-<!-- jurnal@1 -->
-> Catat keputusan, fill, risiko, hasil, kepatuhan dan keadaan tanpa trade sehingga data jurnal dapat dipakai untuk evaluasi.
+# Bab 70 · Jurnal Trading yang Membantu Belajar
+<!-- jurnal@3 -->
+<!-- materi-saja -->
+> Menyimpan alasan, bukti eksekusi, dan hasil dengan format yang bisa dievaluasi.
 
-## Jurnal tidak cukup hanya angka profit
+Jurnal bukan daftar kemenangan. Jurnal adalah rekaman keputusan agar kamu tidak lupa alasan entry, batas risiko, perubahan rencana, dan keadaan market saat memilih menunggu. Jurnal juga menjadi sumber data untuk menghitung statistik strategi.
 
-Coba ingat lima transaksi terakhirmu. Mungkin kamu masih ingat yang untung besar dan yang membuat kamu marah, tetapi lupa jam entry, kondisi sebelum masuk dan apakah stop diubah. Ingatan cenderung menyimpan peristiwa yang emosional. Sebuah jurnal membantu kita melihat pola yang benar-benar terjadi.
+## 70.1 Catat rencana sebelum hasil diketahui
 
-Jurnal trader bukan tempat membuktikan bahwa semua keputusan hebat. Catat alasan sebelum harga bergerak, kemudian catat apa yang terjadi. Jika kelak ingin menguji apakah FVG retest bekerja lebih baik daripada entry langsung pada Gold, data lama baru berguna bila kamu menulis metode yang dipakai, bukan sekadar "BUY profit".
+!illustration l9-journal-schema
 
-## Buat kolom yang bisa dibaca kembali
+Simpan identitas observasi: tanggal, waktu dan zona waktu, simbol, timeframe, sumber data, mode akun (demo atau replay), dan versi SOP. Tuliskan konteks, level dan zona yang sudah diketahui, bukti konfirmasi yang ditunggu, serta rencana risiko.
 
-| Bagian | Yang dicatat |
-|---|---|
-| Identitas | Tanggal/jam dan zona waktu, simbol, demo/replay/live, sumber data, versi aturan |
-| Konteks | HTF bias dan range, DOL, POI, status sesi/data/berita |
-| Rencana | Trigger, entry, stop, target, risiko per posisi, biaya, volume, keputusan tunggu |
-| Aktualitas | Waktu dan harga fill, perubahan yang direncanakan/tidak, partial, exit |
-| Evaluasi | Hasil bersih, R terhadap risiko awal, patuh SOP?, alasan dan satu pelajaran |
+Bila order benar-benar terisi, catat waktu dan harga fill, volume, spread/biaya, stop dan target awal, partial, perubahan stop, serta exit. Catat hasil bersih dalam uang dan R. Bila kamu menambah posisi di luar rencana atau masuk sebelum close, tulis pelanggaran tersebut.
 
-Tidak perlu menulis esai setiap saat. Contoh sebelum entry: "10.15 WITA. H4/H1 bearish, M15 premium, SELL POI fresh. Tunggu M5 close MSS, tidak entry bila RR net kurang dari yang dipilih." Setelah keputusan, simpan harga actual dan catatan yang relevan. Jika bukti baru mengubah bias, tulis revisi pada waktu baru, tidak menghapus narasi awal.
+Jika tidak memiliki bukti fill, jangan isi kolom profit, loss, dan R. Simpan status no-setup, missed, invalidated, atau data kurang sebagai observasi; informasi itu tetap berguna untuk mengukur frekuensi peluang.
 
-Contoh trade hipotetis: SELL demo, risiko awal estimasi $10, hasil bersih −$8,50. Hasil dalam R = −8,50÷10 = −0,85R. Jika stop awal sempat dilebarkan, tulis pelanggaran itu. Jangan menghitung ulang 1R menjadi risiko yang lebih besar agar hasil rugi terlihat hanya −1R. Jurnal mengukur terhadap rencana awal.
+## 70.2 Tulis kronologi, jangan menghapus catatan awal
 
-Jika partial, gabungkan seluruh fill dari identitas trade yang sama. Misalnya +$7 dan −$2 pada runner menghasilkan +$5. Jika risiko awal $10, total +0,5R. Tidak ada alasan mencatat dua trade terpisah hanya karena ada dua exit.
+!illustration l9-journal-time
 
-## Hari tanpa entry juga memiliki catatan
+Empat baris dalam diagram menceritakan satu observasi XAU/USD dari 02.55 sampai 03.25 WITA. Pada setiap waktu ada bukti tambahan: sentuhan FVG A, sweep atas M5, close M15 melewati level 3529,695, kemudian FVG B gagal menurut aturan close.
 
-Jurnal kesempatan dapat mencatat no-setup, missed, invalidated, kondisi berita/data, atau tidak ikut karena sedang bekerja. Bedakan status ini dari transaksi yang benar-benar terisi. Jika kamu menghitung win rate, trade batal bukan loss, dan peluang missed bukan win. Tetapi untuk menilai frekuensi peluang, seluruh sesi observasi dan alasan no-trade memberi informasi penting.
+!illustration l9-journal-m15
 
-Bila tugas personalmu membangun disiplin, lakukan review singkat harian: berapa ide yang direncanakan, berapa fill sesuai aturan, berapa entry impulsif, apakah batas risiko dipatuhi. Jangan menghakimi satu hasil; pilih satu perbaikan.
+Pada chart M15, candle 03.00 menutup 3533,593 pukul 03.15. Baru saat itu close M15 di atas level acuan dapat dicatat. Jangan mengubah catatan sebelumnya supaya terlihat selalu benar. Empat pembaruan dalam satu observasi juga bukan empat transaksi.
 
-## Praktik · Rapikan jurnal singkat
+Agar catatan dapat dibandingkan, gunakan satu ID observasi atau ID trade sepanjang perjalanan dari rencana sampai evaluasi. Informasi sensitif seperti saldo atau bukti akun disimpan secara privat.
 
-Data latihan:
-- A, risiko awal $10; partial +$6, runner −$2.
-- B, risiko awal $10; rugi bersih −$12 karena melebarkan stop.
-- C, rencana tidak terisi; target tercapai dahulu.
-- D, rencana ditolak karena kalender tidak terverifikasi.
+## 70.3 Satu trade bisa mempunyai beberapa exit
 
-1. Hasil gabungan A? | −$2 | +$4 | +$8
-2. R A? | 4R | −0,2R | +0,4R
-3. R B terhadap risiko awal? | +1,2R | −1R dengan mengganti pembagi | −1,2R
-4. Status C? | Win | Missed, bukan trade profit | Loss
-5. D dihitung sebagai trade rugi dalam win rate? | Tidak | Ya | Ya jika berita terjadi
+!illustration l9-journal-partial
 
-<details>
-<summary>Jawaban dan pembahasan</summary>
+Contoh hipotetis: risiko awal $10, partial pertama memberi hasil bersih +$7, dan runner ditutup −$2. Hasil bersih gabungan menjadi +$5. Hasil dalam R adalah $5 dibagi $10, yaitu +0,5R. Ini satu trade yang ditutup secara bertahap, bukan dua trade independen.
 
-1. B · 6−2=4.
-2. C · 4÷10=0,4.
-3. C · −12÷10=−1,2. Catat pelanggaran pelebaran.
-4. B · Tidak ada fill sebelum target.
-5. A · Tidak ada posisi terbuka.
+Jangan memperbesar penyebut risiko setelah stop dilebarkan untuk membuat kerugian terlihat relatif kecil. 1R mengacu pada risiko yang dicatat sebelum entry. Catat juga risiko aktual bila rencana berubah.
 
-</details>
-
-## Uji paham
-
-1. Informasi rencana sebaiknya dicatat kapan? | Setelah mengetahui target | Sebelum keputusan/entry | Hanya setelah profit
-2. Dua partial satu posisi sebaiknya dikelompokkan? | Hanya bagian terakhir | Dalam satu identitas transaksi | Sebagai dua kemenangan
-3. Risiko awal 20, hasil bersih 30, R? | 1,5R | 30R | 0,67R
-4. Replay tanpa data spread lengkap sebaiknya? | Buat biaya acak sesudah hasil | Klaim fill tepat | Tulis keterbatasan
-5. Bila revisi bias terjadi setelah close baru, catatan awal? | Hapus | Ganti supaya semua benar | Simpan, tambah revisi dengan waktu
-
-<details>
-<summary>Pembahasan</summary>
-
-1. B/1 · Hindari pembenaran sesudah mengetahui hasil.
-2. B/2 · Statistik perlu satu definisi transaksi yang konsisten.
-3. A/2 · 30÷20=1,5.
-4. C/3 · Kualitas data perlu disebutkan.
-5. C/2 · Jurnal menjaga kronologi.
-
-</details>
-
+Lakukan review jurnal secara rutin: berapa kesempatan, berapa order terisi sesuai SOP, berapa pelanggaran, dan apa satu masalah yang akan diperbaiki. Periksa penyebut statistik ketika membandingkan hasil.

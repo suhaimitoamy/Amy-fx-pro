@@ -1,91 +1,30 @@
-# Bab 41 · Prioritas POI berdasarkan bias
-<!-- prioritas-poi@1 -->
-> Urutkan zona yang sudah lulus filter, dengan jelas membedakan prioritas model aplikasi dari keputusan entry.
+# Bab 41 · Prioritas POI Berdasarkan Bias
+<!-- prioritas-poi@3 -->
+<!-- materi-saja -->
+> Menentukan fokus observasi dari area yang telah lolos syarat tanpa menganggap ranking sebagai sinyal.
 
-## Jika ada lima kotak yang sama-sama sah
+## 41.1 Dekat bukan berarti prioritas
 
-Kamu mempunyai konteks H4 dan H1 bullish, M15 range 2470–2490, EQ 2480, harga saat ini 2480,30. Semua zona berikut BUY, fresh, di discount, bentuk sudah diperiksa.
+!illustration l5-rank
 
-| Kartu | Jenis | Batas | Terbentuk |
-|---|---|---|---|
-| A | OB | 2471–2473 | 10.00 |
-| B | FVG | 2472–2474 | 10.15 |
-| C | FVG | 2478–2479 | 11.00 |
-| D | OB | 2475–2476,50 | 10.30 |
-| E | FVG | 2476–2477,50 | 10.45 |
+Diagram menyederhanakan beberapa kandidat yang diasumsikan sah dan searah bullish. Harga saat ini 2480,30. FVG C 2478–2479 hanya berjarak 1,30 dari tepi atasnya. Irisan OB+FVG A+B berada 2472–2473, jarak 7,30 dari tepi atas. Pita OTE yang aktif adalah 2472,80–2474,60, dan hanya A+B yang beririsan (2472,80–2473).
 
-C paling dekat, berjarak 1,30 dari tepi atas. Tetapi kita hendak menerapkan filter prioritas model Amy FX Pro tertentu, bukan memilih berdasarkan dekat saja. Pasangan overlap A+B 2472–2473 dan D+E 2476–2476,50. Asumsikan pita OTE yang aktif 2472,80–2474,60. A+B bersinggungan dengan pita, D+E tidak.
+Dalam satu aturan yang dipakai untuk latihan, kelompok diurutkan: gabungan OB+FVG beririsan OTE, zona tunggal beririsan OTE, gabungan tanpa OTE, lalu zona tunggal tanpa OTE. Di kelompok yang sama, jarak terdekat ke tepi zona bisa digunakan, lalu waktu pembentukan sebagai pemecah seri. Ini contoh ranking yang dapat diuji, bukan klaim tentang kode terbaru Amy FX Pro atau metode yang pasti paling baik.
 
-Model pro.521 menyusun kelompok sebelum membandingkan jarak:
+A+B mendapat perhatian pertama pada aturan tersebut meskipun lebih jauh. C tetap tercatat. Tidak perlu memaksa menunggu A+B jika konteks berubah; perbarui kandidat dengan bukti baru. Harga dapat tidak pernah menyentuh area prioritas.
 
-| Urutan | Kelompok | Contoh |
-|---|---|---|
-| 1 | OB + FVG yang bersinggungan OTE | A+B |
-| 2 | OB atau FVG tunggal yang bersinggungan OTE | A dan B |
-| 3 | OB + FVG tanpa OTE | D+E |
-| 4 | Zona tunggal tanpa OTE | C, D, E |
+## 41.2 Jangan memilih arah karena ada zona
 
-A+B berjarak 7,30, jauh dibanding C. Meski begitu, A+B menjadi POI prioritas dalam aturan tersebut. Ini keputusan pengurutan lokasi yang pantas dipantau. Jika pengguna tidak sanggup menunggu harga menuju area itu dan ingin model lain, keputusan harus dibuat dalam evaluasi sistem, bukan mengubah filter sewaktu harga berjalan.
+!illustration l5-priority-real
 
-Di dalam kelompok yang sama, model membandingkan jarak ke zone (0 jika harga sudah berada di dalam) dan waktu pembentukan yang lebih baru bila jarak sama. Jarak bukan dari titik tengah jika definisi yang dipakai adalah jarak terdekat ke tepi. Untuk BUY dari atas, harga 2480,30 terhadap tepi atas 2473 berjarak 7,30.
+Pada close M5 02.15, harga 3519,252. FVG bearish 3520,157–3523,458 yang lahir pada close 01.05 sudah dikunjungi sebagian. Sebagai contoh lokasi, gunakan range M5 lama 3515,776–3558,897 (EQ 3537,3365) yang batas rendahnya kemudian telah disapu. Seluruh gap bearish tadi berada di discount terhadap ukuran lama itu. Ia tidak lolos jika model SELL mensyaratkan premium.
 
-## Perubahan urutan bukan berarti peta salah
+FVG bullish 3517,034–3517,126 lahir pada close 02.10 dan masih fresh pada close 02.15. Bentuknya sah. Ia dapat diamati sebagai reaksi lokal, tetapi keberadaannya belum membuktikan bias HTF berubah. Catatan ini tidak menetapkan bias HTF atau menganggap range lama masih aktif hanya karena ukuran EQ bermanfaat sebagai pembanding.
 
-Jika OB A gugur karena full fill atau aturan kunjungan kedua, A+B tidak lagi tersedia, tetapi B mungkin masih valid. B dapat naik menjadi prioritas. Jika A dan B sama-sama gugur, lihat D+E dan zona lain. Jika OTE lama batal, kedua gabungan kini tidak mendapat prioritas karena OTE; D+E yang lebih dekat dapat mendahului A+B pada kelompok gabungan yang sama.
+Ketika data struktur belum lengkap, bias bertentangan atau tidak ada area sesuai syarat, ranking boleh kosong. Jangan mempromosikan zona lawan arah menjadi prioritas hanya karena jaraknya dekat.
 
-Tetapkan kapan data dinilai. Pada 10.10, B belum terbentuk; pada 10.15 baru bisa membandingkan A+B. Jangan menampilkan seolah fitur mengetahui irisan di masa sebelum kedua pembentuk lengkap.
+## 41.3 Ranking berubah mengikuti bukti
 
-## Kapan berhenti menentukan prioritas?
+Jika salah satu pembentuk gabungan tidak lagi tersedia, cabut gabungannya; zona tunggal yang masih sah dapat dievaluasi lagi. Jika impuls OTE batal, tidak boleh mempertahankan peringkat hanya karena pernah bersinggungan dengan OTE. Jika model belum memperoleh informasi baru, jangan mengganti prioritas untuk mengejar harga.
 
-Jika bias tidak selaras pada model yang membutuhkan H4 dan H1 searah, kedua sisi menjadi area pantauan, bukan memilih POI BUY/SELL semata-mata dari ranking. Data rusak juga berarti status tidak dapat dipercaya. Jika tidak ada zona searah yang lolos, jawab “belum ada kandidat”. Jangan mengendurkan definisi hanya karena semua area gugur.
-
-Dalam model diskresioner, trader bisa memberi bobot berbeda pada kualitas displacement, lokasi relatif, untuhnya target, atau metode tanpa OTE. Tidak ada bukti di sini bahwa urutan aplikasi selalu memberi performa terbaik. Tujuan latihan ini adalah memahami cara sebuah model diterapkan secara konsisten, sehingga nanti dapat dievaluasi dengan replay dan jurnal.
-
-## Praktik · Baca prioritas dari sisi SELL
-
-Konteks bearish, semua zona lulus filter awal. Range 100–140; harga 118. Pita OTE SELL 131–133.
-
-| Kartu | Jenis | Batas |
-|---|---|---|
-| P | OB SELL | 129–132 |
-| Q | FVG SELL | 131–134 |
-| R | FVG SELL | 121–123 |
-| S | OB SELL | 124–126 |
-| T | FVG SELL | 125–127 |
-
-1. Irisan P+Q berapa? | 125–126 | 131–132 | 129–134
-2. Prioritas model awal? | T | R karena dekat | P+Q karena gabungan mengenai OTE
-3. Jika P invalid tetapi Q masih valid, pilih? | R | S+T | Q
-4. Jika P dan Q invalid, gabungan tersisa yang lulus? | S+T | Tidak ada | P+Q
-5. Bila tidak ada kandidat sesuai bias dan status, tindakan? | Catat belum ada POI valid | Beri sinyal langsung | Selalu pilih zona berlawanan
-
-<details>
-<summary>Urutkan kelompok sebelum jarak</summary>
-
-1. B · max(129,131)=131; min(132,134)=132.
-2. C · Gabungan P+Q mengenai OTE.
-3. C · Q zona tunggal dengan OTE, gabungan hilang.
-4. A · S+T beririsan 125–126, tanpa OTE.
-5. A · Kriteria tidak terpenuhi, menunggu adalah keputusan sah.
-
-</details>
-
-## Uji paham
-
-1. Pada model pro.521, OB+FVG mengenai OTE dibanding zona tunggal non-OTE? | Prioritas lebih dahulu | Pilih yang dekat tanpa lihat kelompok | Selalu diabaikan
-2. Dalam kelompok sama, jika jarak sama, model melihat? | Warna chart | Balance akun | Waktu pembentukan lebih baru
-3. Pembentuk gabungan hilang karena invalid. Apa akibat? | Gabungan tetap aktif | Gabungan jadi fresh | Cabut kandidat gabungan
-4. Bias ketat menjadi netral karena konflik, ini berarti? | Paksa BUY | Zona hanya kandidat pantauan sesuai konteks | Langsung pindah SELL
-5. Ranking zona tinggi apakah membuktikan entry sudah valid? | Tidak | Ya | Ya jika OTE
-
-<details>
-<summary>Pembahasan</summary>
-
-1. A/1 · Kelompoknya diprioritaskan dulu.
-2. C/2 · Model memakai urutan jarak, lalu waktu.
-3. C/2 · Gabungan tidak dapat dipertahankan tanpa semua pembentuk.
-4. B/3 · Arah kerja belum selaras.
-5. A/3 · Ranking area berbeda dari model eksekusi lengkap.
-
-</details>
-
+Prioritas berarti lokasi untuk diamati terlebih dahulu. Syarat eksekusi pada timeframe pemicu, invalidasi, kondisi berita, serta risiko tetap dinilai setelahnya.

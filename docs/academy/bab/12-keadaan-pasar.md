@@ -1,80 +1,44 @@
-# Bab 12 · Bullish, bearish dan ranging
-<!-- keadaan-pasar@1 -->
-> Bedakan arah struktur yang terkonfirmasi, pantulan sementara, range dan keadaan ketika buktinya belum cukup.
+# Bab 12 · Bullish, Bearish dan Ranging
+<!-- keadaan-pasar@3 -->
+<!-- materi-saja -->
+> Menentukan kondisi struktur dan mengenali saat arah belum jelas.
 
-## Apakah yang sedang naik berarti pasar bullish?
+Arah harga dalam beberapa candle berbeda dari arah struktur pasar. Sejumlah candle hijau dapat menjadi pantulan di dalam tren bearish. Sejumlah candle merah juga dapat menjadi koreksi pada tren bullish. Untuk menentukan konteks, perhatikan hubungan swing yang sudah terkonfirmasi.
 
-Bayangkan kamu membuka chart ketika emas baru saja melonjak beberapa dolar. Lima candle terakhir hijau. Kamu tergoda berkata, “Market naik.”
+## 12.1 Kondisi Bullish dan Bearish
 
-Kalimat itu benar bila maksudnya harga bergerak naik dalam lima candle. Namun **bullish** dalam konteks struktur adalah kesimpulan yang lebih luas: puncak dan lembah pada skala pilihan menunjukkan kecenderungan naik. Lima candle hijau dapat muncul sebagai koreksi dalam tren turun.
+Kondisi bullish menunjukkan struktur yang cenderung menghasilkan Higher High dan Higher Low pada skala pilihan. Kondisi bearish menunjukkan struktur yang cenderung menghasilkan Lower High dan Lower Low.
 
-Sebelum menamai keadaan pasar, sebutkan timeframe dan skala swing. Misalnya “M15 minor bearish”, bukan “emas pasti bearish hari ini”. Lihat dua puncak dan dua lembah terkonfirmasi. Apa yang berpindah?
+Perhatikan dua chart M15 yang berurutan. Bagian pertama menunjukkan kenaikan lokal. Bagian kedua menunjukkan penurunan dengan puncak dan lembah yang lebih rendah. Struktur dinilai menurut bukti yang tersedia pada waktunya, bukan berdasarkan dugaan bahwa setiap candle berikutnya akan searah.
 
-!chart 2402/2407/2400/2406 2406/2412/2404/2410 2410/2411/2405/2407 2407/2415/2406/2414 2414/2414/2410/2411 2411/2418/2409/2416 2416/2417/2412/2413
+!illustration l2-state-bull
 
-Dalam ilustrasi kenaikan ini, harga dapat turun dari puncak ke lembah di sela dorongan naik. Koreksi tidak menghapus kemungkinan tren naik. Periksa apakah puncak dan lembah yang telah terkonfirmasi tetap berkembang ke atas; candle terakhir saja tidak cukup.
+!illustration l2-state-bear
 
-| Kondisi | Bukti utama yang dicari |
-|---|---|
-| Bullish | Rangkaian HH dan HL pada skala yang sama |
-| Bearish | Rangkaian LH dan LL pada skala yang sama |
-| Range | Harga bergerak bolak-balik dengan batas yang dapat dikenali, tanpa kelanjutan searah yang jelas |
-| Belum jelas | Data kurang, struktur campuran atau acuan belum lengkap |
+## 12.2 Kondisi Ranging
 
-Kategori terakhir penting. Kita tidak harus selalu menetapkan salah satu dari tiga keadaan pertama.
+Pasar ranging atau sideways bergerak bolak-balik di antara batas atas dan bawah yang dapat dikenali. Puncak dan lembah beberapa kali kembali ke sekitar batas, tanpa kelanjutan struktur searah yang jelas. Satu pantulan saja belum cukup untuk menunjukkan range.
 
-## Tiga cara harga kehilangan kejelasan
+!illustration l2-state-range
 
-**Konsolidasi:** harga berputar dekat batas atas dan bawah. Misalnya high beberapa kali 2460, low sekitar 2448. Batas-batas ini membantu kita menentukan apakah harga masih di dalam atau keluar. Jangan langsung menggambar garis karena satu pantulan.
+Range tidak membuktikan bahwa pasar telah mengumpulkan posisi BUY atau SELL oleh pihak tertentu. Harga dapat melanjutkan arah lama, berbalik arah, atau tetap berada dalam range lebih lama.
 
-**Penyempitan:** high turun, low naik. Misalnya high 2460 menjadi 2457; low 2448 menjadi 2451. Rentang sebelumnya 12, sekarang 6. Ada kompresi, bukan bukti arah penembusan berikutnya.
+## 12.3 Kondisi Belum Jelas
 
-**Pelebaran:** high naik sekaligus low turun. Baru satu arah saja yang diyakini, harga berbalik melewati sisi lainnya. Kedua sisi lebih jauh, dan situasi masih campuran. Jangan menamai pelebaran sebagai tren naik hanya karena HH terakhir terlihat.
+Tidak setiap chart harus segera diberi label bullish, bearish atau ranging. Ketika swing belum terkonfirmasi, data kurang lengkap atau ekstrem menunjukkan hubungan campuran, tuliskan bahwa kondisi belum jelas.
 
-Istilah akumulasi dan distribusi sering muncul pada chart sideways. Gunakan sebagai hipotesis yang baru diuji ketika ada bukti berikutnya. Kita tidak dapat memastikan kegiatan pelaku tertentu hanya dari candle. Range bisa menjadi jeda sebelum kelanjutan, pembalikan, atau bertahan lebih lama.
+Penyempitan terjadi ketika puncak semakin rendah dan lembah semakin tinggi. Pelebaran terjadi ketika puncak semakin tinggi dan lembah semakin rendah. Keduanya bukan kepastian arah penembusan berikutnya.
 
-## Bedakan satu timeframe dengan konflik timeframe
+!illustration l2-state-mixed
 
-Katakanlah H4 mencatat struktur turun. H1 juga turun, tetapi M5 muncul HH dan HL. Tidak perlu berdebat mana yang “benar”. Keduanya mungkin benar pada skalanya: ada kenaikan lokal dalam konteks turun. Bila H4 naik tetapi H1 turun, disebut konflik atau kemungkinan koreksi. Belum cukup untuk menyebut seluruh pasar ranging, sebab range membutuhkan batas harga yang dapat ditunjukkan pada satu skala.
+## 12.4 Membaca Struktur pada Timeframe Berbeda
 
-Ini alasan penting untuk belajar struktur sebelum zona entry. Kita ingin tahu pertanyaan yang sedang dijawab chart. Apabila arah besar dan arah lokal tidak selaras, catatan yang jujur lebih berguna daripada alasan untuk memaksakan transaksi. Dalam latihan berikutnya kamu dapat berhenti memetakan arah ketika data belum cukup.
+Gunakan H4 dan H1 untuk melihat arah serta batas konteks yang lebih luas, kemudian M15 untuk struktur lokal yang sedang dipetakan. M5 dapat memperlihatkan perkembangan reaksi lebih awal.
 
-## Praktik · Periksa kesimpulan di jurnal
+!illustration l2-state-h1
 
-Semua swing yang disebut telah terkonfirmasi, dan contoh tidak menunjukkan harga aktual.
+!illustration l2-state-m15
 
-1. High M5 2490 lalu 2488; low 2485 lalu 2483. Harga sedang memantul ke 2487, belum ada puncak baru. Bagaimana narasi paling tepat? | Struktur minor bearish, pantulan berjalan | Bullish karena harga naik | Range pasti
-2. High 2503 ke 2501, low 2494 ke 2496. Apa yang langsung terlihat? | Tren turun bersih | Penyempitan | Pelebaran
-3. H4 bullish, H1 bearish, M5 bullish. Apakah konflik ini membuktikan batas range H1? | Ya | Tidak | Ya selama M5 hijau
-4. Harga menembus sedikit di atas batas range tetapi candle belum selesai. Apa langkah analisis? | Pastikan tren naik | Hapus batas seluruhnya | Tunggu penutupan, catat percobaan keluar
+Dalam data historis yang diperlihatkan, kenaikan pada M15 dari sekitar 3521,487 menuju 3558,897 muncul di tengah struktur H1 yang lebih luas dengan high sebelumnya 3572,974. Penembusan lokal tidak otomatis mematahkan high H1. Arah pada timeframe berbeda dapat wajar tidak selaras.
 
-<details>
-<summary>Jangan menebak arah dari satu gerakan</summary>
-
-1. A · High dan low masih turun. Pantulan bukan bukti perubahan struktur yang sudah selesai.
-2. B · Jarak awal 9 menjadi 5; masih belum menentukan arah sesudahnya.
-3. B · Konflik antartimeframe berbeda dengan range yang memiliki batas teramati.
-4. C · Selama candle berjalan, hasil akhir penembusan belum diketahui.
-
-</details>
-
-## Uji paham
-
-1. High 2430 → 2440 dan low 2418 → 2427, semuanya lengkap. Kecenderungan? | Bullish | Bearish | Tidak bisa membaca apa pun
-2. Dua puncak lebih rendah dan dua lembah lebih rendah, lalu harga naik dua candle. Status berdasarkan swing terakhir? | Bullish otomatis | Range otomatis | Struktur bearish dengan pantulan
-3. Chart hanya menampilkan dua candle setelah data hilang lama. Kesimpulan paling aman? | Selalu bearish | Bukti struktur belum cukup | Selalu bullish
-4. Harga berulang kali memantul dekat 2460 dan 2448 tanpa kelanjutan yang terbukti. Apa yang boleh dicatat? | Akumulasi pasti | Distribusi pasti | Range dengan batas teramati
-5. H4 bearish dan M5 bullish. Apa yang perlu ditulis? | M5 selalu keliru | Arah masing-masing skala berbeda | Sinyal pasti buy
-
-<details>
-<summary>Pembahasan keadaan pasar</summary>
-
-1. A/1 · Kedua jenis swing meningkat pada skala yang sama.
-2. C/1 · Pantulan belum menghasilkan perubahan acuan.
-3. B/1 · Tidak ada dasar untuk menyimpulkan struktur lengkap dari dua candle.
-4. C/2 · Batas terlihat; niat pelaku dan arah keluar belum terbukti.
-5. B/3 · Kenaikan lokal dapat berlangsung di dalam konteks yang lebih besar.
-
-</details>
-
-Berikutnya kita belajar kapan harga benar-benar melampaui batas struktur, bukan sekadar mendekatinya.
+Tentukan timeframe sebelum memberi label. Bila arah lokal sedang berubah, simpan catatan itu tanpa menghapus konteks utama yang masih berlaku.

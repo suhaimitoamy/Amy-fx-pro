@@ -1,81 +1,40 @@
-# Bab 10 · Swing minor, mayor dan protected swing
-<!-- protected-swing@1 -->
-> Pilih titik yang sedang menopang struktur harga, tanpa menganggap setiap gerakan kecil sebagai perubahan arah utama.
+# Bab 10 · Swing Minor, Mayor dan Protected Swing
+<!-- protected-swing@3 -->
+<!-- materi-saja -->
+> Memilih titik struktur yang relevan dan membedakannya dari titik belok lokal.
 
-## Mengapa ada begitu banyak garis di chart?
+Setelah titik swing ditemukan, langkah selanjutnya bukan memberi semua titik kedudukan yang sama. Satu gerakan naik yang luas dapat mengandung beberapa koreksi kecil. Setiap koreksi dapat memiliki swing yang sah, tetapi tidak semua swing mengendalikan arah pergerakan luas tersebut.
 
-Coba bayangkan perjalanan dari rumahmu menuju pasar. Di sepanjang jalan ada tanjakan kecil, turunan, lalu tanjakan yang lebih panjang. Kalau kita hanya melihat satu tanjakan kecil, kita tidak tahu apakah perjalanan secara keseluruhan sedang menuju tempat lebih tinggi.
+## 10.1 Swing Minor dan Swing Mayor
 
-Hal yang sama terjadi ketika membaca chart. Pada Bab 09 kita menemukan puncak dan lembah lokal menggunakan tiga candle. Jika aturan itu dijalankan pada 200 candle, kita bisa mendapatkan puluhan tanda. Semua merupakan titik lokal yang sah, tetapi belum tentu menjawab pertanyaan yang sama.
+Swing minor adalah titik belok internal dalam satu gerakan yang lebih luas. Swing mayor adalah titik acuan penting pada skala struktur yang dipilih. Besar atau kecil bersifat relatif terhadap timeframe, panjang pergerakan dan fungsi titik.
 
-**Swing minor** adalah titik belok lokal di dalam pergerakan yang lebih luas. **Swing mayor** adalah titik belok yang menjadi acuan pergerakan utama pada skala yang sedang dibaca. Dua istilah ini harus selalu memiliki konteks: minor atau mayor pada skala apa?
+!illustration l2-minor-major
 
-Bayangkan urutan harga pada H1 berikut. Ini simulasi, bukan kutipan harga aktual.
+Perhatikan low 3521,487 yang menjadi dasar dorongan M15 menuju puncak 3558,897. Di dalam dorongan itu terdapat low 3540,145. Keduanya dapat dipetakan, tetapi low 3540,145 berada di dalam pergerakan yang lebih luas. Patahnya acuan internal tidak otomatis berarti seluruh rentang telah ditembus.
 
-| Titik | Harga | Peran sementara |
-|---|---:|---|
-| A, lembah | 2.400 | Pangkal dorongan besar |
-| B, puncak | 2.417 | Puncak antara |
-| C, lembah | 2.412 | Koreksi kecil |
-| D, puncak | 2.430 | Ujung dorongan besar |
-| E, lembah | 2.422 | Koreksi berikutnya |
+!illustration l2-minor-zoom
 
-Kalau harga jatuh menembus C, jalur kecil dari C ke D tidak lagi utuh. Namun A belum tentu patah. Kita harus mencatat skala mana yang berubah sebelum menyebut seluruh H1 bearish. Pada M5, C mungkin menjadi lembah mayor yang jelas. Pada H1, C dapat tetap merupakan titik di dalam kaki yang lebih besar.
+Pada chart M5 yang diperbesar, terdapat puncak-puncak lokal di dalam gerakan tersebut. Menyebut seluruh titik M5 sebagai swing mayor M15 merupakan kesalahan skala.
 
-## Buat perbandingan yang konsisten
+## 10.2 Pengertian Protected Swing
 
-Salah satu cara menyaring titik mayor secara objektif adalah membandingkan daftar swing minor yang sudah terkonfirmasi. Gunakan hanya titik dengan jenis yang sama. Sebuah puncak minor menjadi calon puncak mayor apabila lebih tinggi dari puncak minor tepat di kiri dan tepat di kanan dalam daftar. Untuk lembah, balik perbandingannya.
+Protected swing adalah swing yang menjadi acuan pertahanan dari struktur yang sudah menunjukkan kelanjutan. Istilah protected tidak berarti harga pasti berhenti di sana. Istilah ini menunjukkan bahwa penembusan level tersebut akan mengganggu struktur yang ditopangnya.
 
-Misalnya puncak minor muncul pada 10.05 (2421), 10.15 (2423), 10.25 (2424) dan 10.40 (2422). Angka 2423 tampak menonjol kalau kita melompati 2424. Tetapi tetangga kanannya justru lebih tinggi. Ia tidak lulus. Angka 2424 mengalahkan tetangga langsung 2423 dan 2422, sehingga dapat ditandai sebagai mayor setelah puncak minor 10.40 terkonfirmasi.
+Dalam struktur bullish, **protected low** adalah low relevan yang mendahului dorongan penembus high acuan. Pada struktur bearish, **protected high** adalah high relevan yang mendahului dorongan penembus low acuan. Gunakan swing yang sudah terkonfirmasi dan bukti close-break; jangan memilih titik semata-mata karena posisinya dekat dengan harga.
 
-Ini sebuah konvensi penyaringan, bukan rumus universal. Trader lain dapat menggunakan periode pivot lain atau bermula dari gerakan yang menyebabkan penembusan struktur. Yang penting, jangan diam-diam mengubah kriteria agar garis pilihanmu tampak paling bagus setelah harga bergerak. Jika candle M5 berikut puncak 10.40 berlabel 10.45, bukti baru lengkap pukul 10.50. Selama belum lengkap, mayor masih calon.
+!illustration l2-protected-low
 
-## Protected swing: titik yang mempunyai pekerjaan
+Pada M15, high 3551,210 terbentuk pada candle 22.15. Low 3540,145 terbentuk pada 22.30. Candle 22.45 kemudian menutup di atas high acuan pada 3557,030 dan sekaligus mengonfirmasi low tersebut. Sejak penutupan pukul 23.00, low 3540,145 menjadi protected low pada struktur lokal itu.
 
-Sekarang bayangkan struktur naik yang telah mencatat puncak terkonfirmasi 2430. Harga turun membentuk lembah terkonfirmasi 2418, lalu sebuah candle tertutup pada 2433 di atas puncak lama. Pada konvensi struktur yang kita pelajari, lembah 2418 adalah titik yang menopang penembusan itu. Kita menyebutnya **protected low** setelah penembusan terbukti.
+!illustration l2-protected-high
 
-Mengapa bukan otomatis lembah paling baru? Karena setelah menembus 2430, harga bisa membentuk pantulan kecil di 2428. Pada saat itu belum ada puncak kelanjutan yang baru ditembus oleh gerakan dari 2428. Lembah tersebut dapat menjadi swing minor, tetapi belum memperoleh peran protected low yang sama.
+Pada sisi bearish, M5 membentuk low 3522,178 dan high koreksi 3529,695. Penutupan candle 00.55 di 3519,836 mematahkan low acuan. High koreksi 3529,695 menjadi protected high dari kelanjutan bearish tersebut.
 
-Pada struktur turun, protected high bekerja sebaliknya. Harga membuat lembah baru setelah berangkat dari puncak tertentu; puncak itulah yang kemudian menjadi batas penting pada skala tersebut. Jika ada dua calon tanpa urutan yang jelas, jangan pilih secara paksa.
+## 10.3 Kapan Titik Acuan Berpindah?
 
-Protected bukan berarti harga dilarang melewatinya. Ketika candle menutup melewati titik yang menopang struktur, kita mendapat informasi bahwa struktur lama sudah terganggu. Kita tidak otomatis mengubah struktur besar hanya karena level minor patah.
+Protected low baru tidak ditetapkan hanya karena terbentuk sebuah Higher Low. Low tersebut harus terkonfirmasi dan memiliki peran dalam kelanjutan struktur, misalnya menghasilkan break high relevan berikutnya. Protected high juga tidak berpindah setiap kali muncul Lower High kecil.
 
-## Praktik · Mana titik acuan yang benar?
+Saat memetakan harga, pertahankan batas struktur yang masih berlaku. Catat swing kecil secara terpisah. Jika struktur internal patah sementara acuan utama masih utuh, perubahan yang diketahui baru terjadi pada struktur internal.
 
-Simulasi: puncak minor H1 pada 09.00, 10.00, 11.00 dan 12.00 berturut-turut 2415, 2420, 2426, 2423. Semua sudah dikonfirmasi. Dalam sebuah struktur bullish lain, high lama 2430, low 2418 kemudian terkonfirmasi, close selanjutnya 2432. Sesudahnya ada high baru 2436 dan low kecil 2429, tetapi belum ada close di atas 2436.
-
-1. Dengan konvensi tiga swing minor, pilih puncak mayor. | 2423 | 2420 | 2426
-2. Apakah puncak 2420 lulus sebagai mayor sebelum memperhitungkan 2426? | Ya, karena lebih tinggi dari 2415 | Ya, karena muncul lebih awal | Tidak ada bukti lengkap
-3. Protected low pada struktur kedua setelah close 2432 adalah? | 2429 | 2418 | 2430
-4. Apakah low 2429 otomatis mengganti protected low? | Tidak, belum ada kelanjutan terkonfirmasi | Ya, karena berada di atas 2418 | Ya, setiap low baru menggantinya
-
-<details>
-<summary>Lihat kembali tetangga dan urutan harga</summary>
-
-1. C · 2426 lebih tinggi dari 2420 dan 2423.
-2. C · Pada saat tetangga kanan belum diketahui, kriteria mayor belum lengkap. Setelah diketahui, 2426 menggugurkan 2420.
-3. B · Penembusan high 2430 telah terjadi setelah dorongan dari 2418.
-4. A · Low 2429 masih bisa menjadi acuan lokal. Belum ada bukti bahwa dorongan darinya mematahkan high baru.
-
-</details>
-
-## Uji paham
-
-1. Sebuah swing minor pada H1 bisa terlihat mayor pada M5. Mengapa? | Kriteria minor tidak pernah berlaku | Skala pembacaan berbeda | Harga M5 pasti berbeda
-2. Tiga puncak minor terkonfirmasi berurutan 51, 58, 55. Mana puncak mayor dengan aturan ketat? | 51 | 55 | 58
-3. Tetangga kanan calon mayor masih berjalan. Apa tindakan yang tepat? | Tunggu bukti kanan | Pakai dulu sebagai mayor | Buang semua swing
-4. Dalam tren turun, puncak 70 mendahului close di bawah low lama 62. Level yang menopang penembusan turun adalah? | 70 | 62 | Harga close baru
-5. Close M5 menembus minor low, sedangkan protected low H1 belum patah. Apakah H1 otomatis berubah? | H1 tidak lagi bisa dibaca | Ya | Tidak
-
-<details>
-<summary>Periksa struktur yang dirujuk</summary>
-
-1. B/1 · Fungsi titik bergantung pada skala analisis, bukan tinggi absolut.
-2. C/2 · 58 mengalahkan kedua tetangga langsung.
-3. A/2 · Konfirmasi kanan tidak boleh diambil dari candle yang belum selesai.
-4. A/3 · Puncak 70 merupakan pangkal dorongan yang menghasilkan penembusan low.
-5. C/1 · Bukti dari skala M5 tidak otomatis mematahkan acuan H1.
-
-</details>
-
-Mari lanjutkan dengan cara memberi nama rangkaian titik, agar kita tidak lagi menyebut semua hal sekadar naik atau turun.
+Dengan cara ini, chart tetap memberikan konteks jangka lebih luas tanpa mengabaikan perubahan kecil yang sudah terbukti.

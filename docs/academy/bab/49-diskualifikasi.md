@@ -1,78 +1,84 @@
 # Bab 49 · Seven Disqualifiers dan keputusan no-trade
-<!-- diskualifikasi@1 -->
-> Kenali alasan yang membatalkan keputusan eksekusi sebelum mengorbankan disiplin untuk mengejar satu posisi.
+<!-- diskualifikasi@4 -->
+<!-- evaluasi-level -->
+> Memahami alasan menghentikan sebuah rencana sebelum mengambil posisi, dan menilai keputusan berdasarkan informasi yang benar-benar tersedia.
 
-## Sistem bukan hanya cara menemukan peluang
+Sistem menentukan kapan suatu ide boleh dipertimbangkan dan kapan ide itu belum memenuhi syarat. Seven Disqualifiers dalam Academy adalah tujuh pemeriksaan untuk model latihan kita, bukan tujuh hukum universal semua trader.
 
-Kamu mungkin sudah menandai bias, range, zona, FVG dan kandidat tujuan. Tapi masih ada kebiasaan yang bisa menghapus nilai proses itu: memaksa entry ketika sebagian syarat sistem gagal. Di sinilah kerangka **Seven Disqualifiers** dari rujukan ICT berguna.
+## 49.1 Tujuh alasan menolak atau menunda
 
-Dalam satu model belajar yang tersusun, tujuh kondisi berikut adalah alasan untuk tidak melanjutkan rencana. Ini bukan tujuh hukum universal semua trader, melainkan daftar penolak yang perlu didefinisikan sebelum uji sistem.
+1. **Konteks:** bias HTF yang disyaratkan model belum jelas.
+2. **Lokasi:** POI tidak sesuai range/lokasi yang diperlukan.
+3. **Tujuan:** target sudah dikunjungi atau ruang menuju sasaran tidak layak terhadap risiko setelah biaya.
+4. **Trigger:** baru menyentuh POI atau wick; syarat close/displacement/retest model belum lengkap.
+5. **Chasing:** harga sudah meninggalkan area sehingga perbandingan imbalan dan risiko berubah.
+6. **Eksekusi:** berita, spread atau kalender belum terkendali sesuai kebijakan model.
+7. **Kesiapan diri:** FOMO, ingin membalas kerugian, lelah atau tidak mampu memantau risiko.
 
-1. **Konteks arah belum jelas.** Model memerlukan bias HTF yang searah, tetapi data belum mengonfirmasi atau terjadi konflik.
-2. **Lokasi tidak sesuai.** Model BUY membutuhkan area discount, sedangkan zona yang dipilih berada premium atau melanggar batas range.
-3. **Tujuan/imbalan tidak layak.** Target sudah terambil atau ruang menuju target tidak cukup dibanding risiko setelah biaya.
-4. **Trigger belum lengkap.** Baru touch atau wick, belum ada penutupan struktur/displacement/retest menurut aturan model.
-5. **Mengejar harga.** Harga telah meninggalkan area rencana, sehingga entry baru mengubah jarak SL, risiko, dan imbalan.
-6. **Berita/eksekusi tidak terkendali.** Rilis penting, spread tidak wajar atau kalender belum terverifikasi sesuai kebijakan pribadi.
-7. **Kondisi pengambilan keputusan buruk.** FOMO, revenge, lelah, tekanan ingin mengembalikan rugi atau tidak dapat memantau risiko.
+Selain itu periksa data dan market yang benar-benar tersedia, koneksi, serta batas risiko harian. Jika satu penolak sementara aktif, catat WAIT atau tunda; jika batas risiko harian habis, catat STOP sesuai SOP. Jangan mengganti aturan sesudah mengetahui hasil.
 
-Tambahkan pemeriksaan kesiapan yang berbeda dari ketujuh alasan: market benar-benar terbuka, data valid, koneksi cukup untuk mengelola order dan batas risiko harian tidak terlampaui. Tidak ada syarat teknikal yang menghapus batas risiko yang sudah disepakati.
+## 49.2 Menyentuh POI bukan konfirmasi
 
-## Kerugian dari rencana yang benar berbeda dari transaksi yang melanggar
+!illustration l6-dq-touch
 
-Bayangkan dua transaksi demo. Transaksi A mengikuti seluruh syarat dan terkena SL. Transaksi B tanpa konfirmasi, lot diperbesar untuk mengejar rugi, tetapi kebetulan TP. Mana proses yang bagus? A, karena risiko dan keputusan konsisten dengan sistem. B mungkin menghasilkan uang kali ini, tetapi tidak memberikan bukti bahwa aturan yang dilanggar aman.
+Pada XAU/USD M5 tanggal 31 Desember, zona bearish lama 3520,157–3523,458 telah tersentuh. Candle 02.30 mencapai high 3523,564. Harga memang menembus tepi zona dengan wick, tetapi itu saja tidak cukup untuk memberi keputusan SELL, dan dorongan sebelumnya juga tidak menjamin BUY. Pada close 02.40, harga 3522,748. Bila konteks H4/H1 masih bearish, M15 menunggu range baru, dan model memerlukan konfirmasi M5 tambahan, penolaknya ialah konteks dan trigger yang belum lengkap. Model dengan kriteria lain harus diuji terpisah.
 
-Tidak ada sistem yang menghilangkan semua SL. Evaluasi tujuh kondisi berdasarkan sampel, bukan mengubah daftar setelah satu loss demi membuat backtest terlihat lebih baik.
+## 49.3 Harga sudah pergi, risiko R dapat berubah
 
-## Empat contoh yang sering bikin trader scalping tergoda
+!illustration l6-dq-chase
 
-| Keadaan | Penolak utama |
-|---|---|
-| H4/H1 berkonflik | Konteks bias |
-| Harga meninggalkan zona, kamu mengejar dengan SL jauh | Chasing dan kemungkinan RR/risiko berubah |
-| Sebentar lagi rilis data penting, spread melonjak | Kondisi eksekusi/berita |
-| Dua kali loss, ingin menggandakan lot | Emosi dan batas risiko |
+Dalam diagram SELL: rencana 110 dengan SL 115 dan TP 100 memiliki risiko jarak 5 serta sasaran jarak 10, sehingga RR 2:1 sebelum biaya. Jika mengejar pada 102 tetapi SL dan TP tetap, risiko menjadi 13 dan sasaran hanya 2; RR sekitar 0,15:1. Artinya ukuran posisi dan jarak risiko harus dievaluasi; jangan memaksa rencana yang sudah tidak sesuai.
 
-Kamu tidak perlu membuat daftar centang sepuluh halaman. Ketika salah satu penolak terbukti, catat alasan pendek: “WAIT: lokasi belum sesuai.” Atau “STOP: risiko harian habis.” Jangan terus memeriksa chart sampai menemukan pembenaran. Jika penolak sementara seperti konfirmasi belum terjadi, kamu boleh menunggu bukti baru; jika batas risiko hari itu tercapai, keputusan berhenti tetap berlaku sesuai SOP.
+Transaksi demo A mengikuti seluruh aturan dan terkena SL. B melanggar aturan, tetapi kebetulan TP. A menunjukkan proses yang lebih konsisten dengan model, B belum membuktikan bahwa pelanggaran aman. Profit maupun loss satu transaksi tidak cukup menilai metode.
 
-## Praktik · Rencana yang hampir lengkap
+Level berikutnya mengajarkan pengelolaan risiko terukur. Sekarang uji apakah kamu mampu membaca waktu dan konteks tanpa melihat candle masa depan.
 
-Simulasi demo. H4/H1 bearish, zona SELL di premium masih tersedia, target bawah fresh. Harga menyentuh zona tetapi belum menutup mematahkan swing konfirmasi M5. Setelah drop jauh, trader ingin entry market dengan SL awal yang kini jaraknya lebih besar.
+## Praktik · Evaluasi Level 6
 
-1. Saat hanya touch tanpa trigger, kondisi penolak? | Trigger belum lengkap | Tidak ada penolak | Bias tidak jelas
-2. Mengejar harga setelah drop membuat? | Stop tidak diperlukan | Risiko dan RR perlu dihitung ulang | Risiko selalu mengecil
-3. Tiba-tiba kalender tidak terverifikasi menjelang rilis. Bagaimana tindakan model konservatif? | Tunda entry baru | Abaikan | Naikkan lot
-4. Setelah melanggar aturan dan TP, penilaian proses? | Mastery sempurna | Buruk menurut aturan yang disepakati | Baik karena profit
-5. Batas risiko harian habis, muncul zona “sempurna”. Keputusan? | Tambah deposit | Entry sampai target | Berhenti sesuai SOP
+Baca gambar berdasarkan snapshot. Data historis menggunakan candle tertutup; diagram konsep memakai harga ilustratif. Soal 1–2 adalah latihan terbuka: snapshot berikutnya terlihat, tetapi nilai setiap tahap hanya memakai bukti yang tersedia pada waktu tersebut. Ini bukan blind replay.
+
+1. Pada snapshot I–II, Low range 100, candle P close 99. Apakah Judas Swing bullish sudah terkonfirmasi? | Sudah, karena sudah ada ekspansi naik | Sudah, karena wick di 98 | Belum, close masih di luar range
+2. Pada diagram I–III, Q ditutup kembali ke dalam range, lalu R ditutup di atas 110. Kesimpulan yang paling tepat? | Pasti institusi memanipulasi | Re-entry lalu ekspansi atas terlihat, bukan bukti niat pelaku | Harga tidak pernah keluar
+3. Jendela X memakai waktu NY 02.00–05.00 pada 15 Juli (EDT). Jam WITA? | 15.00–18.00 | 14.00–17.00 | 16.00–19.00
+4. Jendela X historis memakai 15.00–18.00 WITA. Candle M15 mana yang masih berada di jendela tersebut? | Candle dibuka 18.15 | Candle dibuka 18.00 | Candle dibuka 17.45
+5. Pada snapshot akhir 00.00, model SB mensyaratkan harga kembali ke zona 3546,514–3547,315 setelah C3 tutup dan sebelum akhir jendela. Apa yang terlihat? | Harga telah retest berkali-kali | Setiap candle turun adalah retest | Belum kembali ke zona
+6. Pada dua panel A dan B, ekstrem emas bertambah tinggi sedangkan perak lebih rendah, semua pivot terkonfirmasi. Jika hubungan positifnya relevan, apa narasinya? | Calon bearish SMT | Selalu korelasi negatif | Bullish pasti
+7. Level X 3558,681, wick B 3558,897, close C 3553,210. Apa yang terjadi? | Break atas dengan close di atas X | Sweep di atas X lalu close kembali | Level X belum dikunjungi
+8. Arsip menyebut rilis 23.30 dan candle bergerak tajam. Bisakah chart OHLC membuktikan berita itu menyebabkan gerak serta fill stop? | Tidak; waktu dan OHLC tidak membuktikan sebab atau fill | Ya, bila bertepatan jamnya | Ya, jika candle merah
+9. Zona A–B disentuh, tetapi model yang disepakati mensyaratkan trigger tambahan yang belum diketahui. Apa tindakan konsisten? | Pasti SELL karena POI | Pasti BUY karena wick lewat A | Tunda, sampai syarat trigger tersedia
+10. Pada diagram SELL, SL 115 dan TP 100 tetap, entry P 110 dibanding Q 102. RR jarak sebelum biaya di Q adalah? | 13/2 (6,5:1) | 2/13 (sekitar 0,15:1) | 2:1
 
 <details>
-<summary>Pembahasan</summary>
+<summary>Pembahasan latihan</summary>
 
-1. A · Zona dan arah belum cukup tanpa pemicu.
-2. B · Harga entry baru mengubah jarak ke SL dan target.
-3. A · Kalender/risiko eksekusi belum bisa dipastikan.
-4. B · Nilai proses tidak sama dengan satu hasil.
-5. C · Kualitas zona tidak menggantikan batas risiko.
+1. C · 99 di bawah 100; belum re-entry.
+2. B · Q kembali, R close di luar atas; narasi bukan bukti niat partisipan.
+3. B · EDT +12 jam; 02+12 = 14, 05+12 = 17.
+4. C · Jendela adalah sebelum 18.00; M15 17.45 selesai 18.00.
+5. C · Setelah 23.35, high candle-candle berikut lebih rendah daripada tepi bawah.
+6. A · HH pada instrumen pertama tidak diikuti HH pada pasangan yang relevan; tidak menjamin reversal.
+7. B · B melewati high lama, C di bawahnya.
+8. A · OHLC tidak memberi data penyebab kausal atau eksekusi order.
+9. C · Touch saja tidak menyelesaikan semua syarat model.
+10. B · Target jarak 2, risiko jarak 13.
 
 </details>
 
 ## Uji paham
 
-1. Salah satu alasan tidak trade adalah? | Belum sempat mewarnai chart | Tidak ada trigger meski POI disentuh | Sudah makan
-2. Apakah hasil profit membuat pelanggaran SOP otomatis baik? | Ya di akun demo | Tidak | Ya
-3. Zona di lokasi yang tidak sesuai model. Apa yang dilakukan? | Tunda model itu | Abaikan karena bagus | Ubah batas range sesuka hati
-4. Ketika merasa ingin membalas loss, langkah paling konsisten? | Entry tanpa analisa | Tambah ukuran | Berhenti sejenak, patuhi batas risiko
-5. Setelah semua disqualifier dinilai tidak aktif, apakah profit dijamin? | Tidak | Ya | Ya ketika sesi ramai
+1. Satu candle D1 bullish menyimpan OHLC. Apakah dapat membuktikan low terjadi sebelum high? | Tidak, perlu data urutan yang lebih rinci | Ya saat London | Ya
+2. Jam NY 14.00–15.00 saat EST menjadi WITA Silver Bullet? | 14.00–15.00 | 02.00–03.00 esok | 03.00–04.00 esok
+3. Apakah setiap sweep bawah range pasti dapat dinamakan Wyckoff Spring? | Tidak, perlu konteks fase | Ya jika wick panjang | Ya
+4. Actual masih kosong karena sumber belum terverifikasi. Apa maknanya? | Tidak ada berita | Hasil belum diketahui dari sumber itu | Angka pasti nol
+5. Batas risiko harian telah habis, kemudian muncul POI yang bagus. Apa keputusan yang sesuai SOP? | Entry ulang untuk membalas rugi | Berhenti sesuai batas | Tambah ukuran lot
 
 <details>
 <summary>Pembahasan</summary>
 
-1. B/1 · Trigger adalah syarat tersendiri pada model yang dipilih.
-2. B/2 · Hasil tunggal tidak memvalidasi pelanggaran.
-3. A/1 · Jangan mengubah model karena tergoda.
-4. C/3 · Kondisi keputusan harus terjaga.
-5. A/1 · Tidak ada transaksi yang bebas kemungkinan rugi.
+1. A/1 · Satu OHLC tidak menyimpan urutan intrabar.
+2. C/1 · Tambah 13 jam dari New York EST.
+3. A/1 · Spring memerlukan konteks Wyckoff yang lebih lengkap daripada sapuan.
+4. B/1 · Kalender kosong bukan bukti angka nol atau market aman.
+5. B/1 · Kualitas area tidak menghapus batas risiko.
 
 </details>
-
-Level berikutnya membuat rencana risiko menjadi terukur. Kita belajar menetapkan titik salah sebelum menghitung ukuran posisi, bukan memaksakan nominal profit harian.

@@ -1,80 +1,28 @@
-# Bab 57 · Structural trailing stop
-<!-- trailing-struktur@1 -->
-> Pindahkan batas proteksi hanya setelah struktur pengganti terbukti dan hanya ke arah yang memperketat risiko.
+# Bab 57 · Structural Trailing Stop
+<!-- trailing-struktur@3 -->
+<!-- materi-saja -->
+> Memperketat stop setelah bukti struktur baru tersedia.
 
-## Jangan memindah stop mengikuti setiap tick
+Trailing stop mengikuti pergerakan yang mendukung posisi. Dalam **structural trailing**, stop diperbarui menggunakan swing yang relevan dan bukti kelanjutan, bukan setiap pergerakan tick. Kita belajar menggunakan model demo yang menunggu swing kanan tertutup dan close menembus level antara.
 
-Setelah TP1 tercapai dan sebagian posisi tetap terbuka, kamu mungkin ingin mengunci lebih banyak keuntungan. **Trailing stop** adalah mekanisme yang menyesuaikan stop ketika pergerakan mendukung posisi. Dalam *structural trailing*, kita memakai struktur baru sebagai acuan, bukan sembarang jarak dari harga berjalan.
+## 57.1 Jangan mengklaim HL terlalu cepat
 
-Untuk BUY, contoh model menunggu:
-1. Higher Low (HL) baru terkonfirmasi.
-2. High di antara low lama dan low baru terkonfirmasi.
-3. Close benar-benar melewati high tersebut, memberi bukti kelanjutan.
-4. Stop kandidat = HL baru − buffer yang sesuai aturan.
-5. Pilih hanya jika stop kandidat **lebih tinggi** dari stop aktif dan valid menurut aturan broker.
+!illustration l7-trail-before
 
-Untuk SELL, cerminnya: LH baru, low yang relevan, close ke bawah low, lalu stop kandidat = LH + buffer. Kandidat SELL hanya diterima jika lebih rendah daripada stop aktif. Arah "lebih ketat" berbeda karena stop BUY di bawah harga dan stop SELL di atas harga.
+Pada M5 31 Desember pukul 02.40, candle 02.35 sudah selesai, tetapi candle kanan belum selesai. High 3523,564 pada candle 02.30 telah terkonfirmasi. Low calon 3520,693 belum terkonfirmasi sebagai HL karena candle kanan belum selesai. Andaikan runner simulasi sudah aktif dan memiliki SL 3519,0 sejak pukul 02.30. Model tetap menggunakan SL lama tersebut. Garisnya tidak dimaksudkan sebagai order yang sudah aktif sebelum 02.30.
 
-## Uji pada sebuah runner BUY
+!illustration l7-trail-after
 
-Stop aktif 2412,35. Setelah HL 2413,20 terkonfirmasi dan BOS naik terbukti, model menghitung dua alternatif buffer.
+Saat candle 02.40 selesai pukul 02.45, low 3520,693 terkonfirmasi dan close 3528,537 melewati high 3523,564. Untuk model BUY yang mengizinkan pembaruan saat bukti tersebut tersedia, SL calon = 3520,693 − buffer 0,500 = 3520,193.
 
-| Buffer | Kandidat stop | Keputusan |
-|---|---:|---|
-| 0,60 | 2412,60 | Naik 0,25, lebih ketat |
-| 1,00 | 2412,20 | Turun 0,15, melebar |
+SL calon lebih tinggi daripada SL lama 3519,0 sehingga memperketat jarak harga risiko. Jika buffer yang dihitung menghasilkan stop lebih rendah daripada SL lama, jangan memperlebar stop.
 
-Pada alternatif kedua, jangan menurunkan stop aktif. HL baru memang lebih tinggi, tetapi kandidat setelah buffer tidak memperketat proteksi. Jika broker tidak menerima posisi stop karena jarak order tidak sah, catat order belum berubah dan stop lama tetap aktif. Verifikasi hasil pemindahan setelah diajukan, bukan menebak dari garis yang digambar.
+## 57.2 Cermin aturan untuk SELL
 
-## Kapan HL sebenarnya diketahui?
+!illustration l7-trail-sell
 
-Bayangkan runner BUY aktif setelah partial berhasil pada 14.30 WITA. Model trailing tertentu memulai pencarian struktur baru setelah waktu partial. M5 ilustratif:
+Pada M15 close 01.00, LH 3529,695 terkonfirmasi dan low 3522,178 dipatahkan dengan close 3519,836. Andaikan runner simulasi sudah dikelola dengan SL 3533,0 sejak pukul 00.30, bukan pada candle yang lebih awal. Dengan buffer 0,500, calon stop 3530,195 sedikit di atas wick LH itu dan lebih rendah dari stop lama. Pada posisi SELL, stop yang lebih rendah memperketat risiko.
 
-!chart 2403.8/2404/2403/2403.2 2403.2/2403.7/2402/2403.5 2403.5/2405.2/2403.3/2404.3 2404.3/2404.5/2402.8/2403.3 2403.3/2405.4/2403.1/2404.9 2404.9/2406.2/2404.8/2405.8
+## 57.3 Verifikasi perubahan order
 
-Candle mulai 14.35 low 2402,00, kemudian high 14.40 sebesar 2405,20 terkonfirmasi ketika kanan 14.45 selesai. Low 14.45 = 2402,80 belum terkonfirmasi pada 14.50. Setelah candle kanan 14.50 tutup 14.55, dua low di sekitar 2402,80 adalah 2403,30 dan 2403,10. HL baru terkonfirmasi. Close 14.55 masih 2404,90, belum di atas 2405,20. Candle mulai 14.55 dan tutup 15.00 close 2405,80, baru mematahkan high 2405,20.
-
-Jika buffer 0,60, kandidat stop 2402,20. Bila stop lama 2400,35, kandidat itu lebih protektif. Tidak boleh memberi tanggal pemindahan stop pada 14.45 hanya karena melihat seluruh rekaman sesudahnya.
-
-Runner dapat terhenti sebelum mencapai TP2. Trailing menjaga posisi sesuai model tetapi kadang keluar lebih awal pada koreksi. Hasil akhirnya tergantung jalur harga dan biaya. Jangan menggeser stop jauh lagi ketika market mendekatinya, dan jangan menganggap trailing pasti mengunci profit jika gap/slippage terjadi.
-
-## Praktik · Pilih hanya pergerakan searah perlindungan
-
-Runner SELL dengan stop aktif 2502,00. LH baru 2500,40 terkonfirmasi, low di antaranya 2496,80. Harga telah close di bawah low tersebut. 
-
-1. Buffer 0,60 memberi usulan stop SELL? | 2501,00 | 2499,80 | 2500,40
-2. Dibanding stop aktif 2502,00, kandidat tersebut? | Tidak berubah | Lebih jauh | Lebih ketat
-3. Kandidat lain buffer 2,00 memberi 2502,40. Keputusan? | Terima karena LH lebih rendah | Tolak karena melebar | Terima
-4. LH baru diketahui tetapi belum terjadi close di bawah 2496,80. Apakah model trailing ini sudah lengkap? | Ya jika merah | Belum | Ya
-5. Broker menolak perubahan. Apakah boleh menyatakan stop baru sudah aktif? | Ya jika direncanakan | Ya | Belum, stop lama masih harus diverifikasi
-
-<details>
-<summary>Pembahasan</summary>
-
-1. A · SELL: LH+buffer =2501,00.
-2. C · Stop SELL lebih rendah dari 2502,00.
-3. B · Naik menjadi 2502,40 berarti memberi ruang rugi tambahan.
-4. B · Model memerlukan bukti kelanjutan selain pivot.
-5. C · Catatan harus membedakan usulan dan order aktif.
-
-</details>
-
-## Uji paham
-
-1. Pada BUY, kandidat trailing baru diterima jika? | Lebih tinggi dari stop aktif dan syarat terpenuhi | Lebih rendah | Selalu sama
-2. Pada SELL, usulan 103, stop aktif 102. Lebih ketat atau melebar? | Lebih ketat | Melebar | Sama
-3. Swing kanan belum tertutup. Bolehkah mengunci HL baru? | Ya | Belum | Ya bila dekat TP
-4. Sesudah HL terkonfirmasi, model ini meminta? | Close mematahkan high yang relevan | Lot tambahan | Warna hijau saja
-5. Apakah trailing menghapus risiko slippage? | Ya | Ya jika sudah profit | Tidak
-
-<details>
-<summary>Pembahasan</summary>
-
-1. A/1 · BUY memperketat proteksi ketika stop dinaikkan.
-2. B/2 · SELL makin jauh jika stop dinaikkan.
-3. B/3 · Bukti kanan belum lengkap.
-4. A/1 · Kelanjutan harus terkonfirmasi sebelum pergeseran.
-5. C/3 · Fill tetap mengikuti kondisi pasar.
-
-</details>
-
+Swing baru saja tidak cukup; tunggu close-break jika itulah ketentuan model. Jangan memindahkan garis historis seolah sudah diketahui sebelum candle selesai. Cek juga jarak stop minimum, harga Bid/Ask, dan penerimaan broker sebelum mencatat perpindahan sebagai berhasil. Bila perubahan ditolak, order lama bukan otomatis pindah. Trailing stop tidak menjamin fill terbaik atau keuntungan.

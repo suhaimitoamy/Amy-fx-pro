@@ -39,7 +39,14 @@ val packageAcademy by tasks.registering {
             val prefix = number.toString().padStart(2, '0') + "-"
             val file = source.listFiles()!!.single { it.name.startsWith(prefix) && it.extension == "md" }
             val body = file.readText().replace("\r\n", "\n")
-            require(body.startsWith("# Bab " + prefix.take(2)) && body.contains("## Uji paham"))
+            val evaluationEnds = setOf(8, 16, 25, 34, 42, 49, 58, 66, 72, 78)
+            val materialOnly = Regex("(?m)^<!-- materi-saja -->$").containsMatchIn(body)
+            val levelAssessment = Regex("(?m)^<!-- evaluasi-level -->$").containsMatchIn(body)
+            val hasPractice = Regex("(?m)^## Praktik(?:\\s|$)").containsMatchIn(body)
+            val hasQuiz = Regex("(?m)^## Uji paham(?:\\s|$)").containsMatchIn(body)
+            require(body.startsWith("# Bab " + prefix.take(2)) &&
+                if (number in evaluationEnds) levelAssessment && !materialOnly && hasPractice && hasQuiz
+                else materialOnly && !levelAssessment && !hasPractice && !hasQuiz)
             val lesson = body.substringBeforeLast("<details>\n<summary>Catatan untuk")
             require(Regex("<!-- [a-z0-9-]+@[0-9]+ -->").containsMatchIn(lesson))
             val encoded = Base64.getEncoder().encodeToString(lesson.toByteArray(Charsets.UTF_8))

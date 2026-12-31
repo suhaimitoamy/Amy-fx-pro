@@ -1,93 +1,60 @@
-# Bab 04 · Masuk sekarang atau menunggu harga?
-<!-- jenis-order@1 -->
-> Pilih perintah yang sesuai dengan arah transaksi dan letak harga pemicu, lalu periksa bagaimana perintah itu diisi.
+# Bab 04 · Jenis Order dalam Perdagangan
+<!-- jenis-order@3 -->
+<!-- materi-saja -->
+> Memahami perbedaan perintah transaksi, pelaksanaan, posisi dan batas harga.
 
-## Kalimat sebelum tombol
+Sebelum transaksi terjadi, trader mengirimkan instruksi kepada broker. Instruksi tersebut mengatur instrumen, volume, arah transaksi dan ketentuan harga. Dalam perdagangan, instruksi ini disebut order.
 
-Ada dua orang melihat emas di harga yang sama. Keduanya ingin BUY. Yang satu berkata, “Saya mau beli kalau harganya turun ke 2.396.” Yang lain berkata, “Saya baru mau beli kalau harganya naik sampai 2.404.” Kalau hanya menulis BUY di catatan, kamu kehilangan perbedaan paling penting.
+Pemahaman mengenai jenis order penting agar seorang trader mengetahui apa yang akan dilakukan setelah sebuah instruksi dikirimkan.
 
-Kita pakai kuotasi demo Bid 2.400,00 dan Ask 2.400,25. Ada tiga keadaan yang perlu dibedakan.
+## 4.1 Order, Deal dan Posisi
 
-- Kamu meminta transaksi sekarang pada harga yang tersedia. Ini **market order**. Harga yang benar-benar didapat bisa berbeda dari yang terlihat saat menekan tombol.
-- Kamu menitipkan syarat kepada broker untuk kemudian hari. Ini **pending order**. Selama belum terisi, masih ada pesanan yang perlu dipantau, tetapi belum ada posisi dari pesanan itu.
-- Broker melaporkan pelaksanaan sebagian atau seluruh volume. Setiap pelaksanaan disebut **deal**. Baru dari sini kamu dapat memeriksa harga masuk sebenarnya dan posisi yang terbentuk atau berubah.
+Order adalah perintah untuk membeli atau menjual instrumen. Perintah ini belum tentu langsung menghasilkan transaksi.
 
-Bayangkan memesan sepuluh unit tetapi baru mendapat enam. Kalau kamu menghitung risiko hanya dari enam unit, periksa dulu apakah empat sisanya masih menunggu untuk terisi.
+Ketika order dilaksanakan, hasil pelaksanaannya disebut deal. Sebuah order dapat dilaksanakan seluruhnya, sebagian atau tidak terlaksana, sesuai kondisi dan ketentuan yang berlaku.
 
-## Mulai dari sisi harga yang dipakai
+Posisi adalah eksposur transaksi yang masih terbuka. Dalam jenis akun tertentu, perintah yang berlawanan dapat mengurangi atau menutup posisi yang sudah ada. Pada jenis akun lain, perintah tersebut dapat membuka posisi yang terpisah.
 
-Orang pertama meminta membeli lebih murah daripada Ask 2.400,25. Ia memilih **Buy Limit** di 2.396. Batas itu menyatakan harga tertinggi yang mau ia bayar. Orang kedua menunggu kenaikan sebagai pemicu pembelian. Ia memilih **Buy Stop** di 2.404. Ketika pemicu tercapai, transaksi dapat terlaksana lebih tinggi, misalnya 2.404,20 jika harga meloncat.
+Karena itu, daftar order, riwayat deal dan daftar posisi memiliki fungsi yang berbeda.
 
-Balik ke sisi jual. Sekarang bandingkan dengan Bid 2.400,00.
+## 4.2 Market Order dan Pending Order
 
-| Tujuan dalam simulasi | Jenis | Harga yang diawasi |
-|---|---|---|
-| Beli lebih rendah | Buy Limit | Ask ≤ 2.396 |
-| Beli setelah naik | Buy Stop | Ask ≥ 2.404 |
-| Jual lebih tinggi | Sell Limit | Bid ≥ 2.404 |
-| Jual setelah turun | Sell Stop | Bid ≤ 2.396 |
+Market order merupakan perintah untuk melakukan transaksi pada harga pasar yang tersedia. Harga pelaksanaan dapat berbeda dari harga yang terlihat saat perintah dikirim, tergantung keadaan pasar dan aturan eksekusi.
 
-Perhatikan satu harga 2.404. Untuk orang yang ingin membeli, itu pemicu kenaikan. Untuk orang yang ingin menjual, itu harga jual yang lebih tinggi. Begitu arah berubah, nama pesanannya berubah juga.
+Pending order adalah perintah yang menunggu sampai ketentuan harga tertentu terpenuhi. Selama belum dilaksanakan, order tersebut masih berupa instruksi yang menunggu, bukan posisi terbuka dari instruksi itu.
 
-!sim order
+Pending order dapat dikelompokkan menjadi limit order dan stop order. Perbedaannya terletak pada ketentuan harga yang digunakan untuk melakukan atau mengaktifkan transaksi.
 
-Cobalah harga tepat di antara Bid dan Ask. Jika kamu ingin membeli, harga itu lebih rendah dari Ask. Jika ingin menjual, harga itu lebih tinggi dari Bid. Ini baru klasifikasi. Batas jarak minimum, langkah harga dan aturan broker dapat membuat order sedekat itu ditolak.
+## 4.3 Limit Order dan Stop Order
 
-## Tersentuh belum tentu terisi
+Limit order digunakan untuk meminta transaksi pada harga tertentu atau harga yang lebih baik. Buy Limit biasanya ditempatkan di bawah harga Ask saat ini, sedangkan Sell Limit ditempatkan di atas harga Bid saat ini.
 
-Kembali ke Buy Limit 2.396. Di grafik Bid, angka terendah 2.395,95. Saat itu Ask masih 2.396,35. Apakah pesananmu sudah harus terisi? Harga untuk membeli belum turun ke 2.396. Bahkan jika harga pemicu sudah terpenuhi, ketersediaan transaksi, ketentuan akun dan kebijakan pengisian turut menentukan hasilnya.
+Stop order menggunakan suatu tingkat harga sebagai pemicu. Buy Stop ditempatkan di atas harga Ask saat ini, sedangkan Sell Stop ditempatkan di bawah harga Bid saat ini.
 
-Order limit menjaga batas harga, tetapi berisiko tidak terisi. Order stop biasa mengaktifkan permintaan pada ambang harga, dengan risiko mendapat harga berbeda. Selisih harga yang diharapkan dengan pelaksanaan nyata disebut **slippage**. MT5 juga mengenal *stop limit*, yang setelah pemicunya tercapai memasang limit. Untuk latihan pertama, cukup kenali mengapa kata kedua itu mengubah kemungkinan terisi.
+Setelah pemicu stop tercapai, perintah transaksi dapat dilaksanakan pada harga pasar yang tersedia. Harga pelaksanaannya tidak selalu sama dengan harga pemicu.
 
-Jangan tertukar dengan **Stop Loss (SL)** yang bertugas menutup posisi saat risiko mencapai batas rencana. **Take Profit (TP)** juga untuk keluar, di sisi sasaran keuntungan. Pada contoh kontrak dua sisi, BUY ditutup dengan Bid, SELL ditutup dengan Ask. Harga SL yang dipasang tidak menjamin hasil akhir persis pada angka tersebut.
+!illustration pending-orders
 
-## Periksa tanpa menekan kirim
+Batas harga limit tidak menjamin order pasti terisi. Ketersediaan transaksi dan ketentuan eksekusi broker juga menentukan apakah order dapat terlaksana.
 
-Buka formulir saja pada akun yang jelas bertanda demo. Cocokkan simbol dan volume dalam lot. Pilih jenis pesanan, periksa harga pemicu bila ada, batas kerugian, sasaran dan masa berlaku. Jika rencanamu hanya untuk pagi ini, pesanan yang belum kedaluwarsa sore nanti masih bisa aktif. Batalkan pesanan yang alasannya sudah hilang dan pastikan status pembatalannya diterima.
+Stop limit merupakan jenis perintah lain yang menggabungkan pemicu stop dengan limit order. Setelah pemicu tercapai, sistem memasang limit order sesuai ketentuan yang telah ditetapkan. Ketentuan dan ketersediaannya perlu diperiksa pada platform.
 
-Kalau aplikasi sempat kehilangan sambungan setelah kamu mengirim permintaan, periksa daftar pesanan, posisi dan riwayat lebih dahulu. Menekan ulang sebelum tahu statusnya bisa menggandakan risiko. Pada latihan ini kita tidak perlu mengirim apa pun.
+## 4.4 Stop Loss dan Take Profit
 
-## Praktik · Pesanan untuk layar yang sama
+Stop Loss adalah instruksi yang dimaksudkan untuk menutup posisi ketika kondisi harga mencapai batas risiko yang ditentukan. Take Profit adalah instruksi yang dimaksudkan untuk menutup posisi pada batas sasaran keuntungan.
 
-Simulasi MT5 dua sisi. Bid 2.425,00, Ask 2.425,30. Anggap jarak dan langkah harga memenuhi syarat. Baca setiap rencana secara terpisah.
+Stop Loss dan Take Profit berkaitan dengan penutupan posisi, sehingga keduanya tidak sama dengan pending order untuk membuka posisi baru.
 
-1. Beli hanya jika Ask turun ke 2.420. | Buy Limit | Market Buy | Buy Stop
-2. Jual bila Bid turun melewati 2.419. | Sell Limit | Sell Stop | Buy Limit
-3. Jual pada 2.431 atau lebih tinggi. | Sell Limit | Buy Stop | Sell Stop
-4. Buy Stop 2.429 masih menunggu. Bid 2.428,90 dan Ask 2.429,20. Apa yang sudah terpenuhi? | Pengisian pasti di 2.429 | Batas Bid untuk jual | Pemicu pembelian
-5. Batas waktu rencana berakhir dan limit belum terisi. Apa yang perlu diperiksa? | Penutupan posisi baru | Pembatalan pesanan | Pengurangan saldo akibat SL
+Dalam perdagangan dua harga, posisi BUY ditutup melalui transaksi jual pada Bid dan posisi SELL ditutup melalui transaksi beli pada Ask. Jenis harga pemicu harus diperiksa sesuai produk dan aturan broker.
 
-<details>
-<summary>Periksa setiap instruksi</summary>
+Perbedaan antara harga yang diharapkan dengan harga pelaksanaan aktual disebut slippage. Kondisi harga yang bergerak cepat atau melompat dapat menyebabkan harga penutupan berbeda dari harga yang ditetapkan pada Stop Loss.
 
-1. A · Kamu membatasi harga beli di bawah Ask. Buy Stop akan dipakai untuk kenaikan.
-2. B · Menjual setelah Bid turun memerlukan Sell Stop. Sell Limit menunggu harga jual lebih tinggi.
-3. A · Harga yang diminta berada di atas Bid dan menjadi batas minimal harga jual.
-4. C · Ask sudah melewati pemicu. Laporan deal diperlukan untuk mengetahui harga dan volume aktual.
-5. B · Periksa pembatalan atau kedaluwarsa, lalu pastikan tidak ada pengisian yang berlomba dengan permintaan batal.
+!illustration stop-tp
 
-</details>
+## 4.5 Status dan Masa Berlaku Order
 
-## Uji paham
+Order yang belum terisi dapat tetap aktif sampai dibatalkan atau sampai masa berlakunya habis. Instruksi yang masih aktif perlu dibedakan dari posisi yang telah terbuka.
 
-1. Kamu ingin membeli sekarang dan menerima kemungkinan harga bergeser. Pilih perintahnya. | Buy Limit | Market Buy | Buy Stop
-2. Dari Ask 2.412, permintaan membeli setelah Ask mencapai 2.415 memakai apa? | Buy Limit | Sell Limit | Buy Stop
-3. Buy Limit di 2.402. Bid menyentuh 2.402, Ask terendah 2.402,20. Mengapa belum terpicu? | Ask masih di atas limit | TP terlalu dekat | Bid belum melewati level
-4. Ketika harga melompati pemicu Sell Stop, apa yang dapat terjadi? | Terisi lebih rendah | Berubah menjadi Sell Limit | Harga terkunci di pemicu
-5. Tiket tampak hilang sesudah jaringan putus. Langkah pertama? | Ganti jenis order dahulu | Periksa status di server | Ulangi dengan volume sama
+Apabila koneksi terputus setelah instruksi dikirim, status order dan riwayat pelaksanaan perlu diperiksa sebelum mengirim instruksi yang sama lagi. Pengiriman ulang tanpa memastikan hasil sebelumnya dapat menimbulkan transaksi ganda.
 
-<details>
-<summary>Periksa perbedaan pemicu dan pelaksanaan</summary>
-
-1. B/1 · Market meminta pelaksanaan sekarang. Dua alternatif memasang syarat harga untuk nanti.
-2. C/2 · Harga pemicu beli di atas Ask sekarang. Sell Limit bisa berada pada angka yang sama, namun arahnya jual.
-3. A/3 · Pada contoh ini sisi yang bisa kamu beli belum mencapai batas. Melihat grafik Bid saja dapat menyesatkan.
-4. A/3 · Stop biasa memicu transaksi pada kondisi yang tersedia. Harga jual berikutnya dapat lebih rendah.
-5. B/4 · Konfirmasi yang tidak tampil di ponsel belum berarti server menolak permintaan. Cek pesanan, posisi dan riwayat.
-
-</details>
-
-<details>
-<summary>Catatan untuk peninjau</summary>
-MT5 Basic Principles dan Executing Trades. Contoh OTC dua sisi. Ketentuan produk bursa dan kebijakan eksekusi dapat berbeda.
-</details>
+Perbedaan antara instruksi, pelaksanaan, harga pemicu dan posisi merupakan dasar untuk memahami proses trading. Selanjutnya kita akan mulai membaca bentuk pergerakan harga pada chart.

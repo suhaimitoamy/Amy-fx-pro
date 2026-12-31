@@ -1,83 +1,80 @@
-# Bab 42 · Reaction zone, pullback atau reversal?
-<!-- zona-reaksi@1 -->
-> Baca reaksi yang terjadi di zona sisi lawan tanpa menyamakan penolakan candle dengan perubahan tren utama.
+# Bab 42 · Reaction Zone, Pullback atau Reversal?
+<!-- zona-reaksi@4 -->
+<!-- evaluasi-level -->
+> Membaca reaksi dari zona tanpa menyamakan warna candle dan pembalikan struktur.
 
-## Candle hijau juga bisa menunjukkan penolakan turun
+## 42.1 Baca wick dan close, bukan warna
 
-Kita mempunyai bias besar bullish pada H4/H1 dan range M15 2470–2490, EQ 2480. Ada area SELL di sisi atas, 2481,20–2482,40. Pada konteks bullish, area itu bukan otomatis POI SELL untuk melawan arah utama. Ia dapat menjadi **reaction zone**, tempat yang mungkin memperlambat harga atau mendorong koreksi.
+!illustration l5-reaction-real
 
-Sebuah candle M15 ilustratif open 2477, low 2476,40, high 2481,60, close 2480,30.
+Pada XAU/USD M5 saat pukul 02.10 WITA, candle 02.05 berwarna hijau (open 3517,373, close 3519,869). High 3520,689 sudah memasuki bearish FVG 3520,157–3523,458 sejauh 0,532. Namun close kembali di bawah tepi dekat 3520,157. Candle berikutnya mencapai 3520,854 lalu menutup 3519,252 pada 02.15, masih di bawah high struktur lokal 3520,027.
 
-!chart 2477/2481.6/2476.4/2480.3
+Kita mencatat dua reaksi tersebut, bukan memprediksi reversal. Setelah itu, candle 02.15 ditutup pada 02.20 di 3520,358, melewati high lokal. Sampai close 02.45, harga telah melewati tepi jauh FVG dan menutup di atasnya. Bukti baru mengubah catatan sebelumnya, tetapi tidak boleh digunakan seolah-olah sudah diketahui saat 02.15. Perubahan struktur lokal tidak otomatis mengubah H4 ataupun H1.
 
-Body naik +3,30, jadi candle hijau. Tetapi dari high ke close harga turun 1,30, dan close berada 0,90 di bawah tepi dekat zona 2481,20. Pada saat close kita dapat mencatat penolakan dari bagian area yang disentuh, walaupun candle berwarna hijau.
+## 42.2 Pullback berbeda dari perubahan struktur
 
-Apakah penolakan ini pasti reversal? Tidak. Ini baru satu fakta reaksinya. **Pullback** adalah koreksi terhadap arah utama. Secara konteks model Amy, struktur minor M15 yang bergerak lawan H4/H1 dapat dicatat sebagai koreksi lokal. **Reversal** berarti perubahan struktur pada skala yang sedang dinilai, dan membutuhkan acuan yang dipatahkan sesuai model. Perubahan M15 belum membuktikan perubahan mayor H4/H1.
+!illustration l5-pullback-reversal
 
-## Harga tidak langsung sampai ke area BUY
+Reaction zone adalah area pengamatan yang mungkin memunculkan respons harga, termasuk ketika arahnya berlawanan dengan konteks utama. Pullback adalah koreksi terhadap gerakan yang lebih besar. Reversal berarti struktur pada skala yang dinilai berubah, setelah bukti pematahan acuan yang relevan.
 
-Pada contoh yang sama, area POI BUY 2472–2474 belum pernah dikunjungi. Low minor M15 2476 diketahui pada pukul 15.00. Arah M15 sebelumnya bearish. Selanjutnya:
+Pada diagram pertama low 108 menjadi acuan yang menopang kenaikan, lalu harga kembali membentuk high. Diagram berikutnya menambahkan candle baru yang close di bawah 108. Struktur lokal perlu ditinjau; tidak otomatis berarti tren pada timeframe besar telah berbalik. Perhatikan displacement dan struktur sekitar peristiwa itu, bukan sekadar satu warna candle.
 
-| M15 close | Low | Close | Status POI BUY |
-|---|---:|---:|---|
-| 15.15 | 2477,00 | 2478,00 | Belum menyentuh |
-| 15.30 | 2474,20 | 2475,40 | Acuan minor 2476 ditembus; POI masih di luar jangkauan |
-| 15.45 | 2473,50 | 2475,00 | Masuk area 0,50 dan kembali keluar |
+## 42.3 Sentuhan belum berarti setup lengkap
 
-Peristiwa 15.30 mendukung koreksi turun lokal, tetapi low masih 0,20 di atas tepi POI. Jangan mengaku zona sudah tersentuh karena close mendekat. Pada 15.45 ada touch dan reaksi; sekarang yang perlu diperiksa adalah bukti lanjutan menurut model, bukan menganggap BUY otomatis.
+!illustration l5-touch
 
-Jika pada M5 yang telah tertutup di tengah rangkaian tadi harga justru melewati seluruh zona SELL sampai 2482,60, reaction zone FVG SELL 2481,20–2482,40 sudah full fill menurut model yang memakai tepi jauh. Ia tidak lagi lolos sebagai area fresh. POI BUY di bawah tetap dinilai secara terpisah, tidak harus hilang karena zona lawan gugur.
+POI BUY pada diagram berada di 102–104. Candle dengan low 104,2 masih berjarak 0,2 di atas tepi dekat, jadi belum menyentuh. Candle berikutnya mencapai 103,5 dan close 105; area disentuh sedalam 0,5, lalu harga kembali keluar.
 
-## Perubahan bias membutuhkan bukti skala yang sesuai
+Sekarang observasi reaksi dan struktur sesuai timeframe pemicu. Sentuhan belum menjamin pembalikan, terlebih jika HTF, target, atau kondisi risiko belum mendukung. Status reaction zone sisi lawan dinilai terpisah dari status POI utama.
 
-Misalkan setelah koreksi M15, H1 close menembus protected low H1, sedangkan H4 tetap bullish. Status utama yang membutuhkan keselarasan menjadi netral. Zona BUY dan SELL bisa dipantau, tidak langsung berganti POI SELL. Jika kemudian struktur H4 juga berubah, evaluasi kembali arah utama, batas range dan kandidat yang masih aktif.
+Setelah Level 5, kita sudah dapat memahami bentuk, posisi, status dan prioritas area sendiri. Level 6 membahas timing serta konteks pasar agar pembaca tidak mengira setiap jam tertentu menjamin hasil.
 
-Sebaliknya, jika M15 kembali bullish sementara H4/H1 masih bullish, itu mendukung narasi koreksi mungkin selesai; tetap bukan jaminan pasar mencapai DOL. Gunakan kata “mendukung” atau “belum terbukti” ketika menyampaikan narasi. Peta bukan ramalan.
+## Praktik · Evaluasi Level 5
 
-## Praktik · Lihat dari sisi berlawanan
+Semua diagram konsep diberi label; gambar historis menggunakan candle selesai saja. Gunakan bukti pada setiap potongan chart tanpa melihat candle masa depan.
 
-H4 dan H1 bearish, range M15 2500–2520, EQ 2510. Harga menolak area BUY 2503–2505, kemudian berada pada 2506. POI SELL 2516–2518 belum disentuh. M15 naik.
-
-| Waktu close | High | Low | Close |
-|---|---:|---:|---:|
-| 17.15 | 2512 | 2505,60 | 2511 |
-| 17.30 | 2515,90 | 2510 | 2515 |
-| 17.45 | 2516,30 | 2513 | 2514,20 |
-
-1. Area BUY lawan arah itu disebut apa dalam konteks ini? | Instruksi BUY | POI SELL | Reaction zone
-2. Apakah 17.30 sudah menyentuh POI SELL? | Sudah | Sudah karena close 2515 | Belum, selisih 0,10
-3. Berapa kedalaman masuk berdasarkan high pada 17.45? | 1,70 | 0,30 | 2,30
-4. Apakah body atau satu reaksi M15 membuktikan bias H4 berubah? | Ya karena dekat premium | Tidak | Ya
-5. Setelah first touch pada 17.45, langkah sesuai model? | Periksa konfirmasi/risiko berikutnya | Ganti bias BUY | Langsung SELL pasti
+1. Diketahui high C1 = 104 dan low C3 = 105, candle tengah naik. Batas FVG bullish menurut wick? | 104–105 | 100–108 | 103–106
+2. High pertama 104 dan low ketiga 103,5. Walau body terlihat terpisah, status FVG bullish berdasarkan wick? | Tidak ada gap positif | Lebar 0,5 | Sah karena body
+3. Candle OB memakai rentang wick high 106, low 100. MT menurut aturan full-wick? | 100 | 106 | 103
+4. Struktur high 108, kandidat OB high 109. Close 108,5. Menurut model ketat Bab 36, apakah OB tervalidasi? | Belum, belum melewati high OB | Ya, melewati semuanya | Ya karena candle naik
+5. FVG bullish 3525,711–3525,989. Candle terakhir close 3522,499, di bawah seluruhnya. Apa yang bisa dicatat? | FVG asli gagal sesuai aturan close; calon IFVG jika konteks mendukung, retest belum terbukti | Pasti SELL | Fresh kembali
+6. Zona SELL 100–104. Candle 2 dan 3 masuk berurutan, candle 4 terpisah penuh di bawah zona, candle 5 masuk lagi. Berapa rangkaian kunjungan? | Tiga | Satu | Dua
+7. Range 2460–2480, POI BUY 2469–2472. Model ingin seluruh zona di discount. Status lokasi? | Lulus | Tidak lulus; menyeberangi EQ | Tidak dapat dihitung
+8. OB A 2471–2474 dan FVG B 2473–2476. Bagian irisan positif? | 2474–2476 | 2473–2474 | 2471–2476
+9. A merupakan OB asli dan belum gagal, B merupakan FVG yang bersinggungan. Apakah ini sudah Unicorn? | Ya, karena overlap | Ya, jika kedua zona fresh | Belum, breaker belum terbukti
+10. POI BUY 102–104, low terakhir 104,2. Status? | Full fill | Tested | Fresh bila riwayat sebelumnya belum ada kunjungan
 
 <details>
-<summary>Pembahasan</summary>
+<summary>Pembahasan latihan</summary>
 
-1. C · Area sisi lawan bisa memunculkan koreksi terhadap tren utama.
-2. C · High 2515,90 masih kurang 0,10 dari tepi 2516.
-3. B · 2516,30−2516=0,30.
-4. B · Perubahan besar membutuhkan bukti skala terkait.
-5. A · Sentuhan dan reaksi pertama bukan setup lengkap.
+1. A · Celah dari high C1 ke low C3.
+2. A · Wick terluar overlap, bukan gap positif.
+3. C · (106 + 100) ÷ 2 = 103.
+4. A · 108,5 melewati struktur tetapi belum melewati 109.
+5. A · Close di luar zona asli, fungsi baru masih perlu bukti.
+6. C · Candle 2–3 satu rangkaian, candle 5 rangkaian baru.
+7. B · EQ 2470; bagian zona ada di kedua sisi.
+8. B · max(2471,2473)=2473; min(2474,2476)=2474.
+9. C · Unicorn menuntut breaker, bukan sekadar OB asli.
+10. C · Jarak 0,2 masih di luar tepi dekat 104.
 
 </details>
 
 ## Uji paham
 
-1. Candle hijau menyentuh zona SELL lalu close di bawah tepi dekat. Apakah bisa terjadi penolakan turun? | Hanya candle merah | Tidak | Ya
-2. Harga turun ketika H4/H1 bullish. Apakah satu candle merah cukup membuktikan reversal? | Tidak | Ya | Ya jika panjang
-3. POI BUY 100–104, low 104,20. Status? | Sudah fill | Full fill | Belum menyentuh
-4. Reaction zone lawan terisi penuh, POI utama belum disentuh. Apakah keduanya pasti gugur bersama? | Ya bila arah sama | Tidak | Ya
-5. H4 masih bullish dan H1 berubah bearish. Model keselarasan menghasilkan? | Netral/pantau | Pasti BUY | Pasti SELL
+1. FVG tiga candle baru tersedia ketika? | Candle pertama baru buka | Candle tengah saja telah selesai | Candle ketiga telah selesai
+2. Bullish OB berasal dari kandidat candle berlawanan yang relevan. Apakah setiap candle turun sebelum kenaikan menjadi OB? | Selalu ya jika sumbunya panjang | Tidak, periksa gerak dan aturan | Ya
+3. FVG sudah full fill oleh wick, lalu close kembali di dalam. Status fill? | Tetap full fill; invalidasi berdasarkan close dinilai terpisah | Belum penuh | Kembali fresh
+4. H4/H1 bearish, ada FVG SELL dan FVG BUY. Apakah otomatis keduanya menjadi POI utama? | Ya, pilih hanya yang terdekat | Tidak, saring menurut konteks dan lokasi | Ya, abaikan bias
+5. Candle hijau wick menyentuh FVG bearish lalu close kembali di bawahnya. Apa arti bukti tersebut? | Ada reaksi dari area, perlu konfirmasi struktur yang sesuai | Reversal HTF pasti | Tidak mungkin terjadi penolakan karena candle hijau
 
 <details>
 <summary>Pembahasan</summary>
 
-1. C/1 · Periksa reaksi dari ekstrem ke close, bukan warna saja.
-2. A/1 · Perubahan arah perlu bukti struktur skala terkait.
-3. C/2 · Low belum sampai tepi atas area.
-4. B/2 · Status masing-masing area berbeda.
-5. A/3 · Konflik menunda arah kerja.
+1. C/1 · Batas C3 harus final sebelum zona tersedia.
+2. B/1 · Kandidat dipilih terkait dorongan dan break menurut definisi.
+3. A/1 · Kunjungan telah penuh meski invalidasi close belum terjadi.
+4. B/1 · POI utama dan reaction zone lawan arah berbeda.
+5. A/1 · Reaksi wick dan close bukan bukti perubahan seluruh HTF.
 
 </details>
-
-Selanjutnya kita membahas waktu dan konteks yang dapat membantu memahami kapan suatu gerakan berlangsung, tanpa menganggap jam tertentu menjamin hasil.

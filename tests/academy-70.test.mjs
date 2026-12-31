@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync,readdirSync} from 'node:fs';
+import {readFileSync,readdirSync,existsSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 const assets='app/src/main/assets/apps/';
 function api(){
@@ -15,28 +15,35 @@ function storage(){
 }
 const files=readdirSync('docs/academy/bab').filter(f=>/^\d\d-.*\.md$/.test(f)).sort();
 const lessons=files.map(f=>readFileSync('docs/academy/bab/'+f,'utf8').replaceAll('\r\n','\n').split('<details>\n<summary>Catatan untuk')[0]);
-test('78 distinct lessons, 10 levels, 390 quiz keys, objective practice and visuals',()=>{
+test('78 distinct lessons, 68 material chapters and 10 level evaluations with objective keys and visuals',()=>{
  const ctx=api(), C=ctx.AmyCourse;
  assert.equal(files.length,78);
  assert.match(readFileSync('app/build.gradle.kts','utf8'),/\(1\.\.78\)\.map/);
  C.open(lessons.map(s=>Buffer.from(s).toString('base64')));
  assert.equal(C.levels.length,10);
  assert.equal(C.book.length,78);
- let parts=0,practice=0,quiz=0;
+ let parts=0,practice=0,quiz=0,material=0;
  for(const [i,c] of C.book.entries()){
   assert.equal(c.n,i+1);
   assert.equal(c.id,ctx.AmyAcademyCatalog.chapters[i].id);
   assert.equal(c.title,ctx.AmyAcademyCatalog.chapters[i].title);
-  assert.equal(c.questions.length,5);
-  assert.equal(c.questions.flatMap(q=>q.options).length,15);
-  const correct=Object.fromEntries(c.practiceQuestions.map(q=>[q.id,String(q.answer)]));
-  assert.equal(C.scorePractice(c,correct),100);
-  assert.equal(C.scorePractice(c,{}),0);
+  assert.equal(c.revision,ctx.AmyAcademyCatalog.chapters[i].revision);
+  if(c.materialOnly){
+   material++;
+   assert.equal(c.questions.length,0);assert.equal(c.practiceQuestions.length,0);
+   assert.equal(C.complete({read:true},c),true);assert.equal(C.complete({read:false},c),false);
+  }else{
+   assert.ok(c.levelAssessment);assert.equal(c.n,C.ends[c.level]);
+   assert.equal(c.questions.length,5);assert.equal(c.questions.flatMap(q=>q.options).length,15);
+   assert.equal(c.practiceQuestions.length,10);
+   const correct=Object.fromEntries(c.practiceQuestions.map(q=>[q.id,String(q.answer)]));
+   assert.equal(C.scorePractice(c,correct),100);assert.equal(C.scorePractice(c,{}),0);
+  }
   for(const q of c.questions){assert.ok(c.parts[q.part]);assert.ok(q.reason);assert.ok(q.options.some(o=>o.key===q.answer));}
-  for(const section of c.parts){const html=C.renderText(section.text);assert.ok(html);assert.doesNotMatch(html,/!chart |!sim |Catatan untuk peninjau/);parts++}
+  for(const section of c.parts){const html=C.renderText(section.text);assert.ok(html);assert.doesNotMatch(html,/!chart |!sim |!illustration |Catatan untuk peninjau/);for(const m of html.matchAll(/<img src="assets\/([^"]+)"/g))assert.ok(existsSync(assets+'academy/belajar/assets/'+m[1]));parts++}
   quiz+=c.questions.length;practice+=c.practiceQuestions.length;
  }
- assert.equal(quiz,390);assert.ok(parts>=200);assert.ok(practice>=300);
+ assert.equal(material,68);assert.equal(quiz,50);assert.ok(parts>=200);assert.equal(practice,100);
  assert.equal(C.complete({read:true,practiced:true,grade:60,best:5}),false);
  assert.equal(C.complete({read:true,practiced:true,grade:80,best:4}),true);
  console.log({parts,practice,quiz});
@@ -73,7 +80,7 @@ test('Quota error restores original study record',()=>{
  assert.throws(()=>S.restore({[S.study]:{last:2,lastId:d.id,chapters:{[d.id]:{...S.newChapter(d),read:true}}},[S.chart]:{tap:{total:1,right:1,debt:0}}},s));
  assert.equal(s.getItem(S.study),prior);assert.equal(s.getItem(S.chart),null);
 });
-test('Reader navigates all 78 new lessons and renders each quiz, then locks objective practice',()=>{
+test('Reader navigates all 78 chapters and completes ten end-level assessments',()=>{
  const ctx=api(),nodes=new Map(),handlers={},events={},store=storage();
  let formAnswers={},renderedSims=[],brokenSim=false;
  function node(k){
@@ -98,61 +105,72 @@ test('Reader navigates all 78 new lessons and renders each quiz, then locks obje
  function go(path){location.hash='#'+path;events.popstate();return main.innerHTML}
  function click(act){handlers.click({target:{closest:()=>({dataset:{do:act},getAttribute:()=>null})}})}
  const C=ctx.AmyCourse;
- const simulations=new Set();let renderedParts=0;
+ let renderedParts=0,renderedExamImages=0;
  for(const c of C.book){
-  const toc=go('isi/'+c.id);assert.match(toc,/Praktik/);
+  const toc=go('isi/'+c.id);if(c.materialOnly)assert.doesNotMatch(toc,/href="#latihan\//);else assert.match(toc,/Latihan Level/);
   for(const part of c.parts){
    renderedSims=[];assert.match(go('bab/'+c.id+'/'+part.i),/<article>/);assert.doesNotMatch(main.innerHTML,/Catatan untuk peninjau/);
-   assert.match(nav.innerHTML,/Sebelumnya/);assert.match(nav.innerHTML,part.i===c.parts.length-1?/Lanjut praktik/:/Berikutnya/);
+   assert.match(nav.innerHTML,/Sebelumnya/);assert.match(nav.innerHTML,part.i===c.parts.length-1?(c.materialOnly?/Bab berikutnya/:/Evaluasi Level/):/Berikutnya/);
    assert.match(nav.innerHTML,/data-do="note"/);assert.match(nav.innerHTML,/data-do="toc"/);
    if(part.i===0&&c.n===1)assert.match(nav.innerHTML,/disabled>Sebelumnya/);
    else{
     const previous=part.i?c:C.book[c.n-2],index=part.i?part.i-1:previous.parts.length-1;
     assert.ok(nav.innerHTML.includes('href="#bab/'+previous.id+'/'+index+'"'));
    }
-   for(const el of renderedSims){
-    simulations.add(el.dataset.sim);
-    const output=el.parentElement.nextElementSibling;
-    assert.ok(output.textContent);assert.doesNotMatch(output.textContent,/belum tersedia/);
-    const results=[];
-    for(const v of [Number(el.min),(Number(el.min)+Number(el.max))/2,Number(el.max)]){
-     el.value=String(v);handlers.input({target:el});assert.ok(output.textContent);assert.doesNotMatch(output.textContent,/belum tersedia|NaN|Infinity/);results.push(output.textContent);
-    }
-    assert.notEqual(results[0],results[2],el.dataset.sim);
-   }
    const state=ctx.AmyStudyData.load(store);
    assert.equal(state.chapters[c.id].part,part.i);
    assert.equal(JSON.parse(store.getItem('amy.lastLesson.v4')).partId,part.i);
    renderedParts++;
   }
-  assert.match(go('latihan/'+c.id),/practiceForm/);assert.doesNotMatch(main.innerHTML,/Jawaban tepat:/);
-  go('kuis/'+c.id);assert.equal((main.innerHTML.match(/type="radio"/g)||[]).length,3);
+  go('bab/'+c.id+'/'+(c.parts.length-1));click('nextPart');
+  assert.equal(ctx.AmyStudyData.load(store).chapters[c.id].read,true);
+  if(c.materialOnly){
+   assert.equal(location.hash,'#bab/'+C.book[c.n].id+'/0');
+   for(const kind of ['latihan','kuis','selesai']){
+    assert.match(go(kind+'/'+c.id),/<article>/);assert.equal(location.hash,'#bab/'+c.id+'/0');
+   }
+   continue;
+  }
+  assert.equal(location.hash,'#latihan/'+c.id);
+  assert.match(main.innerHTML,/practiceForm/);assert.doesNotMatch(main.innerHTML,/Jawaban tepat:/);
+  const images=[...main.innerHTML.matchAll(/<img src="assets\/([^"]+)"/g)];
+  assert.equal(images.length,c.n===8?9:10);
+  for(const [,name] of images)assert.ok(existsSync(assets+'academy/belajar/assets/'+name),name);
+  renderedExamImages+=images.length;
+  formAnswers=Object.fromEntries(c.practiceQuestions.map(q=>[q.id,'999999']));click('lockPractice');
+  assert.match(main.innerHTML,/Hasil praktik: 0%/);assert.doesNotMatch(nav.innerHTML,/data-do="grade"/);
+  click('redo');formAnswers=Object.fromEntries(c.practiceQuestions.map(q=>[q.id,String(q.answer)]));click('lockPractice');
+  assert.match(main.innerHTML,/Hasil praktik: 100%/);click('grade');
+  for(const q of c.questions){
+   assert.equal((main.innerHTML.match(/type="radio"/g)||[]).length,3);
+   handlers.input({target:{name:'answer',value:q.answer,dataset:{}}});
+   click('answer');assert.match(main.innerHTML,/Jawaban tepat/);click('nextQuestion');
+  }
+  assert.match(main.innerHTML,/Evaluasi Level \d+ selesai/);
+  assert.equal(C.complete(ctx.AmyStudyData.load(store).chapters[c.id],c),true);
  }
- assert.equal(simulations.size,18);assert.equal(renderedParts,C.book.reduce((sum,c)=>sum+c.parts.length,0));
- console.log({renderedParts,simulations:simulations.size});
- const first=C.book[0],simPart=first.parts.find(p=>p.text.includes('!sim'));
- assert.ok(simPart);
- brokenSim=true;go('bab/'+first.id+'/'+simPart.i);
- assert.match(renderedSims[0].parentElement.nextElementSibling.textContent,/tetap bisa melanjutkan membaca/);
- assert.match(nav.innerHTML,/Berikutnya/);
- assert.equal(ctx.AmyStudyData.load(store).chapters[first.id].part,simPart.i);
- click('nextPart');assert.equal(location.hash,'#bab/'+first.id+'/'+(simPart.i+1));
- brokenSim=false;
- go('bab/'+first.id+'/'+simPart.i);
- go('bab/'+first.id+'/'+simPart.i+'/soal');assert.match(nav.innerHTML,/Kembali ke soal/);
- click('returnQuiz');assert.equal(location.hash,'#kuis/'+first.id);
- const c=C.book[2];
- go('bab/'+c.id+'/'+(c.parts.length-1));click('nextPart');assert.equal(location.hash,'#latihan/'+c.id);
- formAnswers=Object.fromEntries(c.practiceQuestions.map(q=>[q.id,'999999']));click('lockPractice');
- assert.match(main.innerHTML,/Hasil praktik: 0%/);assert.doesNotMatch(nav.innerHTML,/data-do="grade"/);
- click('redo');formAnswers=Object.fromEntries(c.practiceQuestions.map(q=>[q.id,String(q.answer)]));click('lockPractice');
- assert.match(main.innerHTML,/Hasil praktik: 100%/);click('grade');
- for(const q of c.questions){
-  handlers.input({target:{name:'answer',value:q.answer,dataset:{}}});
-  click('answer');assert.match(main.innerHTML,/Jawaban tepat/);click('nextQuestion');
+ assert.equal(renderedParts,C.book.reduce((sum,c)=>sum+c.parts.length,0));
+ assert.equal(renderedExamImages,99);
+ go('bab/7/3');assert.equal(location.hash,'#bab/swing/0');assert.match(main.innerHTML,/Swing High dan Swing Low/);
+ console.log({renderedParts,renderedExamImages});
+});
+test('Ten evaluations reject copied or cyclic answer patterns; previous version evidence archived',()=>{
+ const ctx=api(),C=ctx.AmyCourse,S=ctx.AmyStudyData;
+ C.open(lessons.map(s=>Buffer.from(s).toString('base64')));
+ const assessments=C.book.filter(c=>c.levelAssessment);
+ for(const c of assessments){
+  for(const other of assessments.filter(x=>x!==c)){
+   assert.ok(C.scorePractice(c,Object.fromEntries(other.practiceQuestions.map(q=>[q.id,String(q.answer)])))<80);
+   assert.ok(c.questions.filter(q=>q.answer===other.questions[q.id-1].answer).length<4);
+  }
+  for(const cycle of ['ABC','ACB','BAC','BCA','CAB','CBA']){
+   assert.ok(C.scorePractice(c,Object.fromEntries(c.practiceQuestions.map(q=>[q.id,cycle[(q.id-1)%3]])))<80);
+   assert.ok(c.questions.filter(q=>q.answer===cycle[(q.id-1)%3]).length<4);
+  }
+  const store=storage(),old={...S.newChapter(c),revision:c.revision-1,note:'catatan lama',mark:true,read:true,grade:100,best:5,score:5,answers:{1:'A'},history:[{score:5,answers:{1:'A'}}],practiceLocked:true,practiceAnswers:{1:'A'}};
+  store.setItem(S.study,JSON.stringify({last:c.n,lastId:c.id,chapters:{[c.id]:old}}));
+  const migrated=S.load(store),now=migrated.chapters[c.id],archive=migrated.revisions[c.id+'@'+old.revision];
+  assert.equal(now.revision,c.revision);assert.equal(now.note,'catatan lama');assert.equal(now.mark,true);assert.equal(now.best,-1);
+  assert.equal(now.score,undefined);assert.equal(archive.score,5);assert.equal(archive.grade,100);
  }
- assert.match(main.innerHTML,/Bab 03 selesai/);
- assert.equal(C.complete(ctx.AmyStudyData.load(store).chapters[c.id]),true);
- go('bab/7/3');assert.equal(location.hash,'#bab/swing/0');
- assert.match(main.innerHTML,/Menemukan swing high dan swing low/);
 });

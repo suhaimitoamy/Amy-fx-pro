@@ -1,65 +1,32 @@
-# Bab 73 · Tiga fase perkembangan trader
-<!-- fase-trader@1 -->
-> Nilai perkembangan diri dengan bukti kemampuan, proses terukur, dan kesiapan risiko, bukan kecepatan menghasilkan uang.
+# Bab 73 · Tiga Fase Perkembangan Trader
+<!-- fase-trader@3 -->
+<!-- materi-saja -->
+> Memilih latihan sesuai kemampuan, bukan sekadar mengejar profit.
 
-## Perjalanan belajar bukan lomba profit
+Mengetahui banyak istilah trading tidak sama dengan mampu menggunakannya. Jika seseorang menghafal BOS, MSS dan FVG tetapi belum dapat menemukan ketiganya di chart kosong, ia masih perlu berlatih membaca harga. Jika seseorang memahami satu model tetapi sering melanggarnya ketika rugi, masalah utamanya sudah berbeda.
 
-Mungkin kamu pernah mengenal trader yang sudah belajar banyak istilah, tetapi masih sering entry hanya karena merasa harga pasti naik. Ada juga yang memahami satu setup dengan baik, namun merasa tidak puas saat mendapat profit kecil; satu loss memicunya mengejar uang yang hilang. Keduanya bukan persoalan menghafal tambahan teori saja.
+## 73.1 Tiga fase belajar
 
-Kerangka tiga fase dari materi bootcamp membantu membedakan kemampuan:
-1. **Fase penemuan:** memahami alat, konsep dasar, risiko dan kebiasaan diri; sering belajar metode berbeda tanpa data terukur.
-2. **Fase latihan terukur:** memilih satu model dan aturan yang konsisten, menggunakan replay/demo, mencatat setiap keputusan dan mengevaluasi bukti.
-3. **Fase pengelolaan seperti usaha:** menjaga modal, biaya, eksposur, evaluasi berkala dan risiko total. Keputusan didasarkan pada proses yang telah diuji, bukan dorongan mendapatkan uang hari itu.
+!illustration l10-fase
 
-Tidak ada jadwal pasti kapan seseorang pindah fase. Fase ketiga juga bukan janji profit atau kewajiban menjalani trading sebagai pekerjaan penuh waktu. Banyak orang tetap lebih baik menggunakan demo atau tidak trading sama sekali, tergantung situasi dan risiko.
+**Penemuan.** Kenali cara kerja chart, fungsi timeframe, perbedaan Buy dan Sell, risiko, serta konsep inti. Tujuan fase ini bukan menghasilkan uang, melainkan memahami apa yang dilakukan dan batas pengetahuanmu.
 
-## Paham istilah berbeda dari mampu menggunakan
+**Latihan terukur.** Pilih satu model yang dapat diuji. Gunakan Candle Replay atau akun demo, simpan alasan setiap keputusan, lalu periksa apakah aturan dipatuhi. Satu model yang dipahami mendalam lebih berguna daripada banyak pola yang diganti setiap kali mengalami loss.
 
-Pada fase pertama, tujuanmu menjelaskan swing, liquidity, bias, dan lot tanpa menghafal buta. Setelah memahami, coba chart kosong. Dapatkah kamu menemukan titik yang sudah terkonfirmasi? Dapatkah kamu membedakan sweep dari break? Jika tidak, ulangi latihan kecil tersebut, bukan menambah lima konsep baru.
+**Pengelolaan seperti usaha.** Ukur hasil setelah biaya, eksposur total, drawdown, kebutuhan dan daya tahan. Lihat apakah proses masih relevan pada sampel pasar yang berbeda. Fase ini tidak berarti wajib trading dengan modal nyata atau menjadikan trading pekerjaan utama.
 
-Pada fase kedua, kamu menguji satu model. Misalnya top-down H4/H1, range M15, POI dan reaksi M5. Tuliskan aturan yang dapat diuji, termasuk kapan menunggu. Jika lima kali terkena SL, review alasan dan kepatuhan, bukan mengganti sistem setiap kali rugi. Jika jurnal menunjukkan kesalahan utama adalah masuk sebelum close, fokus latihan pada close dan kedisiplinan tersebut. Jika proses patuh namun expectancy setelah biaya buruk, rancang evaluasi model terpisah.
+Tidak ada lama belajar yang pasti. Kamu boleh kembali mengulang tahap sebelumnya jika bukti praktik menunjukkan ada bagian yang belum kuat.
 
-Di fase ketiga, hasil latihan harus dibaca beserta batas risiko dan daya tahan. Modal trading tidak boleh berasal dari biaya kebutuhan penting. Kemampuan mengelola risiko pada demo belum menjamin performa modal nyata. Jika suatu saat mempertimbangkan risiko nyata, lakukan penilaian keuangan yang terpisah dan pahami kerugian mungkin besar. Tidak ada keharusan meningkatkan ukuran hanya karena lulus bab.
+## 73.2 Ukur kemampuan yang sedang dilatih
 
-## Contoh pola kemajuan
+!illustration l10-bukti-fase
 
-Trader A hafal 20 istilah, tetapi tidak mencatat transaksi dan mengejar harga setiap loss. Trader B memakai satu model demo, mencatat 60 kesempatan, mengakui 12 pelanggaran dan fokus memperbaiki trigger. Trader C menyimpan rencana dan statistik setelah biaya dari beberapa periode, memiliki batas pengaman dan dapat berhenti tanpa mencoba membalikkan kerugian.
+Dalam contoh 20 sesi demo, seseorang dapat menandai swing tanpa bantuan pada 16 sesi (80%). Dari 12 kesempatan yang memenuhi trigger, ia mematuhi aturan pada 9 kesempatan (75%). Kedua angka itu bukan win rate dan tidak membuktikan keuntungan sistem.
 
-B bukan kalah dari A karena jumlah istilahnya lebih sedikit. Ia sudah mulai fase terukur. C memperlihatkan unsur pengelolaan yang lebih matang, tetapi data tersebut tidak cukup untuk menyatakan ia pasti profitable atau berhak mengambil risiko dana nyata. Ukur sikap dan data aktual, bukan citra.
+Jika tiga kesalahan trigger terjadi karena masuk sebelum candle close, latihan selanjutnya cukup berfokus pada penutupan candle. Jika aturan hampir selalu dipatuhi tetapi hasil setelah biaya tetap buruk, evaluasi model secara terpisah. Jangan menyelesaikan masalah hasil dengan memperbesar risiko.
 
-## Praktik · Pilih fokus yang benar
+## 73.3 Bukti kesiapan lebih penting daripada kecepatan
 
-1. Saya bisa menyebut BOS, MSS dan FVG, namun belum mampu menandainya dari chart kosong. Fokus? | Langsung live | Tambah 10 model | Praktik konsep satu per satu
-2. Saya telah memiliki SOP tetapi sering entry sebelum candle close. Fokus? | Latihan kepatuhan trigger dan catatan | Tambah leverage | Ganti timeframe setiap loss
-3. Saya punya jurnal 100 trade tetapi win rate dan biaya belum dihitung. Fase evaluasi apa yang kurang? | Hanya target akumulasi profit | Pengukuran performa bersih | Tidak ada, sudah pasti berhasil
-4. Saya merasa siap karena profit 3 hari berturut-turut. Apakah itu bukti cukup untuk mengambil risiko modal nyata? | Tidak | Ya | Ya asal indikator bagus
+Trader yang dapat menyimpan chart pada waktu keputusan, menerima no-trade dan mengevaluasi loss yang sesuai SOP telah membentuk proses yang lebih matang. Lulus teori, profit beberapa hari, bahkan hasil demo yang baik belum membuktikan kesiapan dana nyata.
 
-<details>
-<summary>Pembahasan perkembangan</summary>
-
-1. C · Keterampilan praktik dasar belum terbukti.
-2. A · Identifikasi kesalahan spesifik, bukan mengganti sistem.
-3. B · Data perlu dianalisis untuk memahami performa.
-4. A · Sampel kecil dan faktor risiko lain belum cukup untuk keputusan tersebut.
-
-</details>
-
-## Uji paham
-
-1. Tujuan fase latihan terukur? | Berganti model sesuka hati | Uji satu sistem dan rekam keputusan | Menjamin profit
-2. Trader mampu hafal definisi tetapi tidak patuh SOP. Apakah theory = mastery? | Ya jika win | Tidak | Ya
-3. Apakah tiga fase memiliki jadwal wajib pasti? | Tidak | Ya tiga minggu | Ya
-4. Trade patuh namun rugi. Review seharusnya? | Nilai proses dan hasil secara terpisah | Tambah risiko | Langsung mengganti semua aturan
-5. Pada fase pengelolaan, apakah dana kebutuhan utama harus dipertaruhkan? | Ya karena sudah belajar | Ya | Tidak
-
-<details>
-<summary>Pembahasan</summary>
-
-1. B/1 · Perilaku dan bukti praktik menjadi fokus.
-2. B/2 · Penguasaan membutuhkan praktik yang terukur.
-3. A/1 · Kecepatan perkembangan berbeda tiap orang.
-4. A/2 · Jangan menghakimi kualitas proses dari satu hasil.
-5. C/2 · Pisahkan kebutuhan hidup dan risiko tinggi.
-
-</details>
-
+Tujuan Academy adalah membantu kamu membuat keputusan yang dapat dijelaskan dan diuji. Kesiapan risiko uang nyata merupakan penilaian keuangan tersendiri; tidak perlu memaksakan diri mengambil risiko untuk membuktikan kemampuan.

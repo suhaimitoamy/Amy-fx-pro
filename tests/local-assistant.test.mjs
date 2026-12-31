@@ -145,3 +145,31 @@ test('Mapping answers use observed zones and never revive cached automatic entry
   decision.expiresAt=now+1000;observation.fresh=false;
   assert.match(answer(),/tertunda/);
 });
+
+test('Academy assistant counts revised material chapters and end-level evaluation separately',()=>{
+ const catalogJson=JSON.parse(fs.readFileSync('app/src/main/assets/apps/shared/academy-catalog.json','utf8'));
+ const catalog=catalogJson.chapters,ends=new Set([8,16,25,34,42,49,58,66,72,78]);
+ function withProgress(records){
+  const c=runtime({'amyfx.academy.study.v3':JSON.stringify({last:8,lastId:catalog[7].id,chapters:records})});
+  vm.runInContext(fs.readFileSync('app/src/main/assets/apps/shared/academy-catalog.js','utf8'),c);
+  vm.runInContext(fs.readFileSync('app/src/main/assets/apps/shared/academy-store.js','utf8'),c);
+  return c.AmyLocalAssistant.academy();
+ }
+ const read=lesson=>({lessonId:lesson.id,revision:lesson.revision,read:true});
+ const complete=lesson=>({...read(lesson),practiced:true,grade:100,best:5,score:5,practiceLocked:true,practiceAnswers:{1:'A'}});
+ const first=catalog[0],eval1=catalog[7];
+ assert.match(withProgress({[first.id]:read(first),[eval1.id]:{...complete(eval1),best:3,score:3}}),/1\/78 bab selesai · 2 dibaca · 0 kuis lulus/);
+ const full=Object.fromEntries(catalog.map(l=>[l.id,ends.has(l.n)?complete(l):read(l)]));
+ assert.match(withProgress(full),/78\/78 bab selesai · 78 dibaca · 10 kuis lulus/);
+ full[first.id].revision--;
+ assert.match(withProgress(full),/77\/78 bab selesai · 77 dibaca · 10 kuis lulus/);
+});
+test('all pages with the local assistant also load the Academy catalog and store',()=>{
+ const root='app/src/main/assets';
+ function walk(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(dir+'/'+e.name):[dir+'/'+e.name]);}
+ for(const file of walk(root).filter(p=>p.endsWith('.html'))){
+  const html=fs.readFileSync(file,'utf8');
+  if(!/<script[^>]+src="[^"]*amy-local-assistant\.js"/.test(html))continue;
+  for(const filename of ['academy-catalog.js','academy-store.js'])assert.ok(html.indexOf(filename)>=0&&html.indexOf(filename)<html.indexOf('amy-local-assistant.js'),file+' '+filename);
+ }
+});

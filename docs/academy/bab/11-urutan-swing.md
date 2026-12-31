@@ -1,105 +1,40 @@
 # Bab 11 · Higher High, Higher Low, Lower High dan Lower Low
-<!-- urutan-swing@1 -->
-> Beri label pada swing yang sudah terkonfirmasi dengan membandingkan titik sejenis, lalu bedakan pola naik, turun dan campuran.
+<!-- urutan-swing@3 -->
+<!-- materi-saja -->
+> Menamai hubungan swing pada satu skala struktur dengan benar.
 
-## Dua catatan, bukan satu garis
+Empat istilah dasar Market Structure tidak menggambarkan besar kecilnya sebuah candle. Istilah tersebut menjelaskan hubungan titik swing terbaru dengan titik sejenis sebelumnya. Karena itu, puncak harus dibandingkan dengan puncak, dan lembah harus dibandingkan dengan lembah.
 
-Saat melihat grafik, kamu mungkin pernah mengatakan, “Harga ini naik dari lembah ke puncak, berarti Higher High.” Tunggu sebentar. Setiap puncak memang lebih tinggi dari lembah yang ada di dekatnya; itu belum membuktikan puncak baru lebih tinggi dari puncak sebelumnya.
+## 11.1 Hubungan Antarpuncak
 
-Ambil selembar kertas. Buat dua kolom: high terakhir dan low terakhir. Setiap kali swing terkonfirmasi, bandingkan dengan harga yang ada pada kolom jenisnya. Setelah mencatat hasil, baru ganti angka acuan di kolom tersebut.
+**Higher High (HH)** terbentuk ketika sebuah Swing High yang terkonfirmasi lebih tinggi daripada Swing High sebelumnya pada skala yang sedang dipetakan. **Lower High (LH)** terjadi ketika Swing High terbaru lebih rendah daripada sebelumnya.
 
-Ada empat nama yang akan sering kamu temui.
+Puncak pertama menjadi titik acuan awal. Jika belum ada puncak pembanding, kita belum dapat memberi label HH atau LH.
 
-| Label | Perbandingan |
-|---|---|
-| HH — Higher High | Puncak baru lebih tinggi dari puncak sebelumnya |
-| LH — Lower High | Puncak baru lebih rendah dari puncak sebelumnya |
-| HL — Higher Low | Lembah baru lebih tinggi dari lembah sebelumnya |
-| LL — Lower Low | Lembah baru lebih rendah dari lembah sebelumnya |
+!illustration l2-high-compare
 
-Jika angkanya sama, tuliskan setara. Jangan paksa menjadi HH/LH. Kita akan membahas equal high dan low lebih dalam pada bab likuiditas. Jika titik pertama belum punya pembanding, jadikan acuan awal saja.
+## 11.2 Hubungan Antarlembah
 
-## Bacalah rekaman sedikit demi sedikit
+**Higher Low (HL)** terbentuk ketika Swing Low terbaru lebih tinggi daripada Swing Low sebelumnya. **Lower Low (LL)** terbentuk ketika Swing Low terbaru lebih rendah dari Swing Low sebelumnya. Posisi high di antara dua low tidak mengubah cara perbandingan harga low.
 
-Dalam simulasi M5 ini, lima swing sudah pasti terkonfirmasi pada waktu masing-masing. Kita tidak perlu menebak pola dari warna candle.
+!illustration l2-low-compare
 
-| Diketahui sejak | Jenis | Harga | Hasil |
-|---|---|---:|---|
-| 10.10 | Low | 2420 | Acuan low awal |
-| 10.15 | High | 2435 | Acuan high awal |
-| 10.25 | Low | 2426 | HL terhadap 2420 |
-| 10.30 | High | 2444 | HH terhadap 2435 |
-| 10.40 | Low | 2433 | HL terhadap 2426 |
+## 11.3 Rangkaian Struktur Bullish dan Bearish
 
-Dua hal bergerak naik: puncak yang sudah tercapai dan lembah yang tidak turun sedalam sebelumnya. Ini bukti struktur naik pada skala yang dipakai. Bukan ramalan bahwa candle berikutnya pasti hijau.
+Dalam struktur naik, puncak cenderung membentuk HH dan lembah membentuk HL. Chart M15 historis berikut menunjukkan low awal 3521,487, lalu low koreksi 3540,145 yang lebih tinggi. High 3558,897 juga lebih tinggi daripada high awal 3551,210.
 
-Sekarang lanjutkan:
+!illustration l2-hh-hl
 
-- 10.50: high baru 2441, yaitu LH karena 2441 < 2444.
-- 11.00: low baru 2431, yaitu LL karena 2431 < 2433.
-- 11.10: high baru 2443, yaitu HH karena 2443 > 2441.
+Dalam struktur turun, rangkaian puncaknya cenderung membentuk LH dan lembahnya LL. Pada chart selanjutnya, high koreksi 3529,695 lebih rendah daripada high 3558,897. Setelah low 3522,178 terbentuk, low 3513,574 juga lebih rendah.
 
-Perhatikan baris terakhir. 2443 kurang dari puncak 2444, tetapi tetap HH relatif terhadap puncak **tepat sebelumnya** 2441. Kita tidak menyebutnya penembusan puncak utama 2444. Di sinilah label titik dan struktur mayor perlu dibedakan.
+!illustration l2-lh-ll
 
-Kalau kamu membandingkan swing minor dengan swing mayor secara bergantian, hampir setiap hasil dapat terlihat seperti alasan untuk BUY atau SELL. Tetapkan satu skala saat menyusun daftar. Baca skala lain secara terpisah, baru hubungkan pada bab nested range.
+Label pada chart merupakan hasil perbandingan swing terkonfirmasi. Titik paling kanan yang belum mendapat candle konfirmasi tidak diberi label akhir.
 
-## Ketika pasangan tidak sepakat
+## 11.4 Swing Setara dan Struktur Campuran
 
-HH dan LL sama-sama muncul? Artinya jangkauan harga melebar: puncak lebih tinggi sekaligus lembah lebih rendah. LH dan HL? Dua sisi mulai mendekat. Itu penyempitan, belum tentu harga keluar ke atas atau bawah.
+Jika dua swing sejenis berada pada harga yang sama, gunakan catatan high atau low setara, bukan HH, LH, HL atau LL. Kedekatan harga dapat dibahas dengan konsep Equal High dan Equal Low pada Level 3.
 
-Kalau hanya ada satu high baru, low terbaru belum terkonfirmasi, jangan mengarang label low agar bisa menyimpulkan tren. Catat yang diketahui. Pada rekaman, jangan mengambil high atau low dari bagian yang belum terlihat. Kesabaran menghindari keputusan yang tampak hebat di chart historis tetapi tidak dapat dibuat saat itu.
+Kombinasi HH dengan LL dapat menandakan rentang melebar. Kombinasi LH dengan HL menunjukkan rentang menyempit. Keduanya berbeda dari pola tren yang terus bergerak searah. Jika baru satu sisi terkonfirmasi, jangan memaksakan label pada sisi lainnya.
 
-## Praktik · Isi dua baris catatanmu
-
-Semua titik berikut sudah terkonfirmasi pada waktu yang diberikan. Percobaan ini menggunakan harga ilustratif.
-
-| Waktu | Titik | Harga |
-|---|---|---:|
-| 09.05 | High | 2500 |
-| 09.10 | Low | 2490 |
-| 09.20 | High | 2504 |
-| 09.30 | Low | 2494 |
-| 09.40 | High | 2504 |
-| 09.50 | Low | 2492 |
-| 10.00 | High | 2501 |
-| 10.10 | High | 2503 |
-
-Pada dua baris high berurutan, tetap bandingkan dengan high terdahulu yang terkonfirmasi; tak perlu mengarang low di antaranya.
-
-1. Label high 09.20? | Setara | LH | HH
-2. Label low 09.30? | Low awal | HL | LL
-3. Label high 09.40? | LH | HH | Setara
-4. Label low 09.50? | LL | HL | Setara
-5. Pada 10.10, bagaimana label high terhadap 10.00? | HH | LH | Setara
-
-<details>
-<summary>Buka catatan pembanding</summary>
-
-1. C · 2504 di atas 2500.
-2. B · 2494 di atas 2490.
-3. C · 2504 sama dengan 2504, bukan lebih tinggi.
-4. A · 2492 di bawah 2494, walau masih di atas low awal 2490.
-5. A · 2503 lebih tinggi dari 2501; belum melampaui batas lama 2504.
-
-</details>
-
-## Uji paham
-
-1. Low baru 70, low sebelumnya 73. Label? | LL | LH | HL
-2. High terbaru 94 setelah high sebelumnya 97. Labelnya? | LL | HH | LH
-3. Jika high awal 100 dan high berikutnya belum terkonfirmasi, bolehkah menetapkan HH? | Boleh bila candle hijau | Belum | Boleh bila intrabar naik
-4. Dua high berturut-turut 106 dan 106, dengan aturan perbandingan ketat. Apa label kedua? | LH | HH | Equal high
-5. Puncak naik dari 80 menjadi 84 dan low turun dari 72 menjadi 69. Apa yang ditunjukkan langsung? | Rentang melebar | Tren bullish pasti | Range menyempit
-
-<details>
-<summary>Bandingkan titik sejenis</summary>
-
-1. A/1 · Lembah baru lebih rendah.
-2. C/1 · Perbandingan high dengan high menghasilkan LH.
-3. B/2 · Label membutuhkan swing lengkap, bukan posisi intrabar.
-4. C/1 · Tidak ada perbedaan harga.
-5. A/3 · Ekstrem atas naik serta bawah turun, tidak membuktikan kelanjutan satu arah.
-
-</details>
-
-Setelah mampu memberi label, kamu akan lebih mudah menilai apakah chart menunjukkan tren yang jelas atau sekadar bergerak bolak-balik.
+Perbandingan selalu dilakukan pada satu timeframe dan skala. HH M5 dapat terbentuk ketika H1 sedang bearish. Kedua catatan tidak saling membatalkan hanya karena arahnya berbeda.

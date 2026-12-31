@@ -1,72 +1,40 @@
 # Bab 45 · ICT Silver Bullet dan model M15
-<!-- silver-bullet@1 -->
-> Kenali tiga jendela Silver Bullet serta syarat model harga yang perlu ditinjau; bedakan jendela satu jam dari model konfirmasi M15.
+<!-- silver-bullet@3 -->
+<!-- materi-saja -->
+> Memahami jendela satu jam Silver Bullet dan membedakannya dari model konfirmasi M15 yang lebih umum.
 
-## Tiga jam, bukan tiga sinyal
+Silver Bullet merupakan model berbasis waktu dalam ICT. Ada tiga jendela satu jam untuk mengamati ekspansi, struktur, sasaran Liquidity dan FVG. Jendela bukan trigger entry.
 
-Kamu mungkin pernah belajar bahwa Silver Bullet berlangsung satu jam tertentu. Apa yang seharusnya kita lakukan saat jam masuk jendela itu? Bukan langsung BUY atau SELL. **ICT Silver Bullet** adalah model berbasis waktu yang memperhatikan kemungkinan ekspansi, likuiditas yang menjadi tujuan, perubahan struktur/displacement dan area FVG untuk mengamati retracement ketika rangkaian harga mendukung.
+## 45.1 Tiga jendela Silver Bullet
 
-Tiga jendela yang lazim dirujuk memakai jam New York. Sesuai aturan EST/EDT di Bab 44:
+!illustration l6-sb-schedule
 
-| Silver Bullet | Jam NY | WITA EST (+13) | WITA EDT (+12) |
+| Silver Bullet | New York | WITA EST | WITA EDT |
 |---|---|---|---|
 | London | 03.00–04.00 | 16.00–17.00 | 15.00–16.00 |
-| New York AM | 10.00–11.00 | 23.00–00.00 esok | 22.00–23.00 |
-| New York PM | 14.00–15.00 | 03.00–04.00 esok | 02.00–03.00 esok |
+| New York AM | 10.00–11.00 | 23.00–00.00 | 22.00–23.00 |
+| New York PM | 14.00–15.00 | 03.00–04.00 (esok) | 02.00–03.00 (esok) |
 
-London SB merupakan bagian dari London Killzone 02–05 NY. NY AM Silver Bullet mulai tepat setelah NY Killzone yang didefinisikan 07–10 NY berakhir; jadi ia bukan subwindow dari NY Killzone tersebut. NY PM punya jendela terpisah. Satu jam ini membatasi observasi sesuai variasi model. Jam broker, kalender rilis berita serta data yang sah tetap harus diperiksa.
+London SB berada di dalam London Killzone. Pada konvensi bab sebelumnya, NY AM SB mulai tepat setelah NY Killzone 07.00–10.00 New York berakhir. NY PM SB merupakan jendela tersendiri. Jam WITA berubah mengikuti DST, bukan nama modelnya.
 
-## Bentuk harga yang dicari
+## 45.2 Membaca bentuk harga
 
-Untuk memahami salah satu model pelatihan Silver Bullet, bayangkan sebelum London SB harga berada dalam M15 range 100–120. SSL pada 104 tersedia, BSL 115 juga tersedia. Konteks besar dan lokasi mendukung pengamatan naik.
+Untuk latihan, model kita memeriksa sasaran Liquidity yang relevan, struktur yang sedang berlaku, kemungkinan sweep, displacement, dan FVG yang telah terkonfirmasi. Bila model mensyaratkan retest FVG di dalam jendela, jangan menganggap FVG yang baru muncul sebagai entry otomatis.
 
-Pada awal satu jam, harga low 103,80 menyapu SSL dan menutup kembali di atas. Setelah itu struktur lokal menunjukkan penembusan sah ke atas dengan displacement. Tiga candle lengkap meninggalkan FVG bullish 105–107. Bila harga kembali ke FVG saat model memperbolehkan, area tersebut dapat diamati sebagai retest. Kandidat sasaran di atas 115 masih utuh pada waktu tersebut.
+!illustration l6-sb-concept
 
-Ini hanyalah simulasi pendidikan, bukan setup real. Bila harga tidak kembali ke 105–107, jangan mengejar. Bila tidak ada penutupan yang memenuhi struktur/displacement, tidak ada alasan mengklaim rangkaian lengkap. Bila jam berakhir sebelum terbentuk trigger sesuai definisi yang diuji, catat tidak ada peluang pada jendela itu. Versi model berbeda mengenai batas waktu entry dan posisi yang tetap terbuka setelahnya; nyatakan kriteria sebelum replay. Jangan menyalin besaran target pip atau kontrak dari indeks/forex ke XAU/USD tanpa memeriksa spesifikasi dan risiko.
+Diagram konsep menunjukkan wick menyapu high acuan 110 lalu kembali. Low C1 = 106, high C3 = 104, sehingga FVG bearish berada di 104–106 dan baru diketahui setelah C3 selesai. Candle berikut high 105,2, memasuki FVG. Retest memberi lokasi observasi, bukan bukti bahwa tiket pasti bisa diisi, atau harga pasti menuju target.
 
-## Model M15 bukan nama lain Silver Bullet
+## 45.3 Terkadang ada FVG tetapi tidak ada kesempatan retest
 
-M15 dapat digunakan sebagai timeframe konfirmasi, misalnya konteks H4/H1, POI terlihat di kerangka besar, lalu M15 menunjukkan struktur/displacement dan retracement. Model M15 ini tidak otomatis Silver Bullet karena tidak seluruhnya bergantung pada tiga jendela satu jam. Dalam praktik scalping, M5 atau M1 kadang digunakan untuk memperinci reaksi saat jendela aktif, tetapi noise dan spread perlu diperhatikan, serta model yang dipakai harus jelas. Tidak setiap model ICT mensyaratkan sweep sebagai langkah identik; latihan di sini menyertakan sweep sebagai salah satu bukti model yang dipilih.
+!illustration l6-sb-history
 
-Jangan mencampurkan precondition: jika menguji Silver Bullet, gunakan jam, struktur, lokasi, FVG, tujuan dan kriteria eksekusi yang ditetapkan untuk model tersebut. Bila melakukan model M15 umum, catat konvensi waktu yang kamu pilih sendiri dan jangan menamainya Silver Bullet tanpa memenuhi syarat waktu.
+XAU/USD M5 tanggal 30 Desember 2026, NY AM SB berlangsung 23.00–00.00 WITA. High 3558,681 dari candle 22.55 final pukul 23.00, tepat saat jendela dibuka. Sebagai Swing High tiga candle, high tersebut baru terkonfirmasi pada close 23.05, sebelum candle sweep berikutnya selesai. Candle 23.05 menyapu hingga 3558,897 dan close 3553,210; diketahui pada 23.10. Sell-side ekspansi kemudian membentuk FVG bearish dari low candle 23.20 = 3547,315 dan high candle 23.30 = 3546,514. Setelah close 23.35, zona itu tersedia. Sampai close 00.00 harga belum kembali ke zona.
 
-## Praktik · Pilih jam dan bukti yang sesuai
+Jadi pada variasi latihan yang mensyaratkan retest selama satu jam, kondisi tersebut belum memenuhi aturan. Tidak tepat mengejar harga atau menyebut hasil transaksi hipotetis itu sebagai keuntungan yang sudah dicapai.
 
-Tanggal hipotetis Januari, NY EST. Broker aktif kecuali disebut lain.
+## 45.4 Silver Bullet berbeda dari timeframe M15
 
-1. London Silver Bullet berlangsung WITA? | 16–17 | 15–16 | 15–18
-2. NY AM SB mulai WITA? | 20.00 | 23.00 | 22.00
-3. NY PM SB 14–15 pada EST setara? | 02–03 hari berikutnya | 03–04 hari berikutnya | 14–15 WITA
-4. Saat London SB, harga menyapu low tetapi belum ada close struktur atau FVG yang terbukti. Apa catatan? | Entry valid | Pasti sell | Tunggu bukti model
-5. Model M15 tanpa pembatas jendela satu jam disebut otomatis Silver Bullet? | Tidak | Ya jika ada FVG | Ya
+M15 membantu menentukan range, POI atau konfirmasi struktur. Model M15 tidak otomatis Silver Bullet; metode yang dipilih harus memenuhi aturan waktunya sendiri. Model umum dapat memanfaatkan H4/H1 untuk konteks, M15 untuk dealing range, dan M5 untuk reaksi. Jendela satu jam bukan aturan universal seluruh model ICT. Jangan menyalin target pip dari indeks atau pasangan lain ke XAU/USD tanpa mengetahui ukuran kontrak, biaya dan risiko.
 
-<details>
-<summary>Pembahasan</summary>
-
-1. A · 03+13=16, 04+13=17.
-2. B · 10+13=23.
-3. B · 14+13=27, berarti 03 esok.
-4. C · Sapuan sendiri belum memenuhi rangkaian yang dipakai.
-5. A · Silver Bullet adalah model waktu tertentu, M15 adalah timeframe/model konfirmasi.
-
-</details>
-
-## Uji paham
-
-1. NY AM SB 10–11 NY termasuk jendela NY Killzone 07–10 dalam konvensi ini? | Ya jika DST | Ya | Tidak, mulai ketika jendela sebelumnya berakhir
-2. London SB ketika EDT dimulai? | 16 WITA | 14 WITA | 15 WITA
-3. Jika berada di jendela aktif tetapi broker tutup, apakah jam saja memberi izin transaksi? | Tidak | Ya | Ya jika HTF bullish
-4. FVG terbentuk tetapi harga tidak retest dalam syarat waktu model. Apa keputusan yang konsisten? | Kejar harga | Catat tidak ada entry sesuai kriteria | Hapus aturan setelah melihat hasil
-5. Nama Silver Bullet menjamin win rate tinggi? | Tidak | Ya | Ya jika tiap hari
-
-<details>
-<summary>Pembahasan</summary>
-
-1. C/1 · Kedua interval berbeda.
-2. C/1 · 03 +12 =15.
-3. A/1 · Jadwal model tidak menggantikan jam produk.
-4. B/2 · Jangan melanggar definisi uji untuk memaksakan entry.
-5. A/2 · Performa bergantung data, biaya, aturan yang diuji dan risiko.
-
-</details>
-
+Rujukan: The Inner Circle Trader, 2023 ICT Mentorship – ICT Silver Bullet Time Based Trading Model.

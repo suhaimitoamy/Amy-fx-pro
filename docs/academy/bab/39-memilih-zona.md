@@ -1,83 +1,32 @@
-# Bab 39 · Memilih OB dan FVG sesuai konteks
-<!-- memilih-zona@1 -->
-> Saring bentuk, arah, lokasi, kualitas dan riwayat; bedakan zona yang pantas dipantau dari alasan membuka posisi.
+# Bab 39 · Memilih OB dan FVG Sesuai Konteks
+<!-- memilih-zona@3 -->
+<!-- materi-saja -->
+> Menyaring POI dengan bukti, arah, lokasi dan riwayat, bukan sekadar warna.
 
-## Dari banyak kotak menjadi beberapa kandidat
+## 39.1 Mengapa banyak zona tidak otomatis membantu?
 
-Bayangkan kamu menemukan tujuh FVG dan empat OB di chart. Kamu mencoba menggambar semuanya lalu bingung: harga mana yang akan menjadi tempat entry? Itu tanda bahwa kamu membutuhkan urutan untuk menyaring informasi, bukan lebih banyak indikator. Kita tidak akan menetapkan “OB selalu lebih kuat dari FVG” atau sebaliknya.
+**Point of Interest (POI)** adalah area yang dipilih untuk diamati berdasarkan konteks. Bisa berupa OB, FVG, atau area lain sesuai sistem. Menemukan zona dan memilih zona adalah dua hal berbeda. Mulailah dengan bentuk serta waktu pembentukan, lalu periksa arah, letak terhadap range, status kunjungan, kualitas gerakan penembus, dan ruang menuju liquidity sasaran.
 
-Pertama, pastikan bentuknya memang sah: FVG dari tiga candle berurutan, OB berdasarkan model yang jelas. Kedua, cek waktu lahir dan riwayat kunjungan. Ketiga, kaitkan dengan konteks besar dan lokasi range. Keempat, periksa kualitas dorongan dan ruang menuju calon tujuan. Area yang bentuknya bagus tetapi telah terisi penuh atau berasal dari harga tidak valid tidak perlu menjadi kandidat utama.
+Dalam model belajar Amy, jika struktur utama bullish, area BUY di discount menjadi fokus. Jika bearish, area SELL di premium menjadi fokus. Model ini menyaring perhatian, bukan menjamin transaksi. Zona lawan arah tetap bisa membantu membaca reaksi, tetapi jangan semuanya diberi prioritas yang sama.
 
-Kita sedang **memilih area untuk diperhatikan**, bukan membuka tiket. Walaupun harga sudah mendekati area, belum tentu syarat model reaksi lengkap.
+## 39.2 Coret berdasarkan alasan yang jelas
 
-## Bandingkan empat zona hipotetis
+!illustration l5-context-filter
 
-H4/H1 searah bullish, range M15 2460–2480, EQ 2470. Harga 2475, dan dalam konvensi Amy kita mencari calon POI BUY yang seluruhnya berada di discount. Anggap bentuk setiap zona telah diperiksa.
+Diagram memuat lima area yang diasumsikan telah diperiksa bentuknya. H4/H1 bullish dan range M15 2460–2480, EQ 2470. Model latihan meminta calon POI BUY yang seluruhnya di discount, belum full fill dan sesuai arah.
 
-| Zona | Sisi/jenis | Harga | Riwayat |
-|---|---|---|---|
-| A | BUY OB | 2463–2465 | Fresh |
-| B | BUY FVG | 2464–2466 | Fresh |
-| C | BUY FVG | 2469–2472 | Fresh |
-| D | SELL OB | 2476–2478 | Fresh |
-| E | BUY OB | 2467–2469 | Full fill |
+Zona A adalah OB BUY 2463–2465. Zona B adalah FVG BUY 2464–2466. Keduanya fresh dan seluruhnya discount. Zona C 2469–2472 melintasi EQ, sehingga tidak memenuhi filter seluruh-discount. Zona D adalah SELL 2476–2478: zona reaksi lawan arah, bukan POI BUY. Zona E 2467–2469 telah penuh dalam riwayat sebelumnya, tidak boleh dianggap fresh.
 
-Zona A dan B lulus syarat bentuk, arah, lokasi, ketersediaan. C melintasi EQ sehingga tidak lulus filter lokasi "seluruh discount" model tersebut. D berlawanan arah dengan bias BUY: bisa tetap ditampilkan sebagai zona reaksi potensial, tidak otomatis menjadi POI SELL untuk melawan bias. E telah terisi penuh menurut aturan yang dipilih, jadi jangan sebut fresh.
+Kita tidak perlu menghapus informasi dari chart saat menyaring. Cukup pisahkan area utama, area pendukung, area lawan arah, dan area yang tidak tersedia.
 
-Misalkan A dan B terbentuk setelah satu dorongan yang bermakna. Kehadiran keduanya bisa memperkuat alasan untuk memeriksa area tertentu, namun fakta bahwa ada overlap tidak menjamin reaksi. Jarak menuju calon BSL 2478 yang masih utuh juga perlu ditimbang. Harga 2475 lebih dekat ke D tetapi model bias menentukan prioritas, bukan semata jarak.
+## 39.3 Baca konteks pada chart historis
 
-## Peran kualitas dan waktu
+!illustration l5-context-real
 
-FVG kecil dapat terjadi oleh gerak harga biasa. FVG yang muncul selama dorongan dengan displacement dan break struktur menyediakan bukti konteks berbeda. Untuk OB, telusuri penembusan yang mendasari pemilihannya. Jangan memilih candle terakhir berwarna berbeda jika tidak terkait dengan gerakan yang dimaksud.
+Pada M15 close 00.15 WITA, range konteks lama 3521,487–3558,897 dan EQ 3540,192. Harga menutup di 3526,964 (discount range tersebut). Impuls lokal naik sudah batal.
 
-Waktu kelahiran menentukan kapan zona dapat dipakai dan kapan sentuhan mulai dihitung. Jika OB dan FVG bertumpuk tetapi OB sudah invalid sebelum FVG lahir, irisan yang terlihat di chart historis bukan kandidat aktif pada waktu itu. Periksa kronologi, jangan hanya gambar.
+FVG bearish M15 3542,801–3546,192 terbentuk saat close 00.00 (C1 23.15, C3 23.45). High candle berikutnya 3538,805 di bawah celah, sehingga masih fresh. Kandidat OB bearish 3546,819–3558,681 juga fresh pada saat ini. Keduanya berada di premium terhadap range konteks yang dipilih.
 
-Pada suatu model diskresioner, trader dapat memberi penekanan berbeda pada area wick, body, fill parsial, sweep, atau lokasi. Kita tidak mengklaim versi ini selalu lebih menguntungkan. Untuk mempelajari satu sistem, gunakan definisi dan pencatatan yang konsisten sehingga kamu dapat menguji apakah penyaring membantu.
+Bullish FVG lama 3531,172–3538,166 baru saja terisi penuh dan close melewati dasar. Statusnya berbeda. Dua area bearish layak diamati secara bersyarat jika konteks searah. Data sampel M15 ini tidak cukup untuk menyatakan bias H4/H1 atau menentukan SELL secara otomatis.
 
-## Praktik · Coret yang gagal dengan alasan
-
-Bias SELL menurut model, range 100–120, EQ 110. Model meminta zona seluruhnya premium, sisi sesuai dan belum penuh/retired. Semua bentuk sah.
-
-| Kandidat | Sisi | Harga | Status |
-|---|---|---|---|
-| A | SELL | 111–114 | Fresh |
-| B | SELL | 109–112 | Fresh |
-| C | BUY | 102–104 | Fresh |
-| D | SELL | 115–118 | Full fill |
-
-1. Kandidat yang lulus semua filter? | B | A | D
-2. Mengapa B tidak lulus? | Melintasi EQ | Full fill | Salah sisi SELL
-3. C dapat berperan apa dalam konteks bearish? | Zona reaksi pantauan, bukan POI searah | POI BUY untuk entry langsung | Tidak ada definisi
-4. Mengapa D tidak dipilih meskipun premium? | Salah sisi | Harga terlalu rendah | Full fill
-5. A lulus semua filter. Apakah entry sekarang pasti valid? | Ya jika FVG | Belum, perlu bukti reaksi dan syarat eksekusi | Ya
-
-<details>
-<summary>Periksa filter secara terpisah</summary>
-
-1. B · A searah, fresh, seluruhnya premium.
-2. A · Sebagian area berada discount.
-3. A · Area lawan dapat menjadi lokasi reaksi sementara.
-4. C · Kriteria ketersediaan tidak terpenuhi.
-5. B · Zona bukan trigger transaksi.
-
-</details>
-
-## Uji paham
-
-1. Mana langkah pertama saat menemukan kotak OB/FVG? | Pilih yang paling dekat | Verifikasi bentuk dan waktu | Langsung order limit
-2. OB penuh terisi menurut definisi model, masih boleh disebut fresh? | Ya | Tidak | Ya bila belum close
-3. Dalam filter BUY seluruh discount, zona melintasi EQ. Status? | Gagal filter lokasi | Pasti lulus | Tidak perlu uji
-4. Apakah OB selalu lebih berkualitas daripada FVG? | Ya di semua timeframe | Ya | Tidak, konteks berbeda
-5. FVG baru lahir setelah OB asal invalid. Gabungan aktif berdasarkan keduanya? | Ya | Ya bila overlap besar | Tidak
-
-<details>
-<summary>Pembahasan</summary>
-
-1. B/1 · Area harus bisa dibuktikan sebelum diurutkan.
-2. B/2 · Status kunjungan telah berubah.
-3. A/2 · Seluruh area harus memenuhi syarat yang telah dipilih.
-4. C/3 · Bentuk saja tidak menentukan mutu hasil.
-5. C/3 · Salah satu pembentuk sudah tidak tersedia ketika yang lain lahir.
-
-</details>
-
+Jangan menyimpulkan OB selalu lebih kuat daripada FVG. Kualitas ditentukan oleh alasan dan data yang dibuktikan pada skala yang sama.

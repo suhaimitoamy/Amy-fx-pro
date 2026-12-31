@@ -1,76 +1,42 @@
-# Bab 14 · Market Structure Shift dan Change of Character
-<!-- mss-choch@1 -->
-> Temukan acuan yang benar-benar menopang arah sebelumnya, lalu nilai bukti ketika harga mematahkannya dari arah berlawanan.
+# Bab 14 · Market Structure Shift (MSS) dan Change of Character (CHoCH)
+<!-- mss-choch@3 -->
+<!-- materi-saja -->
+> Mendeteksi perubahan struktur sejak bukti lokal tersedia, tanpa menyamakannya dengan pembalikan utama.
 
-## Ketika arah lama tidak lagi utuh
+Berbeda dari BOS yang menembus struktur searah, Change of Character (CHoCH) menunjukkan penembusan pertama yang melawan struktur sebelumnya. Market Structure Shift (MSS) dalam model Academy membutuhkan penembusan lawan arah terhadap swing yang benar-benar menopang struktur, disertai dorongan yang cukup kuat atau displacement. Istilah ini dapat digunakan berbeda di berbagai materi, sehingga kita menggunakan kriteria yang konsisten.
 
-Pada Bab 13 kita mengamati harga menembus puncak lama searah tren naik. Sekarang kita balik pertanyaannya: jika harga turun, level mana yang membuat struktur naik itu tidak lagi utuh?
+## 14.1 Perubahan dari Bullish ke Bearish
 
-Contoh ilustrasi: harga emas membentuk low 2420, high 2435, low 2428, lalu close 2440 yang melampaui 2435. Dorongan dari 2428 menghasilkan penembusan ke atas. Dalam skala ini, 2428 menjadi protected low. Harga kemudian membuat high terkonfirmasi 2444 dan berbalik.
+Struktur bullish memiliki protected low. Jika harga menutup di bawah protected low yang telah menghasilkan kelanjutan naik, struktur tersebut tidak lagi utuh. Sebelum close-break terjadi, tusukan wick belum cukup.
 
-!chart 2437/2444/2435/2441 2441/2443/2433/2436 2436/2437/2429/2431 2431/2434/2426/2430 2430/2431/2423/2425
+!illustration l2-shift-bear-m5
 
-Lihat candle keempat: low menembus 2428, tetapi close 2430 masih di atasnya. Kita belum mencatat close-break turun. Candle kelima menutup 2425 setelah close sebelumnya 2430. Arah gerak yang baru mematahkan acuan penting dari arah berlawanan. Inilah kandidat **Market Structure Shift (MSS) bearish** menurut pembacaan struktur close.
+Pada M5 historis 30 Desember, low 3540,145 mendahului dorongan yang menembus high lokal 3551,085. Pada 23.35 harga sempat menembus low itu melalui wick, tetapi candle menutup kembali di atasnya. Candle 23.45 kemudian tutup pukul 23.50 pada 3539,504. Ini bukti close-break lawan arah terhadap acuan M5. Body candle penembus kecil sehingga kualitas displacement masih perlu dinilai; jangan memaksakan label MSS kuat.
 
-**Change of Character (CHoCH)** berarti karakter arah mulai berubah. Dalam banyak materi, CHoCH digunakan untuk penembusan lawan arah pertama dan MSS untuk shift yang lebih meyakinkan. Materi lain memakai istilah itu hampir bergantian. Agar tidak rancu, kita akan menyebut bukti yang ada: apakah baru close-break lawan arah, apakah ada displacement yang kuat, apakah terjadi pada titik penting, dan apa kelanjutannya. Nama label saja bukan bukti pembalikan.
+!illustration l2-shift-bear-m15
 
-Pada definisi eksekusi khusus yang menggunakan MSS dengan displacement, close lawan arah belum cukup. Kualitas candle perlu diperiksa pada Bab 16. Jangan samakan label struktur yang sudah berubah dengan setup yang seluruh persyaratannya lulus.
+M15 belum memberikan close-break pada 23.50. Candle M15 mulai 23.45 baru selesai pada 00.00 dengan close 3537,700. Jadi M5 sudah menunjukkan perubahan lokal sepuluh menit lebih awal. Tidak perlu menunggu H4 berbalik untuk mencatat perubahan M5 yang sah.
 
-## Cermin pada struktur turun
+## 14.2 Perubahan dari Bearish ke Bullish
 
-Pada arah bearish, cari lower high yang menghasilkan lower low sebelum dipatahkan oleh close ke atas. Misalnya high lama 2478, low 2467, lower high 2474. Kemudian harga turun sampai 2463 sebelum ada close naik melewati 2474. Setelah penembusan tersebut, high 2474 telah kehilangan perannya dalam struktur turun yang dibaca.
+Cerminkan logikanya pada struktur turun. Pilih acuan sesuai skala. Protected high harus sudah menghasilkan kelanjutan turun lewat close di bawah low relevan (Bab 10). LH terkonfirmasi yang belum memenuhi bukti protected high tetap boleh dipakai untuk mencatat close-break swing internal atau calon pergeseran, tetapi belum cukup untuk menyebut MSS terkonfirmasi pada skala protected swing.
 
-Kalau urutan justru berhenti di low 2467 (sama dengan low lama), belum ada lower low yang membuktikan lower high tersebut menghasilkan kelanjutan. Bisa tetap ada penembusan lawan arah lokal, tetapi persyaratan model konfirmasi yang lebih ketat belum lengkap. Hal ini penting ketika membaca hasil Mapping: mesin konfirmasi eksekusi tertentu meminta lower high yang benar-benar telah menghasilkan lower low **sebelum** candle penembus.
+!illustration l2-shift-bull
 
-Satu candle juga bisa memiliki low di bawah dasar lama dan close di atas lower high. Dari OHLC saja kita tidak mengetahui apakah low terjadi sebelum harga menembus high atau sesudahnya. Jangan menggunakan low pada candle penembus untuk mengisi urutan historis yang seharusnya telah selesai sebelumnya.
+Pada M5 tanggal 31 Desember, high lokal 3520,027 pada 01.30 mendahului low baru 3513,574 pada 01.50. Candle 02.15 menutup di 3520,358, sedikit di atas acuan tersebut. Perubahan internal telah dapat dicatat pada pukul 02.20. Dorongan itu lemah, sehingga tidak otomatis memenuhi kualitas displacement.
 
-## Pergantian struktur bukan kepastian reversal
+High 3522,697 milik candle 01.05 baru menjadi Swing High terkonfirmasi pukul 01.15. Low 01.50 menyapu low 01.00 (3515,776), tetapi close terendah 3515,796 masih di atasnya. Jadi 3522,697 adalah acuan swing yang lebih luas, bukan protected high yang terbukti menurut Bab 10. Close 3520,358 belum melewati kedua batas sekaligus.
 
-Bayangkan terjadi MSS turun pada M5 tetapi H4 masih naik dan protected low H4 jauh di bawah harga saat ini. Yang sudah berubah ialah struktur lokal M5, bukan keseluruhan H4. Harga dapat sekadar berkoreksi, gagal meneruskan penurunan, atau memang membalik arah luas. Kita memperbarui narasi saat bukti baru tersedia.
+## 14.3 MSS, Displacement dan Waktu Konfirmasi
 
-Setelah break pertama, pantulan yang membentuk LH dan penembusan low baru memberi dukungan tambahan untuk struktur bearish. Dalam cermin bullish, cari HL lalu penetrasi high baru. Tidak perlu membayangkan kedua langkah telah terjadi jika chart berhenti pada break pertama.
+Displacement merupakan dorongan tegas yang biasanya terlihat dari body besar relatif terhadap candle sebelumnya dan close yang mendekati ujung arah gerak.
 
-## Praktik · Dua rekaman yang hampir sama
+!illustration l2-shift-strength
 
-Pada kedua rekaman M5, high lama 2468, low lama 2462, lower high terkonfirmasi 2466,50. Sebelum candle terakhir, close 2465,80.
+Candle 02.25 menutup pada 3523,163 di atas 3522,697 dengan body 2,721, sekitar 72,8% dari range, dan close tepat di high. Rata-rata sederhana 14 true range sebelumnya (SMA TR14) sekitar 2,401; ATR14 Wilder dengan seed historis terbatas sekitar 2,989. Ketiga syarat kualitas dorongan terpenuhi pada kedua metode. Pada 02.30 WITA sudah ada close-break kuat atas swing M5 3522,697, tetapi bukan MSS terhadap protected high yang belum terbukti. Jangan menunda pencatatan break lokal hingga dorongan 02.40. Status ini khusus M5 dan bisa gagal.
 
-| Bukti | A | B |
-|---|---:|---:|
-| Low terendah setelah LH sebelum candle terakhir | 2461,70 | 2462,00 |
-| Low candle terakhir | 2461,50 | 2461,50 |
-| Close terakhir | 2466,65 | 2466,65 |
+Penembusan acuan lokal dapat muncul sebelum struktur besar berubah. Jika candle pertama sudah menembus protected swing yang tepat serta memenuhi syarat displacement model, catat MSS pada penutupan candle tersebut. Jika acuan baru berupa swing terkonfirmasi, catat close-break swing dan kualitasnya tanpa menaikkan status. Jangan menunggu terbentuknya rangkaian LH–LL atau HH–HL berikutnya dan kemudian memindahkan waktu MSS ke tempat yang lebih lambat.
 
-1. Acuan high yang dipatahkan oleh close terakhir? | 2462 | 2466,50 | 2468
-2. Rekaman mana menunjukkan LL yang sudah ada sebelum candle penembus? | A | Keduanya | B
-3. Apakah low 2461,50 pada candle terakhir membuktikan LL di B sudah ada sebelumnya? | Ya, karena close bullish | Ya, karena di bawah 2462 | Tidak, terjadi dalam candle penembus
-4. Apakah displacement, lokasi POI dan perubahan H4 sudah terbukti dari tabel? | Ya hanya POI | Ya semuanya | Tidak
+Jika penembusan pertama hanya tipis, catat perubahan struktur lokal atau CHoCH berdasarkan bukti yang tersedia. Dorongan berikutnya dapat memberi dukungan tambahan, tetapi tidak mengubah kualitas candle penembus yang lama secara retroaktif.
 
-<details>
-<summary>Telusuri urutan, bukan hasil akhirnya</summary>
-
-1. B · Close sebelumnya 2465,80 berada di bawah LH 2466,50, close terakhir di atas.
-2. A · 2461,70 di bawah low lama; B hanya menyamai 2462.
-3. C · Tabel tidak membuktikan urutan intrabar atau bahwa low sudah teramati sebelum candle penembus.
-4. C · Tabel tidak berisi OHLC lengkap, ukuran gerak relatif, POI atau konteks H4.
-
-</details>
-
-## Uji paham
-
-1. Struktur naik menutup di bawah protected low. Apa bukti pertama yang kita punya? | Reversal semua timeframe | BOS bullish | Perubahan lawan arah pada skala itu
-2. Struktur naik memiliki low 102 yang menghasilkan break high. Candle berikutnya low 101, close 103. Apakah close-break low 102 terjadi? | Tidak | Ya | Pasti MSS berkualitas
-3. Pada struktur turun, level lawan arah yang biasanya diperiksa? | Low paling rendah | Harga pembukaan D1 | Lower high yang menopang penurunan
-4. MSS naik M5 muncul saat H4 turun. Apa kesimpulan akurat? | M5 tidak sah karena H4 turun | Struktur kecil berubah; H4 belum otomatis berubah | H4 pasti bullish
-5. Model konfirmasi meminta displacement, tetapi OHLC hanya close sedikit di atas acuan. Apa yang masih harus dinilai? | Sesi hari kemarin saja | Kekuatan dorongan | Jumlah warna chart
-
-<details>
-<summary>Pembahasan pergeseran karakter</summary>
-
-1. C/1 · Skala yang dirujuk telah mengalami break arah lawan, tidak menjamin reversal luas.
-2. A/1 · Sumbu melewati acuan, penutupan tetap di atas.
-3. C/2 · Protected high adalah acuan sisi atas dalam struktur turun.
-4. B/3 · Konflik skala perlu dicatat secara terpisah.
-5. B/1 · Close-break dan kualitas displacement adalah dua pemeriksaan berbeda.
-
-</details>
-
+MSS yang sah pada sebuah timeframe tetap bukan jaminan reversal pada semua timeframe. Bab berikutnya memperjelas bukti penembusan, kemudian Bab 16 membahas cara menilai displacement.

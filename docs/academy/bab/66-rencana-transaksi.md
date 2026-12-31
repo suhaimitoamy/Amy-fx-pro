@@ -1,80 +1,96 @@
-# Bab 66 · Trading plan lengkap, termasuk keputusan menunggu
-<!-- rencana-transaksi@1 -->
-> Susun satu tiket demo yang memuat bukti, entry, invalidasi, target, biaya, volume, kondisi pembatalan dan aturan pengelolaan.
+# Bab 66 · Trading Plan Lengkap dan Keputusan Menunggu
+<!-- rencana-transaksi@4 -->
+<!-- evaluasi-level -->
+> Menyatukan konteks, area, bukti, risiko, syarat pembatalan, dan evaluasi.
 
-## Bukan sekadar angka BUY atau SELL
+Trading plan membantu kita membuat keputusan yang bisa diperiksa kembali. Ia bukan daftar angka beli/jual tanpa alasan. Pada bab ini semua rencana adalah latihan demo, bukan rekomendasi transaksi nyata.
 
-Sebuah rencana yang dapat diuji oleh orang lain harus menjelaskan mengapa suatu area muncul, kapan bukti tersedia dan apa yang dilakukan bila harga tidak mengikuti skenario. Kita akan merakit keterampilan sebelumnya menjadi satu tiket contoh. Seluruh harga, waktu, spesifikasi dan jumlah risiko berikut simulasi latihan, bukan rekomendasi transaksi langsung.
+## 66.1 Susun bukti terlebih dahulu
 
-Pada pukul 17.15 WITA, H4 dan H1 bullish terkonfirmasi. Range M15 2410–2430, EQ 2420. Harga sedang turun dari 2420 ke area calon POI BUY 2415,20–2416,00. BSL 2420,50 dan ERL high 2430 masih fresh; abaikan level yang sudah dilewati. POI telah diverifikasi sebagai kotak searah dan tersedia.
+!illustration l8-plan-trigger
 
-Pada M5, sentuhan pertama mulai 17.20 selesai 17.25 dengan low 2415,80. Lower high 2416,40 terkonfirmasi pada 17.40 dan lower low 2415,50 terbentuk sebelum candle penembus; terdapat sweep lokal. Candle 17.40–17.45 open 2415,90, high 2416,95, low 2415,80, close 2416,80. ATR sebelum penembus 1,07588. Body 0,90; rentang 1,15; tail atas 0,15. Konvensi M5 pro.521 memenuhi ambang body, proporsi dan tail serta close melewati LH. Status zona belum gugur dan kontak lebih awal.
+Simulasi: H4/H1 bullish terkonfirmasi, range M15 2410–2430 (EQ 2420) dan POI BUY 2415,20–2416,00 tersedia sebelum kontak. Kandidat BSL pertama berada di atas high 2420,50 yang belum dikunjungi dalam premis simulasi; high 2430 merupakan ERL lebih jauh.
 
-!chart 2418.8/2419/2415.8/2416.15 2416.15/2416.25/2415.7/2416.15 2416.15/2416.4/2416/2416.2 2416.2/2416.3/2415.5/2415.9 2415.9/2416.95/2415.8/2416.8
+M5 candle 17.20 menyentuh POI. LH 2416,40 pada 17.30 terkonfirmasi pukul 17.40. Candle 17.35 membuat low 2415,50 melewati low sebelumnya 2415,70 dan menutup 2415,90 kembali di atas acuan itu. Candle 17.40 selesai 17.45, close 2416,80 melewati LH.
 
-Buffer simulasi mengikuti 30% ATR dengan minimum 0,40, jadi SL = 2415,50 − 0,40 = 2415,10. TP1 pertama 2420,50, TP2 kandidat utama 2430. Gunakan biaya 0,35 per oz yang belum tercermin harga referensi, akun USD, kontrak 100 oz/lot, minimum/step 0,01. Model yang sedang diuji memakai retracement 50% body (yang digunakan planEntry ICT pro.521), bukan mengejar close.
+Body 0,90, rentang 1,15, sumbu atas 0,15. Dengan ATR sebelum break 1,07588 sebagai angka ilustrasi, rule Bab 62 dipenuhi dalam simulasi. Low asal sudah diketahui dan terkonfirmasi setelah candle kanan selesai. Tetap cek semua premis lain.
 
-Mid body = (2415,90 + 2416,80) ÷2 = 2416,35. Pada harga tunggu:
-- Risiko bersih = 2416,35−2415,10+0,35=1,60 USD/oz.
-- Reward net ke TP1 = 2420,50−2416,35−0,35=3,80 USD/oz.
-- RR bersih = 3,80÷1,60=2,375R.
+## 66.2 Hitung risiko, bukan keuntungan yang dijanjikan
 
-Anggaran risiko contoh $16 memberi kapasitas 10 oz = 0,10 lot, estimasi risiko $16. Ini sesuai angka latihan saja; margin harus diperiksa terpisah, demikian juga risiko terbuka dan batas harian. Karena ada dua target, model pengelolaan contoh membagi 50/50 jika step sah, menghitung BE net sisa, dan trailing berdasarkan bukti baru.
+!illustration l8-plan-price
 
-## Tiket yang mesti disimpan sebelum lanjut replay
+Model contoh memakai retracement 50% body, dari open 2415,90 ke close 2416,80. Harga tunggu 2416,35. Dengan buffer contoh 0,40 di bawah origin 2415,50, stop rencana 2415,10. Target pertama memakai acuan 2420,50; chart eksekusi tidak menampilkan high konteks tersebut.
 
-| Kolom | Nilai / catatan |
+Biaya referensi 0,35 USD per oz, yang belum tercermin dalam angka harga. Risiko estimasi 2416,35−2415,10+0,35 = 1,60 USD/oz; reward ke TP1 2420,50−2416,35−0,35 = 3,80 USD/oz. RR net 2,375R.
+
+Andaikan risiko maksimum simulasi $16 dan kontrak 100 oz/lot, maka volume mentah 16÷1,60 = 10 oz atau 0,10 lot dengan step 0,01. Ini hanya hitungan latihan. Spesifikasi akun, margin, biaya, risiko terbuka, batas harian dan kondisi pasar harus diperiksa. Stop aktual dapat terisi dengan harga berbeda.
+
+| Catatan saat 17.45 | Nilai simulasi |
 |---|---|
-| Waktu bukti | 17.45; semua sumber candle sudah tertutup |
-| Konteks | H4/H1 bullish, M15 range 2410–2430 |
-| POI | 2415,20–2416,00 BUY, tersedia sebelum kontak |
-| Pemicu | LH 2416,40, close-break & displacement setelah touch |
-| Entry tunggu | 2416,35, metode 50% body |
-| Stop/TP | 2415,10; TP1 2420,50; TP2 2430 |
-| Estimasi RR/volume | 2,375 net, 0,10 lot jika memenuhi batas |
-| Kondisi lain | Data, market, kalender, spread, risiko harian harus lulus |
-| Status | Menunggu, belum fill |
+| Konteks | H4/H1 bullish; range M15 2410–2430 |
+| POI | 2415,20–2416,00 |
+| Bukti | LH 2416,40; kontak lebih dahulu; close-break |
+| Entry tunggu | 2416,35 (50% body) |
+| Stop / TP1 / TP2 | 2415,10 / 2420,50 / 2430 |
+| Risiko | Estimasi $16; 0,10 lot bila syarat akun lulus |
+| Status | Menunggu; belum fill |
 
-Periksa kembali harga bila benar-benar terisi, biaya/pemicu order menurut broker, dan posisi eksekusi. Jika TP1 lebih dahulu tercapai tanpa harga entry dikunjungi, tiket missed. Jika POI atau struktur yang menopang rencana batal, status invalidated. Simulasi perangkat lunak mempunyai aturan kadaluarsa/pending yang dapat diperiksa sebelum uji. Jangan menghidupkan ulang tiket tanpa penilaian baru. Jika entry dan stop/target tercapai dalam satu candle tanpa urutan, catat ambigu dan gunakan aturan konservatif yang ditetapkan di muka.
+Catat waktu berakhir, kondisi pembatalan, dan aturan pengelolaan sebelum melanjutkan replay. Jika volume minimum melebihi batas risiko, tidak ada transaksi. Bila rencana sebelumnya layak dan target pertama lebih dahulu dicapai tanpa entry, catat missed. Rencana kedaluwarsa dicatat batal, dan rencana yang tidak memenuhi syarat awal dicatat ditolak. Jika premis gagal tanpa posisi terisi, catat batal. Saat posisi benar-benar terisi, gunakan biaya/fill aktual dan aturan pengelolaan yang telah ditetapkan.
 
-## Praktik · Uji tiket sebelum harga bergerak lagi
+## 66.3 Rencana yang benar bisa hanya menunggu
 
-Gunakan angka simulasi di atas.
+!illustration l8-plan-no-trade
 
-1. Volume mentah dari anggaran 16 dan risiko net 1,60/oz? | 1 oz | 10 oz | 16 oz
-2. Volume dalam lot? | 0,10 lot | 0,01 lot | 1 lot
-3. Jika harga 2420,50 tercapai saat low masih 2416,50, apakah entry 2416,35 tersentuh? | Ya | Tidak bisa karena harga tinggi | Tidak
-4. Dengan target tercapai lebih dulu, status menurut model? | Win | Missed | Stop out
-5. Jika kalender belum terverifikasi pada waktu keputusan, apa yang dilakukan? | Gunakan lot lebih besar | Abaikan | Tunda risiko baru sesuai aturan
+Pada snapshot historis 03.15, close M15 3533,593 telah melewati high acuan 3529,695 dengan dorongan kuat. Namun high terbaru 3534,032 masih calon karena candle kanan belum selesai; konteks besar bearish sebelumnya belum otomatis berubah. Untuk model ketat yang membutuhkan range lokal terkonfirmasi dan keselarasan, catatan saat itu adalah: perubahan M15 terlihat, tunggu batas baru dan penilaian konteks. Jangan mengisi entry, SL, TP atau volume dengan angka rekaan.
+
+Level selanjutnya melatih proses mapping dan pencatatan tanpa tanda jawaban pada chart. Tujuannya bukan banyak transaksi, melainkan keputusan yang mengikuti bukti.
+
+## Praktik · Evaluasi Level 8
+
+Gunakan chart dan teks yang ditampilkan. Semua data historis hanya sampai snapshot yang diberikan; simulasi diberi label. Abaikan informasi setelah waktu tersebut.
+
+1. Panel A H1 tutup 01.00, panel B M5 tutup 01.15. X level low H1 dan Y high kecil M5. Bolehkah Y digunakan untuk langsung mengganti range H1? | Ya karena lebih baru | Ya jika harga dekat | Tidak, perannya berbeda
+2. Area X 100–104. Low A 105, B 104, C 104,4. Candle mana yang pertama kontak? | Candle A | Candle C | Candle B
+3. Level X 3517,721. Candle terakhir high 3518,856, close 3517,516. Peristiwa? | Sweep atas, belum close-break | Close tepat pada garis | Break bullish dengan close
+4. Acuan X 3517,721 dan Y 3520,027. Close terbaru 3519,869. Kesimpulan? | X sudah ditembus dengan close, Y belum | Y sudah terlampaui dengan close | X belum terlampaui
+5. Pemicu BUY 110. Candle O 109, H 111,4, L 108,8, C 111, ATR sebelum candle 2, kontak terdahulu tersedia. Body/range minimal 60%, tail atas maksimal 25%, body minimal 0,7 ATR. Apakah candle memenuhi kualitas dan close-break tersebut? | Tidak karena tail >25% | Ya, untuk syarat yang disebut | Tidak karena close di bawah 110
+6. Pada 02.45, M5 close 3528,537 di atas X 3523,564. M15 close sama di bawah Y 3529,695. Model meminta konfirmasi M15. Keputusan? | Belum memenuhi close-break M15 | Hapus Y karena M5 naik | Konfirmasi M15 sudah lengkap
+7. Candle penembus open 3522,805 dan close 3528,537. Jika metode 50% body, harga referensi? | 3525,671 | 3524,2565 | 3528,537
+8. Entry referensi 100, stop 97, target 105, biaya tambahan 0,25/unit. RR net kira-kira? | 1,67 | 1,46 | 2,56
+9. Rencana BUY layak dengan harga tunggu 120, target 126. Low setiap candle sejak rencana di atas 120, high terakhir 126. Jika aturan membatalkan saat target dicapai lebih dulu, status? | Stop loss | Profit pasti | Missed tanpa fill
+10. Snapshot M15 03.15: X high 3534,032 dari candle terakhir. Model butuh swing high tiga candle. Status X? | Sudah terkonfirmasi karena close tinggi | Masih calon; tunggu candle kanan selesai | Pasti menjadi protected high mayor
 
 <details>
-<summary>Pembahasan tiket</summary>
+<summary>Pembahasan latihan</summary>
 
-1. B · 16÷1,60=10 oz.
-2. A · 10÷100=0,10 lot.
-3. C · Low 2416,50 masih di atas harga entry.
-4. B · Target sudah tercapai tanpa fill.
-5. C · Kelayakan harga tidak menggantikan kesiapan data/kalender.
+1. C · M5 dan H1 memiliki tugas serta batas berbeda.
+2. C · Low B sama dengan tepi 104, termasuk sentuhan.
+3. A · Wick melewati X, tetapi close kembali di bawahnya.
+4. A · Close di atas X, namun masih di bawah Y.
+5. B · Body 2 ≥1,4; body/range 76,92%; tail 15,38%; close di atas pemicu. Syarat lain suatu tiket masih harus diperiksa.
+6. A · Close M5 tidak menggantikan konfirmasi M15.
+7. A · (3522,805+3528,537)÷2=3525,671.
+8. B · (5−0,25)÷(3+0,25)≈1,46.
+9. C · Target tercapai tanpa harga tunggu disentuh.
+10. B · Candle kanan belum tersedia pada snapshot.
 
 </details>
 
 ## Uji paham
 
-1. Apakah close konfirmasi berarti order sudah terisi saat menggunakan retracement? | Ya | Ya bila area fresh | Tidak
-2. Apa yang harus disimpan sebelum melihat hasil? | Bukti, harga dan syarat keputusan | Hanya foto hasil akhir | Hanya TP
-3. Jika biaya sudah tercakup dalam fill aktual, formula biaya tambahan harus? | Masukkan hanya biaya yang belum tercermin | Tambahkan spread lagi | Selalu nol
-4. Saat risiko dengan lot minimum melebihi anggaran, status? | Geser stop secara acak | No trade | Pasti entry
-5. Jika rencana belum terisi tetapi invalidated, apakah mencatat loss stop pada statistik boleh? | Ya untuk memperbesar sampel | Tidak, bukan posisi terbuka | Ya
+1. POI lengkap 10.15; candle kontak mulai 10.15 dan selesai 10.20. Kapan bukti candle-closed tersedia? | 10.15 | 10.20 | 10.10
+2. Dalam model konfirmasi bullish, LH yang kemudian mendahului LL dan terkonfirmasi sebelum break berfungsi sebagai? | Target mayor H4 pasti | SL selalu tepat di LH | Calon garis pemicu naik
+3. Candle penembus gagal kriteria displacement lalu candle berikutnya kuat dan sudah berada di luar. Bolehkah keduanya disebut satu candle break-displacement? | Ya bila harga akhirnya naik | Ya tanpa aturan tambahan | Tidak, catat dua peristiwa
+4. Jika FVG baru lengkap pukul 12.20, bolehkah dipakai untuk mengklaim fill pukul 12.15? | Tidak, area belum tersedia | Ya jika zona tampak cocok | Ya selama target tercapai
+5. Risiko dengan lot minimum sudah melebihi anggaran contoh. Keputusan yang sesuai? | Geser stop sembarangan | Tidak entry | Abaikan biaya
 
 <details>
 <summary>Pembahasan</summary>
 
-1. C/1 · Entry tunggu butuh bukti kontak/fill.
-2. A/2 · Catatan awal penting supaya uji tidak melihat masa depan.
-3. A/2 · Jangan menghitung friksi dua kali.
-4. B/2 · Jaga batas risiko.
-5. B/2 · Pisahkan peluang yang batal dari transaksi benar-benar terisi.
+1. B/1 · Penutupan M5 berlangsung 10.20.
+2. C/1 · Pemicu struktur lokal berbeda dari origin invalidasi serta high mayor.
+3. C/1 · Jangan memundurkan waktu displacement yang baru.
+4. A/1 · Tidak boleh mengklaim eksekusi pada area yang belum diketahui.
+5. B/2 · Pengukuran risiko tidak boleh dipaksa.
 
 </details>
-
-Kamu sekarang tahu bagaimana membuat rencana demo lengkap, termasuk alasan tidak melakukan transaksi. Level berikutnya menguji apakah kamu dapat membuatnya pada chart yang belum diberi tanda.

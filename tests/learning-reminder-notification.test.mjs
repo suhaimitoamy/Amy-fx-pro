@@ -102,7 +102,7 @@ test('AmyLearningReminder JS module handles configuration, recording, and notifi
   // Test notification format (WITA label suppressed per user constraint)
   const notif = reminder.formatNotification();
   assert.match(notif.title, /Waktunya Tingkatkan Skill Trading-mu!/);
-  assert.match(notif.message, /Bab 09 · .*swing/);
+  assert.match(notif.message, /Bab 09 · .*swing/i);
   assert.doesNotMatch(notif.message, /WITA/);
   assert.equal(notif.url, 'https://appassets.androidplatform.net/assets/apps/academy/belajar/index.html#bab/swing/0');
 
@@ -199,7 +199,7 @@ test('Learning notification updates with newest studied lesson (recordLesson, ac
     'Bab 24'
   );
   const cfg = ctx.AmyLearningReminder.getConfig();
-  assert.match(cfg.lastTitle, /Bab 09 · .*swing/);
+  assert.match(cfg.lastTitle, /Bab 09 · .*swing/i);
   assert.match(cfg.lastUrl, /#bab\/swing\/0/);
 
   // 2. Main Academy app must sync studied chapter and refresh active notification in MainActivity/Worker

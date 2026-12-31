@@ -1,64 +1,38 @@
-# Bab 77 · Funded account dan prop firm
-<!-- akun-funded@1 -->
-> Pahami evaluasi, biaya dan batas rugi menurut kontrak; bedakan nominal akun dari dana pribadi atau jaminan keuntungan.
+# Bab 77 · Funded Account dan Prop Firm
+<!-- akun-funded@3 -->
+<!-- materi-saja -->
+> Memahami perbedaan nominal akun, biaya, aturan evaluasi, dan ruang risiko yang sebenarnya.
 
-## Kenapa akun terlihat besar tetapi ruang risiko kecil?
+Sebagian program proprietary trading (*prop firm*) menawarkan evaluasi dengan akun simulasi dan aturan tertentu. Setelah syarat terpenuhi, peserta mungkin mendapatkan akses program berikutnya atau pembayaran sesuai kontrak. Jenis akun dan ketentuan berbeda-beda; nominal di layar tidak otomatis menjadi uang milik peserta.
 
-Kamu mungkin melihat tawaran akun nominal $50.000. Jangan langsung berpikir bahwa $50.000 sudah menjadi milikmu, atau bahwa kamu bisa membuka risiko sesuai nominal itu tanpa batasan. Dalam banyak program retail **prop firm** atau evaluasi, trader membayar biaya untuk mengikuti aturan simulasi/evaluasi dan mungkin memperoleh akses akun sesuai syarat setelahnya. Struktur akun (simulasi, real, pembayaran berbasis hasil) bergantung pada penyedia dan kontrak. Jangan menganggap semua perusahaan memberi akses uang riil atau semua pihak diatur dengan cara yang sama.
+Periksa dokumen resmi penyedia yang berlaku saat keputusan dibuat. Pastikan jenis akun, biaya awal, syarat refund, batas rugi, aturan berita/overnight, ketentuan strategi, dan pembayaran dapat dipahami. Regulator Belgia FSMA mengingatkan bahwa sejumlah program prop trading ritel dapat mengenakan biaya evaluasi dan melibatkan transaksi simulasi. Peringatan itu bukan kesimpulan legalitas semua program di Indonesia.
 
-Sebelum mempertimbangkan program seperti itu, periksa dokumen resmi yang berlaku saat itu. Program dapat mengubah aturan biaya, target, batas loss, jenis akun, instrumen yang diizinkan, aturan berita/overnight, syarat konsistensi, dan pencairan. Contoh dokumen aturan publik: [FTMO Trading Objectives](https://ftmo.com/en/trading-objectives/). Baca dari penyedia yang bersangkutan, bukan ringkasan video lama. Jika menyangkut legalitas di yurisdiksimu, periksa otoritas yang relevan dan syarat sebenarnya. Tidak ada jaminan program menyetujui payout, bertahan, atau cocok dengan tradingmu.
+## 77.1 Lantai kerugian statis
 
-## Batas harian dan batas keseluruhan
+!illustration l10-funded
 
-Misalkan program **fiktif** menawarkan akun nominal $50.000, batas total loss statis $5.000 dan batas harian $2.500. Ini bukan syarat perusahaan tertentu. Dengan asumsi batas statis dihitung dari nominal awal, lantai equity total adalah $45.000.
+Gunakan contoh program fiktif. Nominal akun simulasi $50.000 dan batas total loss $5.000 dari nominal awal memberi lantai statis $45.000. Peserta tidak bebas kehilangan seluruh nominal akun. Persyaratan program nyata mungkin memiliki definisi batas berbeda dan dapat memasukkan kerugian mengambang serta biaya.
 
-Jika pada suatu hari equity referensi awal $50.800 dan batas harian dihitung sebagai selisih $2.500 dari referensi hari itu, lantai harian contoh menjadi $48.300. Namun kontrak nyata dapat menghitung dari balance atau equity, memasukkan posisi terbuka, biaya dan profit hari itu, serta reset waktu tertentu. Jangan hanya memakai angka persentase tanpa mengerti acuannya.
+Selain batas total, program dapat menggunakan batas harian yang dihitung dari acuan tertentu dan diperbarui pada waktu menurut kontrak. Pahami apakah acuannya balance, equity, waktu reset, dan rumus untuk posisi terbuka. Jangan menganggap sebuah persentase berlaku pada semua penyedia.
 
-Ada pula batas **trailing drawdown**: lantai bisa ikut naik menurut puncak balance/equity tertentu. Contoh fiktif trailing $3.000 terhadap peak equity. Peak $53.000 membuat lantai $50.000. Jika market berbalik ke $49.900, batas sudah dilampaui, meski nominal awal $50.000. Bentuk trailing lain dapat ditahan pada batas tertentu, atau memakai waktu perhitungan khusus. Selalu baca definisi program.
+## 77.2 Batas harian dan posisi yang masih terbuka
 
-## Hitung risiko dari ruang yang benar-benar tersisa
+!illustration l10-floor
 
-Jika batas harian masih menyediakan $500, batas total yang tersisa $1.200, dan sudah ada posisi terbuka dengan tambahan risiko estimasi $300, ruang konservatif untuk risiko baru terhadap batas terketat sekitar $200 (asumsi basis kalkulasi tidak menghitung risiko itu dua kali). Order dengan risiko $250 tidak cocok meskipun nominal akun $50.000. Stop order dapat mengalami slippage, jadi jangan menghabiskan ruang hingga persis batas kontrak.
+Dalam simulasi, lantai harian $48.300 lebih tinggi daripada lantai total $45.000. Equity kini $49.000, sehingga ruang ke batas terketat adalah $700. Jika posisi yang masih terbuka memiliki estimasi risiko tambahan $400 dari harga kini, ruang estimasi untuk risiko baru tinggal $300 sebelum cadangan biaya dan slippage. Risiko baru $500 tidak cocok.
 
-Periksa juga: biaya evaluasi, aturan pengembalian/refund, syarat payout dan pembagian hasil, aktivitas yang dilarang, waktu rollover/reset, dan apakah strategi scalping XAU/USD yang diuji cocok dengan eksekusi serta batas news. Target profit bukan kewajiban memaksa transaksi harian. Jangan memakai kebutuhan penting atau modal warung untuk biaya evaluasi; buktikan proses pada demo terlebih dahulu.
+Floating loss yang telah masuk ke equity jangan dikurangkan dua kali. Yang harus ditambahkan dalam perencanaan adalah risiko lanjutan posisi dari kondisi sekarang menuju batas atau stop yang direncanakan.
 
-## Praktik · Baca program hipotetis
+## 77.3 Trailing drawdown
 
-Program fiktif nominal $20.000, total loss statis $2.000, batas harian contoh $1.000 dari referensi awal hari equity $20.500. Saat ini equity $20.000.
+!illustration l10-trailing
 
-1. Lantai total statis? | $20.000 | $18.000 | $19.000
-2. Lantai harian menurut definisi soal? | $20.500 | $19.500 | $19.000
-3. Jarak equity $20.000 terhadap lantai harian? | $500 | $1.000 | $2.000
-4. Posisi terbuka punya risiko tambahan $350 (belum tercermin), rencana baru risiko $200. Layak terhadap ruang $500? | Tidak, total $550 | Ya | Ya karena nominal $20.000
-5. Apakah angka soal ini merupakan aturan resmi semua prop firm? | Ya | Ya untuk akun USD | Tidak
+Pada contoh fiktif, lantai total mengikuti peak equity dikurangi $3.000. Ketika peak mencapai $53.000, lantai menjadi $50.000. Equity $49.900 berarti sudah melampaui batas menurut definisi ilustrasi. Nominal akun awal tidak berubah, tetapi lantai berubah.
 
-<details>
-<summary>Pembahasan kontrak fiktif</summary>
+Ada model trailing berbasis balance, equity, acuan akhir hari, atau pembatas kenaikan lantai tertentu. Jangan menyalin rumus ilustrasi ke akun berbayar tanpa memastikan kontraknya.
 
-1. B · 20.000−2.000=18.000.
-2. B · 20.500−1.000=19.500.
-3. A · 20.000−19.500=500.
-4. A · 350+200=550 melebihi ruang contoh, belum termasuk slippage tambahan.
-5. C · Setiap program punya ketentuan masing-masing.
+## 77.4 Baca kontrak sebelum mengeluarkan uang
 
-</details>
+Biaya evaluasi mungkin hilang apabila peserta gagal atau keluar sesuai ketentuan. Pembayaran profit dan keberhasilan evaluasi tidak dijamin. Tidak perlu mengambil evaluasi berbayar hanya karena modal pribadi terbatas; replay dan demo tetap dapat digunakan untuk menguji keterampilan. Biaya kebutuhan penting tidak boleh dipertaruhkan demi mengejar akses funded.
 
-## Uji paham
-
-1. Akun nominal funded berarti modal nominal pasti dimiliki trader? | Tidak | Ya | Ya jika lulus tahap awal
-2. Aturan kerugian dengan trailing floor bergantung pada? | Nama indikator | Definisi puncak dan perubahannya dalam kontrak | Warna candle
-3. Dokumen prop firm berubah, sumber yang paling tepat? | Screenshot lama | Syarat resmi program terbaru | Rumus dari forum
-4. Ruang harian lebih kecil dari ruang total. Perencanaan risiko sebaiknya? | Abaikan batas harian | Pakai seluruh nominal akun | Periksa batas paling ketat dan eksposur
-5. Payout atau kelulusan dijamin jika mengikuti SOP? | Tidak | Ya | Ya bila WR 80%
-
-<details>
-<summary>Pembahasan</summary>
-
-1. A/1 · Nominal akses berbeda dengan kepemilikan dana.
-2. B/2 · Selalu pahami formula acuan spesifik.
-3. B/1 · Program dapat mengubah ketentuan.
-4. C/3 · Batas total dan harian harus dipenuhi bersamaan.
-5. A/1 · Hasil dan pemenuhan kontrak tetap tidak pasti.
-
-</details>
-
+Rujukan edukasi: [FSMA — peringatan program prop trading ritel](https://www.fsma.be/en/warnings/fsma-warns-consumers-against-shadow-investment-game). Sebagai contoh bahwa aturan dapat berbeda antarprogram, lihat dokumen resmi [Trading Objectives](https://ftmo.com/en/trading-objectives/). Ini rujukan untuk belajar membaca definisi kontrak, bukan rekomendasi penyedia atau pembelian.

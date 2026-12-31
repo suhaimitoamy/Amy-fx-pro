@@ -1,88 +1,118 @@
-# Bab 08 · Kerugian yang sanggup kamu batasi di demo
-<!-- risiko-demo@1 -->
-> Nilai risiko satu tiket sebelum dikirim, termasuk pilihan untuk melewatkannya.
+# Bab 08 · Dasar Manajemen Risiko dan Akun Demo
+<!-- risiko-demo@4 -->
+<!-- evaluasi-level -->
+> Memahami batas kerugian, ukuran posisi, risiko gabungan dan tujuan latihan demo.
 
-## Dana bebas dan ruang rugi
+Trading selalu melibatkan kemungkinan memperoleh keuntungan dan mengalami kerugian. Pengetahuan mengenai chart tidak menghilangkan ketidakpastian arah harga. Manajemen risiko diperlukan untuk menentukan seberapa besar konsekuensi yang dapat diterima sebelum suatu keputusan dibuat.
 
-Kamu sudah mengenal layar akun. Sekarang bayangkan dua angka di dua tempat berbeda. Aplikasi menunjukkan dana bebas $76. Di buku latihan kamu menulis, “Untuk percobaan ini saya bersedia kehilangan paling banyak $2 menurut perhitungan awal.”
+## 8.1 Pengertian Risiko Transaksi
 
-Jika broker masih mengizinkan satu transaksi lagi, apakah buku latihanmu otomatis memberi izin? Dana bebas menjawab pertanyaan tentang jaminan. Buku latihanmu menjawab berapa banyak nilai akun yang mau kamu pertaruhkan. Kamu boleh berhenti jauh sebelum ruang jaminan habis.
+Risiko transaksi adalah kemungkinan terjadinya kerugian akibat keputusan membuka posisi.
 
-Angka $2 adalah asumsi untuk latihan, bukan persentase yang dianjurkan bagi semua orang. Kita sengaja menggunakan dana virtual. Tujuan kita kali ini belajar menolak tiket yang tidak cocok, meskipun arah harga tampak menarik.
+Batas risiko yang direncanakan tidak sama dengan margin bebas pada akun. Margin bebas berkaitan dengan dana yang tersedia sebagai jaminan. Batas risiko berkaitan dengan kerugian yang bersedia ditanggung berdasarkan rencana.
 
-## Hitung sebelum menekan tombol
+Oleh karena itu, kemampuan membuka suatu posisi belum tentu berarti posisi tersebut sesuai dengan kemampuan menanggung kerugian.
 
-Ambil contoh BUY demo setara satu oz di 2.400. Menurut rencana latihan, jika harga sampai 2.397, alasan memegang posisi sudah tidak berlaku. Itulah batas untuk menutup melalui Stop Loss. Dari 2.400 ke 2.397 ada jarak $3 per oz. Untuk satu oz, kerugian kotor yang direncanakan adalah $3.
+!illustration margin-vs-risk
 
-Tambahkan estimasi $0,20 untuk seluruh biaya yang belum masuk dalam kedua harga itu. Hasilnya **$3,20**. Kita sudah melewati batas $2 bahkan sebelum memperhitungkan kemungkinan harga melompat.
+## 8.2 Menentukan Risiko Sebelum Transaksi
 
-Kalau ukuran minimum kontrak demo adalah 0,01 lot dan satu lot 100 oz, kamu tidak bisa mengecilkan lagi satu oz tadi. Apa yang bisa dilakukan?
+Perencanaan risiko diawali dengan menentukan kondisi yang membuat alasan memegang posisi tidak berlaku lagi. Kondisi tersebut menjadi dasar penetapan batas keluar, yang dapat dibantu dengan instruksi Stop Loss.
 
-- Menaikkan leverage memang dapat mengurangi margin. Kerugian terencana tetap $3,20.
-- Memindahkan stop ke 2.399 mengecilkan jarak di kertas, tetapi sekarang kamu akan keluar sebelum alasan yang kamu tulis benar-benar diuji.
-- Membiarkan tiket kosong menjaga batasmu. Simpan rencana sebagai pengamatan dan tinjau gerak harga tanpa membuka posisi.
+Jarak antara harga masuk dan harga keluar yang direncanakan kemudian dikaitkan dengan ukuran posisi. Dalam kontrak emas yang menggunakan dolar per troy ounce, risiko kotor sederhana dapat dihitung melalui hubungan berikut.
 
-Di level risiko kita akan belajar mencari ukuran yang sesuai dan menilai letak stop. Untuk sekarang pegang satu urutan. Tentukan kapan alasanmu salah, hitung rugi beserta biaya, baru periksa apakah ukuran yang diizinkan muat.
+**Risiko kotor = Jarak harga × Jumlah troy ounce**
 
-## Mengapa stop saja belum cukup?
+Biaya transaksi yang belum tercermin pada harga masuk dan keluar juga perlu diperhitungkan. Penggunaan harga Bid dan Ask yang sebenarnya sudah mencakup pengaruh kedua sisi harga, sehingga spread tidak boleh dihitung dua kali.
 
-Bayangkan harga terakhir 2.398, lalu harga jual berikutnya yang tersedia 2.395,50. Batas 2.397 terlewati tanpa tersedia pembeli di harga itu untuk transaksimu. Jika BUY ditutup pada 2.395,50, kerugian kotornya $4,50 per oz. Angka pada rencana tidak mengunci harga eksekusi.
+!illustration risk-flow
 
-Bahaya bertambah kalau ada lebih dari satu transaksi. Dua tiket emas masing-masing berisiko $1,50 bisa merugi bersama. Walaupun masing-masing lebih kecil dari $2, keduanya sudah mempertaruhkan $3. Pesanan yang masih menunggu dan dapat aktif bersamaan juga perlu masuk pemeriksaan.
+!illustration risk-position-size
 
-Kerugian di akun nyata bisa berlangsung cepat. Dana yang dibutuhkan untuk makan, sewa atau membayar utang tidak cocok dipakai untuk belajar menanggung risiko. Jika belum jelas siapa yang menyediakan produk, bagaimana perlindungan akun bekerja atau apakah kamu sedang masuk ke demo, hentikan di simulasi.
+Apabila ukuran transaksi minimum membuat risiko terlalu besar dibandingkan batas yang direncanakan, keputusan untuk tidak membuka posisi merupakan bagian dari pengelolaan risiko. Menaikkan leverage tidak mengurangi risiko harga pada ukuran posisi yang sama.
 
-## Selesaikan satu putaran demo
+## 8.3 Batas Rencana dan Risiko Sebenarnya
 
-Mulai dari akun virtual yang ukurannya masuk akal untuk latihan. Periksa jenis akun, ukuran kontrak, langkah lot, spread, jam dan koneksi. Tulis harga masuk, kondisi batal, taksiran rugi dan batas sesi sebelum melihat hasil.
+Stop Loss membantu menentukan batas keluar yang direncanakan. Namun, hasil penutupan tidak selalu sama dengan harga Stop Loss. Ketika harga melompat atau transaksi tidak tersedia pada harga tertentu, posisi dapat ditutup pada harga pelaksanaan yang berbeda.
 
-Jika rencanamu muat, kamu dapat berlatih mengisi formulir demo. Sesudahnya cocokkan tiga angka di riwayat, yaitu volume yang benar-benar terisi, harga pelaksanaan dan biaya. Jika rencana tidak muat, catat alasan melewatkan. Mengamati tanpa transaksi tetap melatih keputusan.
+Akibatnya, kerugian sebenarnya dapat melampaui perkiraan awal.
 
-Ada dua pertanyaan terpisah saat meninjau catatan. “Apakah tadi saya menaati batas?” dan “Bagaimana hasilnya?” Tiket yang kebetulan untung walaupun melewati batas masih merupakan pelanggaran. Akun demo membantu melatih prosedur. Kondisi pengisian dan tekanan emosi pada uang sungguhan bisa berbeda.
+!illustration stop-slippage
 
-## Praktik · Tahan tiket yang tidak muat
+Risiko juga dapat bertambah ketika beberapa posisi dan pending order terbuka atau aktif secara bersamaan.
 
-Simulasi SELL demo 0,02 lot. Kontrak 100 oz per lot. Jual di 2.420, batas beli kembali 2.422. Biaya tambahan untuk seluruh posisi $0,40. Anggaran rugi sesi $5 dan ada risiko posisi lain $1,20 yang dapat terjadi bersama. Anggap stop terisi sesuai rencana untuk perhitungan dasar.
+Penilaian risiko perlu memperhitungkan kemungkinan kerugian gabungan, khususnya jika beberapa posisi bergantung pada pergerakan instrumen yang sama.
 
-1. Berapa oz pada tiket ini? | #oz
-2. Berapa risiko tiket baru saja termasuk biaya? | #USD
-3. Berapa risiko gabungan? | #USD
-4. Apa keputusan atas tiket dengan ukuran yang diajukan? | Kirim karena $4,40 di bawah $5 | Tahan karena melewati batas sesi | Kirim setelah leverage dinaikkan
-5. Harga kemudian turun sesuai dugaan. Bagaimana keputusan awal dinilai? | Berubah menjadi kesalahan | Dihitung sebagai laba demo | Tetap sesuai batas
+!illustration combined-risk
+
+## 8.4 Fungsi Akun Demo dalam Pembelajaran
+
+Akun demo memungkinkan trader berlatih menggunakan dana virtual. Tujuannya meliputi pemahaman prosedur transaksi, pembacaan chart, perhitungan risiko dan evaluasi kedisiplinan.
+
+Ketika hasil latihan ditinjau, terdapat perbedaan antara hasil transaksi dan kualitas keputusan. Keuntungan yang diperoleh dengan melanggar batas risiko tidak membuktikan bahwa prosedur yang digunakan telah benar.
+
+Sebaliknya, suatu keputusan dapat dibuat sesuai rencana tetapi tetap menghasilkan kerugian karena arah harga tidak dapat dipastikan.
+
+!illustration demo-process
+
+Dana untuk kebutuhan hidup, pembayaran utang dan pengeluaran penting tidak seharusnya digunakan untuk belajar menanggung risiko uang sungguhan. Kondisi eksekusi, biaya dan tekanan emosi pada akun real dapat berbeda dari akun demo.
+
+## 8.5 Kesiapan Melanjutkan Level
+
+Fondasi trading meliputi pemahaman harga, kontrak, ukuran posisi, jenis order, candlestick, timeframe, zona waktu dan risiko. Seluruhnya saling berhubungan.
+
+Sebelum melanjutkan ke struktur pasar, pemahaman dasar perlu diperiksa melalui evaluasi Level 1. Evaluasi tersebut menggunakan kasus pembelajaran dan bukan rekomendasi untuk membuka transaksi.
+
+## Praktik · Evaluasi Level 1
+
+### Latihan terapan
+
+Kerjakan soal berikut menggunakan asumsi yang tertulis. Semua angka transaksi adalah simulasi tanpa perubahan harga pelaksanaan, kecuali bila disebutkan. Tidak ada transaksi yang dikirim ke broker.
+
+1. XAU/USD menunjukkan harga emas dalam satuan apa? | Saldo akun | USD per troy ounce | Rupiah per gram
+2. Bid $2.400,00 dan Ask $2.400,30. Berapa spread dalam dolar per oz? | #USD
+3. 0,01 lot pada kontrak 100 oz per lot mewakili berapa oz? | #oz
+4. BUY 1 oz dibuka pada Ask $2.400,30 dan ditutup pada Bid $2.401,00. Berapa hasil kotor tanpa biaya lain? | #USD
+5. Trader ingin membeli pada Ask yang lebih rendah dari Ask sekarang. Jenis pending order mana yang sesuai? | Sell Limit | Buy Limit | Buy Stop
+6. Tiga candle M5 pada soal ini mulai 23.45, 23.50 dan 23.55. Kapan M15 tersebut selesai? | 00.05 tanggal 31 Des | 23.55 tanggal 30 Des | 00.00 tanggal 31 Des
+7. Candle M5 mempunyai Open 3540,493 dan Close 3539,504. Jenis candle apa itu? | Bullish | Doji | Bearish
+8. NY memakai EST. Pukul 17.00 New York menjadi pukul berapa WITA? | 06.00 esok | 17.00 hari yang sama | 05.00 esok
+9. Risiko terencana $3,50 melewati batas latihan $2. Apa tindakan yang sesuai dengan rencana? | Naikkan leverage | Lewatkan transaksi | Perlebar stop
+10. Balance $100, floating loss $5, margin terpakai $24; tanpa kredit atau biaya tambahan. Berapa free margin? | #USD
 
 <details>
-<summary>Buka perhitungan dan keputusan</summary>
+<summary>Pembahasan latihan Level 1</summary>
 
-1. 2 · 0,02 × 100 = 2 oz. Lot kecil tetap bisa mewakili beberapa ounce.
-2. 4.4 · Kenaikan dua dolar merugikan SELL sebesar $2 × 2 oz. Tambahkan biaya $0,40 satu kali untuk seluruh posisi.
-3. 5.6 · Risiko posisi lain belum hilang. Jumlahnya $4,40 + $1,20.
-4. B · Anggaran yang masih tersedia hanya $3,80. Perubahan leverage tidak memperbaiki selisih tersebut.
-5. C · Kamu mengambil keputusan menggunakan informasi saat itu. Tanpa posisi tidak ada laba yang dapat dibukukan.
+1. B · XAU/USD menyatakan nilai emas per troy ounce dalam dolar Amerika Serikat.
+2. 0.3 · Ask dikurangi Bid, yaitu 2400,30 − 2400,00.
+3. 1 · Lot dikalikan ukuran kontrak: 0,01 × 100.
+4. 0.7 · Untuk posisi BUY, harga jual akhir dikurangi harga beli awal; jangan mengurangi spread sekali lagi.
+5. B · Buy Limit menunggu kemungkinan pembelian pada harga yang lebih rendah atau lebih baik.
+6. C · Periode M15 yang mulai 23.45 berlangsung sampai 00.00, dengan perubahan tanggal.
+7. C · Close lebih rendah daripada open, sehingga bearish.
+8. A · EST ke WITA adalah +13 jam. 17.00 + 13 jam = 06.00 keesokan hari.
+9. B · Risiko terencana melampaui batas; leverage tidak mengubah kerugian per unit harga pada volume yang sama.
+10. 71 · Equity 100 − 5 = 95, lalu free margin 95 − 24 = 71.
 
 </details>
 
-## Uji paham
+## Uji paham · Level 1
 
-1. Margin yang diperlukan $8. Risiko yang dihitung $6 dan batasmu $4. Apa kesimpulannya? | Margin cukup untuk menutup rugi | Batas rugi mengikuti margin | Risiko melebihi batas
-2. BUY di 100 ditutup stop di 98 untuk tiga unit. Berapa rugi kotor? | $6 | $3 | $2
-3. Mengapa kerugian nyata dapat melampaui jarak stop? | Margin dilepas saat tutup | Saldo mengganti equity | Harga bisa meloncat
-4. Volume minimum masih membuat risiko terlalu besar. Apa yang menjaga aturan awal? | Dekatkan stop tanpa alasan | Lewatkan tiket | Tambah leverage dulu
-5. Bukti mana lebih baik untuk menilai latihan demo? | Keuntungan terbesar kemarin | Rencana dan riwayat pengisian | Saldo virtual setelah reset
+1. Jika harga emas tidak berubah setelah membuka SELL, mengapa posisi dapat langsung negatif? | Karena penutupan SELL memakai Ask, pembukaannya memakai Bid | Karena candle belum terbentuk | Penyebabnya pasti leverage
+2. Lot tetap sama dan leverage dinaikkan. Dalam model margin sederhana, apa yang berubah? | Stop Loss otomatis mengecil | Kebutuhan margin dapat berkurang, risiko perubahan harga tetap | Jumlah oz bertambah
+3. Harga telah menyentuh pemicu sebuah stop order. Apa yang harus dipahami? | Candle wajib menutup dulu | Harga pelaksanaan dapat berbeda dari pemicu | Selalu terisi persis di harga pemicu
+4. M5 sudah tutup, tetapi M15 yang merangkumnya masih berjalan. Pernyataan yang tepat? | M15 juga pasti tutup | Semua timeframe harus menampilkan warna yang sama | M15 belum memberikan konfirmasi penutupannya sendiri
+5. Mengapa akun demo digunakan dalam pembelajaran? | Untuk menghindari kebutuhan menghitung risiko | Untuk menjamin keuntungan akun real | Untuk melatih prosedur dan disiplin menggunakan dana virtual
 
 <details>
-<summary>Uji alasan di balik angka</summary>
+<summary>Pembahasan kuis Level 1</summary>
 
-1. C/1 · Dana jaminan dan batas rugi mengukur hal berbeda. Risiko $6 tetap lebih besar dari $4.
-2. A/2 · Jarak dua dolar dikalikan tiga unit. Soal meminta rugi kotor tanpa biaya lain.
-3. C/3 · Pemicu dapat terlewati ketika harga berikutnya sudah jauh. Periksa hasil pengisian sebenarnya.
-4. B/2 · Memindahkan batas tanpa bukti mengubah rencana. Kamu juga tidak dapat mengurangi unit dengan menaikkan leverage.
-5. B/4 · Bandingkan apa yang direncanakan sebelum transaksi dengan yang terjadi, termasuk percobaan yang dibatalkan.
+1. A/1 · BUY dan SELL sama-sama dipengaruhi oleh perbedaan harga yang digunakan untuk membuka dan menutup posisi.
+2. B/2 · Untuk ukuran posisi yang tetap, leverage dapat mengubah margin, bukan sensitivitas P/L terhadap harga.
+3. B/2 · Stop order biasa menggunakan pemicu; harga pelaksanaan dapat berbeda karena kondisi pasar dan aturan eksekusi.
+4. C/3 · Setiap timeframe mempunyai batas interval dan penutupan sendiri.
+5. C/4 · Demo membantu melatih prosedur; hasilnya bukan jaminan keberhasilan di akun real.
 
 </details>
 
-Batas salah dalam latihan ini sudah saya berikan. Di level berikutnya kamu mulai menemukan sendiri titik harga yang layak dijadikan acuan, dari tiga candle sederhana.
 
-<details>
-<summary>Catatan untuk peninjau</summary>
-Contoh biaya total untuk seluruh isian. Rujukan publik tentang leverage dan eksekusi stop tercantum dalam AUDIT.md. Episode 16.
-</details>

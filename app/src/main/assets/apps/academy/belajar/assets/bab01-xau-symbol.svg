@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 350" role="img" aria-labelledby="title desc">
+<title id="title">Arti simbol XAU/USD</title><desc id="desc">XAU adalah emas, USD adalah dolar Amerika Serikat. Unit harga ialah dolar per troy ounce, sekitar 31,1 gram.</desc>
+<rect width="600" height="350" rx="20" fill="#101725"/>
+<g font-family="Arial,sans-serif" fill="#f4f5f7" text-anchor="middle">
+<text x="300" y="46" font-size="28" font-weight="700">XAU / USD</text>
+<rect x="24" y="69" width="258" height="194" rx="16" fill="#1b273a" stroke="#b7924d" stroke-width="2"/>
+<rect x="318" y="69" width="258" height="194" rx="16" fill="#1b273a" stroke="#6b91b6" stroke-width="2"/>
+<text x="153" y="103" font-size="26" font-weight="700" fill="#f3d28d">XAU</text>
+<text x="447" y="103" font-size="26" font-weight="700" fill="#b0d7ff">USD</text>
+<g fill="#d7aa50" stroke="#f5dfab" stroke-width="2"><path d="M92 151l22-30h77l22 30z"/><path d="M82 171l22-20h98l22 20z"/><path d="M72 193l22-20h118l22 20z"/></g>
+<rect x="379" y="126" width="136" height="68" rx="9" fill="#316f54" stroke="#96d5b2" stroke-width="3"/>
+<circle cx="447" cy="160" r="23" fill="#1c4c3b" stroke="#96d5b2" stroke-width="2"/>
+<text x="447" y="171" font-size="31" font-weight="700" fill="#b9ead0">$</text>
+<text x="153" y="224" font-size="23" font-weight="700">Emas</text>
+<text x="153" y="249" font-size="18">1 troy ounce ≈ 31,1 g</text>
+<text x="447" y="224" font-size="23" font-weight="700">Dolar AS</text>
+<text x="447" y="249" font-size="18">Satuan nilai harga</text>
+<path d="M153 265v18h147m147-18v18H300v12" stroke="#cbd5e1" stroke-width="2.5" fill="none"/>
+<text x="300" y="327" font-size="23" font-weight="700">Dolar per troy ounce emas</text>
+</g></svg>

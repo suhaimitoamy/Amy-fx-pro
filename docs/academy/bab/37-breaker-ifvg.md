@@ -1,73 +1,34 @@
 # Bab 37 · Breaker Block dan Inversion FVG (IFVG)
-<!-- breaker-ifvg@1 -->
-> Kenali kegagalan area lama dan kondisi yang membuat perubahan fungsi zona layak diamati, bukan otomatis menjadi entry balik.
+<!-- breaker-ifvg@3 -->
+<!-- materi-saja -->
+> Memahami area lama yang gagal dan bagaimana calon fungsi barunya terbentuk.
 
-## Saat kotak lama tidak bertahan
+## 37.1 Ketika OB kehilangan fungsi asal
 
-Kamu menandai sebuah OB bearish 2450–2454 dari dorongan turun yang mematahkan struktur. Harga kemudian naik kembali ke area itu. Jika harga bereaksi turun, area mungkin masih berfungsi sebagai zona reaksi sisi jual. Tetapi bagaimana bila harga justru menutup tegas di atas 2454 dan struktur lokal berubah naik?
+!illustration l5-breaker-real
 
-Area bearish yang gagal menahan kenaikan dapat dipelajari sebagai calon **bullish Breaker Block** bila konteks yang digunakan mendukung perubahan fungsi zona: semula resistance atau area jual potensial, kemudian harga lewat ke atas dan ketika kembali, area yang sama diamati sebagai calon support. Cermin bearish terjadi ketika bullish OB gagal ditembus ke bawah lalu diamati dari sisi bawah.
+Area bullish OB M15 historis 3543,473–3551,210 tersedia pada 23.00 sesuai konvensi Bab 36. Candle 23.30 menutup 3540,747 pada 23.45, sudah di bawah batas bawah OB. Area bullish lama gagal menurut aturan close di luar seluruh zona.
 
-!chart 2448/2452/2447/2450 2450/2455/2449/2454.8 2454.8/2458/2453.5/2457 2457/2457.4/2452/2455
+Candle 23.45 menutup pada 00.00 di 3537,700, juga mematahkan low lokal 3540,145. Zona lama sekarang berada di atas harga. Tetapi pada chart yang berhenti di 00.15, belum ada harga kembali dari bawah ke zona. Kita hanya mencatat kegagalan dan calon perubahan fungsi, bukan mengklaim retest yang belum ada.
 
-Dalam ilustrasi, candle kedua close 2454,80, di atas batas 2454. Candle berikut bergerak lebih jauh di atas. Lalu harga kembali menyentuh 2452. Ini cukup untuk menandai gagasan perubahan fungsi dan melihat reaksi. Apakah merupakan setup breaker yang lengkap? Tergantung model. Referensi ICT tertentu menekankan urutan sweep, kegagalan OB sebelumnya, dan perubahan struktur yang menyertai. Jangan menganggap setiap resistance yang gagal otomatis breaker berkualitas.
+## 37.2 Breaker Block memerlukan kronologi
 
-Jika harga hanya high 2454,20 lalu close 2452 di dalam kotak, kamu tidak memiliki close-break di atas tepi. Status zona asli bisa telah dites, tetapi belum ada bukti pergeseran fungsi berbasis penutupan luar.
+!illustration l5-breaker-stages
 
-## Bagaimana dengan celah yang ditembus?
+Diagram menunjukkan calon bearish **Breaker Block**. Pertama, OB bullish 106–109 diketahui setelah harga menutup 112,5 di atas high lama 112. Dorongan naik membuat high 113. Candle berikutnya memiliki high lebih rendah (112,8), sehingga swing 113 terkonfirmasi. Baru setelah itu wick mencapai 114 tetapi close kembali ke 112: sapuan high lokal yang sudah diketahui.
 
-Pada Bab 35 kita mengenal FVG dari tiga candle dengan celah sumbu. Misalkan FVG bullish 2415–2417. Harga sebelumnya berada di atas celah, lalu kembali turun. Bila hanya low 2414,80 tetapi close 2416,50, harga sudah melewati dasar secara wick. Celah mungkin terisi menurut aturan fill, namun belum ada bukti close di bawah seluruh zona.
+Kemudian harga bergerak melalui batas OB dan origin 106, menutup 105,5. Dalam konteks sweep dan struktur yang berubah, area bullish lama dapat diamati dari bawah sebagai kandidat breaker bearish. Ketika harga kembali dari bawah, retest mencapai 109,1 dan close di dalam zona. Candle selanjutnya menutup turun pada 103,2. Itulah contoh reaksi dari sisi berlawanan, bukan jaminan bahwa gerakan selanjutnya pasti turun.
 
-Jika candle lain menutup di 2414,20, di bawah tepi bawah 2415, dan konteks menunjukkan pergeseran bearish, celah lama dapat menjadi calon **Inversion FVG (IFVG)** bearish, yaitu zona imbalance lama yang sisi reaksinya diperkirakan berbalik setelah gagal bertahan. Ketika harga kemudian naik memeriksa 2415–2417 dari bawah, kita menilai apakah ada reaksi turun. Cermin bullish berlaku pada FVG bearish yang dilewati dan ditutup di atas tepi atasnya.
+Cermin bullish berlaku pada OB bearish lama yang gagal dalam proses pembalikan naik dengan bukti struktur yang relevan. Tidak semua OB yang dilewati menjadi breaker. Dalam model ICT, perhatikan sweep, struktur, dan displacement yang mengubah peran area; bedakan kegagalan kotak dari pola breaker yang lengkap.
 
-!chart 2419/2420/2416/2417.5 2417.5/2418/2413.8/2414.2 2414.2/2416/2413.5/2415 2415/2415.8/2412/2413
+## 37.3 Inversion FVG (IFVG) berasal dari FVG, bukan OB
 
-Ketiganya tidak boleh disamakan:
-- Terisi: harga telah memasuki atau melewati celah sesuai aturan fill.
-- Inversi kandidat: terjadi kegagalan sisi asli yang memenuhi konten model (misalnya close jelas di luar tepi jauh dan struktur mendukung).
-- Reaksi inversi: saat harga kembali dari sisi sebaliknya, ada bukti penolakan yang dapat dinilai.
+!illustration l5-ifvg-real
 
-Tidak semua FVG yang terisi menjadi IFVG. Ini konsep dari perilaku harga, bukan kemampuan membaca order tersembunyi. Di versi aplikasi tertentu, tipe breaker/IFVG mungkin tidak dihasilkan oleh mesin Mapping yang sama; jangan menganggap semua kotak manual berasal dari engine.
+Pada 30 Desember M5, FVG bullish 3525,711–3525,989 terbentuk saat close 21.40. Beberapa jam kemudian candle 00.20 ditutup pada 00.25 di 3522,499, berada di bawah seluruh gap. Ini bukti FVG bullish tidak lagi menahan harga menurut aturan close; dengan perubahan konteks yang mendukung, area lama bisa menjadi calon IFVG bearish.
 
-## Simpan hubungan zona awal dan zona pengganti
+Ketika candle 00.25 naik kembali, high 3527,119 melewati batas atas gap dan close 3525,955 masih di dalamnya. Candle 00.30 menutup sekitar 3528,662 pada 00.35, kembali di atas seluruh gap. Calon inversi bearish tidak menghasilkan penolakan yang bertahan.
 
-Breaker berasal dari OB yang gagal, IFVG berasal dari FVG yang gagal. Catat zona asli, sisi awal, waktu pembentukan, waktu gagal, dan kandidat fungsi barunya. Jangan menampilkan OB lama bearish sebagai fresh bersamaan dengan kandidat breaker bullish atas zona yang sama tanpa label jelas. Ketika reaksi dari sisi baru gagal juga, evaluasi dan arsipkan. Istilah baru tidak membuat area kebal.
+**IFVG** adalah FVG yang gagal pada sisi awalnya dan dapat diamati dari sisi sebaliknya. Terisi hingga seluruh zona belum otomatis sama dengan inversi: wick menembus tepi jauh tetapi close kembali belum memenuhi aturan close-break. Simpan identitas dan waktu asal zona, waktu gagal, serta bukti retest. Jangan memberi label fresh pada zona lama yang sudah gagal.
 
-## Praktik · Klasifikasi perubahan fungsi
-
-1. OB bearish 150–154, high 154,5 tetapi close 153. Apakah sudah ada close-break atas? | Ya jika wick panjang | Ya | Tidak
-2. Zona sama kemudian close 155, lalu harga kembali dari atas. Calon peran baru jika struktur mendukung? | Bearish FVG | SSL otomatis | Bullish breaker
-3. FVG bullish 100–103 terisi dan harga close 99. Jika ada konteks turun, calon inversinya? | FVG bullish baru | Bearish IFVG | Bullish OB
-4. FVG bullish terisi sebagian saja, close tetap dalam area. Apakah pasti IFVG? | Tidak | Ya | Ya bila candle merah
-5. Apakah perubahan fungsi menjamin penolakan saat retest? | Ya | Tidak | Ya kalau berdekatan EQ
-
-<details>
-<summary>Periksa kegagalan dan reaksi secara terpisah</summary>
-
-1. C · Close 153 masih di bawah batas atas 154.
-2. C · OB awal bearish gagal di sisi atas dan berpotensi beralih peran.
-3. B · FVG bullish yang ditembus dari atas dapat menjadi kandidat IFVG bearish.
-4. A · Fill parsial bukan bukti inversi.
-5. B · Reaksi masih harus dinilai; dapat gagal.
-
-</details>
-
-## Uji paham
-
-1. Breaker dalam pembahasan ini berawal dari? | FVG yang baru terbentuk | Order Block gagal dengan konteks perubahan fungsi | Spread tinggi
-2. IFVG berawal dari? | Range asal otomatis | OB saja | FVG lama yang gagal sesuai model
-3. Batas bearish OB 20–23, close 23 persis. Close di atas? | Tidak, sama dengan tepi | Ya | Ya jika high lebih tinggi
-4. Mengapa waktu pembentukan dan gagal perlu tercatat? | Untuk menebak jumlah order | Untuk menjamin profit | Supaya status diketahui secara kausal
-5. Calon breaker dan IFVG boleh menjadi POI tanpa langsung entry? | Tidak, selalu entry | Ya, area perlu bukti lanjutan | Tidak, hanya teori
-
-<details>
-<summary>Pembahasan</summary>
-
-1. B/1 · Zona asli OB kehilangan peran awal.
-2. C/2 · Inversion FVG merujuk imbalance yang gagal.
-3. A/1 · Close sama bukan lebih tinggi.
-4. C/3 · Jangan membangkitkan zona yang gagal atau memakai bukti masa depan.
-5. B/3 · Area pengamatan berbeda dari setup lengkap.
-
-</details>
-
+Rujukan: The Inner Circle Trader, ICT Mentorship Core Content Month 04 — ICT Breaker Block dan ICT Fair Value Gaps FVG.

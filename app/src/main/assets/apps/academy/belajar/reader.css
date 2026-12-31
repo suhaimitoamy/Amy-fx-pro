@@ -174,3 +174,5 @@ body.academy article h2,body.academy article h3{letter-spacing:-.025em;line-heig
 body.academy .hero .art{opacity:.24}
 body.academy .item{min-height:48px}
 body.academy header a.icon{width:44px}
+
+.practice-question .exam-figure{margin:12px 0 16px;max-width:600px}

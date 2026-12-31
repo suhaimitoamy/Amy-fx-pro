@@ -1,88 +1,74 @@
-# Bab 01 · Apa yang kamu perdagangkan?
-<!-- pasar-emas@1 -->
-> Baca simbol, satuan harga, arah posisi dan jenis akun sebelum menyentuh tombol transaksi.
+# Bab 01 · Mengenal Pasar Emas dan XAU/USD
+<!-- pasar-emas@3 -->
+<!-- materi-saja -->
+> Memahami pasar emas, satuan harga, grafik dan hubungan harga dengan transaksi.
 
-## Satu angka di dua layar
+Emas merupakan salah satu logam mulia yang telah digunakan manusia sejak ribuan tahun lalu. Selain digunakan sebagai perhiasan, emas juga digunakan untuk menyimpan kekayaan. Hingga saat ini, emas masih menjadi komoditas yang diperdagangkan di seluruh dunia.
 
-Bayangkan kamu ingin menukar rupiah untuk perjalanan. Di loket kamu bertanya, “Berapa rupiah untuk satu dolar?” Bila petugas menjawab Rp16.000, kamu sudah bisa menaksir biaya untuk dua dolar. Kamu perlu Rp32.000, dengan biaya penukaran kita abaikan dulu.
+Perdagangan emas tidak lagi terbatas pada jual beli emas fisik. Melalui teknologi, perkembangan harga emas di pasar internasional dapat diamati melalui grafik dan diperdagangkan melalui aplikasi.
 
-Di layar perdagangan, pertanyaan yang sama bisa ditulis ringkas. **USD/IDR 16.000** berarti satu unit mata uang di kiri dihargai 16.000 unit mata uang di kanan. USD adalah dolar Amerika Serikat, IDR adalah rupiah. Kegiatan memperdagangkan valuta asing ini disebut *foreign exchange* atau **Forex**.
+Sebelum mempelajari cara membaca pergerakan harga, penting untuk memahami bagaimana harga emas terbentuk, bagaimana harga tersebut dinyatakan, dan bagaimana perubahannya ditampilkan dalam grafik.
 
-Sekarang lihat layar kedua. Ada tulisan **EUR/USD 1,10**. Kali ini dolar ada di kanan. Untuk satu euro, harganya 1,10 dolar AS. Kalau kamu membaca “satu dolar mendapat 1,10 euro”, coba telusuri lagi dari kiri. Membalik pasangan mengubah arti angkanya.
+## 1.1 Pasar Emas
 
-Kita akan sering memakai **XAU/USD**. Letaknya di aplikasi mungkin dekat pasangan Forex. Namun XAU menunjuk emas. Dalam contoh kita, satuannya satu *troy ounce* (oz), sekitar 31,1 gram. Pada harga ilustratif 2.400, satu oz emas bernilai 2.400 dolar AS. Itu belum memberitahumu berapa dolar yang ada di akun.
+Pasar emas mempertemukan berbagai pihak dengan kepentingan yang berbeda. Perusahaan pertambangan menghasilkan dan menjual emas. Industri perhiasan membutuhkan emas sebagai bahan baku. Bank sentral menyimpan emas sebagai bagian dari cadangan negara, sedangkan masyarakat dapat membelinya untuk menyimpan kekayaan.
 
-## Membeli emas atau memperdagangkan selisih?
+Berbagai kebutuhan tersebut membentuk dua unsur penting dalam perdagangan, yaitu **permintaan dan penawaran**.
 
-Jika kamu membeli emas batangan dan membawanya pulang, kamu memegang barangnya. Di banyak akun ritel, simbol emas membuka **kontrak**. Salah satu bentuknya disebut CFD, singkatan dari *contract for difference*. Hasil kontrak ini bergantung pada selisih harga dan ukuran posisi. Membuka kontrak tersebut tidak membuat batangan emas dikirim ke rumahmu.
+Permintaan adalah jumlah emas yang ingin dan mampu dibeli pada tingkat harga tertentu. Penawaran adalah jumlah emas yang bersedia dijual pada tingkat harga tersebut.
 
-Coba kenali tiga pihak atau alat yang tampak menyatu di ponsel.
+Ketika permintaan meningkat sementara jumlah emas yang ditawarkan terbatas, pembeli dapat bersedia membayar lebih tinggi. Keadaan ini mendorong harga naik. Sebaliknya, ketika penawaran melebihi permintaan pada harga yang berlaku, penjual dapat menurunkan harga untuk menarik pembeli.
 
-- **Broker** menyediakan akses transaksi beserta syaratnya. Periksa nama badan usaha, produk yang ditawarkan, biaya, jam, dan mekanisme penyelesaian keluhan. Cocokkan izin yang berlaku untuk produk dan wilayahmu dengan daftar resmi otoritas terkait. Logo di layar belum membuktikan izin.
-- **Platform**, misalnya MetaTrader 5 (MT5), adalah perangkat yang kamu gunakan untuk melihat harga dan mengirim instruksi. Dua akun di platform yang sama bisa terhubung ke broker atau server berbeda.
-- **Academy** membantu kamu berlatih membaca informasi. Angka pada grafik latihan di sini merupakan simulasi. Mencoba jawaban di sini tidak mengirim pesanan ke broker.
+Kondisi ekonomi, suku bunga, nilai mata uang dan ketidakpastian dunia dapat memengaruhi keputusan pelaku pasar. Perubahan permintaan dan penawaran inilah yang menyebabkan harga emas terus bergerak.
 
-Di MT5, buka daftar simbol, pilih emas lalu cari **Spesifikasi** atau *Specification*. Perhatikan uraian produk, ukuran kontrak, satuan minimum dan jam transaksi. Nama yang mirip, misalnya GOLD dan XAUUSD dengan akhiran tertentu, belum menjamin semua syaratnya sama.
+## 1.2 Harga Emas dalam Perdagangan Internasional
 
-## Harga naik, mengapa satu posisi justru rugi?
+Masyarakat Indonesia umumnya mengenal harga emas dalam rupiah per gram. Dalam perdagangan internasional, harga emas menggunakan satuan dan mata uang yang berbeda.
 
-Dalam simulasi ini ada dua akun demo. Masing-masing membuka satu posisi setara satu oz pada 2.400. Kita abaikan biaya dan perbedaan harga beli-jual untuk melihat pengaruh arah.
+Harga emas dalam dolar Amerika Serikat ditampilkan menggunakan simbol **XAU/USD**.
 
-Akun R memilih **BUY** atau *long*. Bayangkan membeli pada 2.400 lalu menjual kembali pada 2.403. Selisihnya positif 3 dolar. Akun S memilih **SELL** atau *short*. Dalam kontrak yang mengizinkan posisi jual, S membuka dengan menjual dan menutup dengan membeli kembali. Saat harga naik ke 2.403, S perlu membayar 3 dolar lebih tinggi untuk keluar.
+XAU merupakan kode untuk emas, sedangkan USD merupakan kode mata uang dolar Amerika Serikat. Satuan berat yang umum digunakan dalam perdagangan emas internasional adalah *troy ounce*. Satu troy ounce setara dengan sekitar 31,1 gram.
 
-!sim price
+Dengan demikian, harga XAU/USD menunjukkan nilai satu troy ounce emas dalam dolar Amerika Serikat. Ketika harga naik atau turun, berat emas yang menjadi acuan tetap sama. Yang berubah adalah nilainya terhadap dolar Amerika Serikat.
 
-Geser harga akhir ke 2.398. R kehilangan 2 dolar per oz. S bisa membeli kembali 2 dolar lebih murah. Perubahan pasar yang sama mempunyai akibat berlawanan. Untuk memeriksanya, ucapkan urutannya, “Saya melakukan apa dulu, lalu melakukan apa untuk keluar?”
+!illustration xau-symbol
 
-Di layar ada harga masuk yang sudah tercatat, harga sekarang yang masih bergerak, dan harga keluar yang baru diketahui setelah penutupan dilaksanakan. Selama posisi masih terbuka, hasil sementara dapat berubah. Gunakan fungsi **Tutup Posisi** pada tiket demo yang dipilih. Pada akun yang mengizinkan dua posisi berlawanan, menekan SELL baru ketika masih memegang BUY bisa membuka posisi kedua.
+## 1.3 Pergerakan Harga dan Grafik
 
-## Satu pemeriksaan sebelum mulai
+Setiap perubahan harga terjadi pada waktu tertentu. Apabila perjalanan harga hanya ditampilkan dalam deretan angka, perubahan tersebut akan sulit diamati secara menyeluruh.
 
-Cari penanda **demo** atau **real** di informasi akun. Dana latihan bersifat virtual. Nilai yang besar di akun demo tetap tidak bisa kamu anggap tabungan. Sebaliknya, akun berlabel *cent* bisa memakai uang nyata dengan satuan sen. Jika statusnya tidak jelas, cukup amati atau gunakan simulasi Academy.
+Oleh karena itu, harga disajikan dalam bentuk grafik yang dikenal sebagai **chart**.
 
-Berita suku bunga, perubahan nilai dolar dan permintaan emas dapat mengubah harga. Satu angka 2.400 belum menjelaskan penyebabnya, apalagi arah berikutnya. Tugas pertamamu terbatas dan bisa diuji. Sebutkan instrumen, satuan, arah dan apakah uang sungguhan terlibat.
+Grafik harga memiliki dua arah pembacaan. Arah mendatar menunjukkan perjalanan waktu, sedangkan arah tegak menunjukkan tingkat harga. Semakin ke kanan, semakin baru waktu yang ditampilkan. Semakin tinggi letaknya, semakin besar nilai harganya.
 
-## Praktik · Periksa tiket yang tertukar
+!illustration xau-chart
 
-Simulasi tanpa biaya. Tiket P bertuliskan EUR/USD 1,08. Tiket Q bertuliskan XAU/USD, SELL setara satu oz, masuk 2.410, sudah ditutup 2.406. Keduanya ditampilkan di platform yang sama. Identitas akun tertutup.
+Salah satu bentuk grafik yang banyak digunakan adalah candlestick. Grafik ini tersusun atas batang-batang yang disebut candle. Setiap candle merangkum harga pembukaan, harga tertinggi, harga terendah dan harga penutupan selama suatu periode waktu.
 
-1. Apa arti 1,08 pada P? | Dolar per ounce | Euro per dolar | Dolar per euro
-2. Bagaimana Q ditutup? | Menjual lagi | Membeli kembali | Menambah setoran
-3. Berapa hasil kotor Q dalam USD, dengan tanda minus jika rugi? | #USD
-4. Apakah aman mencoba pesanan baru pada akun Q? | Tahan sampai status akun jelas | Ya, karena nominalnya kecil | Ya, karena platformnya dikenal
+Setelah periode tersebut berakhir, pergerakan harga pada periode selanjutnya dicatat dalam candle berikutnya.
 
-<details>
-<summary>Periksa tiket</summary>
+Melalui susunan candle, perjalanan harga dapat diamati secara berurutan. Bentuk dan susunan candle akan dipelajari lebih mendalam pada bab tersendiri.
 
-1. C · EUR di kiri dan USD di kanan. Satu euro dinilai dalam dolar.
-2. B · Posisi jual diakhiri dengan pembelian kembali pada tiket terkait.
-3. 4 · Harga jual awal 2.410 dikurangi harga beli akhir 2.406 menghasilkan 4 dolar untuk satu oz.
-4. A · Hasil transaksi dan nama platform tidak menunjukkan apakah dana itu virtual.
+## 1.4 Perdagangan Emas Melalui Broker
 
-</details>
+Dalam jual beli emas fisik, pembeli memperoleh kepemilikan atas emas yang dibeli. Perdagangan emas melalui aplikasi dapat menggunakan mekanisme yang berbeda.
 
-## Uji paham
+Salah satu produk yang umum digunakan adalah **CFD** (*Contract for Difference*). CFD merupakan kontrak yang memperhitungkan selisih harga antara saat transaksi dibuka dan saat transaksi ditutup. Melalui kontrak tersebut, seseorang dapat mengalami keuntungan atau kerugian akibat perubahan harga tanpa memiliki emas secara fisik.
 
-1. USD/IDR naik dari 16.000 ke 16.100. Apa yang berubah untuk pembeli satu dolar? | Perlu Rp100 lebih banyak | Mendapat tambahan 100 dolar | Perlu Rp100 lebih sedikit
-2. Layar menunjukkan XAU/USD 2.390. Apa yang diketahui? | Nilai seluruh posisi terbuka | Jumlah saldo dalam dolar | Harga emas per oz
-3. Di mana kamu memeriksa apakah dua simbol GOLD memiliki ukuran transaksi sama? | Nama aplikasi di ponsel | Spesifikasi kontrak | Tema chart masing-masing
-4. BUY satu oz pada 2.400 ditutup 2.396 tanpa biaya. Hasilnya? | Untung 4 dolar | Impas setelah ditutup | Rugi 4 dolar
-5. Akun diberi satuan sen dan tidak ada penanda demo yang jelas. Apa langkah pertama? | Memeriksa jenis akun | Mencoba volume terkecil | Mengubah tampilan mata uang
+Perusahaan penyedia layanan transaksi disebut broker atau pialang. Adapun aplikasi yang digunakan untuk melihat grafik dan melakukan transaksi disebut platform perdagangan.
 
-<details>
-<summary>Bahas pilihanmu</summary>
+Dalam perdagangan CFD emas, terdapat dua arah posisi. Posisi beli disebut BUY, sedangkan posisi jual disebut SELL.
 
-1. A/1 · Unit yang dibeli tetap satu USD. Selisihnya diukur dalam mata uang sisi kanan.
-2. C/1 · Untuk mengetahui nilai posisi kamu masih memerlukan ukuran. Untuk saldo kamu perlu membuka informasi akun.
-3. B/2 · Broker menetapkan ketentuan simbol. Platform yang sama dapat memuat kontrak berbeda.
-4. C/3 · Kamu menjual kembali empat dolar di bawah harga beli. Menutup posisi hanya menetapkan hasilnya.
-5. A/4 · Sen adalah satuan pencatatan. Akun uang nyata juga bisa menggunakannya.
+Pada posisi BUY, transaksi diawali dengan pembelian dan diakhiri dengan penjualan. Pada posisi SELL, transaksi diawali dengan penjualan dan diakhiri dengan pembelian kembali. Selisih harga pelaksanaan, ukuran posisi dan biaya menentukan hasil transaksi.
 
-</details>
+Selama hanya mengamati grafik tanpa membuka posisi, pergerakan harga tidak menghasilkan keuntungan ataupun kerugian dari transaksi tersebut.
 
-Satu hal tadi sengaja kita sederhanakan. Di layar sesungguhnya, kamu bisa melihat dua harga sekaligus. Berikutnya kita periksa harga mana yang benar-benar dipakai saat masuk dan keluar.
+Kegiatan belajar trading dapat dilakukan menggunakan akun demo dengan dana virtual. Berbeda dengan akun real, yang menggunakan uang sungguhan dan memiliki risiko kehilangan modal.
 
-<details>
-<summary>Catatan untuk peninjau</summary>
-Lihat AUDIT.md untuk acuan produk dan MT5. Ilustrasi kurs dan emas merupakan angka hipotetis tanpa biaya.
-</details>
+## 1.5 Harga dalam Pelaksanaan Transaksi
+
+Grafik membantu kita memahami perjalanan harga emas. Namun, dalam pelaksanaan transaksi, broker dapat menampilkan dua harga yang berbeda pada waktu yang sama.
+
+Harga yang tersedia untuk membeli dapat berbeda dari harga yang tersedia untuk menjual. Perbedaan ini memengaruhi hasil transaksi sejak posisi dibuka hingga ditutup.
+
+Pada Bab 2, kita akan mempelajari kedua harga tersebut, yang dikenal sebagai Bid dan Ask.

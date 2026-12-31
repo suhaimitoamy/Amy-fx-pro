@@ -1,76 +1,40 @@
-# Bab 51 · ATR dan buffer stop loss
-<!-- buffer-atr@1 -->
-> Mengukur volatilitas menggunakan true range dan memilih bantalan struktural berdasarkan aturan yang ditetapkan sebelum transaksi.
+# Bab 51 · ATR dan Buffer Stop Loss
+<!-- buffer-atr@3 -->
+<!-- materi-saja -->
+> Memahami True Range, volatilitas, dan penambahan jarak dari swing acuan.
 
-## Apa yang sedang diukur oleh ATR?
+Buffer adalah jarak tambahan di luar wick acuan. Mengukur buffer dengan volatilitas dapat membantu membuat aturan yang konsisten, tetapi tidak membuat posisi kebal rugi. Semakin lebar buffer, semakin besar jarak harga menuju stop apabila ukuran lot tidak diubah.
 
-Pada satu candle, high 102 dan low 98. Rentangnya 4. Tetapi jika close candle sebelumnya 96, harga meloncat ke area yang lebih tinggi. Rentang high−low saja tidak menyertakan jarak dari 96 ke 102.
+## 51.1 True Range memasukkan lompatan harga
 
-**True Range (TR)** mengambil nilai terbesar dari tiga ukuran: high−low, |high−previous close|, |low−previous close|.
+!illustration l7-tr-gap
 
-Contoh tadi: 4, 6, dan 2. TR = 6, karena jarak dari penutupan sebelumnya lebih besar. Pada tiga candle ilustratif lain:
+Pada diagram, close candle sebelumnya adalah 96. Candle baru memiliki high 102 dan low 98. Rentang high–low hanya 4, tetapi ada jarak dari close sebelumnya ke high sebesar 6.
 
-| Candle | High | Low | Close sebelumnya | TR |
-|---|---:|---:|---:|---:|
-| A | 102 | 98 | 100 | 4 |
-| B | 105 | 103 | 100 | 5 |
-| C | 104 | 101 | 104 | 3 |
+**True Range (TR)** adalah nilai terbesar dari tiga ukuran:
 
-**Average True Range (ATR)** adalah ukuran rata-rata/halusan true range selama periode tertentu. Untuk ilustrasi sederhana, rata-rata tiga TR tersebut (4+5+3)÷3 = 4. Pada ATR14 Wilder, setelah inisialisasi rata-rata 14 TR, nilai berikut dihitung (ATR sebelumnya ×13 + TR baru)÷14. ATR bukan penunjuk arah; ia bisa meningkat saat harga naik maupun turun. Nilainya pada XAU/USD dinyatakan dalam satuan harga, misalnya ATR 2 berarti ukuran gerak kira-kira $2 per ounce pada timeframe dan periode yang digunakan.
+- High dikurangi Low.
+- Nilai mutlak High dikurangi close sebelumnya.
+- Nilai mutlak Low dikurangi close sebelumnya.
 
-## Memasang penggaris dari ekstrem, bukan dari emosi
+Dalam contoh, ketiganya 4, 6, dan 2. TR sebesar 6.
 
-Buffer adalah jarak tambahan dari ekstrem invalidasi yang digunakan suatu model untuk memberi ruang terhadap perbedaan kuotasi atau noise. Buffer tidak membuat posisi aman 100%, dan nilai lebih lebar meningkatkan jarak risiko. Harus dihitung sebelum entry, bukan ditambah sesudah harga mendekati SL.
+## 51.2 ATR merangkum beberapa TR
 
-!sim atr-buffer
+!illustration l7-atr-real
 
-Contoh konvensi pro.521 Amy FX Pro: buffer = 0,30 × ATR14 sebelumnya, dibatasi minimal 0,40 dan maksimal 1,50, kemudian dibulatkan sesuai harga. Bukan aturan universal dan tidak cocok otomatis untuk setiap broker atau kondisi.
+Gunakan tiga candle M5 yang sudah tersedia pukul 22.20 pada 30 Desember. Nilai TR dari candle 22.05, 22.10 dan 22.15 adalah 3,965; 3,849; 5,234. Rata-rata sederhana ketiganya sekitar 4,349. Ini sekadar demonstrasi menghitung rerata TR tiga candle.
 
-| ATR | 0,30×ATR | Buffer contoh |
-|---|---:|---:|
-| 1,00 | 0,30 | 0,40 |
-| 2,00 | 0,60 | 0,60 |
-| 6,00 | 1,80 | 1,50 |
+Average True Range (ATR) sering memakai 14 periode dan metode halus Wilder. Setelah rata-rata 14 TR pertama tersedia, pembaruan ATR14 = (13 × ATR sebelumnya + TR baru) ÷ 14. Indikator atau platform juga dapat menawarkan metode rata-rata berbeda.
 
-Jika keputusan mengikuti candle penembus pukul 15.30–15.35 M5 dan model menggunakan ATR sebelum candle tersebut, gunakan ATR yang sudah tersedia pada 15.30. Misal 2,07883: 0,3×2,07883=0,623649, tetap di antara batas, menjadi 0,62 setelah pembulatan contoh dua desimal. Jangan gunakan ATR yang baru tercipta setelah penembus jika definisi model memerlukan ATR sebelum penembus.
+ATR M5 dan ATR H1 berbeda konteks. Jangan mencampur ukuran keduanya atau memakai candle yang belum selesai jika aturan model memakai data tertutup. ATR tidak menunjukkan arah bullish atau bearish.
 
-Jika BUY dengan low asal 2495,40, stop contoh = 2495,40−0,62 = 2494,78. Jika SELL dengan high asal 2430,00 dan buffer 0,62, stop = 2430,62. Periksa tick size kontrak bila harga tidak tepat dua desimal, serta apakah pembulatan bisa mengubah risiko. Lot dihitung dari jarak akhir stop dan harga eksekusi, bukan hanya buffer.
+## 51.3 Buffer mengikuti aturan yang ditetapkan sebelumnya
 
-## Praktik · Ukuran dan arah
+!illustration l7-buffer
 
-1. High 110, low 108, close sebelumnya 105. TR? | 5 | 3 | 2
-2. ATR 1,0 pada aturan 30% batas 0,40–1,50. Buffer? | 1,50 | 0,40 | 0,30
-3. ATR 7,0. Buffer pada aturan contoh? | 2,10 | 1,50 | 0,70
-4. SELL high 2500, ATR 2,0, buffer 0,60. Stop? | 2500,60 | 2499,40 | 2502
-5. BUY low 2500, entry 2504, buffer 0,60. Jarak entry-stop? | 0,60 | 4,00 | 4,60
+Dalam satu aturan latihan, buffer adalah 0,30 × ATR, dengan minimum 0,40 dan maksimum 1,50 satuan harga. Saat ATR 2,00, buffer = 0,60. Pada low BUY 2495,40, SL ilustratifnya 2494,80. Pada high SELL 2430,00, SL 2430,60.
 
-<details>
-<summary>Hitung TR dan buffer, kemudian cek arah</summary>
+Nilai tersebut contoh aritmetika, bukan syarat universal. Cek langkah harga (tick size) dan jarak order minimum, lalu hitung risiko dari entry sampai SL akhir. Perbesar buffer hanya dalam perencanaan sebelum entry; perubahan setelah order aktif tidak boleh melanggar batas anggaran risiko.
 
-1. A · Max(2,5,3)=5.
-2. B · 0,30 berada di bawah minimum 0,40.
-3. B · 2,10 melampaui maksimum 1,50.
-4. A · SELL tambah di atas high.
-5. C · SL 2499,40; selisih 2504−2499,40=4,60.
-
-</details>
-
-## Uji paham
-
-1. ATR menunjukkan? | Sinyal buy selalu | Ukuran volatilitas, bukan arah | Jumlah order yang menang
-2. Mengapa TR memasukkan previous close? | Menentukan harga target | Menentukan lot langsung | Mendeteksi rentang termasuk loncatan harga
-3. ATR sebelumnya 2, TR baru 3, Wilder 14. ATR baru? | Sekitar 2,0714 | 2 | 3
-4. Buffer lebih besar pada posisi ukuran sama, stop makin jauh. Risiko harga? | Selalu sama | Pasti berkurang | Dapat meningkat
-5. Boleh memakai parameter buffer pro.521 sebagai jaminan tidak akan kena SL? | Tidak | Ya bila ATR tinggi | Ya
-
-<details>
-<summary>Pembahasan</summary>
-
-1. B/1 · Ukuran gerak, bukan arah.
-2. C/1 · TR mencakup jarak dari close sebelumnya.
-3. A/1 · (2×13+3)÷14 =29÷14.
-4. C/2 · Jarak risiko bertambah bila lot tidak berubah.
-5. A/2 · Parameter model bukan jaminan eksekusi atau hasil.
-
-</details>
-
+Rujukan perhitungan: TradingView Help, Average True Range (ATR).

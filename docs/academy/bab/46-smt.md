@@ -1,75 +1,35 @@
 # Bab 46 · SMT Divergence
-<!-- smt@1 -->
-> Bandingkan swing sejenis dari dua instrumen yang relevan pada waktu dan skala yang sama, tanpa menganggap korelasi selalu tetap.
+<!-- smt@3 -->
+<!-- materi-saja -->
+> Membandingkan ekstrem pada dua instrumen relevan, dengan timeframe dan waktu yang sama.
 
-## Saksi kedua yang tidak wajib sepakat
+Smart Money Technique (SMT) dalam kerangka ICT membaca situasi ketika dua instrumen yang biasanya berkorelasi tidak mengonfirmasi ekstrem sejenis. Kita membandingkan apakah kedua aset sama-sama membuat high baru atau low baru, bukan berapa harga nominal keduanya.
 
-Gold dapat bergerak bersama perak karena ada faktor permintaan, dolar dan kondisi makro yang sama. Namun hubungan tersebut tidak selalu konsisten. Pada suatu periode, keduanya bisa searah; pada periode lain, faktor yang berbeda membuatnya bergerak tidak sama.
+## 46.1 Dua aset bisa memberi petunjuk berbeda
 
-**Smart Money Technique (SMT) Divergence** dalam kerangka ICT adalah pengamatan ketika instrumen yang biasanya bergerak berkorelasi tidak saling mengonfirmasi ekstrem pada waktu dan lokasi tertentu. Misalnya salah satu membuat lower low, sedangkan yang lain tidak. Itu petunjuk bahwa gerakan pada salah satu instrumen tidak dikonfirmasi oleh yang lain. Bukan bukti pasti ada manipulasi atau bahwa instrumen yang menyapu harus langsung berbalik.
+Emas dan perak sering memiliki pendorong bersama, seperti faktor dolar dan permintaan logam mulia, tetapi korelasinya berubah. Pastikan hubungan yang diuji memang relevan pada periode itu. Jika memakai pasangan dengan hubungan invers yang terverifikasi, arah ekstrem perlu dicerminkan (high terhadap low). Jangan membandingkan harga 3500 emas dengan harga 40 perak secara langsung.
 
-Perbandingan XAU/USD dan XAG/USD sering digunakan sebagai pasangan logam, tetapi kamu tetap perlu memeriksa hubungan keduanya pada periode yang sedang ditinjau. DXY sering dibandingkan secara berlawanan arah dengan emas; korelasi negatif bukan hukum tetap. Jika menguji pasangan invers, perbandingannya dicerminkan: high pada satu instrumen dapat dibandingkan dengan low yang berkorespondensi pada instrumen lain. Pastikan hubungan itu relevan sebelumnya, bukan karena kebetulan dua candle bergerak berlawanan.
+!illustration l6-smt-real
 
-## Simulasi pasangan positif
+Pada XAU/USD dan XAG/USD M15 historis 30 Desember 2026, kedua panel memiliki waktu buka candle yang sama, 21.30–23.30 WITA; candle terakhir ditutup pada 23.45. Bukti SMT pertama tersedia pada 23.30, satu candle sebelum akhir gambar.
 
-Anggap dua instrumen A (gold) dan B (silver) pada M15 lengkap, periode swing yang sebanding, hubungan positif relevan selama sampel observasi. Harga berikut ilustratif, bukan data pasar aktual.
-
-| Swing low | A | B |
+| Dorongan | Emas | Perak |
 |---|---:|---:|
-| Sebelumnya | 2440 | 29,00 |
-| Baru | 2438 | 29,20 |
+| High 1 | 3551,210 (22.15) | 41,488 (22.00) |
+| High 2 | 3558,897 (23.00) | 41,385 (22.45) |
 
-A membentuk lower low, B membentuk higher low. Pada area low penting, ini dapat dicatat sebagai calon **bullish SMT**: penurunan A tidak ikut dikonfirmasi pada B. Kebalikannya, jika A membuat higher high tetapi B lower high pada area atas, dapat menjadi calon bearish SMT. Bukan berarti A harus selalu menjadi aset yang diperdagangkan. A mungkin masih turun sementara B kemudian menyesuaikan.
+Emas membentuk HH, disertai kunjungan terhadap calon BSL high pertama. Perak membentuk LH dan belum mencapai high sebelumnya. Jika hubungan positif kedua aset telah diuji, ini calon bearish SMT. Puncak kedua pada perak baru terkonfirmasi ketika candle 23.00 selesai, sedangkan emas ketika candle 23.15 selesai, yaitu pukul 23.30. Jangan memberi kesimpulan final sebelumnya. Perbedaan waktu puncak satu candle juga berarti kita harus membandingkan dorongan yang berkorespondensi, bukan memaksa kedua titik sebagai kejadian serentak.
 
-Jangan membandingkan harga absolut 2438 dengan 29,20. Yang kita bandingkan perubahan terhadap acuan masing-masing. Dua instrumen dapat memiliki ukuran kontrak, volatilitas, tick dan jam perdagangan berbeda.
+## 46.2 Calon bullish SMT
 
-## Pastikan perbandingannya adil
+!illustration l6-smt-bull
 
-Periksa:
-- Timeframe dan rentang waktu sama; jangan bandingkan swing M5 yang baru dengan swing H4 yang sudah lama.
-- Data kedua feed lengkap pada interval yang sesuai; jangan gunakan candle masih berjalan sebagai pivot final.
-- Hubungan swing cukup jelas berdasarkan kriteria yang sudah ditetapkan. Jika satu acuan hampir sama persis akibat perbedaan feed, jangan memaksakan.
-- Lokasi relevan (misalnya batas range/level likuiditas HTF), dan model harga tetap diperiksa.
+Dalam diagram konsep dua aset berkorelasi positif, A membuat LL di bawah low lama, sedangkan B bertahan di atas low lamanya dan membuat HL. Potensi SSL pada A dikunjungi, tetapi B tidak mengonfirmasi low baru itu. Pembacaan tersebut dapat menjadi petunjuk bullish SMT jika lokasi relevan. Tidak ada jaminan harga A akan langsung berbalik.
 
-Kamu boleh mencatat SMT sebagai tambahan informasi pada narasi. Jika tidak ada SMT, jangan membuang semua peluang yang sebenarnya tidak mensyaratkannya dalam modelmu. Jika ada SMT namun struktur dan risiko tidak memenuhi syarat, jangan membuka tiket hanya karena witness kedua.
+## 46.3 Saring perbandingan sebelum membentuk narasi
 
-## Praktik · Bandingkan arah, bukan harga nominal
+Pastikan tanggal, rentang waktu, timeframe dan status candle sesuai. Gunakan swing yang benar-benar terkonfirmasi dan relevan dengan Liquidity atau dealing range. Perbedaan kecil akibat feed dan skala harga bukan alasan memberi label divergensi tanpa batas yang jelas. Jika data salah satu instrumen tidak lengkap, SMT tidak dapat disimpulkan.
 
-Dua logam dengan korelasi positif yang diasumsikan relevan pada periode simulasi sama. High A 2500→2504, high B 30,10→30,00; semua swing terkonfirmasi. Low pada skenario lain belum tersedia.
+SMT adalah petunjuk tambahan. Jika model tidak mensyaratkannya, tidak adanya SMT bukan otomatis penolakan seluruh peluang; adanya SMT pun bukan pengganti struktur, lokasi, dan pengelolaan risiko.
 
-1. A membentuk? | HH | HL | LH
-2. B membentuk? | LH | HH | LL
-3. Di area high penting, pola dapat mendukung narasi? | Bullish pasti | Calon bearish SMT | Tidak ada pasangan
-4. Jika B sebenarnya memakai candle H1 berjalan sedangkan A M15 selesai, boleh langsung mengonfirmasi? | Ya | Belum, perbandingan tidak setara | Ya jika korelasi positif
-5. Apakah pola memberi kepastian A akan turun? | Ya jika B turun | Ya | Tidak
-
-<details>
-<summary>Jawaban berdasarkan pasangan ekstrem</summary>
-
-1. A · High baru lebih tinggi.
-2. A · High baru lebih rendah.
-3. B · Instrumen kedua tidak mengonfirmasi high baru pada pasangan positif.
-4. B · Waktu dan konfirmasi belum sebanding.
-5. C · Divergensi hanya satu petunjuk.
-
-</details>
-
-## Uji paham
-
-1. A mencetak LL, B mencetak HL pada pasangan positif yang relevan. Calon pembacaan? | Kedua aset pasti naik | Bearish pasti | Bullish SMT
-2. Pada pasangan invers yang telah diverifikasi, perbandingan ekstrem umumnya? | Bandingkan harga absolut | Perlu cermin arah ekstrem | Selalu high dengan high
-3. Apakah korelasi emas dengan perak/dolar selalu tetap? | Tidak | Ya | Ya pada semua sesi
-4. Dua chart tidak memiliki interval lengkap di waktu yang sama. Tindakan? | Gunakan candle hari lain | Tahan kesimpulan SMT | Isi data hilang sendiri
-5. SMT muncul tanpa model struktur/risiko yang sesuai. Keputusan? | Wajib entry | Tambah lot | Belum layak membuat entry hanya dari SMT
-
-<details>
-<summary>Pembahasan</summary>
-
-1. C/2 · LL salah satu instrumen tidak diikuti instrumen kedua.
-2. B/1 · Arah yang biasanya berlawanan perlu dicerminkan.
-3. A/1 · Hubungan berubah dan harus dinilai.
-4. B/3 · Tidak ada bukti pasangan waktu yang setara.
-5. C/3 · SMT adalah faktor kontekstual, bukan model eksekusi lengkap.
-
-</details>
-
+Rujukan: The Inner Circle Trader, The ICT Smart Money Technique or SMT (2017).

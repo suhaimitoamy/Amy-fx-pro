@@ -80,7 +80,15 @@ try{
     const names=fs.readdirSync(book).filter(x=>x.startsWith(prefix+'-')&&x.endsWith('.md'));
     if(names.length!==1)throw Error('Academy chapter '+prefix+' missing/duplicate');
     const body=read(path.join(book,names[0])).replace(/\r\n/g,'\n');
-    if(!body.startsWith('# Bab '+prefix)||!body.includes('## Uji paham'))throw Error('Invalid Academy chapter '+prefix);
+    const evaluationEnds = [8,16,25,34,42,49,58,66,72,78];
+    const isEvaluation = evaluationEnds.includes(i+1);
+    const materialOnly = /^<!-- materi-saja -->$/m.test(body);
+    const levelAssessment = /^<!-- evaluasi-level -->$/m.test(body);
+    const hasPractice = /^## Praktik(?:\s|$)/m.test(body);
+    const hasQuiz = /^## Uji paham(?:\s|$)/m.test(body);
+    if(!body.startsWith('# Bab '+prefix) || (isEvaluation
+      ? !levelAssessment || materialOnly || !hasPractice || !hasQuiz
+      : !materialOnly || levelAssessment || hasPractice || hasQuiz))throw Error('Invalid Academy chapter '+prefix);
     const end=body.lastIndexOf('<details>\n<summary>Catatan untuk');
     const lesson=end<0?body:body.slice(0,end);
     if(!/<!-- [a-z0-9-]+@[0-9]+ -->/.test(lesson))throw Error('Chapter identity missing');
