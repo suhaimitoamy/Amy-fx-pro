@@ -1,6 +1,9 @@
 // Local, display-only translation. The translation never replaces the source text.
 export const TRANSLATION_KEY = 'amyfx.news.translation.id.v3';
 export const TRANSLATION_PREF_KEY = 'amyfx.news.translation.pref.v1';
+export const TRANSLATION_WORKER_URL = 'https://amy-news-translation.suhaimitoamy.workers.dev/api/translate';
+export const WORKER_ALLOWED_ORIGINS = ['https://suhaimitoamy.github.io', 'https://appassets.androidplatform.net'];
+const WORKER_MAX_BATCH=5, WORKER_MAX_TEXT=300, WORKER_MAX_TOTAL=1000, WORKER_FLUSH_MS=60;
 const MAX_CACHE=300, MAX_AGE=14*86400000;
 const VERSION=3;
 const TITLE_TIMEOUT=20000, MAX_SEGMENTS=6;
@@ -64,9 +67,9 @@ export function feedTranslation(item){
 const cleanResult=text=>typeof text==='string'&&text.trim()&&text.length<=1200&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(text)?text.trim():null;
 const SEMANTICS={
   en:[
-    ['up',/\b(?:rise|rises|rose|rising|higher|gains?|gained|up|climbs?|climbed|increas(?:e|es|ed|ing)|strengthen(?:s|ed|ing)?|surge[sd]?)\b/gi],
+    ['up',/\b(?:rise|rises|rose|rising|higher|gains?|gained|up|climbs?|climbed|jumps?|jumped|increas(?:e|es|ed|ing)|strengthen(?:s|ed|ing)?|surge[sd]?)\b/gi],
     ['down',/\b(?:fall|falls|fell|falling|lower|loss(?:es)?|down|drops?|dropped|declin(?:e|es|ed|ing)|weaken(?:s|ed|ing)?|slump[sed]*|decreas(?:e|es|ed|ing))\b/gi],
-    ['neg',/\b(?:not|no|never|without|neither|nor|cannot|can’t|can't|don't|doesn't|didn't|won't|isn't|aren't|wasn't|weren't|hasn't|haven't|wouldn't|couldn't|shouldn't|failed to)\b/gi],
+    ['neg',/\b(?:not|no|never|without|neither|nor|cannot|can’t|can't|don't|doesn't|didn't|won't|isn't|aren't|wasn't|weren't|hasn't|haven't|wouldn't|couldn't|shouldn't|fails? to|failed to)\b/gi],
     ['flat',/\b(?:unchanged|steady|flat|stable)\b/gi],
     ['possible',/\b(?:may|might|could|possibly|potentially)\b/gi],
     ['cut',/\b(?:cut|cuts|cutting|lowering)\b/gi],
@@ -256,7 +259,7 @@ function cacheKey(item,engine){
 }
 function readCache(storage,now){
   const raw=read(storage,TRANSLATION_KEY);
-  return Array.isArray(raw)?raw.filter(row=>typeof row?.key==='string'&&typeof row.text==='string'&&['android','browser'].includes(row.engine)&&Number.isFinite(row.at)&&now>=row.at&&now-row.at<MAX_AGE).slice(0,MAX_CACHE):[];
+  return Array.isArray(raw)?raw.filter(row=>typeof row?.key==='string'&&typeof row.text==='string'&&['worker','android','browser'].includes(row.engine)&&Number.isFinite(row.at)&&now>=row.at&&now-row.at<MAX_AGE).slice(0,MAX_CACHE):[];
 }
 export function translationPreference(storage=globalThis.localStorage){
   const raw=read(storage,TRANSLATION_PREF_KEY);
@@ -302,23 +305,107 @@ function browserClient(scope){
   };
 }
 
+const isPureTicker=text=>/^\s*[$€£¥]?[A-Z0-9./_-]+(?:\s*\([A-Z0-9./_-]+\))?\s*[$€£¥]?\s*$/.test(String(text||''));
+const nextUtcMidnight=(now)=>{const d=new Date(now);d.setUTCHours(24,0,0,0);return d.getTime();};
+export function createWorkerTranslationClient({scope=globalThis,url=TRANSLATION_WORKER_URL,fetcher=scope?.fetch,clock=Date.now,allowAnyOrigin=false}={}){
+  if(typeof fetcher!=='function')return null;
+  const origin=scope?.location?.origin||'';
+  if(!allowAnyOrigin&&!WORKER_ALLOWED_ORIGINS.includes(origin))return null;
+  let queue=[],timer=null,pausedUntil=0,seq=0;
+  const callFetch=(...args)=>fetcher.call(scope,...args);
+  async function flush(){
+    timer=null;
+    if(!queue.length)return;
+    const now=clock();
+    if(now<pausedUntil){
+      const stale=queue;queue=[];
+      stale.forEach(entry=>entry.resolve({translated:null,cached:false,error:'paused',transient:true}));
+      return;
+    }
+    const batch=[];let total=0;
+    while(queue.length&&batch.length<WORKER_MAX_BATCH){
+      const next=queue[0],len=[...next.text].length;
+      if(batch.length>0&&total+len>WORKER_MAX_TOTAL)break;
+      queue.shift();batch.push(next);total+=len;
+    }
+    if(queue.length)schedule();
+    try{
+      const response=await callFetch(url,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({items:batch.map(entry=>({key:entry.id,text:entry.text,source:'biquote'}))}),
+        signal:typeof AbortSignal?.timeout==='function'?AbortSignal.timeout(15000):undefined
+      });
+      if(response.status===429){
+        pausedUntil=clock()+60000;
+        batch.forEach(entry=>entry.resolve({translated:null,cached:false,error:'rate_limited',transient:true}));
+        return;
+      }
+      if(!response.ok){
+        pausedUntil=clock()+30000;
+        batch.forEach(entry=>entry.resolve({translated:null,cached:false,error:'http_'+response.status,transient:true}));
+        return;
+      }
+      const data=await response.json();
+      const map=new Map((Array.isArray(data?.results)?data.results:[]).map(row=>[row?.key,row]));
+      for(const entry of batch){
+        const row=map.get(entry.id);
+        if(!row){entry.resolve({translated:null,cached:false,error:'missing_result',transient:true});continue;}
+        const err=String(row.error||'');
+        if(err==='quota_exhausted')pausedUntil=nextUtcMidnight(clock());
+        else if(err==='temporarily_unavailable'||err==='cache_unavailable')pausedUntil=clock()+30000;
+        const translated=typeof row.translated==='string'&&row.translated.trim()?row.translated.trim():null;
+        const transient=['temporarily_unavailable','cache_unavailable','source_unavailable','rate_limited','quota_exhausted'].includes(err);
+        entry.resolve({translated,cached:row.cached===true,error:err,transient});
+      }
+    }catch{
+      pausedUntil=clock()+30000;
+      batch.forEach(entry=>entry.resolve({translated:null,cached:false,error:'network_error',transient:true}));
+    }
+  }
+  function schedule(){
+    if(timer)return;
+    timer=setTimeout(()=>{flush();},WORKER_FLUSH_MS);
+  }
+  return {
+    engine:'worker',
+    translate(text){
+      const clean=String(text||'').trim();
+      if(!clean||[...clean].length>WORKER_MAX_TEXT||/[\u0000-\u001f\u007f]/.test(clean)||isPureTicker(clean)){
+        return Promise.resolve({translated:null,cached:false,error:'ineligible',transient:false});
+      }
+      if(clock()<pausedUntil){
+        return Promise.resolve({translated:null,cached:false,error:'paused',transient:true});
+      }
+      return new Promise(resolve=>{
+        queue.push({id:'w-'+(++seq),text:clean,resolve});
+        if(queue.length>=WORKER_MAX_BATCH){if(timer){clearTimeout(timer);timer=null;}flush();}
+        else schedule();
+      });
+    }
+  };
+}
+
 export class LocalNewsTranslator {
-  constructor({scope=globalThis,storage=scope.localStorage,client=null,clock=Date.now}={}){
-    this.client=client||nativeClient(scope)||browserClient(scope);
+  constructor({scope=globalThis,storage=scope.localStorage,client=null,worker=undefined,clock=Date.now}={}){
+    this.native=client||nativeClient(scope);
+    this.client=client||this.native||browserClient(scope);
+    this.worker=worker!==undefined?worker:(client?null:createWorkerTranslationClient({scope,clock}));
     this.scope=scope;this.storage=storage;this.clock=clock;this.rows=readCache(storage,clock());
-    this.state=this.client?'idle':'unsupported';this.active=0;this.jobs=[];this.pending=new Map();this.failed=new Map();
+    this.state=this.client?'idle':(this.worker?'ready':'unsupported');this.active=0;this.jobs=[];this.pending=new Map();this.failed=new Map();
     this.preference=translationPreference(storage);
   }
+  get hasServerTranslation(){return Boolean(this.worker);}
   setPreference(patch){this.preference={...this.preference,...patch};saveTranslationPreference(this.preference,this.storage);this.syncNativePreference();}
-  syncNativePreference(){this.client?.preference?.(this.preference)?.catch(()=>{});}
+  syncNativePreference(){this.native?.preference?.(this.preference)?.catch(()=>{});}
   async notify(item,title){
-    if(!this.client?.notify)return false;
-    try{return await this.client.notify({source:item.source,newsId:String(item.id||''),title,original:stableOriginal(item),feed:item.feedText||item.text||'',language:item.language||'',time:item.time||''})==='queued';}
+    if(!this.native?.notify)return false;
+    try{return await this.native.notify({source:item.source,newsId:String(item.id||''),title,original:stableOriginal(item),feed:item.feedText||item.text||'',language:item.language||'',time:item.time||''})==='queued';}
     catch{return false;}
   }
   cached(item){
     if(this.preference.original||!translationEligible(item))return null;
-    for(const engine of ['android','browser']){
+    for(const engine of ['worker','android','browser']){
       const key=cacheKey(item,engine);
       const row=this.rows.find(r=>r.key===key&&this.clock()>=r.at&&this.clock()-r.at<MAX_AGE);
       if(row){
@@ -335,7 +422,7 @@ export class LocalNewsTranslator {
     try{
       const availability=await this.client.available();
       if(this.state!=='idle')return;
-      if(availability==='unavailable')this.state='unsupported';
+      if(availability==='unavailable')this.state=this.worker?'ready':'unsupported';
       else if(availability==='available'&&this.preference.enabled&&!this.preference.original){
         // A previous opt-in + model already available allows automatic startup.
         this.state='loading';await this.client.create();this.state='ready';
@@ -355,10 +442,10 @@ export class LocalNewsTranslator {
         }
       }catch{if(this.state==='loading')this.state='idle';}
     }
-    return this.state==='ready';
+    return this.state==='ready'||this.hasServerTranslation;
   }
   async enable(){
-    if(!this.client){this.state='unsupported';return false;}
+    if(!this.client){this.state=this.worker?'ready':'unsupported';return this.hasServerTranslation;}
     if(this.state==='loading')return false;
     this.setPreference({enabled:true,original:false});this.failed.clear();
     if(this.state==='ready')return true;
@@ -369,9 +456,41 @@ export class LocalNewsTranslator {
     try{await this.client.create();this.state='ready';return true;}
     catch{this.state='idle';return false;}
   }
-  translate(item){
-    const cached=this.cached(item);if(cached)return Promise.resolve(cached);
-    if(!translationEligible(item)||this.preference.original||this.state!=='ready'||!this.client)return Promise.resolve(null);
+  saveRow(key,text,engine){
+    const row={key,text,engine,at:this.clock()};
+    this.rows=[row,...this.rows.filter(r=>r.key!==key&&row.at-r.at<MAX_AGE)].slice(0,MAX_CACHE);
+    write(this.storage,TRANSLATION_KEY,this.rows);
+    return row;
+  }
+  translateViaWorker(item){
+    const key=cacheKey(item,'worker');
+    const failed=this.failed.get(key);
+    if(failed&&this.clock()<failed.retryAt)return Promise.resolve(null);
+    if(this.pending.has(key))return this.pending.get(key);
+    const work=(async()=>{
+      try{
+        if(this.preference.original)return null;
+        const original=stableOriginal(item);
+        const res=await this.worker.translate(original);
+        if(this.preference.original)return null;
+        const valid=res?.translated?validateDirectTranslation(original,res.translated):null;
+        if(!valid||valid===original){
+          const retryAt=res?.transient&&!this.failed.has(key)?this.clock()+60000:Infinity;
+          this.failed.set(key,{retryAt,error:res?.error||'invalid_translation'});
+          return null;
+        }
+        this.failed.delete(key);
+        return this.saveRow(key,valid,'worker');
+      }catch{
+        this.failed.set(key,{retryAt:this.clock()+60000,error:'network_error'});
+        return null;
+      }
+    })().finally(()=>{this.pending.delete(key);});
+    this.pending.set(key,work);
+    return work;
+  }
+  translateLocal(item){
+    if(!this.client||this.state!=='ready'||!this.preference.enabled)return Promise.resolve(null);
     const key=cacheKey(item,this.client.engine);
     const failed=this.failed.get(key);
     if((failed&&this.clock()<failed.retryAt)||this.jobs.length>=30)return Promise.resolve(null);
@@ -379,6 +498,15 @@ export class LocalNewsTranslator {
     const work=new Promise(resolve=>this.jobs.push({key,item,resolve}));
     this.pending.set(key,work);this.drain();
     return work;
+  }
+  translate(item){
+    const cached=this.cached(item);if(cached)return Promise.resolve(cached);
+    if(!translationEligible(item)||this.preference.original)return Promise.resolve(null);
+    // Only Biquote headlines use the Cloudflare Worker; SM News stays strictly local.
+    if(this.worker&&item?.source==='biquote'){
+      return this.translateViaWorker(item).then(row=>row||this.translateLocal(item));
+    }
+    return this.translateLocal(item);
   }
   drain(){
     while(this.active<2&&this.jobs.length){
@@ -396,9 +524,7 @@ export class LocalNewsTranslator {
             return null;
           }
           this.failed.delete(job.key);
-          const row={key:job.key,text:result,engine:this.client.engine,at:this.clock()};
-          this.rows=[row,...this.rows.filter(r=>r.key!==job.key&&row.at-r.at<MAX_AGE)].slice(0,MAX_CACHE);
-          write(this.storage,TRANSLATION_KEY,this.rows);return row;
+          return this.saveRow(job.key,result,this.client.engine);
         }catch{this.failed.set(job.key,{retryAt:Infinity});return null;}
       })().then(job.resolve).finally(()=>{this.active--;this.pending.delete(job.key);this.drain();});
     }

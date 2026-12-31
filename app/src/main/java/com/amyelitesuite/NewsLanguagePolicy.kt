@@ -6,9 +6,9 @@ object NewsLanguagePolicy {
     private val indonesian=rx("\\b(yang|dan|atau|dengan|untuk|dari|pada|dalam|oleh|ke|di|akan|telah|sudah|tidak|bukan|belum|menjadi|karena|setelah|sebelum|ketika|menurut|naik|turun|harga|minyak|emas|pasar|dolar|negara|pemerintah|mungkin|prakiraan|revisi|bensin|dibanding|dibandingkan|inti|serangan|menghentikan|dihentikan|terhenti|aliran|melalui|sementara|imbal hasil|tipis|tertahan|kembali|impor|ekspor|meningkat|menurun|melemah|menguat|melanjutkan|cadangan|nikel|kobalt|rantai pasok(?:an)?|strategis|penting|menjelang|pedagang|pelaku pasar|mempertimbangkan|risalah|kekhawatiran|pencurian|keamanan|mengonfirmasi|sangat|yakin|waspada|melandai|aplikasi)\\b")
     private val financial=rx("\\b(?:XAU/?USD|EUR/?USD|GBP/?USD|USD/?JPY|CPI|FOMC|NFP|PCE|PPI|GDP|PMI|DXY|JPY|EUR|USD|GBP|AUD|CAD|CHF|FED|Treasury|SOFR|OPEC|WTI|Brent|S&P\\s?500|NASDAQ|Dow Jones)\\b|[+−-]?\\s?[\$€£¥]?[+−-]?\\d+(?:[.,:/]\\d+)*(?:\\s?(?:%|bps?\\b|basis points?\\b|percentage points?\\b|percent\\b|[KMBT]\\b|million\\b|billion\\b|trillion\\b))?")
     private val enSemantic=listOf(
-        "up" to rx("\\b(rise|rises|rose|rising|higher|gains?|gained|up|climbs?|climbed|increas(?:e|es|ed|ing)|strengthen(?:s|ed|ing)?|surge[sd]?)\\b"),
+        "up" to rx("\\b(rise|rises|rose|rising|higher|gains?|gained|up|climbs?|climbed|jumps?|jumped|increas(?:e|es|ed|ing)|strengthen(?:s|ed|ing)?|surge[sd]?)\\b"),
         "down" to rx("\\b(fall|falls|fell|falling|lower|loss(?:es)?|down|drops?|dropped|declin(?:e|es|ed|ing)|weaken(?:s|ed|ing)?|slump[sed]*|decreas(?:e|es|ed|ing))\\b"),
-        "neg" to rx("\\b(not|no|never|without|neither|nor|cannot|can’t|can't|don't|doesn't|didn't|won't|isn't|aren't|wasn't|weren't|hasn't|haven't|wouldn't|couldn't|shouldn't|failed to)\\b"),
+        "neg" to rx("\\b(not|no|never|without|neither|nor|cannot|can’t|can't|don't|doesn't|didn't|won't|isn't|aren't|wasn't|weren't|hasn't|haven't|wouldn't|couldn't|shouldn't|fails? to|failed to)\\b"),
         "flat" to rx("\\b(unchanged|steady|flat|stable)\\b"),
         "possible" to rx("\\b(may|might|could|possibly|potentially)\\b"),
         "cut" to rx("\\b(cut|cuts|cutting|lowering)\\b"),

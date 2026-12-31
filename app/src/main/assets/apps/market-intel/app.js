@@ -1240,7 +1240,7 @@ function displayedNewsTranslation(item) {
 function newsPresentation(item){
   const translated=displayedNewsTranslation(item);
   if(translated?.engine==='feed')return {text:translated.text,lang:'id-x-mtfrom-en',description:'Bahasa Indonesia · dari feed',badge:'ID · dari feed'};
-  if(translated)return {text:translated.text,lang:'id-x-mtfrom-en',description:translated.engine==='android'?'Terjemahan otomatis · Google Translate':'Terjemahan otomatis · Browser',badge:'Terjemahan otomatis'};
+  if(translated)return {text:translated.text,lang:'id-x-mtfrom-en',description:translated.engine==='android'?'Terjemahan otomatis · Google Translate':translated.engine==='worker'?'Terjemahan otomatis · SEA-LION':'Terjemahan otomatis · Browser',badge:'Terjemahan otomatis'};
   const lang=translationTools?.originalNewsLanguage?.(item)||'und';
   const text=item.textOriginal||item.text||'';
   if(lang==='id')return {text,lang,description:'Bahasa Indonesia · asli',badge:'ID · asli'};
@@ -1306,7 +1306,7 @@ function sourceControls(section = 'all') {
     <button ${attr('news-language','indonesia')} aria-pressed="${!pref?.original}">Utamakan Indonesia</button>
     <button ${attr('news-language','original')} aria-pressed="${!!pref?.original}">Bahasa asli</button>
     ${!ready&&state!=='unsupported'?`<button ${attr('news-translate')} ${state==='loading'?'disabled':''}>${state==='loading'?'Menyiapkan…':buttonLabel}</button>`:''}
-    <small class="mi-news-lang-help">${escapeHtml(translationMessage||(state==='unsupported'?'Penerjemah perangkat belum didukung. Jika terjemahan tidak tersedia, judul asli tetap tampil.':ready?'Terjemahan lokal aktif. Jika terjemahan tidak tersedia, judul asli tetap tampil.':'Model bahasa diunduh sekali; gunakan Wi-Fi. Jika terjemahan tidak tersedia, judul asli tetap tampil.'))}</small>
+    <small class="mi-news-lang-help">${escapeHtml(translationMessage||(newsTranslator?.hasServerTranslation?'Terjemahan Biquote memakai server SEA-LION gratis. Jika terjemahan tidak tersedia, judul asli tetap tampil.':state==='unsupported'?'Penerjemah perangkat belum didukung. Jika terjemahan tidak tersedia, judul asli tetap tampil.':ready?'Terjemahan lokal aktif. Jika terjemahan tidak tersedia, judul asli tetap tampil.':'Model bahasa diunduh sekali; gunakan Wi-Fi. Jika terjemahan tidak tersedia, judul asli tetap tampil.'))}</small>
     ${newsTranslator?.client?.engine==='android'?`<details class="mi-translation-info"><summary>Informasi terjemahan lokal Google</summary>
       <a href="https://translate.google.com/" rel="noopener noreferrer">${googleTranslationBadge()}</a>
       <small>Terjemahan otomatis dapat keliru. Teks asli adalah rujukan resmi. Google menyangkal seluruh jaminan terkait terjemahan, termasuk akurasi, keandalan, kelayakan diperdagangkan, kesesuaian untuk tujuan tertentu, serta tidak adanya pelanggaran hak.</small>
@@ -1356,7 +1356,9 @@ function translateVisibleNews(item) {
 }
 function observeVisibleNews(items) {
   newsObserver?.disconnect();newsObserver=null;
-  if(newsTranslator?.state!=='ready'||!newsTranslator.preference.enabled||newsTranslator.preference.original)return;
+  const localReady=newsTranslator?.state==='ready'&&newsTranslator?.preference.enabled;
+  const serverReady=Boolean(newsTranslator?.hasServerTranslation);
+  if(!newsTranslator||newsTranslator.preference.original||(!localReady&&!serverReady))return;
   // Translate first visible titles and then lazily enqueue as the reader scrolls.
   const byArticleId=new Map(items.map(item=>[newsId(item),item]));
   if(typeof IntersectionObserver==='function'){

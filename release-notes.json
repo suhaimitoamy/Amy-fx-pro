@@ -1,4 +1,9 @@
 {
+  "2.0.0-pro.554": [
+    "Terjemahan berita Biquote (PWA & Android): terhubung ke Cloudflare Worker gratis berbasis @cf/aisingapore/gemma-sea-lion-v4-27b-it dengan pengunci angka, cache KV 7 hari, rate limiter, dan fallback aman ke mesin lokal atau teks asli.",
+    "Validasi bahasa finansial (JS & Kotlin): diselaraskan untuk pasangan kata jumps/melonjak dan fails to/gagal sambil tetap menolak perubahan angka atau arah harga.",
+    "Batasan: SM News Worker, FCM produksi, Supabase, dan Exness tidak diubah dalam rilis ini."
+  ],
   "2.0.0-pro.553": [
     "Academy: 78 bab dalam 10 level ditulis ulang, ilustrasi chart diperjelas, dan 150 soal evaluasi ditempatkan di akhir level. Hasil evaluasi lama tetap sebagai arsip.",
     "Chart Mapping: struktur internal M5/M15 dibedakan dari struktur mayor, area observasi awal dibedakan dari zona penuh, dan narasi konteks diringkas. Tidak ada sinyal entry otomatis.",

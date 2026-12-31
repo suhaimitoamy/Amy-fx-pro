@@ -1,0 +1,22 @@
+name = "amy-news-translation"
+main = "worker.js"
+compatibility_date = "2026-12-31"
+workers_dev = true
+
+[vars]
+TRANSLATE_ENABLED = "true"
+
+[ai]
+binding = "AI"
+
+[[kv_namespaces]]
+binding = "NEWS_CACHE"
+id = "346ca41fbcba4e709a7193239cfb9d8f"
+
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "962553"
+simple = { limit = 10, period = 60 }
+
+[observability]
+enabled = true
