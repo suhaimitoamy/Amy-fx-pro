@@ -210,12 +210,16 @@ export function injectLotCalculatorStyles() {
       align-items: flex-end;
       justify-content: center;
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.25s;
     }
+    .amy-lot-modal-backdrop[hidden] { display: none; }
     .amy-lot-modal-backdrop.active {
       opacity: 1;
+      visibility: visible;
       pointer-events: auto;
+      transition-delay: 0s;
     }
     .amy-lot-sheet {
       width: 100%;
@@ -455,6 +459,21 @@ export function injectLotCalculatorStyles() {
  * Setup and mount the interactive modal
  */
 let lotWindowEventsBound = false;
+let lotDeepLinkHandled = false;
+let lotOpener = null;
+
+function setLotModalAccess(modal, open) {
+  const supportsInert = 'inert' in modal;
+  modal.toggleAttribute('inert', !open);
+  modal.setAttribute('aria-hidden', String(!open));
+  // WebViews without inert still must remove the closed dialog from the tab order.
+  if (!supportsInert) modal.hidden = !open;
+}
+
+function lotFocusTarget(el) {
+  return el?.isConnected && el.tabIndex >= 0 && !el.disabled && el.getClientRects().length &&
+    getComputedStyle(el).visibility === 'visible' && !el.closest('[hidden], [inert]');
+}
 
 export function initLotCalculator() {
   if (typeof document === 'undefined') return;
@@ -466,6 +485,7 @@ export function initLotCalculator() {
     modal = document.createElement('div');
     modal.id = 'amy-lot-calc-modal';
     modal.className = 'amy-lot-modal-backdrop';
+    setLotModalAccess(modal, false);
     modal.innerHTML = `
       <div class="amy-lot-sheet" role="dialog" aria-modal="true" aria-labelledby="lot-calc-title">
         <div class="amy-lot-header">
@@ -556,6 +576,26 @@ export function initLotCalculator() {
     modal.addEventListener('click', (e) => {
       if (e.target === modal) closeLotCalculator();
     });
+    modal.addEventListener('keydown', (e) => {
+      if (!modal.classList.contains('active')) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        closeLotCalculator();
+      } else if (e.key === 'Tab') {
+        const controls = [...modal.querySelectorAll('button, input, select, textarea, a[href], [tabindex]')]
+          .filter(el => el.tabIndex >= 0 && lotFocusTarget(el));
+        if (!controls.length) return;
+        const first = controls[0], last = controls[controls.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
 
     // Inputs update
     const balanceInput = document.getElementById('lot-calc-balance');
@@ -631,7 +671,8 @@ export function initLotCalculator() {
 
   try {
     const toolParam = new URLSearchParams(window.location?.search || '').get('tool');
-    if (toolParam === 'lot-calc') {
+    if (toolParam === 'lot-calc' && !lotDeepLinkHandled) {
+      lotDeepLinkHandled = true;
       setTimeout(() => openLotCalculator(), 120);
     }
   } catch {}
@@ -673,6 +714,9 @@ export function openLotCalculator(plan = null) {
 
   const modal = document.getElementById('amy-lot-calc-modal');
   if (!modal) return;
+  if (!modal.classList.contains('active')) {
+    lotOpener = document.activeElement;
+  }
 
   const balanceInput = document.getElementById('lot-calc-balance');
   const riskInput = document.getElementById('lot-calc-risk-pct');
@@ -768,13 +812,24 @@ export function openLotCalculator(plan = null) {
   if (tp2Input) tp2Input.value = t2Val || '';
 
   recalculateModalUI();
+  setLotModalAccess(modal, true);
   modal.classList.add('active');
+  document.getElementById('lot-calc-close')?.focus({preventScroll:true});
 }
 
 export function closeLotCalculator() {
   if (typeof document === 'undefined') return;
   const modal = document.getElementById('amy-lot-calc-modal');
-  modal?.classList.remove('active');
+  if (!modal || !modal.classList.contains('active')) return;
+  const more = document.querySelector('[data-r="more"]');
+  const fallback = lotFocusTarget(more) ? more : document.getElementById('amyfxNavBack');
+  const target = lotFocusTarget(lotOpener) && !modal.contains(lotOpener) ? lotOpener :
+    lotFocusTarget(fallback) ? fallback : null;
+  if (target) target.focus({preventScroll:true});
+  else if (modal.contains(document.activeElement)) document.activeElement?.blur();
+  modal.classList.remove('active');
+  setLotModalAccess(modal, false);
+  lotOpener = null;
 }
 
 export function recalculateModalUI() {

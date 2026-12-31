@@ -27,9 +27,20 @@ function createMockElement(id = '', tag = 'div') {
     },
     dataset: {},
     style: {},
+    attributes: new Map(),
+    inert: false,
+    tabIndex: 0,
+    isConnected: true,
+    getClientRects: () => [{}],
+    closest: () => null,
+    contains: (other) => other === el || Boolean(other?.id?.startsWith('lot-calc-')),
+    setAttribute(name,value){this.attributes.set(name,String(value));},
+    getAttribute(name){return this.attributes.get(name)||null;},
+    toggleAttribute(name,on){if(on)this.attributes.set(name,'');else this.attributes.delete(name);if(name==='inert')this.inert=on;},
     addEventListener: () => {},
     appendChild: (child) => child,
-    focus: () => {},
+    focus: () => {document.activeElement=el;},
+    blur: () => {document.activeElement=null;},
     querySelectorAll: (sel) => []
   };
   if (id) domElements.set(id, el);
@@ -45,6 +56,7 @@ globalThis.document = {
   querySelector: (sel) => null
 };
 
+globalThis.getComputedStyle=()=>({visibility:'visible'});
 globalThis.window = {
   addEventListener: () => {},
   dispatchEvent: () => {}
@@ -142,6 +154,9 @@ test('Lot & Risk Calculator Engine: Formula Matematis & Presisi (Item 2.1)', asy
 
   await t.test('5. Integrasi Modal UI dan kalkulasi responsif Bloomberg-style', () => {
     const modalEl = createMockElement('amy-lot-calc-modal');
+    const opener=createMockElement('btn-open-lot-calc','button');
+    const closeBtn=createMockElement('lot-calc-close','button');
+    opener.focus();
     const bInput = createMockElement('lot-calc-balance');
     const rInput = createMockElement('lot-calc-risk-pct');
     const eInput = createMockElement('lot-calc-entry');
@@ -164,6 +179,9 @@ test('Lot & Risk Calculator Engine: Formula Matematis & Presisi (Item 2.1)', asy
     });
 
     assert.ok(modalEl.classList.contains('active'), 'Modal harus aktif');
+    assert.equal(modalEl.inert,false);
+    assert.equal(modalEl.getAttribute('aria-hidden'),'false');
+    assert.equal(document.activeElement,closeBtn);
     assert.equal(eInput.value, 2648.50);
     assert.equal(sInput.value, 2642.00);
 
@@ -179,6 +197,13 @@ test('Lot & Risk Calculator Engine: Formula Matematis & Presisi (Item 2.1)', asy
 
     closeLotCalculator();
     assert.ok(!modalEl.classList.contains('active'), 'Modal harus ditutup');
+    assert.equal(modalEl.inert,true);
+    assert.equal(modalEl.getAttribute('aria-hidden'),'true');
+    assert.equal(document.activeElement,opener);
+    openLotCalculator({entry:2648.50,sl:2642.00,side:'BUY'});
+    closeLotCalculator();
+    assert.equal(document.activeElement,opener);
+    assert.equal(modalEl.inert,true);
   });
 
   await t.test('6. Regression: IEEE-754 floor epsilon, $ stripping from DOM, and SELL side preservation with BEP SL', () => {

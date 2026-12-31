@@ -76,8 +76,9 @@
     }
 
     const fallbackUrl = o.explicitFallback || getParentFallbackUrl(pathname, search, hash);
+    const isChart = /\/apps\/mapping\/(?:index\.html)?$/i.test(pathname);
     const hasUsableHistory = Number(o.historyLength || 0) > 1 &&
-      (!o.referrer || isSameOriginUrl(o.referrer, o.origin || 'http://localhost'));
+      ((!isChart && !o.referrer) || isSameOriginUrl(o.referrer, o.origin || 'http://localhost'));
 
     if (hasUsableHistory) {
       return { action: 'history-back', targetUrl: fallbackUrl };

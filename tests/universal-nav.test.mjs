@@ -201,3 +201,24 @@ test('Backtest & Academy HTML files wire clean 1-step back navigation & unified 
   const rootAppJs = fs.readFileSync(resolveAsset('app.js'), 'utf8');
   assert.match(rootAppJs, /resolveTabFromHash/, 'Root app.js must resolve #backtest hash to proyek tab');
 });
+
+
+test('Chart deep link with empty referrer and prior blank history returns to app home', () => {
+  const win = loadUniversalNav({
+    pathname: '/apps/mapping/index.html',
+    href: 'http://localhost:3000/apps/mapping/index.html'
+  });
+  const { resolveBackStep } = win.AmyUniversalNav;
+  const initial = {pathname:'/apps/mapping/index.html',historyLength:2,origin:'http://localhost:3000'};
+  assert.equal(resolveBackStep({...initial,referrer:''}).action,'navigate');
+  assert.equal(resolveBackStep({...initial,referrer:''}).targetUrl,'/index.html');
+  assert.equal(resolveBackStep({...initial,referrer:'http://localhost:3000/index.html'}).action,'history-back');
+  assert.equal(resolveBackStep({...initial,referrer:'https://other.example/'}).action,'navigate');
+  win.AmyUniversalNav.goBack();
+  assert.equal(win.history._backCalled,undefined);
+  assert.equal(win.location._assigned,'/index.html');
+  let nativeCalled=0;
+  win.Android={goHome(){nativeCalled++;}};
+  win.AmyUniversalNav.goBack();
+  assert.equal(nativeCalled,1);
+});

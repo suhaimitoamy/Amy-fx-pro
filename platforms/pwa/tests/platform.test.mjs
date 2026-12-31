@@ -161,4 +161,11 @@ test('PWA Chart and Home Backtest swap targets without changing project route UR
  const back=resolveBackStep({pathname,historyLength:2,referrer:root,origin:'https://example.test'});
  assert.equal(back.action,'history-back');
  assert.equal(back.targetUrl,'/Amy-fx-pro/assets/index.html#beranda');
+ const chartPath='/Amy-fx-pro/assets/apps/mapping/index.html';
+ const chartOptions={pathname:chartPath,historyLength:2,origin:'https://example.test'};
+ const deep=resolveBackStep({...chartOptions,referrer:''});
+ assert.equal(deep.action,'navigate');
+ assert.equal(deep.targetUrl,'/Amy-fx-pro/assets/index.html');
+ assert.equal(resolveBackStep({...chartOptions,referrer:root}).action,'history-back');
+
 });

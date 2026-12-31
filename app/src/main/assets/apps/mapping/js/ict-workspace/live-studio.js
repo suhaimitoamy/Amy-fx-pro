@@ -166,6 +166,9 @@ export function createAreaChecksRenderer(el,focusM5,autoControl){
   const make=(cls='',tag='div')=>{const e=doc.createElement(tag);e.className=cls;return e;};
   const setText=(e,text)=>{if(e.textContent!==text)e.textContent=text;};
   const heading=make('lv-area-context'),stale=make('lv-area-warning'),limited=make('lv-note'),limitedM5=make('lv-note');
+  const narrativeRows=['direction','range','priority','m15','m5'].map(name=>make('lv-area-context-row lv-area-context-'+name));
+  heading.append(...narrativeRows);
+  const setNarrative=rows=>narrativeRows.forEach((el,i)=>{const value=rows[i]||'';el.hidden=!value;setText(el,value);});
   const proof=make('lv-area-disclosure','details'),proofTitle=make('','summary'),proofText=make('lv-note');
   setText(proofTitle,'Bukti range M5');proof.append(proofTitle,proofText);
   const nearby=make('lv-area-map');
@@ -241,14 +244,14 @@ export function createAreaChecksRenderer(el,focusM5,autoControl){
     setText(limitedM5,[rangeEvidence?.historyLimited?'Histori awal M5 terbatas':'',m5ctx?.valid===false?'M5 belum valid'+(m5ctx.reason?' · '+m5ctx.reason:''):''].filter(Boolean).join(' · '));
   }
   function contextNarrative(obs,context,range,ranking){
-    if(!obs?.fresh||ranking.reason==='Data tertunda atau pasar tutup')return 'Belum ada prioritas pengamatan. Harga dan zona hanya referensi.';
+    if(!obs?.fresh||ranking.reason==='Data tertunda atau pasar tutup')return ['','','Belum ada prioritas pengamatan. Harga dan zona hanya referensi.'];
     const h4=context?.frames?.H4,h1=context?.frames?.H1;
     const name=f=>!f?.valid?'belum valid':f.dir===0?'Netral':side(f.dir);
     const base='H4 '+name(h4)+(h4?.historyEvidence?.directionProvisional?' sementara':'')+'; H1 '+name(h1)+(h1?.historyEvidence?.directionProvisional?' sementara':'')+'.';
     const position=!range||range.broken||!Number.isFinite(range.eq)||!Number.isFinite(obs.price)?'Range M15 belum aktif.':
       obs.price<range.lo||obs.price>range.hi?'Harga di luar range M15.':obs.price<range.eq?'Harga di Discount M15.':obs.price>range.eq?'Harga di Premium M15.':'Harga di EQ M15.';
-    const local=['M15','M5'].map(tf=>localBreakText(tf,context?.frames?.[tf],true,true)).filter(Boolean).join(' ');
-    return base+' '+position+' '+(ranking.primary.length?'Prioritas pengamatan mengikuti arah dan lokasi range.':ranking.provisional.length?'Prioritas sementara mengikuti arah dan lokasi range. '+h1.historyEvidence.consecutiveClosedCount+'/720 candle H1 beruntun. Pantau saja, bukan sinyal entry.':'Belum ada prioritas: '+ranking.reason+'.')+(local?' '+local:'');
+    const priorityText=ranking.primary.length?'Prioritas pengamatan mengikuti arah dan lokasi range.':ranking.provisional.length?'Prioritas sementara mengikuti arah dan lokasi range. '+h1.historyEvidence.consecutiveClosedCount+'/720 candle H1 beruntun. Pantau saja, bukan sinyal entry.':'Belum ada prioritas: '+ranking.reason+'.';
+    return [base,position,priorityText,...['M15','M5'].map(tf=>localBreakText(tf,context?.frames?.[tf],true,true))];
   }
   function draw(obs,lines,rangeEvidence,context,decision,visit,range){
     el.hidden=!obs&&!autoControl;
@@ -259,7 +262,7 @@ export function createAreaChecksRenderer(el,focusM5,autoControl){
     heading.hidden=nearby.hidden=m5.hidden=false;
     warning(obs,context,decision,rangeEvidence);
     const ranking=rankObservationAreas(obs,context,range,decision);
-    setText(heading,contextNarrative(obs,context,range,ranking));
+    setNarrative(contextNarrative(obs,context,range,ranking));
     proof.hidden=!rangeEvidence;setText(proofText,rangeEvidence?.label||'');
     setText(quoteLabel,obs.fresh?'Harga sekarang':'Harga referensi');setText(quoteValue,price(obs.price));
     syncZones(obs,ranking);
@@ -286,7 +289,7 @@ export function createAreaChecksRenderer(el,focusM5,autoControl){
     }
     if(pressing){
       // Remove unsafe stale claims now, without moving the pointer target.
-      setText(heading,contextNarrative(obs,context,range,ranking));
+      setNarrative(contextNarrative(obs,context,range,ranking));
       const held=[...priority.list.children].map(card=>ranking.byId.get(card.dataset.areaKey)?.category);
       setText(priority.section.children[0],held.includes('priority')?'Prioritas pengamatan':held.includes('provisional')?'Prioritas sementara · histori H1 terbatas':'Zona referensi');
       if(!held.some(k=>k==='priority'||k==='provisional'))for(const g of [above,below]){

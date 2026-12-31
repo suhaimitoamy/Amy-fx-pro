@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import {createAreaChecksRenderer,groupObservationZones,describe} from '../app/src/main/assets/apps/mapping/js/ict-workspace/live-studio.js';
 
 class Element {
-  constructor(doc,tag){this.ownerDocument=doc;this.tag=tag;this.children=[];this.dataset={};this.parentNode=null;this.listeners={};this.textContent='';this.hidden=false;this.open=false;}
+  constructor(doc,tag){this.ownerDocument=doc;this.tag=tag;this.children=[];this.dataset={};this.parentNode=null;this.listeners={};this._textContent='';this.hidden=false;this.open=false;}
+  get textContent(){return this._textContent+this.children.map(n=>n.textContent).join(' ');}
+  set textContent(value){this._textContent=String(value);this.children=[];}
   append(...nodes){for(const n of nodes)this.insertBefore(n,null);}
   insertBefore(n,ref){if(n===ref)return;n.remove();const i=ref?this.children.indexOf(ref):this.children.length;assert.ok(i>=0);this.children.splice(i,0,n);n.parentNode=this;}
   remove(){if(!this.parentNode)return;const a=this.parentNode.children;a.splice(a.indexOf(this),1);this.parentNode=null;}
@@ -178,9 +180,20 @@ test('area summary shows both timeframes as local observations; priority and sta
   assert.match(summary,/Area saat break.*FVG Bearish 110.00 – 113.00/);
   assert.match(summary,/Bukan sinyal entry/);
   assert.match(summary,/M15: Break/);assert.match(summary,/Area sekarang/);
+  const narrative=cls(root,'lv-area-context');
+  const [direction,rangeRow,priority,m15,m5]=narrative.children;
+  assert.match(direction.textContent,/H4 Bullish.*H1 Bullish/);
+  assert.match(rangeRow.textContent,/EQ M15/);
+  assert.match(priority.textContent,/Belum ada prioritas/);
+  assert.match(m15.textContent,/M15: Break/);
+  assert.match(m5.textContent,/M5: Break/);
+  assert.equal(m15.hidden,false);assert.equal(m5.hidden,false);
   assert.ok(group(root,'priority').hidden);
   update({...data,fresh:false},[],undefined,ctx,{fresh:false},null,range);
   assert.doesNotMatch(cls(root,'lv-area-context').textContent,/Area saat break|M5: Break/);
+  assert.equal(narrative.children[3],m15);assert.equal(narrative.children[4],m5);
+  assert.equal(m15.hidden,true);assert.equal(m5.hidden,true);
+  assert.match(priority.textContent,/hanya referensi/);
   assert.equal(cls(root,'lv-area-warning').hidden,false);
 });
 
