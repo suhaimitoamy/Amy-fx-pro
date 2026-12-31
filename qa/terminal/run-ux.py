@@ -548,10 +548,14 @@ def count_candle_reads():
 def candle_contract_fixtures():
     mode('candle-legacy');launch();before=count_candle_reads()
     select('Chart');wait_chart_loaded('M5');wait_text('Mode Bid lama')
+    # The quote ticker updates the global status every eight seconds. The
+    # compatibility notice must persist independently after that update.
+    wait_text('Harga Exness diperiksa.',seconds=25,exact=True)
+    wait_text('Mode Bid lama')
     assert count_candle_reads()==(before[0]+1,before[1]+1)
     assert wait_text('M3',exact=True).get('enabled')=='false'
     assert wait_text('Ask',exact=True).get('enabled')=='false'
-    click_timeframe('M1');wait_chart_loaded('M1')
+    click_timeframe('M1');wait_chart_loaded('M1');wait_text('Mode Bid lama')
     assert count_candle_reads()==(before[0]+1,before[1]+2)
     snapshot('26-candle-legacy')
     for flag,count in (('candle-empty',0),('candle-gap',59)):
@@ -575,6 +579,41 @@ def candle_contract_fixtures():
     mode('');launch();select('Trade');wait_text('Saldo:',seconds=45)
 
 
+def portfolio_projection_fixtures():
+    mode('portfolio-missing');launch();select('Trade')
+    wait_text('+0.20',exact=True);wait_visible('POSISI ( 2 )');wait_visible('ORDER ( 1 )')
+    wait_visible('Sekarang: —  Profit: — —');wait_visible('Profit: 0.00 USD')
+    assert wait_visible('BUY · 0,01').get('enabled')=='false'
+    assert_absent_in_scroll('Tutup posisi demo')
+    snapshot('30-portfolio-missing')
+    mode('portfolio-conflict');launch();select('Trade');wait_text('— (belum terverifikasi)',exact=True)
+    snapshot('31-portfolio-conflict')
+    mode('portfolio-pagination');launch();select('Riwayat')
+    wait_text('Eksekusi & biaya');wait_text('Hasil: 1.10 USD');click('Muat berikutnya',scroll=True)
+    end=time.monotonic()+25
+    while int(prefs().get('portfolioPage2Attempts','0'))<1 and time.monotonic()<end:time.sleep(.4)
+    verify_count('portfolioPage2Attempts',1)
+    wait_text('Hasil: 1.10 USD');click('Muat berikutnya',scroll=True)
+    verify_count('portfolioPage2Attempts',2)
+    result=wait_text('Hasil: 2.20 USD').get('text','')
+    assert result.count('Hasil: 1.10 USD')==1 and 'admin_fee' in result and 'swap_fee' in result and 'Hasil: — —' in result
+    snapshot('32-portfolio-history')
+    # A non-DEMO response after a valid first page must remove account data, not retain it as a retryable transport error.
+    mode('portfolio-identity');launch();select('Riwayat');wait_text('Hasil: 8.80 USD')
+    click('Muat berikutnya',scroll=True)
+    wait_text('Akun belum terverifikasi');wait_text('Riwayat belum diperbarui')
+    assert_absent_in_scroll('Hasil: 8.80 USD');assert_absent_in_scroll('Muat berikutnya')
+    snapshot('33-portfolio-identity-lock')
+    select('Trade');wait_text('Akun belum terverifikasi')
+    assert wait_visible('BUY · 0,01').get('enabled')=='false'
+    assert wait_visible('SELL · 0,01').get('enabled')=='false'
+    assert_absent_in_scroll('Tutup posisi demo')
+    # Reopen with the same masked suffix but a new local session: old page disappears.
+    mode('');launch();select('Riwayat');wait_text('Tidak ada eksekusi');wait_text('••••1234')
+    select('Trade');wait_text('Saldo:',seconds=45);wait_visible('POSISI ( 0 )')
+    verify_count('openCount',0);verify_count('closeCount',0)
+
+
 def cancel_and_open():
     click('SELL · 0,01',scroll=True);wait_text('SELL DEMO',seconds=30);click('Batal',exact=True);verify_count('openCount',0);time.sleep(1);select('Trade');wait_text('Saldo:');click('BUY · 0,01',scroll=True);wait_text('BUY DEMO',seconds=30);snapshot('06-manual-preview');click('Batal',exact=True);verify_count('openCount',0);time.sleep(2);select('Trade');wait_text('Saldo:');click('BUY · 0,01',scroll=True);wait_text('BUY DEMO');click('Konfirmasi demo',exact=True);time.sleep(2);verify_count('openCount',1);select('Trade');wait_visible('POSISI ( 1 )');snapshot('07-position');assert wait_visible('BUY · 0,01').attrib.get('enabled')=='false';assert wait_visible('SELL · 0,01').attrib.get('enabled')=='false'
 
@@ -585,7 +624,7 @@ def unknown_restart():
     select('Trade');wait_text('Saldo:');click('BUY · 0,01',scroll=True);wait_text('BUY DEMO');click('Konfirmasi demo',exact=True);time.sleep(2);verify_count('openCount',2);verify_count('confirmRequests',3);launch();select('Trade');wait_visible('belum selesai');verify_count('openCount',2);verify_count('confirmRequests',3);snapshot('10-unknown-restart');click('Periksa status order terakhir',scroll=True);time.sleep(1);verify_count('openCount',2);verify_count('confirmRequests',3);click('Periksa status order terakhir',scroll=True);time.sleep(2);verify_count('openCount',2);verify_count('confirmRequests',3);assert json.loads(prefs()['intent'])['status']=='CONFIRMED'
 
 def mode(value):
-    assert value in ('','gate-off','stale','cooldown','quote-rollover','quote-near-stale','quote-future','candle-legacy','candle-empty','candle-gap','candle-missing-ask','candle-invalid-ohlc','candle-wrong-tf','candle-active','candle-unsealed','candle-429','candle-401','candle-403','candle-timeout','candle-identity','candle-rubbish')
+    assert value in ('','gate-off','stale','cooldown','quote-rollover','quote-near-stale','quote-future','candle-legacy','candle-empty','candle-gap','candle-missing-ask','candle-invalid-ohlc','candle-wrong-tf','candle-active','candle-unsealed','candle-429','candle-401','candle-403','candle-timeout','candle-identity','candle-rubbish','portfolio-missing','portfolio-conflict','portfolio-pagination','portfolio-identity')
     adb('shell','am','force-stop',PACKAGE)
     # This synthetic test app only; never edit any real app preferences.
     adb('shell','run-as',PACKAGE,'sh','-c',f"'mkdir -p files; printf %s {value or 'normal'} > files/ux.flags'")
@@ -656,6 +695,7 @@ try:
     step('All six supported chart timeframes',chart_timeframes)
     step('Native M3 Bid/Ask, retained selected candle and refresh at 100/130 percent',both_candle_controls)
     step('Legacy and malformed candle contract fixtures fail closed',candle_contract_fixtures)
+    step('Portfolio exact P/L, separate exposure, pagination retry and session reset',portfolio_projection_fixtures)
     step('Cancel and confirm one synthetic order',cancel_and_open)
     step('Close one selected demo fixture position',close)
     step('Unknown result preserved over restart, no resubmission',unknown_restart)

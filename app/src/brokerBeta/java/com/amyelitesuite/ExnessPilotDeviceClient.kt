@@ -117,7 +117,7 @@ internal class ExnessPilotDeviceClient(private val context: Context) {
         return terminalRead("/demo/terminal/candles",JSONObject().put("timeframe",tf).put("priceSide","both"),true)
     }
     fun history(cursor:String?):JSONObject=terminalRead("/demo/terminal/history",JSONObject().apply{if(cursor!=null)put("cursor",cursor)})
-    private fun terminalRead(path:String,body:JSONObject,allowBothUnsupported:Boolean=false):JSONObject=signedAction(path,body,allowBothUnsupported=allowBothUnsupported).also{if(path=="/demo/terminal/candles"&&it.opt("isDemo")!=true)throw ExnessDemoFailure("NOT_DEMO");require(it.opt("isDemo")==true)}
+    private fun terminalRead(path:String,body:JSONObject,allowBothUnsupported:Boolean=false):JSONObject=signedAction(path,body,allowBothUnsupported=allowBothUnsupported).also{if(path in setOf("/demo/terminal/candles","/demo/terminal/positions","/demo/terminal/history")&&it.opt("isDemo")!=true)throw ExnessDemoFailure("NOT_DEMO");require(it.opt("isDemo")==true)}
     fun prepare(side:String):JSONObject {
         require(side in setOf("buy","sell")&&canConfirm())
         return signedAction("/demo/prepare",JSONObject().put("side",side).put("volume","0.01")).also{

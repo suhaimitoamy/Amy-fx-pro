@@ -59,7 +59,7 @@ internal object ExnessUxFixture {
         val balance=ok().put("maskedAccount",demoId).put("currency","USD").put("balance","500.00").put("equity",if(position)"499.80" else "500.00").put("usedMargin",if(position)"1.80" else "0.00").put("checkedAt",now()).put("stale",mode=="stale").put("tradeEnabled",false)
         fun positionRow()=JSONObject().put("id","5678").put("instrument","XAUUSD").put("direction",p.getString("direction","buy")).put("state","open").put("volume","0.01").put("price","3500.3").put("currentPrice","3500.1").put("profit","-0.20").put("currency","USD").put("closeEligible",true)
         when(path){
-            "/demo/overview"->return balance.put("positions",if(position)1 else 0).put("orders",0)
+            "/demo/overview"->return balance.put("positions",if(position)1 else 0).put("orders",0).apply{if(mode=="portfolio-identity"&&p.getBoolean("portfolioIdentityFailed",false))put("stale",true)}
             "/demo/capabilities"->return ok().put("contractVersion",3).put("terminalRead",true).put("tradeEnabled",true).put("closeEnabled",mode!="gate-off"&&mode!="cooldown").put("sharedQuotes",mode!="gate-off"&&mode!="cooldown").put("maxVolume","0.01").put("activeIntent",intent?.let{JSONObject().put("id",it.getString("id")).put("status",it.getString("status"))}?:JSONObject.NULL)
             "/demo/quote","/demo/terminal/quote"->{
                 if(mode=="cooldown")throw ExnessPilotCooldown("WS_COOLDOWN",12000)
@@ -72,7 +72,17 @@ internal object ExnessUxFixture {
                 p.edit().putString("lastQuoteTimestamp",timestamp).commit()
                 return quote.put("timestamp",timestamp)
             }
-            "/demo/terminal/positions"->return balance.put("positions",if(position)JSONArray().put(positionRow())else JSONArray()).put("orders",JSONArray()).put("floatingProfit",if(position)"-0.20" else "0.00")
+            "/demo/terminal/positions"->{
+                val snap=balance.put("positions",if(position)JSONArray().put(positionRow())else JSONArray()).put("orders",JSONArray()).put("floatingProfit",if(position)"-0.20" else "0.00")
+                if(mode=="portfolio-missing"){
+                    snap.put("equity","500.20");snap.remove("floatingProfit")
+                    val first=positionRow().apply{remove("profit");remove("currentPrice");remove("currency")}
+                    val second=positionRow().put("id","5679").put("profit","0.00").put("sl","0.00").put("tp","3510.25")
+                    snap.put("positions",JSONArray().put(first).put(second)).put("orders",JSONArray().put(positionRow().put("id","5680").put("state","pending")))
+                }
+                if(mode=="portfolio-conflict")snap.put("equity","500.20").put("floatingProfit","-0.30")
+                return snap
+            }
             "/demo/terminal/candles"->{
                 val tf=body.getString("timeframe");val both=body.optString("priceSide")=="both"
                 require(if(both)body.length()==2 else body.length()==1)
@@ -109,7 +119,35 @@ internal object ExnessUxFixture {
                 if(mode=="candle-identity")result.put("isDemo",false)
                 return result
             }
-            "/demo/terminal/history"->{val rows=JSONArray();if(p.getInt("openCount",0)>0)rows.put(JSONObject().put("id","901").put("type","open").put("instrument","XAUUSD").put("direction","buy").put("time",now()).put("volume","0.01").put("price","3500.3").put("profit",JSONObject.NULL).put("currency","USD"));if(p.getInt("closeCount",0)>0)rows.put(JSONObject().put("id","902").put("type","close").put("instrument","XAUUSD").put("direction","sell").put("time",now()).put("volume","0.01").put("price","3500.1").put("profit","-0.20").put("currency","USD"));return ok().put("rows",rows).put("hasMore",false).put("cursor",JSONObject.NULL)}
+            "/demo/terminal/history"->{
+                val rows=JSONArray()
+                if(mode=="portfolio-identity"){
+                    if(!body.has("cursor")){
+                        p.edit().putBoolean("portfolioIdentityFailed",false).commit()
+                        val row=JSONObject().put("id","930").put("type","close").put("time","2026-12-30T23:00:00.000Z").put("profit","8.80").put("currency","USD")
+                        return ok().put("checkedAt",now()).put("rows",rows.put(row)).put("hasMore",true).put("cursor","portfolio-bad-identity")
+                    }
+                    require(body.getString("cursor")=="portfolio-bad-identity")
+                    p.edit().putBoolean("portfolioIdentityFailed",true).commit()
+                    return ok().put("isDemo",false).put("checkedAt",now()).put("rows",rows).put("hasMore",false).put("cursor",JSONObject.NULL)
+                }
+                if(mode=="portfolio-pagination"){
+                    val cursor=body.optString("cursor","")
+                    val stamp="2026-12-30T23:00:00.000Z"
+                    fun row(id:String,type:String,amount:String?)=JSONObject().put("id",id).put("positionId","5678").put("type",type).put("instrument","XAUUSD").put("direction","sell").put("time",stamp).put("volume","0.01").put("price","3500.1").put("profit",amount?:JSONObject.NULL).put("currency",if(amount==null)JSONObject.NULL else "USD")
+                    if(cursor.isEmpty()){
+                        p.edit().putInt("portfolioPage2Attempts",0).commit()
+                        return ok().put("checkedAt",now()).put("rows",rows.put(row("920","close","1.10"))).put("hasMore",true).put("cursor","portfolio-page-2")
+                    }
+                    require(cursor=="portfolio-page-2")
+                    val n=p.getInt("portfolioPage2Attempts",0)+1;p.edit().putInt("portfolioPage2Attempts",n).commit()
+                    if(n==1)throw java.io.IOException("FIXTURE_TIMEOUT")
+                    return ok().put("checkedAt",now()).put("rows",rows.put(row("920","close","1.10")).put(row("921","close","2.20")).put(row("922","admin_fee","-0.10")).put(row("923","swap_fee",null))).put("hasMore",false).put("cursor",JSONObject.NULL)
+                }
+                if(p.getInt("openCount",0)>0)rows.put(JSONObject().put("id","901").put("type","open").put("instrument","XAUUSD").put("direction","buy").put("time",now()).put("volume","0.01").put("price","3500.3").put("profit",JSONObject.NULL).put("currency","USD"))
+                if(p.getInt("closeCount",0)>0)rows.put(JSONObject().put("id","902").put("type","close").put("instrument","XAUUSD").put("direction","sell").put("time",now()).put("volume","0.01").put("price","3500.1").put("profit","-0.20").put("currency","USD"))
+                return ok().put("checkedAt",now()).put("rows",rows).put("hasMore",false).put("cursor",JSONObject.NULL)
+            }
             "/demo/prepare","/demo/close/prepare"->{val close=path.contains("/close/");require(if(close)position&&body.getString("positionId")=="5678" else !position&&body.getString("volume")=="0.01");require(intent==null||intent.optString("status") in setOf("CONFIRMED","CANCELLED","EXPIRED","FAILED","REJECTED"));val v=ok().put("id",token()).put("nonce",token()).put("expires",System.currentTimeMillis()+30000L).put("instrument","XAUUSD").put("maskedAccount",demoId).put("volume","0.01").put("bid","3500.100").put("ask","3500.300").put("quoteTimestamp",now()).put("status","PREPARED");if(close)v.put("kind","close").put("positionId","5678").put("direction",p.getString("direction","buy"))else v.put("side",body.getString("side")).put("priceTolerance","0").put("marginEstimate","1.80");p.edit().putString("intent",v.toString()).commit();return v}
             "/demo/cancel","/demo/status"->{val v=intent?:error("FIXTURE no intent");require(v.getString("id")==body.getString("id"));if(path.endsWith("cancel")&&v.getString("status")=="PREPARED")v.put("status","CANCELLED");if(path.endsWith("status")&&v.getString("status")=="UNKNOWN"){val n=p.getInt("unknownReads",0)+1;p.edit().putInt("unknownReads",n).commit();if(n>=2)v.put("status","CONFIRMED")};p.edit().putString("intent",v.toString()).commit();return ok().put("id",v.getString("id")).put("status",v.getString("status"))}
             "/demo/confirm","/demo/close/confirm"->{p.edit().putInt("confirmRequests",p.getInt("confirmRequests",0)+1).commit();val close=path.contains("/close/");val v=intent?:error("FIXTURE no intent");require(v.getString("id")==body.getString("id")&&v.optString("kind").equals("close")==close);if(v.getString("status")!="PREPARED")return ok().put("id",v.getString("id")).put("status",v.getString("status"));require(v.getLong("expires")>System.currentTimeMillis());val confirmation=JSONObject().put("v",1).put("type",if(close)"manual-demo-close" else "manual-demo").put("intentId",v.getString("id")).put("deviceId",deviceId).put("accountBinding",binding);for(k in if(close)listOf("instrument","positionId","direction","volume","bid","ask","quoteTimestamp")else listOf("instrument","side","volume","bid","ask","quoteTimestamp","priceTolerance","marginEstimate"))confirmation.put(k,v.getString(k));confirmation.put("expires",v.getLong("expires")).put("nonce",v.getString("nonce"));require(verify(p.getString("confirmation",null)?:error("FIXTURE missing confirmation key"),confirmation,body.getString("signature")));require(if(close)position else !position);position=!close;val unknown=!close&&p.getInt("openCount",0)==1;v.put("status",if(unknown)"UNKNOWN" else "CONFIRMED");val field=if(close)"closeCount" else "openCount";p.edit().putString("intent",v.toString()).putBoolean("position",position).putString("direction",if(close)"buy" else v.getString("side")).putInt(field,p.getInt(field,0)+1).commit();return ok().put("id",v.getString("id")).put("status",v.getString("status"))}

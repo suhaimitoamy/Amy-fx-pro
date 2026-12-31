@@ -17,7 +17,6 @@ import android.view.WindowManager
 import android.view.Gravity
 import android.os.Handler
 import android.os.Looper
-import org.json.JSONArray
 import android.widget.*
 import org.json.JSONObject
 import java.util.concurrent.Executors
@@ -42,6 +41,7 @@ class ExnessPilotActivity : Activity() {
     private lateinit var accountView:AccountSummary
     private lateinit var candleView:ExnessTerminalCandleView
     private lateinit var chartStatus:TextView
+    private lateinit var chartCompatibility:TextView
     private lateinit var chartTitle:TextView
     private lateinit var chartRefresh:Button
     private lateinit var bidSide:Button
@@ -65,18 +65,20 @@ class ExnessPilotActivity : Activity() {
     private val nav=LinkedHashMap<String,Button>()
     private var tab="Harga"
     private var timeframe="M5"
-    private var cursor:String?=null
+    private var portfolio=ExnessTerminalPortfolio.initial()
     private var terminalReadEnabled=false
     private val handler=Handler(Looper.getMainLooper())
     private var sharedQuotes=false
     private var lastQuote:JSONObject?=null
     private var overviewRefreshAt=0L
-    private val historyIds=HashSet<String>()
-    private val historyCursors=HashSet<String>()
     private val ticker=object:Runnable{override fun run(){
         if(!foreground)return
         lastQuote?.let{priceView.text=priceText(it)}
-        if(System.currentTimeMillis()-exposureCheckedAt>60000L){exposureKnown=false;showControls()}
+        if(System.currentTimeMillis()-exposureCheckedAt>60000L){
+            exposureKnown=false;selectedPosition=null
+            if(exposureCheckedAt>0L&&portfolio.snapshot!=null){isFlat=false;exposureCheckedAt=0L;positionView.text="Posisi belum tersedia / tertunda.";accountView.text="Data akun tertunda · perbarui kembali."}
+            showControls()
+        }
         if(!busy&&!manualConfirm&&!unresolved&&capabilitiesKnown&&::client.isInitialized&&client.paired()){
             val now=System.currentTimeMillis()
             if(now>=overviewRefreshAt){overviewRefreshAt=now+60000L;loadOverview()}
@@ -224,6 +226,7 @@ class ExnessPilotActivity : Activity() {
         sides.addView(bidSide,LinearLayout.LayoutParams(0,-2,1f).apply{setMargins(0,0,dp(4),0)})
         sides.addView(askSide,LinearLayout.LayoutParams(0,-2,1f))
         chart.addView(sides)
+        chartCompatibility=label("Mode Bid lama; M3 dan Ask belum didukung.",12f).apply{setTextColor(muted);visibility=View.GONE};chart.addView(chartCompatibility)
         chartStatus=label("$timeframe · Candle belum tersedia",12f).apply{setTextColor(muted)};chart.addView(chartStatus)
         candleView=ExnessTerminalCandleView(this);chart.addView(candleView,LinearLayout.LayoutParams(-1,dp(330)))
         scrollHost.addOnLayoutChangeListener{_,_,_,_,_,_,_,_,_->scheduleChartFit()}
@@ -237,7 +240,7 @@ class ExnessPilotActivity : Activity() {
         val actions=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL};trade.addView(actions)
         buy=Button(this).apply{text="BUY · 0,01";buttonStyle(this,positive,tradeButton=true);setOnClickListener{prepare("buy")}};sell=Button(this).apply{text="SELL · 0,01";buttonStyle(this,negative,tradeButton=true);setOnClickListener{prepare("sell")}};actions.addView(sell,LinearLayout.LayoutParams(0,-2,1f).apply{setMargins(0,dp(4),dp(3),0)});actions.addView(buy,LinearLayout.LayoutParams(0,-2,1f).apply{setMargins(dp(3),dp(4),0,0)})
         lastOrder=button(trade,"Periksa status order terakhir"){activeId?.let{refreshOrder(it)}}
-        val history=pages.getValue("Riwayat");history.addView(label("Eksekusi & biaya · 30 hari",20f));button(history,"Perbarui riwayat"){cursor=null;historyIds.clear();historyCursors.clear();historyView.text="";loadHistory()};historyView=label("Belum diperbarui.",14f);cardText(historyView);history.addView(historyView);moreHistory=button(history,"Muat berikutnya"){loadHistory()};moreHistory.visibility=View.GONE
+        val history=pages.getValue("Riwayat");history.addView(label("${ExnessTerminalPortfolio.HISTORY_HEADING} · hingga 30 hari",20f));button(history,"Perbarui riwayat"){loadHistory(true)};historyView=label("Belum diperbarui.",14f);cardText(historyView);history.addView(historyView);moreHistory=button(history,"Muat berikutnya"){loadHistory(false)};moreHistory.visibility=View.GONE
         val connection=pages.getValue("Koneksi");connection.addView(label("Exness · Akun virtual",22f));connectionHelp=label("Sambungkan HP sekali menggunakan kode dari server (berlaku 5 menit). Kunci Exness tetap di server.",14f);connection.addView(connectionHelp)
         code=EditText(this).apply{hint="Kode sambungan HP (32 karakter)";isSaveEnabled=false;setSingleLine(true);inputType=InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD;transformationMethod=android.text.method.PasswordTransformationMethod.getInstance();setTextColor(ink);setHintTextColor(muted);textSize=15f;minimumHeight=dp(52);setPadding(dp(12),dp(10),dp(12),dp(10));background=StateListDrawable().apply{
             addState(intArrayOf(android.R.attr.state_focused),panel(bg,accent,8));addState(intArrayOf(),panel(surface,line,8))
@@ -273,9 +276,9 @@ class ExnessPilotActivity : Activity() {
         for((k,v) in nav){v.isSelected=k==name}
         scrollHost.post{scrollHost.scrollTo(0,0)}
         scheduleChartFit()
-        if(load&&foreground&&!busy&&::client.isInitialized&&client.paired())when(name){"Harga"->if(sharedQuotes)loadPrice()else Unit;"Chart"->loadCandles();"Trade"->loadOverview();"Riwayat"->{cursor=null;historyIds.clear();historyCursors.clear();historyView.text="";loadHistory()}}
+        if(load&&foreground&&!busy&&::client.isInitialized&&client.paired())when(name){"Harga"->if(sharedQuotes)loadPrice()else Unit;"Chart"->loadCandles();"Trade"->loadOverview();"Riwayat"->loadHistory(true)}
     }
-    private fun resetDisplay(){maskedAccount=null;terminalTitle.text="DEMO · Memeriksa akun";terminalReadEnabled=false;sharedQuotes=false;closeEnabled=false;selectedPosition=null;exposureKnown=false;exposureCheckedAt=0;isFlat=false;lastQuote=null;cursor=null;historyIds.clear();historyCursors.clear();priceView.text="Harga belum tersedia";accountView.text="Saldo —\nEkuitas —";positionView.text="Posisi belum diperbarui";historyView.text="Riwayat belum diperbarui";moreHistory.visibility=View.GONE;clearChartSession()}
+    private fun resetDisplay(){maskedAccount=null;terminalTitle.text="DEMO · Memeriksa akun";terminalReadEnabled=false;sharedQuotes=false;closeEnabled=false;selectedPosition=null;exposureKnown=false;exposureCheckedAt=0;isFlat=false;lastQuote=null;clearPortfolioSession();priceView.text="Harga belum tersedia";accountView.text="Saldo —\nEkuitas —";positionView.text="Posisi belum diperbarui";historyView.text="Riwayat belum diperbarui";moreHistory.visibility=View.GONE;clearChartSession()}
     private fun value(o:JSONObject?,key:String):String=if(o==null||o.isNull(key))"—" else o.optString(key,"—")
     private fun priceText(d:JSONObject):String{
         val at=runCatching{java.time.Instant.parse(d.getString("timestamp"))}.getOrNull()
@@ -285,29 +288,73 @@ class ExnessPilotActivity : Activity() {
     }
     private fun loadPrice(){runTask("Memperbarui harga…",{d->lastQuote=d;priceView.text=priceText(d);status.text="Harga Exness diperiksa."},{e->lastQuote=null;priceView.text="Harga belum tersedia / tertunda";status.text=explainFailure(e,true)}){if(sharedQuotes)client.sharedQuote()else client.quote()}}
     private fun lockIdentity(message:String){
-        maskedAccount=null;terminalTitle.text="DEMO · Akun belum terverifikasi";tradeEnabled=false;capabilitiesKnown=false;closeEnabled=false;sharedQuotes=false;exposureKnown=false;selectedPosition=null;positionView.text="Data posisi tertunda · perbarui kembali.";terminalReadEnabled=false;clearChartSession();status.text=message
+        maskedAccount=null;terminalTitle.text="DEMO · Akun belum terverifikasi";tradeEnabled=false;capabilitiesKnown=false;closeEnabled=false;sharedQuotes=false;exposureKnown=false;selectedPosition=null;positionView.text="Data posisi tertunda · perbarui kembali.";terminalReadEnabled=false;clearPortfolioSession();accountView.text="Data akun tertunda · perbarui kembali.";isFlat=false;exposureCheckedAt=0L;clearChartSession();status.text=message
     }
     private fun paintOverview(d:JSONObject):Boolean{
         val identity=d.optString("maskedAccount")
-        if(d.optBoolean("stale")||!d.optBoolean("isDemo")||!identity.matches(Regex("••••[0-9]{4}"))){lockIdentity("Data akun tertunda · perbarui kembali.");return false}
+        if(d.opt("ok")!=true||d.optBoolean("stale")||d.opt("isDemo")!=true||!identity.matches(Regex("••••[0-9]{4}"))){lockIdentity("Data akun tertunda · perbarui kembali.");return false}
         if(expectedMaskedAccount!=null&&expectedMaskedAccount!=identity){lockIdentity("Identitas akun berubah. Sambungan perlu diperiksa.");return false}
         expectedMaskedAccount=identity;maskedAccount=identity;terminalTitle.text="DEMO · $identity · XAUUSD";overviewRefreshAt=System.currentTimeMillis()+240000L
         if(!terminalReadEnabled){exposureKnown=!d.isNull("positions")&&!d.isNull("orders");exposureCheckedAt=if(exposureKnown)brokerTime(d) else 0L;isFlat=d.optInt("positions",-1)==0&&d.optInt("orders",-1)==0;accountView.text="Saldo: ${value(d,"balance")} ${value(d,"currency")}\nEkuitas: ${value(d,"equity")}\nMargin: ${value(d,"usedMargin")}\nDEMO $identity"}
+        if(terminalReadEnabled&&capabilitiesKnown&&portfolio.session==null){portfolio=ExnessTerminalPortfolio.startSession(portfolio,ExnessTerminalPortfolio.Session(java.util.UUID.randomUUID().toString(),generation))}
         status.text="Akun demo diperiksa.";return true
     }
     private fun brokerTime(d:JSONObject):Long=runCatching{java.time.Instant.parse(d.getString("checkedAt")).toEpochMilli()}.getOrDefault(0L)
     private fun fmtTime(t:Long):String=if(t<=0L)"—" else java.time.Instant.ofEpochMilli(t).atZone(java.time.ZoneId.of("Asia/Makassar")).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss"))+" WITA"
-    private fun money(d:JSONObject,key:String):java.math.BigDecimal?=if(d.isNull(key))null else d.optString(key).toBigDecimalOrNull()
+    private fun clearPortfolioSession(){
+        portfolio=ExnessTerminalPortfolio.stopSession(portfolio)
+        historyView.text="Riwayat belum diperbarui";moreHistory.visibility=View.GONE
+    }
+    private fun amount(n:java.math.BigDecimal?):String=n?.toPlainString()?:"—"
+    private fun gain(n:java.math.BigDecimal):String=(if(n.signum()>0)"+" else "")+n.toPlainString()
+    private fun taskReady()=!busy&&foreground&&::client.isInitialized
+    private fun identityFailure(e:Throwable)=e is ExnessDemoFailure&&(e.httpStatus in listOf(401,403)||e.code in setOf("NOT_DEMO","ACCOUNT_MISMATCH","STREAM_MISMATCH","VERIFY_FIRST","DEVICE_DENIED","TERMINAL_AUTH_401","TERMINAL_AUTH_403"))
+    private fun failPositions(message:String){
+        exposureKnown=false;selectedPosition=null;isFlat=false;exposureCheckedAt=0L
+        positionView.text="Posisi belum tersedia / tertunda.";accountView.text="Data akun tertunda · perbarui kembali.";status.text=message
+    }
     private fun loadOverview(){
         runTask("Memperbarui akun…",{d->if(paintOverview(d)){if(!capabilitiesKnown)checkCapabilities()else if(terminalReadEnabled)loadPositions()}else accountView.text="Data akun tertunda · perbarui kembali."},{e->lockIdentity(explainFailure(e,true));accountView.text="Data akun tertunda · perbarui kembali."}){client.overview()}
     }
-    private fun loadPositions(){if(!terminalReadEnabled)return;exposureKnown=false;selectedPosition=null;runTask("Memuat posisi…",{d->
-        val positions=d.getJSONArray("positions");val orders=d.getJSONArray("orders");val pos=positions.optJSONObject(0);exposureCheckedAt=brokerTime(d);exposureKnown=System.currentTimeMillis()-exposureCheckedAt in 0L..60000L;isFlat=positions.length()==0&&orders.length()==0;val equity=money(d,"equity");val margin=money(d,"usedMargin");val free=money(d,"freeMargin")?:if(equity!=null&&margin!=null)equity.subtract(margin)else null;val level=money(d,"marginLevel")?:if(equity!=null&&margin!=null&&margin.signum()>0)equity.multiply(java.math.BigDecimal(100)).divide(margin,2,java.math.RoundingMode.HALF_UP)else null;val profit=money(d,"floatingProfit");accountView.text="Saldo: ${value(d,"balance")} ${value(d,"currency")}\nEkuitas: ${value(d,"equity")}\nMargin: ${value(d,"usedMargin")}\nMargin bebas: ${free?.toPlainString()?:"—"}\nLevel margin: ${level?.toPlainString()?.plus("%")?:"—"}\nP/L mengambang: ${profit?.toPlainString()?:"—"}\nData ${fmtTime(exposureCheckedAt)}";selectedPosition=if(positions.length()==1&&orders.length()==0&&pos!=null&&pos.optString("instrument")=="XAUUSD"&&pos.optBoolean("closeEligible")&&pos.optString("state")=="open"&&pos.optString("volume").matches(Regex("0\\.010*"))&&pos.optString("id").matches(Regex("[1-9][0-9]{0,19}")))pos.optString("id") else null;val rows=StringBuilder();for(field in listOf("positions","orders")){val arr=d.optJSONArray(field)?:JSONArray();rows.append(if(field=="positions")"POSISI" else "ORDER").append(" ( ").append(arr.length()).append(" )\n");for(i in 0 until arr.length()){val o=arr.optJSONObject(i)?:continue;rows.append("${value(o,"instrument")} · ${value(o,"direction")} · ${value(o,"volume")} lot\nHarga buka: ${value(o,"price")}  Sekarang: ${value(o,"currentPrice")}  Profit: ${value(o,"profit")} ${value(o,"currency")}\n")}};positionView.text=rows.toString();status.text="Posisi dan order diperbarui."
-    },{e->exposureKnown=false;selectedPosition=null;positionView.text="Posisi belum tersedia / tertunda.";accountView.text="Data akun tertunda · perbarui kembali.";status.text=explainFailure(e,true)}){client.positions()}}
+    private fun loadPositions(){
+        if(!terminalReadEnabled||!taskReady())return
+        val pending=ExnessTerminalPortfolio.begin(portfolio,ExnessTerminalPortfolio.Kind.SNAPSHOT)?:return
+        portfolio=pending.state
+        exposureKnown=false;selectedPosition=null;isFlat=false
+        positionView.text="Posisi sedang diperbarui.";accountView.text="Saldo: —\nEkuitas: —"
+        runTask("Memuat posisi…",{d->
+            val result=ExnessTerminalPortfolio.accept(portfolio,pending.request,d)
+            if(result.error==ExnessTerminalPortfolio.Error.STALE_RESPONSE)return@runTask
+            portfolio=result.state
+            if(d.opt("ok")!=true||d.opt("isDemo")!=true){lockIdentity("Akun demo belum terverifikasi.");return@runTask}
+            if(result.error!=null){failPositions("Data posisi broker tidak dapat dibaca.");return@runTask}
+            val snapshot=portfolio.snapshot?:run{failPositions("Data posisi broker tidak dapat dibaca.");return@runTask}
+            exposureCheckedAt=snapshot.checkedAt.toEpochMilli()
+            if(System.currentTimeMillis()-exposureCheckedAt !in 0L..60000L){failPositions("Data posisi tertunda · perbarui kembali.");return@runTask}
+            exposureKnown=true;isFlat=snapshot.positions.isEmpty()&&snapshot.orders.isEmpty()
+            val pL=if(snapshot.floatingConsistency==ExnessTerminalPortfolio.FloatingConsistency.CONFLICT)"— (belum terverifikasi)" else gain(snapshot.accountProfit)
+            accountView.text="Saldo: ${amount(snapshot.balance)} ${snapshot.currency}\nEkuitas: ${amount(snapshot.equity)} ${snapshot.currency}\nMargin: ${amount(snapshot.usedMargin)}\nMargin bebas: ${amount(snapshot.freeMargin)}\nLevel margin: ${snapshot.marginLevel?.toPlainString()?.plus("%")?:"—"}\nP/L mengambang: $pL\nData ${fmtTime(exposureCheckedAt)}"
+            // Authorization remains exclusively the original signed-response gate, not the display model.
+            val positions=d.getJSONArray("positions");val orders=d.getJSONArray("orders");val pos=positions.optJSONObject(0)
+            selectedPosition=if(positions.length()==1&&orders.length()==0&&pos!=null&&pos.optString("instrument")=="XAUUSD"&&pos.optBoolean("closeEligible")&&pos.optString("state")=="open"&&pos.optString("volume").matches(Regex("0\\.010*"))&&pos.optString("id").matches(Regex("[1-9][0-9]{0,19}")))pos.optString("id") else null
+            val rows=StringBuilder()
+            for((heading,items) in listOf("POSISI" to snapshot.positions,"ORDER" to snapshot.orders)){
+                rows.append(heading).append(" ( ").append(items.size).append(" )\n")
+                for(o in items){rows.append("${o.instrument} · ${o.side?:"—"} · ${amount(o.volume)} lot\nHarga buka: ${amount(o.openPrice)}  Sekarang: ${amount(o.currentPrice)}  Profit: ${amount(o.profit)} ${o.currency?:"—"}\nSL: ${amount(o.stopLoss)}  TP: ${amount(o.takeProfit)}\n")}
+            }
+            positionView.text=rows.toString();status.text="Posisi dan order diperbarui."
+        },{e->
+            val result=ExnessTerminalPortfolio.transportFailure(portfolio,pending.request)
+            if(result.error==ExnessTerminalPortfolio.Error.STALE_RESPONSE)return@runTask
+            portfolio=result.state
+            if(identityFailure(e))lockIdentity(explainFailure(e,true))else failPositions(explainFailure(e,true))
+        }){client.positions()}
+    }
     private fun paintChartSelection(){
         for(i in 0 until timeframes.childCount)timeframes.getChildAt(i).isSelected=(timeframes.getChildAt(i) as? Button)?.text==timeframe
         bidSide.isSelected=chartSide=="Bid";askSide.isSelected=chartSide=="Ask"
         chartTitle.text="XAUUSD · Candle $chartSide tertutup"
+        chartCompatibility.visibility=if(candleContract==CandleContract.LEGACY)View.VISIBLE else View.GONE
     }
     private fun clearChartSession(){
         chartRequestId++;chartPage=null;candleContract=CandleContract.UNKNOWN;timeframe="M5";chartSide="Bid"
@@ -345,7 +392,7 @@ class ExnessPilotActivity : Activity() {
                 }
                 if(!usedLegacy)candleContract=CandleContract.BOTH
                 chartPage=page;renderChartPage(page,oldPage?.timeframe==tf)
-                status.text=if(usedLegacy)"Chart Exness diperiksa. Mode Bid lama; M3 dan Ask belum didukung." else "Chart Exness diperiksa."
+                status.text="Chart Exness diperiksa."
             }
         },{e->
             if(current()){
@@ -362,9 +409,36 @@ class ExnessPilotActivity : Activity() {
             }
         }
     }
-    private fun loadHistory(){if(!terminalReadEnabled){status.text="Server terminal belum mendukung riwayat.";return};val next=cursor;if(next!=null&&next in historyCursors){status.text="Halaman riwayat berulang; coba perbarui.";moreHistory.visibility=View.GONE;return};runTask("Memuat riwayat…",{d->
-        val rows=d.getJSONArray("rows");if(next!=null)historyCursors.add(next);val b=StringBuilder();for(i in 0 until rows.length()){val o=rows.optJSONObject(i)?:continue;val id=value(o,"id");if(!historyIds.add(id))continue;b.append("${value(o,"type")} · ${value(o,"instrument")} ${value(o,"direction")}\n${value(o,"time")} · ${value(o,"volume")} lot @ ${value(o,"price")}\nHasil: ${value(o,"profit")} ${value(o,"currency")}\n\n")};historyView.append(b.toString());cursor=if(d.optBoolean("hasMore")&&!d.isNull("cursor"))d.optString("cursor").takeIf{it.isNotBlank()&&it !in historyCursors} else null;moreHistory.visibility=if(cursor!=null)View.VISIBLE else View.GONE;if(historyView.text.isEmpty())historyView.text="Tidak ada eksekusi pada halaman ini.";status.text="Riwayat diperiksa."
-    }){client.history(next)}}
+    private fun paintHistory(){
+        val history=portfolio.history
+        historyView.text=when {
+            !history.loaded->"Riwayat belum diperbarui"
+            history.rows.isEmpty()->"Tidak ada eksekusi pada halaman ini."
+            else->history.rows.joinToString("\n\n"){o->
+                "${o.type.wire} · ${o.instrument?:"—"} ${o.side?:"—"}\n${o.time} · ${amount(o.volume)} lot @ ${amount(o.price)}\nHasil: ${amount(o.profit)} ${o.currency?:"—"}"
+            }
+        }
+        moreHistory.visibility=if(history.hasMore&&portfolio.historyError in listOf(null,ExnessTerminalPortfolio.Error.TRANSPORT))View.VISIBLE else View.GONE
+    }
+    private fun loadHistory(refreshPage:Boolean){
+        if(!taskReady())return
+        if(!terminalReadEnabled){status.text="Server terminal belum mendukung riwayat.";return}
+        val pending=ExnessTerminalPortfolio.begin(portfolio,if(refreshPage)ExnessTerminalPortfolio.Kind.REFRESH_HISTORY else ExnessTerminalPortfolio.Kind.NEXT_HISTORY)?:return
+        portfolio=pending.state
+        runTask("Memuat riwayat…",{d->
+            val result=ExnessTerminalPortfolio.accept(portfolio,pending.request,d)
+            if(result.error==ExnessTerminalPortfolio.Error.STALE_RESPONSE)return@runTask
+            portfolio=result.state
+            if(d.opt("ok")!=true||d.opt("isDemo")!=true){lockIdentity("Akun demo belum terverifikasi.");return@runTask}
+            paintHistory()
+            status.text=if(result.error==null)"Riwayat diperiksa." else "Data riwayat tidak valid. Perbarui riwayat."
+        },{e->
+            val result=ExnessTerminalPortfolio.transportFailure(portfolio,pending.request)
+            if(result.error==ExnessTerminalPortfolio.Error.STALE_RESPONSE)return@runTask
+            portfolio=result.state
+            if(identityFailure(e))lockIdentity(explainFailure(e,true))else{paintHistory();status.text=explainFailure(e,true)}
+        }){client.history(pending.request.cursor)}
+    }
     private fun showControls(){
         if(!::client.isInitialized)return
         val paired=runCatching{client.paired()}.getOrDefault(false)
@@ -386,7 +460,7 @@ class ExnessPilotActivity : Activity() {
         for((k,v) in nav)v.isEnabled=!manualConfirm&&!busy&&(paired||k=="Koneksi")
         closePosition.visibility=if(closeEnabled&&selectedPosition!=null)View.VISIBLE else View.GONE
         closePosition.isEnabled=canTrade&&exposureKnown&&selectedPosition!=null&&closeEnabled
-        moreHistory.isEnabled=!busy&&!manualConfirm&&cursor!=null
+        moreHistory.isEnabled=!busy&&!manualConfirm&&portfolio.history.hasMore&&portfolio.history.cursor!=null&&portfolio.historyError in listOf(null,ExnessTerminalPortfolio.Error.TRANSPORT)
         for(i in 0 until timeframes.childCount){
             val btn=timeframes.getChildAt(i) as Button
             btn.isEnabled=!busy&&!manualConfirm&&terminalReadEnabled&&(btn.text!="M3"||candleContract==CandleContract.BOTH)
@@ -420,8 +494,11 @@ class ExnessPilotActivity : Activity() {
         }
     }
     private fun checkCapabilities(){
+        if(!taskReady())return
+        clearPortfolioSession();positionView.text="Posisi belum diperbarui";accountView.text="Saldo: —\nEkuitas: —";isFlat=false;exposureCheckedAt=0L
         tradeEnabled=false;capabilitiesKnown=false;sharedQuotes=false;terminalReadEnabled=false;closeEnabled=false;exposureKnown=false;selectedPosition=null
         runTask("Memeriksa izin demo…",{data->
+            if(data.opt("ok")!=true||data.opt("isDemo")!=true){lockIdentity("Akun demo belum terverifikasi.");return@runTask}
             capabilitiesKnown=true;tradeEnabled=data.opt("tradeEnabled")==true&&client.canConfirm();terminalReadEnabled=data.optBoolean("terminalRead");closeEnabled=data.optBoolean("closeEnabled");sharedQuotes=data.optBoolean("sharedQuotes")
             val intent=data.optJSONObject("activeIntent")
             activeId=intent?.optString("id")
