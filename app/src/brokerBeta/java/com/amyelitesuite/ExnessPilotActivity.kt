@@ -199,6 +199,8 @@ class ExnessPilotActivity : Activity() {
         for(tf in listOf("M1","M5","M15","M30","H1","H4")){val btn=Button(this).apply{text=tf;buttonStyle(this,tabButton=true);isSelected=tf==timeframe;setOnClickListener{if(!busy){timeframe=tf;for(i in 0 until timeframes.childCount)timeframes.getChildAt(i).isSelected=(timeframes.getChildAt(i) as? Button)?.text==tf;loadCandles()}}};timeframes.addView(btn,LinearLayout.LayoutParams(0,-2,1f))}
         chartStatus=label("$timeframe · Candle belum tersedia",12f).apply{setTextColor(muted)};chart.addView(chartStatus)
         candleView=ExnessTerminalCandleView(this);chart.addView(candleView,LinearLayout.LayoutParams(-1,dp(330)))
+        scrollHost.addOnLayoutChangeListener{_,_,_,_,_,_,_,_,_->scheduleChartFit()}
+        candleView.addOnLayoutChangeListener{_,_,_,_,_,_,_,_,_->scheduleChartFit()}
         button(chart,"Perbarui chart"){loadCandles()};button(chart,"Buka tiket transaksi demo"){selectTab("Trade")};chart.addView(label("Geser atau cubit untuk mengatur tampilan. Candle aktif belum tersedia.",12f))
         val trade=pages.getValue("Trade");accountView=AccountSummary();accountView.text="Saldo: —\nEkuitas: —";trade.addView(accountView);refresh=button(trade,"Perbarui saldo & posisi"){loadOverview()}
         trading=label("Buy/Sell akun demo terkunci sampai server siap.",13f);cardText(trading);trade.addView(trading)
@@ -210,7 +212,7 @@ class ExnessPilotActivity : Activity() {
         lastOrder=button(trade,"Periksa status order terakhir"){activeId?.let{refreshOrder(it)}}
         val history=pages.getValue("Riwayat");history.addView(label("Eksekusi & biaya · 30 hari",20f));button(history,"Perbarui riwayat"){cursor=null;historyIds.clear();historyCursors.clear();historyView.text="";loadHistory()};historyView=label("Belum diperbarui.",14f);cardText(historyView);history.addView(historyView);moreHistory=button(history,"Muat berikutnya"){loadHistory()};moreHistory.visibility=View.GONE
         val connection=pages.getValue("Koneksi");connection.addView(label("Exness · Akun virtual",22f));connectionHelp=label("Sambungkan HP sekali menggunakan kode dari server (berlaku 5 menit). Kunci Exness tetap di server.",14f);connection.addView(connectionHelp)
-        code=EditText(this).apply{hint="Kode sambungan HP (32 karakter)";inputType=InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD;isSaveEnabled=false;setSingleLine(true);setTextColor(ink);setHintTextColor(muted);textSize=15f;minimumHeight=dp(52);setPadding(dp(12),dp(10),dp(12),dp(10));background=StateListDrawable().apply{
+        code=EditText(this).apply{hint="Kode sambungan HP (32 karakter)";isSaveEnabled=false;setSingleLine(true);inputType=InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD;transformationMethod=android.text.method.PasswordTransformationMethod.getInstance();setTextColor(ink);setHintTextColor(muted);textSize=15f;minimumHeight=dp(52);setPadding(dp(12),dp(10),dp(12),dp(10));background=StateListDrawable().apply{
             addState(intArrayOf(android.R.attr.state_focused),panel(bg,accent,8));addState(intArrayOf(),panel(surface,line,8))
         }};connection.addView(code)
         connect=button(connection,"Hubungkan demo"){val value=code.text.toString().trim();if(!value.matches(Regex("[A-Za-z0-9_-]{32}"))){status.text="Kode sambungan belum lengkap.";return@button};code.text.clear();runTask("Menyambungkan…",{data->if(paintOverview(data))startPairedSession()}){client.pair(value);client.overview()}}
@@ -227,18 +229,32 @@ class ExnessPilotActivity : Activity() {
     }
     private fun label(value:String,size:Float=15f)=TextView(this).apply{text=value;textSize=size;setTextColor(ink);setPadding(0,dp(5),0,dp(5))}
     private fun button(page:LinearLayout,value:String,action:()->Unit)=Button(this).apply{text=value;buttonStyle(this);setOnClickListener{action()};page.addView(this,LinearLayout.LayoutParams(-1,-2).apply{setMargins(0,dp(4),0,dp(2))})}
+    private fun scheduleChartFit(){
+        if(tab!="Chart"||!::candleView.isInitialized||!::scrollHost.isInitialized)return
+        scrollHost.post{
+            if(tab!="Chart"||scrollHost.height<=0||candleView.top<=0)return@post
+            val available=scrollHost.height-scrollHost.paddingTop-scrollHost.paddingBottom-candleView.top-dp(6)
+            // Preserve a usable chart on landscape/tiny screens; scroll when necessary.
+            val target=available.coerceIn(dp(200),dp(330))
+            val params=candleView.layoutParams
+            if(params.height!=target){params.height=target;candleView.layoutParams=params}
+        }
+    }
     private fun selectTab(name:String,load:Boolean=true){
         if(!pages.containsKey(name)||manualConfirm)return
         tab=name;for((k,v) in pages)v.visibility=if(k==name)View.VISIBLE else View.GONE
         for((k,v) in nav){v.isSelected=k==name}
         scrollHost.post{scrollHost.scrollTo(0,0)}
+        scheduleChartFit()
         if(load&&foreground&&!busy&&::client.isInitialized&&client.paired())when(name){"Harga"->if(sharedQuotes)loadPrice()else Unit;"Chart"->loadCandles();"Trade"->loadOverview();"Riwayat"->{cursor=null;historyIds.clear();historyCursors.clear();historyView.text="";loadHistory()}}
     }
     private fun resetDisplay(){maskedAccount=null;terminalTitle.text="DEMO · Memeriksa akun";terminalReadEnabled=false;sharedQuotes=false;closeEnabled=false;selectedPosition=null;exposureKnown=false;exposureCheckedAt=0;isFlat=false;lastQuote=null;cursor=null;historyIds.clear();historyCursors.clear();priceView.text="Harga belum tersedia";accountView.text="Saldo —\nEkuitas —";positionView.text="Posisi belum diperbarui";historyView.text="Riwayat belum diperbarui";moreHistory.visibility=View.GONE;candleView.clear();chartStatus.text="$timeframe · Candle belum tersedia"}
     private fun value(o:JSONObject?,key:String):String=if(o==null||o.isNull(key))"—" else o.optString(key,"—")
     private fun priceText(d:JSONObject):String{
-        val age=runCatching{System.currentTimeMillis()-java.time.Instant.parse(d.getString("timestamp")).toEpochMilli()}.getOrDefault(Long.MAX_VALUE)
-        return "Bid: ${value(d,"bid")}   Ask: ${value(d,"ask")}\n${if(age in 0L..5000L)"Harga terbaru" else "Harga terakhir · bukan live"} · ${value(d,"timestamp") }"
+        val at=runCatching{java.time.Instant.parse(d.getString("timestamp"))}.getOrNull()
+        val age=at?.let{System.currentTimeMillis()-it.toEpochMilli()}?:Long.MAX_VALUE
+        val time=at?.atZone(java.time.ZoneId.of("Asia/Makassar"))?.format(java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss 'WITA'"))?:"—"
+        return "Bid: ${value(d,"bid")}   Ask: ${value(d,"ask")}\n${if(age in 0L..5000L)"Harga terbaru" else "Harga terakhir · bukan live"} · $time"
     }
     private fun loadPrice(){runTask("Memperbarui harga…",{d->lastQuote=d;priceView.text=priceText(d);status.text="Harga Exness diperiksa."},{e->lastQuote=null;priceView.text="Harga belum tersedia / tertunda";status.text=explainFailure(e,true)}){if(sharedQuotes)client.sharedQuote()else client.quote()}}
     private fun lockIdentity(message:String){

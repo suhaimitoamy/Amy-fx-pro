@@ -1,5 +1,6 @@
 """ADB UI test against the isolated, synthetic, offline Beta; screenshots ONLY."""
 import argparse, hashlib, json, re, subprocess, sys, time, xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 PARSER=argparse.ArgumentParser();PARSER.add_argument('--base',required=True);PARSER.add_argument('--candidate',required=True);PARSER.add_argument('--out',required=True);args=PARSER.parse_args()
 OUT=Path(args.out);OUT.mkdir(parents=True,exist_ok=True)
@@ -50,6 +51,101 @@ def wait_visible(text,exact=False):
         try:return wait_text(text,seconds=5,exact=exact)
         except AssertionError:adb('shell','input','swipe','320','950','320','280','260')
     raise AssertionError('Missing visible UI '+text)
+
+def bounds(n):
+    values = tuple(map(int, re.findall(r'-?\d+', n.get('bounds', ''))))
+    return values if len(values) == 4 else (0, 0, 0, 0)
+
+
+def full_chart_refresh_bounds(root):
+    parents = {child: parent for parent in root.iter() for child in parent}
+    matching = [n for n in root.iter('node')
+                if n.get('package') == PACKAGE
+                and n.get('class') == 'android.widget.Button'
+                and contains(n, 'Perbarui chart', exact=True)]
+    if len(matching) != 1:
+        return None
+    n = matching[0]
+    if n.get('enabled') != 'true' or n.get('clickable') != 'true':
+        return None
+    parent = parents.get(n)
+    while parent is not None and parent.get('class') != 'android.widget.ScrollView':
+        parent = parents.get(parent)
+    if parent is None:
+        return None
+    x1, y1, x2, y2 = bounds(n)
+    sx1, sy1, sx2, sy2 = bounds(parent)
+    # CI overrides wm size to 640x1280 and density to 320 (2px/dp).
+    # UiAutomator reports clipped bounds. A 48dp minimum-height button wholly
+    # inside its scroll viewport (strict vertical guards) proves it isn't a sliver.
+    if (0 <= sx1 <= x1 < x2 <= sx2 <= 640
+            and 0 <= sy1 < y1 < y2 < sy2 <= 1280
+            and y2-y1 >= 96):
+        return (x1, y1, x2, y2)
+    return None
+
+
+def chart_scroll_viewport(root):
+    scrolls = [n for n in root.iter('node')
+               if n.get('package') == PACKAGE and n.get('class') == 'android.widget.ScrollView']
+    assert len(scrolls) == 1, 'Missing unique chart viewport'
+    x1, y1, x2, y2 = bounds(scrolls[0])
+    assert y2-y1 >= 100 and x2>x1, 'Invalid chart viewport'
+    return scrolls[0], (x1, y1, x2, y2)
+
+
+def scroll_chart_to_top():
+    # Scrolling is purely a viewport operation. Do not select Chart again:
+    # selection could itself make a candle request and obscure the tap proof.
+    # The fixed 640x1280 CI viewport and 200–330dp chart needs at most a few
+    # swipes from the refresh controls; repeated downward finger motions
+    # reach the top even if the asynchronous status text changes.
+    for _ in range(4):
+        node, (x1, y1, x2, y2) = chart_scroll_viewport(xml())
+        if node.get('scrollable') != 'true':
+            break
+        x = (x1+x2)//2
+        adb('shell', 'input', 'swipe', str(x), str(y1+(y2-y1)//4),
+            str(x), str(y1+3*(y2-y1)//4), '350')
+        time.sleep(.3)
+
+
+def verify_chart_refresh_at_large_font():
+    assert adb('shell', 'settings', 'get', 'system', 'font_scale').decode().strip() == '1.3'
+    # Start on Chart at the top; only swipe when the current node is clipped.
+    # Use the actual scrollable viewport to avoid tapping a sticky nav button.
+    for _ in range(6):
+        root = xml()
+        b = full_chart_refresh_bounds(root)
+        if b is not None:
+            snapshot('12b-small-font-chart-controls')
+            # Specific candles endpoint counter, not a general signed read:
+            # concurrent quote ticker activity cannot be mistaken for a tap.
+            before = int(prefs().get('candlesCount', '0'))
+            for attempt in range(2):
+                # A live fixture ticker can briefly occupy the executor. Retry
+                # once only if no candle request occurred, using fresh bounds.
+                b = full_chart_refresh_bounds(xml())
+                assert b is not None, 'Chart refresh clipped or disabled before tap'
+                if int(prefs().get('candlesCount', '0')) <= before:
+                    adb('shell', 'input', 'tap', str((b[0]+b[2])//2), str((b[1]+b[3])//2))
+                end = time.monotonic()+(5 if attempt==0 else 20)
+                while time.monotonic() < end:
+                    if int(prefs().get('candlesCount', '0')) > before:
+                        scroll_chart_to_top()
+                        wait_chart_loaded('M5')
+                        snapshot('12c-small-font-chart-refreshed')
+                        return
+                    time.sleep(.3)
+            raise AssertionError('Fully visible chart refresh did not request candles')
+        scroll, (x1, y1, x2, y2) = chart_scroll_viewport(root)
+        assert scroll.get('scrollable') == 'true', 'Missing scrollable chart viewport'
+        x = (x1+x2)//2
+        adb('shell', 'input', 'swipe', str(x), str(y1+3*(y2-y1)//4),
+            str(x), str(y1+(y2-y1)//4), '350')
+        time.sleep(.5)
+    raise AssertionError('Chart refresh never became fully visible and clickable')
+
 
 def assert_absent_in_scroll(text):
     for _ in range(3):adb('shell','input','swipe','320','280','320','970','260')
@@ -273,8 +369,56 @@ def profile_route():
 def wait_chart_loaded(tf):
     return wait_text(f'{tf} · Bid · 60 candle tertutup',seconds=30,exact=True)
 
-def wait_quote_loaded():
+QUOTE_ROLLOVER_UTC='2026-01-01T20:15:30Z'
+WITA = timezone(timedelta(hours=8))
+QUOTE_LABEL = re.compile(r'(Harga terbaru|Harga terakhir · bukan live) · (\d{2}-\d{2}-\d{4} \d{2}:\d{2}:\d{2}) WITA')
+
+
+def quote_label(timestamp, now_ms):
+    expected = datetime.fromisoformat(timestamp.replace('Z', '+00:00'))
+    age = now_ms-int(expected.timestamp()*1000)
+    kind = 'Harga terbaru' if 0 <= age <= 5000 else 'Harga terakhir · bukan live'
+    return kind + ' · ' + expected.astimezone(WITA).strftime('%d-%m-%Y %H:%M:%S') + ' WITA'
+
+
+def wita_timestamp(timestamp):
+    return datetime.fromisoformat(timestamp.replace('Z', '+00:00')).astimezone(WITA).strftime('%d-%m-%Y %H:%M:%S')
+
+
+def wait_quote_loaded(expected_kind='Harga terbaru', fixed_timestamp=None):
     wait_text('3500.1',seconds=30,exact=True);wait_text('3500.3',seconds=30,exact=True)
+    end=time.monotonic()+30
+    while time.monotonic()<end:
+        try:
+            # Capture fixture timestamps bracketing the XML dump. If the ticker
+            # refreshed between observations, accept only one of these exact
+            # synthetic UTC timestamps converted independently to UTC+8.
+            before=prefs().get('lastQuoteTimestamp')
+            matches=[QUOTE_LABEL.fullmatch(n.get('text','')) for n in nodes()]
+            after=prefs().get('lastQuoteTimestamp')
+            matches=[m for m in matches if m]
+            timestamps=(fixed_timestamp,) if fixed_timestamp else tuple(t for t in (before,after) if t)
+            if (len(matches)==1 and matches[0][1]==expected_kind
+                    and any(matches[0][2]==wita_timestamp(t) for t in timestamps)):
+                return
+        except (subprocess.SubprocessError,ET.ParseError):pass
+        time.sleep(.4)
+    raise AssertionError('Quote WITA timestamp or recency label differs from fixture')
+
+
+def quote_recency_and_rollover():
+    # The fixed offline quote crosses into the next WITA calendar day, not just
+    # a timezone suffix. It must be stale; future timestamps must be stale too.
+    for flag, fixed in (('quote-rollover', QUOTE_ROLLOVER_UTC), ('quote-near-stale', None), ('quote-future', None)):
+        mode(flag);launch();select('Harga')
+        wait_quote_loaded('Harga terakhir · bukan live',fixed_timestamp=fixed)
+        suffix=flag.removeprefix('quote-')
+        if fixed:
+            wait_text('Harga terakhir · bukan live · 02-01-2026 04:15:30 WITA',exact=True)
+        snapshot('03b-quote-'+suffix)
+    mode('');launch();select('Harga');wait_quote_loaded()
+    snapshot('03b-quote-fresh')
+    select('Trade');wait_text('Saldo:',seconds=45)
 
 def chart_and_quotes():
     select('Harga');click('Perbarui harga',scroll=True);wait_text('Bid:',seconds=30);wait_quote_loaded();wait_text('••••1234');snapshot('03-harga');select('Chart');wait_chart_loaded('M5');wait_text('••••1234');snapshot('04-chart');select('Riwayat');wait_text('Tidak ada eksekusi',seconds=30);wait_text('••••1234');snapshot('05-history-empty');select('Trade');wait_text('Saldo:',seconds=45)
@@ -303,7 +447,7 @@ def unknown_restart():
     select('Trade');wait_text('Saldo:');click('BUY · 0,01',scroll=True);wait_text('BUY DEMO');click('Konfirmasi demo',exact=True);time.sleep(2);verify_count('openCount',2);verify_count('confirmRequests',3);launch();select('Trade');wait_visible('belum selesai');verify_count('openCount',2);verify_count('confirmRequests',3);snapshot('10-unknown-restart');click('Periksa status order terakhir',scroll=True);time.sleep(1);verify_count('openCount',2);verify_count('confirmRequests',3);click('Periksa status order terakhir',scroll=True);time.sleep(2);verify_count('openCount',2);verify_count('confirmRequests',3);assert json.loads(prefs()['intent'])['status']=='CONFIRMED'
 
 def mode(value):
-    assert value in ('','gate-off','stale','cooldown')
+    assert value in ('','gate-off','stale','cooldown','quote-rollover','quote-near-stale','quote-future')
     adb('shell','am','force-stop',PACKAGE)
     # This synthetic test app only; never edit any real app preferences.
     adb('shell','run-as',PACKAGE,'sh','-c',f"'mkdir -p files; printf %s {value or 'normal'} > files/ux.flags'")
@@ -313,7 +457,23 @@ def gated_and_stale():
     mode('stale');launch();select('Trade');wait_text('Data akun tertunda',seconds=30);snapshot('17-stale');mode('')
 
 def small_font():
-    adb('shell','settings','put','system','font_scale','1.3');launch();wait_text('••••1234',seconds=45);select('Harga');wait_quote_loaded();snapshot('11-small-font-harga');select('Chart');wait_chart_loaded('M5');snapshot('12-small-font-chart');select('Trade');wait_text('Saldo:',seconds=45);snapshot('13-small-font-trade');select('Koneksi');wait_visible('Lupakan sambungan HP');snapshot('14-small-font-koneksi')
+    adb('shell','settings','put','system','font_scale','1.3');launch();wait_text('••••1234',seconds=45);select('Harga');wait_quote_loaded();snapshot('11-small-font-harga');select('Chart');wait_chart_loaded('M5');snapshot('12-small-font-chart');verify_chart_refresh_at_large_font();select('Trade');wait_text('Saldo:',seconds=45);snapshot('13-small-font-trade');select('Koneksi');wait_visible('Lupakan sambungan HP');snapshot('14-small-font-koneksi')
+
+SYNTHETIC_CODE='A'*32
+
+
+def masked_pairing_field(field):
+    if field.get('password') != 'true' or field.get('focused') != 'true':
+        return False
+    if field.get('enabled') != 'true':
+        return False
+    shown = field.get('text', '')
+    # Android may redact AX text completely or expose only 32 password glyphs.
+    # Any literal A (even a single character), or another unexpected readable
+    # character, fails. Casefold also rejects accidental lowercase exposure.
+    return not shown or (len(shown) == len(SYNTHETIC_CODE)
+                         and all(c in '•●*·∙◦○⬤' for c in shown))
+
 
 def candidate_fresh_connection():
     # Clear only the disposable fixture after preserving all update evidence.
@@ -325,8 +485,24 @@ def candidate_fresh_connection():
     assert 'Success' in result
     launch();require_terminal();snapshot('18-candidate-unpaired')
     focus_pairing_code();require_terminal()
-    adb('shell','input','text','A'*32);time.sleep(.5);require_terminal()
+    adb('shell','input','text',SYNTHETIC_CODE);time.sleep(2.0);require_terminal()
+    # Verify password semantics only after Android's last-character reveal window.
+    end=time.monotonic()+15
+    masked=False
+    while time.monotonic()<end:
+        try:
+            fields=[n for n in nodes() if pairing_field(n) and n.get('focused')=='true']
+            if len(fields)==1:
+                assert masked_pairing_field(fields[0]), 'Candidate pairing field leaks part of the synthetic code or lacks password semantics'
+                masked=True;break
+        except (subprocess.SubprocessError,ET.ParseError):pass
+        time.sleep(.4)
+    assert masked,'Candidate pairing field does not mask the synthetic code'
     snapshot('19-candidate-masked-pairing')
+    # Screenshot 19 is the visual evidence and must be inspected independently
+    # of AX before release. A successful pairing below proves the field wasn't empty.
+    fields=[n for n in nodes() if pairing_field(n) and n.get('focused')=='true']
+    assert len(fields)==1 and masked_pairing_field(fields[0]), 'Mask changed during screenshot capture'
     click('Hubungkan demo',scroll=True)
     wait_text('••••1234',seconds=45);require_terminal();verify_count('pairCount',1)
     select('Trade');wait_text('Saldo:',seconds=45);wait_text('500.00 USD',seconds=45,exact=True);wait_text('••••1234');verify_count('pairCount',1)
@@ -338,6 +514,7 @@ try:
     step('Restart and same-package update, unchanged key fingerprint',resume_and_update)
     step('Open terminal from existing profile',profile_route)
     step('Quotes, chart and history under one demo identity',chart_and_quotes)
+    step('Exact WITA day rollover, stale and fresh quote labels',quote_recency_and_rollover)
     step('All six supported chart timeframes',chart_timeframes)
     step('Cancel and confirm one synthetic order',cancel_and_open)
     step('Close one selected demo fixture position',close)
