@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 3
+          fetch-depth: 4
           persist-credentials: false
       - uses: actions/setup-java@v4
         with:
@@ -53,9 +53,17 @@ jobs:
           g=r/'app/build.gradle.kts'
           replace(g,'abiFilters += listOf("arm64-v8a", "armeabi-v7a")','abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")')
           m=r/'app/src/main/AndroidManifest.xml'
-          replace(m,'xmlns:android="http://schemas.android.com/apk/res/android"','xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools"')
-          replace(m,'<uses-permission android:name="android.permission.INTERNET" />','<uses-permission android:name="android.permission.INTERNET" tools:node="remove" />')
           replace(m,'        <meta-data\n            android:name="com.google.firebase.messaging.default_notification_icon"','        <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />\n        <meta-data android:name="firebase_analytics_collection_enabled" android:value="false" />\n        <meta-data\n            android:name="com.google.firebase.messaging.default_notification_icon"')
+          import xml.etree.ElementTree as ET
+          original=ET.parse(pathlib.Path(os.environ['GITHUB_WORKSPACE'])/'app/src/main/AndroidManifest.xml').getroot()
+          fixture=ET.parse(m).getroot()
+          android='{http://schemas.android.com/apk/res/android}'
+          switches={'firebase_messaging_auto_init_enabled','firebase_analytics_collection_enabled'}
+          def canon(node,skip=False):
+              return (node.tag, sorted(node.attrib.items()), (node.text or '').strip(), [canon(x,skip) for x in node if not(skip and x.tag=='meta-data' and x.attrib.get(android+'name') in switches)])
+          assert canon(original)==canon(fixture,True), 'Unexpected fixture manifest drift'
+          assert any(x.attrib.get(android+'name')=='android.permission.INTERNET' for x in fixture.findall('uses-permission'))
+          print('Manifest parity PASS: exact production permission set and components; only offline Firebase auto-init metadata differs.')
           f=r/'app/src/main/java/com/amyelitesuite/FcmDeviceRegistrar.kt'
           s=f.read_text()
           a=s.index('    fun registerCurrentToken(')
@@ -66,7 +74,7 @@ jobs:
           replace(a,'        webView = WebView(this)','        WebView.setWebContentsDebuggingEnabled(true)\n        webView = WebView(this)')
           with g.open('a') as out:
               out.write('\ndependencies {\n    androidTestImplementation("androidx.test:runner:1.6.2")\n    androidTestImplementation("androidx.test.ext:junit:1.2.1")\n    androidTestImplementation("androidx.test:rules:1.6.1")\n    androidTestImplementation("androidx.test:core:1.6.1")\n}\n')
-          print('Offline QA copy: exact product web assets; test-only ABI, no internet, no FCM registration, WebView debugging.')
+          print('Offline QA copy: exact product web assets; test-only ABI, production manifest permissions preserved, no FCM registration, WebView debugging.')
           PY
           cat > "$RUNNER_TEMP/amy-final-qa/app/src/androidTest/java/com/amyelitesuite/FinalAndroidOfflineWebViewTest.kt" <<'KOTLIN'
           package com.amyelitesuite
@@ -249,7 +257,7 @@ jobs:
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E '^package:|^application-label:|^native-code:'
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions "$APK" > "$RUNNER_TEMP/permissions.txt"
-          if grep -q 'android.permission.INTERNET' "$RUNNER_TEMP/permissions.txt"; then echo 'OFFLINE INVARIANT FAILED'; exit 1; fi
+          grep -q 'android.permission.INTERNET' "$RUNNER_TEMP/permissions.txt" || { echo 'Production permission parity FAILED'; exit 1; }
           python3 - <<'PY'
           import zipfile, pathlib
           p=pathlib.Path('app/src/main/assets')
@@ -296,6 +304,11 @@ jobs:
           adb shell svc wifi disable
           adb shell svc data disable
           test "$(adb shell settings get global airplane_mode_on | tr -d '\r')" = 1
+          test "$(adb shell settings get global wifi_on | tr -d '\r')" = 0
+          test "$(adb shell settings get global mobile_data | tr -d '\r')" = 0
+          sleep 5
+          adb shell dumpsys connectivity | grep -i 'Active default network' | tee evidence/offline-network.txt
+          grep -Ei 'Active default network: (none|null)' evidence/offline-network.txt || { echo 'Offline default network invariant FAILED'; exit 1; }
           adb install -g "$RUNNER_TEMP/amy-final-qa.apk"
           adb shell dumpsys webviewupdate | grep 'Current WebView package' || true
       - name: Diagnose native launcher before instrumentation
