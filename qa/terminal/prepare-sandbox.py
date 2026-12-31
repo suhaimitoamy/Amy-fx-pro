@@ -15,11 +15,14 @@ def replace_region(path,start,end,new):
     s=path.read_text(); a=s.index(start); b=s.index(end,a); path.write_text(s[:a]+new+'\n'+s[b:])
 
 gradle=root/'app/build.gradle.kts'
-replace_once(gradle,'applicationIdSuffix = ".brokerbeta"','applicationIdSuffix = ".brokerbeta.uitest"')
-replace_once(gradle,'manifestPlaceholders["appLabel"] = "Amy FX Pro · Exness Beta"','manifestPlaceholders["appLabel"] = "FIXTURE DEMO · Exness UI TEST"')
+# The pinned baseline and current candidate use different delivery IDs.
+# Both disposable fixtures retain the exact same isolated test application ID.
+suffix,label,source_version=('.brokerbeta','Amy FX Pro · Exness Beta',950554) if version==950554 else ('.brokerbetafinal','Amy FX Pro · Exness Beta Final',950555)
+replace_once(gradle,f'applicationIdSuffix = "{suffix}"','applicationIdSuffix = ".brokerbeta.uitest"')
+replace_once(gradle,f'manifestPlaceholders["appLabel"] = "{label}"','manifestPlaceholders["appLabel"] = "FIXTURE DEMO · Exness UI TEST"')
 replace_once(gradle,'isDebuggable = false','isDebuggable = true')
 replace_once(gradle,'abiFilters += listOf("arm64-v8a", "armeabi-v7a")','abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")')
-replace_once(gradle,'it.versionCode.set(950554)',f'it.versionCode.set({version})')
+replace_once(gradle,f'it.versionCode.set({source_version})',f'it.versionCode.set({version})')
 manifest=root/'app/src/brokerBeta/AndroidManifest.xml'
 replace_once(manifest,'    <uses-permission android:name="android.permission.USE_BIOMETRIC" />','    <uses-permission android:name="android.permission.USE_BIOMETRIC" />\n    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />')
 # Isolate the regular Beranda live network bridge in this sandbox only.

@@ -10,8 +10,8 @@ def manifest(file):
  return subprocess.check_output([str(aapt),'dump','badging',str(file)],text=True)
 b,r=manifest(beta),manifest(release)
 pid=lambda t: re.search(r"package: name='([^']+)'",t).group(1)
-assert pid(b)==pid(r)+'.brokerbeta'
-assert 'Exness Beta' in b and 'application-debuggable' not in b
+assert pid(b)==pid(r)+'.brokerbetafinal'
+assert 'Exness Beta Final' in b and 'application-debuggable' not in b
 def check(file,expect):
  with zipfile.ZipFile(file) as z:
   entries=z.namelist()

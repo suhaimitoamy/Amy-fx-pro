@@ -112,10 +112,10 @@ android {
         }
         create("brokerBeta") {
             initWith(getByName("debug"))
-            applicationIdSuffix = ".brokerbeta"
-            versionNameSuffix = "-broker-beta.3"
-            manifestPlaceholders["appLabel"] = "Amy FX Pro · Exness Beta"
-            manifestPlaceholders["amyFxScheme"] = "amyfxbrokerbeta"
+            applicationIdSuffix = ".brokerbetafinal"
+            versionNameSuffix = "-broker-beta.4"
+            manifestPlaceholders["appLabel"] = "Amy FX Pro · Exness Beta Final"
+            manifestPlaceholders["amyFxScheme"] = "amyfxbrokerbetafinal"
             buildConfigField("boolean", "BROKER_BETA", "true")
             buildConfigField("String", "UPDATE_MANIFEST_URL", buildConfigString(""))
             isDebuggable = false
@@ -143,7 +143,7 @@ android {
 
 androidComponents {
     onVariants(selector().withBuildType("brokerBeta")) { variant ->
-        variant.outputs.forEach { it.versionCode.set(950554) }
+        variant.outputs.forEach { it.versionCode.set(950555) }
     }
 }
 

@@ -28,7 +28,7 @@ test('Native demo only explicit fixed GET endpoints and post-connect signer',()=
  assert.doesNotMatch(client,/newWebSocket|\.post\(|\.put\(|\.delete\(|127\.0\.0\.1/);
 });
 test('Private beta isolated package, no backup, secure activity, no active session after stop',()=>{
- assert.match(gradle,/applicationIdSuffix = "\.brokerbeta"/);
+ assert.match(gradle,/applicationIdSuffix = "\.brokerbetafinal"/);
  assert.match(gradle,/isDebuggable = false/);
  const manifest=read('app/src/brokerBeta/AndroidManifest.xml');
  assert.match(manifest,/ExnessPilotActivity" android:exported="false"/);
@@ -100,7 +100,7 @@ test('server pairing beta contains no broker credential input and separates user
 });
 test('only Beta gets the private signer version code and CI retains unsigned APK',()=>{
  assert.match(gradle,/onVariants\(selector\(\)\.withBuildType\("brokerBeta"\)\)/);
- assert.match(gradle,/versionCode\.set\(950554\)/);
+ assert.match(gradle,/versionCode\.set\(950555\)/);
  const cfg=gradle.slice(gradle.indexOf('create("brokerBeta")'),gradle.indexOf("compileOptions"));
  assert.match(cfg,/signingConfig = null/);
  const workflow=read('.github/workflows/build-debug.yml');
