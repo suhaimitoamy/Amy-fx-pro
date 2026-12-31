@@ -1,23 +1,27 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.552/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.553/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Terjemahan berita: model Google Translate yang sudah terpasang dapat dipakai oleh notifikasi Android yang diproses aplikasi, tanpa unduhan model di latar belakang. Pilihan Bahasa asli tetap dihormati; jika terjemahan belum siap, tampilkan teks sumber.",
-    "Validasi istilah minyak mentah, gas alam, CPI, angka, arah dan negasi diperketat. Notifikasi aplikasi memakai identitas berita untuk mengurangi duplikasi dan mengabaikan waktu yang tidak valid. Tautan notifikasi SM News menunggu feed SM News.",
-    "Jalur sumber berita tetap. Pemindahan server berita dan terjemahan notifikasi FCM yang ditampilkan langsung oleh sistem belum aktif atau terverifikasi."
+    "Academy: 78 bab dalam 10 level ditulis ulang, ilustrasi chart diperjelas, dan 150 soal evaluasi ditempatkan di akhir level. Hasil evaluasi lama tetap sebagai arsip.",
+    "Chart Mapping: struktur internal M5/M15 dibedakan dari struktur mayor, area observasi awal dibedakan dari zona penuh, dan narasi konteks diringkas. Tidak ada sinyal entry otomatis.",
+    "Candle Replay: pemulihan histori dan observasi M5 berdasarkan pilihan pengguna; M15 tetap dapat dipertahankan saat area tersentuh.",
+    "Kalender: PMI dan hasil Actual rilis ekonomi ditampilkan sesuai data sumber; Chicago PMI dan Jobless Claims telah dicocokkan. Interval refresh tetap satu menit menjelang rilis penting.",
+    "Chart: perbaikan tombol kembali, fokus kalkulator lot saat ditutup, dan keterbacaan Mapping. Terjemahan berita memperjelas istilah finansial; terjemahan live, feed SM News PWA, dan pengiriman FCM produksi belum terverifikasi. Exness tidak termasuk rilis ini."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.552/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.553/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950552,
-  "latest_version_name": "2.0.0-pro.552",
+  "latest_version_code": 950553,
+  "latest_version_name": "2.0.0-pro.553",
   "mandatory": false,
-  "releaseDate": "2026-12-29",
+  "releaseDate": "2026-12-31",
   "release_notes": [
-    "Terjemahan berita: model Google Translate yang sudah terpasang dapat dipakai oleh notifikasi Android yang diproses aplikasi, tanpa unduhan model di latar belakang. Pilihan Bahasa asli tetap dihormati; jika terjemahan belum siap, tampilkan teks sumber.",
-    "Validasi istilah minyak mentah, gas alam, CPI, angka, arah dan negasi diperketat. Notifikasi aplikasi memakai identitas berita untuk mengurangi duplikasi dan mengabaikan waktu yang tidak valid. Tautan notifikasi SM News menunggu feed SM News.",
-    "Jalur sumber berita tetap. Pemindahan server berita dan terjemahan notifikasi FCM yang ditampilkan langsung oleh sistem belum aktif atau terverifikasi."
+    "Academy: 78 bab dalam 10 level ditulis ulang, ilustrasi chart diperjelas, dan 150 soal evaluasi ditempatkan di akhir level. Hasil evaluasi lama tetap sebagai arsip.",
+    "Chart Mapping: struktur internal M5/M15 dibedakan dari struktur mayor, area observasi awal dibedakan dari zona penuh, dan narasi konteks diringkas. Tidak ada sinyal entry otomatis.",
+    "Candle Replay: pemulihan histori dan observasi M5 berdasarkan pilihan pengguna; M15 tetap dapat dipertahankan saat area tersentuh.",
+    "Kalender: PMI dan hasil Actual rilis ekonomi ditampilkan sesuai data sumber; Chicago PMI dan Jobless Claims telah dicocokkan. Interval refresh tetap satu menit menjelang rilis penting.",
+    "Chart: perbaikan tombol kembali, fokus kalkulator lot saat ditutup, dan keterbacaan Mapping. Terjemahan berita memperjelas istilah finansial; terjemahan live, feed SM News PWA, dan pengiriman FCM produksi belum terverifikasi. Exness tidak termasuk rilis ini."
   ],
-  "version": "2.0.0-pro.552",
-  "versionCode": 950552,
-  "sha256": "70e72a3f0ab4f25c245fe0cc0b992265dbecaa70296b0b28f70c56b0091ac58b"
+  "version": "2.0.0-pro.553",
+  "versionCode": 950553,
+  "sha256": "bc7b26986349506eebb25521011c74275dd78085bc9b088a99571666898fb077"
 }
