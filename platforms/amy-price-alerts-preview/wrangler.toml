@@ -11,3 +11,11 @@ DRY_RUN = "true"
 # Explicit private pilot gates. Public registration, alarm delivery and cron remain off.
 FCM_PILOT_ENABLED = "false"
 FCM_PILOT_SEND = "false"
+
+# Real-price service independently gated; public enrollment/cron remain OFF.
+ALARM_PRIVATE_ONLY = "true"
+ALARM_REGISTRATION_ENABLED = "false"
+ALARM_SYNC_ENABLED = "false"
+ALARM_CRON_ENABLED = "false"
+ALARM_PUSH_ENABLED = "false"
+ALARM_DRY_RUN = "true"

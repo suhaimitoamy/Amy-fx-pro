@@ -152,10 +152,13 @@ class MainActivity : Activity() {
 
         permissionGate = buildPermissionGate()
         rootLayout.addView(permissionGate)
-        if (FcmPilotClient.enabled) {
+        if (FcmAlarmClient.enabled || FcmPilotClient.enabled) {
             val pilotButton = Button(this).apply {
-                text = "Tes FCM privat"
-                setOnClickListener { FcmPilotClient.showDialog(this@MainActivity) }
+                text = if (FcmAlarmClient.enabled) "Alarm server privat" else "Tes FCM privat"
+                setOnClickListener {
+                    if (FcmAlarmClient.enabled) FcmAlarmClient.showDialog(this@MainActivity)
+                    else FcmPilotClient.showDialog(this@MainActivity)
+                }
             }
             rootLayout.addView(pilotButton, FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,

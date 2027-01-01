@@ -35,4 +35,19 @@ class PriceAlarmEvidenceTest {
         assertFalse(PriceAlarmEvidence.validWindow(open,end,end,open+1,3712.0,3751.0,3710.0))
         assertFalse(PriceAlarmEvidence.validWindow(open,end,end-1,open-1,3712.0,3751.0,3710.0))
     }
+
+    @Test fun remotePriceAlarmRejectsMissingPermissionExpiredPartialAndWrongSide() {
+        fun allowed(permission: Boolean = true, marketOpen: Boolean = true, expiry: Long = end + 120000L,
+                    created: Long = open - 10L, now: Long = end + 5L, high: Double = 3751.0,
+                    direction: String = "CROSS_ABOVE") = PriceAlarmEvidence.remoteWindowAllowed(
+            permission, marketOpen, now, expiry, created, open, end, 3712.0, 3750.0, high, 3710.0, direction)
+        assertTrue(allowed())
+        assertFalse(allowed(permission = false))
+        assertFalse(allowed(marketOpen = false))
+        assertFalse(allowed(expiry = end))
+        assertFalse(allowed(created = open + 1))
+        assertFalse(allowed(now = end - 1))
+        assertFalse(allowed(high = 3749.9))
+        assertFalse(allowed(direction = "OTHER"))
+    }
 }

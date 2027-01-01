@@ -29,6 +29,31 @@ object PriceAlertNativeEvaluator {
 
     private val lock = Any()
 
+    fun canNotify(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return false
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= 24 && !manager.areNotificationsEnabled()) return false
+        return Build.VERSION.SDK_INT < 26 || manager.getNotificationChannel(CHANNEL_ID)?.importance != NotificationManager.IMPORTANCE_NONE
+    }
+
+    fun markTriggeredFromServer(context: Context, data: Map<String, String>): Boolean {
+        val now = System.currentTimeMillis()
+        val expiry = data["expires_at"]?.toLongOrNull() ?: return false
+        val created = data["alarm_created_at"]?.toLongOrNull() ?: return false
+        val sample = data["alarm_sample_at"]?.toLongOrNull() ?: return false
+        val from = data["alarm_window_from"]?.toLongOrNull() ?: return false
+        val price = data["alarm_price"]?.toDoubleOrNull() ?: return false
+        val target = data["alarm_target"]?.toDoubleOrNull() ?: return false
+        val high = data["alarm_high"]?.toDoubleOrNull() ?: return false
+        val low = data["alarm_low"]?.toDoubleOrNull() ?: return false
+        val direction = data["alarm_direction"] ?: return false
+        if (GoldWatchService.paused(context) || !PriceAlarmEvidence.remoteWindowAllowed(canNotify(context),
+                AmyFxNotificationGate.isGoldMarketOpen(now) && AmyFxNotificationGate.isGoldMarketOpen(from) && AmyFxNotificationGate.isGoldMarketOpen(sample - 1),
+                now, expiry, created, from, sample, price, target, high, low, direction)) return false
+        return markTriggeredSilently(context, data["alarm_id"] ?: return false, created, now, price, target, direction, sample, notify = true)
+    }
+
     fun syncAlerts(context: Context, alertsJson: String?) {
         val appContext = context.applicationContext
         val safeJson = try {
@@ -63,11 +88,14 @@ object PriceAlertNativeEvaluator {
         PriceAlertSyncWorker.reconcile(appContext, delaySeconds = 45L)
     }
 
-    fun markTriggeredSilently(context: Context, alertId: String, createdAt: Long, triggeredAt: Long, price: Double, target: Double, direction: String, sampleMs: Long): Boolean {
+    fun markTriggeredSilently(context: Context, alertId: String, createdAt: Long, triggeredAt: Long, price: Double, target: Double, direction: String, sampleMs: Long, notify: Boolean = false): Boolean {
+        if (!canNotify(context)) return false
         if (alertId.isBlank() || createdAt <= 0L || sampleMs <= createdAt ||
             triggeredAt - sampleMs !in -5000L..900000L || !price.isFinite() || price <= 0) return false
         val appContext = context.applicationContext
+        var triggered: JSONObject? = null
         val updated = synchronized(lock) {
+            if (!canNotify(appContext)) return false
             val prefs = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val arr = runCatching { JSONArray(prefs.getString(KEY_ALERTS_JSON, "[]") ?: "[]") }.getOrElse { JSONArray() }
             var changed = false
@@ -80,9 +108,14 @@ object PriceAlertNativeEvaluator {
                 item.put("status", "TRIGGERED")
                 item.put("triggeredAt", if (triggeredAt > 0L) triggeredAt else System.currentTimeMillis())
                 if (price.isFinite() && price > 0.0) item.put("lastCheckedPrice", price)
+                triggered = JSONObject(item.toString())
                 changed = true
             }
             changed && prefs.edit().putString(KEY_ALERTS_JSON, arr.toString()).commit()
+        }
+        if (updated) {
+            if (notify) triggered?.let { showAlarmNotification(appContext, it, price) }
+            FcmDeviceRegistrar.syncAlerts(appContext, getAlertsJson(appContext))
         }
         if (updated) PriceAlertSyncWorker.reconcile(appContext)
         return updated
@@ -124,7 +157,7 @@ object PriceAlertNativeEvaluator {
         directCreated: Long = 0L,
         sampleMs: Long = nowMs
     ): Boolean {
-        if (GoldWatchService.paused(context) || !currentPrice.isFinite() || currentPrice <= 0.0) return false
+        if (GoldWatchService.paused(context) || !canNotify(context) || !currentPrice.isFinite() || currentPrice <= 0.0) return false
         if (!AmyFxNotificationGate.isGoldMarketOpen(nowMs)) return false
 
         val appContext = context.applicationContext
@@ -132,6 +165,7 @@ object PriceAlertNativeEvaluator {
         var changed = false
 
         synchronized(lock) {
+            if (!canNotify(appContext)) return false
             val prefs = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val raw = prefs.getString(KEY_ALERTS_JSON, "[]").orEmpty()
             val arr = try {
@@ -191,6 +225,7 @@ object PriceAlertNativeEvaluator {
         for (alert in triggeredToNotify) {
             showAlarmNotification(appContext, alert, currentPrice)
         }
+        if (triggeredToNotify.isNotEmpty()) FcmDeviceRegistrar.syncAlerts(appContext, getAlertsJson(appContext))
         if (triggeredToNotify.isNotEmpty()) PriceAlertSyncWorker.reconcile(appContext)
         return triggeredToNotify.isNotEmpty()
     }
@@ -255,7 +290,7 @@ object PriceAlertNativeEvaluator {
             .build()
 
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val notifId = ("price:" + alertId).hashCode()
+        val notifId = ("price:" + alertId + ":" + alert.optLong("createdAt")).hashCode()
         manager.notify(notifId, notification)
     }
 
