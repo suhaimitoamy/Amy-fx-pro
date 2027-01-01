@@ -9,6 +9,14 @@ Dalam pembacaan ICT, **Order Block (OB)** adalah kandidat area harga terkait dor
 
 Untuk latihan yang dapat diulang, kita memakai satu konvensi: pilih candle terakhir yang berlawanan arah dalam jendela sekitar origin sampai sebelum candle penembus (boleh satu candle sebelum origin), kemudian validasi penutupan melewati struktur dan batas OB pada arah dorongan. Seleksi kualitas sweep, displacement, dan lokasi dilakukan kemudian. Konvensi ini bukan satu-satunya definisi ICT.
 
+### Peran CISD dalam membaca kandidat OB
+
+CISD dapat membantu mengenali perubahan dari dorongan naik menjadi dorongan turun, atau sebaliknya. Pada diagram, dua candle bullish berurutan dibuka di 104 dan 106. Ketika harga menutup di bawah 104 (open terendah rangkaian), kita mencatat CISD bearish sesuai konvensi latihan Bab 16. Namun protected low 100 belum ditembus: MSS bearish belum terkonfirmasi.
+
+!illustration l5-cisd-ob
+
+Pada panel kedua, candle berikutnya menutup kuat di bawah 100. Jika penembusan swing relevan memenuhi syarat displacement, barulah model Academy mencatat MSS bearish. ICT mengaitkan perubahan delivery dengan pembacaan order block. Dalam latihan ini, candle bullish terakhir menjadi kandidat bearish OB; validasinya tetap membutuhkan penutupan melewati struktur dan batas OB sesuai konvensi di atas. CISD bukan syarat entry tambahan dan tidak menggantikan aturan OB.
+
 !illustration l5-ob-bull
 
 Chart M15 tanggal 30 Desember berhenti pada pukul 23.00. High 3551,210 pada candle 22.15 sudah terkonfirmasi ketika candle 22.30 selesai. Swing low origin ada pada candle 22.30 di 3540,145. Candle 22.45 menutup di 3557,030 sehingga high struktur ditembus.

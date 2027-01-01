@@ -134,7 +134,7 @@ test('Reader navigates all 78 chapters and completes ten end-level assessments',
   assert.equal(location.hash,'#latihan/'+c.id);
   assert.match(main.innerHTML,/practiceForm/);assert.doesNotMatch(main.innerHTML,/Jawaban tepat:/);
   const images=[...main.innerHTML.matchAll(/<img src="assets\/([^"]+)"/g)];
-  assert.equal(images.length,c.n===8?9:10);
+  assert.equal(images.length,10);
   for(const [,name] of images)assert.ok(existsSync(assets+'academy/belajar/assets/'+name),name);
   renderedExamImages+=images.length;
   formAnswers=Object.fromEntries(c.practiceQuestions.map(q=>[q.id,'999999']));click('lockPractice');
@@ -150,7 +150,7 @@ test('Reader navigates all 78 chapters and completes ten end-level assessments',
   assert.equal(C.complete(ctx.AmyStudyData.load(store).chapters[c.id],c),true);
  }
  assert.equal(renderedParts,C.book.reduce((sum,c)=>sum+c.parts.length,0));
- assert.equal(renderedExamImages,99);
+ assert.equal(renderedExamImages,100);
  go('bab/7/3');assert.equal(location.hash,'#bab/swing/0');assert.match(main.innerHTML,/Swing High dan Swing Low/);
  console.log({renderedParts,renderedExamImages});
 });

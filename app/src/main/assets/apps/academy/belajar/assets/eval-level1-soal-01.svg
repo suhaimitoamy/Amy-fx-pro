@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 258" role="img" aria-label="Kutipan harga simulasi XAU/USD 2.400,00.">
+  <rect width="600" height="258" fill="#fff" rx="14"/>
+  <rect width="600" height="58" fill="#083659" rx="14"/>
+  <rect y="40" width="600" height="18" fill="#083659"/>
+  <g font-family="Arial,sans-serif">
+    <text x="300" y="38" font-size="28" font-weight="700" text-anchor="middle" fill="#fff">Kutipan harga</text>
+    <text x="45" y="110" font-size="28" font-weight="700" fill="#143a55">XAU/USD</text>
+    <text x="550" y="110" font-size="23" text-anchor="end" fill="#52667a">Simulasi</text>
+    <line x1="45" y1="131" x2="550" y2="131" stroke="#d4e0ea" stroke-width="2"/>
+    <text x="300" y="198" font-size="46" font-weight="700" text-anchor="middle" fill="#143a55">2.400,00</text>
+    <text x="300" y="233" font-size="23" text-anchor="middle" fill="#52667a">Satuan harga = ?</text>
+  </g>
+</svg>

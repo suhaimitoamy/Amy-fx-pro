@@ -33,6 +33,10 @@ Displacement menunjukkan kualitas dorongan. BOS dan CHoCH menunjukkan hubungan p
 
 !illustration l2-displacement-break
 
+**Change in State of Delivery (CISD)** memperhatikan perubahan arah dorongan harga melalui harga pembukaan candle acuan, bukan langsung dari swing. Dalam dorongan naik yang terdiri dari beberapa candle bullish berurutan, harga yang bergerak turun melewati open terendah rangkaian tersebut memberi petunjuk perubahan ke arah bearish. Untuk dorongan turun, harga yang bergerak naik melewati open tertinggi rangkaian candle bearish memberi petunjuk perubahan ke arah bullish. Dalam latihan Academy kita menunggu candle menutup melewati open acuan agar petunjuk itu dapat dicatat secara konsisten. Ini adalah konvensi latihan, bukan syarat universal CISD.
+
+Displacement menjelaskan seberapa kuat dorongan itu. CISD menjelaskan perubahan cara harga bergerak, sedangkan MSS tetap memerlukan close yang mematahkan protected swing relevan dengan dorongan kuat. CISD dapat muncul lebih dulu ketika protected swing masih utuh, tetapi bukan bukti bahwa tren sudah berbalik atau alasan untuk langsung entry. Lihat diagram CISD dan OB di Bab 36.
+
 Ketika candle memenuhi syarat, catat peristiwa pada saat penutupannya. Ketika hanya terjadi close-break yang lemah, jangan menyamakan kekuatan dorongannya dengan displacement. Jika data bertambah, perbarui kondisi berdasarkan bukti baru, tanpa mengubah informasi masa lalu.
 
 ## 16.4 Kesiapan Melanjutkan Level
