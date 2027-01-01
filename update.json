@@ -1,23 +1,29 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.557/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.558/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Terjemahan berita SM News (PWA & Android): perbaikan aturan validasi bahasa (unjustified, meningkatkan, lebih tinggi/rendah dari, tetap terinformasi, dan urutan alami tenor 10-Year Treasury) agar berita Indonesia akurat tidak ditolak diam-diam.",
-    "Worker SEA-LION (amy-news-translation): deteksi bahasa Inggris diperluas untuk judul pendek/kontraksi (won't, previously, result, dll.) dan menjaga ticker US30/USNAS100/USMCA tetap utuh. Cakupan live naik dari 8/16 menjadi 14/16 lolos validasi.",
-    "Pengaman angka, arah harga, negasi, cache KV, rate limiter, Biquote, FCM, Supabase, dan Exness tetap dipertahankan tanpa perubahan."
+    "Beranda: membedakan candle yang belum tersedia dan candle lama ketika pembaruan gagal.",
+    "Chart: panel Mapping lebih jelas pada tema terang dan status Pasar Tutup lebih mudah dibaca.",
+    "PWA: memperjelas tulisan prompt instal dan notifikasi pada tema terang, tanpa mengubah pengiriman FCM.",
+    "Academy: label Daftar isi menunjukkan bab yang sedang dibaca tanpa mengubah materi atau progres.",
+    "Backtest dan Latihan: hilangkan tombol Dashboard tambahan yang menutupi chart; navigasi Kembali, Beranda, dan tautan langsung tetap tersedia. Kontras progres Latihan ditingkatkan.",
+    "SM News: pesan gangguan dan tombol aksi ditata agar mudah dibaca di HP kecil. Feed, terjemahan, mesin Mapping, dan fitur lain tetap dipertahankan."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.557/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.558/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950557,
-  "latest_version_name": "2.0.0-pro.557",
+  "latest_version_code": 950558,
+  "latest_version_name": "2.0.0-pro.558",
   "mandatory": false,
   "releaseDate": "2027-01-01",
   "release_notes": [
-    "Terjemahan berita SM News (PWA & Android): perbaikan aturan validasi bahasa (unjustified, meningkatkan, lebih tinggi/rendah dari, tetap terinformasi, dan urutan alami tenor 10-Year Treasury) agar berita Indonesia akurat tidak ditolak diam-diam.",
-    "Worker SEA-LION (amy-news-translation): deteksi bahasa Inggris diperluas untuk judul pendek/kontraksi (won't, previously, result, dll.) dan menjaga ticker US30/USNAS100/USMCA tetap utuh. Cakupan live naik dari 8/16 menjadi 14/16 lolos validasi.",
-    "Pengaman angka, arah harga, negasi, cache KV, rate limiter, Biquote, FCM, Supabase, dan Exness tetap dipertahankan tanpa perubahan."
+    "Beranda: membedakan candle yang belum tersedia dan candle lama ketika pembaruan gagal.",
+    "Chart: panel Mapping lebih jelas pada tema terang dan status Pasar Tutup lebih mudah dibaca.",
+    "PWA: memperjelas tulisan prompt instal dan notifikasi pada tema terang, tanpa mengubah pengiriman FCM.",
+    "Academy: label Daftar isi menunjukkan bab yang sedang dibaca tanpa mengubah materi atau progres.",
+    "Backtest dan Latihan: hilangkan tombol Dashboard tambahan yang menutupi chart; navigasi Kembali, Beranda, dan tautan langsung tetap tersedia. Kontras progres Latihan ditingkatkan.",
+    "SM News: pesan gangguan dan tombol aksi ditata agar mudah dibaca di HP kecil. Feed, terjemahan, mesin Mapping, dan fitur lain tetap dipertahankan."
   ],
-  "version": "2.0.0-pro.557",
-  "versionCode": 950557,
-  "sha256": "997635260a48a80f733b4277b3ba9b1f2d38ec8e08de93a233ce1175d9b2fb71"
+  "version": "2.0.0-pro.558",
+  "versionCode": 950558,
+  "sha256": "263365101dd5aa1986963cd20df27fd6cc7db419cf3405ce683597e1dc266894"
 }
