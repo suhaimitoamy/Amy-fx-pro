@@ -23,6 +23,7 @@ for(const page of pages){
  }
  assert.doesNotMatch(html,/<script[^>]+update-checker\.js/i);
 }
+assert.match(r('assets/apps/journal/index.html'),/@media \(min-width:760px\)\{body\.amyfx-module--journal #journalSheetDialog\[open\]\{transform:none\}\}/);
 assert.equal(fs.existsSync('assets/update-checker.js'),false);
 const bridge=r('pwa-live-price-bridge.js');
 const direct=r('assets/apps/shared/biquote-stream.js');

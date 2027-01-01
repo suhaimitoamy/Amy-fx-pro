@@ -120,6 +120,7 @@ try{
       return;
     }`));
   patch('apps/journal/app.js',t=>t.replace("window.location.assign('/index.html');", "window.location.replace(new URL('../../../',window.location.href).href);"));
+  patch('apps/journal/index.html',t=>t.replace('</head>', '<style>@media (min-width:760px){body.amyfx-module--journal #journalSheetDialog[open]{transform:none}}</style>\n</head>'));
   // Journal's native-web cleanup must never unregister the PWA root service worker.
   patch('apps/journal/app.js',t=>t.replace('function disableServiceWorkerForWebPage() {','function disableServiceWorkerForWebPage() {\n  if(window.AmyPlatform?.isPWA)return;'));
   fs.renameSync(path.join(staging,'apps/journal/app.js'),path.join(staging,'apps/journal/app-core.js'));
