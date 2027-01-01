@@ -1,4 +1,9 @@
 {
+  "2.0.0-pro.556": [
+    "Alarm harga Android: sambungan Firebase App Check otomatis untuk perangkat yang memenuhi persyaratan ketika alarm aktif dan izin notifikasi tersedia. Alarm lokal tetap bekerja; pengiriman server diaktifkan setelah sambungan resmi terverifikasi.",
+    "Kalender ekonomi: Actual, Forecast, dan Previous dipertahankan pada rilis yang sama; Good for USD, Bad for USD, atau Neutral ditampilkan hanya saat perbandingan data resmi valid.",
+    "PWA iPad: dialog Tambah Trade Jurnal kembali berada di tengah layar, tanpa mengubah tampilan iPhone atau Android."
+  ],
   "2.0.0-pro.555": [
     "SM News (PWA & Android): terhubung ke endpoint /api/news-sm pada Cloudflare Worker amy-news-translation dengan terjemahan Bahasa Indonesia otomatis via SEA-LION (@cf/aisingapore/gemma-sea-lion-v4-27b-it), pengunci angka, cache KV 7 hari, cache feed 60 detik, dan batas permintaan gratis.",
     "Notifikasi background SM News Android (NewsSyncWorker): memprioritaskan feed terjemahan SEA-LION dari Worker sebelum jatuh ke jalur lokal.",
