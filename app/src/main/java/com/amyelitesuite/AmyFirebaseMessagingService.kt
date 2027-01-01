@@ -132,6 +132,7 @@ class AmyFirebaseMessagingService : FirebaseMessagingService() {
 
     private fun handleTestMessage(message: RemoteMessage) {
         val data = message.data
+        if (isExpired(data)) return
         val eventId = data["event_id"] ?: "test_${System.currentTimeMillis()}"
         val title = message.notification?.title ?: data["title"] ?: "🔔 Tes Push Firebase Amy FX Pro"
         val body = message.notification?.body ?: data["body"] ?: "Push Firebase aktif untuk perangkat ini."

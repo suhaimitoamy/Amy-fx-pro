@@ -7,3 +7,7 @@ preview_urls = false
 [vars]
 PUSH_ENABLED = "false"
 DRY_RUN = "true"
+
+# Explicit private pilot gates. Public registration, alarm delivery and cron remain off.
+FCM_PILOT_ENABLED = "false"
+FCM_PILOT_SEND = "false"

@@ -1,4 +1,5 @@
-// Isolated alarm migration preview. No production registration, push, or cron fetch.
+import { pilotRoute } from "./pilot.mjs";
+// Isolated alarm migration preview; private one-device pilot only.
 const MINUTE=60_000,MAX_AGE=15*MINUTE;
 const rejected=v=>v?.staleFallback||v?.degraded||v?.synthetic||v?.amyfxSyntheticCurrent||/stale|offline|degraded/i.test([v?.source,v?.amyfxCacheState].join(' '));
 const isoMs=v=>typeof v==='string'&&/(Z|[+-]\d{2}:?\d{2})$/.test(v)?Date.parse(v):NaN;
@@ -38,14 +39,15 @@ export function inspectAlarm(alarm,bars,nowMs,marketOpen){
 }
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 export default {
-  async fetch(request,env){
+  async fetch(request,env,ctx){
     const path=new URL(request.url).pathname;
     if(request.method==='GET'&&path==='/health'){
       let storageReady=false;
       try{storageReady=!!(await env?.ALARM_DB?.prepare('SELECT 1 AS ok').first())?.ok;}catch{}
       return json({ok:true,mode:'preview',storageReady,configured:false,alarmEvidence:0,pushEnabled:false,cronEnabled:false});
     }
-    if(['/api/fcm-register','/api/alert-sync','/api/fcm-test','/api/alert-cron'].includes(path))return json({ok:false,configured:false,error:'not_configured'},503);
+    if(['/api/fcm-register','/api/alert-sync','/api/fcm-test','/api/fcm-status','/api/fcm-revoke'].includes(path))return pilotRoute(request,env,ctx);
+    if(path==='/api/alert-cron')return json({ok:false,configured:false,error:'not_configured'},503);
     return json({ok:false,error:'not_found'},404);
   },
   // Deliberately no live fetch or outbound messaging, even if someone adds a cron by mistake.

@@ -1,0 +1,45 @@
+name: Private FCM Pilot APK
+on:
+  push:
+    branches: [experiment/fcm-private-pilot-jan1]
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AMYFX_FCM_PILOT: 'true'
+      AMYFX_APPLICATION_ID: com.amyelitesuite
+      AMYFX_APP_LABEL: Amy FX FCM Pilot
+      AMYFX_URI_SCHEME: amyfxfcmpilot
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/cloudflare-alarm-preview.test.mjs tests/fcm-private-pilot.test.mjs tests/price-alarm-background-551.test.mjs tests/fcm-alerts-504.test.mjs tests/price-alarm-evidence-536.test.mjs
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - uses: android-actions/setup-android@v4.0.4
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - run: chmod +x gradlew && ./gradlew testDebugUnitTest assembleDebug --no-configuration-cache
+      - name: Verify separate debug package
+        run: |
+          set -euo pipefail
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -f "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.amyelitesuite'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "application-label:'Amy FX FCM Pilot'"
+          cp "$APK" Amy-FX-FCM-Pilot.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Amy-FX-FCM-Pilot
+          path: Amy-FX-FCM-Pilot.apk
+          if-no-files-found: error
+          retention-days: 3

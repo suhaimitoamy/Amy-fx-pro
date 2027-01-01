@@ -74,6 +74,7 @@ android {
         manifestPlaceholders["amyFxScheme"] = configuredUriScheme
         buildConfigField("String", "UPDATE_MANIFEST_URL", buildConfigString(configuredUpdateManifestUrl))
         buildConfigField("String", "TWELVE_DATA_API_KEY", buildConfigString(configuredTwelveDataApiKey))
+        buildConfigField("boolean", "FCM_PILOT_ENABLED", (System.getenv("AMYFX_FCM_PILOT") == "true").toString())
 
         ndk {
             // Keep ARM ABIs for physical Android devices; exclude x86/x86_64 emulator native libs.
