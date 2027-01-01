@@ -1,4 +1,9 @@
 {
+  "2.0.0-pro.555": [
+    "SM News (PWA & Android): terhubung ke endpoint /api/news-sm pada Cloudflare Worker amy-news-translation dengan terjemahan Bahasa Indonesia otomatis via SEA-LION (@cf/aisingapore/gemma-sea-lion-v4-27b-it), pengunci angka, cache KV 7 hari, cache feed 60 detik, dan batas permintaan gratis.",
+    "Notifikasi background SM News Android (NewsSyncWorker): memprioritaskan feed terjemahan SEA-LION dari Worker sebelum jatuh ke jalur lokal.",
+    "Fallback aman: jika Worker gangguan atau validasi bahasa menolak hasil, judul asli dan tautan resmi Telegram tetap dipertahankan. Biquote, FCM, Supabase, dan Exness tidak diubah."
+  ],
   "2.0.0-pro.554": [
     "Terjemahan berita Biquote (PWA & Android): terhubung ke Cloudflare Worker gratis berbasis @cf/aisingapore/gemma-sea-lion-v4-27b-it dengan pengunci angka, cache KV 7 hari, rate limiter, dan fallback aman ke mesin lokal atau teks asli.",
     "Validasi bahasa finansial (JS & Kotlin): diselaraskan untuk pasangan kata jumps/melonjak dan fails to/gagal sambil tetap menolak perubahan angka atau arah harga.",

@@ -985,11 +985,12 @@ function loadSmNews() {
   if(lastAttempt['news-sm']&&Date.now()-lastAttempt['news-sm']<REFRESH_INTERVAL)return;
   smNewsState='loading';
   const task = request('news-sm', async () => {
-    // Temporary Android-direct fallback while Vercel (amy-fx.vercel.app) is HTTP 402 until 27 Jan 2027.
+    // Primary: Cloudflare Worker SEA-LION (/api/news-sm). Android falls back to direct local proxy if needed.
     const isAndroidHost = typeof location !== 'undefined' && location.hostname === 'appassets.androidplatform.net';
+    const workerSmUrl = 'https://amy-news-translation.suhaimitoamy.workers.dev/api/news-sm?limit=30';
     const candidates = isAndroidHost
-      ? ['/api/news-sm-direct?limit=30', `${API_BASE}/news?source=telegram&limit=30`]
-      : [`${API_BASE}/news?source=telegram&limit=30`];
+      ? [workerSmUrl, '/api/news-sm-direct?limit=30']
+      : [workerSmUrl];
     try {
       let data = null;
       let lastError = null;

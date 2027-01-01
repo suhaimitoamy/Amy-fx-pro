@@ -24,8 +24,9 @@ class NewsSyncWorker(
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         try {
             if (!NewsNotificationDispatcher.enabled(applicationContext)) return@withContext Result.success()
-            // Temporary direct SM News fetch while Vercel (amy-fx.vercel.app) is HTTP 402 until 27 Jan 2027.
-            val payload = SmNewsDirectProxy.fetchNewsPayload(30, rawOnly = true) ?: run {
+            // Primary: Cloudflare Worker SEA-LION (/api/news-sm) for Indonesian feedText.
+            // Fallback: direct SM News fetch while Vercel (amy-fx.vercel.app) is HTTP 402.
+            val payload = fetchWorkerSmNews() ?: SmNewsDirectProxy.fetchNewsPayload(30, rawOnly = true) ?: run {
                 val request = Request.Builder()
                     .url(NEWS_URL)
                     .header("Accept", "application/json")
@@ -99,6 +100,24 @@ class NewsSyncWorker(
         }
     }
 
+    private fun fetchWorkerSmNews(): JSONObject? {
+        return try {
+            val request = Request.Builder()
+                .url(WORKER_NEWS_URL)
+                .header("Accept", "application/json")
+                .header("Origin", "https://appassets.androidplatform.net")
+                .build()
+            client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) return null
+                val json = JSONObject(response.body?.string().orEmpty())
+                val arr = json.optJSONArray("news")
+                if (arr != null && arr.length() > 0 && !json.optBoolean("staleFallback")) json else null
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     private fun isNewsRelevant(item: JSONObject): Boolean {
         if (item.optBoolean("relevant", false)) return true
         val text = (item.optString("text") + " " + item.optString("textOriginal")).lowercase()
@@ -116,6 +135,7 @@ class NewsSyncWorker(
     companion object {
         const val UNIQUE_WORK_NAME = "amy_fx_news_fallback"
 
+        private const val WORKER_NEWS_URL = "https://amy-news-translation.suhaimitoamy.workers.dev/api/news-sm?limit=30"
         private const val NEWS_URL = "https://amy-fx.vercel.app/api/news"
         private const val PREFS = "amy_news_worker"
         private const val KEY_LAST_NEWS_ID = "last_news_id"
