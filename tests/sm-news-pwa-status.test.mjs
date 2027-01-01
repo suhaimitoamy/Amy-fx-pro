@@ -31,7 +31,7 @@ test('PWA 402 is a service failure, retry only SM and rate-limited, not an empty
   assert.match(f.news(),/news-sm-retry/);
   assert.match(f.news(),/Buka kanal SM News/);
   f.run('loadSmNews()');assert.equal(f.calls.length,1);
-  assert.match(f.calls[0],/\/api\/news\?source=telegram/);
+  assert.match(f.calls[0],/^https:\/\/amy-news-translation\.suhaimitoamy\.workers\.dev\/api\/news-sm\?limit=30$/);
   f.run("lastAttempt['news-sm']-=61000");
   f.respond(async()=>payload([]));await f.run('loadSmNews()');
   assert.match(f.news(),/berhasil dimuat, tetapi belum ada berita/);
@@ -56,17 +56,18 @@ test('successful data preserved offline, archive time retained, no cache notific
   f.run("smNewsState='ready';smNewsItems=[{...smNewsItems[0],relevant:false,impact:'medium'}];setNewsFilter('high')");
   assert.match(f.news(),/Tidak ada berita SM News di filter ini/);
 });
-test('Android direct route unchanged; native cached fallback cannot trigger a notice',async()=>{
+test('Android tries Worker SEA-LION first with direct fallback; native cached fallback cannot trigger a notice',async()=>{
   const f=fixture('appassets.androidplatform.net');
   f.data.set('amyfx.sm.news.lastNoticeId','1');
-  f.respond(async()=>payload([story],'android_direct_temp_cache'));
+  f.respond(async url=>url.startsWith('https://')?({ok:false,status:503}):payload([story],'android_direct_temp_cache'));
   await f.run('loadSmNews()');
-  assert.equal(f.calls[0],'/api/news-sm-direct?limit=30');
+  assert.equal(f.calls[0],'https://amy-news-translation.suhaimitoamy.workers.dev/api/news-sm?limit=30');
+  assert.equal(f.calls[1],'/api/news-sm-direct?limit=30');
   assert.match(f.news(),/Menampilkan arsip terakhir/);
   assert.equal(f.notices.length,0);
   assert.equal(f.data.get('amyfx.sm.news.lastNoticeId'),'1');
   f.run("lastAttempt['news-sm']-=61000");
-  f.respond(async()=>payload([story],'android_direct_temp'));
+  f.respond(async url=>url.startsWith('https://')?({ok:false,status:503}):payload([story],'android_direct_temp'));
   await f.run('loadSmNews()');
   assert.match(f.news(),/Gold rises/);
   assert.equal(f.notices.length,1);
