@@ -8,7 +8,7 @@ object NewsLanguagePolicy {
     private val enSemantic=listOf(
         "up" to rx("\\b(rise|rises|rose|rising|higher|gains?|gained|up|climbs?|climbed|jumps?|jumped|increas(?:e|es|ed|ing)|strengthen(?:s|ed|ing)?|surge[sd]?)\\b"),
         "down" to rx("\\b(fall|falls|fell|falling|lower|loss(?:es)?|down|drops?|dropped|declin(?:e|es|ed|ing)|weaken(?:s|ed|ing)?|slump[sed]*|decreas(?:e|es|ed|ing))\\b"),
-        "neg" to rx("\\b(not|no|never|without|neither|nor|cannot|can’t|can't|don't|doesn't|didn't|won't|isn't|aren't|wasn't|weren't|hasn't|haven't|wouldn't|couldn't|shouldn't|fails? to|failed to)\\b"),
+        "neg" to rx("\\b(not|no|never|without|neither|nor|cannot|can’t|can't|don't|doesn't|didn't|won't|isn't|aren't|wasn't|weren't|hasn't|haven't|wouldn't|couldn't|shouldn't|fails? to|failed to|unjustified)\\b"),
         "flat" to rx("\\b(unchanged|steady|flat|stable)\\b"),
         "possible" to rx("\\b(may|might|could|possibly|potentially)\\b"),
         "cut" to rx("\\b(cut|cuts|cutting|lowering)\\b"),
@@ -17,15 +17,15 @@ object NewsLanguagePolicy {
         "compare" to rx("\\b(vs|versus|compared to|than)\\b")
     )
     private val idSemantic=listOf(
-        "up" to rx("\\b(naik|meningkat|kenaikan|menguat|penguatan|lebih tinggi|melonjak|bertambah|peningkatan)\\b"),
+        "up" to rx("\\b(naik|meningkat|meningkatkan|ditingkatkan|kenaikan|menguat|penguatan|lebih tinggi|melonjak|bertambah|peningkatan)\\b"),
         "down" to rx("\\b(turun|menurun|penurunan|melemah|pelemahan|lebih rendah|merosot|berkurang|jatuh|anjlok)\\b"),
         "neg" to rx("\\b(tidak|tak|bukan|tanpa|belum|gagal)\\b"),
-        "flat" to rx("\\b(tidak berubah|tetap stabil|stabil|datar|tetap)\\b"),
+        "flat" to rx("\\b(tidak berubah|tetap stabil|stabil|datar|tetap(?!\\s+terinformasi))\\b"),
         "possible" to rx("\\b(mungkin|berpotensi)\\b"),
         "cut" to rx("\\b(memangkas|pemangkasan|pangkas)\\b"),
         "forecast" to rx("\\b(prakiraan|perkiraan|diperkirakan|estimasi)\\b"),
         "revised" to rx("\\b(revisi|direvisi)\\b"),
-        "compare" to rx("\\b(vs|dibandingkan|dibanding|daripada)\\b")
+        "compare" to rx("\\b(vs|dibandingkan|dibanding|daripada|(?<=lebih\\s+(?:tinggi|rendah|besar|kecil|cepat|lambat|banyak|sedikit)\\s)dari)\\b")
     )
     private data class Part(val kind:String,val start:Int,val end:Int)
     private fun signature(text:String,patterns:List<Pair<String,Regex>>):List<String>{
@@ -148,7 +148,17 @@ object NewsLanguagePolicy {
         if(terms.any{(from,to)->from.containsMatchIn(original)&&!to.containsMatchIn(text)})return null
         val before=financial.findAll(original).map{it.value.trimStart()}.toList()
         val after=financial.findAll(text).map{it.value.trimStart()}.toList()
-        if(before.size!=after.size||before.indices.any{i->before[i]!=after[i]&&(before[i].any{it.isDigit()}||!before[i].equals(after[i],ignoreCase=true))})return null
+        if(before.size!=after.size)return null
+        var i=0
+        while(i<before.size){
+            val same=before[i]==after[i]||(!before[i].any{it.isDigit()}&&before[i].equals(after[i],ignoreCase=true))
+            if(!same){
+                val tenorSwap=i+1<before.size&&before[i].all{it.isDigit()}&&before[i+1].equals("treasury",ignoreCase=true)&&
+                    before[i]==after[i+1]&&before[i+1].equals(after[i],ignoreCase=true)
+                if(!tenorSwap)return null
+                i+=2
+            }else i++
+        }
         if(signature(original,enSemantic)!=signature(text,idSemantic)||!preservesSubjects(original,text))return null
         val idCount=indonesian.findAll(text).count()
         val enCount=strongEnglishCount(text)

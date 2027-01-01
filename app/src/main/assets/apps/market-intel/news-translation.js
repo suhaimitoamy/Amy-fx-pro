@@ -69,7 +69,7 @@ const SEMANTICS={
   en:[
     ['up',/\b(?:rise|rises|rose|rising|higher|gains?|gained|up|climbs?|climbed|jumps?|jumped|increas(?:e|es|ed|ing)|strengthen(?:s|ed|ing)?|surge[sd]?)\b/gi],
     ['down',/\b(?:fall|falls|fell|falling|lower|loss(?:es)?|down|drops?|dropped|declin(?:e|es|ed|ing)|weaken(?:s|ed|ing)?|slump[sed]*|decreas(?:e|es|ed|ing))\b/gi],
-    ['neg',/\b(?:not|no|never|without|neither|nor|cannot|can’t|can't|don't|doesn't|didn't|won't|isn't|aren't|wasn't|weren't|hasn't|haven't|wouldn't|couldn't|shouldn't|fails? to|failed to)\b/gi],
+    ['neg',/\b(?:not|no|never|without|neither|nor|cannot|can’t|can't|don't|doesn't|didn't|won't|isn't|aren't|wasn't|weren't|hasn't|haven't|wouldn't|couldn't|shouldn't|fails? to|failed to|unjustified)\b/gi],
     ['flat',/\b(?:unchanged|steady|flat|stable)\b/gi],
     ['possible',/\b(?:may|might|could|possibly|potentially)\b/gi],
     ['cut',/\b(?:cut|cuts|cutting|lowering)\b/gi],
@@ -78,15 +78,15 @@ const SEMANTICS={
     ['compare',/\b(?:vs|versus|compared to|than)\b/gi]
   ],
   id:[
-    ['up',/\b(?:naik|meningkat|kenaikan|menguat|penguatan|lebih tinggi|melonjak|bertambah|peningkatan)\b/gi],
+    ['up',/\b(?:naik|meningkat|meningkatkan|ditingkatkan|kenaikan|menguat|penguatan|lebih tinggi|melonjak|bertambah|peningkatan)\b/gi],
     ['down',/\b(?:turun|menurun|penurunan|melemah|pelemahan|lebih rendah|merosot|berkurang|jatuh|anjlok)\b/gi],
     ['neg',/\b(?:tidak|tak|bukan|tanpa|belum|gagal)\b/gi],
-    ['flat',/\b(?:tidak berubah|tetap stabil|stabil|datar|tetap)\b/gi],
+    ['flat',/\b(?:tidak berubah|tetap stabil|stabil|datar|tetap(?!\s+terinformasi))\b/gi],
     ['possible',/\b(?:mungkin|berpotensi)\b/gi],
     ['cut',/\b(?:memangkas|pemangkasan|pangkas)\b/gi],
     ['forecast',/\b(?:prakiraan|perkiraan|diperkirakan|estimasi)\b/gi],
     ['revised',/\b(?:revisi|direvisi)\b/gi],
-    ['compare',/\b(?:vs|dibandingkan|dibanding|daripada)\b/gi]
+    ['compare',/\b(?:vs|dibandingkan|dibanding|daripada|(?<=lebih\s+(?:tinggi|rendah|besar|kecil|cepat|lambat|banyak|sedikit)\s)dari)\b/gi]
   ]
 };
 function semanticSignature(text,lang,patterns=SEMANTICS[lang]){
@@ -204,11 +204,24 @@ export function preservesSubjects(original,translated){
   const a=semanticSignature(original,'en',patterns('en')),b=semanticSignature(translated,'id',patterns('id'));
   return a.length===b.length&&a.every((kind,i)=>kind===b[i]);
 }
+function financialTokensMatch(before,after){
+  if(before.length!==after.length)return false;
+  const same=(a,b)=>a===b||(!/\d/.test(a)&&a.toLowerCase()===b.toLowerCase());
+  for(let i=0;i<before.length;i++){
+    if(same(before[i].value,after[i].value))continue;
+    // Allow natural English->Indonesian tenor swap only: "10-Year Treasury" <-> "Treasury 10 tahun".
+    if(i+1<before.length&&/^\d+$/.test(before[i].value)&&before[i+1].value.toLowerCase()==='treasury'&&same(before[i].value,after[i+1].value)&&same(before[i+1].value,after[i].value)){
+      i++;continue;
+    }
+    return false;
+  }
+  return true;
+}
 export function validateDirectTranslation(original,result){
   const text=polishFinancialTranslation(original,result);if(!text)return null;
   const before=financialParts(original),after=financialParts(text);
   // Casing alone does not change a named marker, but every numeric token remains exact.
-  if(before.length!==after.length||before.some((v,i)=>v.value!==after[i].value&&(/\d/.test(v.value)||v.value.toLowerCase()!==after[i].value.toLowerCase())))return null;
+  if(!financialTokensMatch(before,after))return null;
   const idCount=(text.match(ID_WORDS)||[]).length;
   const enCount=strongEnglishWords(text).length;
   if(!idCount||enCount>idCount)return null;

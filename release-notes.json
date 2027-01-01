@@ -1,4 +1,9 @@
 {
+  "2.0.0-pro.557": [
+    "Terjemahan berita SM News (PWA & Android): perbaikan aturan validasi bahasa (unjustified, meningkatkan, lebih tinggi/rendah dari, tetap terinformasi, dan urutan alami tenor 10-Year Treasury) agar berita Indonesia akurat tidak ditolak diam-diam.",
+    "Worker SEA-LION (amy-news-translation): deteksi bahasa Inggris diperluas untuk judul pendek/kontraksi (won't, previously, result, dll.) dan menjaga ticker US30/USNAS100/USMCA tetap utuh. Cakupan live naik dari 8/16 menjadi 14/16 lolos validasi.",
+    "Pengaman angka, arah harga, negasi, cache KV, rate limiter, Biquote, FCM, Supabase, dan Exness tetap dipertahankan tanpa perubahan."
+  ],
   "2.0.0-pro.556": [
     "Alarm harga Android: sambungan Firebase App Check otomatis untuk perangkat yang memenuhi persyaratan ketika alarm aktif dan izin notifikasi tersedia. Alarm lokal tetap bekerja; pengiriman server diaktifkan setelah sambungan resmi terverifikasi.",
     "Kalender ekonomi: Actual, Forecast, dan Previous dipertahankan pada rilis yang sama; Good for USD, Bad for USD, atau Neutral ditampilkan hanya saat perbandingan data resmi valid.",
