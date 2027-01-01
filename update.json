@@ -1,23 +1,23 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.554/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.555/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Terjemahan berita Biquote (PWA & Android): terhubung ke Cloudflare Worker gratis berbasis @cf/aisingapore/gemma-sea-lion-v4-27b-it dengan pengunci angka, cache KV 7 hari, rate limiter, dan fallback aman ke mesin lokal atau teks asli.",
-    "Validasi bahasa finansial (JS & Kotlin): diselaraskan untuk pasangan kata jumps/melonjak dan fails to/gagal sambil tetap menolak perubahan angka atau arah harga.",
-    "Batasan: SM News Worker, FCM produksi, Supabase, dan Exness tidak diubah dalam rilis ini."
+    "SM News (PWA & Android): terhubung ke endpoint /api/news-sm pada Cloudflare Worker amy-news-translation dengan terjemahan Bahasa Indonesia otomatis via SEA-LION (@cf/aisingapore/gemma-sea-lion-v4-27b-it), pengunci angka, cache KV 7 hari, cache feed 60 detik, dan batas permintaan gratis.",
+    "Notifikasi background SM News Android (NewsSyncWorker): memprioritaskan feed terjemahan SEA-LION dari Worker sebelum jatuh ke jalur lokal.",
+    "Fallback aman: jika Worker gangguan atau validasi bahasa menolak hasil, judul asli dan tautan resmi Telegram tetap dipertahankan. Biquote, FCM, Supabase, dan Exness tidak diubah."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.554/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.555/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950554,
-  "latest_version_name": "2.0.0-pro.554",
+  "latest_version_code": 950555,
+  "latest_version_name": "2.0.0-pro.555",
   "mandatory": false,
-  "releaseDate": "2026-12-31",
+  "releaseDate": "2027-01-01",
   "release_notes": [
-    "Terjemahan berita Biquote (PWA & Android): terhubung ke Cloudflare Worker gratis berbasis @cf/aisingapore/gemma-sea-lion-v4-27b-it dengan pengunci angka, cache KV 7 hari, rate limiter, dan fallback aman ke mesin lokal atau teks asli.",
-    "Validasi bahasa finansial (JS & Kotlin): diselaraskan untuk pasangan kata jumps/melonjak dan fails to/gagal sambil tetap menolak perubahan angka atau arah harga.",
-    "Batasan: SM News Worker, FCM produksi, Supabase, dan Exness tidak diubah dalam rilis ini."
+    "SM News (PWA & Android): terhubung ke endpoint /api/news-sm pada Cloudflare Worker amy-news-translation dengan terjemahan Bahasa Indonesia otomatis via SEA-LION (@cf/aisingapore/gemma-sea-lion-v4-27b-it), pengunci angka, cache KV 7 hari, cache feed 60 detik, dan batas permintaan gratis.",
+    "Notifikasi background SM News Android (NewsSyncWorker): memprioritaskan feed terjemahan SEA-LION dari Worker sebelum jatuh ke jalur lokal.",
+    "Fallback aman: jika Worker gangguan atau validasi bahasa menolak hasil, judul asli dan tautan resmi Telegram tetap dipertahankan. Biquote, FCM, Supabase, dan Exness tidak diubah."
   ],
-  "version": "2.0.0-pro.554",
-  "versionCode": 950554,
-  "sha256": "13928f7b00aeae6b75d71b7f16b6e2a6184b3415a4f45996ff903bd8eef36fd4"
+  "version": "2.0.0-pro.555",
+  "versionCode": 950555,
+  "sha256": "454f3e6376179b766be1ffcb2e077c86ee6c30071a23ecfca1b8558c7b5a658d"
 }
