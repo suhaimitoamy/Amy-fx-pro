@@ -9,6 +9,7 @@ PUSH_ENABLED = "false"
 DRY_RUN = "true"
 
 # Real-price service independently gated; public enrollment/cron remain OFF.
+ALARM_ENROLLMENT_MODE = "disabled"
 ALARM_PRIVATE_ONLY = "true"
 ALARM_REGISTRATION_ENABLED = "false"
 ALARM_SYNC_ENABLED = "false"

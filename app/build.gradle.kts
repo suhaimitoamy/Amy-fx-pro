@@ -75,6 +75,7 @@ android {
         buildConfigField("String", "UPDATE_MANIFEST_URL", buildConfigString(configuredUpdateManifestUrl))
         buildConfigField("String", "TWELVE_DATA_API_KEY", buildConfigString(configuredTwelveDataApiKey))
         buildConfigField("boolean", "FCM_ALARM_PREVIEW", (System.getenv("AMYFX_ALARM_PREVIEW") == "true").toString())
+        buildConfigField("boolean", "FCM_ALARM_PUBLIC", (configuredApplicationId == "com.amyelitesuite.learningpreview").toString())
 
         ndk {
             // Keep ARM ABIs for physical Android devices; exclude x86/x86_64 emulator native libs.
@@ -176,6 +177,7 @@ dependencies {
 
     implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
     implementation("com.google.firebase:firebase-messaging")
+    implementation("com.google.firebase:firebase-appcheck-playintegrity")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")

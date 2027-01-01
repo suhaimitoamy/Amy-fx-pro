@@ -1351,6 +1351,8 @@ export function checkPrice(newPrice, sampleAt) {
 function buildAlertListMarkup(alerts, currentPrice, options = {}) {
   const activeCount = alerts.filter(a => a.status === 'ACTIVE').length;
   const hasTriggered = alerts.some(a => a.status === 'TRIGGERED');
+  let serverStatus = '';
+  try { serverStatus = String(window.Android?.getPriceAlarmServerStatus?.() || ''); } catch (_) {}
 
   if (!alerts.length) {
     return `
@@ -1406,7 +1408,7 @@ function buildAlertListMarkup(alerts, currentPrice, options = {}) {
 
   return `
     <div class="amyfx-alert-list-head">
-      <span>${activeCount} aktif · ${alerts.length - activeCount} tercapai</span>
+      <span>${activeCount} aktif · ${alerts.length - activeCount} tercapai${serverStatus ? ` · ${escapeHtml(serverStatus)}` : ''}</span>
       ${hasTriggered ? '<button type="button" class="amyfx-alert-mini-btn amyfx-clear-triggered-btn">Bersihkan Tercapai</button>' : ''}
     </div>
     <div class="amyfx-alert-list">${rowsHtml}</div>

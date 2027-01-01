@@ -152,7 +152,7 @@ class MainActivity : Activity() {
 
         permissionGate = buildPermissionGate()
         rootLayout.addView(permissionGate)
-        if (FcmAlarmClient.enabled) {
+        if (FcmAlarmClient.enabled && !FcmAlarmClient.publicEnabled) {
             val alarmButton = Button(this).apply {
                 text = "Alarm server privat"
                 setOnClickListener { FcmAlarmClient.showDialog(this@MainActivity) }
@@ -1491,6 +1491,9 @@ class MainActivity : Activity() {
         fun getSyncedPriceAlerts(): String {
             return PriceAlertNativeEvaluator.getAlertsJson(applicationContext)
         }
+
+        @JavascriptInterface
+        fun getPriceAlarmServerStatus(): String = FcmAlarmClient.status(applicationContext)
 
         @JavascriptInterface
         fun showNotification(title: String, message: String) {

@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {generateKeyPairSync,sign} from 'node:crypto';
+import {verifyAppCheck} from '../platforms/amy-price-alerts-preview/alarm-appcheck.mjs';
+const {privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048});
+const jwk={...publicKey.export({format:'jwk'}),kid:'test-key',alg:'RS256'};
+const now=Date.UTC(2027,0,1),sec=now/1000;
+const good={iss:'https://firebaseappcheck.googleapis.com/347168145822',sub:'1:347168145822:android:1b36201f9575d104fe168f',aud:['projects/347168145822'],iat:sec-30,exp:sec+300};
+const b64=x=>Buffer.from(JSON.stringify(x)).toString('base64url');
+const token=(claims=good,header={alg:'RS256',typ:'JWT',kid:jwk.kid})=>{const data=b64(header)+'.'+b64(claims);return data+'.'+sign('RSA-SHA256',Buffer.from(data),privateKey).toString('base64url')};
+test('verifies official App Check signature and required claims using Google JWKS',async()=>{
+ let fetched=0;const get=async url=>{assert.equal(url,'https://firebaseappcheck.googleapis.com/v1/jwks');fetched++;return Response.json({keys:[jwk]},{headers:{'Cache-Control':'max-age=3600'}})};
+ assert.equal(await verifyAppCheck(token(),now,get),true);
+ assert.equal(await verifyAppCheck(token({...good,sub:'pilot-app'}),now,get),false);
+ assert.equal(await verifyAppCheck(token({...good,aud:['projects/other']}),now,get),false);
+ assert.equal(await verifyAppCheck(token({...good,iss:'https://example.com'}),now,get),false);
+ assert.equal(await verifyAppCheck(token({...good,exp:sec}),now,get),false);
+ assert.equal(await verifyAppCheck(token({...good,iat:sec+100}),now,get),false);
+ assert.equal(await verifyAppCheck(token(good,{alg:'none',typ:'JWT',kid:jwk.kid}),now,get),false);
+ assert.equal(await verifyAppCheck(token().split('.').slice(0,2).join('.')+'.AAAA',now,get),false);
+ assert.equal(fetched,1);
+});

@@ -23,7 +23,7 @@ test('crossing requires post-create contiguous window; target equality and repla
 });
 test('preview rejects all live registration and notification endpoints even with malicious flags',async()=>{
  const env={PUSH_ENABLED:'true',DRY_RUN:'false',ALARM_DB:{prepare:()=>({first:async()=>({ok:1})})}};
- const r=await worker.fetch(new Request('https://preview.test/health'),env);assert.deepEqual(await r.json(),{ok:true,mode:'preview',storageReady:true,configured:false,alarmEvidence:0,pushEnabled:false,cronEnabled:false});
+ const r=await worker.fetch(new Request('https://preview.test/health'),env);assert.deepEqual(await r.json(),{ok:true,mode:'disabled',storageReady:true,configured:false,alarmEvidence:0,pushEnabled:false,cronEnabled:false,registrationEnabled:false,syncEnabled:false});
  for(const route of ['fcm-register','alert-sync','fcm-test','alert-cron']){const x=await worker.fetch(new Request('https://preview.test/api/'+route,{method:'POST',body:'{}'}),env);assert.equal(x.status,503);}
  await worker.scheduled(null,env);
 });

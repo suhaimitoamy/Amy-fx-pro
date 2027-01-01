@@ -12,12 +12,17 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import com.google.firebase.appcheck.FirebaseAppCheck
+import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory
 import java.util.concurrent.TimeUnit
 
 class AmyFxApplication : android.app.Application() {
     override fun onCreate() {
         super.onCreate()
 
+        if (FcmAlarmClient.publicEnabled) runCatching {
+            FirebaseAppCheck.getInstance().installAppCheckProviderFactory(PlayIntegrityAppCheckProviderFactory.getInstance())
+        }
         createNotificationChannels()
         ProUpdateWorker.schedule(this)
         ProUpdateWorker.checkSoon(this)

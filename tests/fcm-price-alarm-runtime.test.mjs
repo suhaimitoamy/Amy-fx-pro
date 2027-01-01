@@ -14,7 +14,7 @@ function fixture(){
  const db=new DatabaseSync(':memory:');db.exec('PRAGMA foreign_keys=ON');db.exec(readFileSync(new URL('../platforms/amy-price-alerts-preview/alarm-schema.sql',import.meta.url),'utf8'));
  db.prepare('INSERT INTO pa_invites(hash,expires_at) VALUES(?,?)').run(sha(invite),now+600000);
  const d1={prepare(q){return {bind(...args){const st={q,args};return {...st,first:async()=>db.prepare(q).get(...args),all:async()=>({results:db.prepare(q).all(...args)}),run:async()=>({meta:{changes:Number(db.prepare(q).run(...args).changes)}})}}}},batch:async statements=>{db.exec('BEGIN');try{const a=statements.map(v=>({meta:{changes:Number(db.prepare(v.q).run(...v.args).changes)}}));db.exec('COMMIT');return a}catch(err){db.exec('ROLLBACK');throw err}}};
- const e={ALARM_DB:d1,ALARM_TOKEN_KEY:'d'.repeat(64),ALARM_REGISTRATION_ENABLED:'true',ALARM_PRIVATE_ONLY:'true',ALARM_SYNC_ENABLED:'true',ALARM_CRON_ENABLED:'true',ALARM_PUSH_ENABLED:'true',ALARM_DRY_RUN:'false'};
+ const e={ALARM_DB:d1,ALARM_TOKEN_KEY:'d'.repeat(64),ALARM_REGISTRATION_ENABLED:'true',ALARM_PRIVATE_ONLY:'true',ALARM_ENROLLMENT_MODE:'private',ALARM_SYNC_ENABLED:'true',ALARM_CRON_ENABLED:'true',ALARM_PUSH_ENABLED:'true',ALARM_DRY_RUN:'false'};
  const sent=[],send=async(e,t,data)=>{sent.push({token:t,data});return 'SENT'};
  const call=(route,b={},ms=now,headers={})=>alarmRoute(new Request('https://example.test/api/'+route,{method:'POST',headers:{'Content-Type':'application/json','X-Alarm-Install':id,Authorization:'Bearer '+secret,...headers},body:JSON.stringify(b)}),e,null,{now:ms,send});
  const enroll=async()=>{assert.equal((await call('alarm-enroll',{token,invite})).status,202);const nonce=sent.at(-1).data.nonce;assert.equal((await call('alarm-confirm',{nonce})).status,200);return nonce};
@@ -133,4 +133,36 @@ test('disable sync prevents queued delivery and permission removal cancels queue
  f.e.ALARM_SYNC_ENABLED='true';await f.sync(2,[alarm()],now+2*MINUTE,false);
  assert.equal(f.db.prepare('SELECT status FROM pa_outbox').get().status,'CANCELLED');
  await drain(f.e,{now:now+2*MINUTE,send:f.send});assert.equal(f.sent.length,1);
+});
+
+
+test('public App Check mode rejects unauthenticated requests, rate limits, proves FCM and works without invite',async()=>{
+ const f=fixture();f.e.ALARM_ENROLLMENT_MODE='appcheck';f.e.ALARM_PRIVATE_ONLY='false';
+ const headers={'Content-Type':'application/json','X-Alarm-Install':id,Authorization:'Bearer '+secret,'CF-Connecting-IP':'192.0.2.2'};
+ const direct=(route,b={},appToken='')=>alarmRoute(new Request('https://example.test/api/'+route,{method:'POST',headers:{...headers,...(appToken?{'X-Firebase-AppCheck':appToken}:{})},body:JSON.stringify(b)}),f.e,null,{now,send:f.send,verifyAppCheck:async t=>t==='valid-fixture'});
+ assert.equal((await direct('alarm-enroll',{token},'valid-fixture')).status,503);
+ f.e.ALARM_ENROLL_LIMITER={limit:async()=>({success:false})};f.e.ALARM_RATE_LIMITER={limit:async()=>({success:true})};
+ assert.equal((await direct('alarm-enroll',{token},'valid-fixture')).status,429);
+ f.e.ALARM_ENROLL_LIMITER={limit:async()=>({success:true})};
+ for(const route of ['alarm-enroll','alarm-confirm','alarm-sync','alarm-status','alarm-revoke'])assert.equal((await direct(route,{token})).status,401);
+ assert.equal(f.sent.length,0);
+ assert.equal((await direct('alarm-enroll',{token},'valid-fixture')).status,202);
+ assert.equal(f.sent.length,1);assert.equal(f.sent[0].data.notification_type,'alarm_enroll_proof');
+ const proof=f.sent[0].data.nonce;
+ assert.equal((await direct('alarm-confirm',{nonce:proof},'valid-fixture')).status,200);
+ assert.equal((await direct('alarm-sync',{revision:1,notifyAllowed:true,alarms:Array.from({length:5},(_,i)=>alarm({id:'level_'+i}))},'valid-fixture')).status,429);
+ assert.equal((await direct('alarm-sync',{revision:1,notifyAllowed:true,alarms:[alarm()]},'valid-fixture')).status,200);
+ assert.equal((await (await direct('alarm-status',{},'valid-fixture')).json()).deliveryEnabled,true);
+});
+
+test('full global capacity still cancels removed alarm without accepting new targets',async()=>{
+ const f=fixture();await f.enroll();await f.sync(1,[alarm()]);
+ const other='e'.repeat(32);f.db.prepare('INSERT INTO pa_installations(id,auth_hash,updated_at,verified_at,notify_allowed) VALUES(?,?,?,?,?)').run(other,sha(secret),now,now,1);
+ const ins=f.db.prepare("INSERT INTO pa_alarms(install_id,alert_id,created_at,target_price,direction,status,seen_stamp,sample_at) VALUES(?,?,?,3501,'CROSS_ABOVE','ACTIVE','other',?)");
+ for(let i=0;i<15;i++)ins.run(other,'other_'+i,now-5000,now);
+ const newAlerts=[alarm({id:'new_1'}),alarm({id:'new_2'})];
+ const r=await f.sync(2,newAlerts);assert.equal(r.status,429);assert.equal((await r.json()).error,'active_alarm_capacity');
+ assert.equal(f.db.prepare('SELECT status FROM pa_alarms WHERE install_id=?').get(id).status,'CANCELLED');
+ assert.equal(f.db.prepare('SELECT count(*) AS n FROM pa_alarms WHERE install_id=?').get(id).n,1);
+ assert.equal(f.db.prepare('SELECT revision FROM pa_installations WHERE id=?').get(id).revision,1);
 });
