@@ -1,29 +1,23 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.558/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.559/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Beranda: membedakan candle yang belum tersedia dan candle lama ketika pembaruan gagal.",
-    "Chart: panel Mapping lebih jelas pada tema terang dan status Pasar Tutup lebih mudah dibaca.",
-    "PWA: memperjelas tulisan prompt instal dan notifikasi pada tema terang, tanpa mengubah pengiriman FCM.",
-    "Academy: label Daftar isi menunjukkan bab yang sedang dibaca tanpa mengubah materi atau progres.",
-    "Backtest dan Latihan: hilangkan tombol Dashboard tambahan yang menutupi chart; navigasi Kembali, Beranda, dan tautan langsung tetap tersedia. Kontras progres Latihan ditingkatkan.",
-    "SM News: pesan gangguan dan tombol aksi ditata agar mudah dibaca di HP kecil. Feed, terjemahan, mesin Mapping, dan fitur lain tetap dipertahankan."
+    "Academy: penjelasan CISD dan hubungan dengan Order Block diperjelas; label FVG dan area pada ilustrasi diperbaiki, serta gambar soal Level 1 dilengkapi.",
+    "Chart Mapping dan Candle Replay: sweep hanya dicatat jika candle menembus level dan ditutup kembali di sisi asal. Close tepat pada level dianggap sentuhan.",
+    "Chart Mapping: cache struktur lama dibangun ulang dari candle tersimpan agar label sweep yang keliru tidak dipulihkan; sumber harga dan pengaturan trading tetap."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.558/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.559/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950558,
-  "latest_version_name": "2.0.0-pro.558",
+  "latest_version_code": 950559,
+  "latest_version_name": "2.0.0-pro.559",
   "mandatory": false,
   "releaseDate": "2027-01-01",
   "release_notes": [
-    "Beranda: membedakan candle yang belum tersedia dan candle lama ketika pembaruan gagal.",
-    "Chart: panel Mapping lebih jelas pada tema terang dan status Pasar Tutup lebih mudah dibaca.",
-    "PWA: memperjelas tulisan prompt instal dan notifikasi pada tema terang, tanpa mengubah pengiriman FCM.",
-    "Academy: label Daftar isi menunjukkan bab yang sedang dibaca tanpa mengubah materi atau progres.",
-    "Backtest dan Latihan: hilangkan tombol Dashboard tambahan yang menutupi chart; navigasi Kembali, Beranda, dan tautan langsung tetap tersedia. Kontras progres Latihan ditingkatkan.",
-    "SM News: pesan gangguan dan tombol aksi ditata agar mudah dibaca di HP kecil. Feed, terjemahan, mesin Mapping, dan fitur lain tetap dipertahankan."
+    "Academy: penjelasan CISD dan hubungan dengan Order Block diperjelas; label FVG dan area pada ilustrasi diperbaiki, serta gambar soal Level 1 dilengkapi.",
+    "Chart Mapping dan Candle Replay: sweep hanya dicatat jika candle menembus level dan ditutup kembali di sisi asal. Close tepat pada level dianggap sentuhan.",
+    "Chart Mapping: cache struktur lama dibangun ulang dari candle tersimpan agar label sweep yang keliru tidak dipulihkan; sumber harga dan pengaturan trading tetap."
   ],
-  "version": "2.0.0-pro.558",
-  "versionCode": 950558,
-  "sha256": "263365101dd5aa1986963cd20df27fd6cc7db419cf3405ce683597e1dc266894"
+  "version": "2.0.0-pro.559",
+  "versionCode": 950559,
+  "sha256": "bbcad0864520964ff76546b67661e1373281544102de8b3fcad36746b6ebd13e"
 }
