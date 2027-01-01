@@ -37,6 +37,7 @@ function valid(c,tf,now){
 }
 const equal=(a,b)=>a.time===b.time && a.open===b.open && a.high===b.high && a.low===b.low && a.close===b.close;
 const signature=r=>r?JSON.stringify([r.hi,r.lo,r.formed,!!r.broken,r.breakAt??null]):null;
+const sweepRevision=1;
 const restoreFrame=(tf,base)=>{
   const f=new ReplayFrame(tf);
   if(base){
@@ -94,9 +95,9 @@ export class LiveFrames {
             rows.every((b,i)=>i===0||b.time>rows[i-1].time);
           // A context checkpoint is accepted only against its identified input, never on a foreign symbol/timeframe.
           if(this.contextOnly&&cache.version===3&&!sealed)state.bars=[];
-          const baseOK=cache.base?.tf===tf&&cache.base.bars?.at(-1)?.t<state.bars[0]?.time;
+          const baseOK=cache.sweepRevision===sweepRevision&&cache.base?.tf===tf&&cache.base.bars?.at(-1)?.t<state.bars[0]?.time;
           if((cache.version===2||sealed)&&baseOK)state.base=cache.base;
-          if(sealed){
+          if(sealed&&cache.sweepRevision===sweepRevision){
             const restored=appendRows(restoreFrame(tf,state.base),state.bars);
             const proofOK=cache.rangeProof===signature(restored.range)&&restored.bars.at(-1)?.t===cache.identity.lastTime;
             if(proofOK){
@@ -136,7 +137,7 @@ export class LiveFrames {
       state.bars=merged.slice(drop);
       try{
         const identity={symbol:'XAU/USD',tf,revision:1,firstTime:state.bars[0]?.time,lastTime:state.bars.at(-1)?.time};
-        const checkpoint=this.contextOnly?{version:3,identity,rangeProof:signature(state.frame.range),rows:state.bars,base:state.base}:{version:2,rows:state.bars,base:state.base};
+        const checkpoint=this.contextOnly?{version:3,sweepRevision,identity,rangeProof:signature(state.frame.range),rows:state.bars,base:state.base}:{version:2,sweepRevision,rows:state.bars,base:state.base};
         this.storage?.setItem(key,JSON.stringify(checkpoint));
       }catch{state.frame.cacheFailed=true;}
     }

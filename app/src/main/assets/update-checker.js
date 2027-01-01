@@ -1,7 +1,7 @@
 (function () {
-  const VERSION = window.AmyFXAppVersion || { name: '2.0.0-pro.558', code: 950558 };
-  const CURRENT_VERSION_CODE = Number(VERSION.code) || 950558;
-  const CURRENT_VERSION_NAME = String(VERSION.name || '2.0.0-pro.558');
+  const VERSION = window.AmyFXAppVersion || { name: '2.0.0-pro.559', code: 950559 };
+  const CURRENT_VERSION_CODE = Number(VERSION.code) || 950559;
+  const CURRENT_VERSION_NAME = String(VERSION.name || '2.0.0-pro.559');
   const UPDATE_URL = window.AmyFXUpdateManifestUrl
     || 'https://raw.githubusercontent.com/suhaimitoamy/Amy-fx-pro/main/update.json';
   const CHECK_INTERVAL_MS = 15 * 60 * 1000;

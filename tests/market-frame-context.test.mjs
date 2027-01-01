@@ -204,3 +204,71 @@ test('descriptive uncertainty never changes direction, protected boundary or sto
   const missing=describeFrame(f,{valid:true});
   assert.ok(missing.guardMissing);assert.match(missing.reason,/Protected swing belum tersedia/);
 });
+
+test('A wick through a pool must close strictly back on the original side for Sweep',()=>{
+  for(const [tf,sec] of Object.entries(periods))for(const side of ['high','low']){
+    for(const [kind,relative,hit,sweep,breach] of [
+      ['touch',0,true,false,false],['equal',0,true,false,false],
+      ['inside',-1,true,true,false],['outside',1,true,false,true]
+    ]){
+      const f=new ReplayFrame(tf),sign=side==='high'?1:-1,level=100+10*sign;
+      const push=(h,l,c=100)=>f.push({t:start+f.count*sec,o:100,h,l,c});
+      for(const h of [101,104,101,110,101,105,101])push(h,200-h);
+      const original=f.range[side],eventTime=start+f.count*sec;
+      const extremity=level+sign*(kind==='touch'?0:2);
+      const close=level+sign*relative;
+      push(side==='high'?extremity:101,side==='low'?extremity:99,close);
+      assert.equal(Boolean(original.hit),hit,tf+' '+side+' '+kind);
+      assert.equal(Boolean(original.sweep),sweep);
+      assert.equal(Boolean(original.breach),breach);
+      assert.equal(Boolean(f.range.broken),breach);
+      assert.equal(f.sweeps.some(p=>p.key===side&&p.price===level&&p.at===eventTime),sweep);
+      assert.ok(!f.pools.some(p=>p.key===side&&p.price===level&&p.time===original.time));
+      if(kind==='equal'){
+        assert.equal(original.sweep,undefined);
+        assert.equal(original.breach,undefined);
+        push(side==='high'?level+3:101,side==='low'?level-3:99,100);
+        assert.ok(!f.sweeps.some(p=>p.key===side&&p.time===original.time));
+      }
+    }
+  }
+});
+
+test('Legacy v2/v3 checkpoint drops unverifiable sweep-derived state but keeps valid raw candles',()=>{
+  const rows=Array.from({length:2460},(_,i)=>{
+    const h=[101,104,101,110,101,105,101][i]??102;
+    return {time:start+i*300,high:h,low:200-h,open:100,close:100};
+  });
+  // Retained raw section has a confirmed BSL, an equality close, and an independent strict SSL reaction.
+  for(const [i,b] of [[2453,{high:105,low:99}],[2454,{high:110,low:90}],[2455,{high:104,low:96}],
+    [2456,{high:112,low:98,close:110}],[2457,{high:104,low:88,close:100}]]){
+    Object.assign(rows[i],b);
+  }
+  const key='amyfx.live.structure.v1.M5',at=rows.at(-1).time+300;
+  for(const contextOnly of [false,true]){
+    const map=new Map(),storage={getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)};
+    new LiveFrames(storage,{contextOnly}).update('M5',rows,at);
+    const stored=JSON.parse(map.get(key));assert.ok(stored.base);
+    const legacy={...stored,base:structuredClone(stored.base)};delete legacy.sweepRevision;
+    legacy.base.sweeps.push({key:'high',label:'BSL',price:110,at:rows[7].time,time:rows[3].time,known:rows[4].time+300});
+    legacy.base.range.high.sweep=rows[7].time;
+    legacy.base.zones.push({kind:'BB',dir:-1,lo:109,hi:110,origin:rows[2].time,formed:rows[8].time,status:'Fresh'});
+    map.set(key,JSON.stringify(legacy));
+    const actual=new LiveFrames(storage,{contextOnly}).update('M5',rows.slice(-10),at);
+    const cold=new LiveFrames(null,{contextOnly}).update('M5',stored.rows,at);
+    assert.deepEqual(actual.view(100),cold.view(100));
+    assert.ok(!actual.sweeps.some(p=>p.at===rows[7].time));
+    assert.ok(!actual.sweeps.some(p=>p.key==='high'&&p.price===110&&p.at===rows[2456].time));
+    assert.ok(actual.sweeps.some(p=>p.key==='low'&&p.price===90&&p.at===rows[2457].time));
+    assert.ok(!actual.zones.some(z=>z.kind==='BB'&&z.origin===rows[2].time));
+    const replaced=JSON.parse(map.get(key));
+    assert.equal(replaced.version,contextOnly?3:2);
+    assert.equal(replaced.sweepRevision,1);
+    assert.deepEqual(replaced.rows,stored.rows);
+    assert.equal(replaced.base,null);
+    if(contextOnly)assert.equal(actual.contextHistory.checkpointVerified,false);
+    const reopened=new LiveFrames(storage,{contextOnly}).update('M5',rows.slice(-10),at);
+    assert.deepEqual(reopened.sweeps,actual.sweeps);
+    assert.deepEqual(reopened.range,actual.range);
+  }
+});

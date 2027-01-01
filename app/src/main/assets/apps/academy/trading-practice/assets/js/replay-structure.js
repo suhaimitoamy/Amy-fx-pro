@@ -52,7 +52,7 @@ export class ReplayFrame {
     this.pools=this.pools.filter(p=>{
       const s=sign(p.key);
       if(s*(edge(bar,p.key)-p.price)<0) return true;
-      if(s*(edge(bar,p.key)-p.price)>0 && s*(bar.c-p.price)<=0)
+      if(s*(edge(bar,p.key)-p.price)>0 && s*(bar.c-p.price)<0)
         keep(this.sweeps,{...p,at:bar.t},16);
       return false;
     });
@@ -68,7 +68,7 @@ export class ReplayFrame {
     const distance=s*(edge(bar,key)-p.price);
     if(distance<0) return;
     if(!p.hit) p.hit=bar.t;
-    if(distance>0 && s*(bar.c-p.price)<=0 && !p.sweep) p.sweep=bar.t;
+    if(distance>0 && s*(bar.c-p.price)<0 && !p.sweep) p.sweep=bar.t;
     if(s*(bar.c-p.price)>0 && !p.breach) p.breach=bar.t;
   }
 

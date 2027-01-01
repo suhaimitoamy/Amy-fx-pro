@@ -78,16 +78,17 @@ test('FVG preserves its origin through touch and mitigation, then flips on close
   assert.equal(initial.status,'Fresh');
 });
 test('A failed order block needs a previous sweep to become a breaker',()=>{
-  for(const sweep of [false,true]){
+  for(const sweep of [false,true,'equal']){
     const f=seeded();
     add(f,102,99,100,101);
     add(f,107,100,106);
     const ob=f.zones.find(z=>z.kind==='OB');
     assert.ok(ob);
     add(f,104,101,102,103);
-    if(sweep) add(f,108,101,104,102);
+    if(sweep===true) add(f,108,101,104,102);
+    if(sweep==='equal') add(f,108,101,107,102);
     add(f,103,97,98);
-    assert.equal(f.zones.some(z=>z.kind==='BB' && z.origin===ob.origin && z.dir===-1),sweep);
+    assert.equal(f.zones.some(z=>z.kind==='BB' && z.origin===ob.origin && z.dir===-1),sweep===true);
   }
 });
 

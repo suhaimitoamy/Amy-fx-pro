@@ -1,4 +1,9 @@
 {
+  "2.0.0-pro.559": [
+    "Academy: penjelasan CISD dan hubungan dengan Order Block diperjelas; label FVG dan area pada ilustrasi diperbaiki, serta gambar soal Level 1 dilengkapi.",
+    "Chart Mapping dan Candle Replay: sweep hanya dicatat jika candle menembus level dan ditutup kembali di sisi asal. Close tepat pada level dianggap sentuhan.",
+    "Chart Mapping: cache struktur lama dibangun ulang dari candle tersimpan agar label sweep yang keliru tidak dipulihkan; sumber harga dan pengaturan trading tetap."
+  ],
   "2.0.0-pro.558": [
     "Beranda: membedakan candle yang belum tersedia dan candle lama ketika pembaruan gagal.",
     "Chart: panel Mapping lebih jelas pada tema terang dan status Pasar Tutup lebih mudah dibaca.",

@@ -28,7 +28,13 @@ Satu kode inti di `app/src/main/assets`, dua platform: APK Android dan PWA iOS/S
 
 ---
 
-### Status source pro.553 — 31 Desember 2026
+### Status source Pro.559 — 1 Januari 2027
+
+- **Academy:** penjelasan CISD dan Order Block, ilustrasi FVG/area, dan gambar evaluasi Level 1 diperjelas. Progres belajar tidak diubah.
+- **Mapping dan Replay:** candle yang menembus level namun ditutup tepat pada level bukan sweep; cache struktur lama dibangun ulang dari candle mentah yang tersimpan. Bukti historis terarah menghapus 53 label salah dan mempertahankan 14 sweep valid. Ini bukan pengujian hasil trading.
+- **Rilis:** identitas paket Android tetap; APK dan PWA mengikuti verifikasi workflow dan kanal update resmi. Rilis sebelumnya [Pro.558](https://github.com/suhaimitoamy/Amy-fx-pro/releases/tag/amyfx-pro-2.0.0-pro.558) menjadi titik rollback.
+
+### Status source pro.553 — 31 Desember 2026 (arsip)
 
 - **Rilis:** source Pro.553 / 950553 menggabungkan perbaikan yang telah ditinjau dan dipublikasikan di PWA. APK resmi hanya dianggap aktif setelah workflow menandatangani, memverifikasi, dan memperbarui kanal update. Identitas paket tetap sama.
 - **Academy:** 78 bab, 10 level, 150 soal evaluasi akhir level. Ilustrasi chart dan materi telah ditinjau; hasil evaluasi lama tetap sebagai arsip.
