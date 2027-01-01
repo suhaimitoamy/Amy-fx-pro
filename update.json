@@ -1,23 +1,23 @@
 {
-  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.556/AmyFX-Pro-latest.apk",
+  "apk_url": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.557/AmyFX-Pro-latest.apk",
   "changelog": [
-    "Alarm harga Android: sambungan Firebase App Check otomatis untuk perangkat yang memenuhi persyaratan ketika alarm aktif dan izin notifikasi tersedia. Alarm lokal tetap bekerja; pengiriman server diaktifkan setelah sambungan resmi terverifikasi.",
-    "Kalender ekonomi: Actual, Forecast, dan Previous dipertahankan pada rilis yang sama; Good for USD, Bad for USD, atau Neutral ditampilkan hanya saat perbandingan data resmi valid.",
-    "PWA iPad: dialog Tambah Trade Jurnal kembali berada di tengah layar, tanpa mengubah tampilan iPhone atau Android."
+    "Terjemahan berita SM News (PWA & Android): perbaikan aturan validasi bahasa (unjustified, meningkatkan, lebih tinggi/rendah dari, tetap terinformasi, dan urutan alami tenor 10-Year Treasury) agar berita Indonesia akurat tidak ditolak diam-diam.",
+    "Worker SEA-LION (amy-news-translation): deteksi bahasa Inggris diperluas untuk judul pendek/kontraksi (won't, previously, result, dll.) dan menjaga ticker US30/USNAS100/USMCA tetap utuh. Cakupan live naik dari 8/16 menjadi 14/16 lolos validasi.",
+    "Pengaman angka, arah harga, negasi, cache KV, rate limiter, Biquote, FCM, Supabase, dan Exness tetap dipertahankan tanpa perubahan."
   ],
-  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.556/AmyFX-Pro-latest.apk",
+  "downloadUrl": "https://github.com/suhaimitoamy/Amy-fx-pro/releases/download/amyfx-pro-2.0.0-pro.557/AmyFX-Pro-latest.apk",
   "enabled": true,
   "force_update": false,
-  "latest_version_code": 950556,
-  "latest_version_name": "2.0.0-pro.556",
+  "latest_version_code": 950557,
+  "latest_version_name": "2.0.0-pro.557",
   "mandatory": false,
   "releaseDate": "2027-01-01",
   "release_notes": [
-    "Alarm harga Android: sambungan Firebase App Check otomatis untuk perangkat yang memenuhi persyaratan ketika alarm aktif dan izin notifikasi tersedia. Alarm lokal tetap bekerja; pengiriman server diaktifkan setelah sambungan resmi terverifikasi.",
-    "Kalender ekonomi: Actual, Forecast, dan Previous dipertahankan pada rilis yang sama; Good for USD, Bad for USD, atau Neutral ditampilkan hanya saat perbandingan data resmi valid.",
-    "PWA iPad: dialog Tambah Trade Jurnal kembali berada di tengah layar, tanpa mengubah tampilan iPhone atau Android."
+    "Terjemahan berita SM News (PWA & Android): perbaikan aturan validasi bahasa (unjustified, meningkatkan, lebih tinggi/rendah dari, tetap terinformasi, dan urutan alami tenor 10-Year Treasury) agar berita Indonesia akurat tidak ditolak diam-diam.",
+    "Worker SEA-LION (amy-news-translation): deteksi bahasa Inggris diperluas untuk judul pendek/kontraksi (won't, previously, result, dll.) dan menjaga ticker US30/USNAS100/USMCA tetap utuh. Cakupan live naik dari 8/16 menjadi 14/16 lolos validasi.",
+    "Pengaman angka, arah harga, negasi, cache KV, rate limiter, Biquote, FCM, Supabase, dan Exness tetap dipertahankan tanpa perubahan."
   ],
-  "version": "2.0.0-pro.556",
-  "versionCode": 950556,
-  "sha256": "30fcccd9e372f0c678ab6deda57b7ca41a906046de82210141583e52987a51d7"
+  "version": "2.0.0-pro.557",
+  "versionCode": 950557,
+  "sha256": "997635260a48a80f733b4277b3ba9b1f2d38ec8e08de93a233ce1175d9b2fb71"
 }
