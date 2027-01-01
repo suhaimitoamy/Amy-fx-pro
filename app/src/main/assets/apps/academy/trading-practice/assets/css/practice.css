@@ -2042,6 +2042,7 @@ body.replay-fullscreen {
 .bt-tag-win, .bt-tag-buy { background: var(--bt-green-soft); color: var(--bt-green); }
 .bt-tag-loss, .bt-tag-sell { background: var(--bt-red-soft); color: var(--bt-red); }
 .bt-tag-be, .bt-tag-open { background: var(--bt-amber-soft); color: var(--bt-amber); }
+:root[data-amyfx-theme="light"] :is(#masteryOverallBadge.bt-tag-be, #guidedWorkspace .bt-tag-be) { color: #92400e; }
 .bt-tag-wait, .bt-tag-missed, .bt-tag-cancelled { background: var(--bt-surface-2); color: var(--bt-text-muted); }
 
 /* ── Session Trades List (Collapsible Drawer Below Replay) ── */

@@ -389,6 +389,7 @@ export function mountHomeChart(root) {
       }
     }
     if($('home-chart-note'))$('home-chart-note').textContent=result.plan?'Level entry, SL dan target: model ICT lokal, bukan setup Scalper server.':'';
+    return Boolean(last);
   }
   function stop(){generation++;controller?.abort();clearTimeout(timer);}
   async function refresh(){
@@ -433,7 +434,8 @@ export function mountHomeChart(root) {
     } catch {
       if(disposed||id!==generation||$('home-chart-tf').value!==tf)return;
       if(raw)raw.degraded=true;
-      render(true);$('home-chart-error').textContent='Pembaruan gagal. Data sebelumnya hanya referensi lama.';
+      const hasCandle=render(true);
+      $('home-chart-error').textContent=hasCandle?'Pembaruan gagal. Candle sebelumnya hanya sebagai referensi.':'Candle belum tersedia. Coba lagi nanti.';
     } finally {
       clearTimeout(timeout);
       if(!disposed&&id===generation){

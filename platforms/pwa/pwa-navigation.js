@@ -27,6 +27,21 @@
     'assets/apps/academy/belajar/', 'assets/apps/academy/trading-practice/candle-replay.html'
   ];
   if (nativeRoutes.some(route => currentPath === new URL(route, appRootUrl).pathname)) return;
+  const practiceRoutes = ['guided-practice.html','backtest-history.html'];
+  const practiceBack = document.querySelector('#btBackBtn[data-back-fallback]');
+  if (practiceRoutes.some(route => currentPath === new URL(`assets/apps/academy/trading-practice/${route}`, appRootUrl).pathname) &&
+      practiceBack && document.querySelector('#navlinks a[href$="#beranda"]')) {
+    practiceBack.addEventListener('click', event => {
+      if (document.querySelector('#replayWorkspace.is-fullscreen,.bt-chart-stage.is-fullscreen,dialog[open],#navlinks.is-open')) return;
+      if (document.referrer && new URL(document.referrer, location.href).origin === location.origin) return;
+      const fallback = new URL(practiceBack.getAttribute('data-back-fallback'), location.href);
+      if (fallback.origin !== location.origin) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      location.assign(fallback.href);
+    }, true);
+    return;
+  }
 
   const style = document.createElement('style');
   style.id = 'amy-pwa-home-button-style';

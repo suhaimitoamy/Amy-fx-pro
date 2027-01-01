@@ -84,12 +84,19 @@
   #lv-state {font-size:12px;color:var(--ink);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
   .lv-active #chart-candle-countdown {color:var(--weak)!important;font:500 11px ui-monospace,monospace!important;background:none!important;padding:0!important;white-space:nowrap}
   .lv-active #chart-candle-countdown.is-urgent {color:var(--down)!important}
+  html[data-amyfx-theme=light] .lv-active #chart-candle-countdown.is-closed {opacity:.90!important}
   .lv-active .rs-nav {padding-inline:max(6px,calc(50% - 300px));min-height:54px}
   .lv-active .rs-nav button {flex:1;max-width:none!important;min-width:0!important}
   .lv-active .rs-nav [data-r=tf] {border:0!important;gap:2px!important;color:var(--accent)!important}
   .lv-active .rs-nav [data-r=tf] svg {width:14px!important}
   .lv-active #btn-chart-draw[aria-pressed=true] {color:var(--accent)!important;background:var(--chip)!important}
   .lv-active .rs-sheet {background:var(--panel);background:color-mix(in srgb,var(--panel) 96%,transparent);border-color:var(--edge);color:var(--ink);overflow:hidden}
+  html[data-amyfx-theme=light] .lv-active .rs-sheet:has(> .rs-body > .lv-map:not([hidden])) {
+    background:linear-gradient(to bottom,color-mix(in srgb,var(--panel) 96%,transparent),var(--panel) 22px)!important;
+  }
+  @supports not selector(:has(*)) {
+    html[data-amyfx-theme=light] .lv-active .lv-map:not([hidden]) {background:var(--panel)!important}
+  }
   .lv-active .rs-title h2 {font:700 21px/1.3 Inter,system-ui,sans-serif!important;margin:0!important}
   .lv-active .rs-body {overflow-x:hidden!important;touch-action:pan-y}
   .lv-active .rs-pane p,.lv-active .rs-pane small {color:var(--weak)!important;line-height:1.5!important}

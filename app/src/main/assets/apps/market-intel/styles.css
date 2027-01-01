@@ -334,6 +334,10 @@
   .mi #panel-news .mi-article small {font-size:11px!important;margin:0 0 3px}
   .mi #panel-news .mi-news-provenance {font-size:10.5px!important;margin:4px 0 0!important;line-height:1.35}
   .mi #panel-news :is(.mi-empty,.mi-warn) {background:var(--mi-news-surface);border-radius:12px;padding:12px}
+  @media(max-width:480px) {
+    .mi #panel-news .mi-warn[role="status"] {flex-direction:column;align-items:stretch;white-space:normal;overflow-wrap:normal}
+    .mi #panel-news .mi-warn[role="status"] .mi-link {width:100%;min-height:44px!important;justify-content:flex-start;margin-top:0!important;white-space:normal;overflow-wrap:normal}
+  }
   .mi .mi-sheet:has(.mi-news-settings) {background:var(--lg-light),var(--lg-solid,var(--panel))!important}
   .mi #mi-content .mi-news-settings {padding:3px 0 8px}
   .mi #mi-content .mi-news-settings :is(.mi-source-picker,.mi-language-row) {

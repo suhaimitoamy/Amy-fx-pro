@@ -121,14 +121,13 @@
     const part=(c.parts[t.part]?.i||0)+1,len=c.parts.length;
     const stage=t.quizActive?['Kuis',Object.keys(t.answers).length,5]:['Bagian',part,len];
     const sub=activity?activity[2]:finished?'78 dari 78 bab selesai':t.read&&!t.quizActive?status(c):stage[0]+' '+stage[1]+' dari '+stage[2];
-    const after=c.materialOnly?'Bab berikutnya':c.levelAssessment?'Evaluasi Level '+(c.level+1):t.quizActive?'Lihat pembahasan':!t.read?'Praktik bab':!t.practiced?'Kuis · 5 soal':t.pendingReview!=null?'Coba kuis lagi':'Lihat hasil';
     main.innerHTML=`<section class="hero"><span class="k">${finished?'Seluruh level selesai':tier(c)}</span>${icon(finished?'award':'book','art')}
       <h1>${finished?'Academy selesai':esc(c.title)}</h1><small>${sub}</small>${finished?bar(78,78):bar(stage[1],stage[2])}
       ${!t.read&&!t.quizActive&&!finished?'<p>'+esc(c.parts[part-1].label)+'</p>':''}
       ${activity?'<a class="action primary" href="'+esc(activity[0])+'">'+activity[1]+icon('arrow')+'</a>':finished?link('tamat','Lihat hasil akhir'):link(path,title+icon('arrow'))}</section>
       ${activity?item(path,icon('book'),title,esc(c.title)):''}
       ${finished||previewText(c.goal)!==previewText(c.parts[part-1]?.label)?mentor(finished?'Latihan berikutnya':'Fokus kita',finished?'Periksa kembali kesalahan yang masih muncul di latihan chart.':c.goal):''}
-      ${finished?item('praktik',icon('chart'),'Latihan mandiri'):item('isi/'+c.n,icon('layers'),'Setelah ini',after+' · '+label(c))}
+      ${finished?item('praktik',icon('chart'),'Latihan mandiri'):item('isi/'+c.n,icon('layers'),'Daftar isi',label(c))}
       ${item('jalur',icon('path'),'Jalur belajar',total+' dari 78 bab selesai · 10 level')}
       ${item('!saved',icon('mark'),'Tersimpan','Penanda dan catatan')}`;
   }
