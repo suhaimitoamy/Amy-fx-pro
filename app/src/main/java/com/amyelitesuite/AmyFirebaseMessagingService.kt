@@ -31,6 +31,7 @@ class AmyFirebaseMessagingService : FirebaseMessagingService() {
         super.onMessageReceived(message)
         val data = message.data
         when (data["notification_type"]?.lowercase()) {
+            "alarm_enroll_proof" -> FcmAlarmClient.onProof(this, data)
             "market_context" -> return
             "scalper" -> return // The retired setup channel must never surface as a new idea.
             "mapping_m5" -> runCatching {
@@ -75,6 +76,11 @@ class AmyFirebaseMessagingService : FirebaseMessagingService() {
     private fun handlePriceAlarmMessage(message: RemoteMessage) {
         val data = message.data
         if (isExpired(data) || !AmyFxNotificationGate.isGoldMarketOpen(System.currentTimeMillis())) return
+        if (data["alarm_schema"] == "1") {
+            if (!FcmAlarmClient.accepts(applicationContext, data)) return
+            PriceAlertNativeEvaluator.markTriggeredFromServer(applicationContext, data)
+            return
+        }
         val eventId = data["event_id"] ?: data["alarm_id"] ?: return
         val alarmId = data["alarm_id"].orEmpty()
         val createdAt = data["alarm_created_at"]?.toLongOrNull() ?: 0L

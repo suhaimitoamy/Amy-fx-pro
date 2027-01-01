@@ -152,6 +152,15 @@ class MainActivity : Activity() {
 
         permissionGate = buildPermissionGate()
         rootLayout.addView(permissionGate)
+        if (FcmAlarmClient.enabled) {
+            val alarmButton = Button(this).apply {
+                text = "Alarm server privat"
+                setOnClickListener { FcmAlarmClient.showDialog(this@MainActivity) }
+            }
+            rootLayout.addView(alarmButton, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM or Gravity.END))
+        }
 
         setContentView(rootLayout)
 

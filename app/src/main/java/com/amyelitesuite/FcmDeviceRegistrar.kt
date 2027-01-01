@@ -64,6 +64,7 @@ object FcmDeviceRegistrar {
 
     fun register(context: Context, token: String, force: Boolean = false) {
         if (token.isBlank()) return
+        if (FcmAlarmClient.enabled) FcmAlarmClient.rotate(context, token)
         val appContext = context.applicationContext
         val prefs = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val currentVersion = BuildConfig.VERSION_NAME
@@ -119,8 +120,14 @@ object FcmDeviceRegistrar {
     }
 
     // Compatibility bridge; never queue price alarm or Mapping payloads to the retired service.
-    fun syncAlerts(context: Context, alertsJson: String) = clearLegacyAlarmState(context)
+    fun syncAlerts(context: Context, alertsJson: String) {
+        clearLegacyAlarmState(context)
+        if (FcmAlarmClient.enabled) FcmAlarmClient.sync(context)
+    }
     fun syncMappingState(context: Context, stateJson: String) = clearLegacyAlarmState(context)
-    fun flushPendingSync(context: Context) = clearLegacyAlarmState(context)
+    fun flushPendingSync(context: Context) {
+        clearLegacyAlarmState(context)
+        if (FcmAlarmClient.enabled) FcmAlarmClient.flush(context)
+    }
     fun requestTestPush(context: Context): String = """{"ok":false,"error":"alarm_backend_not_configured"}"""
 }

@@ -7,3 +7,11 @@ preview_urls = false
 [vars]
 PUSH_ENABLED = "false"
 DRY_RUN = "true"
+
+# Real-price service independently gated; public enrollment/cron remain OFF.
+ALARM_PRIVATE_ONLY = "true"
+ALARM_REGISTRATION_ENABLED = "false"
+ALARM_SYNC_ENABLED = "false"
+ALARM_CRON_ENABLED = "false"
+ALARM_PUSH_ENABLED = "false"
+ALARM_DRY_RUN = "true"

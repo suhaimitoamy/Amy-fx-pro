@@ -21,6 +21,14 @@ internal object PriceAlarmEvidence {
             nowMs - windowFromMs <= 900000L && high.isFinite() && low.isFinite() &&
             close.isFinite() && low > 0.0 && close in low..high
 
+    fun remoteWindowAllowed(permission: Boolean, marketOpen: Boolean, now: Long, expiry: Long,
+                            created: Long, from: Long, sample: Long, price: Double, target: Double,
+                            high: Double, low: Double, direction: String): Boolean =
+        permission && marketOpen && expiry >= now && expiry > sample && expiry - sample <= 120000L &&
+            created > 0L && sample > created && target.isFinite() && target > 0.0 &&
+            validWindow(from, sample, now, created, price, high, low) &&
+            when (direction) { "CROSS_ABOVE" -> high >= target; "CROSS_BELOW" -> low <= target; else -> false }
+
     fun crosses(previous: Double?, target: Double, direction: String, baselinePending: Boolean,
                 previousAt: Long, sampleMs: Long, windowFromMs: Long, high: Double, low: Double): Boolean {
         if (baselinePending || previous == null || !previous.isFinite() || previous <= 0.0) return false
