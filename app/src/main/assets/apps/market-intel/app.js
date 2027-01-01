@@ -358,11 +358,12 @@ function calendarGrid(ev, now = Date.now(), record = calendarRenderRecord()) {
   const actual = resolveCalendarActual(ev, now);
   const label = actual.preliminary ? 'Actual <small>(SM News)</small>' : 'Actual';
   const rendered = actual.value ? (actual.preliminary ? escapeHtml(actual.value) : escapeHtml(ev.actual)) : '—';
+  const usdResult = actual.preliminary ? '' : model.calendarUsdResult(ev, now, isCalendarLive, record, intel?.calendarVerified);
   return `<span class="mi-grid">
     <span>${label}<strong>${rendered}</strong></span>
     <span>Forecast<strong>${escapeHtml(ev.forecast || '—')}</strong></span>
     <span>Previous<strong>${escapeHtml(ev.previous || '—')}</strong>${ev.revisedPrevious?' <small>Revisi '+escapeHtml(ev.revisedPrevious)+'</small>':''}</span>
-  </span>`;
+  </span>${usdResult ? `<span class="mi-usd-result" title="Perbandingan Actual dengan Forecast, bukan prediksi harga">${escapeHtml(usdResult)}</span>` : ''}`;
 }
 
 function missingCalendarActual(ev, now, record) {
@@ -380,7 +381,7 @@ function agendaRow(ev, record = calendarRenderRecord()) {
       : ' · ' + escapeHtml(missingCalendarActual(ev, now, record))
     : '';
   return `<button class="mi-row" ${attr('event', ev.id)}><span class="mi-tile">${icon('calendar')}</span>
-    <span class="mi-grow"><b>${escapeHtml(model.calendarTitle(ev))}</b><small><i class="mi-dot ${escapeHtml(ev.impact)}"></i>${escapeHtml(ev.country)} · ${labelImpact(ev)}${result}</small></span>
+    <span class="mi-grow"><b>${escapeHtml(model.calendarTitle(ev))}</b><small><i class="mi-dot ${escapeHtml(ev.impact)}"></i>${escapeHtml(ev.country)} · ${labelImpact(ev)}${result}</small>${due ? calendarGrid(ev, now, record) : ''}</span>
     <b>${ev.timeMode&&ev.timeMode!=='exact'?'Tentatif':model.wita(Date.parse(ev.date))}</b>${icon('next')}</button>`;
 }
 

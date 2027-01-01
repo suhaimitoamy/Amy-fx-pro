@@ -153,6 +153,10 @@
   .mi-grid span {color:var(--sub);font-size:13px}
   .mi-grid span+span {border-left:1px solid var(--line)}
   .mi-grid strong {display:block;color:var(--ink);font-size:21px}
+  .mi-row .mi-grid {padding-top:6px;gap:3px;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .mi-row .mi-grid span {font-size:10px;min-width:0;overflow-wrap:anywhere}
+  .mi-row .mi-grid strong {font-size:13px}
+  .mi .mi-usd-result {display:block;text-align:center;font-size:12px;font-weight:650;color:var(--gold);margin-top:6px}
   .mi .mi-day {margin:4px -9px 0}
   .mi .mi-day button:nth-child(2) {font-weight:700!important;font-size:16px!important}
   .mi .mi-filters {gap:7px;margin:4px -5px 6px 0}

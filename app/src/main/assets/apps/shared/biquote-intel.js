@@ -1,4 +1,4 @@
-import {calendarRows, mergeReleases} from '../market-intel/intel-model.js';
+import {calendarRows, mergeReleases, terms} from '../market-intel/intel-model.js';
 
 export const INTEL_SOURCE = 'biquote';
 export const CALENDAR_KEY = 'amy_economic_calendar_v1';
@@ -39,7 +39,15 @@ export function normalizeBiquoteCalendar(rows,now=Date.now()){
      unit:r.unit||null,multiplier:r.multiplier||null,source:INTEL_SOURCE,sourceUrl:safeIntelUrl(r.sourceUrl)}];
  });
  if(rows.length&&!mapped.length)throw Error('Tidak ada row kalender valid');
- return calendarRows(mapped);
+ const releaseCounts=new Map(),displayCounts=new Map();
+ const displayKey=r=>JSON.stringify([r.date,r.country,terms(r.title)]);
+ for(const r of rows){const id=String(r?.id??'');releaseCounts.set(id,(releaseCounts.get(id)||0)+1);}
+ for(const r of mapped){const key=displayKey(r);displayCounts.set(key,(displayCounts.get(key)||0)+1);}
+ return calendarRows(mapped.map(r=>{
+   const unique=releaseCounts.get(r.providerReleaseId)===1&&displayCounts.get(displayKey(r))===1;
+   return {...r,actual:unique?r.actual:'',forecast:unique?r.forecast:'',previous:unique?r.previous:'',
+     revisedPrevious:unique?r.revisedPrevious:'',actualVerifiedInSnapshot:unique&&r.timeMode==='exact'&&Boolean(r.actual)};
+ }));
 }
 export function calendarEndpoint(now=Date.now()){
  const start=Math.floor(now/DAY)*DAY-7*DAY,end=Math.floor(now/DAY)*DAY+8*DAY;
@@ -83,8 +91,23 @@ export async function loadBiquoteCalendar({storage=globalThis.localStorage,fetch
      if(raw.length>=500)throw Error('Cakupan kalender terpotong');
      const start=Math.floor(now/DAY)*DAY-7*DAY,end=Math.floor(now/DAY)*DAY+8*DAY;
      // Preserve actual release history; drop disappeared unpublished/rescheduled events within refreshed range.
-     const kept=(prior?.events||[]).filter(e=>e.actual||Date.parse(e.date)<start);
-     const events=mergeReleases(kept,rows,now);
+     const priorRows=prior?.events||[];
+     const sameRelease=(a,b)=>a.source===INTEL_SOURCE&&b.source===INTEL_SOURCE&&a.providerReleaseId&&a.providerEventId&&
+       ['providerReleaseId','providerEventId','id','date','country','timeMode','unit','multiplier','period'].every(k=>a[k]===b[k]);
+     const kept=priorRows.filter(e=>(e.actual||Date.parse(e.date)<start)&&
+       !rows.some(row=>row.id===e.id&&!sameRelease(e,row))).map(e=>({...e,actualVerifiedInSnapshot:false}));
+     const enriched=rows.map(row=>{
+       const matches=priorRows.filter(old=>sameRelease(old,row));
+       if(matches.length!==1||rows.filter(other=>sameRelease(other,row)).length!==1||
+         raw.filter(other=>String(other?.id)===row.providerReleaseId).length!==1)return row;
+       const old=matches[0],released=Date.parse(row.date)<=now;
+       return {...row,forecast:released&&old.forecast?old.forecast:row.forecast||old.forecast||'',
+         previous:row.previous||old.previous||'',revisedPrevious:row.revisedPrevious||old.revisedPrevious||''};
+     });
+     const events=mergeReleases(kept,enriched,now).map(e=>{
+       const fresh=enriched.filter(r=>sameRelease(r,e));
+       return {...e,actualVerifiedInSnapshot:fresh.length===1&&fresh[0].actualVerifiedInSnapshot===true&&fresh[0].actual===e.actual};
+     });
      const record={source:INTEL_SOURCE,calendarFreshnessPolicy:CALENDAR_FRESHNESS_POLICY,coverageStart:start,coverageEnd:end,events,fetchedAt:now,savedAt:now,_fetchedAt:now};
      calendarMemory=record;storageWrite(storage,CALENDAR_KEY,record);return {...record,state:'ready'};
    }catch{return failedCalendar(prior,storage,now);}

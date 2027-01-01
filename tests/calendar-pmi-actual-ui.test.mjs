@@ -170,3 +170,81 @@ test('manual refresh bypasses 15-minute valid cache but keeps one-minute provide
  const failed=await loadBiquoteCalendar({storage,fetcher:async()=>({ok:false,status:503}),now:now+122000,force:true});assert.equal(failed.state,'failed');
  const blocked=await loadBiquoteCalendar({storage,fetcher,now:now+123000,force:true});assert.equal(blocked.state,'failed');assert.equal(calls,2);
 });
+
+
+test('released agenda, hero and detail keep all three values and show verified USD surprise',()=>{
+ const [chi]=normalized([{...rawChicago,actual:53.9}]);
+ const ctx=appContext([chi]);
+ for(const expr of ['agendaRow(__rows[0],__record)','calendarHero(__rows[0],Date.now(),__record)','eventSheet(__rows[0])']){
+  const html=runInContext(expr,ctx);
+  assert.match(html,/Actual<strong>53\.9<\/strong>/);
+  assert.match(html,/Forecast<strong>59\.4<\/strong>/);
+  assert.match(html,/Previous<strong>57\.4<\/strong>/);
+  assert.match(html,/Bad for USD/);
+ }
+ const label=ev=>model.calendarUsdResult(ev,now,true,{...available,events:[ev]},calendarVerified);
+ assert.equal(label({...chi,actual:'59.4'}),'Neutral');
+ assert.equal(label({...chi,actual:'60.0'}),'Good for USD');
+ const claims={...chi,title:'Initial Jobless Claims',actual:'188K',forecast:'200K',previous:'210K'};
+ assert.equal(label(claims),'Good for USD');
+ assert.equal(label({...claims,actual:'220K'}),'Bad for USD');
+ assert.equal(label({...claims,forecast:''}),'');
+ assert.equal(label({...claims,forecast:'200%'}),'');
+ assert.equal(label({...claims,title:'Unknown economic report'}),'');
+ assert.equal(label({...chi,title:'Core CPI (MoM)',actual:'0.3%',forecast:'0.2%'}),'Good for USD');
+ assert.equal(label({...chi,title:'Core CPI (MoM)',actual:'0.1%',forecast:'0.2%'}),'Bad for USD');
+ assert.equal(label({...claims,country:'EUR'}),'');
+ assert.equal(label({...claims,actualSource:'news_feed'}),'');
+ assert.equal(model.calendarUsdResult(chi,now,false,{...available,events:[chi]},calendarVerified),'');
+ assert.equal(model.calendarUsdResult(chi,now,true,{...available,events:[chi],lastFetchFailedAt:now},calendarVerified),'');
+});
+
+test('same scheduled release keeps prior forecast and previous when actual arrives; other or disappeared releases do not inherit',async()=>{
+ resetBiquoteIntelForTests();const storage=memory();
+ const response=rows=>async()=>({ok:true,json:async()=>rows});
+ const pre=await loadBiquoteCalendar({now:at-2*60000,storage,fetcher:response([rawChicago,{...rawSP,time:rawChicago.time}]),force:true});
+ assert.equal(pre.events.length,2);
+ const post=await loadBiquoteCalendar({now:at+1000,storage,fetcher:response([{...rawChicago,actual:53.9,forecast:null,previous:null},{...rawISM,time:rawChicago.time,actual:50,forecast:null,previous:null}]),force:true});
+ const chi=post.events.find(e=>e.providerReleaseId===rawChicago.id),ism=post.events.find(e=>e.providerReleaseId===rawISM.id);
+ assert.equal(chi.actual,'53.9');assert.equal(chi.forecast,'59.4');assert.equal(chi.previous,'57.4');
+ assert.equal(ism.forecast,'');assert.equal(ism.previous,'');assert.ok(!post.events.some(e=>e.providerReleaseId===rawSP.id));
+});
+
+test('new provider ID, conflicting duplicates and absent Actual never inherit a USD result',async()=>{
+ const response=rows=>async()=>({ok:true,json:async()=>rows});
+ const read=(record,when,id)=>{
+  const ev=record.events.find(e=>e.providerReleaseId===id);
+  return ev?{ev,label:model.calendarUsdResult(ev,when,true,record,calendarVerified)}:{ev:null,label:''};
+ };
+ resetBiquoteIntelForTests();const storage=memory();
+ const first=await loadBiquoteCalendar({now,storage,fetcher:response([{...rawChicago,actual:53.9}]),force:true});
+ assert.equal(read(first,now,rawChicago.id).label,'Bad for USD');
+ const repl={...rawChicago,id:'different-provider',eventId:'different-event',actual:null,forecast:null,previous:null};
+ const next=await loadBiquoteCalendar({now:now+61000,storage,fetcher:response([repl]),force:true});
+ assert.equal(next.events.length,1);assert.equal(next.events[0].providerReleaseId,repl.id);
+ assert.equal(next.events[0].actual,'');assert.equal(next.events[0].forecast,'');assert.equal(next.events[0].previous,'');
+ assert.equal(read(next,now+61000,repl.id).label,'');
+ resetBiquoteIntelForTests();const storage2=memory();
+ const good=await loadBiquoteCalendar({now,storage:storage2,fetcher:response([{...rawChicago,actual:53.9}]),force:true});
+ assert.equal(read(good,now,rawChicago.id).label,'Bad for USD');
+ const conflict=await loadBiquoteCalendar({now:now+61000,storage:storage2,fetcher:response([{...rawChicago,actual:53.9},{...rawChicago,actual:60}]),force:true});
+ assert.equal(read(conflict,now+61000,rawChicago.id).label,'');
+ assert.equal(conflict.events[0].actual,'53.9'); // prior official history is not overwritten
+ const missing=await loadBiquoteCalendar({now:now+122000,storage:storage2,fetcher:response([{...rawChicago,actual:null}]),force:true});
+ assert.equal(read(missing,now+122000,rawChicago.id).label,'');
+ const disappeared=await loadBiquoteCalendar({now:now+183000,storage:storage2,fetcher:response([]),force:true});
+ assert.equal(read(disappeared,now+183000,rawChicago.id).label,'');
+ assert.equal(disappeared.events[0].actual,'53.9');
+});
+
+test('conflicting pre-release forecasts never determine release surprise or previous',async()=>{
+ const response=rows=>async()=>({ok:true,json:async()=>rows});
+ for(const forecasts of [[60,50],[50,60]]){
+  resetBiquoteIntelForTests();const storage=memory();
+  const pre=await loadBiquoteCalendar({now:at-120000,storage,fetcher:response(forecasts.map(forecast=>({...rawChicago,forecast,previous:forecast}))),force:true});
+  assert.equal(pre.events[0].forecast,'');assert.equal(pre.events[0].previous,'');
+  const post=await loadBiquoteCalendar({now:at+1000,storage,fetcher:response([{...rawChicago,actual:53.9,forecast:55,previous:57.4}]),force:true});
+  const ev=post.events[0];assert.equal(ev.forecast,'55.0');assert.equal(ev.previous,'57.4');
+  assert.equal(model.calendarUsdResult(ev,at+1000,true,post,calendarVerified),'Bad for USD');
+ }
+});

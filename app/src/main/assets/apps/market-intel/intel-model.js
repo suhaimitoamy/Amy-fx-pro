@@ -85,6 +85,24 @@ export function calendarDisplayEvent(ev, now, live, record, verified) {
   return match && match.timeMode === 'exact' && match.origin !== 'matched' && match.actualSource !== 'news_feed' && numericResult(match.actual) ? match : ev;
 }
 
+export function calendarUsdResult(ev, now, live, record, verified) {
+  const match = verifiedCalendarRelease(ev, now, live, record, verified);
+  if (!match || match.actualVerifiedInSnapshot !== true || match.country !== 'USD' || match.timeMode !== 'exact' || match.type === 'holiday' ||
+      Date.parse(match.date) > now || match.origin === 'matched' || match.actualSource === 'news_feed' ||
+      match.actual !== ev.actual || match.forecast !== ev.forecast || match.pendingVerification) return '';
+  const title = String(match.title || '').trim();
+  const inverse = /^(?:(?:Initial |Continuing )?(?:Jobless|Unemployment) Claims|Continuing Claims|Unemployment Rate)(?:\s*\([^)]*\))?$/i.test(title);
+  const direct = /^(?:(?:Non[- ]?Farm|Private Non[- ]?Farm) (?:Payrolls?|Employment Change)|ADP (?:Non[- ]?Farm )?Employment Change|NFP|(?:MNI )?Chicago (?:PMI|Business Barometer)|(?:(?:ISM|S&P Global|Markit) )?(?:Manufacturing|Services|Composite|Non-Manufacturing) PMI|(?:Core )?Retail Sales|GDP|(?:Core )?(?:CPI|PPI|PCE Price Index|Consumer Price Index|Producer Price Index)|Fed Funds Rate|Fed Interest Rate Decision)(?:\s*\([^)]*\))?$/i.test(title);
+  if (!inverse && !direct) return '';
+  const read = value => String(value ?? '').trim().match(/^([-+]?\d+(?:[.,]\d+)?)\s*(%|K|M|B|T|bps)?$/i);
+  const a = read(match.actual), f = read(match.forecast);
+  if (!a || !f || (a[2]||'').toLowerCase() !== (f[2]||'').toLowerCase()) return '';
+  const delta = Number(a[1].replace(',', '.')) - Number(f[1].replace(',', '.'));
+  if (!Number.isFinite(delta)) return '';
+  if (Math.abs(delta) <= 1e-9) return 'Neutral';
+  return (inverse ? delta < 0 : delta > 0) ? 'Good for USD' : 'Bad for USD';
+}
+
 export function calendarMissingActualLabel(ev, now, live, record, verified) {
   const ts = Date.parse(ev.date);
   if (ev.timeMode && ev.timeMode !== 'exact') return 'Jadwal tentatif';
@@ -231,7 +249,9 @@ export function matchPublished(event,stories,now){
   return matches.length===1?{value:String(matches[0].release.value),id:matches[0].id}:null;
 }
 export function mergeReleases(past,rows,now,stories=[]){
-  const key=e=>e.releaseId && dimensions.every(k=>e[k]) ? JSON.stringify(dimensions.map(k=>e[k])) :
+  const key=e=>e.source==='biquote'&&e.providerReleaseId&&e.providerEventId ?
+    JSON.stringify(['biquote',e.providerReleaseId,e.providerEventId,e.id,e.date,e.country,e.timeMode,e.unit,e.multiplier,e.period]) :
+    e.releaseId && dimensions.every(k=>e[k]) ? JSON.stringify(dimensions.map(k=>e[k])) :
     JSON.stringify([e.id,e.country,e.title,e.date]);
   const merged=new Map(past.filter(x=>x.source!=='telegram_news_feed' && Date.parse(x.date)<=now && now-Date.parse(x.date)<35*86400000).map(x=>[key(x),x]));
   const priorRows=new Map(past.map(x=>[key(x),x]));
