@@ -536,3 +536,109 @@ test('AmyPracticeCore.findNextKillzoneCursor aligns NY Killzone start at 07:00 N
   assert.equal(core.findNextKillzoneCursor([edt0600, edt0700, edt0800], edt0600, 'NY'), edt0700);
 });
 
+
+test('Jump to Killzone skips the observed June 5 2023 missing NY window', () => {
+  const ctx = createSandbox(['app/src/main/assets/apps/academy/trading-practice/assets/js/practice-core.js']);
+  const core = ctx.AmyPracticeCore;
+  // Relevant real M15 timestamp excerpt from the June 2023 archive; import clock
+  // values are interpreted as UTC, exactly as the application currently does.
+  const timeline = [
+    '2023-06-05T10:45:00Z', // NY 06:45: before the killzone
+    '2023-06-05T14:00:00Z', // NY 10:00: London Close, must not select
+    '2023-06-05T14:15:00Z',
+    '2023-06-06T11:00:00Z', // NY 07:00: first qualifying timestamp
+    '2023-06-06T11:15:00Z'
+  ].map(t => Date.parse(t) / 1000);
+  assert.equal(core.classifyIctSession(timeline[1]), 'London Close');
+  assert.equal(core.findNextKillzoneCursor(timeline, timeline[0], 'New York'), timeline[3]);
+  assert.equal(core.findNextKillzoneCursor(timeline.slice(0, 3), timeline[0], 'NY'), null);
+});
+
+test('Jump to Killzone uses half-open London/NY hours in EST and EDT, preserving the last minute', () => {
+  const ctx = createSandbox(['app/src/main/assets/apps/academy/trading-practice/assets/js/practice-core.js']);
+  const core = ctx.AmyPracticeCore;
+  for (const [seasonDate, utcOffset] of [['2025-01-15', 5], ['2025-07-15', 4]]) {
+    const day = Date.parse(seasonDate + 'T00:00:00Z') / 1000;
+    const ny = (hour, minute = 0, offset = 0) => day + offset * 86400 + (hour + utcOffset) * 3600 + minute * 60;
+    for (const [target, start, end] of [['London', 2, 5], ['NY', 7, 10]]) {
+      const before = ny(start - 1, 59);
+      const first = ny(start);
+      const last = ny(end - 1, 59);
+      const boundary = ny(end);
+      const after = ny(end, 15);
+      const tomorrow = ny(start, 0, 1);
+      const msg = seasonDate + ' ' + target;
+      assert.equal(core.findNextKillzoneCursor([before, first, last, boundary], before, target), first, msg);
+      assert.equal(core.findNextKillzoneCursor([before, last, boundary, after], before, target), last, msg);
+      assert.equal(core.findNextKillzoneCursor([before, boundary, after, tomorrow], before, target), tomorrow, msg);
+      assert.equal(core.findNextKillzoneCursor([first, last, boundary, after, tomorrow], first, target), tomorrow, msg);
+      assert.equal(core.findNextKillzoneCursor([before, boundary, after], before, target), null, msg);
+    }
+  }
+});
+
+test('Jump to Asia keeps 23:59 NY eligible, excludes midnight and skips the current active window', () => {
+  const ctx = createSandbox(['app/src/main/assets/apps/academy/trading-practice/assets/js/practice-core.js']);
+  const core = ctx.AmyPracticeCore;
+  const timeline = [
+    '2025-07-15T23:59:00Z', // 19:59 NY
+    '2025-07-16T00:00:00Z', // 20:00 NY
+    '2025-07-16T03:59:00Z', // 23:59 NY
+    '2025-07-16T04:00:00Z', // 00:00 NY
+    '2025-07-17T00:00:00Z'  // next Asia opening
+  ].map(t => Date.parse(t) / 1000);
+  assert.equal(core.findNextKillzoneCursor(timeline, timeline[0], 'Asia'), timeline[1]);
+  assert.equal(core.findNextKillzoneCursor(timeline.filter(t => t !== timeline[1]), timeline[0], 'Asia'), timeline[2]);
+  assert.equal(core.findNextKillzoneCursor(timeline, timeline[1], 'Asia'), timeline[4]);
+  assert.equal(core.findNextKillzoneCursor([timeline[0], timeline[3]], timeline[0], 'Asia'), null);
+  assert.equal(core.findNextKillzoneCursor([], timeline[0], 'Asia'), null);
+});
+
+test('ReplayController Killzone jump and seek use the same intrabar timeline', async () => {
+  const ctx = createSandbox([
+    'app/src/main/assets/apps/academy/trading-practice/assets/js/practice-core.js',
+    'app/src/main/assets/apps/academy/trading-practice/assets/js/replay-engine.js'
+  ]);
+  const core = ctx.AmyPracticeCore;
+  const { ReplayController } = ctx.AmyReplayEngine;
+  const ts = value => Date.parse(value) / 1000;
+  // In EDT, New York Killzone on July 15 runs 11:00–14:00 UTC.
+  const start = ts('2025-07-15T08:00:00Z');
+  const before = ts('2025-07-15T10:59:00Z');
+  const open = ts('2025-07-15T11:00:00Z');
+  const coarseOpen = ts('2025-07-15T12:00:00Z');
+  const closed = ts('2025-07-15T14:15:00Z');
+  const nextOpen = ts('2025-07-16T11:00:00Z');
+
+  for (const [timeline, expected] of [
+    [[start, before, open, coarseOpen, closed], open],
+    // A coarse 12:00 bucket exists, but its first source candle is outside the
+    // killzone (14:15). The jump must skip it and select the next valid M1 step.
+    [[start, before, closed, nextOpen, ts('2025-07-16T12:00:00Z')], nextOpen]
+  ]) {
+    const m1 = timeline.map((time, i) => ({
+      time, open: 2000 + i, high: 2002 + i, low: 1999 + i, close: 2001 + i
+    }));
+    const provider = {
+      async getTimeline({ timeframe }) {
+        return core.aggregateCandles(m1, timeframe, { sourceTimeframe: 'M1' }).map(c => c.time);
+      },
+      async getCandles({ timeframe, cursor }) {
+        return {
+          sourceId: 'historical-M1',
+          candles: core.visibleCandles(m1, cursor, timeframe, 'M1')
+        };
+      }
+    };
+    const controller = new ReplayController({ provider, timeframe: 'H4', stepTimeframe: 'M1' });
+    await controller.start(before);
+    assert.ok(controller.timeline.includes(coarseOpen));
+    assert.equal(controller.activeTimeline().includes(open), expected === open);
+    const jumped = await controller.jumpToKillzone('NY');
+    assert.equal(jumped.cursor, expected);
+    assert.equal(jumped.effectiveStepTimeframe, 'M1');
+    assert.equal(core.classifyIctSession(jumped.cursor), 'New York');
+    assert.equal(controller.cursor, expected);
+    assert.ok(jumped.candles.every(c => c.time <= expected && (c.lastSourceTime ?? c.time) <= expected));
+  }
+});

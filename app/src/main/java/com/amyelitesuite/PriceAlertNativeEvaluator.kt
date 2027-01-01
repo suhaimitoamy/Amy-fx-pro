@@ -244,19 +244,17 @@ object PriceAlertNativeEvaluator {
         val priceStr = String.format(Locale.US, "%.2f", currentPrice)
         val targetStr = String.format(Locale.US, "%.2f", target)
 
-        val isIctSweep = note.contains("SSL", ignoreCase = true) ||
-            note.contains("BSL", ignoreCase = true) ||
-            note.contains("Sweep", ignoreCase = true)
+        val liquidityNotice = PriceAlarmWording.liquidityNotice(note, priceStr, targetStr)
         val isPoi = note.contains("POI", ignoreCase = true) || note.contains("Zone", ignoreCase = true)
 
         val title = when {
-            isIctSweep -> "${note.substringBefore("(").trim()}: XAU/USD $$priceStr"
+            liquidityNotice != null -> liquidityNotice.first
             isPoi -> "${note.substringBefore("(").trim()}: XAU/USD $$priceStr"
             note.isNotBlank() && note != "Alarm Target Harga" -> "$note: XAU/USD $$priceStr"
             else -> "🔔 Alarm XAU/USD · $targetStr"
         }
         val body = when {
-            isIctSweep -> "Level Likuiditas $targetStr telah tersapu (Sweep)! Pantau reaksi konfirmasi di chart."
+            liquidityNotice != null -> liquidityNotice.second
             isPoi -> "Harga menyentuh area POI $$targetStr. Cek konfirmasi entry."
             else -> "Target $targetStr tersentuh. Harga terpantau $priceStr. Ketuk untuk membuka Mapping."
         }

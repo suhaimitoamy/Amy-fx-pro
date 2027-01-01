@@ -1,4 +1,5 @@
 import {isGoldHoliday} from '../../../shared/market-time.js';
+import {liquidityAlarmLabel,displayPriceAlarmNote} from './price-alert-wording.js';
 /**
  * Amy FX Pro — Custom Price Alert Manager (Alarm Harga Kustom)
  * Real-time XAU/USD price alert engine with:
@@ -1046,12 +1047,12 @@ export function showInAppBanner(alert, price) {
   ensureAlertStyles();
 
   const noteStr = String(alert.note || '');
-  const isIctSweep = noteStr.includes('SSL') || noteStr.includes('BSL') || noteStr.includes('Sweep');
+  const liquidityLabel = liquidityAlarmLabel(noteStr);
   const isPoi = noteStr.includes('POI') || noteStr.includes('Zone');
   const isTest = Boolean(alert.isTest);
   const badgeTitle = isTest
     ? 'TES ALARM IN-APP'
-    : isIctSweep ? 'LIKUIDITAS SWEEP TERCAPAI' : isPoi ? 'AREA POI TERSENTUH' : 'ALARM HARGA TERCAPAI';
+    : liquidityLabel ? 'LEVEL LIQUIDITY TERSENTUH' : isPoi ? 'AREA POI TERSENTUH' : 'ALARM HARGA TERCAPAI';
 
   const bannerId = 'amyfx-price-alert-banner';
   let banner = document.getElementById(bannerId);
@@ -1083,7 +1084,7 @@ export function showInAppBanner(alert, price) {
           <span class="amyfx-alert-banner-dir" style="color:${dirColor};">${directionSymbol} ${directionText}</span>
         </div>
         <div class="amyfx-alert-banner-desc">
-          Target $${Number(alert.targetPrice).toFixed(2)} tercapai${noteStr ? ` · <strong>${escapeHtml(noteStr)}</strong>` : ''}
+          Target $${Number(alert.targetPrice).toFixed(2)} tercapai${liquidityLabel ? ` · <strong>${escapeHtml(liquidityLabel)}</strong>. Konfirmasi sweep perlu penembusan dan candle close kembali ke sisi asal level.` : noteStr ? ` · <strong>${escapeHtml(noteStr)}</strong>` : ''}
         </div>
       </div>
       <button type="button" id="close-price-alert-banner" class="amyfx-alert-close" aria-label="Tutup notifikasi">&times;</button>
@@ -1115,7 +1116,7 @@ export function notifyTriggeredAlert(alert, currentPrice) {
   const targetStr = Number(alert.targetPrice).toFixed(2);
 
   const noteStr = String(alert.note || '');
-  const isIctSweep = noteStr.includes('SSL') || noteStr.includes('BSL') || noteStr.includes('Sweep');
+  const liquidityLabel = liquidityAlarmLabel(noteStr);
   const isPoi = noteStr.includes('POI') || noteStr.includes('Zone');
 
   let title = `🔔 Alarm Harga: XAU/USD Menyentuh ${priceStr}`;
@@ -1124,9 +1125,9 @@ export function notifyTriggeredAlert(alert, currentPrice) {
   if (alert.isTest) {
     title = `Tes Alarm Harga: XAU/USD $${priceStr}`;
     message = 'Tes alarm harga. Periksa banner, suara atau notifikasi pada perangkat.';
-  } else if (isIctSweep) {
-    title = `${noteStr.split('(')[0].trim()}: XAU/USD $${priceStr}`;
-    message = `Level Likuiditas ${targetStr} telah tersapu (Sweep)! Pantau reaksi konfirmasi di chart.`;
+  } else if (liquidityLabel) {
+    title = `${liquidityLabel} tersentuh: XAU/USD $${priceStr}`;
+    message = `Level liquidity ${targetStr} tersentuh. Konfirmasi sweep perlu penembusan dan candle close kembali ke sisi asal level.`;
   } else if (isPoi) {
     title = `${noteStr.split('(')[0].trim()}: XAU/USD $${priceStr}`;
     message = `Harga menyentuh area POI $${targetStr}. Amati reaksi harga M5.`;
@@ -1184,7 +1185,7 @@ export function notifyTriggeredAlert(alert, currentPrice) {
   showInAppBanner(alert, price);
 
   // 4. Audio Beep & Haptic
-  playAlertBeep(isIctSweep || isPoi ? 'gold' : 'default');
+  playAlertBeep(liquidityLabel || isPoi ? 'gold' : 'default');
   triggerHapticFeedback();
 }
 
@@ -1378,7 +1379,7 @@ function buildAlertListMarkup(alerts, currentPrice, options = {}) {
     const dist = Math.abs(item.targetPrice - currentPrice);
     const distPips = (dist * 10).toFixed(0);
     const notePart = item.note && item.note !== 'Alarm Target Harga'
-      ? ` · <strong>${escapeHtml(item.note)}</strong>`
+      ? ` · <strong>${escapeHtml(displayPriceAlarmNote(item.note))}</strong>`
       : '';
 
     return `
@@ -1496,7 +1497,7 @@ export function getAvailableIctLevels() {
       if (s) sslVal = Number(s.level);
     }
     if (!sslVal && Number.isFinite(Number(ctx.amy?.dashboard?.ssl))) sslVal = Number(ctx.amy.dashboard.ssl);
-    if (sslVal) pushLevel({ id: 'ssl', label: '⚡ SSL Sweep', price: sslVal, direction: 'CROSS_BELOW', note: '⚡ SSL Sweep (Likuiditas Bawah)' });
+    if (sslVal) pushLevel({ id: 'ssl', label: '⚡ SSL (Target Harga)', price: sslVal, direction: 'CROSS_BELOW', note: '⚡ SSL (Likuiditas Bawah)' });
 
     let bslVal = null;
     if (Array.isArray(ctx.liquidity)) {
@@ -1505,7 +1506,7 @@ export function getAvailableIctLevels() {
       if (b) bslVal = Number(b.level);
     }
     if (!bslVal && Number.isFinite(Number(ctx.amy?.dashboard?.bsl))) bslVal = Number(ctx.amy.dashboard.bsl);
-    if (bslVal) pushLevel({ id: 'bsl', label: '⚡ BSL Sweep', price: bslVal, direction: 'CROSS_ABOVE', note: '⚡ BSL Sweep (Likuiditas Atas)' });
+    if (bslVal) pushLevel({ id: 'bsl', label: '⚡ BSL (Target Harga)', price: bslVal, direction: 'CROSS_ABOVE', note: '⚡ BSL (Likuiditas Atas)' });
 
     const observation=globalThis.window?.AmyAdaptivePlaybook?.observation||ctx.liquidityMap?.observation;
     const observed=observation?.fresh?observation.closest:null;
@@ -1544,8 +1545,8 @@ export function getAvailableIctLevels() {
     }
     if (!asiaH) asiaH = Number(ctx.amy?.levels?.asiaHigh || ctx.levels?.asiaHigh || ng?.keyLevels?.asiaHigh);
     if (!asiaL) asiaL = Number(ctx.amy?.levels?.asiaLow || ctx.levels?.asiaLow || ng?.keyLevels?.asiaLow);
-    if (Number.isFinite(asiaH) && asiaH > 0) pushLevel({ id: 'asiah', label: 'Asia High', price: asiaH, direction: 'CROSS_ABOVE', note: 'Asia High Sweep' });
-    if (Number.isFinite(asiaL) && asiaL > 0) pushLevel({ id: 'asial', label: 'Asia Low', price: asiaL, direction: 'CROSS_BELOW', note: 'Asia Low Sweep' });
+    if (Number.isFinite(asiaH) && asiaH > 0) pushLevel({ id: 'asiah', label: 'Asia High', price: asiaH, direction: 'CROSS_ABOVE', note: 'Asia High (Level Liquidity)' });
+    if (Number.isFinite(asiaL) && asiaL > 0) pushLevel({ id: 'asial', label: 'Asia Low', price: asiaL, direction: 'CROSS_BELOW', note: 'Asia Low (Level Liquidity)' });
 
     const execPlan = ctx.plan || ctx.amy?.assistant?.plan || ctx.execution?.plan || ctx.execution || ctx.primary;
     const execEntry = Number(execPlan?.entry ?? execPlan?.area?.ce);
@@ -1665,7 +1666,7 @@ export function openAddAlertDialog(prefillPrice, options = {}) {
             <label class="amyfx-alert-field-label" for="amyfx-alert-input-note">
               <span>Catatan Notifikasi</span>
             </label>
-            <input type="text" id="amyfx-alert-input-note" class="amyfx-alert-input amyfx-alert-input--text" value="${escapeHtml(initialNote)}" placeholder="Contoh: SSL Sweep / Retest OB M15" />
+            <input type="text" id="amyfx-alert-input-note" class="amyfx-alert-input amyfx-alert-input--text" value="${escapeHtml(initialNote)}" placeholder="Contoh: Level SSL / Retest OB M15" />
           </div>
 
           <div class="amyfx-alert-form-actions">

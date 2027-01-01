@@ -111,7 +111,7 @@ test('analyzePro computes exact equity curve, drawdown, profit factor, expectanc
   assert.equal(res.summary.wins, 3);
   assert.equal(res.summary.losses, 2);
   assert.equal(res.summary.breakevens, 1);
-  assert.equal(res.summary.winRate, 50);
+  assert.equal(res.summary.winRate, 60);
 
   // Gross Profit = 120 + 150 + 90 = 360; Gross Loss = 50 + 60 = 110; Net = +250
   assert.equal(res.summary.grossProfit, 360);

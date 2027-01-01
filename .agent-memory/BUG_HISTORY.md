@@ -732,3 +732,13 @@ Audit 11.510 snapshot Februari/Juni 2026 (arsip historis Dukascopy, bukan feed p
 - Local verification: 262 regression files, 28 PWA tests, 8 entrypoints and 128 assets passed. No production deployment, push, or version bump in this step.
 
 - Rilis disetujui 27 Desember 2026; tiga migrasi terpasang, pembatasan RPC dan RLS guest terverifikasi; fungsi guest, register dan delivery berstatus ACTIVE. API edge mengembalikan HTTP 402 karena batas egress; guest flag dinonaktifkan sementara, tidak ada upgrade/biaya atau push uji nyata. Data Dukascopy dan simulasi sintetis tidak dimasukkan Cloud.
+
+
+## 2027-01-01 — Pro.559 historical audit and five source fixes
+- Historical audit: 93 XAUUSD archives (2019–Sep 2026), 2,811,884 raw M1 rows; 772,625 closed structure bars and 837 sampled Chart evaluations, 5,623,766 Worker price-threshold comparisons, 94,682 simulated orders. This is not testing live feed, real execution, or profitability.
+- Replay 1-Klik saved an active record but referenced undefined `record` before refreshing. Use `rec` after save.
+- Replay SELL manual/partial exit and floating P&L used raw bid; now convert the displayed bid to the executable ask for active SELL using the record's spread. Keep automatic and manual final-price API consistent.
+- Win-rate labels differed for the same 1W/1L/1BE data set (50% vs 33.3%); normalize to 50% by excluding BE from the denominator.
+- Replay jump could select a candle at the end of NY/London Killzone when qualifying candles were absent. Use exclusive end and active timeline.
+- BSL/SSL alarm claimed sweep on touch alone (2026-01-07 07:38 UTC, target 4458.70 and close 4459.345 above the level). Label the event as a touched level; retain trigger and direction.
+- Archive 2019–2025 timezone remains unverified; some H1/H4/D1 archives disagree with M1 and historical cache grows over prolonged replay. These are not changed by this correction. No actual user journal or archive data was modified.

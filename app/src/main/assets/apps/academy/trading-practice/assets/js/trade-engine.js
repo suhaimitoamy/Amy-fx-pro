@@ -239,6 +239,24 @@
     return Math.round((Number(price) + Number(spreadPoints || 0)) * 1e6) / 1e6;
   }
 
+  function recordSpreadPoints(record) {
+    return Number.isFinite(Number(record.spreadPoints)) && Number(record.spreadPoints) >= 0
+      ? Number(record.spreadPoints)
+      : (Number.isFinite(Number(record.spreadUsd)) && Number(record.spreadUsd) >= 0
+        ? round2(Number(record.spreadUsd))
+        : (Number.isFinite(Number(record.spreadPips)) && Number(record.spreadPips) >= 0
+          ? round2(Number(record.spreadPips) * 0.10)
+          : 0));
+  }
+
+  function executableExitPrice(record, bidPrice, candle) {
+    var bid = core.finite(bidPrice);
+    if (!record || bid == null) return null;
+    if (record.bias !== 'SELL' || record.entryStatus !== 'ACTIVE') return bid;
+    var spread = record.dynamicSpread && candle ? resolveSpread(candle, null).spreadPoints : recordSpreadPoints(record);
+    return addSpread(bid, spread);
+  }
+
   function touched(candle, level, spreadPoints) {
     var sp = Number(spreadPoints || 0);
     var lo = addSpread(candle.low, sp);
@@ -512,13 +530,7 @@
 
     var isStopOrder = String(next.orderType || '').toUpperCase() === 'STOP';
     var isBuy = next.bias === 'BUY';
-    var spreadPoints = Number.isFinite(Number(next.spreadPoints)) && Number(next.spreadPoints) >= 0
-      ? Number(next.spreadPoints)
-      : (Number.isFinite(Number(next.spreadUsd)) && Number(next.spreadUsd) >= 0
-        ? round2(Number(next.spreadUsd))
-        : (Number.isFinite(Number(next.spreadPips)) && Number(next.spreadPips) >= 0
-          ? round2(Number(next.spreadPips) * 0.10)
-          : 0));
+    var spreadPoints = recordSpreadPoints(next);
 
     for (var i = 0; i < sequence.length; i += 1) {
       var candle = sequence[i];
@@ -680,6 +692,7 @@
     decisionId: decisionId,
     computeLotFromRisk: computeLotFromRisk,
     calculateExecutionFriction: calculateExecutionFriction,
+    executableExitPrice: executableExitPrice,
     computeFloatingPnl: computeFloatingPnl,
     moveStopToBreakeven: moveStopToBreakeven,
     modifyLevels: modifyLevels,

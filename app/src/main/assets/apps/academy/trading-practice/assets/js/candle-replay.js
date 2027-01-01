@@ -74,6 +74,10 @@
     return bar ? Number(bar.close) : null;
   }
 
+  function currentExitPrice(record, bidPrice) {
+    return tradesApi.executableExitPrice(record, bidPrice, executionBar || currentBar());
+  }
+
   // Seamless cross-month continuity: open XAUUSD positions remain active across monthly packs and Stitched All-Months mode
   function isTradeOnCurrentSource(t) {
     if (!t) return false;
@@ -158,7 +162,7 @@
 
     openList.forEach(function (t) {
       if (!isTradeOnCurrentSource(t) || isTradeAfterCursor(t)) return;
-      var fl = tradesApi.computeFloatingPnl(t, px);
+      var fl = tradesApi.computeFloatingPnl(t, currentExitPrice(t, px));
       if (fl) {
         activeOnChartCount += 1;
         // Unrealized PnL of remaining lot only (stats.currentBalanceUsd already includes realized partials!)
@@ -202,7 +206,7 @@
 
     var wrEl = ui.byId('accWinRate');
     if (wrEl) {
-      wrEl.textContent = stats.closedTrades ? (stats.winRate.toFixed(1) + '% (' + stats.wins + 'W/' + stats.losses + 'L)') : '—';
+      wrEl.textContent = stats.winRate != null ? (stats.winRate.toFixed(1) + '% (' + stats.wins + 'W/' + stats.losses + 'L)') : '—';
     }
 
     var riskHint = ui.byId('riskProfileHint');
@@ -252,7 +256,7 @@
         ? Number(t.initialRiskPrice)
         : Math.abs(entryPx - Number(t.stopLoss));
       var pendingTag = String(t.orderType || 'LIMIT').replace('_',' ');
-      var fl = isActive ? tradesApi.computeFloatingPnl(t, px) : null;
+      var fl = isActive ? tradesApi.computeFloatingPnl(t, currentExitPrice(t, px)) : null;
       var entryPillText = isActive
         ? (t.bias + tag + ' ' + remLot.toFixed(2) + 'L' + (fl ? (' · ' + (fl.floatingR >= 0 ? '+' : '') + fl.floatingR.toFixed(2) + 'R') : ''))
         : (t.bias + ' ' + pendingTag + tag + ' ' + remLot.toFixed(2) + 'L @ ' + core.price(entryPx));
@@ -403,9 +407,10 @@
       var sameSource = isTradeOnCurrentSource(t);
       var preEntry = isTradeAfterCursor(t);
       var canManageLive = isActive && sameSource && !preEntry;
-      var fl = canManageLive ? tradesApi.computeFloatingPnl(t, px) : null;
+      var fl = canManageLive ? tradesApi.computeFloatingPnl(t, currentExitPrice(t, px)) : null;
       var entryPx = Number.isFinite(Number(t.fillPrice)) ? Number(t.fillPrice) : Number(t.entry);
-      var inProfit = canManageLive && px != null && (isBuy ? px > entryPx : px < entryPx);
+      var exitPx = canManageLive ? currentExitPrice(t, px) : null;
+      var inProfit = exitPx != null && (isBuy ? exitPx > entryPx : exitPx < entryPx);
       var remLot = Number(t.remainingLot != null ? t.remainingLot : (t.lot || 0.01));
       var canBe = canManageLive && inProfit && !t.breakevenMoved;
       var canPartial = canManageLive && Number(t.remainingFraction != null ? t.remainingFraction : 1) > 0.15 && remLot >= 0.02;
@@ -1225,7 +1230,7 @@
           if (editForm.elements.entry) {
             patch.entry = core.finite(editForm.elements.entry.value);
           }
-          var updated = tradesApi.modifyLevels(tr, patch, px);
+          var updated = tradesApi.modifyLevels(tr, patch, currentExitPrice(tr, px));
           await storage.saveTrade(updated, replay.cursor);
           editingTradeId = null;
           ui.status('tradeStatus', 'Level ' + updated.bias + ' diperbarui (SL ' + core.price(updated.stopLoss) + ' · TP ' + core.price(updated.takeProfit) + ').', false, true);
@@ -1261,7 +1266,7 @@
           var trBe = sessionTrades.find(function (t) { return t.id === idBe; });
           if (!trBe) return;
           try {
-            var updatedBe = tradesApi.moveStopToBreakeven(trBe, px);
+            var updatedBe = tradesApi.moveStopToBreakeven(trBe, currentExitPrice(trBe, px));
             await storage.saveTrade(updatedBe, replay.cursor);
             ui.status('tradeStatus', 'Stop Loss digeser ke Breakeven (' + core.price(updatedBe.stopLoss) + ').', false, true);
             await runRefreshTradesAndEvaluate();
@@ -1282,7 +1287,7 @@
           var trP = sessionTrades.find(function (t) { return t.id === idP; });
           if (!trP) return;
           try {
-            var updatedP = tradesApi.closePartial(trP, px, 0.5, ts);
+            var updatedP = tradesApi.closePartial(trP, currentExitPrice(trP, px), 0.5, ts);
             await storage.saveTrade(updatedP, replay.cursor);
             var lastPart = updatedP.partials[updatedP.partials.length - 1];
             ui.status('tradeStatus', 'Partial 50% dikunci ke Saldo: ' + fmtMoney(lastPart.pnlUsd, true) + ' (' + (lastPart.r >= 0 ? '+' : '') + lastPart.r.toFixed(2) + 'R).', false, true);
@@ -1304,7 +1309,7 @@
           var trC = sessionTrades.find(function (t) { return t.id === idC; });
           if (!trC) return;
           try {
-            var updatedC = tradesApi.closeManual(trC, px, ts);
+            var updatedC = tradesApi.closeManual(trC, currentExitPrice(trC, px), ts);
             await storage.saveTrade(updatedC, replay.cursor);
             if (editingTradeId === idC) editingTradeId = null;
             ui.status('tradeStatus', updatedC.result === 'CANCELLED'
@@ -1533,7 +1538,7 @@
         try {
           var patch = {};
           patch[payload.field] = Number(payload.price);
-          var updated = tradesApi.modifyLevels(tr, patch, px);
+          var updated = tradesApi.modifyLevels(tr, patch, currentExitPrice(tr, px));
           await storage.saveTrade(updated, replay.cursor);
           var lbl = payload.field === 'stopLoss' ? 'SL' : (payload.field === 'takeProfit' ? 'TP' : 'Entry');
           ui.status('tradeStatus', lbl + ' digeser langsung di chart ke ' + core.price(payload.price) + '.', false, true);
@@ -1553,7 +1558,7 @@
         var tr = sessionTrades.find(function (t) { return t.id === tradeId; });
         if (!tr) return;
         try {
-          var updated = tradesApi.closeManual(tr, px, ts);
+          var updated = tradesApi.closeManual(tr, currentExitPrice(tr, px), ts);
           await storage.saveTrade(updated, replay.cursor);
           if (editingTradeId === tradeId) editingTradeId = null;
           ui.status('tradeStatus', updated.result === 'CANCELLED'
@@ -2311,7 +2316,7 @@
             nonce: Date.now().toString(36)
           });
           await storage.saveTrade(rec);
-          ui.status('tradeStatus', '1-Klik ' + direction + ' ' + rec.lot.toFixed(2) + (record.entryStatus==='ACTIVE'?' lot dieksekusi di ':' lot menunggu di ') + core.price(rec.fillPrice || rec.entry) + ' (SL ' + core.price(sl) + ' · TP ' + core.price(tp) + ').', false, true);
+          ui.status('tradeStatus', '1-Klik ' + direction + ' ' + rec.lot.toFixed(2) + (rec.entryStatus==='ACTIVE'?' lot dieksekusi di ':' lot menunggu di ') + core.price(rec.fillPrice || rec.entry) + ' (SL ' + core.price(sl) + ' · TP ' + core.price(tp) + ').', false, true);
           await runRefreshTradesAndEvaluate();
         } catch (err) {
           ui.status('tradeStatus', err && err.message || 'Gagal eksekusi 1-Klik.', true);

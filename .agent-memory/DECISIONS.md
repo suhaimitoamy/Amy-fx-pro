@@ -2058,3 +2058,11 @@ Pisahkan arah break terakhir, urutan swing mayor/minor, protected swing dan fase
 
 ## 2026-12-27 — Mapping observation-only (approved concept; local)
 Amy approved replacing executable setup recommendations with descriptive nearby OB/FVG M15 reaction areas in Live and Candle Replay (Work High concept review). Direct closed-bar zone lifecycle, both sides regardless of bias, range position, distance to edge (zero inside), invalid/fully mitigated zones inactive, and DOL only from untaken liquidity. M5 reaction observation optionally focuses chart and panel once per visit, using healthy ticks or available closed candle evidence; M5 sweep, close-confirmed structure event and actual displacement remain distinct. Intrabar sequence unknown, stale/incomplete history visible. No automatic entry/SL/TP/RR or new signal notifications. Retain legacy pure calculations only for Academy examples, research/archive and already-tracked positions; preserve mappingHistory, price alarms, manual Replay and Journal. Work High accepted implementation concept based on Dot's report, not an independent technical audit. No push/deploy/bump authorized.
+
+
+## 2027-01-01 — Pro.559 historical audit correction (source-only)
+- Replay manual/partial/floating execution marks use BID for BUY and ASK (BID + the record's fixed/dynamic spread) for active SELL. The trade API still accepts a final executable price; automated TP1 must not be adjusted twice. Existing entry-price convention, planned risk, and break-even rounding policy are unchanged.
+- Win rate uses W / (W + L) across Replay and Journal; BE stays counted in closed trade totals and other statistics, but is excluded from the WR denominator. Without a decisive trade, display no rate.
+- Replay Jump to Killzone uses a start-inclusive/end-exclusive session and the current active timeline, preserving the existing same-session skip.
+- A liquidity price alarm confirms the target was reached, not a sweep. Legacy note records are recognized without rewriting saved alarms; confirmation needs a wick through and close back across the level. Prices, trigger logic and push configuration are unchanged.
+- Scope is only five verified defects. Historical timezone provenance, incomplete archives, cache growth, BID/ASK entry convention and STOP gap planned-versus-actual risk remain separate findings. No deploy or version bump.

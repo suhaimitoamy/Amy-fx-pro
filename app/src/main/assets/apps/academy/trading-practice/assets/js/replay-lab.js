@@ -130,7 +130,7 @@
     const stats = root.AmyReplayMetrics.stats;
     const score = records=>{
       const s = stats(records);
-      return s.net.toFixed(2)+'R · menang '+s.win+'% · DD '+s.dd.toFixed(2)+'R';
+      return s.net.toFixed(2)+'R · menang '+(s.win==null?'—':s.win+'%')+' · DD '+s.dd.toFixed(2)+'R';
     };
     const sample = closed.slice().sort((a,b)=>a.closedAt-b.closedAt).slice(0,20);
     const s = stats(sample);

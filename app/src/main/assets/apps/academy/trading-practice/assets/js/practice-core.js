@@ -142,7 +142,7 @@
     if (!Array.isArray(timeline) || !timeline.length) return null;
     var target = String(targetSession || 'London').toLowerCase();
     var targetStartHour = target === 'asia' ? 20 : (target === 'new york' || target === 'ny' ? 7 : 2);
-    var targetEndHour = target === 'asia' ? 23 : (target === 'new york' || target === 'ny' ? 10 : 5);
+    var targetEndHour = target === 'asia' ? 24 : (target === 'new york' || target === 'ny' ? 10 : 5);
 
     var cur = finite(currentCursor);
     var startIdx = 0;
@@ -158,12 +158,12 @@
 
     var currentDayKey = cur != null ? nyTradingDayKey(cur) : null;
     var curParts = cur != null ? nyParts(cur) : null;
-    var alreadyInside = Boolean(curParts && curParts.hour >= targetStartHour && curParts.hour <= targetEndHour);
+    var alreadyInside = Boolean(curParts && curParts.hour >= targetStartHour && curParts.hour < targetEndHour);
 
     for (var i = startIdx; i < timeline.length; i += 1) {
       var ts = timeline[i];
       var p = nyParts(ts);
-      if (p.hour >= targetStartHour && p.hour <= targetEndHour) {
+      if (p.hour >= targetStartHour && p.hour < targetEndHour) {
         if (alreadyInside && nyTradingDayKey(ts) === currentDayKey) continue;
         return ts;
       }

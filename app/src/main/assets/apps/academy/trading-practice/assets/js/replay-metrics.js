@@ -2,24 +2,25 @@
   'use strict';
   const fmt = n=>Number.isFinite(n) ? n.toFixed(2) : '—';
   function stats(records) {
-    let peak=0, net=0, dd=0, wins=0, w=0, l=0, winRun=0, lossRun=0, squares=0, downside=0;
+    let peak=0, net=0, dd=0, wins=0, losses=0, w=0, l=0, winRun=0, lossRun=0, squares=0, downside=0;
     const list = records.filter(t=>['WIN','LOSS','BE'].includes(t.result) && Number.isFinite(t.r))
       .sort((a,b)=>a.closedAt-b.closedAt);
     const n=list.length;
-    for (const {r} of list) {
+    for (const {r,result} of list) {
       net+=r;
       peak=Math.max(peak,net);
       dd=Math.max(dd,peak-net);
       squares+=r*r;
       downside+=Math.min(0,r)**2;
-      if(r>0) wins++;
+      if(result==='WIN') wins++;
+      if(result==='LOSS') losses++;
       w=r>0?w+1:0;
       l=r<0?l+1:0;
       winRun=Math.max(w,winRun);
       lossRun=Math.max(l,lossRun);
     }
     const avg=net/n, sd=Math.sqrt(squares/n-avg**2);
-    return {list,n,net,dd,avg,win:n?Math.round(wins*100/n):0,winRun,lossRun,
+    return {list,n,net,dd,avg,win:wins+losses?Math.round(wins*100/(wins+losses)):null,winRun,lossRun,
       recovery:net/dd,sharpe:avg/sd,sortino:avg/Math.sqrt(downside/n)};
   }
   // Repeatable bootstrap with replacement. Each path has the same length as the sample.
@@ -63,7 +64,7 @@
       s.n<20?'Monte Carlo aktif mulai 20 trade.':'Monte Carlo 300 simulasi · persentil 95 drawdown '+fmt(bootstrap(s.list))+'R',
       ...[...groups].sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>{
         const g=stats(v);
-        return k+' · '+g.n+' trade · '+g.win+'% menang · '+fmt(g.net)+'R · rata-rata '+fmt(g.avg)+'R';
+        return k+' · '+g.n+' trade · '+(g.win==null?'—':g.win+'%')+' menang · '+fmt(g.net)+'R · rata-rata '+fmt(g.avg)+'R';
       })
     ].join('\n');
   }

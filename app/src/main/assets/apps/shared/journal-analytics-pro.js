@@ -23,6 +23,10 @@
     }[ch]));
   }
 
+  function formatWinRate(rate) {
+    return rate == null ? "—" : rate + "%";
+  }
+
   function normalizeResult(res) {
     const s = String(res || "").trim().toUpperCase();
     if (s === "WIN" || s === "PROFIT") return "Win";
@@ -288,7 +292,7 @@
     const breakevens = closed.filter((x) => x.result === "BE").length;
     const closedCount = closed.length;
     const openCount = ranged.length - closedCount;
-    const winRate = closedCount ? (wins / closedCount) * 100 : 0;
+    const winRate = wins + losses ? (wins / (wins + losses)) * 100 : null;
 
     let equity = 0;
     let equityMoney = 0;
@@ -441,7 +445,7 @@
       [...map.values()]
         .map((r) => ({
           ...r,
-          winRate: r.total ? +((r.wins / r.total) * 100).toFixed(1) : 0,
+          winRate: r.wins + r.losses ? +((r.wins / (r.wins + r.losses)) * 100).toFixed(1) : null,
           net: +r.net.toFixed(2),
           netMoney: +r.netMoney.toFixed(2),
           netR: +r.netR.toFixed(2)
@@ -467,11 +471,11 @@
     const bullets = [];
     if (bestSession) {
       bullets.push(
-        `Sesi terkuat: ${bestSession.key} (${formatValue(bestSession.net, unit, fmtOpts)} · ${bestSession.winRate}% WR dari ${bestSession.total} trade).`
+        `Sesi terkuat: ${bestSession.key} (${formatValue(bestSession.net, unit, fmtOpts)} · ${formatWinRate(bestSession.winRate)} WR dari ${bestSession.total} trade).`
       );
     } else if (bestSetup) {
       bullets.push(
-        `Setup terkuat: ${bestSetup.key} (${formatValue(bestSetup.net, unit, fmtOpts)} · ${bestSetup.winRate}% WR).`
+        `Setup terkuat: ${bestSetup.key} (${formatValue(bestSetup.net, unit, fmtOpts)} · ${formatWinRate(bestSetup.winRate)} WR).`
       );
     }
     if (topLeak && topLeak.lossImpact > 0) {
@@ -480,7 +484,7 @@
       );
     } else if (worstSession) {
       bullets.push(
-        `Sesi rawan: ${worstSession.key} (${formatValue(worstSession.net, unit, fmtOpts)} · ${worstSession.winRate}% WR) — kurangi ukuran lot atau perketat konfirmasi M5.`
+        `Sesi rawan: ${worstSession.key} (${formatValue(worstSession.net, unit, fmtOpts)} · ${formatWinRate(worstSession.winRate)} WR) — kurangi ukuran lot atau perketat konfirmasi M5.`
       );
     } else if (closedCount > 0 && currentDrawdown === 0 && equity > 0) {
       bullets.push("Ekuitas berada di puncak tertinggi (All-Time High) — jaga konsistensi risiko 1–1.5% per setup.");
@@ -490,7 +494,7 @@
 
     const headline = closedCount === 0
       ? "Belum ada trade tertutup untuk dianalisis."
-      : bullets[0] || `Total ${closedCount} trade tertutup · Net ${formatValue(equity, unit, fmtOpts)} · Win Rate ${winRate.toFixed(1)}%.`;
+      : bullets[0] || `Total ${closedCount} trade tertutup · Net ${formatValue(equity, unit, fmtOpts)} · Win Rate ${formatWinRate(winRate == null ? null : +winRate.toFixed(1))}.`;
 
     return {
       range,
@@ -508,7 +512,7 @@
         wins,
         losses,
         breakevens,
-        winRate: +winRate.toFixed(1),
+        winRate: winRate == null ? null : +winRate.toFixed(1),
         netValue: +equity.toFixed(2),
         netMoney: +equityMoney.toFixed(2),
         netR: +equityR.toFixed(2),
@@ -720,7 +724,7 @@
             <span class="jp-row-val jp-tabular ${toneClass}">${escapeHtml(formatValue(row.net, unit, fmtOpts))}</span>
           </div>
           <div class="jp-row-sub">
-            <span class="jp-tabular">${row.total} trade · ${row.winRate}% WR (${row.wins}W/${row.losses}L)</span>
+            <span class="jp-tabular">${row.total} trade · ${formatWinRate(row.winRate)} WR (${row.wins}W/${row.losses}L)</span>
           </div>
           <div class="jp-bar-track" aria-hidden="true">
             <span class="jp-bar-fill ${toneClass}" style="width:${pctBar}%"></span>
@@ -1022,10 +1026,10 @@
         const netStr = useMoney ? formatSignedMoney(weeklySnap.netMoney, fmtOpts) : formatSignedR(weeklySnap.netR);
         const wTone = netNum > 0 ? "is-pos" : netNum < 0 ? "is-neg" : "is-flat";
         const bestSess = weeklySnap.bestSession
-          ? `${weeklySnap.bestSession.key} (${weeklySnap.bestSession.winRate}% WR)`
+          ? `${weeklySnap.bestSession.key} (${formatWinRate(weeklySnap.bestSession.winRate)} WR)`
           : "—";
         const bestSetup = weeklySnap.bestSetup
-          ? `${weeklySnap.bestSetup.key} (${weeklySnap.bestSetup.winRate}% WR)`
+          ? `${weeklySnap.bestSetup.key} (${formatWinRate(weeklySnap.bestSetup.winRate)} WR)`
           : "—";
         const leakLabel = weeklySnap.topLeak
           ? `${weeklySnap.topLeak.key} (${weeklySnap.topLeak.count}×)`
@@ -1038,7 +1042,7 @@
                 <span class="jp-weekly-eyebrow">Evaluasi Mingguan (7H)</span>
                 <strong class="jp-weekly-net jp-tabular ${wTone}">${escapeHtml(netStr)}</strong>
               </div>
-              <span class="jp-weekly-meta jp-tabular">${weeklySnap.closedCount} trade · ${weeklySnap.winRate}% WR (${weeklySnap.wins}W/${weeklySnap.losses}L)</span>
+              <span class="jp-weekly-meta jp-tabular">${weeklySnap.closedCount} trade · ${formatWinRate(weeklySnap.winRate)} WR (${weeklySnap.wins}W/${weeklySnap.losses}L)</span>
             </div>
             <div class="jp-weekly-cells">
               <div class="jp-weekly-cell">
@@ -1249,7 +1253,7 @@
                     ${r.grade ? `<em class="jp-pb-grade is-grade-${escapeHtml(r.grade.toLowerCase())}">${escapeHtml(r.grade)}</em>` : ""}
                   </span>
                   <span role="cell" class="jp-num jp-tabular">${r.total}</span>
-                  <span role="cell" class="jp-num jp-tabular">${r.winRate}%</span>
+                  <span role="cell" class="jp-num jp-tabular">${formatWinRate(r.winRate)}</span>
                   <span role="cell" class="jp-num jp-tabular">${escapeHtml(pfTxt)}</span>
                   <span role="cell" class="jp-num jp-tabular ${tone}">${escapeHtml(formatValue(r.net, unit, fmtOpts))}</span>
                 </div>
@@ -1374,7 +1378,7 @@
             </article>
             <article class="jp-kpi-cell">
               <span class="jp-kpi-label">Win Rate</span>
-              <strong class="jp-kpi-val jp-tabular">${s.winRate}%</strong>
+              <strong class="jp-kpi-val jp-tabular">${formatWinRate(s.winRate)}</strong>
               <span class="jp-kpi-sub jp-tabular">${s.wins}W · ${s.losses}L · ${s.breakevens}BE</span>
             </article>
             <article class="jp-kpi-cell">
@@ -1590,7 +1594,7 @@
         <div class="jp-home-kpis">
           <div class="jp-home-kpi">
             <span>Win Rate</span>
-            <strong class="jp-tabular">${s.winRate}%</strong>
+            <strong class="jp-tabular">${formatWinRate(s.winRate)}</strong>
           </div>
           <div class="jp-home-kpi">
             <span>Profit Factor</span>
@@ -1628,7 +1632,7 @@
 
     const lines = [
       `**Analitik Jurnal Pro (${s.closedCount} Trade Tertutup${s.openCount ? ` · ${s.openCount} terbuka` : ""})**`,
-      `• Hasil: **${s.wins} Win** · **${s.losses} Loss** · **${s.breakevens} BE** | Win Rate: **${s.winRate}%**`,
+      `• Hasil: **${s.wins} Win** · **${s.losses} Loss** · **${s.breakevens} BE** | Win Rate: **${formatWinRate(s.winRate)}**`,
       `• Equity Net: **${formatValue(s.netValue, unit)}**${data.hasAnyMoney ? ` (${formatSignedR(s.netR)})` : ""}${s.returnPct != null ? ` · Return **${s.returnPct >= 0 ? "+" : ""}${s.returnPct}%**` : ""} | Profit Factor: **${formatProfitFactor(s.profitFactor) + (s.coverage ? " · " + s.coverage : "")}** | Expectancy: **${formatValue(s.expectancy, unit)}/trade**`,
       `• Max Drawdown: **-${formatAbsValue(s.maxDrawdown, unit)}**${s.maxDrawdownPct != null ? ` (${s.maxDrawdownPct}%)` : ""} | Drawdown Aktif: **${s.currentDrawdown > 0 ? "-" + formatAbsValue(s.currentDrawdown, unit) : "Di puncak baru"}** | Streak: **${formatStreak(s.currentStreak)}** (Rekor +${s.bestWinStreak}W / -${s.worstLossStreak}L)`
     ];
@@ -1637,14 +1641,14 @@
       const bs = data.executionBrief.bestSession;
       const ws = data.executionBrief.worstSession;
       lines.push(
-        `• Sesi (WITA): Terkuat **${bs.key}** (${formatValue(bs.net, unit)} · ${bs.winRate}% WR)` +
-        (ws && ws.key !== bs.key ? ` | Terlemah **${ws.key}** (${formatValue(ws.net, unit)} · ${ws.winRate}% WR)` : "")
+        `• Sesi (WITA): Terkuat **${bs.key}** (${formatValue(bs.net, unit)} · ${formatWinRate(bs.winRate)} WR)` +
+        (ws && ws.key !== bs.key ? ` | Terlemah **${ws.key}** (${formatValue(ws.net, unit)} · ${formatWinRate(ws.winRate)} WR)` : "")
       );
     }
 
     if (data.executionBrief.bestSetup) {
       const st = data.executionBrief.bestSetup;
-      lines.push(`• Setup Terkuat: **${st.key}** (${formatValue(st.net, unit)} · ${st.winRate}% WR dari ${st.total} trade)`);
+      lines.push(`• Setup Terkuat: **${st.key}** (${formatValue(st.net, unit)} · ${formatWinRate(st.winRate)} WR dari ${st.total} trade)`);
     }
 
     if (data.breakdowns.byLeak.length) {
@@ -1675,7 +1679,7 @@
         wins: 0,
         losses: 0,
         breakevens: 0,
-        winRate: 0,
+        winRate: null,
         netMoney: 0,
         netR: 0,
         hasAnyMoney: false,
@@ -1708,18 +1712,20 @@
       netR += item.deltaR;
 
       const sKey = item.session || "Lainnya";
-      const sRec = sessionMap.get(sKey) || { key: sKey, total: 0, wins: 0, netR: 0, netMoney: 0 };
+      const sRec = sessionMap.get(sKey) || { key: sKey, total: 0, wins: 0, losses: 0, netR: 0, netMoney: 0 };
       sRec.total += 1;
       if (item.result === "Win") sRec.wins += 1;
+      else if (item.result === "Loss") sRec.losses += 1;
       sRec.netR += item.deltaR;
       if (item.hasMoney) sRec.netMoney += item.deltaMoney;
       sessionMap.set(sKey, sRec);
 
       const stKey = item.setup || "Tanpa Label Setup";
       if (stKey !== "Tanpa Label Setup") {
-        const stRec = setupMap.get(stKey) || { key: stKey, total: 0, wins: 0, netR: 0, netMoney: 0 };
+        const stRec = setupMap.get(stKey) || { key: stKey, total: 0, wins: 0, losses: 0, netR: 0, netMoney: 0 };
         stRec.total += 1;
         if (item.result === "Win") stRec.wins += 1;
+        else if (item.result === "Loss") stRec.losses += 1;
         stRec.netR += item.deltaR;
         if (item.hasMoney) stRec.netMoney += item.deltaMoney;
         setupMap.set(stKey, stRec);
@@ -1735,7 +1741,7 @@
     const pickBest = (map) => {
       const list = Array.from(map.values()).map((r) => ({
         ...r,
-        winRate: r.total > 0 ? Math.round((r.wins / r.total) * 100) : 0
+        winRate: r.wins + r.losses > 0 ? Math.round((r.wins / (r.wins + r.losses)) * 100) : null
       }));
       if (!list.length) return null;
       list.sort((a, b) => {
@@ -1749,7 +1755,7 @@
 
     const topLeak = Array.from(leakMap.values()).sort((a, b) => b.count - a.count)[0] || null;
     const decided = wins + losses;
-    const winRate = decided > 0 ? Math.round((wins / decided) * 100) : 0;
+    const winRate = decided > 0 ? Math.round((wins / decided) * 100) : null;
 
     return {
       empty: false,
@@ -1856,7 +1862,7 @@
       [...map.values()]
         .map((r) => {
           const decided = r.wins + r.losses;
-          const winRate = decided > 0 ? +((r.wins / decided) * 100).toFixed(1) : 0;
+          const winRate = decided > 0 ? +((r.wins / decided) * 100).toFixed(1) : null;
           const pf = r.grossLoss > 0 ? +(r.grossProfit / r.grossLoss).toFixed(2) : (r.grossProfit > 0 ? Infinity : 0);
           const expectancy = r.total > 0 ? +(r.net / r.total).toFixed(2) : 0;
           const out = {

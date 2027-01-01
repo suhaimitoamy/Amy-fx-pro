@@ -449,13 +449,17 @@ test('PriceAlertManager: getAvailableIctLevels extracts SSL, BSL, POI, and PDH/P
   assert.ok(ssl);
   assert.equal(ssl.price, 2640.20);
   assert.equal(ssl.direction, 'CROSS_BELOW');
-  assert.ok(ssl.note.includes('SSL Sweep'));
+  assert.equal(ssl.note, '⚡ SSL (Likuiditas Bawah)');
+  assert.doesNotMatch(ssl.label, /Sweep/i);
 
   const bsl = levels.find(l => l.id === 'bsl');
   assert.ok(bsl);
   assert.equal(bsl.price, 2655.80);
   assert.equal(bsl.direction, 'CROSS_ABOVE');
-  assert.ok(bsl.note.includes('BSL Sweep'));
+  assert.equal(bsl.note, '⚡ BSL (Likuiditas Atas)');
+  assert.doesNotMatch(bsl.label, /Sweep/i);
+  assert.equal(levels.find(l => l.id === 'asiah').note, 'Asia High (Level Liquidity)');
+  assert.equal(levels.find(l => l.id === 'asial').note, 'Asia Low (Level Liquidity)');
 
   const poi = levels.find(l => l.id === 'poi');
   assert.ok(poi);
@@ -478,7 +482,7 @@ test('PriceAlertManager: getAvailableIctLevels extracts SSL, BSL, POI, and PDH/P
   assert.ok(fallbackLevels.some(l => l.id === 'poi' && l.price === 2641.50), 'Must extract poi from ctx.primary.area');
 });
 
-test('PriceAlertManager: SSL Sweep alert triggers custom sweep notification and gold chime', () => {
+test('PriceAlertManager: legacy SSL Sweep note triggers touch notification and gold chime', () => {
   localStorage.clear();
   window.Android.notifications = [];
   window.Android.playGoldChimeCount = 0;
@@ -497,9 +501,12 @@ test('PriceAlertManager: SSL Sweep alert triggers custom sweep notification and 
 
   assert.equal(window.Android.notifications.length, 1);
   const notif = window.Android.notifications[0];
-  assert.ok(notif.title.includes('⚡ SSL Sweep'));
-  assert.ok(notif.message.includes('Level Likuiditas 2640.00 telah tersapu (Sweep)!'));
-  assert.ok(window.Android.playGoldChimeCount > 0, 'Must play gold chime on ICT sweep');
+  assert.ok(notif.title.includes('⚡ SSL tersentuh'));
+  assert.ok(notif.message.includes('Level liquidity 2640.00 tersentuh.'));
+  assert.ok(notif.message.includes('Konfirmasi sweep perlu penembusan'));
+  assert.doesNotMatch(notif.message, /telah tersapu|sweep tercapai/i);
+  assert.equal(getAlerts()[0].note, '⚡ SSL Sweep (Likuiditas Bawah)');
+  assert.ok(window.Android.playGoldChimeCount > 0, 'Must keep gold chime for liquidity alerts');
 });
 
 test('PriceAlertManager: native Android background evaluator & AMYFX_NOTIFY_GUARD exemptions are wired', () => {

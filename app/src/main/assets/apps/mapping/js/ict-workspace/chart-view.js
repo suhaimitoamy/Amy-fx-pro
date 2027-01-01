@@ -2,6 +2,7 @@ import {isGoldHoliday} from '../../../shared/market-time.js';
 import { nextLiveBar } from './live-bar.js';
 import {createIctCanvas} from './ict-canvas.js';
 import {calculateNextGenIndicators} from './nextgen-indicators.js';
+import {displayPriceAlarmNote} from './price-alert-wording.js';
 
 export const DEFAULT_CHART_LAYERS = Object.freeze({
   poi: true,
@@ -380,7 +381,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
     for (const a of active) {
       const price = Number(a.targetPrice);
       const isAbove = a.direction === 'CROSS_ABOVE';
-      const rawNote = String(a.note || '').replace(/^[^\w$]+/, '').trim();
+      const rawNote = displayPriceAlarmNote(a.note).replace(/^[^\w$]+/, '').trim();
       const shortNote = rawNote && rawNote !== 'Alarm Target Harga' ? rawNote.slice(0, 14) : 'ALARM';
       const line = series.createPriceLine({
         price,

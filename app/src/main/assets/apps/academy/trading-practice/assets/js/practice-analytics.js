@@ -80,7 +80,7 @@
 
     var totalClosed = closed.length;
     var decidedCount = wins.length + losses.length;
-    var winRate = decidedCount > 0 ? Math.round((wins.length / decidedCount) * 1000) / 10 : 0;
+    var winRate = decidedCount > 0 ? Math.round((wins.length / decidedCount) * 1000) / 10 : null;
 
     var grossWinR = 0;
     var grossLossR = 0;
@@ -213,7 +213,7 @@
         losses: s.losses,
         be: s.be,
         missed: s.missed,
-        winRate: decided > 0 ? Math.round((s.wins / decided) * 100) : 0,
+        winRate: decided > 0 ? Math.round((s.wins / decided) * 100) : null,
         totalR: round2(s.totalR),
         totalUsd: round2(s.totalUsd)
       };
@@ -251,7 +251,7 @@
         wins: s.wins,
         losses: s.losses,
         be: s.be,
-        winRate: decided > 0 ? Math.round((s.wins / decided) * 100) : 0,
+        winRate: decided > 0 ? Math.round((s.wins / decided) * 100) : null,
         totalR: round2(s.totalR),
         totalUsd: round2(s.totalUsd)
       };

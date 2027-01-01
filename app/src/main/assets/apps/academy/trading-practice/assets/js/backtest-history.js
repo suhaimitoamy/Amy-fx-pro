@@ -158,7 +158,7 @@
     }
     ui.text('kpiNetSub', (stats.totalRealizedR >= 0 ? '+' : '') + stats.totalRealizedR.toFixed(2) + 'R · Saldo ' + fmtMoney(stats.currentBalanceUsd, false));
 
-    ui.text('kpiWinRate', stats.closedTrades ? (stats.winRate.toFixed(1) + '%') : '—');
+    ui.text('kpiWinRate', stats.winRate != null ? (stats.winRate.toFixed(1) + '%') : '—');
     ui.text('kpiWinSub', stats.wins + 'W · ' + stats.losses + 'L · ' + stats.breakevens + ' BE · ' + stats.missed + ' Missed');
 
     ui.text('kpiProfitFactor', stats.closedTrades ? (stats.profitFactor >= 99 ? '∞' : stats.profitFactor.toFixed(2)) : '—');
@@ -178,7 +178,7 @@
           return '<tr>' +
             '<td><strong>' + escapeHtml(s.setup) + '</strong></td>' +
             '<td class="num">' + s.wins + 'W / ' + s.losses + 'L' + (s.be ? (' / ' + s.be + 'B') : '') + '</td>' +
-            '<td class="num">' + s.winRate + '%<span class="bt-bar-track"><span class="bt-bar-fill" style="width:' + s.winRate + '%"></span></span></td>' +
+            '<td class="num">' + (s.winRate == null ? '—' : (s.winRate + '%<span class="bt-bar-track"><span class="bt-bar-fill" style="width:' + s.winRate + '%"></span></span>')) + '</td>' +
             '<td class="num ' + (s.totalR >= 0 ? 'is-pos' : 'is-neg') + '">' + (s.totalR >= 0 ? '+' : '') + s.totalR.toFixed(2) + 'R</td>' +
           '</tr>';
         }).join('');
@@ -195,7 +195,7 @@
           return '<tr>' +
             '<td><strong>' + escapeHtml(s.session) + '</strong></td>' +
             '<td class="num">' + s.wins + 'W / ' + s.losses + 'L</td>' +
-            '<td class="num">' + s.winRate + '%<span class="bt-bar-track"><span class="bt-bar-fill" style="width:' + s.winRate + '%"></span></span></td>' +
+            '<td class="num">' + (s.winRate == null ? '—' : (s.winRate + '%<span class="bt-bar-track"><span class="bt-bar-fill" style="width:' + s.winRate + '%"></span></span>')) + '</td>' +
             '<td class="num ' + (s.totalR >= 0 ? 'is-pos' : 'is-neg') + '">' + (s.totalR >= 0 ? '+' : '') + s.totalR.toFixed(2) + 'R</td>' +
           '</tr>';
         }).join('');

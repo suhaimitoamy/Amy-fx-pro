@@ -278,7 +278,7 @@
       perf.querySelector('article')?.remove();
       perf.insertAdjacentHTML('beforeend',`<article>${title('Ekuitas · USD')}
       ${s.closedTrades?`<svg class="rs-curve" viewBox="0 0 300 110"><polyline points="${points}"/></svg>`:'<p>Belum ada posisi selesai.</p>'}
-      <p>Win rate <b>${s.winRate??'—'}%</b></p><p>Drawdown maks. <b>${s.maxDrawdownR}R</b></p><p>Expectancy <b>${s.expectancyR??'—'}R</b></p>
+      <p>Win rate <b>${s.winRate==null?'—':s.winRate+'%'}</b></p><p>Drawdown maks. <b>${s.maxDrawdownR}R</b></p><p>Expectancy <b>${s.expectancyR??'—'}R</b></p>
       <a href="backtest-history.html">Analitik dan riwayat lengkap ›</a></article>`);
     }
     const more=panel('more','Lainnya',`${row('account','Modal dan sesi')}${row('performance','Performa')}

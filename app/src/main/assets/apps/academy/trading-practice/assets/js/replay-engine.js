@@ -188,7 +188,7 @@
   ReplayController.prototype.jumpToKillzone = async function (targetSession) {
     this.pause();
     if (!this.timeline.length) await this.loadTimeline();
-    var nextTs = core.findNextKillzoneCursor(this.timeline, this.cursor, targetSession);
+    var nextTs = core.findNextKillzoneCursor(this.activeTimeline(), this.cursor, targetSession);
     if (nextTs == null) return null;
     return this.seek(nextTs);
   };

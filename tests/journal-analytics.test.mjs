@@ -52,7 +52,7 @@ test('analyze aggregates imported entries with lowercase/uppercase result fields
   assert.equal(report.closed, 4);
   assert.equal(report.wins, 2);
   assert.equal(report.losses, 1);
-  assert.equal(report.winRate, 50); // 2 wins / 4 closed = 50%
+  assert.equal(report.winRate, 66.67); // 2 wins / 3 decisive trades; BE retained but excluded
   assert.equal(report.bySetup.TurtleSoup.total, 2);
   assert.equal(report.bySetup.TurtleSoup.win, 1);
   assert.equal(report.bySetup.TurtleSoup.loss, 1);
