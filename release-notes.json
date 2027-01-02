@@ -1,4 +1,10 @@
 {
+  "2.0.0-pro.560": [
+    "Chart dan Candle Replay: katalog 66 indikator bawaan dengan daftar centang, pencarian, kategori, pengaturan, editor Pine, dan pilihan pulihkan kode asli.",
+    "Pilihan indikator tersimpan, salinan lama yang identik dipindahkan ke katalog tanpa kehilangan pengaturan aktif; script pribadi tetap tersedia. Mode Blind menyembunyikan hasil indikator.",
+    "Candle Replay: perbaikan penyimpanan dan penyegaran posisi 1-Klik, perhitungan spread SELL, win rate yang konsisten, serta loncat Killzone yang tepat.",
+    "Alarm harga: pesan BSL/SSL dan Asia menunjukkan level tersentuh, bukan konfirmasi sweep."
+  ],
   "2.0.0-pro.559": [
     "Academy: penjelasan CISD dan hubungan dengan Order Block diperjelas; label FVG dan area pada ilustrasi diperbaiki, serta gambar soal Level 1 dilengkapi.",
     "Chart Mapping dan Candle Replay: sweep hanya dicatat jika candle menembus level dan ditutup kembali di sisi asal. Close tepat pada level dianggap sentuhan.",
