@@ -1,0 +1,5 @@
+Package {
+    name: "amy_numeric"
+    version: "0.1.0"
+    ffi: Ffi { symbols: ["atr_series","ema_series","vwap_series","bollinger_series","ohlc_valid","ohlc_valid_mask","aggregate_ohlc","nextgen_metrics","nextgen_pivots"] }
+}

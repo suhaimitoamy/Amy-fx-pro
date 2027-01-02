@@ -69,7 +69,10 @@
     var low = finite(isArray ? input[3] : input.low);
     var close = finite(isArray ? input[4] : input.close);
     if (![time, open, high, low, close].every(Number.isFinite)) return null;
-    if (high < low || high < Math.max(open, close) || low > Math.min(open, close)) return null;
+    var numeric=root.AmyBloodNumeric, blood=numeric?.geometry(open,high,low,close,false);
+    var valid=numeric?.use(blood)?blood:!(high < low || high < Math.max(open, close) || low > Math.min(open, close));
+    numeric?.verify('ohlc_valid',blood,valid);
+    if (!valid) return null;
     var result = { time: time, open: open, high: high, low: low, close: close };
     if (cisdIneligible(input)) result.cisdIneligible = true;
     var volume = finite(isArray ? input[5] : input.volume);
@@ -280,6 +283,10 @@
     var isD1 = String(targetTimeframe || '').toUpperCase() === 'D1';
     var useNyDst = isD1 && options.nyCloseDst === true;
     var offset = isD1 ? 17 * 3600 : 0;
+    var numeric=root.AmyBloodNumeric;
+    var bucketFor=function(time){return useNyDst?nyTradingDayBucket(time):(Math.floor((time-offset)/targetSeconds)*targetSeconds+offset);};
+    var blood=numeric?.aggregate(normalized,bucketFor,cisdIneligible);
+    if(numeric?.use(blood))return blood;
     for (var i = 0; i < normalized.length; i += 1) {
       var candle = normalized[i];
       var bucket = useNyDst
@@ -310,7 +317,7 @@
       }
     }
     if (current) output.push(current);
-    return output;
+    return numeric?.verify('aggregate_ohlc',blood,output)??output;
   }
 
   function visibleCandles(items, cursor, timeframe, sourceTimeframe, options) {

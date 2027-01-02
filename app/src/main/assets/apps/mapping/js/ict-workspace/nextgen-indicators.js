@@ -174,9 +174,11 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
 
   // Per-bar rolling ATR(14) & body moving average for displacement / thickness filters
   const bodies = closedCandles.map(c => Math.abs(c.close - c.open));
-  const meanBodies = [];
-  const barAtrs = [];
-  for (let i = 0; i < closedCandles.length; i++) {
+  const numeric=globalThis.AmyBloodNumeric;
+  const bloodMetrics=numeric?.nextgenMetrics(closedCandles);
+  const meanBodies = numeric?.use(bloodMetrics)?bloodMetrics.meanBodies:[];
+  const barAtrs = numeric?.use(bloodMetrics)?bloodMetrics.barAtrs:[];
+  if(!numeric?.use(bloodMetrics)) for (let i = 0; i < closedCandles.length; i++) {
     const c = closedCandles[i];
     const prevC = i > 0 ? closedCandles[i - 1] : null;
     const tr = prevC ? Math.max(c.high - c.low, Math.abs(c.high - prevC.close), Math.abs(c.low - prevC.close)) : (c.high - c.low);
@@ -191,6 +193,9 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
     }
   }
 
+  numeric?.verify('nextgen_metrics',bloodMetrics,{barAtrs,meanBodies});
+  const bloodPivots=numeric?.nextgenPivots(closedCandles,swingLen);
+  const jsPivots=new Array(closedCandles.length).fill(0);
   const isContiguousPair = (a, b) => {
     if (!a || !b) return false;
     const dt = b.time - a.time;
@@ -217,7 +222,10 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
       let isPh = true;
       let isPl = true;
 
-      for (let j = k - swingLen; j <= k + swingLen; j++) {
+      if(numeric?.use(bloodPivots)){
+        isPh=Boolean(bloodPivots[i]&1);
+        isPl=Boolean(bloodPivots[i]&2);
+      } else for (let j = k - swingLen; j <= k + swingLen; j++) {
         if (j === k) continue;
         const other = closedCandles[j];
         if (j < k) {
@@ -229,6 +237,7 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
         }
       }
 
+      jsPivots[i]=(isPh?1:0)|(isPl?2:0);
       if (isPh) {
         lastHigh = target.high;
         lastHighTime = target.time;
@@ -782,6 +791,7 @@ export function calculateNextGenIndicators(candles = [], options = {}) {
     ? (structuralRangeHigh + structuralRangeLow) / 2
     : pdEq;
 
+  numeric?.verify('nextgen_pivots',bloodPivots,jsPivots);
   const atr14 = barAtrs.at(-1) || 5.0;
 
   // Batas Ekspansi ala AMY ICT V6.1

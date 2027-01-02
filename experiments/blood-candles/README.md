@@ -67,3 +67,42 @@ Committed binary: 4599 bytes; SHA-256 `13bfa348cc1d9d011df638f16eb89803c068ca146
 One local browser session; initial lazy WASM load 1245.7 ms including fetch/scheduling on this cloud. This is not a measurement of FPS, whole app, startup across devices, or physical Android. Blood improves median against existing JS but not against equivalent batch JS; p95 was lower in this sample. Do not infer an app-wide speedup.
 
 Reproduce: serve `app/src/main/assets` on localhost, then run `python experiments/blood-candles/browser-pivot-test.py /path/to/fixture.json /path/to/chromium http://127.0.0.1:8871` with Playwright installed and fixture shape `{M5:[{time,open,high,low,close}],M15:[...],H1:[...],now: seconds}`. This is an offline historical test, not live trading. No raw candle data, screenshots, official release or device build committed.
+
+## Expanded migration (third experiment)
+
+Blood now executes the following numerical code paths in the experimental branch:
+
+- Mapping: batch OHLC geometry, H4 OHLC grouping, adaptive ATR.
+- Mapping/Replay visuals: NextGen ATR + five-bar body average, asymmetric confirmed swing detection. Existing tie rules and all zone/lifecycle decisions remain JS.
+- Replay: OHLC geometry, timeframe aggregation including partial buckets/volume/CISD flags, EMA, intraday VWAP and Bollinger Bands. JS determines bucket boundaries (including DST-aware D1) and cursor. The native output is not used when validation rejects input or the WASM module is unavailable.
+- Earlier Chart strict pivot WASM remains as a separate module.
+
+The six Work-prioritized operations plus two NextGen operations share one 9,208-byte WASM file (SHA-256 a6300d4fd13264782b5fa92dc1492b3d753bb81b5e682676782f59b6e08fbea8), loaded by the same classic adapter in Mapping and Replay (one instance per page). `window.AmyBloodNumeric.status()` shows per-kernel counters. `?blood=1` (default on this branch) selects WASM, `?blood=js` uses original JS, and `?blood=verify` runs both, checks parity and returns the JS reference. Bounded input (200k rows) and numeric compatibility checks preserve fallback. UI, network, storage, calendar, timezone policy, order execution and trading decisions, Pine runtime and isolated indicator worker, and native Android shell are left as existing JS/Kotlin. No full rewrite, no production release.
+
+Build:
+```
+cd experiments/blood-candles/numeric
+blood check
+blood lint
+blood build amy_numeric --release --target wasm32-unknown-unknown --emit cdylib -o ../../../app/src/main/assets/apps/shared/blood-numeric.wasm
+```
+
+68 regression tests passed (including two targeted fixes from Work: sparse input fallback and bounded wait even if fetch hangs) across the new numerical tests, Chart engine, adaptive playbook and Replay. Browser (Chromium 156; local app) in verify and default Blood modes: Mapping 300 historic bars, 9 canvases, real nextgen metrics/pivots, grouping and geometry calls; Replay packaged sample 4,320 M1 rows, 8 canvases, EMA/VWAP/BB enabled, M15→M5 and replay 81→82→81. No verification mismatches or page errors. Forced shared WASM HTTP 404: Replay loaded 81/288 and rendered normally through JS. Adaptive ATR's legacy route was not entered on context-only live Chart, so its native use and parity are established by direct tests only.
+
+Reproduce: `node --test tests/blood-numeric-migration.test.mjs tests/blood-chart-pivot.test.mjs tests/ict-workspace.test.mjs tests/adaptive-playbook-engine.test.mjs tests/replay-tv-upgrades.test.mjs tests/replay-pro-features.test.mjs`. Browser: serve assets; use previous fixture and `python experiments/blood-candles/browser-migration.py /path/to/fixture.json /path/to/chromium http://127.0.0.1:8872 verify` or mode `1`. No actual market order or remote deployment.
+
+Local Node end-to-end function medians/p95 (milliseconds; 30 measured per mode after 10 warmups; historical candles, exact complete output comparisons; transfer and object conversion included):
+
+| Function | JS p50/p95 | Blood p50/p95 |
+|---|---:|---:|
+| Adaptive ATR (2,400) | 0.112 / 0.254 | 0.779 / 1.910 |
+| Mapping geometry (2,400) | 0.427 / 1.432 | 1.050 / 2.086 |
+| Mapping H4 grouping (2,400) | 0.797 / 2.528 | 2.559 / 4.759 |
+| Replay geometry (2,400) | 0.549 / 1.538 | 0.520 / 1.579 |
+| Replay M15 aggregation (20,000) | 2.745 / 4.799 | 8.123 / 14.092 |
+| EMA (2,400) | 0.136 / 0.780 | 0.466 / 0.833 |
+| VWAP (2,400) | 0.147 / 0.410 | 0.613 / 2.649 |
+| Bollinger (2,400) | 0.350 / 1.497 | 0.398 / 2.123 |
+| full NextGen (300) | 1.284 / 3.999 | 1.552 / 2.858 |
+
+All 360 Blood runs (including 90 warmups), and matching JS runs, produced exact results. This is a CPU benchmark in the cloud, not whole-page startup, FPS or Android performance. Most migrated operations are not faster at these data sizes. The previously measured Chart pivot improvement against original JS stands independently. The purpose here is a working language experiment, so keep this branch isolated.

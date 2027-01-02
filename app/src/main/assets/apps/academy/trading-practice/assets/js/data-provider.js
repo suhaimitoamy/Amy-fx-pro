@@ -479,6 +479,7 @@
   async function sourceFor(symbol, timeframe, sourceId) {
     var targetSeconds = timeframeRank(timeframe);
     var source = await resolveSource(symbol, sourceId);
+    await root.AmyBloodNumeric?.wait();
     var sourceSeconds = timeframeRank(source.timeframe || 'M1');
     if (sourceSeconds > targetSeconds || targetSeconds % sourceSeconds !== 0) {
       throw new Error('Pack ' + (source.timeframe || 'M1') + ' tidak dapat dipakai untuk ' + timeframe + '.');

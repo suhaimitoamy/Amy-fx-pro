@@ -12,6 +12,8 @@
   function computeEMA(candles, period) {
     var len = Number(period);
     if (!Array.isArray(candles) || !candles.length || !Number.isFinite(len) || len < 1) return [];
+    var numeric=root.AmyBloodNumeric, blood=numeric?.ema(candles,len);
+    if(numeric?.use(blood))return blood;
     var k = 2 / (len + 1);
     var out = [];
     var sum = 0;
@@ -34,7 +36,7 @@
         out.push({ time: time, value: Math.round(ema * 10000) / 10000 });
       }
     }
-    return out;
+    return numeric?.verify('ema_series',blood,out)??out;
   }
 
   function computeBollingerBands(candles, period, multiplier) {
@@ -47,6 +49,8 @@
       return { upper: upper, middle: middle, lower: lower };
     }
 
+    var numeric=root.AmyBloodNumeric, blood=numeric?.bollinger(candles,len,mult);
+    if(numeric?.use(blood))return blood;
     var windowCloses = [];
     var sum = 0;
     for (var i = 0; i < candles.length; i += 1) {
@@ -75,11 +79,14 @@
         lower.push({ time: time, value: Math.round(l * 10000) / 10000 });
       }
     }
-    return { upper: upper, middle: middle, lower: lower };
+    var output={ upper: upper, middle: middle, lower: lower };
+    return numeric?.verify('bollinger_series',blood,output)??output;
   }
 
   function computeIntradayVWAP(candles) {
     if (!Array.isArray(candles) || !candles.length) return [];
+    var numeric=root.AmyBloodNumeric, blood=numeric?.vwap(candles);
+    if(numeric?.use(blood))return blood;
     var out = [];
     var currentDay = null;
     var cumPV = 0;
@@ -109,7 +116,7 @@
         out.push({ time: time, value: Math.round((cumPV / cumVol) * 10000) / 10000 });
       }
     }
-    return out;
+    return numeric?.verify('vwap_series',blood,out)??out;
   }
 
   function findNearestCandle(candles, targetTime) {

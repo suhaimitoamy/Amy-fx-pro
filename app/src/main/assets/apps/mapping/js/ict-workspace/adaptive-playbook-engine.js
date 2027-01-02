@@ -286,7 +286,8 @@ export function normalizeBars(rawBars = [], options = {}) {
   const nowSec = Number.isFinite(Number(nowMs)) && Number(nowMs) > 0
     ? Math.floor(Number(nowMs) / 1000)
     : NaN;
-  const out = [];
+  const numeric=globalThis.AmyBloodNumeric, tryBlood=numeric?.active();
+  let out = [];
   for (let i = 0; i < rawBars.length; i += 1) {
     const b = rawBars[i];
     if (!b) continue;
@@ -316,8 +317,17 @@ export function normalizeBars(rawBars = [], options = {}) {
     const h = Number(b.high ?? b.h);
     const l = Number(b.low ?? b.l);
     const c = Number(b.close ?? b.c);
-    if (Number.isFinite(t) && t > 0 && Number.isFinite(o) && Number.isFinite(h) && Number.isFinite(l) && Number.isFinite(c) && h >= Math.max(o,c) && l <= Math.min(o,c) && l > 0) {
+    if (Number.isFinite(t) && t > 0 && Number.isFinite(o) && Number.isFinite(h) && Number.isFinite(l) && Number.isFinite(c) && (tryBlood || (h>=Math.max(o,c)&&l<=Math.min(o,c)&&l>0))) {
       out.push({ t, o, h, l, c, ...(b.cisdIneligible?{cisdIneligible:true}:{}) });
+    }
+  }
+  if(tryBlood){
+    const mask=numeric.geometryMask(out,true);
+    if(numeric.use(mask))out=out.filter((_,i)=>mask[i]===1);
+    else{
+      const checks=out.map(({o,h,l,c})=>+(h>=Math.max(o,c)&&l<=Math.min(o,c)&&l>0));
+      numeric.verify('ohlc_valid_mask',mask,checks);
+      out=out.filter((_,i)=>checks[i]===1);
     }
   }
   out.sort((a, b) => a.t - b.t);
@@ -337,6 +347,10 @@ export function normalizeBars(rawBars = [], options = {}) {
 export function aggregateBarsByPeriod(bars = [], periodSec = 14400) {
   const clean = normalizeBars(bars);
   if (!clean.length) return [];
+  const numeric=globalThis.AmyBloodNumeric;
+  const result=numeric?.active()&&Number.isSafeInteger(periodSec)&&periodSec>0?numeric?.aggregate(clean.map(b=>({time:b.t,open:b.o,high:b.h,low:b.l,close:b.c,cisdIneligible:b.cisdIneligible})),t=>Math.floor(t/periodSec)*periodSec,b=>b.cisdIneligible):null;
+  const blood=result?.map(b=>({t:b.time,o:b.open,h:b.high,l:b.low,c:b.close,...(b.cisdIneligible?{cisdIneligible:true}:{})}));
+  if(numeric?.use(blood))return blood;
   const out = [];
   let cur = null;
   for (const b of clean) {
@@ -352,7 +366,7 @@ export function aggregateBarsByPeriod(bars = [], periodSec = 14400) {
     }
   }
   if (cur) out.push(cur);
-  return out;
+  return numeric?.verify('aggregate_ohlc',blood,out)??out;
 }
 
 function isSwingHigh(bars, center, left = 2, right = 2) {
@@ -380,6 +394,8 @@ function isSwingLow(bars, center, left = 2, right = 2) {
 }
 
 export function computeAtrSeries(bars = [], period = 14) {
+  const numeric=globalThis.AmyBloodNumeric, blood=numeric?.atr(bars,period);
+  if(numeric?.use(blood))return blood;
   const atr = new Array(bars.length).fill(0);
   let sum = 0;
   for (let i = 0; i < bars.length; i += 1) {
@@ -397,7 +413,7 @@ export function computeAtrSeries(bars = [], period = 14) {
       atr[i] = ((atr[i - 1] * (period - 1)) + tr) / period;
     }
   }
-  return atr;
+  return numeric?.verify('atr_series',blood,atr)??atr;
 }
 
 export function computeEfficiencyRatio(bars = [], idx = bars.length - 1, win = 20) {
