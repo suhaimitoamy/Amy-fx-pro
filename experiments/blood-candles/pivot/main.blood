@@ -1,0 +1,32 @@
+namespace amy_pivot
+
+@export("pivot_mask")
+pub fn pivot_mask(rows: [f64], duration: f64, mut out: [u8]) -> i32 {
+    if rows.len() % 3 != 0 || out.len() != rows.len()/3 { return -1 }
+    let n = out.len()
+    for i in 0..n {
+        out[i] = 0
+        if i < 4 { continue }
+        let left = i - 4
+        let mid = i - 2
+        let high = rows[mid*3+1]
+        let low = rows[mid*3+2]
+        let hi = true
+        let lo = true
+        let contiguous = true
+        for j in left..i+1 {
+            if j > left && rows[j*3]-rows[(j-1)*3] != duration { contiguous = false }
+            if j != mid {
+                if high <= rows[j*3+1] { hi = false }
+                if low >= rows[j*3+2] { lo = false }
+            }
+        }
+        if contiguous {
+            let mask: u8 = 0
+            if hi { mask += 1 }
+            if lo { mask += 2 }
+            out[i] = mask
+        }
+    }
+    0
+}

@@ -1,3 +1,4 @@
+import {pivotMask} from './blood-pivot.js';
 import {isGoldHoliday} from '../../../shared/market-time.js';
 // ICT-inspired operational model. Thresholds are explicit engineering choices,
 // not claims of an official ICT formula or historically proven profitability.
@@ -51,16 +52,18 @@ function atrAt(cs, i) {
     j ? Math.abs(cs[j].high-cs[j-1].close) : 0, j ? Math.abs(cs[j].low-cs[j-1].close) : 0);
   return total / MODEL.atr;
 }
-function pivots(cs, i, duration=3600) {
+function pivots(cs, i, duration=3600, mask=null) {
   const p = i-MODEL.pivot;
   if (p < MODEL.pivot) return [];
+  if(mask) return ['high','low'].filter((_,kind)=>mask[i]&(1<<kind))
+    .map(kind=>({kind,level:cs[p][kind],time:cs[p].time,confirmed:cs[i].time,used:false}));
   const window = cs.slice(p-MODEL.pivot, i+1);
   if (window.some((c,j)=>j && c.time-window[j-1].time!==duration)) return [];
   return ['high','low'].filter(kind => window.every((c,j) => j===MODEL.pivot ||
     (kind==='high' ? cs[p][kind]>c[kind] : cs[p][kind]<c[kind])))
     .map(kind => ({ kind, level: cs[p][kind], time: cs[p].time, confirmed: cs[i].time, used: false }));
 }
-export function structure(cs) {
+export function structure(cs, mask=null) {
   const levels = []; let direction='WAIT', lastBreak=null;
   for (let i=0; i<cs.length; i++) {
     const c=cs[i];
@@ -70,7 +73,7 @@ export function structure(cs) {
     if (high && c.close>high.level) { direction='BUY'; lastBreak={ ...high, brokenAt:c.time }; }
     if (low && c.close<low.level) { direction='SELL'; lastBreak={ ...low, brokenAt:c.time }; }
     for (const l of levels) if (l.kind==='high' ? c.close>l.level : c.close<l.level) l.used=true;
-    levels.push(...pivots(cs,i));
+    levels.push(...pivots(cs,i,3600,mask));
   }
   const high=levels.filter(x=>x.kind==='high').at(-1), low=levels.filter(x=>x.kind==='low').at(-1);
   return { direction, lastBreak, high:high?.level??null, low:low?.level??null,
@@ -115,13 +118,14 @@ export function analyze({ candles, context, tf='M15', now=Date.now()/1000, degra
     const htf=normalize(candles,'H1',now);
     const cs=htf.candles, latest=cs.at(-1);
     const fresh=!degraded && Boolean(latest) && now-(latest.time+duration)<=duration+120;
-    return { model:MODEL.id, tf:'H1', candles:cs, context:structure(cs), rejected:htf.rejected,
+    return { model:MODEL.id, tf:'H1', candles:cs, context:structure(cs,pivotMask(cs,3600)), rejected:htf.rejected,
       sourceTime:latest?.time??null, session:session(now), history:[], plan:null, signal:'WAIT',
       stage:'HTF_CONTEXT', reason:'Timeframe H1 menampilkan struktur HTF & level likuiditas mayor.', fresh, levels:[] };
   }
   const ltf=normalize(candles,tf,now), htf=normalize(context,'H1',now);
   const cs=ltf.candles, hs=htf.candles, latest=cs.at(-1);
-  const base={ model:MODEL.id, tf, candles:cs, context:structure(hs), rejected:ltf.rejected+htf.rejected,
+  const hMask=pivotMask(hs,3600), lMask=pivotMask(cs,duration);
+  const base={ model:MODEL.id, tf, candles:cs, context:structure(hs,hMask), rejected:ltf.rejected+htf.rejected,
     sourceTime:latest?.time??null, session:session(now), history:[], plan:null, signal:'WAIT', stage:'DATA',
     reason:'Menunggu setidaknya 40 candle entry dan 30 candle H1.', fresh:false, levels:[] };
   if (cs.length<40 || hs.length<30) return base;
@@ -130,7 +134,7 @@ export function analyze({ candles, context, tf='M15', now=Date.now()/1000, degra
   for (let i=0;i<cs.length;i++) {
     const c=cs[i], a=atrAt(cs,i);
     const closedContext=hs.filter(x=>x.time+3600<=c.time+duration);
-    if (closedContext.length!==previousContextCount) { bias=structure(closedContext); previousContextCount=closedContext.length; }
+    if (closedContext.length!==previousContextCount) { bias=structure(closedContext,hMask); previousContextCount=closedContext.length; }
     const contiguous=i===0 || c.time-cs[i-1].time===duration;
     if (!contiguous) {
       levels.length=0; sweep=null;
@@ -200,7 +204,7 @@ export function analyze({ candles, context, tf='M15', now=Date.now()/1000, degra
         reason='Sweep dan reclaim terkonfirmasi. Menunggu displacement yang menutup melewati swing lawan.';
       }
     }
-    levels.push(...pivots(cs,i,duration));
+    levels.push(...pivots(cs,i,duration,lMask));
   }
   const fresh=!degraded && now-(latest.time+duration)<=duration+120 && now-(hs.at(-1).time+3600)<=3720;
   const signal=fresh && plan?.status==='PENDING' && !['OUTSIDE','CLOSED'].includes(session(now)) ? plan.direction:'WAIT';

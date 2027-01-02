@@ -1,0 +1,5 @@
+Package {
+    name: "amy_pivot"
+    version: "0.1.0"
+    ffi: Ffi { symbols: ["pivot_mask"] }
+}

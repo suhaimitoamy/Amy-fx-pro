@@ -6,6 +6,7 @@ import {fourHours} from './live-structure.js';
 import {mountChartFullscreen} from './chart-fullscreen.js';
 import {loadCandles} from './data.js';
 import {normalize,analyze,timestamp} from './engine.js';
+import {initBloodPivot,bloodPivotStatus} from './blood-pivot.js';
 import {createPriceChart,DEFAULT_CHART_LAYERS} from './chart-view.js';
 import {mountDisplay,renderAmy,loadDisplay,isGoldMarketOpen} from './ict-presentation.js';
 import {mountEconomicEventBanner} from './economic-countdown.js';
@@ -628,5 +629,7 @@ import('./details-persistence.js')
   .then(mod=>mod?.initDetailsPersistence?.())
   .catch(()=>{});
 draw();refresh();
+void initBloodPivot().then(ready=>{if(ready)draw();});
+window.amyBloodPivotStatus=bloodPivotStatus;
 
 
