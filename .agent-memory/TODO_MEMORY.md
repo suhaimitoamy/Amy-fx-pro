@@ -1,5 +1,13 @@
 # TODO Memory
 
+## Chart · Pro.562
+
+Tunggu keberhasilan CI APK dan kecocokan manifest setelah publikasi resmi. Periksa di WebView fisik, PWA terpasang, alarm, gesture dan tick nyata. Rencana UX lanjutan ada di docs/CHART_UX_PRO562.md.
+
+## Eksperimen lokal Lightweight Charts 5.4.0 · Pro.561
+
+Sebelum memutuskan migrasi, cek WebView Android, iOS/PWA terpasang termasuk upgrade cache v4, gesture, tick dan alarm perangkat. Suite arsip Chart Analysis masih usang pada kedua versi.
+
 ## Verifikasi perangkat indikator · kandidat lokal dari 80a2048
 
 Uji di Android WebView multiproses dan iOS/PWA terpasang, termasuk cache offline, gesture chart, split dan restore Blind. Uji lokal Chromium memakai sampel XAUUSD Januari 2025 dan tick simulasi. Belum ada perubahan versi atau publikasi.

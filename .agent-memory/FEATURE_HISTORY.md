@@ -1,5 +1,9 @@
 # Feature History
 
+## Chart · Pro.562
+
+Chart dan Replay menerima akses cepat toolbar favorit dan objek, aksi per indikator di legenda, pembaca tabel serta RSI yang bisa diubah ukurannya. Katalog tetap 66. Uji browser juga tersedia dengan AMY_ANDROID_ASSETS=1.
+
 ## Legenda indikator Chart dan Replay · kandidat lokal dari 80a2048
 
 Legenda kiri atas menampilkan satu atau dua nama, status dan tombol daftar lengkap per pane. Blind hanya memperlihatkan jumlah indikator tersembunyi. Untuk regresi lokal, jalankan `npm run build:pwa` lalu `node tools/verify-indicator-mobile.cjs` dengan Playwright eksternal dan Chromium. Argumen `race` menjalankan khusus uji rewind dengan balasan worker tertunda.

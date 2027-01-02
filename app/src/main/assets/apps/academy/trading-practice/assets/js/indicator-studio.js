@@ -308,7 +308,87 @@
       intrabar:pine&&page==='Live'?v.ticks?.get(x.uid):undefined,
       history:v.history,sourceId:v.sourceId,base:v.base,cutoff:v.cutoff,nowMs:page==='Live'?Date.now():v.cutoff*1000};
   }
+  // A native oscillator shares time, never the price scale or drawing layer.
+  function removeRsi(v){
+    if(!v.rsi)return;
+    const {chart,series,observer,readout,track}=v.rsi;
+    v.rsi=null;
+    observer?.disconnect();
+    chart.unsubscribeCrosshairMove(track);
+    readout.remove();
+    chart.removeSeries(series);
+    v.surface.scheduleDrawingSync();
+  }
+  function syncRsi(c,v){
+    const item=layouts[pane(c)].find(t=>t.id==='RSI'&&t.panel&&active(t));
+    const result=item&&v.outputs.get(item.uid);
+    const chart=c.chart;
+    if(!result?.lines?.[0]||blind(c)||v.blocked||!chart?.panes){
+      removeRsi(v);
+      return;
+    }
+    if(v.rsi?.result===result)return;
+    const data=[];
+    result.lines[0].values.forEach((value,i)=>{
+      const time=result.snapshot[i+(result.start||0)]?.time;
+      if(Number.isFinite(value)&&Number.isFinite(time)&&time<=v.cutoff)data.push({time,value});
+    });
+    if(!data.length){removeRsi(v);return}
+    if(!v.rsi){
+      const primary=chart.panes()[0];
+      // Changing candle style removes and recreates the primary series.
+      primary.setPreserveEmptyPane(true);
+      const series=chart.addSeries(root.LightweightCharts.LineSeries,{
+        lineWidth:2,priceLineVisible:false,priceFormat:{type:'price',precision:2,minMove:.01},
+        autoscaleInfoProvider:()=>({priceRange:{minValue:0,maxValue:100}})
+      },1);
+      for(const price of [30,70])series.createPriceLine({price,color:'#8495aa',lineWidth:1,lineStyle:2,axisLabelVisible:false});
+      const secondary=chart.panes()[1];
+      const readout=create(c.container,'div',null,'amy-rsi-readout');
+      const track=event=>{
+        if(v.rsi?.series!==series||v.blocked||blind(c))return;
+        if(event)v.rsi.cursor=event.time;
+        const value=v.rsi.cursor==null?v.rsi.latest:event?event.seriesData?.get(series)?.value:
+          v.rsi.data.find(point=>point.time===v.rsi.cursor)?.value;
+        readout.textContent=item.label?'RSI '+item.param+' · '+(Number.isFinite(value)?value.toFixed(2):'—'):'';
+      };
+      chart.subscribeCrosshairMove(track);
+      const observer=new ResizeObserver(()=>{
+        if(v.rsi?.series!==series)return;
+        // Retain a dragged height on rewind, but keep each layout's proportions separate.
+        const height=c.container.clientHeight;
+        v.rsiSize={height,setting:item.height,actual:secondary.getHeight()};
+        readout.style.top=primary.getHeight()+'px';
+        readout.style.width=c.plotWidth()+'px';
+        c.scheduleDrawingSync();
+        c.onPaneResize?.();
+      });
+      v.rsi={chart,series,observer,secondary,readout,track};
+      requestAnimationFrame(()=>{
+        if(v.rsi?.series!==series)return;
+        const element=primary.getHTMLElement();
+        if(element)observer.observe(element);
+        c.scheduleDrawingSync();
+      });
+    }
+    const r=v.rsi;
+    r.latest=data.at(-1).value;
+    r.data=data;
+    r.track();
+    r.series.applyOptions({color:item.color+Math.round(item.alpha*2.55).toString(16).padStart(2,'0')});
+    r.series.setData(data);
+    if(r.height!==item.height){
+      r.height=item.height;
+      const size=v.rsiSize,h=c.container.clientHeight;
+      const saved=size?.setting===item.height&&size.height===h?size.actual:0;
+      r.secondary.setHeight(saved||Math.min(item.height,Math.max(40,Math.floor(h*.45))));
+    }
+    r.result=result;
+    r.uid=item.uid;
+  }
   function invalidate(v){
+    removeRsi(v);
+    if(v.tableSheet){v.tableSheet.remove();v.tableSheet=null}
     v.revision++;
     for(const key of v.items.keys())jobs.delete(key);
     v.items.clear();v.outputs.clear();v.ticks.clear();v.rows=[];
@@ -333,7 +413,7 @@
       const canvas=document.createElement('canvas');
       canvas.className='amy-indicator-canvas';
       c.container.insertBefore(canvas,c.overlay);
-      v={canvas,legend,items:new Map(),outputs:new Map(),ticks:new Map(),revision:0,rows:[]};
+      v={surface:c,canvas,legend,items:new Map(),outputs:new Map(),ticks:new Map(),revision:0,rows:[]};
       views.set(c,v);
     }
     const cutoff=page==='Live'?Infinity:c.drawingTimeBoundary;
@@ -351,7 +431,9 @@
     v.cutting=!!c.cutMode?.active;
     v.blocked=blocked;
     if(blocked){
-      if(blind(c)&&!v.wasBlind&&dialog.open&&pane(c)===chosen)msg('Indikator disembunyikan saat Blind.');
+      if(blind(c)&&!v.wasBlind&&dialog.open&&pane(c)===chosen){
+        home();msg('Indikator disembunyikan saat Blind.');
+      }
       v.wasBlind=blind(c);
       syncLegend(c,v,true);
       return;
@@ -386,7 +468,7 @@
     for(const x of list){
       if(!v.rows.length)break;
       const key=x.uid;
-      const config=JSON.stringify([x,getScript(x.script)?.revision]);
+      const config=JSON.stringify([{...x,showTables:undefined},getScript(x.script)?.revision]);
       let state=v.items.get(key);
       if(!state||state.config!==config){
         state={config};v.items.set(key,state);
@@ -426,9 +508,14 @@
         syncLegend(c,v,true);paint(c);
       });
     }
+    if(v.rsi&&!v.outputs.has(v.rsi.uid))removeRsi(v);
     if(!v.outputs.size)v.canvas.hidden=true;
     syncLegend(c,v,true);paint(c);
     drain();
+  }
+  // Large tables have their own readable view on mobile. Keep Pine output intact.
+  function showTable(item,table,width){
+    return item.showTables??(width>=480||table.rows<=5);
   }
   function paintPine(ctx,out,t,px,y,c,w,top,bottom,rows){
     const color=v=>t.override?t.color:/^#[\da-f]{6}([\da-f]{2})?$/i.test(v)?v:t.color;
@@ -509,6 +596,7 @@
           Number.isFinite(obj.y)?y(obj.y):null;
         text(obj.text,x,pos,obj.textcolor,obj.style==='label.style_none'?null:obj.color);
       }else if(obj.kind==='table'){
+        if(!showTable(t,obj,w))continue;
         const cells=Object.values(obj.cells);
         const cw=Math.min(130,w/obj.columns),rh=14,bw=cw*obj.columns,bh=rh*obj.rows;
         const left=obj.position?.endsWith('left')?0:obj.position?.endsWith('right')?w-bw:(w-bw)/2;
@@ -562,6 +650,7 @@
     v.raf=requestAnimationFrame(()=>{
       v.raf=null;
       syncLegend(c,v);
+      syncRsi(c,v);
       if(blind(c)||v.blocked||!v.outputs.size){v.canvas.hidden=true;return}
       v.canvas.hidden=false;
       const w=c.plotWidth(),h=c.plotHeight(),dpr=Math.min(2,devicePixelRatio||1);
@@ -572,7 +661,7 @@
       ctx.scale(dpr,dpr);ctx.font='10px system-ui';
       const price=a=>Number.isFinite(a)?c.series.priceToCoordinate(a):null;
       let bottom=h;
-      const list=layouts[pane(c)].filter(t=>v.outputs.has(t.uid));
+      const list=layouts[pane(c)].filter(t=>v.outputs.has(t.uid)&&t.uid!==v.rsi?.uid&&!(t.id==='RSI'&&v.outputs.get(t.uid).empty));
       const scale=Math.min(1,h*.56/Math.max(1,list.reduce((s,t)=>s+(t.panel?t.height:0),0)));
       for(const t of list.sort((a,b)=>Number(a.panel)-Number(b.panel))){
         const o=v.outputs.get(t.uid);
@@ -670,6 +759,7 @@
     if(state?.pending)return ['wait',o&&!o.error?'Memperbarui':'Menghitung'];
     if(state?.limited)return ['error','Batas hitung'];
     if(o?.error)return ['error',o.error.match(/Perlu (?:M|H)\d+/)?.[0]||'Gagal'];
+    if(o?.empty&&x.id==='RSI')return ['wait','Perlu '+(x.param+1)+' candle'];
     if(o?.empty)return ['wait','Menunggu pola'];
     return o?['ok','Aktif']:['wait','Menunggu data'];
   }
@@ -681,20 +771,21 @@
     return [status(v,x)[1],r?.note,...(r?.warnings||[])].filter(Boolean).join(' · ');
   }
   function syncLegend(c,v,changed=false){
-    const el=v.legend,list=layouts[pane(c)].filter(x=>active(x)&&x.id!=='ICT');
+    const el=v.legend,selected=layouts[pane(c)].filter(x=>x.enabled&&x.id!=='ICT');
+    const list=selected.filter(active);
     const hidden=blind(c);
     if(changed&&dialog.open&&pane(c)===chosen)for(const x of list){
       const label=document.getElementById('indicator-'+x.uid);
       if(label)label.textContent=describe(v,x);
     }
-    if(!list.length||c.cutMode?.active){el.hidden=true;return}
+    if(!selected.length||c.cutMode?.active){el.hidden=true;return}
     const width=c.plotWidth?.()||0,small=width<235;
     el.hidden=false;
     el.style.maxWidth=Math.max(0,Math.min(width-12,small?width-12:width*.63,310))+'px';
     const limit=small?1:2;
-    const summary=hidden?list.length+(small?' tersembunyi · Blind':' indikator disembunyikan · Blind'):'';
+    const summary=hidden?selected.length+(small?' tersembunyi · Blind':' indikator disembunyikan · Blind'):'';
     const names=hidden?[]:list.slice(0,limit).map(x=>[scriptName(x),...status(v,x)]);
-    const signature=JSON.stringify([summary,names,list.length]);
+    const signature=JSON.stringify([summary,names,selected.length]);
     if(v.legendKey===signature)return;
     v.legendKey=signature;
     if(hidden){
@@ -712,26 +803,67 @@
       row.setAttribute('aria-label',name+' · '+detail);
       if(!small&&kind!=='ok')create(row,'small',detail);
     }
-    const more=list.length-names.length;
+    const more=selected.length-names.length;
     const button=v.disclosure??=action(el,'',()=>{
       if(blind(c))return;
       chosen=pane(c);
       if(!dialog.isConnected)document.body.append(dialog);
-      reset('Indikator terpilih');
-      for(const x of layouts[chosen].filter(x=>active(x)&&x.id!=='ICT')){
-        const row=create(main,'div',null,'ai-summary');
-        const words=create(row,'div');
-        create(words,'strong',scriptName(x));
-        create(words,'small',describe(v,x)).id='indicator-'+x.uid;
-      }
-      action(foot,'Kelola indikator',()=>{onlySelected=false;categoryFilter=searchText='';home()});
+      selectedIndicators(c,v);
       if(!dialog.open)dialog.showModal();
     });
     button.textContent=more?'+'+more:'⌄';
     button.onpointerdown=button.onpointerup=e=>e.stopPropagation();
-    button.setAttribute('aria-label','Daftar '+list.length+' indikator · '+pane(c));
+    button.setAttribute('aria-label','Daftar '+selected.length+' indikator · '+pane(c));
+  }
+  function selectedIndicators(c,v){
+      reset('Indikator terpilih');
+      for(const x of layouts[chosen].filter(x=>x.enabled&&x.id!=='ICT')){
+        const row=create(main,'div',null,'ai-summary');
+        const words=create(row,'div');
+        create(words,'strong',scriptName(x));
+        create(words,'small',x.visible?describe(v,x):'Tersembunyi').id='indicator-'+x.uid;
+        const actions=create(row,'div',null,'ai-actions');
+        action(actions,x.visible?'Sembunyikan':'Tampilkan',()=>{
+          x.visible=!x.visible;refresh();selectedIndicators(c,v);
+        });
+        action(actions,'Atur',()=>{
+          if(isDefault(x.script))return settings(defaults.get(x.script));
+          reset('Pengaturan indikator');card(x,true);
+          action(foot,'Kembali',()=>selectedIndicators(c,v));
+        });
+        action(actions,'Lepas',()=>{
+          x.enabled=false;refresh();selectedIndicators(c,v);
+        });
+        const tables=v.outputs.get(x.uid)?.objects?.filter(o=>o.kind==='table');
+        if(tables?.length&&!v.blocked&&!blind(c)){
+          const shown=tables.some(t=>showTable(x,t,c.plotWidth()));
+          action(actions,shown?'Sembunyikan tabel':'Tabel di chart',()=>{
+            x.showTables=!shown;
+            if(db&&!storageError)persist(page,layouts).catch(e=>msg(e.message));
+            paint(c);selectedIndicators(c,v);
+          });
+          action(actions,'Baca tabel',()=>{
+            if(v.blocked||blind(c))return;
+            reset(scriptName(x));
+            const wrap=v.tableSheet=create(main,'div',null,'ai-tables');
+            for(const t of v.outputs.get(x.uid)?.objects||[]){
+              if(t.kind!=='table')continue;
+              const table=create(wrap,'table');
+              const rows=new Map();
+              for(const cell of Object.values(t.cells).sort((a,b)=>a.y-b.y||a.x-b.x)){
+                if(!rows.has(cell.y))rows.set(cell.y,create(table,'tr'));
+                create(rows.get(cell.y),'td',String(cell.text??''));
+              }
+            }
+            action(foot,'Kembali',()=>selectedIndicators(c,v));
+          });
+        }
+      }
+      if(!main.children.length)create(main,'p','Belum ada indikator terpilih.');
+      action(foot,'Kelola indikator',()=>{onlySelected=false;categoryFilter=searchText='';home()});
   }
   function reset(label){
+    for(const v of views.values())v.tableSheet=null;
     dialogRevision++;
     main.replaceChildren();title.textContent=label+' · '+page+' / '+chosen;
     foot.replaceChildren(notice);msg(storageError);main.scrollTop=0;
@@ -817,7 +949,8 @@
       if(x.id==='Order Flow')field('Lebar bin harga','bin','number',.001,undefined,.001);
       field('Warna','color','color');field('Opasitas','alpha','range',5,100);
       if(['RSI','Volume','custom'].includes(x.id)){
-        field('Panel bawah','panel','checkbox');field('Tinggi panel','height','number',35,300);
+        if(x.id!=='RSI')field('Panel bawah','panel','checkbox');
+        field('Tinggi panel','height','number',35,300);
       }
       if(!settings)action(row,'Duplikat',()=>{set.push({...x,uid:uuid()});refresh();home()});
       if(!settings)action(row,'Naik',()=>{const i=set.indexOf(x);if(i>0)set.splice(i-1,0,...set.splice(i,1));refresh();home()});
@@ -931,11 +1064,27 @@
     create(sel,'option','Semua kategori').value='';
     for(const c of [...new Set([...defaults.values()].map(x=>x.category))])create(sel,'option',c).value=c;
     sel.value=categoryFilter;sel.onchange=()=>{categoryFilter=sel.value;drawList()};
+    const oscillator=create(main,'div',null,'ai-oscillator');
     const list=create(main,'div',null,'ai-checklist');
     function drawList(){
       list.replaceChildren();
       all.setAttribute('aria-pressed',String(!onlySelected));selected.setAttribute('aria-pressed',String(onlySelected));
-      selected.textContent='Terpilih ('+layouts[chosen].filter(t=>isDefault(t.script)&&active(t)).length+')';
+      const rsi=layouts[chosen].find(t=>t.id==='RSI');
+      selected.textContent='Terpilih ('+layouts[chosen].filter(t=>(isDefault(t.script)||t.id==='RSI')&&active(t)).length+')';
+      oscillator.replaceChildren();
+      oscillator.hidden=!!categoryFilter||onlySelected&&!rsi?.enabled||!'rsi relative strength index'.includes(searchText.toLowerCase().trim());
+      if(!oscillator.hidden){
+        const row=create(oscillator,'div',null,'ai-choice');
+        const toggle=action(row,(rsi&&active(rsi)?'✓ ':'+ ')+'RSI · Panel bawah',()=>{
+          const x=rsi||instance('RSI');
+          if(!rsi){x.height=132;x.color='#9170df';layouts[chosen].push(x)}
+          x.panel=true;
+          x.enabled=x.visible=!(rsi&&active(rsi));
+          refresh();drawList();
+        });
+        toggle.setAttribute('aria-pressed',String(!!rsi&&active(rsi)));
+        if(rsi?.enabled)action(row,'Atur',()=>{reset('Pengaturan RSI');card(rsi,true);action(foot,'Kembali',home)});
+      }
       let group='';
       for(const item of [...defaults.values()].sort((a,b)=>a.category.localeCompare(b.category)||a.name.localeCompare(b.name))){
         const x=inLayout(item.uid);const checked=!!x&&active(x);
@@ -952,7 +1101,7 @@
         input.onchange=()=>{const t=ensureDefault(item);t.enabled=t.visible=input.checked;refresh();drawList()};
         const gear=action(row,'⚙',()=>settings(item));gear.setAttribute('aria-label','Pengaturan '+sc.name);
       }
-      if(!list.children.length)create(list,'p',catalogError||'Tidak ada indikator yang cocok.');
+      if(oscillator.hidden&&!list.children.length)create(list,'p',catalogError||'Tidak ada indikator yang cocok.');
     }
     search.oninput=()=>{searchText=search.value;drawList()};drawList();
     if(catalogError)action(main,'Coba muat katalog',async()=>{try{await loadCatalog();home()}catch(e){msg(e.message)}});

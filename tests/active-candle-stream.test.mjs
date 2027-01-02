@@ -12,7 +12,7 @@ test('chart-view updateActiveCandle tracks live price ticks into forming bar and
   const setDatas = [];
   const chart = {
     applyOptions() {},
-    addCandlestickSeries: () => ({
+    addSeries: () => ({
       setData: v => setDatas.push(v),
       update: v => updates.push({ ...v }),
       createPriceLine: () => ({}),
@@ -107,7 +107,7 @@ test('chart-view updateActiveCandle suppresses active candle synthesis during we
   const updates = [];
   const chart = {
     applyOptions() {},
-    addCandlestickSeries: () => ({
+    addSeries: () => ({
       setData() {},
       update: v => updates.push({ ...v }),
       createPriceLine: () => ({}),
@@ -148,7 +148,7 @@ test('chart-view updateActiveCandle suppresses active candle synthesis during we
 
 test('chart-view rejects live samples in the Christmas closure and accepts the next open session', () => {
   const updates=[];
-  const chart={applyOptions(){},addCandlestickSeries:()=>({setData(){},update:v=>updates.push({...v}),createPriceLine:()=>({}),removePriceLine(){}}),timeScale:()=>({fitContent(){}}),priceScale:()=>({applyOptions(){}}),remove(){}};
+  const chart={applyOptions(){},addSeries:()=>({setData(){},update:v=>updates.push({...v}),createPriceLine:()=>({}),removePriceLine(){}}),timeScale:()=>({fitContent(){}}),priceScale:()=>({applyOptions(){}}),remove(){}};
   const context={isGoldHoliday,window:{LightweightCharts:{createChart:()=>chart},addEventListener(){},removeEventListener(){}},document:{documentElement:{dataset:{}}},createIctCanvas:()=>({update(){},invalidate(){},destroy(){}}),nextLiveBar:(prev,price,stamp,period,last,seed)=>nextLiveBar(prev,price,stamp,period,last,seed,stamp),Date};
   vm.runInNewContext(read('apps/mapping/js/ict-workspace/chart-view.js').replace(/^import .*;\n/gm,'').replace(/export function/g,'function').replace(/export const/g,'const'),context);
   const view=context.createPriceChart({});

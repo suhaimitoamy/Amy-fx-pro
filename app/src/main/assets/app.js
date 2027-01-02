@@ -2327,6 +2327,9 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="lux-limit"><svg class="lux-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6ZM8 12l3 3 5-6"/></svg><div id="lux-guard"></div></div>
           </div>
           <button type="button" class="lux-version" data-profile-action="version" aria-label="Periksa pembaruan aplikasi">Amy FX Pro · ${escapeHtml(window.AmyFXAppVersion?.name || '')}</button>
+          <small style="text-align:center;color:var(--lg-muted)">TradingView Lightweight Charts™<br>
+            Copyright (с) 2025 TradingView, Inc. <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer" style="color:inherit">https://www.tradingview.com/</a>
+          </small>
         </div>
       </div>
     `;

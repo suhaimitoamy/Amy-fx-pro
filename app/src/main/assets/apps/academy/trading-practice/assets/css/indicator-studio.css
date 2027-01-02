@@ -73,3 +73,32 @@ button.amy-indicator-open{min-height:44px;background:var(--lg-faint,#1a1f2b);col
 body:has(#rsReadout:not([hidden]),#chart-ohlc-hud:not([hidden]):not(:empty),.rs-tools:not([hidden])) .amy-indicator-legend{visibility:hidden}
 .amy-indicators .ai-summary{padding:9px 2px;border-bottom:1px solid #344c66;overflow-wrap:anywhere}
 .amy-indicators .ai-summary small{display:block;margin-top:3px}
+
+/* Chart controls stay in the sheet so long names never steal pan gestures. */
+dialog.amy-indicators :is(input,textarea,select,button){
+  color:var(--lg-ink,var(--ink,#eef4fc))!important;
+  background-color:var(--lg-pane,var(--panel,#19212f))!important;
+}
+html[data-amyfx-theme=light] dialog.amy-indicators :is(input,textarea,select,button){
+  color:#162538!important;background-color:#f4f6fa!important;border-color:#cbd5df;
+}
+dialog.amy-indicators :is(button[aria-pressed=true],footer button:last-child){
+  color:var(--lg-accent,#f2cc93)!important;border-color:currentColor!important
+}
+html[data-amyfx-theme=light] dialog.amy-indicators :is(button[aria-pressed=true],footer button:last-child){color:#805114!important}
+dialog.amy-indicators .ai-actions{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+dialog.amy-indicators .ai-oscillator .ai-choice button:first-child{flex:1;text-align:left;font-weight:600}
+dialog.amy-indicators .ai-tables table{width:100%;border-collapse:collapse;margin-bottom:14px;font-variant-numeric:tabular-nums}
+dialog.amy-indicators .ai-tables td{padding:7px 4px;overflow-wrap:anywhere;border-bottom:1px solid var(--lg-line,#637288)}
+dialog.amy-indicators .ai-tables td:first-child{font-weight:600}
+
+.amy-rsi-readout{
+  position:absolute;left:0;pointer-events:none;z-index:6;border-top:1px solid #8393aa;
+  padding:5px 7px;box-sizing:border-box;color:var(--ink,#eaf2ff);font:600 11px/15px system-ui;
+}
+.amy-rsi-readout:not([style]){visibility:hidden}
+.amy-rsi-readout::before{
+  content:"";position:absolute;top:-3px;left:calc(50% - 16px);width:32px;height:5px;
+  border-radius:6px;background:#8393aa;
+}
+html[data-amyfx-theme=light] dialog.amy-indicators .ai-card label{color:#465267!important}

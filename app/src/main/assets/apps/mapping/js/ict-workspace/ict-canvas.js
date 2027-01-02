@@ -54,7 +54,7 @@ export function createIctCanvas(element, chart, series) {
     const fullscreen = Boolean(element.closest('#gold-chart-workspace.is-fullscreen'));
     const fontSize = fullscreen ? 13 : 10;
     const plotRight = Math.max(0, w - chart.priceScale('right').width());
-    const plotBottom = Math.max(0, h - chart.timeScale().height());
+    const plotBottom = chart.paneSize?.(0)?.height || Math.max(0, h - chart.timeScale().height());
 
     const key = getCandlesFingerprint(tf, candles);
     if (key !== visualKey || !indicators) {

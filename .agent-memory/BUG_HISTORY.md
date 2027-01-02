@@ -1,5 +1,13 @@
 # Bug History
 
+## Chart · Pro.562
+
+Tabel Pine besar saling menutup pada plot HP. Tampilkan lewat Baca tabel dan izinkan tampilan langsung. Jangan menggambar latar panel RSI kosong pada histori pendek. Saat Blind aktif, pertahankan pilihan katalog, hapus seri RSI dan hasil tabel.
+
+## Eksperimen lokal Lightweight Charts 5.4.0 · Pro.561
+
+Pemeriksaan path aset Mapping membaca query versi sebagai bagian nama berkas. Tes kini memeriksa path tanpa query. Tes arsip legacy-practice terpisah mengacu ke tests/app dan Chart Analysis lama pada kedua build. Rincian ada di docs/CHART_LWC54_PRO561.md.
+
 ## Indikator Chart dan Replay · kandidat lokal dari 80a2048
 
 Pengosongan semua hasil pada setiap tick atau langkah Replay membuat canvas hilang saat worker tertinggal. Lima skrip M15 juga gagal membaca M5. Kini hasil lama terikat ke data saat dihitung, dan pekerjaan berikutnya digabung per indikator. Uji balasan tertunda dari bar 288 setelah rewind ke bar 1 dan Manual → Blind → Manual menghasilkan nol gambar lama. Centang tetap tersimpan.

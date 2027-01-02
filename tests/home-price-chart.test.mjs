@@ -105,7 +105,7 @@ test('older provider data is refused; cold offline state has no fabricated price
 });
 test('shared chart renders actual candles and levels; teardown releases theme listener',()=>{
   const data=[],lines=[],removed=[];let fit=0,deleted=false;const events=new Map();
-  const chart={applyOptions(){},addCandlestickSeries:()=>({setData:v=>data.push(v),createPriceLine:v=>{lines.push(v);return v;},removePriceLine:v=>removed.push(v)}),timeScale:()=>({fitContent(){fit++;}}),remove(){deleted=true;}};
+  const chart={applyOptions(){},addSeries:()=>({setData:v=>data.push(v),createPriceLine:v=>{lines.push(v);return v;},removePriceLine:v=>removed.push(v)}),timeScale:()=>({fitContent(){fit++;}}),remove(){deleted=true;}};
   const context={isGoldHoliday,window:{LightweightCharts:{createChart:()=>chart},addEventListener:(n,f)=>events.set(n,f),removeEventListener:n=>events.delete(n)},document:{documentElement:{dataset:{amyfxTheme:'light'}}}};
   vm.runInNewContext(read('apps/mapping/js/ict-workspace/chart-view.js').replace(/^import .*;\n/gm,'').replace(/export function/g,'function').replace(/export const/g,'const'),context);
   const view=context.createPriceChart({}),candles=[{time:1,open:100,high:102,low:99,close:101}];

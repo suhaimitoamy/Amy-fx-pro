@@ -350,34 +350,34 @@
     var mode = String(style || 'candles').toLowerCase();
 
     if (mode === 'hollow') {
-      return this.chart.addCandlestickSeries({
+      return this.chart.addSeries(root.LightweightCharts.CandlestickSeries, {
         upColor: bg, downColor: down, borderVisible: true,
         borderUpColor: up, borderDownColor: down,
         wickUpColor: up, wickDownColor: down,
         lastValueVisible: true, priceLineVisible: true, priceFormat: pf
       });
     }
-    if (mode === 'bars' && typeof this.chart.addBarSeries === 'function') {
-      return this.chart.addBarSeries({
+    if (mode === 'bars') {
+      return this.chart.addSeries(root.LightweightCharts.BarSeries, {
         upColor: up, downColor: down, thinBars: false,
         lastValueVisible: true, priceLineVisible: true, priceFormat: pf
       });
     }
-    if (mode === 'line' && typeof this.chart.addLineSeries === 'function') {
-      return this.chart.addLineSeries({
+    if (mode === 'line') {
+      return this.chart.addSeries(root.LightweightCharts.LineSeries, {
         color: isLight ? '#b45309' : '#facc15', lineWidth: 2,
         lastValueVisible: true, priceLineVisible: true, priceFormat: pf
       });
     }
-    if (mode === 'area' && typeof this.chart.addAreaSeries === 'function') {
-      return this.chart.addAreaSeries({
+    if (mode === 'area') {
+      return this.chart.addSeries(root.LightweightCharts.AreaSeries, {
         lineColor: isLight ? '#0d9488' : '#2dd4bf',
         topColor: isLight ? 'rgba(13, 148, 136, 0.28)' : 'rgba(45, 212, 191, 0.26)',
         bottomColor: isLight ? 'rgba(13, 148, 136, 0.02)' : 'rgba(45, 212, 191, 0.02)',
         lineWidth: 2, lastValueVisible: true, priceLineVisible: true, priceFormat: pf
       });
     }
-    return this.chart.addCandlestickSeries({
+    return this.chart.addSeries(root.LightweightCharts.CandlestickSeries, {
       upColor: up, downColor: down, borderVisible: false,
       wickUpColor: up, wickDownColor: down,
       lastValueVisible: true, priceLineVisible: true, priceFormat: pf
@@ -481,7 +481,7 @@
     var modes = root.LightweightCharts && root.LightweightCharts.PriceScaleMode;
     if (!modes || !this.chart) return;
     var lwMode = normalized === 'log' ? modes.Logarithmic : (normalized === 'percent' ? modes.Percentage : modes.Normal);
-    this.chart.applyOptions({ rightPriceScale: { mode: lwMode } });
+    this.series.priceScale().applyOptions({ mode: lwMode });
     this.scheduleDrawingSync();
   };
 
@@ -603,7 +603,7 @@
       }
       if (!self.indicatorSeries[key]) {
         var meta = INDICATOR_META[key];
-        self.indicatorSeries[key] = self.chart.addLineSeries({
+        self.indicatorSeries[key] = self.chart.addSeries(root.LightweightCharts.LineSeries, {
           color: meta.color,
           lineWidth: meta.width,
           lineStyle: meta.style,
@@ -787,6 +787,8 @@
   };
 
   CandleChart.prototype.plotHeight = function () {
+    const panes=this.chart.panes?.();
+    if(panes?.length>1&&panes[0].getHeight()>0)return panes[0].getHeight();
     var height = this.container.clientHeight || Number(this.options.height || 520);
     var axisHeight = this.options.blind ? 0 : Number(this.chart.timeScale().height()) || 26;
     return Math.max(1, height - axisHeight);
@@ -2642,6 +2644,7 @@
   };
 
   CandleChart.prototype.handleClick = function (parameter) {
+    if(parameter?.paneIndex>0)return;
     if (this.options.studio && parameter && parameter.point && (!this.activeTool || this.activeTool==='select') &&
         !(this.cutMode && this.cutMode.active) && !this.options.waitingTap()) {
       var hit=this.findDrawingAt(parameter.point.x,parameter.point.y);

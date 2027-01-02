@@ -1,4 +1,9 @@
 {
+  "2.0.0-pro.562": [
+    "Chart dan Replay memakai Lightweight Charts 5.4.0. Cari RSI di Indikator untuk membuka panel bawah. Geser batas panel untuk mengubah tinggi dan tekan lama candle untuk membaca nilai RSI.",
+    "Ketuk tombol di samping nama indikator untuk menyembunyikan, mengatur, atau melepasnya. Di layar sempit, tabel besar tersedia lewat Baca tabel dan bisa ditampilkan kembali di chart.",
+    "Toolbar favorit dan Daftar objek kini ada di bawah pencarian alat gambar. Mode Blind juga menyembunyikan panel RSI."
+  ],
   "2.0.0-pro.561": [
     "Chart dan Replay menampilkan nama dan status indikator di kiri atas setiap panel. Ketuk tombol di samping nama untuk melihat daftar lengkap.",
     "Indikator tetap terlihat saat harga bergerak atau Replay dipercepat. Saat mundur, hasil dari candle berikutnya dibuang. Mode Blind hanya menampilkan jumlah indikator tersembunyi.",

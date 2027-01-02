@@ -89,7 +89,7 @@ test('production page has one market context authority, complete local assets an
  const scripts=[...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map(x=>x[1]);
  assert.equal(scripts.filter(s=>s.includes('ict-workspace/app.js')).length,1);
  for(const old of ['js/main.js','mapping-v2.js','entry-watch-runtime','scalper-entry-watch','blueprint-v1.js','mapping-runtime-repair'])assert.ok(!scripts.some(s=>s.includes(old)));
- for(const m of html.matchAll(/(?:src|href)="([^"]+)"/g))if(!/^https?:|#/.test(m[1]))assert.ok(existsSync(resolve(root,m[1])),m[1]);
+ for(const m of html.matchAll(/(?:src|href)="([^"]+)"/g))if(!/^https?:|#/.test(m[1]))assert.ok(existsSync(resolve(root,m[1].split('?')[0])),m[1]);
  assert.doesNotMatch(html,/data-workspace-tab|role="tabpanel"/);
  assert.match(html,/aria-label="Kembali ke beranda"/);assert.match(html,/role="alert"/);
  assert.match(app,/id!==generation/);assert.match(app,/controller\?\.abort/);

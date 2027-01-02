@@ -3,6 +3,7 @@
   var ui = window.AmyPracticeUI;
   var session = window.AmyGuidedSession;
   var chart = null;
+  var seriesMarkers = null;
   var bank = [];
   var exercises = [];
   var results = [];
@@ -133,7 +134,7 @@
         })
       : [];
     chart.setTradeLevels(activeLevels);
-    chart.series.setMarkers(showHints ? (q.markers || []) : []);
+    seriesMarkers.setMarkers(showHints ? (q.markers || []) : []);
     if (typeof chart.setStudyZone === 'function') {
       chart.setStudyZone(zone);
     }
@@ -411,7 +412,7 @@
         : 'Amati struktur candle dan level kunci pada chart, lalu pilih 1 dari 4 keputusan terbaik.'
     );
 
-    chart.series.setMarkers([]);
+    seriesMarkers.setMarkers([]);
     applyPriceAutoscale(q.candles, q.levels);
     chart.setCandles(q.candles, false);
     applyChartAnnotations(q, false);
@@ -556,6 +557,7 @@
         }
       });
 
+      seriesMarkers = window.LightweightCharts.createSeriesMarkers(chart.series, []);
       var response = await fetch('assets/data/guided-exercises.json', { cache: 'no-store' });
       if (!response.ok) throw new Error('Bank soal gagal dimuat. Buka ulang latihan.');
       var data = await response.json();
@@ -727,6 +729,7 @@
     window.addEventListener('pagehide', function () {
       clearAfterTimer();
       if (isFullscreen) window.AmyScrollGuard?.unlock?.('guided-fullscreen');
+      if (seriesMarkers) seriesMarkers.detach();
       if (chart) chart.destroy();
     }, { once: true });
     window.addEventListener('pageshow', function (event) {

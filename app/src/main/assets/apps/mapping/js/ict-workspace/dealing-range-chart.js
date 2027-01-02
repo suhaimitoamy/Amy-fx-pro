@@ -566,7 +566,7 @@ export function createDealingRangeChart(element, { onCrosshairChange = null } = 
     }
   });
 
-  const series = chart.addCandlestickSeries({
+  const series = chart.addSeries(window.LightweightCharts.CandlestickSeries, {
     upColor: palette.up,
     downColor: palette.down,
     borderVisible: false,

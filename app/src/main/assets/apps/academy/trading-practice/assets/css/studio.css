@@ -269,3 +269,6 @@
  .rs-active #replayWorkspace{--accent:var(--lg-accent,#f2cc93);--edge:var(--lg-line,#2b3441);--weak:var(--lg-muted,#bbc3d1)}
  .rs-active :is(.rs-header,.rs-nav,.rs-transport) button{min-height:44px!important}
 }
+
+.rs-active .rs-pane .rs-draw-shortcuts{align-items:center;justify-content:space-between;margin:6px 0}
+.rs-active .rs-pane .rs-draw-shortcuts label{width:auto!important;flex:1;min-height:42px;gap:6px;color:var(--ink)!important;font:600 13px system-ui!important;display:flex!important;align-items:center!important}

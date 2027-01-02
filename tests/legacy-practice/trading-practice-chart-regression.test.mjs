@@ -101,7 +101,7 @@ function createRuntime() {
     createChart(host, options) {
       chartCalls.create = options;
       return {
-        addCandlestickSeries(optionsForSeries) { chartCalls.series = optionsForSeries; return series; },
+        addSeries(_type, optionsForSeries) { chartCalls.series = optionsForSeries; return series; },
         subscribeCrosshairMove() {}, unsubscribeCrosshairMove() {}, subscribeClick() {}, unsubscribeClick() {},
         timeScale: () => timeScale,
         priceScale: () => ({ width: () => 84 }),

@@ -84,7 +84,7 @@ function runtime() {
    };
  }
  const byId=id=>{if(!nodes.has(id))nodes.set(id,node(id));return nodes.get(id)};
- const chart={series:{setMarkers(){},applyOptions(){}},setCandles(c){this.candles=c},setTradeLevels(l){this.levels=l},destroy(){}};
+ const chart={series:{applyOptions(){}},setCandles(c){this.candles=c},setTradeLevels(l){this.levels=l},destroy(){}};
  const context=vm.createContext({
    console,
    Math,
@@ -99,6 +99,10 @@ function runtime() {
    location:{search:''},
    AmyPracticeUI:{byId,text:(id,t)=>{byId(id).textContent=t},status:(id,t)=>{byId(id).textContent=t},renderOhlc:()=>{}},
    AmyPracticeStorage:{saveGuidedResult:async r=>{saved.push(r)}},
+   LightweightCharts:{createSeriesMarkers(series){
+     assert.equal(series,chart.series);
+     return {setMarkers(list){chart.markers=list},detach(){}};
+   }},
    AmyCandleChart:{CandleChart:function(){return chart}},
    addEventListener(){}
  };
@@ -112,8 +116,10 @@ test('real controller: wrong first response locks choices and final session open
   const q=bank.find(q=>q.title===r.byId('exerciseTitle').textContent);assert.ok(q);
   assert.deepEqual(r.chart.candles,q.candles);
   if (q.difficulty === 'mudah' || q.scenario) {
+    assert.deepEqual(r.chart.markers, q.markers);
     assert.equal(r.chart.levels.length, (q.levels || []).length);
   } else {
+    assert.equal(r.chart.markers.length, 0);
     assert.equal(r.chart.levels.length, 0);
   }
   const choices=r.byId('exerciseChoices').children;

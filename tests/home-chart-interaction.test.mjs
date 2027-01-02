@@ -31,7 +31,7 @@ function fixture({studio=false,home=true}={}){
   const priceScale={options:()=>({autoScale}),getVisibleRange:()=>priceRange,setVisibleRange:r=>priceRange={...r},applyOptions:o=>{if('autoScale'in o)autoScale=o.autoScale;}};
   const series={setData(){},setMarkers(){},removePriceLine(){},createPriceLine(){return{};}};
   const chart={applyOptions(o){options.push(o);if(o.width){range={from:58,to:106};}},timeScale:()=>timeScale,priceScale:()=>priceScale,
-    addCandlestickSeries:()=>series,resize(){range={from:58,to:106};autoScale=true;priceRange={from:0,to:1};},remove(){removed++;}};
+    addSeries:()=>series,resize(){range={from:58,to:106};autoScale=true;priceRange={from:0,to:1};},remove(){removed++;}};
   function CandleChart(el,opts){storageKey=opts.storageKey;this.options=opts;this.chart=chart;this.series=series;this.candles=[];this.setTool=()=>{};this.scheduleDrawingSync=()=>{};this.resize=()=>{const v=opts.captureViewport?.(chart);chart.resize();opts.restoreViewport?.(chart,v);};this.destroy=()=>{removed++};}
   const c={isGoldHoliday:()=>false,window:{LightweightCharts:{createChart:(_,opts)=>{config=opts;return chart;}},addEventListener(){},removeEventListener(){},...(studio?{AmyCandleChart:{CandleChart},AmyStudioTools:{}}:{})},
     document:{documentElement:{dataset:{}}},createIctCanvas:()=>({update(){},invalidate(){},destroy(){}})};

@@ -45,7 +45,9 @@ test('polish provides light-theme and small-screen readability safeguards', () =
 test('release identity is synchronized for Amy FX Pro', () => {
   const version = read('app/src/main/assets/app-version.js');
   const identity = version.match(/name:\s*'(2\.0\.0-pro\.(\d+))',\s*code:\s*(95\d{4})/);
-  const [, versionName, , versionCode] = identity;
+  const [, versionName, build, versionCode] = identity;
+  assert.equal(Number(versionCode), 950000 + Number(build));
+  assert.ok(JSON.parse(read('release-notes.json'))[versionName]?.length);
   const checker = read('app/src/main/assets/update-checker.js');
   assert.ok(checker.includes("name: '" + versionName + "', code: " + versionCode));
   assert.ok(checker.includes("Number(VERSION.code) || " + versionCode));

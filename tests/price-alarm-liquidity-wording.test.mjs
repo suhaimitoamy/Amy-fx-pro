@@ -68,7 +68,7 @@ test('active and completed list rows and chart alarm line neutralize saved Sweep
  const list={innerHTML:'',querySelector:()=>null,querySelectorAll:()=>[]};
  const priceLines=[];
  const series={setData(){},setMarkers(){},removePriceLine(){},createPriceLine(line){priceLines.push(line);return line;}};
- const chart={applyOptions(){},priceScale:()=>({applyOptions(){}}),timeScale:()=>({fitContent(){}}),remove(){},addCandlestickSeries:()=>series};
+ const chart={applyOptions(){},priceScale:()=>({applyOptions(){}}),timeScale:()=>({fitContent(){}}),remove(){},addSeries:()=>series};
  window.amyfxCurrentPrice=close;window.LightweightCharts={createChart:()=>chart};window.removeEventListener=()=>{};
  try {
   renderAlertList(list);

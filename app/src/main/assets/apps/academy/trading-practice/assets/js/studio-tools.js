@@ -35,17 +35,20 @@
     let recent=read('recent',[]),tab='Favorit',editing=false;
     const grip='<button type="button" data-move aria-label="Geser toolbar">'+svg('grab')+'</button>';
     draw.innerHTML=`<input type="search" placeholder="Cari alat" aria-label="Cari alat">
+      <div class="rs-pills rs-draw-shortcuts">
+        <label>Toolbar favorit<input type="checkbox" id="rsDock"></label>
+        ${button('tree','Daftar objek')}
+      </div>
       <div class="rs-tabs">${['Favorit','Semua','Terakhir'].map(k=>button(k,k)).join('')}</div>
       <div id="rsList"></div>
       <label>${svg('magnet')} Magnet<select id="rsMagnet"><option value="off">Mati</option><option value="weak">Lemah</option><option value="strong">Kuat</option></select></label>
       <details><summary>Preferensi gambar</summary>
-      <label>Toolbar favorit<input type="checkbox" id="rsDock"></label>
       <label>Tetap menggambar<input type="checkbox" id="rsStay"></label>
       <label>Bidik di atas jari<input type="checkbox" id="rsAim"></label>
       <label>Getaran ringan<input type="checkbox" id="rsHaptic"></label>
       <label>Kunci semua<input type="checkbox" id="rsLock"></label>
       <label>Sembunyikan semua<input type="checkbox" id="rsHide"></label></details>
-      <div class="rs-pills">${button('arrange','Urutkan favorit')}${button('tree','Daftar objek')}${button('redo','Redo')}</div>`;
+      <div class="rs-pills">${button('arrange','Urutkan favorit')}${button('redo','Redo')}</div>`;
     const list=id('rsList'),search=draw.querySelector('input');
     const tool=(k,isDock=false)=>`<button type="button" data-tool="${k}" aria-label="${name(k)}">${shape(k)}${isDock?'':name(k)}</button>`;
     function render(){

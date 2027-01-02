@@ -1,5 +1,13 @@
 # Technical Decisions
 
+## Chart · Pro.562
+
+Gunakan bundle resmi Lightweight Charts 5.4.0 beserta NOTICE dan atribusi di Profil. RSI memakai pane native dan hasil Wilder lokal dengan batas waktu Replay. Pertahankan chart sendiri per timeframe. Lihat docs/CHART_UX_PRO562.md.
+
+## Eksperimen lokal Lightweight Charts 5.4.0 · Pro.561
+
+Pakai bundle resmi 5.4.0 dan plugin marker per seri di branch eksperimen. Pertahankan chart terpisah untuk setiap timeframe. Demo native pane hanya di tools. Lihat docs/CHART_LWC54_PRO561.md.
+
 ## Indikator Pro.560 · kandidat lokal dari 80a2048
 
 Hanya pertahankan gambar saat data maju pada sumber, pane, timeframe dan konfigurasi yang sama. Batalkan saat mundur, Blind, pemilihan titik awal atau pergantian konteks. Gunakan subcandle Replay sampai cursor atau cache Biquote tertutup, tanpa interpolasi atau akses provider tambahan. Pertahankan batas worker dan memori. Hentikan percobaan berulang setelah batas hitung sampai pengguna mencoba ulang atau konteks berganti.

@@ -438,6 +438,7 @@ export function mountLiveStudio(view){
   const alarm=id('btn-chart-custom-price-alert'),expand=id('chart-fullscreen'),drawer=id('btn-chart-draw'),layers=id('btn-chart-layers');
   alarm.innerHTML=svg('alarm');expand.innerHTML=svg('expand');drawer.innerHTML=svg('pencil');
   layers.replaceChildren(id('chart-layers-label'));layers.insertAdjacentHTML('afterbegin',svg('layers'));
+  layers.setAttribute('aria-label','Indikator dan layer chart');
   header.prepend(id('amyfxNavBack'));
   header.querySelector('.lv-ticker').prepend(id('chart-price'));
   header.append(alarm,expand);
@@ -694,7 +695,8 @@ export function mountLiveStudio(view){
   const cancelPendingReturn=()=>{if(returnViewport?.returning)returnViewport=null;};
   stage.addEventListener('pointerdown',cancelPendingReturn,{capture:true,passive:true});
   stage.addEventListener('wheel',cancelPendingReturn,{capture:true,passive:true});
-  c.chart.subscribeClick(({point})=>{
+  c.chart.subscribeClick(({point,paneIndex})=>{
+    if(paneIndex>0)return;
     if(!point || targetMode || c.activeTool || c.selectedId || sheet)return;
     const hit=hits.find(h=>point.x>=h.x && point.x<=h.right && point.y>=h.top && point.y<=h.bottom);
     if(hit){selected=hit.key;tab='frame';open('map');view.invalidate();

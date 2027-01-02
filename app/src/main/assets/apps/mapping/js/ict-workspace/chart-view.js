@@ -259,7 +259,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
       timeScale:{tickMarkFormatter:formatWitaTickMark,shiftVisibleRangeOnNewBar:true},
       ...(homeMode?{handleScroll:{vertTouchDrag:false,horzTouchDrag:true,pressedMouseMove:true,mouseWheel:true}}:{})});
   }
-  const series = surface?.series || chart.addCandlestickSeries({
+  const series = surface?.series || chart.addSeries(window.LightweightCharts.CandlestickSeries, {
     upColor: palette.up,
     downColor: palette.down,
     borderVisible: false,
@@ -284,6 +284,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
   });
 
   let ict = null;
+  let seriesMarkers = null;
   let key = '', lines = [], indicatorLines = [], alertLines = [], alertLineEntries = [], rightBars = null;
   let fullscreenActive = false;
   let openPlugins = surface?.openChartsPlugins || null;
@@ -415,7 +416,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
     const x = ev.clientX - rect.left;
     const y = ev.clientY - rect.top;
     const plotW = Math.max(0, (element.clientWidth || rect.width) - (chart.priceScale('right')?.width?.() || 65));
-    if (x < 0 || x > plotW || y < 0 || y > rect.height) return null;
+    if (x < 0 || x > plotW || y < 0 || y > (surface?.plotHeight() ?? rect.height)) return null;
     return { x, y };
   }
 
@@ -465,7 +466,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
     if (!draggingAlert || ev.pointerId !== draggingAlert.pointerId) return;
     if (!element?.getBoundingClientRect || typeof series.coordinateToPrice !== 'function') return;
     const rect = element.getBoundingClientRect();
-    const y = Math.max(4, Math.min(rect.height - 4, ev.clientY - rect.top));
+    const y = Math.max(4, Math.min((surface?.plotHeight() ?? rect.height) - 4, ev.clientY - rect.top));
     const px = series.coordinateToPrice(y);
     if (!Number.isFinite(px) || px <= 0) return;
     const rounded = Math.round(px * 100) / 100;
@@ -601,6 +602,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
       lastArgs=[result,plan,presentation];
       if(surface){
         surface.refreshIct=()=>this.draw(...lastArgs);
+        surface.onPaneResize=()=>{ict?.invalidate();scheduleCountdownPosition()};
         if(window.AmyIndicators?.ict(surface)===false)presentation=null;
       }
       if (presentation?.layers) {
@@ -702,7 +704,10 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
           }
         }
       }
-      series.setMarkers?.(signalMarkers.sort((a, b) => a.time - b.time));
+      if (signalMarkers.length && !seriesMarkers) {
+        seriesMarkers = window.LightweightCharts.createSeriesMarkers(series, []);
+      }
+      seriesMarkers?.setMarkers(signalMarkers.sort((a, b) => a.time - b.time));
 
       // Plan / scenario price lines (Single Source of Truth: Scalper Pro POI / Driver / Overlay)
       lines.forEach(line => { try { series.removePriceLine(line); } catch (_) {} });
@@ -820,6 +825,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
         ict?.update(null);
         surface.scheduleDrawingSync();
       }
+      seriesMarkers?.setMarkers([]);
       key = '';
       rightBars = null;
       lastResult = null;
@@ -934,6 +940,7 @@ export function createPriceChart(element, { touchAxes = false, onCrosshairOHLC =
       if (typeof chart.unsubscribeCrosshairMove === 'function') {
         try { chart.unsubscribeCrosshairMove(handleCrosshairMove); } catch (_) {}
       }
+      seriesMarkers?.detach();
       ict?.destroy();
       indicatorLines.forEach(line => { try { series.removePriceLine(line); } catch (_) {} });
       alertLines.forEach(line => { try { series.removePriceLine(line); } catch (_) {} });

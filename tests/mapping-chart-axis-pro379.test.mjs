@@ -6,16 +6,34 @@ import {readFileSync} from 'node:fs';
 
 function mount(touchAxes){
   let config,fit=0,updates=0;const applied=[],priceOptions=[];
+  const markers={created:0,detached:0,lists:[]};
   const chart={applyOptions:o=>applied.push(o),priceScale:()=>({applyOptions:o=>priceOptions.push(o)}),
-    addCandlestickSeries:()=>({setData:()=>updates++,setMarkers(){},removePriceLine(){}}),
+    addSeries:()=>({setData:()=>updates++,removePriceLine(){}}),
     timeScale:()=>({fitContent:()=>fit++}),remove(){}};
-  const context={isGoldHoliday,window:{LightweightCharts:{createChart:(_,options)=>{config=options;return chart;}},addEventListener(){},removeEventListener(){}},
+  const context={isGoldHoliday,window:{LightweightCharts:{
+    createSeriesMarkers(){markers.created++;return {setMarkers:list=>markers.lists.push(list),detach(){markers.detached++}}},
+    createChart:(_,options)=>{config=options;return chart;}},addEventListener(){},removeEventListener(){}},
     document:{documentElement:{dataset:{}}},createIctCanvas:()=>({update(){},invalidate(){},destroy(){}})};
   const source=readFileSync('app/src/main/assets/apps/mapping/js/ict-workspace/chart-view.js','utf8').replace(/^import .*;\n/gm,'').replace(/export function/g,'function').replace(/export const/g,'const');
   vm.runInNewContext(source,context);
   const view=context.createPriceChart({},touchAxes===undefined?undefined:{touchAxes});
-  return {view,applied,priceOptions,get config(){return config;},get fit(){return fit;},get updates(){return updates;}};
+  return {view,markers,applied,priceOptions,get config(){return config;},get fit(){return fit;},get updates(){return updates;}};
 }
+
+test('Mapping reuses its marker plugin, clears stale markers and detaches on teardown',()=>{
+  const {view,markers}=mount(true);
+  const result={tf:'M15',candles:[900,1800].map(time=>({time,open:100,high:102,low:99,close:101}))};
+  const presentation={settings:{displacement:true},amy:{visuals:{displacement:[{time:1800},{time:900},{time:2700}]}}};
+  view.draw(result,null,presentation);
+  view.draw(result,null,presentation);
+  assert.equal(markers.created,1);
+  assert.deepEqual(Array.from(markers.lists.at(-1),m=>m.time),[900,1800]);
+  view.draw(result,null,null);
+  assert.equal(markers.lists.at(-1).length,0);
+  view.reset();
+  view.destroy();
+  assert.equal(markers.detached,1);
+});
 
 test('Mapping owns vertical price-axis touch while Home retains page scrolling',()=>{
   const mapping=mount(true),home=mount();
@@ -77,7 +95,7 @@ test('Item 2.35: Auto-Clamping Bounded Y-Axis Visualizer clamps outlier ranges a
   let seriesOptions = null, createdLines = [];
   const chart = {
     applyOptions(){}, priceScale:()=>({applyOptions(){}}),
-    addCandlestickSeries: options => {
+    addSeries: (_type, options) => {
       seriesOptions = options;
       return {
         setData(){}, setMarkers(){},

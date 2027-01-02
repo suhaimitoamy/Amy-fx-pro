@@ -2,13 +2,19 @@
 // All provider traffic is fulfilled from the bundled sample or blocked.
 const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path');
 const assert=require('node:assert/strict');
-const root=path.resolve('build/pwa'),folder=root+'/assets/apps/academy/trading-practice/assets/';
+const android=process.env.AMY_ANDROID_ASSETS==='1';
+const root=path.resolve(android?'app/src/main':process.env.AMY_PWA_ROOT || 'build/pwa'),folder=root+'/assets/apps/academy/trading-practice/assets/';
 const cat=require(folder+'js/indicator-catalog.json').indicators,raw=require(folder+'data/xauusd-m1-sample.json').candles;
-const base='http://localhost:8123';
+const base=android?'https://appassets.androidplatform.net':'http://localhost:8123';
+const home=base+(android?'/assets':'')+'/index.html';
 async function run(browser,mode){
   const live=mode.startsWith('live');
   const p=await browser.newPage({isMobile:true,hasTouch:true,deviceScaleFactor:2,viewport:{width:390,height:844}});
   p.setDefaultTimeout(15000);
+  const lwc=mode.endsWith('-lwc')?require('./verify-lwc-mobile.cjs'):null;
+  if(lwc)await p.addInitScript(lwc.observe);
+  // Asset and route preflight only. This does not emulate WebView isolation or APK signing.
+  if(android)await p.addInitScript(()=>{window.Android={hasSandboxedIndicators:()=>true}});
   const errors=[];
   p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
   let loads=0;
@@ -96,10 +102,20 @@ async function run(browser,mode){
   }
   try{
     if(live)await p.clock.setFixedTime(new Date('2025-01-06T21:01:00Z'));
-    await p.goto(base+'/index.html');await wait(900);
+    await p.goto(home);await wait(900);
     if(await p.getByText('Nanti',{exact:true}).count())await p.getByText('Nanti',{exact:true}).first().click();
     if(live)await click('[data-target="chart"]');else await p.getByText('Backtest',{exact:true}).first().click();
     await p.waitForSelector('#chart');await wait(1300);
+    if(mode==='guided-lwc'){
+      await click('.rs-nav [data-r="more"]');
+      await click('a[href="guided-practice.html"]:visible');
+      await p.waitForSelector('#exerciseCategory');
+    }
+    if(android){
+      assert.ok(p.url().startsWith(base+'/assets/apps/'));
+      assert.equal(await p.evaluate(()=>!!window.AmyPlatform?.isPWA),false);
+    }
+    if(lwc)await lwc.verify({mode,p,click,btn,open,check,close,selectTf,stats,ready,dismiss,wait,cat,raw,home,setMode});
     if(mode==='race'){
       // Hold the real iframe response at the page boundary. The original worker,
       // runtime, chart controls and IndexedDB remain in use.
