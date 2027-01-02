@@ -1,5 +1,9 @@
 # Bug History
 
+## Indikator Chart dan Replay · kandidat lokal dari 80a2048
+
+Pengosongan semua hasil pada setiap tick atau langkah Replay membuat canvas hilang saat worker tertinggal. Lima skrip M15 juga gagal membaca M5. Kini hasil lama terikat ke data saat dihitung, dan pekerjaan berikutnya digabung per indikator. Uji balasan tertunda dari bar 288 setelah rewind ke bar 1 dan Manual → Blind → Manual menghasilkan nol gambar lama. Centang tetap tersimpan.
+
 ## 2026-12-29 — Enam temuan browser pro.541 (kandidat pro.542)
 - Alarm browser salah mengklaim native Android; status/pengiriman kini dibedakan berdasarkan platform.
 - Label timeframe tidak sesuai setelah navigasi; pulihkan TF sebelum mount, abaikan respons terlambat, prioritaskan cache target valid.

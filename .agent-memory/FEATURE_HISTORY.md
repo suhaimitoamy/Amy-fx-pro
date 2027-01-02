@@ -1,5 +1,9 @@
 # Feature History
 
+## Legenda indikator Chart dan Replay · kandidat lokal dari 80a2048
+
+Legenda kiri atas menampilkan satu atau dua nama, status dan tombol daftar lengkap per pane. Blind hanya memperlihatkan jumlah indikator tersembunyi. Untuk regresi lokal, jalankan `npm run build:pwa` lalu `node tools/verify-indicator-mobile.cjs` dengan Playwright eksternal dan Chromium. Argumen `race` menjalankan khusus uji rewind dengan balasan worker tertunda.
+
 ## 2026-12-02 — Upgrade Menyeluruh 36 Bab Amy FX Academy: Pendalaman Materi, Panduan Lapangan Live, Kuis Anti-Bias & Sinkronisasi WITA (`apps/academy/*`, `apps/shared/amy-local-knowledge.js`, `tests/academy-curriculum.test.mjs`)
 - **Pendalaman Konten Menyeluruh (Semua 36 Bab `>= 1.400` Kata Terender):** Memperdalam Bab 01–06 (`level-0.js`), Bab 07–09 (`levels-1-2.js`), Bab 18–24 (`levels-3-4.js` & `mastery-advanced.js`), Bab 28–30 (`levels-5-6.js`), serta Bab 31–35 (`mastery-advanced.js`) dengan prosedur mekanis Gold (`XAUUSD`), kontrak MT5, biaya spread/swap, recovery drawdown, Live Tilt Hard Reset, SMT lanjutan, True Week Open, IPDA Open Float, dan 3-Candle CRT — plus menyertakan padanan `WITA (UTC+8)` di samping `WIB` pada Bab 10–12.
 - **Tampilan Panduan Lapangan & Kuis Seimbang:** Menampilkan `mappingSteps`, `decisionTree` (`IF→THEN`), `failedCase`, `keyTakeaways`, dan custom `callout.kicker` di pembaca buku Academy (`academy-app.js`), menyeimbangkan seluruh kunci jawaban kuis & Placement Quiz secara deterministik di slot `A/B/C/D` tanpa petunjuk tebal sepihak (`curriculum.js`), menyinkronkan ulang 36 entri pengetahuan lokal AMY, dan terverifikasi lulus 33/33 unit test Academy + inspeksi real browser desktop & mobile (0 console error, 0 overflow).

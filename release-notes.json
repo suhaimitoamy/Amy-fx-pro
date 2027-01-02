@@ -1,4 +1,10 @@
 {
+  "2.0.0-pro.561": [
+    "Chart dan Replay menampilkan nama dan status indikator di kiri atas setiap panel. Ketuk tombol di samping nama untuk melihat daftar lengkap.",
+    "Indikator tetap terlihat saat harga bergerak atau Replay dipercepat. Saat mundur, hasil dari candle berikutnya dibuang. Mode Blind hanya menampilkan jumlah indikator tersembunyi.",
+    "Indikator Pine dapat memakai candle tertutup dari timeframe lebih rendah jika tersedia. Status menjelaskan data yang diperlukan, pola yang belum muncul, atau batas perhitungan.",
+    "Mapping dan Replay menambahkan konteks CISD berdasarkan candle yang sudah ditutup."
+  ],
   "2.0.0-pro.560": [
     "Chart dan Candle Replay: katalog 66 indikator bawaan dengan daftar centang, pencarian, kategori, pengaturan, editor Pine, dan pilihan pulihkan kode asli.",
     "Pilihan indikator tersimpan, salinan lama yang identik dipindahkan ke katalog tanpa kehilangan pengaturan aktif; script pribadi tetap tersedia. Mode Blind menyembunyikan hasil indikator.",

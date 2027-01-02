@@ -109,7 +109,15 @@
   function run(job,program=compile(job.source)){
     const {ast,funcs,types}=program,v6=ast.version===6;
     const {bars,step=300,inputs={},live=false}=job;
-    if(bars.length+(job.minutes?.length||0)>262144)fail(null,'Buffer OHLCV melebihi 32 MiB');
+    const sources=job.lowerSources||[];
+    const total=sources.reduce((n,s)=>n+s.rows.length,bars.length+(job.minutes?.length||0));
+    if(total>262144)fail(null,'Buffer OHLCV melebihi 32 MiB');
+    for(const {seconds,rows} of sources){
+      if(!Number.isSafeInteger(seconds)||seconds<60||seconds%60||seconds>=step||
+        !rows.every((r,i)=>Number.isFinite(r.time)&&r.time%seconds===0&&(!i||rows[i-1].time<r.time)&&
+          [r.open,r.high,r.low,r.close].every(Number.isFinite)))
+        fail(null,'Histori timeframe rendah tidak valid');
+    }
     if(job.minutes&&!job.minutes.every((b,i)=>Number.isFinite(b.time)&&b.time%60===0&&(!i||job.minutes[i-1].time<b.time)))fail(null,'Urutan M1 tidak valid');
     if(!bars.every((b,i)=>Number.isFinite(b.time)&&(!i||bars[i-1].time<b.time)&&
        (job.cutoff==null||b.time<=job.cutoff)))fail(null,'Urutan atau cursor candle tidak valid');
@@ -121,6 +129,47 @@
       if((fuel-=work)<0)fail(n,'Batas komputasi Pine terlampaui');
       if((memory+=bytes)>32*1024*1024)fail(n,'Memori indikator melebihi 32 MiB');
     };
+    // Only consume finished source bars. The Replay cursor is the OPEN time
+    // of the last available base candle. Never borrow a later sub-bar.
+    const lowerCache=new Map();
+    function lowerSeries(n,sec,key){
+      if(job.lowerError)fail(n,key+' · '+job.lowerError);
+      if(lowerCache.has(sec))return lowerCache.get(sec);
+      const available=sources.filter(s=>s.rows.length&&sec%s.seconds===0)
+        .sort((a,b)=>b.seconds-a.seconds);
+      if(job.minutes?.length&&sec%60===0)available.push({seconds:60,rows:job.minutes});
+      const end=Number.isFinite(job.cutoff)?job.cutoff+(job.base||60):(job.nowMs??Infinity)/1000;
+      const name=sec<3600?'M'+sec/60:'H'+sec/3600;
+      for(const {seconds,rows} of available){
+        const result=[];
+        let group=null;
+        for(let k=0;k<rows.length;k++){
+          const r=rows[k];
+          charge(n);
+          if(r.time+seconds>end||r.time>=bars.at(-1).time+step)break;
+          if(r.time<bars[0].time||r.isOpen===true||r.synthetic===true||
+             (r.lastSourceTime??r.time)>(job.cutoff??Infinity)){group=null;continue}
+          const t=bucket(r.time,sec);
+          if(r.time===t){
+            charge(n,1,128);
+            group={time:t,open:r.open,high:r.high,low:r.low,close:r.close,volume:r.volume??null};
+          }else if(group&&group.time===t){
+            group.high=Math.max(group.high,r.high);group.low=Math.min(group.low,r.low);
+            group.close=r.close;
+            group.volume=group.volume==null||r.volume==null?null:group.volume+r.volume;
+          }else continue;
+          if(r.time+seconds===t+sec)result.push(group);
+          else if(rows[k+1]?.time!==r.time+seconds)group=null;
+        }
+        if(result.length){
+          if(result[0].time>bars[0].time||result.at(-1).time+sec<bucket(Math.min(end,bars.at(-1).time+step),sec))
+            warnings.add('Histori '+name+' terbatas');
+          lowerCache.set(sec,result);
+          return result;
+        }
+      }
+      fail(n,key+' · Perlu '+name+' tertutup dari sumber yang sama');
+    }
     const integer=(n,x,min=0)=>{if(!Number.isSafeInteger(x)||x<min)fail(n,'Nilai integer di luar batas · '+x);return x};
     const string=(n,x)=>{
       if(typeof x==='object'&&x!==null)fail(n,'Objek tidak dapat dijadikan teks');
@@ -427,7 +476,7 @@
         const symbol=get(0,'symbol'),sec=seconds(get(1,'timeframe'),period,n),expr=arg(2,'expression');
         const ha=symbol===heikin;
         if(!ha&&!['','XAUUSD','XAU/USD'].includes(symbol))fail(n,'request.security simbol eksternal diblokir');
-        const lower=sec===60&&period>60&&job.minutes?.length;
+        const lower=sec<period&&period%sec===0&&sec>=60&&sec%60===0;
         const names=intrabars?['symbol','timeframe','expression','calc_bars_count']:['symbol','timeframe','expression','gaps','lookahead'];
         if(!expr||n.args.filter(a=>!a.name).length>(intrabars?3:5)||n.args.some(a=>a.name&&!names.includes(a.name)))
           fail(n,key+' · parameter tidak tersedia');
@@ -455,6 +504,7 @@
         if(s.period&&sec!==s.period)fail(n,'request.security TF dinamis belum tersedia');
         if(!s.period){
           s.period=sec;
+          if(lower)s.lower=lowerSeries(n,sec,key);
           s.rows=[];
           const local=makeScope(null);
           s.ctx=context(s.rows,sec,local,true);
@@ -477,8 +527,8 @@
           s.next=0;
           if(intrabars){
             const count=get(6,'calc_bars_count');
-            if(count!=null&&integer(n,count,1)<job.minutes.length)
-              fail(n,key+' · calc_bars_count lebih kecil dari histori M1');
+            if(count!=null&&integer(n,count,1)<s.lower.length)
+              fail(n,key+' · calc_bars_count lebih kecil dari histori intrabar');
             const body=expr.kind==='Call'&&funcs.get(path(expr.callee))?.body.at(-1);
             const result=body?.kind==='ExprStmt'?body.expr:expr;
             s.width=result.kind==='Tuple'?result.items.length:0;
@@ -498,8 +548,8 @@
         if(lower){
           charge(n,1,intrabars?(1+s.width)*48:0);
           const batch=intrabars?Array.from({length:s.width},()=>[]):null;
-          while(s.next<job.minutes.length){
-            const row=job.minutes[s.next];
+          while(s.next<s.lower.length){
+            const row=s.lower[s.next];
             if(row.time>=b.time+period||row.time>job.cutoff)break;
             s.next++;
             if(row.time<rows[0].time)continue;

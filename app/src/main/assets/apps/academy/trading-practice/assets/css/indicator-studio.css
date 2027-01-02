@@ -44,3 +44,32 @@ button.amy-indicator-open{min-height:44px;background:var(--lg-faint,#1a1f2b);col
 .amy-indicators .ai-choice button{min-width:44px;min-height:44px;flex:none}
 @media(max-width:600px){dialog.amy-indicators{width:100%;max-width:100%;height:min(88dvh,760px);max-height:92dvh;margin:auto 0 0;border-radius:20px 20px 0 0}}
 @media(min-width:850px){dialog.amy-indicators{margin:auto 12px auto auto;width:min(45vw,490px)}}
+
+/* Keep labels in plot space. Only the disclosure button receives gestures. */
+.amy-indicator-legend{
+  position:absolute;left:6px;top:5px;z-index:8;display:flex;align-items:center;
+  gap:3px;pointer-events:none;overflow:hidden;color:var(--ink,#eaf2ff);
+  font:600 11px/16px system-ui;text-align:left;user-select:none;
+}
+.amy-indicator-legend[hidden]{display:none!important}
+.amy-indicator-legend :is(.ai-names,.ai-blind){
+  min-width:0;background:var(--panel,#0f1b2b);
+  background:color-mix(in srgb,var(--panel,#0f1b2b) 82%,transparent);
+  border-radius:6px;padding:2px 5px;
+}
+.amy-indicator-legend .ai-name{display:flex;align-items:center;gap:4px}
+.amy-indicator-legend .ai-name:before{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:#35bba2}
+.amy-indicator-legend .ai-wait:before{background:#e4a943}
+.amy-indicator-legend .ai-error:before{background:#e46c65}
+.amy-indicator-legend .ai-name span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.amy-indicator-legend .ai-name small{flex:none;white-space:nowrap;font:500 10px/16px system-ui}
+.amy-indicator-legend button{
+  pointer-events:auto;touch-action:manipulation;cursor:pointer;flex:none;
+  color:var(--accent,#82f1db);background:var(--panel,#0f1b2b);
+  border:1px solid var(--edge,#36485d);border-radius:8px;
+  min-width:28px;min-height:28px;padding:2px 4px;font:600 11px system-ui;
+}
+#tvChartsGrid:not([data-panes="1"]) .amy-indicator-legend{top:26px}
+body:has(#rsReadout:not([hidden]),#chart-ohlc-hud:not([hidden]):not(:empty),.rs-tools:not([hidden])) .amy-indicator-legend{visibility:hidden}
+.amy-indicators .ai-summary{padding:9px 2px;border-bottom:1px solid #344c66;overflow-wrap:anywhere}
+.amy-indicators .ai-summary small{display:block;margin-top:3px}

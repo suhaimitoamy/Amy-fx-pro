@@ -922,6 +922,8 @@
     // conversion must use one unchanged scale until the pointer is released.
     if (this.dragState || this.gestureStart || this.draftPath) {
       this.pendingCandles = { candles: safe, fit: fit };
+      // A drag defers the new scale. Do not leave indicators from a later Replay cursor visible.
+      if (this.drawingTimeBoundary != null) root.AmyIndicators?.defer?.(this);
       return;
     }
     var scale = this.chart.timeScale();

@@ -1,5 +1,9 @@
 # TODO Memory
 
+## Verifikasi perangkat indikator · kandidat lokal dari 80a2048
+
+Uji di Android WebView multiproses dan iOS/PWA terpasang, termasuk cache offline, gesture chart, split dan restore Blind. Uji lokal Chromium memakai sampel XAUUSD Januari 2025 dan tick simulasi. Belum ada perubahan versi atau publikasi.
+
 ## 2026-12-28 — [SEMENTARA] Evaluasi Ulang SM News Setelah Vercel Reset (27 Januari 2027)
 - [ ] Setelah kuota gratis Vercel (`amy-fx.vercel.app`) aktif kembali pasca **27 Januari 2027**, uji `GET https://amy-fx.vercel.app/api/news?source=telegram&limit=5` (pastikan bukan HTTP 402 `DEPLOYMENT_DISABLED`).
 - [ ] Evaluasi pengembalian jalur utama SM News dari proxy sementara Android (`SmNewsDirectProxy.kt` / `/api/news-sm-direct`) ke endpoint backend pusat (atau migrasi ke feed resmi / Cloudflare Worker agar iOS PWA ikut terlayani).

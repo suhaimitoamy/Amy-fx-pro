@@ -1,5 +1,5 @@
 import {subscribeBiquotePrice} from '../../../shared/biquote-stream.js';
-import {MARKET_SOURCE_LABEL} from '../../../shared/biquote-feed.js';
+import {MARKET_SOURCE_LABEL,readBiquoteCandles,BIQUOTE_HISTORY_CAP} from '../../../shared/biquote-feed.js';
 import {isGoldHoliday} from '../../../shared/market-time.js';
 import {mountLiveStudio} from './live-studio.js';
 import {fourHours} from './live-structure.js';
@@ -77,6 +77,8 @@ function renderOhlcHud(info){
 }
 
 try{chart=createPriceChart($('chart'),{touchAxes:true});if(typeof renderOhlcHud==='function')chart.setOnCrosshairOHLC?.(renderOhlcHud);}catch{$('chart').textContent='Peta harga belum tersedia. Bukti struktur tetap dapat dibaca.';}
+// Expose only closed, validated bars from the same feed. Never fetch extra data for a script.
+if(chart?.surface)chart.surface.indicatorHistory=tf=>readBiquoteCandles(tf,BIQUOTE_HISTORY_CAP)?.chartBars||[];
 const studio=chart?.surface?mountLiveStudio(chart):null;
 const drawingToolProxy={
   repaint:()=>drawingTool?.repaint?.(),

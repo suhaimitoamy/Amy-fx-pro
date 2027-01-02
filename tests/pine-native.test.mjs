@@ -115,3 +115,31 @@ test('request.security_lower_tf returns local intrabars in order, preserves empt
   assert.throws(()=>run(src),/Baris 3.*request.security_lower_tf.*M1/);
   assert.throws(()=>run(sum,{minutes:minutes.toReversed()}),/Urutan M1/);
 });
+
+test('Replay builds only complete M5 buckets through the cursor and never fills M1 holes',()=>{
+  const source=Array.from({length:45},(_,i)=>({...bars[0],time:first+i*60,close:i}));
+  const chart=[bars[0],bars[3]];
+  const fixture={step:900,base:60,bars:chart,cutoff:first+21*60,lowerSources:[{seconds:60,rows:source}]};
+  const last='plot(request.security("", "5", close))';
+  assert.deepEqual(line(last,fixture),[14,19]);
+  assert.deepEqual(line('plot(request.security("", "5", close, lookahead=barmerge.lookahead_on))',fixture),[4,19]);
+  assert.deepEqual(line('plot(array.size(request.security_lower_tf("", "5", close)))',fixture),[3,1]);
+  source[22].close=999;
+  assert.deepEqual(line(last,fixture),[14,19]);
+  source.splice(12,1);
+  assert.deepEqual(line(last,fixture),[9,19]);
+  assert.deepEqual(line('plot(array.size(request.security_lower_tf("", "5", close)))',fixture),[2,1]);
+  assert.throws(()=>run(last,{...fixture,lowerSources:[]}),/Perlu M5/);
+  assert.throws(()=>run(last,{...fixture,lowerSources:[{seconds:60,rows:source.toReversed()}]}),/tidak valid/);
+});
+test('Live M15 accepts available closed M5 only, with explicit missing-history feedback',()=>{
+  const fixture={step:900,bars:[bars[0],bars[3]],cutoff:Infinity,nowMs:(first+23*60)*1000,
+    lowerSources:[{seconds:300,rows:bars}]};
+  const src='plot(request.security("", "5", close))';
+  assert.deepEqual(line(src,fixture),[4,8]);
+  const flagged=bars.map((b,i)=>({...b,isOpen:i===3,synthetic:i===2}));
+  assert.deepEqual(line('plot(request.security("", "5", close,gaps=barmerge.gaps_on))',
+    {...fixture,lowerSources:[{seconds:300,rows:flagged}]}),[3,null]);
+  assert.throws(()=>run(src,{...fixture,nowMs:(first+240)*1000}),/Perlu M5/);
+  assert.throws(()=>run(src,{...fixture,lowerSources:[{seconds:60,rows:Array(262144)}]}),/32 MiB/);
+});

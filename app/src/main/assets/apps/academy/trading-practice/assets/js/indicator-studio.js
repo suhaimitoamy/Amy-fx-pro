@@ -221,16 +221,35 @@
       throw Error('Sandbox multiproses WebView diperlukan.');
     if(job.source.length*2>1048576)throw Error('Memori teks melebihi 1 MiB.');
     if(job.bars.length>262144)throw Error('Buffer OHLCV melebihi 32 MiB.');
-    if(job.pine&&page==='Replay'&&job.sourceId&&job.base===60&&job.step>60&&
-      (/['"]1['"]/.test(job.source)||Object.values(job.inputs||{}).includes('1'))&&/request\s*\.\s*security(?:_lower_tf)?\s*\(/.test(job.source)){
-      try{
-        const raw=await root.AmyPracticeData.getSubCandles({symbol:'XAUUSD',sourceId:job.sourceId,
-          cursor:job.cutoff,fromTime:job.bars[0]?.time-1});
-        if(raw.length+job.bars.length>262144)throw Error('Buffer M1 melebihi 32 MiB.');
-        job.minutes=raw.filter(b=>b.time>=job.bars[0]?.time&&b.time<=job.cutoff&&(b.lastSourceTime??b.time)<=job.cutoff)
-          .map(({time,open,high,low,close,volume})=>({time,open,high,low,close,volume}));
-      }catch(err){throw Error('Histori M1 · '+err.message)}
+    if(job.pine&&job.step>60&&/request\s*\.\s*security(?:_lower_tf)?\s*\(/.test(job.source)){
+      const start=job.bars[0]?.time,end=job.bars.at(-1)?.time+job.step;
+      job.lowerSources=[];
+      let count=job.bars.length;
+      function add(seconds,bars,through){
+        const rows=[];
+        for(const r of bars){
+          if(r.time<start||r.time>=end||r.time+seconds>through||(r.lastSourceTime??r.time)>job.cutoff||
+             r.isOpen===true||r.synthetic===true||r.amyfxSyntheticCurrent===true)continue;
+          if(++count>262144)throw Error('Buffer intrabar melebihi 32 MiB.');
+          const {time,open,high,low,close,volume}=r;
+          rows.push({time,open,high,low,close,volume:Number.isFinite(volume)?volume:null});
+        }
+        if(rows.length)job.lowerSources.push({seconds,rows});
+      }
+      if(page==='Replay'&&job.sourceId&&job.base&&job.base<job.step){
+        // Failure of optional sub-history must not block higher-timeframe-only scripts.
+        try{
+          const raw=await job.history();
+          if(raw.length+count>262144)job.lowerError='Buffer intrabar melebihi 32 MiB.';
+          else add(job.base,raw,job.cutoff+job.base);
+        }catch{job.lowerError='Histori intrabar Replay tidak tersedia.'}
+      }else if(page==='Live'&&job.history){
+        for(const [tf,seconds] of [['M1',60],['M5',300],['M15',900],['M30',1800],['H1',3600]]){
+          if(seconds<job.step)add(seconds,job.history(tf),job.nowMs/1000);
+        }
+      }
     }
+    delete job.history;
     delete job.sourceId;
     const code=await engine();
     return new Promise((resolve,reject)=>{
@@ -259,7 +278,8 @@
   }
   const jobs=new Map();
   let dialogRevision=0;
-  const blind=c=>page==='Replay'&&!!c?.options?.blind;
+  const blind=c=>page==='Replay'&&!!(c?.options?.blind||
+    [...views.keys()].find(chart=>pane(chart)==='Utama')?.options?.blind);
   const blindCurrent=()=>blind([...views.keys()].find(c=>pane(c)===chosen)||[...views.keys()].find(c=>pane(c)==='Utama'));
   const stillCurrent=(token,panel)=>dialog.open&&dialogRevision===token&&chosen===panel;
   function queuedRun(task,valid){
@@ -267,12 +287,15 @@
       try{if(!valid())throw Error('Pratinjau sudah berubah.');resolve(await run(task))}catch(e){reject(e)}
     });drain()});
   }
-  let running=0;
+  const running=new Set();
   function drain(){
-    while(running<2&&jobs.size){
-      const [key,task]=jobs.entries().next().value;
-      jobs.delete(key);running++;
-      task().finally(()=>{running--;drain()});
+    // Coalesce queued updates per instance, without racing its in-flight snapshot.
+    while(running.size<2&&jobs.size){
+      const next=[...jobs].find(([key])=>!running.has(key));
+      if(!next)break;
+      const [key,task]=next;
+      jobs.delete(key);running.add(key);
+      task().finally(()=>{running.delete(key);drain()});
     }
   }
   function job(x,v,source){
@@ -283,44 +306,99 @@
     const live=pine&&bars.at(-1)?.time+v.step>(page==='Live'?Date.now()/1000:v.cutoff+(v.base||v.step));
     return {id:x.id,param:x.param,bin:x.bin,step:v.step,bars,source,pine,live,inputs:x.inputs,
       intrabar:pine&&page==='Live'?v.ticks?.get(x.uid):undefined,
-      sourceId:v.sourceId,base:v.base,cutoff:v.cutoff,nowMs:page==='Live'?Date.now():v.cutoff*1000};
+      history:v.history,sourceId:v.sourceId,base:v.base,cutoff:v.cutoff,nowMs:page==='Live'?Date.now():v.cutoff*1000};
   }
-  function update(c,rows=c?.candles){
+  function invalidate(v){
+    v.revision++;
+    for(const key of v.items.keys())jobs.delete(key);
+    v.items.clear();v.outputs.clear();v.ticks.clear();v.rows=[];
+    v.canvas.hidden=true;v.legend.hidden=true;
+  }
+  function update(c,rows=c?.candles,retry=false){
     if(!c||!['chart','chartSecondary','labChart3','labChart4'].includes(c.container.id))return;
-    if(page==='Replay' && pane(c)==='Utama'){
-      for(const [other,view] of views)if(other!==c && other.drawingTimeBoundary!==c.drawingTimeBoundary){
-        view.revision++;view.rows=[];view.outputs.clear();view.canvas.hidden=true;
+    if(page==='Replay'&&pane(c)==='Utama'){
+      for(const [other,view] of views)if(other!==c&&(
+        blind(c)||c.cutMode?.active||!rows?.length||other.indicatorSource!==c.indicatorSource||
+        other.drawingTimeBoundary>c.drawingTimeBoundary)){
+        invalidate(view);
+        // No old split data can be replayed by refresh() while awaiting its new cursor.
+        view.raw=[];
       }
     }
     let v=views.get(c);
     if(!v){
+      const legend=document.createElement('div');
+      legend.className='amy-indicator-legend';
+      c.container.insertBefore(legend,c.overlay);
       const canvas=document.createElement('canvas');
       canvas.className='amy-indicator-canvas';
       c.container.insertBefore(canvas,c.overlay);
-      v={canvas,outputs:new Map(),ticks:new Map(),revision:0};
+      v={canvas,legend,items:new Map(),outputs:new Map(),ticks:new Map(),revision:0,rows:[]};
       views.set(c,v);
     }
-    if(v.step!==c.options.timeframeSeconds)v.ticks.clear();
-    v.raw=rows;v.step=c.options.timeframeSeconds;
-    v.revision++;
-    const ticket=v.revision;
-    v.outputs.clear();paint(c);
-    const list=layouts[pane(c)].filter(x=>active(x)&&x.id!=='ICT');
-    if(blind(c)||c.cutMode?.active||!rows?.length){v.rows=[];v.canvas.hidden=true;
-      if(blind(c)){v.ticks.clear();for(const x of list){const st=document.getElementById('indicator-'+x.uid);if(st)st.textContent='Disembunyikan saat Blind';}if(!v.wasBlind&&dialog.open&&pane(c)===chosen)msg('Indikator disembunyikan saat Blind.');v.wasBlind=true}
-      return}
-    v.wasBlind=false;
     const cutoff=page==='Live'?Infinity:c.drawingTimeBoundary;
-    const primary=[...views.keys()].find(view=>pane(view)==='Utama');
-    if(cutoff==null||page==='Replay'&&primary&&primary.drawingTimeBoundary!==cutoff){v.rows=[];return}
+    const primary=[...views.keys()].find(chart=>pane(chart)==='Utama');
+    const blocked=blind(c)||c.cutMode?.active||cutoff==null||!rows?.length||
+      page==='Replay'&&primary&&(primary.drawingTimeBoundary!==cutoff||primary.indicatorSource!==c.indicatorSource||primary.cutMode?.active);
+    const step=c.options.timeframeSeconds;
+    if(blocked||v.step!==step||v.sourceId!==c.indicatorSource||v.base!==c.indicatorBase||
+        cutoff<v.cutoff||rows.at(-1)?.time<v.rows.at(-1)?.time)invalidate(v);
+    v.raw=rows;v.step=step;
+    v.history=null;
     v.cutoff=cutoff;v.sourceId=c.indicatorSource;v.base=c.indicatorBase;
-    v.rows=rows.filter(x=>x.time<=cutoff&&(x.lastSourceTime??x.time)<=cutoff)
+    const list=layouts[pane(c)].filter(x=>active(x)&&x.id!=='ICT');
+    const leavingCut=v.cutting&&!c.cutMode?.active;
+    v.cutting=!!c.cutMode?.active;
+    v.blocked=blocked;
+    if(blocked){
+      if(blind(c)&&!v.wasBlind&&dialog.open&&pane(c)===chosen)msg('Indikator disembunyikan saat Blind.');
+      v.wasBlind=blind(c);
+      syncLegend(c,v,true);
+      return;
+    }
+    v.wasBlind=false;
+    if(leavingCut&&page==='Replay'&&c===primary){
+      for(const other of views.keys())if(other!==c&&other.drawingTimeBoundary===cutoff&&
+          other.indicatorSource===c.indicatorSource)update(other);
+    }
+    const nextRows=rows.filter(x=>x.time<=cutoff&&(x.lastSourceTime??x.time)<=cutoff)
       .map(({time,open,high,low,close,volume})=>({time,open,high,low,close,volume:Number.isFinite(volume)?volume:null}));
-    if(!v.rows.length)return;
+    // A forward tick may replace the forming bar. Corrected closed history must not reuse old plots.
+    if(!nextRows.length||nextRows.length<v.rows.length||v.rows.some((r,i)=>i<v.rows.length-1&&
+      ['time','open','high','low','close','volume'].some(k=>r[k]!==nextRows[i][k])))invalidate(v);
+    v.rows=nextRows;
+    // Share reads only within this pane and cursor. Keep snapshots out of IndexedDB.
+    const history=new Map();
+    const sourceId=c.indicatorSource;
+    v.history=page==='Replay'?()=>{
+      if(!history.has(sourceId))history.set(sourceId,root.AmyPracticeData.getSubCandles({
+        symbol:'XAUUSD',sourceId,cursor:cutoff,fromTime:nextRows[0]?.time-1}));
+      return history.get(sourceId);
+    }:c.indicatorHistory&&((tf)=>{
+      if(!history.has(tf))history.set(tf,c.indicatorHistory(tf));
+      return history.get(tf);
+    });
+    const ticket=++v.revision;
+    const selected=new Set(list.map(x=>x.uid));
+    for(const key of v.items.keys())if(!selected.has(key)){
+      v.items.delete(key);jobs.delete(key);v.outputs.delete(key);v.ticks.delete(key);
+    }
     for(const x of list){
-      jobs.set(x.uid,async()=>{
+      if(!v.rows.length)break;
+      const key=x.uid;
+      const config=JSON.stringify([x,getScript(x.script)?.revision]);
+      let state=v.items.get(key);
+      if(!state||state.config!==config){
+        state={config};v.items.set(key,state);
+        v.outputs.delete(key);v.ticks.delete(key);
+      }
+      if(state.limited&&!retry)continue;
+      state.limited=false;
+      state.pending=true;
+      jobs.set(key,async()=>{
         if(blind(c)||ticket!==v.revision||!c.container.isConnected||!c.container.getClientRects().length)return;
         let result;v.busy=(v.busy||0)+1;
+        const snapshot=v.rows;
         try{
           const entry=x.id==='custom'?await loadScript(x.script):null;
           if(blind(c)||ticket!==v.revision||!active(x))return;
@@ -330,19 +408,26 @@
             task.bars=task.bars.slice(forming?-4097:-4096,forming?-1:undefined);
             result={start:v.rows.length-task.bars.length-(forming?1:0)};
           }
-          result={...result,...await run(task)};
+          result={...result,...await run(task),snapshot};
           if(entry&&result.inputs)entry.inputs=result.inputs;
           if(entry&&result.overlay===false&&x.panel===undefined)x.panel=true;
-          if(result.intrabar&&ticket===v.revision)v.ticks.set(x.uid,result.intrabar);
-
-        }
-        catch(e){result={error:e.message}}finally{v.busy--}
-        if(blind(c)||ticket!==v.revision)return;
-        v.outputs.set(x.uid,result);paint(c);
-        const status=document.getElementById('indicator-'+x.uid);
-        if(status)status.textContent=describe(result);
+          if(result.intrabar&&ticket===v.revision)v.ticks.set(key,result.intrabar);
+        }catch(e){result={error:e.message}}finally{v.busy--}
+        // Only forward progress within this exact configuration can accept a lagging result.
+        if(blind(c)||v.items.get(key)!==state||!active(x)||c.cutMode?.active)return;
+        const limited=/Batas komputasi|melebihi 32 MiB|Waktu komputasi|Sandbox kehabisan waktu/.test(result.error||'');
+        if(result.error&&ticket!==v.revision&&!limited)return;
+        if(limited)jobs.delete(key);
+        state.limited=limited;
+        state.pending=!limited&&ticket!==v.revision;
+        result.empty=!result.error&&!result.objects?.length&&!result.zones?.length&&!result.profile&&
+          !result.lines.some(l=>l.values.some(Number.isFinite));
+        v.outputs.set(key,result);
+        syncLegend(c,v,true);paint(c);
       });
     }
+    if(!v.outputs.size)v.canvas.hidden=true;
+    syncLegend(c,v,true);paint(c);
     drain();
   }
   function paintPine(ctx,out,t,px,y,c,w,top,bottom,rows){
@@ -476,7 +561,8 @@
     if(!v||v.raf)return;
     v.raf=requestAnimationFrame(()=>{
       v.raf=null;
-      if(blind(c)||!v.outputs.size){v.canvas.hidden=true;return}
+      syncLegend(c,v);
+      if(blind(c)||v.blocked||!v.outputs.size){v.canvas.hidden=true;return}
       v.canvas.hidden=false;
       const w=c.plotWidth(),h=c.plotHeight(),dpr=Math.min(2,devicePixelRatio||1);
       if(!w||!h)return;
@@ -484,13 +570,14 @@
       v.canvas.width=w*dpr;v.canvas.height=h*dpr;
       v.canvas.style.width=w+'px';v.canvas.style.height=h+'px';
       ctx.scale(dpr,dpr);ctx.font='10px system-ui';
-      const x=i=>c.timeToX(v.rows[i].time),price=a=>Number.isFinite(a)?c.series.priceToCoordinate(a):null;
-      let bottom=h,top=12;
+      const price=a=>Number.isFinite(a)?c.series.priceToCoordinate(a):null;
+      let bottom=h;
       const list=layouts[pane(c)].filter(t=>v.outputs.has(t.uid));
       const scale=Math.min(1,h*.56/Math.max(1,list.reduce((s,t)=>s+(t.panel?t.height:0),0)));
       for(const t of list.sort((a,b)=>Number(a.panel)-Number(b.panel))){
         const o=v.outputs.get(t.uid);
-        if(o.error){ctx.fillStyle='#ffb49c';ctx.fillText(t.id+' · '+o.error,6,top,w-12);top+=13;continue}
+        if(o.error)continue;
+        const snapshot=o.snapshot;
         ctx.save();
         let y=price;
         let paneTop=0;
@@ -511,14 +598,12 @@
           y=n=>bottom-3-(n-min)/Math.max(.00001,max-min)*(height-9);
           ctx.strokeStyle='#77889b';
           if(t.id==='RSI')for(const r of [30,70])ctx.strokeRect(0,y(r),w,.35);
-          if(t.label){ctx.fillStyle=t.color;ctx.fillText(o.note||scriptName(t),5,a+11,w-10)}
         }
         ctx.globalAlpha=t.alpha/100;ctx.fillStyle=ctx.strokeStyle=t.color;
-        if(t.label&&!t.panel){ctx.fillText(o.note||scriptName(t),6,top,w-12);top+=13}
         const pos=new Map();
         const px=i=>{
           i+=o.start||0;
-          if(!pos.has(i))pos.set(i,v.rows[i]?x(i):c.timeToX(v.rows.at(-1).time+(i-v.rows.length+1)*v.step));
+          if(!pos.has(i))pos.set(i,snapshot[i]?c.timeToX(snapshot[i].time):c.timeToX(snapshot.at(-1).time+(i-snapshot.length+1)*v.step));
           return pos.get(i)
         };
         for(const z of o.zones){
@@ -537,8 +622,8 @@
         }
         if(o.objects){
           ctx.beginPath();ctx.rect(0,paneTop,w,bottom-paneTop);ctx.clip();
-          try{paintPine(ctx,o,t,px,y,c,w,paneTop,bottom,v.rows)}
-          catch{v.outputs.set(t.uid,{error:'Gagal menggambar hasil Pine.'});paint(c)}
+          try{paintPine(ctx,o,t,px,y,c,w,paneTop,bottom,snapshot)}
+          catch{v.outputs.set(t.uid,{error:'Gagal menggambar hasil Pine.'});syncLegend(c,v,true);paint(c)}
         }else for(const l of o.lines){
           ctx.beginPath();let move=true;
           for(let i=0;i<l.values.length;i++){
@@ -558,11 +643,11 @@
       }
     });
   }
-  function refresh(){
+  function refresh(retry=false){
     if(db&&!storageError)persist(page,layouts).catch(e=>msg(e.message));
     document.documentElement.classList.toggle('amy-ict-off',!ict());
     for(const [c,v] of views){
-      c.setIctLevels(c.lastIctLevels);c.refreshIct?.();c.renderDrawings();update(c,v.raw);
+      c.setIctLevels(c.lastIctLevels);c.refreshIct?.();c.renderDrawings();update(c,v.raw,retry);
     }
   }
   const create=(parent,tag,text,cls)=>{
@@ -579,7 +664,73 @@
   const foot=create(dialog,'footer'),notice=create(foot,'output');
   const msg=t=>notice.textContent=t;
   const current=()=>[...views].find(([c])=>pane(c)===chosen)?.[1];
-  const describe=r=>blindCurrent()?'Disembunyikan saat Blind':r?.error||(r?.warnings?.length?[r.note,...r.warnings].join(' · '):r?.note)||(r?.lines?.length||r?.zones?.length?'Aktif':'Menunggu data atau pola');
+  function status(v,x){
+    const o=v?.outputs.get(x.uid),state=v?.items.get(x.uid);
+    if(!v?.rows.length)return ['wait','Menunggu data'];
+    if(state?.pending)return ['wait',o&&!o.error?'Memperbarui':'Menghitung'];
+    if(state?.limited)return ['error','Batas hitung'];
+    if(o?.error)return ['error',o.error.match(/Perlu (?:M|H)\d+/)?.[0]||'Gagal'];
+    if(o?.empty)return ['wait','Menunggu pola'];
+    return o?['ok','Aktif']:['wait','Menunggu data'];
+  }
+  function describe(v,x){
+    if(blindCurrent())return 'Disembunyikan saat Blind';
+    const r=v?.outputs.get(x.uid),state=v?.items.get(x.uid);
+    if(state?.limited)return r.error+' · Pilih timeframe lebih besar atau histori lebih pendek, lalu coba ulang.';
+    if(!state?.pending&&r?.error)return r.error;
+    return [status(v,x)[1],r?.note,...(r?.warnings||[])].filter(Boolean).join(' · ');
+  }
+  function syncLegend(c,v,changed=false){
+    const el=v.legend,list=layouts[pane(c)].filter(x=>active(x)&&x.id!=='ICT');
+    const hidden=blind(c);
+    if(changed&&dialog.open&&pane(c)===chosen)for(const x of list){
+      const label=document.getElementById('indicator-'+x.uid);
+      if(label)label.textContent=describe(v,x);
+    }
+    if(!list.length||c.cutMode?.active){el.hidden=true;return}
+    const width=c.plotWidth?.()||0,small=width<235;
+    el.hidden=false;
+    el.style.maxWidth=Math.max(0,Math.min(width-12,small?width-12:width*.63,310))+'px';
+    const limit=small?1:2;
+    const summary=hidden?list.length+(small?' tersembunyi · Blind':' indikator disembunyikan · Blind'):'';
+    const names=hidden?[]:list.slice(0,limit).map(x=>[scriptName(x),...status(v,x)]);
+    const signature=JSON.stringify([summary,names,list.length]);
+    if(v.legendKey===signature)return;
+    v.legendKey=signature;
+    if(hidden){
+      el.replaceChildren();v.entries=v.disclosure=null;
+      create(el,'span',summary,'ai-blind');return;
+    }
+    if(!v.entries){
+      el.replaceChildren();v.entries=create(el,'div',null,'ai-names');
+    }
+    const entries=v.entries;
+    entries.replaceChildren();
+    for(const [name,kind,detail] of names){
+      const row=create(entries,'div',null,'ai-name ai-'+kind);
+      create(row,'span',name);
+      row.setAttribute('aria-label',name+' · '+detail);
+      if(!small&&kind!=='ok')create(row,'small',detail);
+    }
+    const more=list.length-names.length;
+    const button=v.disclosure??=action(el,'',()=>{
+      if(blind(c))return;
+      chosen=pane(c);
+      if(!dialog.isConnected)document.body.append(dialog);
+      reset('Indikator terpilih');
+      for(const x of layouts[chosen].filter(x=>active(x)&&x.id!=='ICT')){
+        const row=create(main,'div',null,'ai-summary');
+        const words=create(row,'div');
+        create(words,'strong',scriptName(x));
+        create(words,'small',describe(v,x)).id='indicator-'+x.uid;
+      }
+      action(foot,'Kelola indikator',()=>{onlySelected=false;categoryFilter=searchText='';home()});
+      if(!dialog.open)dialog.showModal();
+    });
+    button.textContent=more?'+'+more:'⌄';
+    button.onpointerdown=button.onpointerup=e=>e.stopPropagation();
+    button.setAttribute('aria-label','Daftar '+list.length+' indikator · '+pane(c));
+  }
   function reset(label){
     dialogRevision++;
     main.replaceChildren();title.textContent=label+' · '+page+' / '+chosen;
@@ -643,7 +794,7 @@
     const set=layouts[chosen],row=create(main,'details',null,'ai-card');
     const summary=create(row,'summary',scriptName(x)+' · '+(active(x)?'terpilih':'tidak terpilih'));row.open=settings;
     if(x.id!=='ICT'){
-      const state=create(row,'small',describe(current()?.outputs.get(x.uid)));state.id='indicator-'+x.uid;
+      const state=create(row,'small',describe(current(),x));state.id='indicator-'+x.uid;
     }
     const field=(label,key,type,min,max,step)=>{
       const wrap=create(row,'label',label),el=create(wrap,'input');el.type=type;
@@ -797,7 +948,7 @@
         create(words,'strong',sc.name);
         if(scripts.has(item.uid))create(words,'small','Versi edit');
         else if(item.note)create(words,'small',item.note);
-        if(x&&checked){const st=create(words,'small',describe(current()?.outputs.get(x.uid)));st.id='indicator-'+x.uid}
+        if(x&&checked){const st=create(words,'small',describe(current(),x));st.id='indicator-'+x.uid}
         input.onchange=()=>{const t=ensureDefault(item);t.enabled=t.visible=input.checked;refresh();drawList()};
         const gear=action(row,'⚙',()=>settings(item));gear.setAttribute('aria-label','Pengaturan '+sc.name);
       }
@@ -807,7 +958,7 @@
     if(catalogError)action(main,'Coba muat katalog',async()=>{try{await loadCatalog();home()}catch(e){msg(e.message)}});
     action(main,'Script saya · editor & tampilan lama',advanced);
     if(layersAction)action(main,'Layer chart & Mapping',()=>{dialog.close();layersAction()});
-    action(foot,'Coba ulang',()=>{refresh();home()});
+    action(foot,'Coba ulang',()=>{refresh(true);home()});
   }
   async function open(onLayers=null){
     layersAction=typeof onLayers==='function'?onLayers:null;
@@ -821,7 +972,12 @@
     const b=action(parent,'ƒx Indikator',()=>open());
     b.className='amy-indicator-open';parent.prepend(b);
   }
-  root.AmyIndicators={button,open,update,tick,paint,ict,dispose(c){
-    const v=views.get(c);if(v){v.revision++;cancelAnimationFrame(v.raf);v.canvas.remove();views.delete(c)}
+  function defer(c){
+    const v=views.get(c);
+    if(v&&(c.drawingTimeBoundary<v.cutoff||c.indicatorSource!==v.sourceId||
+        c.options.timeframeSeconds!==v.step||blind(c)||c.cutMode?.active))update(c,[]);
+  }
+  root.AmyIndicators={button,open,update,tick,paint,ict,defer,dispose(c){
+    const v=views.get(c);if(v){invalidate(v);clearTimeout(v.pending);cancelAnimationFrame(v.raf);v.legend.remove();v.canvas.remove();views.delete(c)}
   }};
 })(window);

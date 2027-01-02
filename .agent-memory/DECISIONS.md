@@ -1,5 +1,9 @@
 # Technical Decisions
 
+## Indikator Pro.560 · kandidat lokal dari 80a2048
+
+Hanya pertahankan gambar saat data maju pada sumber, pane, timeframe dan konfigurasi yang sama. Batalkan saat mundur, Blind, pemilihan titik awal atau pergantian konteks. Gunakan subcandle Replay sampai cursor atau cache Biquote tertutup, tanpa interpolasi atau akses provider tambahan. Pertahankan batas worker dan memori. Hentikan percobaan berulang setelah batas hitung sampai pengguna mencoba ulang atau konteks berganti.
+
 ## 2026-12-28 — [SEMENTARA] Proxy Langsung SM News & Pemulihan Notifikasi Lokal Tanpa Vercel/Supabase (`SmNewsDirectProxy.kt`, `NewsSyncWorker.kt`, `PriceAlertSyncWorker.kt`, `FcmDeviceRegistrar.kt`, `MainActivity.kt`, `apps/market-intel/app.js`)
 - **Status:** **SEMENTARA** (taktis menunggu kuota gratis Vercel `amy-fx.vercel.app` reset pada **27 Januari 2027**).
 - **Latar Belakang:** Pada 28 Des 2026, **Vercel** mengembalikan `HTTP 402 DEPLOYMENT_DISABLED` (limit gratis sampai 27 Jan 2027) dan **Supabase Edge Functions** (`news-feed`) mengembalikan `HTTP 402 exceed_egress_quota`, sehingga tab Berita SM News kosong dan notifikasi background berita/alarm harga mati.
