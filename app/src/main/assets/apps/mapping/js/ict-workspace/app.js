@@ -124,7 +124,7 @@ $('btn-chart-draw')?.addEventListener('click',()=>{
 function syncLayerUI(){
   const activeCount=LAYER_KEYS.reduce((n,k)=>n+(chartLayers[k]?1:0),0);
   const label=$('chart-layers-label');
-  if(label)label.textContent=`Layer (${activeCount})`;
+  if(label)label.textContent='Indikator';
   document.querySelectorAll('#chart-layer-popover [data-layer-key]').forEach(input=>{
     const key=input.dataset.layerKey;
     if(key in chartLayers)input.checked=Boolean(chartLayers[key]);
@@ -151,7 +151,8 @@ $('btn-chart-layers')?.addEventListener('click',event=>{
   event.stopPropagation();
   const popover=$('chart-layer-popover');
   if(!popover)return;
-  if(studio)studio.open('layers');
+  if(window.AmyIndicators?.open)window.AmyIndicators.open(()=>studio?studio.open('layers'):setLayerPopoverOpen(true));
+  else if(studio)studio.open('layers');
   else setLayerPopoverOpen(popover.hidden);
 });
 

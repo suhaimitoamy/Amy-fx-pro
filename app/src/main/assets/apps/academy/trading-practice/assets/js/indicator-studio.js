@@ -17,7 +17,87 @@
     alpha:85,label:true,bin:.5,panel:['Volume','RSI'].includes(id),height:80});
   const panes=['Utama','Split','Pane 3','Pane 4'];
   const layouts=Object.fromEntries(panes.map(k=>[k,[instance('ICT')]]));
-  const views=new Map(),scripts=new Map();
+  const views=new Map(),scripts=new Map(),defaults=new Map(),defaultCache=new Map(),pendingSources=new Map();
+  const isDefault=uid=>typeof uid==='string'&&uid.startsWith('catalog:');
+  const getScript=uid=>scripts.get(uid)||defaultCache.get(uid)||defaults.get(uid);
+  const inLayout=uid=>layouts[chosen].find(t=>t.script===uid);
+  const scriptName=x=>getScript(x.script)?.name||x.id;
+  let catalogPromise,catalogError='',layersAction=null,searchText='',onlySelected=false,categoryFilter='';
+  async function loadCatalog(){
+    if(!catalogPromise)catalogPromise=fetch(new URL('indicator-catalog.json',file),{credentials:'omit',redirect:'error'}).then(async r=>{
+      if(!r.ok)throw Error('Katalog indikator belum tersedia.');
+      const data=await r.json();
+      if(data.version!==1||!Array.isArray(data.indicators))throw Error('Katalog indikator tidak valid.');
+      const next=new Map();
+      for(const item of data.indicators){
+        if(!/^pine-[a-f0-9]{16}$/.test(item.id)||!/^indicator-sources\/pine-[a-f0-9]{16}\.[a-f0-9]{12}\.pine$/.test(item.source)||!/^([a-f0-9]{64})$/.test(item.sha256)||next.has('catalog:'+item.id))throw Error('Identitas indikator tidak valid.');
+        const uid='catalog:'+item.id;
+        next.set(uid,{...item,uid,language:'pine',builtin:true});
+      }
+      for(const [key,value] of next)defaults.set(key,value);
+      catalogError='';return defaults;
+    }).catch(e=>{catalogPromise=null;catalogError=e.message;throw e});
+    return catalogPromise;
+  }
+  async function digest(text){
+    if(!root.crypto?.subtle)return null;
+    const data=await root.crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(data),v=>v.toString(16).padStart(2,'0')).join('');
+  }
+  async function loadScript(uid,original=false){
+    if(!original&&scripts.has(uid))return scripts.get(uid);
+    if(defaultCache.has(uid))return defaultCache.get(uid);
+    await loadCatalog();
+    const item=defaults.get(uid);
+    if(!item)throw Error('Script indikator tidak ditemukan.');
+    if(!pendingSources.has(uid))pendingSources.set(uid,(async()=>{
+      const r=await fetch(new URL(item.source,file),{credentials:'omit',redirect:'error'});
+      if(!r.ok)throw Error('Sumber indikator belum tersedia. Coba saat tersambung internet.');
+      const source=await r.text();
+      const hash=await digest(source);
+      if(hash&&hash!==item.sha256||new TextEncoder().encode(source).length!==item.bytes)throw Error('Versi sumber indikator tidak cocok.');
+      const entry={...item,source};defaultCache.set(uid,entry);return entry;
+    })().finally(()=>pendingSources.delete(uid)));
+    return pendingSources.get(uid);
+  }
+  async function migrateCatalog(){
+    if(!db||!root.crypto?.subtle)return;
+    const exact=new Map([...defaults.values()].map(x=>[x.sha256,x.uid]));
+    const matches=new Map();
+    for(const [uid,entry] of scripts){
+      if(isDefault(uid)||typeof entry.source!=='string')continue;
+      const hash=await digest(entry.source),match=exact.get(hash);
+      if(match)matches.set(uid,match);
+    }
+    let changed=false;
+    const next=Object.fromEntries(panes.map(k=>[k,layouts[k].map(x=>({...x}))]));
+    for(const k of panes){
+      const set=next[k],groups=new Map();
+      for(const x of set){
+        const uid=matches.get(x.script)||(isDefault(x.script)?x.script:null);
+        if(uid){if(!groups.has(uid))groups.set(uid,[]);groups.get(uid).push(x)}
+      }
+      const removed=new Set();
+      for(const [uid,group] of groups){
+        // Preserve the active copy and its inputs; prefer the default if equally active.
+        const winner=group.find(x=>active(x)&&x.script===uid)||group.find(active)||group.find(x=>x.script===uid)||group[0];
+        if(winner.script!==uid){winner.script=uid;changed=true}
+        for(const x of group)if(x!==winner){removed.add(x);changed=true}
+      }
+      next[k]=set.filter(x=>!removed.has(x));
+    }
+    if(changed){
+      await new Promise((resolve,reject)=>{
+        const tx=db.transaction('records','readwrite'),store=tx.objectStore('records');
+        const req=store.get('catalog-backup/'+page);
+        req.onsuccess=()=>{if(req.result===undefined)store.put(layouts,'catalog-backup/'+page);store.put(next,page)};
+        tx.oncomplete=resolve;tx.onabort=()=>reject(Error('Migrasi indikator gagal; pengaturan lama dipertahankan.'));
+      });
+      for(const k of panes)layouts[k]=next[k];
+    }
+    // Keep original copies for recovery, but hide identical unused copies from the main list.
+    for(const [uid,defaultUid] of matches)scripts.get(uid).catalogDuplicate=defaultUid;
+  }
   const pane=c=>({chartSecondary:'Split',labChart3:'Pane 3',labChart4:'Pane 4'})[c?.container.id]||'Utama';
   const active=x=>x.enabled&&x.visible;
   const ict=c=>layouts[pane(c)].some(x=>x.id==='ICT'&&active(x));
@@ -32,7 +112,7 @@
       read.onerror=()=>{storageError='Pengaturan lama tidak dapat dibaca.';resolve()};
       read.onsuccess=()=>{
         const row=read.result;
-        if(!row){refresh();resolve();return}
+        if(!row){loadCatalog().then(migrateCatalog).catch(e=>{catalogError=e.message}).finally(()=>{refresh();resolve()});return}
         if(row.key===page)for(const k of panes)if(Array.isArray(row.value?.[k]))layouts[k]=row.value[k];
         if(row.key.startsWith('script/'))scripts.set(row.value.uid,row.value);
         row.continue();
@@ -47,6 +127,42 @@
       tx.oncomplete=resolve;
       tx.onabort=()=>reject(Error('Gagal menyimpan. Periksa ruang penyimpanan.'));
     });
+  }
+  function updateLinked(config,uid,before,after){
+    for(const set of Object.values(config))if(Array.isArray(set))for(const item of set)if(item.script===uid){
+      if(before?.source!==after.source){
+        item.inputs=Object.fromEntries((after.inputs||[]).filter(input=>
+          Object.hasOwn(item.inputs||{},input.id)&&before?.inputs?.some(prev=>
+            prev.id===input.id&&JSON.stringify(prev)===JSON.stringify(input)))
+          .map(input=>[input.id,item.inputs[input.id]]));
+        item.panel=!!after.panel;
+      }
+    }
+  }
+  function persistScriptLayouts(uid,entry,next,adjust){
+    return new Promise((resolve,reject)=>{
+      if(!db||storageError)return reject(Error(storageError||'Penyimpanan tidak siap.'));
+      const tx=db.transaction('records','readwrite'),store=tx.objectStore('records');
+      const other=page==='Live'?'Replay':'Live';
+      const read=store.get(other);
+      read.onsuccess=()=>{if(read.result){const config=read.result;adjust(config);store.put(config,other)}};
+      if(entry)store.put(entry,'script/'+uid);else store.delete('script/'+uid);
+      store.put(next,page);
+      tx.oncomplete=resolve;tx.onabort=()=>reject(Error('Perubahan indikator tidak tersimpan.'));
+    });
+  }
+  function replaceLayouts(next,uid){
+    for(const k of panes)layouts[k]=next[k];
+    for(const set of Object.values(layouts))for(const item of set)if(item.script===uid)
+      for(const v of views.values())v.ticks.delete(item.uid);
+  }
+  function catalogDuplicateUpdate(uid,entry){
+    if(isDefault(uid))return;
+    digest(entry.source).then(hash=>{
+      if(scripts.get(uid)!==entry)return;
+      const match=[...defaults.values()].find(x=>x.sha256===hash);
+      if(match)entry.catalogDuplicate=match.uid;else delete entry.catalogDuplicate;
+    }).catch(()=>{});
   }
   const pineSource=s=>/^\s*\/\/@version\s*=|^\s*(?:indicator|strategy|library)\s*\(/m.test(s);
   function secureWorker(){
@@ -142,6 +258,15 @@
     });
   }
   const jobs=new Map();
+  let dialogRevision=0;
+  const blind=c=>page==='Replay'&&!!c?.options?.blind;
+  const blindCurrent=()=>blind([...views.keys()].find(c=>pane(c)===chosen)||[...views.keys()].find(c=>pane(c)==='Utama'));
+  const stillCurrent=(token,panel)=>dialog.open&&dialogRevision===token&&chosen===panel;
+  function queuedRun(task,valid){
+    return new Promise((resolve,reject)=>{jobs.set(uuid(),async()=>{
+      try{if(!valid())throw Error('Pratinjau sudah berubah.');resolve(await run(task))}catch(e){reject(e)}
+    });drain()});
+  }
   let running=0;
   function drain(){
     while(running<2&&jobs.size){
@@ -151,7 +276,7 @@
     }
   }
   function job(x,v,source){
-    source=source??scripts.get(x.script)?.source??'';
+    source=source??getScript(x.script)?.source??'';
     const pine=x.id==='custom'&&pineSource(source);
     const base=!pine&&x.id==='custom'&&v.rows.length?Math.floor(v.rows[0].time/86400)*86400:0;
     const bars=base?v.rows.map(row=>({...row,time:row.time-base})):v.rows;
@@ -181,7 +306,10 @@
     const ticket=v.revision;
     v.outputs.clear();paint(c);
     const list=layouts[pane(c)].filter(x=>active(x)&&x.id!=='ICT');
-    if(c.cutMode?.active||!rows?.length){v.rows=[];return}
+    if(blind(c)||c.cutMode?.active||!rows?.length){v.rows=[];v.canvas.hidden=true;
+      if(blind(c)){v.ticks.clear();for(const x of list){const st=document.getElementById('indicator-'+x.uid);if(st)st.textContent='Disembunyikan saat Blind';}if(!v.wasBlind&&dialog.open&&pane(c)===chosen)msg('Indikator disembunyikan saat Blind.');v.wasBlind=true}
+      return}
+    v.wasBlind=false;
     const cutoff=page==='Live'?Infinity:c.drawingTimeBoundary;
     const primary=[...views.keys()].find(view=>pane(view)==='Utama');
     if(cutoff==null||page==='Replay'&&primary&&primary.drawingTimeBoundary!==cutoff){v.rows=[];return}
@@ -191,21 +319,25 @@
     if(!v.rows.length)return;
     for(const x of list){
       jobs.set(x.uid,async()=>{
-        if(ticket!==v.revision||!c.container.isConnected||!c.container.getClientRects().length)return;
+        if(blind(c)||ticket!==v.revision||!c.container.isConnected||!c.container.getClientRects().length)return;
         let result;v.busy=(v.busy||0)+1;
         try{
-          const task=job(x,v);
+          const entry=x.id==='custom'?await loadScript(x.script):null;
+          if(blind(c)||ticket!==v.revision||!active(x))return;
+          const task=job(x,v,entry?.source);
           if(!task.pine){
             const forming=page==='Live'&&v.rows.at(-1)?.time+task.step>Date.now()/1000;
             task.bars=task.bars.slice(forming?-4097:-4096,forming?-1:undefined);
             result={start:v.rows.length-task.bars.length-(forming?1:0)};
           }
           result={...result,...await run(task)};
+          if(entry&&result.inputs)entry.inputs=result.inputs;
+          if(entry&&result.overlay===false&&x.panel===undefined)x.panel=true;
           if(result.intrabar&&ticket===v.revision)v.ticks.set(x.uid,result.intrabar);
 
         }
         catch(e){result={error:e.message}}finally{v.busy--}
-        if(ticket!==v.revision)return;
+        if(blind(c)||ticket!==v.revision)return;
         v.outputs.set(x.uid,result);paint(c);
         const status=document.getElementById('indicator-'+x.uid);
         if(status)status.textContent=describe(result);
@@ -331,7 +463,7 @@
   }
   function tick(c){
     const v=views.get(c);
-    if(!v||v.pending||!layouts[pane(c)].some(t=>active(t)&&scripts.get(t.script)?.language==='pine'))return;
+    if(!v||blind(c)||v.pending||!layouts[pane(c)].some(t=>active(t)&&getScript(t.script)?.language==='pine'))return;
     v.pending=setTimeout(()=>{
       v.pending=null;
       if(!views.has(c))return;
@@ -344,7 +476,7 @@
     if(!v||v.raf)return;
     v.raf=requestAnimationFrame(()=>{
       v.raf=null;
-      if(!v.outputs.size){v.canvas.hidden=true;return}
+      if(blind(c)||!v.outputs.size){v.canvas.hidden=true;return}
       v.canvas.hidden=false;
       const w=c.plotWidth(),h=c.plotHeight(),dpr=Math.min(2,devicePixelRatio||1);
       if(!w||!h)return;
@@ -379,10 +511,10 @@
           y=n=>bottom-3-(n-min)/Math.max(.00001,max-min)*(height-9);
           ctx.strokeStyle='#77889b';
           if(t.id==='RSI')for(const r of [30,70])ctx.strokeRect(0,y(r),w,.35);
-          if(t.label){ctx.fillStyle=t.color;ctx.fillText(o.note||scripts.get(t.script)?.name||t.id,5,a+11,w-10)}
+          if(t.label){ctx.fillStyle=t.color;ctx.fillText(o.note||scriptName(t),5,a+11,w-10)}
         }
         ctx.globalAlpha=t.alpha/100;ctx.fillStyle=ctx.strokeStyle=t.color;
-        if(t.label&&!t.panel){ctx.fillText(o.note||scripts.get(t.script)?.name||t.id,6,top,w-12);top+=13}
+        if(t.label&&!t.panel){ctx.fillText(o.note||scriptName(t),6,top,w-12);top+=13}
         const pos=new Map();
         const px=i=>{
           i+=o.start||0;
@@ -443,17 +575,19 @@
   }
   const dialog=document.createElement('dialog');dialog.className='amy-indicators';
   const head=create(dialog,'header'),title=create(head,'strong'),main=create(dialog,'section');
-  action(head,'Tutup',()=>dialog.close());
+  action(head,'Tutup',()=>{dialogRevision++;dialog.close()});
   const foot=create(dialog,'footer'),notice=create(foot,'output');
   const msg=t=>notice.textContent=t;
   const current=()=>[...views].find(([c])=>pane(c)===chosen)?.[1];
-  const describe=r=>r?.error||(r?.warnings?.length?[r.note,...r.warnings].join(' · '):r?.note)||(r?.lines?.length||r?.zones?.length?'Aktif':'Menunggu data atau pola');
+  const describe=r=>blindCurrent()?'Disembunyikan saat Blind':r?.error||(r?.warnings?.length?[r.note,...r.warnings].join(' · '):r?.note)||(r?.lines?.length||r?.zones?.length?'Aktif':'Menunggu data atau pola');
   function reset(label){
+    dialogRevision++;
     main.replaceChildren();title.textContent=label+' · '+page+' / '+chosen;
     foot.replaceChildren(notice);msg(storageError);main.scrollTop=0;
   }
   function editor(existing,copy=false){
     reset('Pine v5 / v6 · Amy');
+    const token=dialogRevision,panelAtStart=chosen;
     const name=create(main,'input');name.placeholder='Nama indikator';name.value=(existing?.name||'Momentum')+(copy?' · salinan':'');
     const code=create(main,'textarea');
     code.wrap='off';code.spellcheck=false;code.autocomplete='off';
@@ -467,41 +601,47 @@
     create(help,'pre','input n = 14\nlet nilai = rsi(close, n)\nplot(nilai)\nline(70)\nline(30)');
     let busy=false;
     async function apply(save){
-      if(busy)return;
+      if(busy||!stillCurrent(token,panelAtStart))return;
+      if(blindCurrent())return msg('Pratinjau dan simpan dinonaktifkan saat Blind.');
       const source=code.value,caption=name.value.trim(),v=current();
       if(!caption)return msg('Isi nama indikator.');
       const x=instance('custom',existing?.uid);
-      const cursorAtStart=v?.cutoff;
+      const cursorAtStart=v?.cutoff,viewRevision=v?.revision;
+      const valid=()=>stillCurrent(token,panelAtStart)&&!blindCurrent()&&v===current()&&(page!=='Replay'||v?.cutoff===cursorAtStart&&v?.revision===viewRevision);
       busy=true;msg('Memeriksa…');
       try{
-        const result=await run(job(x,v||{rows:[],step:300},source));
-        if(page==='Replay'&&(v!==current()||v?.cutoff!==cursorAtStart))return msg('Cursor berubah. Periksa ulang.');
+        const result=await queuedRun(job(x,v||{rows:[],step:300},source),valid);
+        if(!valid())return;
         if(code.value!==source||name.value.trim()!==caption)return msg('Draf berubah. Periksa ulang.');
         if(!save)return msg(['Valid',...(result.warnings||[]),(result.lines.length?result.lines.map(l=>l.name+' '+(l.values.at(-1)?.toFixed(3)??'—')).join(' / '):(result.objects?.length||0)+' objek')].join(' · '));
-        const uid=copy||!existing?uuid():existing.uid;
-        const entry={name:caption,uid,source,language:result.objects?'pine':1,inputs:result.inputs,panel:result.overlay===false,revision:copy?1:(existing?.revision||0)+1,updatedAt:Date.now()};
-        await persist('script/'+uid,entry);
-        scripts.set(uid,entry);
-        if(!layouts[chosen].some(t=>t.script===uid))layouts[chosen].push({...x,script:uid,panel:entry.panel});
-        for(const set of Object.values(layouts))for(const item of set)if(item.script===uid){
-          if(existing?.source!==source){
-            item.inputs=Object.fromEntries((entry.inputs||[]).filter(input=>
-              Object.hasOwn(item.inputs||{},input.id)&&existing?.inputs?.some(prev=>
-                prev.id===input.id&&JSON.stringify(prev)===JSON.stringify(input)))
-              .map(input=>[input.id,item.inputs[input.id]]));
-            item.panel=entry.panel;
-          }
-          for(const view of views.values())view.ticks.delete(item.uid);
+        const hash=await digest(source);
+        if(!valid())return;
+        const exact=[...defaults.values()].find(item=>item.sha256===hash);
+        if(exact&&(copy||!existing||!isDefault(existing.uid))){
+          const t=ensureDefault(exact);t.enabled=t.visible=true;refresh();home();msg('Indikator yang sama sudah ada di katalog.');return;
         }
-        await persist(page,layouts);
-        refresh();home();msg(['Script tersimpan.',...(result.warnings||[])].join(' · '));
-      }catch(e){msg(e.message)}finally{busy=false}
+        const uid=copy||!existing?uuid():existing.uid;
+        const entry={name:caption,uid,source,language:result.objects?'pine':1,inputs:result.inputs,panel:result.overlay===false,revision:copy?1:(existing?.revision||0)+1,updatedAt:Date.now(),builtin:!copy&&isDefault(uid)};
+        const next=structuredClone(layouts);
+        const linked=next[panelAtStart].find(t=>t.script===uid);
+        if(linked){linked.enabled=true;linked.visible=true}
+        else next[panelAtStart].push({...x,script:uid,panel:entry.panel});
+        const adjust=set=>updateLinked(set,uid,existing,entry);
+        adjust(next);
+        if(!valid())return;
+        await persistScriptLayouts(uid,entry,next,adjust);
+        scripts.set(uid,entry);
+        catalogDuplicateUpdate(uid,entry);
+        replaceLayouts(next,uid);
+        refresh();
+        if(stillCurrent(token,panelAtStart)){home();msg(['Script tersimpan.',...(result.warnings||[])].join(' · '))}
+              }catch(e){if(stillCurrent(token,panelAtStart))msg(e.message)}finally{busy=false}
     }
     action(foot,'Kembali',home);action(foot,'Pratinjau',()=>apply(false));action(foot,'Simpan & pakai',()=>apply(true));
   }
-  function card(x){
+  function card(x,settings=false){
     const set=layouts[chosen],row=create(main,'details',null,'ai-card');
-    const summary=create(row,'summary',(scripts.get(x.script)?.name||x.id)+' · '+(active(x)?'aktif':'nonaktif'));
+    const summary=create(row,'summary',scriptName(x)+' · '+(active(x)?'terpilih':'tidak terpilih'));row.open=settings;
     if(x.id!=='ICT'){
       const state=create(row,'small',describe(current()?.outputs.get(x.uid)));state.id='indicator-'+x.uid;
     }
@@ -512,13 +652,13 @@
       el.onchange=()=>{
         if(!el.checkValidity()||!el.value){el.reportValidity();el.value=x[key];return}
         x[key]=type==='checkbox'?el.checked:type==='color'?el.value:el.valueAsNumber;
-        refresh();summary.textContent=(scripts.get(x.script)?.name||x.id)+' · '+(active(x)?'aktif':'nonaktif');
+        refresh();summary.textContent=scriptName(x)+' · '+(active(x)?'terpilih':'tidak terpilih');
       };
     };
-    field('Aktifkan','enabled','checkbox');
+    if(!settings)field('Aktifkan','enabled','checkbox');
     if(x.id!=='ICT'){
-      field('Terlihat','visible','checkbox');field('Label','label','checkbox');
-      const script=scripts.get(x.script);
+      if(!settings)field('Terlihat','visible','checkbox');field('Label','label','checkbox');
+      const script=getScript(x.script);
       if(script?.language==='pine'){
         field('Timpa warna Pine','override','checkbox');
         for(const input of script.inputs||[])pineInput(row,x,input);
@@ -528,38 +668,82 @@
       if(['RSI','Volume','custom'].includes(x.id)){
         field('Panel bawah','panel','checkbox');field('Tinggi panel','height','number',35,300);
       }
-      action(row,'Duplikat',()=>{set.push({...x,uid:uuid()});refresh();home()});
-      action(row,'Naik',()=>{const i=set.indexOf(x);if(i>0)set.splice(i-1,0,...set.splice(i,1));refresh();home()});
+      if(!settings)action(row,'Duplikat',()=>{set.push({...x,uid:uuid()});refresh();home()});
+      if(!settings)action(row,'Naik',()=>{const i=set.indexOf(x);if(i>0)set.splice(i-1,0,...set.splice(i,1));refresh();home()});
     }else create(row,'p',catalog.ICT[1]);
-    action(row,'Lepas',()=>{set.splice(set.indexOf(x),1);refresh();home()});
+    if(!settings)action(row,'Lepas',()=>{set.splice(set.indexOf(x),1);refresh();home()});
   }
-  function home(){
-    reset('Indikator');
-    if(page==='Replay'){
-      for(const k of panes)action(main,k,()=>{chosen=k;home()});
-      action(main,chosen==='Utama'?'Salin dari Split':'Salin dari Utama',()=>{
-        layouts[chosen]=layouts[chosen==='Utama'?'Split':'Utama'].map(t=>({...t,uid:uuid()}));refresh();home();
+  function ensureDefault(item){
+    let x=inLayout(item.uid);
+    if(!x){x={...instance('custom',item.uid),enabled:false,visible:false,panel:!!getScript(item.uid)?.panel};layouts[chosen].push(x)}
+    return x;
+  }
+  async function settings(item){
+    reset('Pengaturan indikator');msg('Memuat…');
+    const token=dialogRevision,x=ensureDefault(item),fieldPane=chosen;
+    const valid=()=>stillCurrent(token,fieldPane);
+    try{
+      const entry=await loadScript(item.uid);
+      if(!valid())return;
+      if(!entry.inputs){
+        const v=current();
+        if(v?.rows?.length&&!blindCurrent()){
+          const revision=v.revision;
+          try{const result=await queuedRun(job(x,v,entry.source),()=>valid()&&!blindCurrent()&&v===current()&&v.revision===revision);if(valid()&&v===current()&&v.revision===revision)entry.inputs=result.inputs||[]}
+          catch(e){if(valid())msg('Parameter belum tersedia · '+e.message)}
+        }
+      }
+      if(!valid())return;
+      card(x,true);
+      create(main,'p',item.license);
+      action(main,'Edit kode',()=>editor(entry));
+      if(scripts.has(item.uid))action(main,'Pulihkan kode asli',async()=>{
+        if(!confirm('Pulihkan versi bawaan? Perubahan kode buatanmu akan dihapus.'))return;
+        try{
+          const original=await loadScript(item.uid,true);
+          if(!valid())return;
+          const v=current(),revision=v?.revision;
+          if(!original.inputs&&v?.rows?.length&&!blindCurrent()){
+            try{const output=await queuedRun(job({...x,inputs:{}},v,original.source),()=>valid()&&!blindCurrent()&&v===current()&&v.revision===revision);original.inputs=output.inputs||[]}
+            catch{}
+          }
+          if(!valid())return;
+          const next=structuredClone(layouts),adjust=config=>updateLinked(config,item.uid,entry,original);
+          adjust(next);
+          await persistScriptLayouts(item.uid,null,next,adjust);
+          scripts.delete(item.uid);replaceLayouts(next,item.uid);
+          refresh();if(valid()){home();msg('Kode asli dipulihkan.')}
+        }catch(e){if(valid())msg(e.message)}
       });
-    }
-    create(main,'h3','Susunan aktif');
-    for(const x of layouts[chosen])card(x);
-    create(main,'h3','Bawaan');
-    const search=create(main,'input');search.placeholder='Cari indikator';
-    const list=create(main,'div',null,'ai-list');
-    for(const id in catalog)if(id!=='custom')action(list,'+ '+id,()=>{
-      const existing=layouts[chosen].find(t=>t.id===id);
-      if(existing)existing.enabled=existing.visible=true;
-      else layouts[chosen].push(instance(id));
-      refresh();home();
-    });
-    search.oninput=()=>{for(const b of list.children)b.hidden=!b.textContent.toLowerCase().includes(search.value.toLowerCase())};
-    create(main,'p','Pine memakai histori chart sampai cursor. Bawaan dan Amy memakai hingga 4.096 bar. Wave dan pola adalah kandidat. Volume mengikuti ketersediaan feed. Profil merupakan estimasi OHLC atau TPO, tanpa order book.');
+      action(foot,'Kembali',home);
+      if(!notice.textContent.startsWith('Parameter'))msg(storageError);
+    }catch(e){if(valid()){msg(e.message);action(foot,'Kembali',home)}}
+  }
+  function advanced(){
+    reset('Script saya & tampilan lama');
+    create(main,'h3','Tampilan chart & Mapping');
+    let x=layouts[chosen].find(t=>t.id==='ICT');
+    if(!x){x=instance('ICT');x.enabled=false;layouts[chosen].push(x)}
+    const wrap=create(main,'label','Layer visual Mapping');const el=create(wrap,'input');el.type='checkbox';el.checked=active(x);
+    el.onchange=()=>{x.enabled=x.visible=el.checked;refresh()};
+    if(layersAction)action(main,'Pengaturan layer chart',()=>{dialog.close();layersAction()});
+    create(main,'p','Pilihan indikator lama yang sudah pernah digunakan tetap tersimpan di bawah ini.');
+    for(const t of layouts[chosen])if(t.id!=='ICT'&&!isDefault(t.script)&&!scripts.get(t.script)?.catalogDuplicate)card(t);
     create(main,'h3','Script saya');
     action(main,'+ Tulis script',()=>editor());
-    for(const s of scripts.values()){
-      const row=create(main,'details',null,'ai-card');create(row,'summary',s.name+' · v'+s.revision);
-      action(row,'+ Pakai',()=>{layouts[chosen].push({...instance('custom',s.uid),panel:!!s.panel});refresh();home()});
-      action(row,'Edit',()=>editor(s));action(row,'Salin',()=>editor(s,true));
+    for(const sc of scripts.values()){
+      if(isDefault(sc.uid))continue;
+      const row=create(main,'details',null,'ai-card');create(row,'summary',sc.name+' · v'+sc.revision+(sc.catalogDuplicate?' · salinan audit':''));
+      action(row,'+ Pakai',async()=>{
+        const token=dialogRevision,panel=chosen;
+        const hash=await digest(sc.source).catch(()=>null);
+        if(!stillCurrent(token,panel))return;
+        const match=[...defaults.values()].find(x=>x.sha256===hash);
+        if(match){const t=ensureDefault(match);t.enabled=t.visible=true}
+        else if(!layouts[chosen].some(t=>t.script===sc.uid&&active(t)))layouts[chosen].push({...instance('custom',sc.uid),panel:!!sc.panel});
+        refresh();advanced()
+      });
+      action(row,'Edit',()=>editor(sc));action(row,'Salin',()=>editor(sc,true));
       action(row,'Hapus',async()=>{
         if(!confirm('Hapus script dan lepaskan dari susunan tersimpan Live dan Replay?'))return;
         try{
@@ -569,31 +753,75 @@
               const read=store.get(key);
               read.onsuccess=()=>{
                 if(!read.result)return;
-                const config=read.result;for(const k of panes)if(config[k])config[k]=config[k].filter(x=>x.script!==s.uid);
+                const config=read.result;for(const k of panes)if(config[k])config[k]=config[k].filter(x=>x.script!==sc.uid);
                 store.put(config,key);
               };
             }
-            store.delete('script/'+s.uid);tx.oncomplete=resolve;tx.onabort=()=>reject(Error('Penghapusan gagal.'));
+            store.delete('script/'+sc.uid);tx.oncomplete=resolve;tx.onabort=()=>reject(Error('Penghapusan gagal.'));
           });
-          for(const k of panes)layouts[k]=layouts[k].filter(x=>x.script!==s.uid);
-          scripts.delete(s.uid);refresh();home();
+          for(const k of panes)layouts[k]=layouts[k].filter(x=>x.script!==sc.uid);
+          scripts.delete(sc.uid);refresh();advanced();
         }catch(e){msg(e.message)}
       });
     }
+    action(foot,'Kembali',home);
+  }
+  function home(){
+    reset('Indikator');
+    if(page==='Replay'){
+      const paneList=create(main,'div',null,'ai-panes');
+      for(const k of panes){const b=action(paneList,k,()=>{chosen=k;home()});b.setAttribute('aria-pressed',String(chosen===k))}
+    }
+    const search=create(main,'input');search.placeholder='Cari indikator';search.value=searchText;
+    const filterBar=create(main,'div',null,'ai-filters');
+    const all=action(filterBar,'Semua',()=>{onlySelected=false;drawList()});
+    const selected=action(filterBar,'Terpilih',()=>{onlySelected=true;drawList()});
+    const sel=create(filterBar,'select');sel.setAttribute('aria-label','Kategori');
+    create(sel,'option','Semua kategori').value='';
+    for(const c of [...new Set([...defaults.values()].map(x=>x.category))])create(sel,'option',c).value=c;
+    sel.value=categoryFilter;sel.onchange=()=>{categoryFilter=sel.value;drawList()};
+    const list=create(main,'div',null,'ai-checklist');
+    function drawList(){
+      list.replaceChildren();
+      all.setAttribute('aria-pressed',String(!onlySelected));selected.setAttribute('aria-pressed',String(onlySelected));
+      selected.textContent='Terpilih ('+layouts[chosen].filter(t=>isDefault(t.script)&&active(t)).length+')';
+      let group='';
+      for(const item of [...defaults.values()].sort((a,b)=>a.category.localeCompare(b.category)||a.name.localeCompare(b.name))){
+        const x=inLayout(item.uid);const checked=!!x&&active(x);
+        const sc=getScript(item.uid);
+        if(onlySelected&&!checked||categoryFilter&&item.category!==categoryFilter||!((item.name+' '+sc.name+' '+item.category).toLowerCase().includes(searchText.toLowerCase())))continue;
+        if(group!==item.category){group=item.category;create(list,'h3',group)}
+        const row=create(list,'div',null,'ai-choice');
+        const check=create(row,'label',null,'ai-check');const input=create(check,'input');input.type='checkbox';input.checked=checked;
+        input.setAttribute('aria-label',sc.name);const words=create(check,'span');
+        create(words,'strong',sc.name);
+        if(scripts.has(item.uid))create(words,'small','Versi edit');
+        else if(item.note)create(words,'small',item.note);
+        if(x&&checked){const st=create(words,'small',describe(current()?.outputs.get(x.uid)));st.id='indicator-'+x.uid}
+        input.onchange=()=>{const t=ensureDefault(item);t.enabled=t.visible=input.checked;refresh();drawList()};
+        const gear=action(row,'⚙',()=>settings(item));gear.setAttribute('aria-label','Pengaturan '+sc.name);
+      }
+      if(!list.children.length)create(list,'p',catalogError||'Tidak ada indikator yang cocok.');
+    }
+    search.oninput=()=>{searchText=search.value;drawList()};drawList();
+    if(catalogError)action(main,'Coba muat katalog',async()=>{try{await loadCatalog();home()}catch(e){msg(e.message)}});
+    action(main,'Script saya · editor & tampilan lama',advanced);
+    if(layersAction)action(main,'Layer chart & Mapping',()=>{dialog.close();layersAction()});
     action(foot,'Coba ulang',()=>{refresh();home()});
-    action(foot,'Simpan default',async()=>{
-      try{await persist(page,layouts);msg('Default '+page+' tersimpan.')}
-      catch(e){msg(e.message)}
-    });
+  }
+  async function open(onLayers=null){
+    layersAction=typeof onLayers==='function'?onLayers:null;
+    await local;
+    try{await loadCatalog()}catch{}
+    if(!dialog.isConnected)document.body.append(dialog);
+    searchText='';onlySelected=false;categoryFilter='';
+    home();if(!dialog.open)dialog.showModal();
   }
   function button(parent){
-    const b=action(parent,'ƒx  Koleksi & editor',async()=>{
-      await local;if(!dialog.isConnected)document.body.append(dialog);
-      home();dialog.showModal();
-    });
+    const b=action(parent,'ƒx Indikator',()=>open());
     b.className='amy-indicator-open';parent.prepend(b);
   }
-  root.AmyIndicators={button,update,tick,paint,ict,dispose(c){
+  root.AmyIndicators={button,open,update,tick,paint,ict,dispose(c){
     const v=views.get(c);if(v){v.revision++;cancelAnimationFrame(v.raf);v.canvas.remove();views.delete(c)}
   }};
 })(window);

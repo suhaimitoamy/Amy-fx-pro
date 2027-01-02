@@ -1,0 +1,220 @@
+//@version=6
+indicator("Amy Selective Swing Signals V3", "Amy Swing Signals V3", overlay = true, max_labels_count = 300, max_bars_back = 5000)
+
+// ============================================================================
+// AMY SELECTIVE SWING SIGNALS V3
+// Standalone file. V1 and V2 are intentionally left untouched.
+//
+// V3 = V1 baseline + only the useful selective parts from V2:
+// - retain V1's sparse signal behavior
+// - completed HTF context is used as a veto, not as a new signal generator
+// - strong counter-trend signals require sweep + exhaustion + micro break
+// - no mixed/neutral path that increases signal count
+// - no dashboard
+// - confirmation-candle labels only; no back-painting
+// ============================================================================
+
+string grpSignal = "1. Signal Logic"
+int swingLen = input.int(2, "Swing Strength", minval = 1, maxval = 8, group = grpSignal)
+int confirmWindow = input.int(5, "Confirmation Window (bars)", minval = 1, maxval = 20, group = grpSignal)
+int fastLen = input.int(20, "Fast EMA", minval = 2, maxval = 200, group = grpSignal)
+int slowLen = input.int(50, "Slow EMA", minval = 5, maxval = 400, group = grpSignal)
+int rsiLen = input.int(14, "RSI Length", minval = 2, maxval = 100, group = grpSignal)
+float buyRsiMax = input.float(42.0, "BUY RSI Reference", minval = 10, maxval = 60, step = 1, group = grpSignal)
+float sellRsiMin = input.float(58.0, "SELL RSI Reference", minval = 40, maxval = 90, step = 1, group = grpSignal)
+float sweepAtr = input.float(0.05, "Minimum Sweep (ATR)", minval = 0.0, maxval = 1.0, step = 0.01, group = grpSignal)
+float wickRatioMin = input.float(0.30, "Minimum Rejection Wick", minval = 0.0, maxval = 0.9, step = 0.05, group = grpSignal)
+float stretchAtr = input.float(0.25, "EMA Stretch (ATR)", minval = 0.0, maxval = 3.0, step = 0.05, group = grpSignal)
+float confirmBodyAtr = input.float(0.15, "Confirmation Body (ATR)", minval = 0.0, maxval = 2.0, step = 0.05, group = grpSignal)
+int trendScore = input.int(3, "Score Needed With Trend", minval = 2, maxval = 6, group = grpSignal)
+int counterScore = input.int(5, "Score Needed Counter-Trend", minval = 3, maxval = 6, group = grpSignal)
+
+string grpCounter = "2. Counter-Trend Quality"
+string htfTf = input.timeframe("60", "Higher Timeframe", group = grpCounter)
+float counterBuyRsi = input.float(36.0, "Strong Counter BUY RSI Max", minval = 10, maxval = 50, step = 1, group = grpCounter)
+float counterSellRsi = input.float(64.0, "Strong Counter SELL RSI Min", minval = 50, maxval = 90, step = 1, group = grpCounter)
+float counterWickRatio = input.float(0.40, "Strong Counter Rejection Wick", minval = 0.0, maxval = 0.9, step = 0.05, group = grpCounter)
+float counterStretchAtr = input.float(0.55, "Strong Counter EMA Stretch (ATR)", minval = 0.0, maxval = 5.0, step = 0.05, group = grpCounter)
+int microBreakLen = input.int(3, "Counter Micro Break Bars", minval = 2, maxval = 10, group = grpCounter)
+
+string grpFilter = "3. Signal Spacing"
+int cooldownBars = input.int(8, "Same-Direction Cooldown", minval = 0, maxval = 100, group = grpFilter)
+float minMoveAtr = input.float(0.75, "Minimum Move From Prior Same Signal (ATR)", minval = 0.0, maxval = 10.0, step = 0.25, group = grpFilter)
+
+string grpVisual = "4. Visual"
+float labelDistanceAtr = input.float(0.25, "Label Distance (ATR)", minval = 0.05, maxval = 2.0, step = 0.05, group = grpVisual)
+bool showFvg = input.bool(false, "Show Small FVG Marks", group = grpVisual)
+
+float atr = ta.atr(14)
+float emaFast = ta.ema(close, fastLen)
+float emaSlow = ta.ema(close, slowLen)
+float rsi = ta.rsi(close, rsiLen)
+
+// V1 local regime remains the main regime engine.
+bool bullRegime = emaFast > emaSlow
+bool bearRegime = emaFast < emaSlow
+
+// Completed HTF EMA values only. HTF cannot create a trade by itself.
+float htfFast = request.security(syminfo.tickerid, htfTf, ta.ema(close, fastLen)[1], lookahead = barmerge.lookahead_on)
+float htfSlow = request.security(syminfo.tickerid, htfTf, ta.ema(close, slowLen)[1], lookahead = barmerge.lookahead_on)
+float htfFastPrev = request.security(syminfo.tickerid, htfTf, ta.ema(close, fastLen)[2], lookahead = barmerge.lookahead_on)
+bool htfBull = not na(htfFast) and not na(htfSlow) and not na(htfFastPrev) and htfFast > htfSlow and htfFast > htfFastPrev
+bool htfBear = not na(htfFast) and not na(htfSlow) and not na(htfFastPrev) and htfFast < htfSlow and htfFast < htfFastPrev
+
+float pl = ta.pivotlow(low, swingLen, swingLen)
+float ph = ta.pivothigh(high, swingLen, swingLen)
+
+var float lastSwingLow = na
+var float lastSwingHigh = na
+
+var bool buyArmed = false
+var bool sellArmed = false
+var int buyExpiry = na
+var int sellExpiry = na
+var int buyBaseScore = 0
+var int sellBaseScore = 0
+var bool buySweepFlag = false
+var bool sellSweepFlag = false
+var bool buyCounterRsiFlag = false
+var bool sellCounterRsiFlag = false
+var bool buyCounterWickFlag = false
+var bool sellCounterWickFlag = false
+var bool buyCounterStretchFlag = false
+var bool sellCounterStretchFlag = false
+var float buyPivotPrice = na
+var float sellPivotPrice = na
+
+var int lastBuyBar = na
+var int lastSellBar = na
+var float lastBuyPrice = na
+var float lastSellPrice = na
+
+// ============================================================================
+// ARM BUY CANDIDATE — identical V1 scoring, plus frozen countertrend evidence.
+// ============================================================================
+if barstate.isconfirmed and not na(pl)
+    float priorLow = lastSwingLow
+    float pAtr = nz(atr[swingLen], atr)
+    float pRange = high[swingLen] - low[swingLen]
+    float lowerWick = math.min(open[swingLen], close[swingLen]) - low[swingLen]
+    float pivotRsi = rsi[swingLen]
+    float pivotFast = emaFast[swingLen]
+
+    bool swept = not na(priorLow) and pl < priorLow - pAtr * sweepAtr and close[swingLen] > priorLow
+    bool rejected = pRange > 0 and lowerWick / pRange >= wickRatioMin
+    bool rsiExtreme = not na(pivotRsi) and pivotRsi <= buyRsiMax
+    bool stretched = not na(pivotFast) and pl < pivotFast - pAtr * stretchAtr
+
+    buyBaseScore := (swept ? 2 : 0) + (rejected ? 1 : 0) + (rsiExtreme ? 1 : 0) + (stretched ? 1 : 0)
+    buySweepFlag := swept
+    buyCounterRsiFlag := not na(pivotRsi) and pivotRsi <= counterBuyRsi
+    buyCounterWickFlag := pRange > 0 and lowerWick / pRange >= counterWickRatio
+    buyCounterStretchFlag := not na(pivotFast) and pl < pivotFast - pAtr * counterStretchAtr
+    buyPivotPrice := pl
+    buyExpiry := bar_index + confirmWindow
+    buyArmed := buyBaseScore >= 2
+    lastSwingLow := pl
+
+// ============================================================================
+// ARM SELL CANDIDATE — identical V1 scoring, plus frozen countertrend evidence.
+// ============================================================================
+if barstate.isconfirmed and not na(ph)
+    float priorHigh = lastSwingHigh
+    float pAtr = nz(atr[swingLen], atr)
+    float pRange = high[swingLen] - low[swingLen]
+    float upperWick = high[swingLen] - math.max(open[swingLen], close[swingLen])
+    float pivotRsi = rsi[swingLen]
+    float pivotFast = emaFast[swingLen]
+
+    bool swept = not na(priorHigh) and ph > priorHigh + pAtr * sweepAtr and close[swingLen] < priorHigh
+    bool rejected = pRange > 0 and upperWick / pRange >= wickRatioMin
+    bool rsiExtreme = not na(pivotRsi) and pivotRsi >= sellRsiMin
+    bool stretched = not na(pivotFast) and ph > pivotFast + pAtr * stretchAtr
+
+    sellBaseScore := (swept ? 2 : 0) + (rejected ? 1 : 0) + (rsiExtreme ? 1 : 0) + (stretched ? 1 : 0)
+    sellSweepFlag := swept
+    sellCounterRsiFlag := not na(pivotRsi) and pivotRsi >= counterSellRsi
+    sellCounterWickFlag := pRange > 0 and upperWick / pRange >= counterWickRatio
+    sellCounterStretchFlag := not na(pivotFast) and ph > pivotFast + pAtr * counterStretchAtr
+    sellPivotPrice := ph
+    sellExpiry := bar_index + confirmWindow
+    sellArmed := sellBaseScore >= 2
+    lastSwingHigh := ph
+
+if barstate.isconfirmed
+    if buyArmed and (bar_index > buyExpiry or low < buyPivotPrice)
+        buyArmed := false
+    if sellArmed and (bar_index > sellExpiry or high > sellPivotPrice)
+        sellArmed := false
+
+// ============================================================================
+// CONFIRMATION — same basic V1 confirmation.
+// ============================================================================
+float body = math.abs(close - open)
+bool bullConfirm = barstate.isconfirmed and close > open and close > high[1] and body >= atr * confirmBodyAtr
+bool bearConfirm = barstate.isconfirmed and close < open and close < low[1] and body >= atr * confirmBodyAtr
+
+float priorMicroHigh = ta.highest(high, microBreakLen)[1]
+float priorMicroLow = ta.lowest(low, microBreakLen)[1]
+bool bullMicroBreak = bullConfirm and not na(priorMicroHigh) and close > priorMicroHigh
+bool bearMicroBreak = bearConfirm and not na(priorMicroLow) and close < priorMicroLow
+
+bool oppositeAfterBuy = not na(lastSellBar) and (na(lastBuyBar) or lastSellBar > lastBuyBar)
+bool oppositeAfterSell = not na(lastBuyBar) and (na(lastSellBar) or lastBuyBar > lastSellBar)
+
+bool buySpacingOk = na(lastBuyBar) or bar_index - lastBuyBar >= cooldownBars or oppositeAfterBuy
+bool sellSpacingOk = na(lastSellBar) or bar_index - lastSellBar >= cooldownBars or oppositeAfterSell
+bool buyMoveOk = na(lastBuyPrice) or math.abs(close - lastBuyPrice) >= atr * minMoveAtr or oppositeAfterBuy
+bool sellMoveOk = na(lastSellPrice) or math.abs(close - lastSellPrice) >= atr * minMoveAtr or oppositeAfterSell
+
+int buyScore = buyBaseScore + (bullConfirm ? 1 : 0)
+int sellScore = sellBaseScore + (bearConfirm ? 1 : 0)
+
+// Preserve V1 selectivity: no neutral/mixed score path.
+bool buyAgainstLocal = bearRegime
+bool sellAgainstLocal = bullRegime
+bool buyAgainstHTF = htfBear
+bool sellAgainstHTF = htfBull
+bool buyStrongCounter = buyAgainstLocal and buyAgainstHTF
+bool sellStrongCounter = sellAgainstLocal and sellAgainstHTF
+
+int buyRequired = bullRegime and not buyAgainstHTF ? trendScore : counterScore
+int sellRequired = bearRegime and not sellAgainstHTF ? trendScore : counterScore
+
+// Only the strongest opposition requires the extra V3 reversal proof.
+// If HTF is unavailable, behavior falls back close to V1 rather than creating signals.
+bool buyCounterQuality = not buyStrongCounter or (buySweepFlag and buyCounterRsiFlag and buyCounterWickFlag and buyCounterStretchFlag and bullMicroBreak)
+bool sellCounterQuality = not sellStrongCounter or (sellSweepFlag and sellCounterRsiFlag and sellCounterWickFlag and sellCounterStretchFlag and bearMicroBreak)
+
+// If local trend itself is opposite, still require an actual sweep exactly as V1 did.
+bool buyContextOk = not buyAgainstLocal or buySweepFlag
+bool sellContextOk = not sellAgainstLocal or sellSweepFlag
+
+bool buySignal = buyArmed and bullConfirm and buyScore >= buyRequired and buyContextOk and buyCounterQuality and buySpacingOk and buyMoveOk
+bool sellSignal = sellArmed and bearConfirm and sellScore >= sellRequired and sellContextOk and sellCounterQuality and sellSpacingOk and sellMoveOk
+
+if buySignal
+    float y = low - atr * labelDistanceAtr
+    label.new(bar_index, y, "BUY", yloc = yloc.price, style = label.style_label_up, color = color.rgb(38, 103, 230), textcolor = color.white, size = size.small)
+    lastBuyBar := bar_index
+    lastBuyPrice := close
+    buyArmed := false
+    sellArmed := false
+
+if sellSignal
+    float y = high + atr * labelDistanceAtr
+    label.new(bar_index, y, "SELL", yloc = yloc.price, style = label.style_label_down, color = color.rgb(190, 65, 78), textcolor = color.white, size = size.small)
+    lastSellBar := bar_index
+    lastSellPrice := close
+    sellArmed := false
+    buyArmed := false
+
+bool bullFvg = barstate.isconfirmed and bar_index >= 2 and low > high[2]
+bool bearFvg = barstate.isconfirmed and bar_index >= 2 and high < low[2]
+if showFvg and bullFvg
+    label.new(bar_index - 1, (low + high[2]) * 0.5, "FVG", yloc = yloc.price, style = label.style_none, textcolor = color.new(color.teal, 35), size = size.tiny)
+if showFvg and bearFvg
+    label.new(bar_index - 1, (high + low[2]) * 0.5, "FVG", yloc = yloc.price, style = label.style_none, textcolor = color.new(color.red, 35), size = size.tiny)
+
+alertcondition(buySignal, "Amy Swing Signals V3 — BUY", "Selective confirmed BUY signal V3.")
+alertcondition(sellSignal, "Amy Swing Signals V3 — SELL", "Selective confirmed SELL signal V3.")

@@ -1,0 +1,5 @@
+Koleksi indikator Amy FX Pro — sumber yang telah dikoreksi secara lokal.
+Berkas asli: suhaimitoamy/Indikator-trading-view, commit 5dceb3f.
+Setiap berkas mempertahankan atribusi dan izin asal; perubahan koreksi logika/tampilan kompatibilitas Amy FX Pro.
+16 sumber © LuxAlgo: CC BY-NC-SA 4.0, bukan untuk penggunaan komersial, atribusi dan berbagi serupa berlaku. https://creativecommons.org/licenses/by-nc-sa/4.0/
+Jangan menganggap indikator sebagai jaminan keuntungan.

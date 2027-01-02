@@ -31,6 +31,7 @@
       document.body.classList.toggle('lab-blind',blind);
       const changed=!!chart.options.blind!==blind;
       chart.options.blind=blind;
+      if(changed)root.AmyIndicators?.update(chart);
       if(changed&&chart.openChartsPlugins){
         chart.detachOpenChartsPlugins();
         chart.attachOpenChartsPlugins();

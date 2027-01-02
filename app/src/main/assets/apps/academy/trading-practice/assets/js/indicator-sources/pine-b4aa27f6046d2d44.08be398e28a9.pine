@@ -1,0 +1,203 @@
+//@version=5
+indicator("Amy Liquidity Sweep Strategy", overlay=true, max_lines_count=500, max_labels_count=500)
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// STRATEGI: Liquidity Sweep + H4 Bias Filter
+//
+// Entry Rules:
+//   - Monitor 4 level: PDH, PDL, Asia High, Asia Low
+//   - Sweep → reversal entry (sweep high = SHORT, sweep low = LONG)
+//   - Break → breakout entry (break high = LONG, break low = SHORT)
+//   - Filter: hanya entry searah H4 trend (close > EMA20 = bullish, close < EMA20 = bearish)
+//
+// SL/TP: $10/$10 (RR 1:1) - bisa diubah manual di alert/execution
+//
+// CHANGELOG UI FIX:
+//   - Dashboard posisinya sekarang bisa diatur (Top/Bottom, Left/Right/Center)
+//   - Background H4 bias dibikin jauh lebih tipis (transparency naik dari 92 ke 97)
+//   - Shape sweep/break/entry cuma muncul SEKALI di bar pertama sinyal (anti numpuk)
+//   - Palet warna diganti jadi teal/orange yang lebih kalem, kontras di atas candle
+// ═══════════════════════════════════════════════════════════════════════════════
+
+// ───────────────────────────────────────────────────────────────────────────────
+// INPUTS
+// ───────────────────────────────────────────────────────────────────────────────
+
+// --- Liquidity Levels ---
+grpLevels = "Liquidity Levels"
+showPD = input.bool(true, "Show PDH/PDL", group=grpLevels)
+showAsia = input.bool(true, "Show Asia H/L", group=grpLevels)
+showDevAsia = input.bool(true, "Show Developing Asia H/L", group=grpLevels)
+pdColor = input.color(color.blue, "PDH/PDL Color", group=grpLevels)
+asiaColor = input.color(color.purple, "Asia H/L Color", group=grpLevels)
+devAsiaColor = input.color(color.gray, "Developing Asia Color", group=grpLevels)
+
+// --- Signals ---
+grpSignals = "Signals"
+showSweep = input.bool(true, "Show Sweep Signals", group=grpSignals)
+showBreak = input.bool(true, "Show Break Signals", group=grpSignals)
+showEntries = input.bool(true, "Show Entry Signals", group=grpSignals)
+sweepColorUp = input.color(color.new(color.teal, 0), "Sweep Low Color", group=grpSignals)
+sweepColorDown = input.color(color.new(color.orange, 0), "Sweep High Color", group=grpSignals)
+
+// --- H4 Bias ---
+grpH4 = "H4 Bias"
+showH4 = input.bool(true, "Show H4 Bias Background", group=grpH4)
+h4BgTransparency = input.int(97, "Background Transparency (0=pekat, 100=transparan)", minval=80, maxval=100, group=grpH4)
+h4BullColorBase = input.color(color.green, "Bullish Color", group=grpH4)
+h4BearColorBase = input.color(color.red, "Bearish Color", group=grpH4)
+h4EmaLen = input.int(20, "H4 EMA Length", minval=5, maxval=200, group=grpH4)
+
+// --- Asia Session (UTC) ---
+grpAsia = "Asia Session (UTC)"
+asiaStart = input.int(22, "Asia Start (UTC)", minval=0, maxval=23, group=grpAsia)
+asiaEnd = input.int(6, "Asia End (UTC)", minval=0, maxval=23, group=grpAsia)
+
+// --- Info Table ---
+grpTable = "Info Table"
+showInfoTable = input.bool(true, "Show Info Table", group=grpTable)
+tablePositionInput = input.string("Bottom Left", "Table Position",
+     options=["Top Left", "Top Center", "Top Right", "Bottom Left", "Bottom Center", "Bottom Right"], group=grpTable)
+tableTextSize = input.string("small", "Table Text Size", options=["tiny", "small", "normal"], group=grpTable)
+
+getTablePosition(posStr) =>
+    switch posStr
+        "Top Left" => position.top_left
+        "Top Center" => position.top_center
+        "Top Right" => position.top_right
+        "Bottom Left" => position.bottom_left
+        "Bottom Center" => position.bottom_center
+        "Bottom Right" => position.bottom_right
+        => position.bottom_left
+
+getTextSize(sizeStr) =>
+    switch sizeStr
+        "tiny" => size.tiny
+        "small" => size.small
+        "normal" => size.normal
+        => size.small
+
+// ───────────────────────────────────────────────────────────────────────────────
+// CALCULATIONS
+// ───────────────────────────────────────────────────────────────────────────────
+
+// --- Previous Day High/Low ---
+[pdh, pdl] = request.security(syminfo.tickerid, "D", [high[1], low[1]], lookahead=barmerge.lookahead_on)
+
+// --- H4 Trend (Close vs EMA20) ---
+[h4Close, h4Ema] = request.security(syminfo.tickerid, "240", [close[1], ta.ema(close, h4EmaLen)[1]], lookahead=barmerge.lookahead_on)
+h4Bullish = h4Close > h4Ema
+h4Bearish = h4Close < h4Ema
+
+// --- Asia Session High/Low Tracking ---
+// Asia session: 22:00 UTC → 06:00 UTC (next day)
+var float asiaHigh = na
+var float asiaLow = na
+var bool asiaActive = false
+var float completedAsiaHigh = na
+var float completedAsiaLow = na
+
+isAsiaSession = asiaStart > asiaEnd ? ((hour >= asiaStart) or (hour < asiaEnd)) : ((hour >= asiaStart) and (hour < asiaEnd))
+
+if isAsiaSession
+    if not asiaActive
+        asiaHigh := high
+        asiaLow := low
+        asiaActive := true
+    else
+        asiaHigh := math.max(asiaHigh, high)
+        asiaLow := math.min(asiaLow, low)
+else
+    if asiaActive
+        completedAsiaHigh := asiaHigh
+        completedAsiaLow := asiaLow
+        asiaActive := false
+
+// Reference levels (completed Asia session)
+ah = completedAsiaHigh
+al = completedAsiaLow
+
+// Developing levels (current Asia session)
+devAh = asiaActive ? asiaHigh : na
+devAl = asiaActive ? asiaLow : na
+
+// --- Sweep Detection (raw condition) ---
+sweepHighRaw = barstate.isconfirmed and ((not na(pdh) and high > pdh and close < pdh and close[1] <= pdh) or (not na(ah) and high > ah and close < ah and close[1] <= ah))
+sweepLowRaw = barstate.isconfirmed and ((not na(pdl) and low < pdl and close > pdl and close[1] >= pdl) or (not na(al) and low < al and close > al and close[1] >= al))
+
+// --- Break Detection (raw condition) ---
+breakHighRaw = barstate.isconfirmed and ((not na(pdh) and pdh == pdh[1] and close > pdh and close[1] <= pdh) or (not na(ah) and ah == ah[1] and close > ah and close[1] <= ah))
+breakLowRaw = barstate.isconfirmed and ((not na(pdl) and pdl == pdl[1] and close < pdl and close[1] >= pdl) or (not na(al) and al == al[1] and close < al and close[1] >= al))
+
+// --- Edge-trigger filter: cuma fire di bar PERTAMA kondisi jadi true, biar sinyal ga numpuk ---
+sweepHigh = sweepHighRaw and not sweepHighRaw[1]
+sweepLow = sweepLowRaw and not sweepLowRaw[1]
+breakHigh = breakHighRaw and not breakHighRaw[1]
+breakLow = breakLowRaw and not breakLowRaw[1]
+
+// --- Entry Signals (H4 Bias Aligned, sudah edge-triggered lewat sweep/break di atas) ---
+longEntry = (sweepLow or breakHigh) and h4Bullish
+shortEntry = (sweepHigh or breakLow) and h4Bearish
+
+// ───────────────────────────────────────────────────────────────────────────────
+// PLOTTING
+// ───────────────────────────────────────────────────────────────────────────────
+
+// --- Liquidity Levels ---
+plot(showPD ? pdh : na, "PDH", color=pdColor, linewidth=2)
+plot(showPD ? pdl : na, "PDL", color=pdColor, linewidth=2)
+plot(showAsia ? ah : na, "Asia High", color=asiaColor, linewidth=2)
+plot(showAsia ? al : na, "Asia Low", color=asiaColor, linewidth=2)
+plot(showDevAsia ? devAh : na, "Dev Asia High", color=devAsiaColor, linewidth=1)
+plot(showDevAsia ? devAl : na, "Dev Asia Low", color=devAsiaColor, linewidth=1)
+
+// --- H4 Bias Background (tipis, hanya aksen di tepi bar) ---
+bgcolor(showH4 ? (h4Bullish ? color.new(h4BullColorBase, h4BgTransparency) : h4Bearish ? color.new(h4BearColorBase, h4BgTransparency) : na) : na, title="H4 Bias")
+
+// --- Sweep Signals (edge-triggered, warna lebih kalem) ---
+plotshape(showSweep and sweepHigh, "Sweep High", shape.triangledown, location.abovebar, sweepColorDown, size=size.small)
+plotshape(showSweep and sweepLow, "Sweep Low", shape.triangleup, location.belowbar, sweepColorUp, size=size.small)
+
+// --- Break Signals (edge-triggered) ---
+plotshape(showBreak and breakHigh, "Break High", shape.circle, location.abovebar, color.new(color.teal, 20), size=size.tiny)
+plotshape(showBreak and breakLow, "Break Low", shape.circle, location.belowbar, color.new(color.maroon, 20), size=size.tiny)
+
+// --- Entry Signals (edge-triggered) ---
+plotshape(showEntries and longEntry, "Long Entry", shape.arrowup, location.belowbar, sweepColorUp, size=size.normal, text="LONG")
+plotshape(showEntries and shortEntry, "Short Entry", shape.arrowdown, location.abovebar, sweepColorDown, size=size.normal, text="SHORT")
+
+// ───────────────────────────────────────────────────────────────────────────────
+// INFO TABLE (posisi & ukuran teks bisa diatur lewat input di atas)
+// ───────────────────────────────────────────────────────────────────────────────
+
+if showInfoTable and barstate.islast
+    var table infoTable = table.new(getTablePosition(tablePositionInput), 2, 7, bgcolor=color.new(color.black, 75), border_width=1, border_color=color.new(color.gray, 50))
+
+    txtSize = getTextSize(tableTextSize)
+    h4Status = na(h4Close) or na(h4Ema) ? "N/A" : h4Bullish ? "BULLISH" : h4Bearish ? "BEARISH" : "NETRAL"
+
+    table.cell(infoTable, 0, 0, "Level", text_color=color.white, text_size=txtSize)
+    table.cell(infoTable, 1, 0, "Price", text_color=color.white, text_size=txtSize)
+    table.cell(infoTable, 0, 1, "PDH", text_color=color.silver, text_size=txtSize)
+    table.cell(infoTable, 1, 1, na(pdh) ? "N/A" : str.tostring(pdh, "#.##"), text_color=pdColor, text_size=txtSize)
+    table.cell(infoTable, 0, 2, "PDL", text_color=color.silver, text_size=txtSize)
+    table.cell(infoTable, 1, 2, na(pdl) ? "N/A" : str.tostring(pdl, "#.##"), text_color=pdColor, text_size=txtSize)
+    table.cell(infoTable, 0, 3, "Asia High", text_color=color.silver, text_size=txtSize)
+    table.cell(infoTable, 1, 3, na(ah) ? "N/A" : str.tostring(ah, "#.##"), text_color=asiaColor, text_size=txtSize)
+    table.cell(infoTable, 0, 4, "Asia Low", text_color=color.silver, text_size=txtSize)
+    table.cell(infoTable, 1, 4, na(al) ? "N/A" : str.tostring(al, "#.##"), text_color=asiaColor, text_size=txtSize)
+    table.cell(infoTable, 0, 5, "H4 Trend", text_color=color.silver, text_size=txtSize)
+    table.cell(infoTable, 1, 5, h4Status, text_color=h4Bullish ? color.new(color.teal, 0) : h4Bearish ? color.new(color.orange, 0) : color.silver, text_size=txtSize)
+    table.cell(infoTable, 0, 6, "Price", text_color=color.silver, text_size=txtSize)
+    table.cell(infoTable, 1, 6, str.tostring(close, "#.##"), text_color=color.yellow, text_size=txtSize)
+
+// ───────────────────────────────────────────────────────────────────────────────
+// ALERTS
+// ───────────────────────────────────────────────────────────────────────────────
+
+alertcondition(longEntry, "Long Entry", "Amy Strategy: LONG Entry Signal")
+alertcondition(shortEntry, "Short Entry", "Amy Strategy: SHORT Entry Signal")
+alertcondition(sweepHigh, "Sweep High", "Amy Strategy: Liquidity Sweep High")
+alertcondition(sweepLow, "Sweep Low", "Amy Strategy: Liquidity Sweep Low")
+alertcondition(breakHigh, "Break High", "Amy Strategy: Break High")
+alertcondition(breakLow, "Break Low", "Amy Strategy: Break Low")

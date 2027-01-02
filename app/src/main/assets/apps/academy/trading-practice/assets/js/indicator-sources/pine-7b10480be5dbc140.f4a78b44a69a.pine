@@ -1,0 +1,112 @@
+//@version=6
+indicator("AMY Simple ATR Bot v6", shorttitle="AMY ATR Bot v6", overlay=true, max_labels_count=500)
+
+//==============================================================================
+// AMY SIMPLE ATR BOT V6
+// Sederhana dan dipilih dari replay bulanan XAUUSD Januari 2019–Juli 2026:
+// 1) ATR trailing stop mendeteksi pergantian arah.
+// 2) EMA memeriksa arah tren dan kemiringannya.
+// 3) Filter body/wick menolak candle impulsif yang terlalu penuh.
+// Semua sesi diperlakukan sama. Tidak memakai ICT, FVG, OB, atau scoring.
+//==============================================================================
+
+//------------------------------------------------------------------------------
+// INPUT
+//------------------------------------------------------------------------------
+groupCore = "Pengaturan Utama"
+keyValue = input.float(2.0, "Key Value", minval=0.1, step=0.05, group=groupCore)
+atrPeriod = input.int(20, "ATR Period", minval=1, group=groupCore)
+useHeikinAshi = input.bool(false, "Signals from Heikin Ashi", group=groupCore)
+confirmOnClose = input.bool(true, "Konfirmasi Saat Candle Close", group=groupCore)
+
+groupTrend = "Filter Tren Sederhana"
+useTrendFilter = input.bool(true, "Gunakan Filter EMA", group=groupTrend)
+emaLength = input.int(80, "EMA Length", minval=1, group=groupTrend)
+emaSlopeBars = input.int(2, "Kemiringan EMA (bar)", minval=1, maxval=20, group=groupTrend,
+     tooltip="BUY hanya ketika harga di atas EMA dan EMA naik. SELL hanya ketika harga di bawah EMA dan EMA turun.")
+
+groupCandle = "Filter Body / Wick"
+useBodyFilter = input.bool(true, "Gunakan Filter Body / Wick", group=groupCandle,
+     tooltip="Candle sinyal harus memiliki body maksimal 40% dari seluruh range. Ini menghindari entry setelah candle impulsif yang sudah terlalu penuh.")
+maxBodyFraction = input.float(0.40, "Maks. Body terhadap Range", minval=0.05, maxval=1.00, step=0.05, group=groupCandle)
+
+groupVisual = "Visual"
+showTrail = input.bool(true, "Tampilkan ATR Trailing Stop", group=groupVisual)
+showTrendEma = input.bool(false, "Tampilkan EMA Filter", group=groupVisual)
+showLabels = input.bool(true, "Tampilkan Label BUY / SELL", group=groupVisual)
+colorBars = input.bool(false, "Warnai Candle Sesuai Arah", group=groupVisual)
+
+//------------------------------------------------------------------------------
+// SOURCE
+//------------------------------------------------------------------------------
+haTicker = ticker.heikinashi(syminfo.tickerid)
+haClose = request.security(haTicker, timeframe.period, close, barmerge.gaps_off, barmerge.lookahead_off)
+src = useHeikinAshi ? haClose : close
+
+//------------------------------------------------------------------------------
+// CLASSIC ATR TRAILING STOP
+//------------------------------------------------------------------------------
+xAtr = ta.atr(atrPeriod)
+nLoss = keyValue * xAtr
+
+var float atrTrailingStop = na
+prevStop = nz(atrTrailingStop[1], 0.0)
+prevSrc = nz(src[1], src)
+
+atrTrailingStop :=
+     src > prevStop and prevSrc > prevStop ? math.max(prevStop, src - nLoss) :
+     src < prevStop and prevSrc < prevStop ? math.min(prevStop, src + nLoss) :
+     src > prevStop ? src - nLoss : src + nLoss
+
+//------------------------------------------------------------------------------
+// TREND DAN FILTER CANDLE
+//------------------------------------------------------------------------------
+var int position = 0
+position :=
+     na(atrTrailingStop) ? 0 :
+     src > atrTrailingStop ? 1 :
+     src < atrTrailingStop ? -1 :
+     nz(position[1], 0)
+
+emaOne = ta.ema(src, 1)
+above = ta.crossover(emaOne, atrTrailingStop)
+below = ta.crossover(atrTrailingStop, emaOne)
+
+trendEma = ta.ema(src, emaLength)
+trendRising = not na(trendEma[emaSlopeBars]) and trendEma > trendEma[emaSlopeBars]
+trendFalling = not na(trendEma[emaSlopeBars]) and trendEma < trendEma[emaSlopeBars]
+
+buyTrendOk = not useTrendFilter or (src > trendEma and trendRising)
+sellTrendOk = not useTrendFilter or (src < trendEma and trendFalling)
+
+signalRange = math.max(high - low, syminfo.mintick)
+signalBodyFraction = math.abs(close - open) / signalRange
+bodyFilterOk = not useBodyFilter or signalBodyFraction <= maxBodyFraction
+
+confirmed = confirmOnClose ? barstate.isconfirmed : true
+buySignal = confirmed and src > atrTrailingStop and above and buyTrendOk and bodyFilterOk
+sellSignal = confirmed and src < atrTrailingStop and below and sellTrendOk and bodyFilterOk
+
+//------------------------------------------------------------------------------
+// VISUALS
+//------------------------------------------------------------------------------
+trailColor = position == 1 ? color.lime : position == -1 ? color.red : color.gray
+plot(showTrail ? atrTrailingStop : na, "ATR Trailing Stop", color=trailColor, linewidth=2, style=plot.style_linebr)
+plot(showTrendEma ? trendEma : na, "EMA Trend Filter", color=color.orange, linewidth=1)
+
+plotshape(showLabels and buySignal, title="BUY", text="BUY", style=shape.labelup,
+     location=location.belowbar, color=color.lime, textcolor=color.black, size=size.tiny)
+plotshape(showLabels and sellSignal, title="SELL", text="SELL", style=shape.labeldown,
+     location=location.abovebar, color=color.red, textcolor=color.white, size=size.tiny)
+
+barColorValue = colorBars ? (position == 1 ? color.lime : position == -1 ? color.red : na) : na
+barcolor(barColorValue)
+
+plot(signalBodyFraction, "Body / Range", display=display.data_window)
+
+//------------------------------------------------------------------------------
+// ALERTS
+//------------------------------------------------------------------------------
+alertcondition(buySignal, title="AMY ATR Bot BUY", message="AMY Simple ATR Bot v6: BUY pada {{ticker}} {{interval}} di {{close}}")
+alertcondition(sellSignal, title="AMY ATR Bot SELL", message="AMY Simple ATR Bot v6: SELL pada {{ticker}} {{interval}} di {{close}}")
+alertcondition(buySignal or sellSignal, title="AMY ATR Bot Any Signal", message="AMY Simple ATR Bot v6: sinyal baru pada {{ticker}} {{interval}} di {{close}}")

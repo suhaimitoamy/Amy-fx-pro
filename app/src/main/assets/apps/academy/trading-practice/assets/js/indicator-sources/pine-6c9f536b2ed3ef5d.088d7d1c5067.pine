@@ -1,0 +1,84 @@
+//@version=5
+indicator("Amy Swing BUY/SELL ZigZag Baseline", overlay=true, max_labels_count=500, max_lines_count=500)
+
+// ============================================================
+// INPUT
+// ============================================================
+leftBars   = input.int(5, "Swing Strength (Left Bars)", minval=1, tooltip="Makin besar = swing yang dianggap valid makin sedikit tapi makin kuat. Kalau masih terlalu ramai, naikkan angka ini (coba 7-10 untuk GOLD 15m).")
+rightBars  = input.int(1, "Confirmation Bars (Right Bars)", minval=1, tooltip="1 = swing baru valid setelah 1 candle close mengonfirmasi.")
+showBuy    = input.bool(true, "Tampilkan BUY")
+showSell   = input.bool(true, "Tampilkan SELL")
+buyColor   = input.color(color.rgb(0, 100, 200), "Warna BUY")
+sellColor  = input.color(color.rgb(180, 0, 0), "Warna SELL")
+labelSize  = input.string("small", "Ukuran Label", options=["tiny", "small", "normal", "large"])
+showZigZag = input.bool(true, "Tampilkan Garis ZigZag")
+
+getSize(s) =>
+    s == "tiny" ? size.tiny : s == "small" ? size.small : s == "normal" ? size.normal : size.large
+
+// ============================================================
+// RAW PIVOT DETECTION
+// ============================================================
+ph = ta.pivothigh(high, leftBars, rightBars)
+pl = ta.pivotlow(low, leftBars, rightBars)
+
+// ============================================================
+// ZIGZAG FILTER STATE
+// lastType: 0 = belum ada, 1 = terakhir high, -1 = terakhir low
+// hanya swing paling EKSTREM di dalam satu leg yang dipertahankan,
+// swing lain di leg yang sama akan menggantikan (bukan menumpuk)
+// ============================================================
+var int   lastType     = 0
+var float lastHighVal  = na
+var float lastLowVal   = na
+var int   lastHighBar  = na
+var int   lastLowBar   = na
+var label lastHighLbl  = na
+var label lastLowLbl   = na
+var line  zzLine1      = na
+
+// Outside bars can qualify on both sides; OHLC does not reveal which came first.
+bool highConfirmed = barstate.isconfirmed and not na(ph) and na(pl)
+bool lowConfirmed = barstate.isconfirmed and not na(pl) and na(ph)
+bool highAccepted = highConfirmed and (lastType != 1 or na(lastHighVal) or ph > lastHighVal)
+bool lowAccepted = lowConfirmed and (lastType != -1 or na(lastLowVal) or pl < lastLowVal)
+
+if highAccepted
+    phBar = bar_index[rightBars]
+    if lastType == 1
+        if not na(lastHighLbl)
+            label.delete(lastHighLbl)
+        if showZigZag and not na(zzLine1)
+            line.set_xy2(zzLine1, phBar, ph)
+    else
+        if showZigZag and not na(lastLowBar)
+            zzLine1 := line.new(lastLowBar, lastLowVal, phBar, ph, color=color.gray, width=1)
+    lastHighLbl := na
+    if showSell
+        lastHighLbl := label.new(phBar, ph, "SELL", style=label.style_label_down, color=sellColor, textcolor=color.white, size=getSize(labelSize), yloc=yloc.abovebar)
+    lastHighVal := ph
+    lastHighBar := phBar
+    lastType := 1
+
+if lowAccepted
+    plBar = bar_index[rightBars]
+    if lastType == -1
+        if not na(lastLowLbl)
+            label.delete(lastLowLbl)
+        if showZigZag and not na(zzLine1)
+            line.set_xy2(zzLine1, plBar, pl)
+    else
+        if showZigZag and not na(lastHighBar)
+            zzLine1 := line.new(lastHighBar, lastHighVal, plBar, pl, color=color.gray, width=1)
+    lastLowLbl := na
+    if showBuy
+        lastLowLbl := label.new(plBar, pl, "BUY", style=label.style_label_up, color=buyColor, textcolor=color.white, size=getSize(labelSize), yloc=yloc.belowbar)
+    lastLowVal := pl
+    lastLowBar := plBar
+    lastType := -1
+
+// ============================================================
+// ALERT
+// ============================================================
+alertcondition(highAccepted, title="Swing SELL Confirmed", message="Swing high terkonfirmasi (SELL) di {{ticker}}")
+alertcondition(lowAccepted, title="Swing BUY Confirmed",  message="Swing low terkonfirmasi (BUY) di {{ticker}}")

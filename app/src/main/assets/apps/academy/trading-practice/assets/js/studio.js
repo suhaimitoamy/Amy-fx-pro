@@ -100,7 +100,8 @@
       launcher?.focus?.({preventScroll:true});
       launcher=null;
     }
-    function open(key,nested=false) {
+    function open(key,nested=false,legacy=false) {
+      if(key==='indicators'&&!legacy&&root.AmyIndicators?.open){root.AmyIndicators.open(()=>open('indicators',nested,true));return;}
       if(!panes[key]) return;
       if(sheet.hidden) launcher=document.activeElement;
       if(nested && page && page!==key) stack.push(page);
