@@ -1,7 +1,12 @@
 package com.amyelitesuite
 
 import android.content.Context
+import androidx.work.Constraints
 import androidx.work.CoroutineWorker
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -41,26 +46,22 @@ class NewsSyncWorker(
             val items = payload.optJSONArray("news") ?: return@withContext Result.success()
             if (items.length() == 0) return@withContext Result.success()
 
-            var latestRelevant: JSONObject? = null
-            var latestRelevantId = Long.MIN_VALUE
+            val now = System.currentTimeMillis()
+            val relevantCandidates = mutableListOf<Pair<Long, JSONObject>>()
             var highestId = Long.MIN_VALUE
 
             for (index in 0 until items.length()) {
                 val item = items.optJSONObject(index) ?: continue
                 val numericId = item.optString("id").toLongOrNull()?.takeIf { it > 0 } ?: continue
-                val itemSource=item.optString("source").ifBlank { payload.optString("source") }
-                if (NewsNotificationDispatcher.sourceKey(itemSource,numericId.toString())!="sm") continue
-                val original=item.optString("textOriginal").trim().ifBlank { item.optString("text").trim() }
+                val itemSource = item.optString("source").ifBlank { payload.optString("source") }
+                if (NewsNotificationDispatcher.sourceKey(itemSource, numericId.toString()) != "sm") continue
+                val original = item.optString("textOriginal").trim().ifBlank { item.optString("text").trim() }
                 if (!NewsNotificationDispatcher.validOriginal(original)) continue
-                val time=runCatching{java.time.Instant.parse(item.optString("time")).toEpochMilli()}.getOrNull()?:continue
-                val now=System.currentTimeMillis()
-                if (time>now) continue
+                val time = runCatching { java.time.Instant.parse(item.optString("time")).toEpochMilli() }.getOrNull() ?: continue
+                if (time > now) continue
                 if (numericId > highestId) highestId = numericId
-                if (NewsNotificationDispatcher.fresh(item.optString("time"),now) && isNewsRelevant(item)) {
-                    if (latestRelevant == null || numericId > latestRelevantId) {
-                        latestRelevant = item
-                        latestRelevantId = numericId
-                    }
+                if (NewsNotificationDispatcher.fresh(item.optString("time"), now) && isNewsRelevant(item)) {
+                    relevantCandidates.add(numericId to item)
                 }
             }
 
@@ -74,22 +75,38 @@ class NewsSyncWorker(
             }
 
             val storedId = storedIdStr.toLongOrNull() ?: 0L
+            // Dispatch up to MAX_BURST_NOTIFICATIONS newest unseen relevant items in order
+            // so a breaking-news cluster doesn't silently drop earlier urgent headlines.
+            val unseenRelevant = relevantCandidates
+                .filter { it.first > storedId }
+                .sortedBy { it.first }
+                .takeLast(MAX_BURST_NOTIFICATIONS)
 
-            if (latestRelevant != null && latestRelevantId > storedId) {
-                val original = latestRelevant.optString("textOriginal").trim().ifBlank { latestRelevant.optString("text").trim() }
-                val feed = latestRelevant.optString("feedText").ifBlank { latestRelevant.optString("text") }
+            var cursorId = storedId
+            for ((itemId, item) in unseenRelevant) {
+                val original = item.optString("textOriginal").trim().ifBlank { item.optString("text").trim() }
+                val feed = item.optString("feedText").ifBlank { item.optString("text") }
                 if (NewsNotificationDispatcher.validOriginal(original) &&
-                    NewsNotificationDispatcher.fresh(latestRelevant.optString("time"))) {
-                    val title = if (latestRelevant.optString("impact").equals("high", true))
+                    NewsNotificationDispatcher.fresh(item.optString("time"))) {
+                    val title = if (item.optString("impact").equals("high", true))
                         "🚨 Breaking News Penting XAU/USD" else "📰 Breaking News XAU/USD"
-                    val outcome=NewsNotificationDispatcher.dispatch(applicationContext, "SM_News_24h", latestRelevantId.toString(),
-                        title, original, feed, latestRelevant.optString("language"), latestRelevant.optString("time"))
-                    if(outcome==NewsNotificationDispatcher.Outcome.RETRY)return@withContext Result.retry()
+                    val outcome = NewsNotificationDispatcher.dispatch(
+                        applicationContext, "SM_News_24h", itemId.toString(),
+                        title, original, feed, item.optString("language"), item.optString("time")
+                    )
+                    if (outcome == NewsNotificationDispatcher.Outcome.RETRY) {
+                        if (cursorId > storedId) {
+                            prefs.edit().putString(KEY_LAST_NEWS_ID, cursorId.toString()).apply()
+                        }
+                        return@withContext Result.retry()
+                    }
                 }
+                if (itemId > cursorId) cursorId = itemId
             }
 
-            if (highestId > storedId) {
-                prefs.edit().putString(KEY_LAST_NEWS_ID, highestId.toString()).apply()
+            val finalId = maxOf(cursorId, highestId)
+            if (finalId > storedId) {
+                prefs.edit().putString(KEY_LAST_NEWS_ID, finalId.toString()).apply()
             }
             Result.success()
         } catch (error: kotlinx.coroutines.CancellationException) {
@@ -139,5 +156,26 @@ class NewsSyncWorker(
         private const val NEWS_URL = "https://amy-fx.vercel.app/api/news"
         private const val PREFS = "amy_news_worker"
         private const val KEY_LAST_NEWS_ID = "last_news_id"
+        private const val MAX_BURST_NOTIFICATIONS = 5
+
+        fun schedule(context: Context) {
+            val workManager = WorkManager.getInstance(context)
+            if (!NewsNotificationDispatcher.enabled(context)) {
+                workManager.cancelUniqueWork(UNIQUE_WORK_NAME)
+                return
+            }
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build()
+            val request = PeriodicWorkRequestBuilder<NewsSyncWorker>(15, TimeUnit.MINUTES)
+                .setInitialDelay(1, TimeUnit.MINUTES)
+                .setConstraints(constraints)
+                .build()
+            workManager.enqueueUniquePeriodicWork(
+                UNIQUE_WORK_NAME,
+                ExistingPeriodicWorkPolicy.UPDATE,
+                request
+            )
+        }
     }
 }

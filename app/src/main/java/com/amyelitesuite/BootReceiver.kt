@@ -35,6 +35,7 @@ class BootReceiver : BroadcastReceiver() {
             runCatching { DisciplineReminder.schedule(context) }
             try {
                 MarketReminder.schedule(context)
+                NewsSyncWorker.schedule(context)
                 ProUpdateWorker.schedule(context)
                 ProUpdateWorker.checkSoon(context)
                 FcmDeviceRegistrar.registerCurrentToken(context, force = action == Intent.ACTION_MY_PACKAGE_REPLACED)

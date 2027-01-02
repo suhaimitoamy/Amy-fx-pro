@@ -2,19 +2,13 @@ package com.amyelitesuite
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.content.Context
 import android.graphics.Color
 import android.media.AudioAttributes
 import android.net.Uri
 import android.os.Build
-import androidx.work.Constraints
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.google.firebase.appcheck.FirebaseAppCheck
 import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory
-import java.util.concurrent.TimeUnit
 
 class AmyFxApplication : android.app.Application() {
     override fun onCreate() {
@@ -154,27 +148,11 @@ class AmyFxApplication : android.app.Application() {
     }
 
     private fun scheduleNewsFallback() {
-        val workManager = WorkManager.getInstance(this)
-        val prefs = getSharedPreferences("amyfx_news_settings", Context.MODE_PRIVATE)
-        if (!prefs.getBoolean("news_notifications_enabled", true)) {
-            workManager.cancelUniqueWork(NewsSyncWorker.UNIQUE_WORK_NAME)
+        if (!NewsNotificationDispatcher.enabled(this)) {
+            WorkManager.getInstance(this).cancelUniqueWork(NewsSyncWorker.UNIQUE_WORK_NAME)
             return
         }
-
-        val constraints = Constraints.Builder()
-            .setRequiredNetworkType(NetworkType.CONNECTED)
-            .build()
-
-        val request = PeriodicWorkRequestBuilder<NewsSyncWorker>(15, TimeUnit.MINUTES)
-            .setInitialDelay(1, TimeUnit.MINUTES)
-            .setConstraints(constraints)
-            .build()
-
-        workManager.enqueueUniquePeriodicWork(
-            NewsSyncWorker.UNIQUE_WORK_NAME,
-            ExistingPeriodicWorkPolicy.UPDATE,
-            request
-        )
+        NewsSyncWorker.schedule(this)
     }
 
     companion object {
