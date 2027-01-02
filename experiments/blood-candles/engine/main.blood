@@ -1,0 +1,92 @@
+namespace engine
+
+@derive(Copy)
+pub struct Candle {
+    pub time: u64
+    pub open: u64
+    pub high: u64
+    pub low: u64
+    pub close: u64
+}
+
+pub fn aggregate(rows: Vec<Candle>, count: u64, cutoff: u64) -> Vec<Candle> {
+    let result: Vec<Candle> = []
+    let width = count * 60
+    let i: u64 = 0
+    while i < rows.len() {
+        let first = rows[i]
+        let bucket = first.time / width * width
+        let end = bucket + width
+        let j = i + 1
+        let high = first.high
+        let low = first.low
+        let close = first.close
+        let continuous = first.time == bucket
+        while j < rows.len() && rows[j].time < end {
+            let r = rows[j]
+            if r.time != bucket + (j - i) * 60 { continuous = false }
+            high = std.num.max(high, r.high)
+            low = std.num.min(low, r.low)
+            close = r.close
+            j += 1
+        }
+        if continuous && j - i == count && end <= cutoff {
+            result.push(Candle { time: bucket, open: first.open, high: high, low: low, close: close })
+        }
+        i = j
+    }
+    result
+}
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        let input = std.sys.Fs.read_text(args[0])?
+        let rows: Vec<Candle> = []
+        for line in input.lines() {
+            if line.is_empty() { continue }
+            let cols = line.split("\t")
+            rows.push(Candle {
+                time: std.num.parse_u64(cols[0])?,
+                open: std.num.parse_u64(cols[1])?,
+                high: std.num.parse_u64(cols[2])?,
+                low: std.num.parse_u64(cols[3])?,
+                close: std.num.parse_u64(cols[4])?
+            })
+        }
+        let count = std.num.parse_u64(args[1])?
+        let cutoff = std.num.parse_u64(args[2])?
+        let samples: Vec<u64> = []
+        let result: Vec<Candle> = []
+        let runs = if args.len() > 3 { std.num.parse_u64(args[3])? } else { 40 }
+        for run in 0..runs {
+            let timer = std.time.Timer.start()
+            result = aggregate(rows, count, cutoff)
+            let elapsed = timer.elapsed_ns()
+            samples.push(elapsed)
+        }
+        for sample in samples {
+            std.sys.Stdio.eprintln("$sample")
+        }
+        let output = std.bytes.Bytes.new()
+        for bar in result {
+            output.push_str("${bar.time}\t${bar.open}\t${bar.high}\t${bar.low}\t${bar.close}\n")
+        }
+        std.sys.Stdio.write_out(output.view_of())?
+    }
+}
+
+test "gap and cutoff" {
+    let rows: Vec<Candle> = [
+        Candle { time: 300, open: 3, high: 4, low: 2, close: 4 },
+        Candle { time: 360, open: 4, high: 5, low: 3, close: 5 },
+        Candle { time: 420, open: 5, high: 6, low: 4, close: 6 },
+        Candle { time: 480, open: 6, high: 7, low: 5, close: 7 },
+        Candle { time: 540, open: 7, high: 8, low: 6, close: 8 },
+        Candle { time: 600, open: 8, high: 9, low: 7, close: 9 }
+    ]
+    let out = aggregate(rows, 5, 600)
+    assert out.len() == 1
+    assert out[0].open == 3 && out[0].close == 8 && out[0].low == 2 && out[0].high == 8
+    assert aggregate(rows, 5, 599).len() == 0
+}
