@@ -25,6 +25,7 @@ export function normalize(input, tf, now) {
     if (seen.has(c.time) && ['open','high','low','close'].some(k=>seen.get(c.time)[k]!==c[k])) {
       throw new Error('Candle duplikat memiliki OHLC berbeda');
     }
+    if(raw.cisdIneligible||seen.get(c.time)?.cisdIneligible)c.cisdIneligible=true;
     const volume=raw.volume??raw.volume_tick;
     if(volume!=null&&volume!==''&&Number.isFinite(+volume)&&+volume>=0)c.volume=+volume;
     seen.set(c.time, c);

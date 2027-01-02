@@ -49,6 +49,16 @@
     return Number.isFinite(millis) ? Math.floor(millis / 1000) : null;
   }
 
+  function cisdIneligible(input) {
+    return !!(input && (input.cisdIneligible || input.isSynthetic === true || input.synthetic === true ||
+      input.amyfxSyntheticCurrent === true || input.isClosed === false || input.closed === false ||
+      input.is_closed === false));
+  }
+
+  function cisdConflict(previous,candle) {
+    return !!(previous && (previous.cisdIneligible || ['open','high','low','close'].some(function(k){return previous[k] !== candle[k];})));
+  }
+
   function normalizeCandle(input) {
     if (!input) return null;
     if (input.isSynthetic === true || input.synthetic === true || input.isClosed === false) return null;
@@ -61,16 +71,24 @@
     if (![time, open, high, low, close].every(Number.isFinite)) return null;
     if (high < low || high < Math.max(open, close) || low > Math.min(open, close)) return null;
     var result = { time: time, open: open, high: high, low: low, close: close };
+    if (cisdIneligible(input)) result.cisdIneligible = true;
     var volume = finite(isArray ? input[5] : input.volume);
     if (volume != null && volume >= 0) result.volume = volume;
     return result;
   }
 
   function normalizeCandles(items) {
-    var byTime = new Map();
+    var byTime = new Map(), rejected = new Set();
     (Array.isArray(items) ? items : []).forEach(function (item) {
       var candle = normalizeCandle(item);
-      if (candle) byTime.set(candle.time, candle);
+      if (!candle && cisdIneligible(item)) {
+        var t = parseTime(item.time ?? item.timestamp ?? item.datetime ?? item.open_time);
+        if (Number.isFinite(t)) { rejected.add(t); if (byTime.has(t)) byTime.get(t).cisdIneligible=true; }
+      }
+      if (candle) {
+        if (rejected.has(candle.time) || cisdConflict(byTime.get(candle.time),candle)) candle.cisdIneligible=true;
+        byTime.set(candle.time, candle);
+      }
     });
     return Array.from(byTime.values()).sort(function (a, b) { return a.time - b.time; });
   }
@@ -253,7 +271,7 @@
     }
     if (targetSeconds === sourceSeconds) {
       return normalized.map(function (candle) {
-        return { time: candle.time, open: candle.open, high: candle.high, low: candle.low, close: candle.close, ...(Number.isFinite(candle.volume) ? {volume:candle.volume} : {}) };
+        return { time: candle.time, open: candle.open, high: candle.high, low: candle.low, close: candle.close, ...(Number.isFinite(candle.volume) ? {volume:candle.volume} : {}), ...(cisdIneligible(candle)?{cisdIneligible:true}:{}) };
       });
     }
 
@@ -276,6 +294,7 @@
           low: candle.low,
           close: candle.close,
           ...(Number.isFinite(candle.volume) ? {volume:candle.volume} : {}),
+          ...(cisdIneligible(candle)?{cisdIneligible:true}:{}),
           sourceCount: 1,
           lastSourceTime: candle.time
         };
@@ -283,6 +302,7 @@
         if (candle.high > current.high) current.high = candle.high;
         if (candle.low < current.low) current.low = candle.low;
         current.close = candle.close;
+        if(cisdIneligible(candle))current.cisdIneligible=true;
         if (Number.isFinite(current.volume) && Number.isFinite(candle.volume)) current.volume += candle.volume;
         else delete current.volume;
         current.sourceCount += 1;
@@ -355,6 +375,14 @@
     }
 
     var volumeIndex = indexOf(["volume","vol","tick_volume","tickvol"]);
+    var flags={closed:['is_closed','isclosed','closed'].map(key=>indexOf([key])),synthetic:['synthetic','issynthetic','amyfxsyntheticcurrent','is_padded','cisdineligible'].map(key=>indexOf([key])),
+      syntheticCount:indexOf(['synthetic_count']),unknownCount:indexOf(['unknown_count']),complete:indexOf(['observed_complete'])};
+    var flagValue=function(cells,j){return j<0?'':String(cells[j]??'').trim().toLowerCase();};
+    var flagged=function(cells){
+      return flags.closed.some(j=>['false','0'].includes(flagValue(cells,j)))||flags.synthetic.some(j=>['true','1'].includes(flagValue(cells,j)))||
+        Number(flagValue(cells,flags.syntheticCount))>0||Number(flagValue(cells,flags.unknownCount))>0||
+        ['false','0'].includes(flagValue(cells,flags.complete));
+    };
     var candles = [];
     var pos = firstNl + 1;
     while (pos < len) {
@@ -368,7 +396,7 @@
           open: cells[indexes.open],
           high: cells[indexes.high],
           low: cells[indexes.low],
-          close: cells[indexes.close], volume: cells[volumeIndex]
+          close: cells[indexes.close], volume: cells[volumeIndex], ...(flagged(cells)?{cisdIneligible:true}:{})
         });
       }
       if (nextNl < 0) break;
@@ -416,14 +444,16 @@
       for (var j = 0; j < arr.length; j += 1) {
         var c = arr[j];
         if (!c || !Number.isFinite(Number(c.time))) continue;
-        byTime.set(Number(c.time), {
+        var row={
           time: Number(c.time),
           open: Number(c.open),
           high: Number(c.high),
           low: Number(c.low),
           close: Number(c.close),
           ...(Number.isFinite(c.volume) ? {volume:c.volume} : {})
-        });
+        };
+        if(cisdIneligible(c)||cisdConflict(byTime.get(row.time),row))row.cisdIneligible=true;
+        byTime.set(row.time,row);
       }
     }
     return Array.from(byTime.values()).sort(function (a, b) { return a.time - b.time; });

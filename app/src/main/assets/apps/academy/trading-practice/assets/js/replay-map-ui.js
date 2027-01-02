@@ -46,7 +46,7 @@
   }
   function describe(v,obj){
     const when=time(obj.at);
-    return '<aside class="rm-inspect"><button type="button" data-clear aria-label="Tutup detail">'+icon('close')+
+    return '<aside class="rm-inspect"'+(obj.kind==='CISD'?' data-cisd-detail':'')+'><button type="button" data-clear aria-label="Tutup detail">'+icon('close')+
       '</button><strong>'+obj.name+' · '+v.tf+'</strong><p>'+obj.note+'</p><small>'+when+'</small></aside>';
   }
   function zoneObject(z){
@@ -88,7 +88,7 @@
       '<nav class="rm-tabs" aria-label="Timeframe analisis">'+tabs+'</nav>'+
       (reference!==selected?'<button type="button" class="rm-follow" data-follow>Kembali ke '+reference+' · chart '+chartTf+'</button>':
         reference!==chartTf?'<small>Chart '+chartTf+' memakai acuan '+reference+'.</small>':'')+
-      (focus?describe(v,focus):'')+
+      (focus&&!(focus.kind==='CISD'&&(pending||id('labBlind').checked))?describe(v,focus):'')+
       '<section class="rm-mentor">'+title('trend',roles[selected])+
       '<div class="rm-direction rm-'+tone(v.context.displayDir??v.dir)+'">'+(v.context.directionText||label(v.dir))+' <small>'+v.context.detail+'</small></div>'+
       '<p>'+narrative(v,s,views)+'</p><small>Penutupan '+time(v.end)+'</small></section>';
@@ -101,6 +101,10 @@
         '<div class="rm-meter"><i style="left:'+Math.max(0,Math.min(100,v.pct))+'%"></i></div>')+
       row('Dikunci',time(r.formed));
     if(v.context.rangeEvidence)body+=row('Bukti range',v.context.rangeEvidence.label);
+    if(!pending&&!id('labBlind').checked&&v.cisd&&v.cisd.tf===selected&&v.cisd.confirmed<=m.end){
+      const x=v.cisd;
+      body+='<div data-cisd-detail>'+row('CISD '+label(x.dir)+(invalid||x.referenceOnly?' · referensi':''),price(x.level)+' · '+time(x.confirmed),tone(x.dir))+'<p>Open acuan '+price(x.level)+' · close '+price(x.close)+'. Bukan MSS atau sinyal entry.</p></div>';
+    }
     if(e) body+=row('Break terakhir · '+e.type+' '+direction(e.dir)+' · '+v.context.impulse,price(e.level),tone(e.dir));
     if(v.guard) body+=row(v.dir>0?'Protected Low':'Protected High',price(v.guard));
     if(v.context.candidates.length)body+=row('Kandidat',v.context.candidates.map(p=>p.kind+' '+price(p.price)).join(' · '));
@@ -299,6 +303,17 @@
         if(area){tag('Area '+z.kind+' M15',left+4,(area.top+area.bottom)/2,color,zoneObject(z));touch(left,area.top,w,area.bottom,zoneObject(z));}
       }
     }
+    if(layer.cisd&&tf===v.tf&&chart.options.timeframeSeconds===periods[tf]){
+      const cis=v.cisd;
+      if(cis&&cis.tf===tf&&cis.confirmed<=model.snapshot.end){
+        const a=x(cis.from),b=x(cis.time),cy=y(cis.level),color=cis.dir>0?up:down;
+        if(Number.isFinite(a)&&Number.isFinite(b)&&Number.isFinite(cy)&&a<b&&b>0&&cy>=0&&cy<=h){
+          const info={kind:'CISD',name:'CISD '+label(cis.dir)+' · '+price(cis.level),at:cis.confirmed,note:'Close melewati open acuan '+time(cis.from)+'. Bukan sinyal entry.'};
+          add('line',{x1:a,x2:b,y1:cy,y2:cy,stroke:color,'stroke-width':1,'stroke-dasharray':'3 3'});
+          tag('CISD '+tf+(cis.dir>0?' ↑':' ↓'),b,cy,color,info);touch(a,cy-4,b,cy+4,info);
+        }
+      }
+    }
     if(layer.events){
       const e=v.event;
       if(e && chart.timeToX(e.time)>0) line(x(e.from),x(e.time),e.level,e.type+(e.displacement?' · D':''),e.dir>0?up:down,
@@ -318,5 +333,5 @@
     chart.staticLayer.append(group);
   }
   root.AmyReplayMap={mount,render,refresh,inspect,draw,follow,
-    pending(){pending=true;},clear(){model=null;focus=null;refresh();}};
+    pending(){pending=true;const host=id('mapDetail');for(const el of host?.querySelectorAll('[data-cisd-detail]')||[])el.remove();if(focus?.kind==='CISD')focus=null;},clear(){model=null;focus=null;refresh();}};
 })(globalThis);

@@ -1,10 +1,11 @@
+import {restoreCisd} from './cisd-context.js';
 import {ReplayFrame,periods} from '../../../academy/trading-practice/assets/js/replay-structure.js';
 import {isGoldHoliday,closedHour} from '../../../shared/market-time.js';
 import {normalize} from './engine.js';
 import {structureEventLabel,projectZoneStates} from './market-observation.js';
 
 function combine(group){
-  return {...(group.every(b=>Number.isFinite(b.volume))?{volume:group.reduce((s,b)=>s+b.volume,0)}:{}),time:group[0].time,open:group[0].open,close:group.at(-1).close,
+  return {...(group.some(b=>b.cisdIneligible)?{cisdIneligible:true}:{}),...(group.every(b=>Number.isFinite(b.volume))?{volume:group.reduce((s,b)=>s+b.volume,0)}:{}),time:group[0].time,open:group[0].open,close:group.at(-1).close,
     high:Math.max(...group.map(c=>c.high)),low:Math.min(...group.map(c=>c.low))};
 }
 
@@ -35,18 +36,20 @@ function valid(c,tf,now){
     && c.low>0 && c.low<=Math.min(c.open,c.close) && c.high>=Math.max(c.open,c.close)
     && !isGoldHoliday(c.time,periods[tf]) && c.is_closed!==false && !c.synthetic && !c.amyfxSyntheticCurrent && c.closed!==false && c.isClosed!==false;
 }
-const equal=(a,b)=>a.time===b.time && a.open===b.open && a.high===b.high && a.low===b.low && a.close===b.close;
+const equal=(a,b)=>a.time===b.time && a.open===b.open && a.high===b.high && a.low===b.low && a.close===b.close && !!a.cisdIneligible===!!b.cisdIneligible;
 const signature=r=>r?JSON.stringify([r.hi,r.lo,r.formed,!!r.broken,r.breakAt??null]):null;
 const sweepRevision=1;
 const restoreFrame=(tf,base)=>{
   const f=new ReplayFrame(tf);
   if(base){
     Object.assign(f,JSON.parse(JSON.stringify(base)));
+    if(base.cisdState?.revision!==1||base.cisdState?.last?.t!==f.bars.at(-1)?.t)f.cisdState=restoreCisd(tf,f.sec,f.bars);
     f.seen={high:new Set(f.seen.high),low:new Set(f.seen.low)};
   }
   return f;
 };
-const appendRows=(frame,rows)=>{for(const {time:t,open:o,high:h,low:l,close:c} of rows)frame.push({t,o,h,l,c});return frame;};
+const cisdBar=({time:t,open:o,high:h,low:l,close:c,cisdIneligible})=>({t,o,h,l,c,...(cisdIneligible?{cisdIneligible:true}:{})});
+const appendRows=(frame,rows)=>{for(const row of rows)frame.push(cisdBar(row));return frame;};
 function knownGap(from,to,tf){
   if(to<=from||(to-from)%periods[tf]||to-from>10*86400)return false;
   for(let t=from+periods[tf];t<to;t+=periods[tf]){
@@ -78,7 +81,13 @@ export class LiveFrames {
     this.contextOnly=contextOnly;
   }
   update(tf,rows,now=Date.now()/1000){
-    const bars=[...new Map(rows.filter(c=>valid(c,tf,now)).map(c=>[c.time,c])).values()].sort((a,b)=>a.time-b.time);
+    const unique=new Map();
+    for(const c of rows.filter(c=>valid(c,tf,now))){
+      const previous=unique.get(c.time);
+      const conflict=previous&&(!equal(previous,c)||previous.cisdIneligible);
+      unique.set(c.time,conflict?{...c,cisdIneligible:true}:c);
+    }
+    const bars=[...unique.values()].sort((a,b)=>a.time-b.time);
     if(!bars.length) return null;
     const key='amyfx.live.structure.v1.'+tf;
     let state=this.frames.get(tf);
@@ -124,14 +133,13 @@ export class LiveFrames {
     const restore=()=>restoreFrame(tf,state.base);
     if(!skip)state.frame=restore();
     for(let i=skip;i<merged.length;i++){
-      const {time:t,open:o,high:h,low:l,close:c}=merged[i];
-      state.frame.push({t,o,h,l,c});
+      state.frame.push(cisdBar(merged[i]));
     }
     if(skip!==merged.length){
       const drop=Math.max(0,merged.length-2400);
       if(drop){
         const base=restore();
-        for(const {time:t,open:o,high:h,low:l,close:c} of merged.slice(0,drop))base.push({t,o,h,l,c});
+        for(const row of merged.slice(0,drop))base.push(cisdBar(row));
         state.base={...base,seen:{high:[...base.seen.high],low:[...base.seen.low]}};
       }
       state.bars=merged.slice(drop);
@@ -171,6 +179,15 @@ export function paintStructure(v,hits,selected,{ctx,y,leftAt,line,label,plotBott
   }
   if(layers.idm && !inTrade) for(const p of v.minor.slice(0,3)) line(p.price,p.label+' minor',neutral,p.time,null,true);
   const e=v.event;
+  const cis=v.cisd;
+  if(layers.cisd&&cis&&cis.tf===v.tf&&cis.confirmed<=v.end&&!inTrade){
+    const from=leftAt(cis.from),to=leftAt(cis.time),py=y(cis.level);
+    if(Number.isFinite(from)&&Number.isFinite(to)&&Number.isFinite(py)&&to>0&&from<lineRight&&py>=0&&py<=plotBottom){
+      ctx.save();ctx.strokeStyle=color(cis.dir);ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.beginPath();
+      ctx.moveTo(Math.max(0,from),py);ctx.lineTo(Math.min(lineRight,to),py);ctx.stroke();ctx.restore();
+      if(to<=lineRight)label('CISD '+v.tf+' '+(cis.dir>0?'↑':'↓')+(cis.referenceOnly||!map?.decision?.fresh?' · ref':''),Math.min(to,lineRight-12),py,color(cis.dir));
+    }
+  }
   if(layers.structure && e && !inTrade) line(e.level,structureEventLabel(e)+' '+v.tf+(e.displacement?' · D':''),color(e.dir),e.from,e.time);
   const observed=map?.observation?.fresh&&['M15','M5'].includes(v.tf)&&layers.poi?map.observation.nearby:[];
   const zones=[...observed,...projectZoneStates(v.zones,v.context?.zoneStates).filter(z=>!(map?.observation&&v.tf==='M15'&&['OB','FVG'].includes(z.kind))&&!observed.some(o=>zoneKey(o)===zoneKey(z)))].filter(z=>['IFVG','BB'].includes(z.kind)?layers.inverse:layers.poi);

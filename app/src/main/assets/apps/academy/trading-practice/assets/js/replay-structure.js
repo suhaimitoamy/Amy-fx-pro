@@ -1,3 +1,4 @@
+import {createCisdState,updateCisd} from '../../../../mapping/js/ict-workspace/cisd-context.js';
 import {trackStructure,describeFrame} from '../../../../mapping/js/ict-workspace/market-context.js';
 // Shared closed-bar state. Each call to push consumes exactly one completed candle.
 export const periods={H4:14400,H1:3600,M15:900,M5:300};
@@ -28,6 +29,7 @@ export class ReplayFrame {
     this.broken=[];
     this.range=null;
     this.seen={high:new Set(),low:new Set()};
+    this.cisdState=createCisdState();
   }
 
   pivot(key,a,b,c){
@@ -156,6 +158,7 @@ export class ReplayFrame {
 
   push(bar){
     this.count++;
+    updateCisd(this.cisdState,bar,this.tf,this.sec);
     const a=this.bars.at(-2),b=last(this.bars);
     keep(this.bars,bar,this.tf==='H1'?300:200);
     const contiguous=a && bar.t-b.t===this.sec && b.t-a.t===this.sec;
@@ -192,7 +195,7 @@ export class ReplayFrame {
     const pct=active?100*(price-r.lo)/(r.hi-r.lo):null;
     return {tf,dir,price,guard,context,end:last(this.bars)?.t+this.sec,
       trend,
-      event:event && {...event},range:r && {...r,high:{...r.high},low:{...r.low}},pct,dol,
+      event:event && {...event},cisd:context.cisd?{...context.cisd}:null,range:r && {...r,high:{...r.high},low:{...r.low}},pct,dol,
       minor,external,zones:zones.map(z=>({...z})),history:this.history.slice().reverse(),sweeps:this.sweeps.slice().reverse(),
       previous:last(this.broken),lastHigh:last(p.high)?.price,lastLow:last(p.low)?.price};
   }

@@ -1,4 +1,5 @@
 import {previousPair,previousWeekPair,sessionPair} from '../../../shared/market-time.js';
+import {cisdObservation} from './cisd-context.js';
 import {closedZoneState,observationZoneKey,structureEventLabel} from './market-observation.js';
 
 const side=d=>d>0?'bullish':d<0?'bearish':'belum jelas';
@@ -179,8 +180,9 @@ export function describeFrame(f,health,parent,m5Bars=[]){
     [observationZoneKey(z),closedZoneState(z,zoneAt,f.sec,m5Bars)])):null;
   const majorEvent=last(f.major?.events||[]);
   const majorStructure={dir:f.major?.dir||0,guard:f.major?.guard?.price??null,event:majorEvent?{...majorEvent}:null};
+  const cisd=cisdObservation(f,valid);
   return {tf:f.tf,valid,dir,external,internal,trend,guard,phase,reason,correction,impulse,candidates,ote,local,majorStructure,zoneStates,
-    sequenceDir,sequenceConflict,guardMissing,directionText,displayDir:valid?dir:0,rangeEvidence,
+    sequenceDir,sequenceConflict,guardMissing,directionText,displayDir:valid?dir:0,rangeEvidence,cisd,
     event:event&&{...event},eventLabel:structureEventLabel(event),end:b?.t+f.sec,majorDir:f.major?.dir||0,minorDir:f.minor?.dir||0,
     detail:'Major '+(external||'—')+' / Minor '+(internal||'—')};
 }

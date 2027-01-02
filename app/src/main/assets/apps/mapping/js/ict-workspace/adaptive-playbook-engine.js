@@ -317,7 +317,7 @@ export function normalizeBars(rawBars = [], options = {}) {
     const l = Number(b.low ?? b.l);
     const c = Number(b.close ?? b.c);
     if (Number.isFinite(t) && t > 0 && Number.isFinite(o) && Number.isFinite(h) && Number.isFinite(l) && Number.isFinite(c) && h >= Math.max(o,c) && l <= Math.min(o,c) && l > 0) {
-      out.push({ t, o, h, l, c });
+      out.push({ t, o, h, l, c, ...(b.cisdIneligible?{cisdIneligible:true}:{}) });
     }
   }
   out.sort((a, b) => a.t - b.t);
@@ -325,7 +325,8 @@ export function normalizeBars(rawBars = [], options = {}) {
   const dedup = [];
   for (const bar of out) {
     if (dedup.length && dedup[dedup.length - 1].t === bar.t) {
-      dedup[dedup.length - 1] = bar;
+      const prev=dedup.at(-1);
+      dedup[dedup.length - 1] = prev.cisdIneligible||bar.cisdIneligible||['o','h','l','c'].some(k=>prev[k]!==bar[k])?{...bar,cisdIneligible:true}:bar;
     } else {
       dedup.push(bar);
     }
@@ -342,11 +343,12 @@ export function aggregateBarsByPeriod(bars = [], periodSec = 14400) {
     const bucket = Math.floor(b.t / periodSec) * periodSec;
     if (!cur || cur.t !== bucket) {
       if (cur) out.push(cur);
-      cur = { t: bucket, o: b.o, h: b.h, l: b.l, c: b.c };
+      cur = { t: bucket, o: b.o, h: b.h, l: b.l, c: b.c, ...(b.cisdIneligible?{cisdIneligible:true}:{}) };
     } else {
       if (b.h > cur.h) cur.h = b.h;
       if (b.l < cur.l) cur.l = b.l;
       cur.c = b.c;
+      if(b.cisdIneligible)cur.cisdIneligible=true;
     }
   }
   if (cur) out.push(cur);

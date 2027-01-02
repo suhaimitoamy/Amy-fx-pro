@@ -50,7 +50,7 @@ export function analyzeLiquidityMap(input={}){
   const frame=(tf,bars)=>{
     if(input.frames?.[tf]) return input.frames[tf];
     if(input.frameStore && bars.length){
-      const f=input.frameStore.update(tf,bars.map(({t,o,h,l,c})=>({time:t,open:o,high:h,low:l,close:c})),nowMs/1000);
+      const f=input.frameStore.update(tf,bars.map(({t,o,h,l,c,cisdIneligible})=>({time:t,open:o,high:h,low:l,close:c,...(cisdIneligible?{cisdIneligible:true}:{})})),nowMs/1000);
       if(f) return f;
     }
     const result=new ReplayFrame(tf);
@@ -86,7 +86,7 @@ export function analyzeLiquidityMap(input={}){
     const full=history('H1',3600,hours);
     const install=(key,rows)=>{
       if(!rows.length)return;
-      let f=input.contextStore?.update(key,rows.map(({t,o,h,l,c})=>({time:t,open:o,high:h,low:l,close:c})),nowMs/1000);
+      let f=input.contextStore?.update(key,rows.map(({t,o,h,l,c,cisdIneligible})=>({time:t,open:o,high:h,low:l,close:c,...(cisdIneligible?{cisdIneligible:true}:{})})),nowMs/1000);
       if(!f){
         f=new ReplayFrame(key);
         for(const b of rows)f.push(b);

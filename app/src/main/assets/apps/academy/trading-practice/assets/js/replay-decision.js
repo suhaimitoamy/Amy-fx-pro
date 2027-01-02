@@ -30,7 +30,7 @@ function advance(frames,rows,at){
     const f=frames[key],list=rows[key];
     while(f.count<list.length && list[f.count].time+f.sec<=at){
       const b=list[f.count];
-      f.push({t:b.time,o:b.open,h:b.high,l:b.low,c:b.close});
+      f.push({t:b.time,o:b.open,h:b.high,l:b.low,c:b.close,...(b.cisdIneligible?{cisdIneligible:true}:{})});
     }
   }
 }
@@ -50,14 +50,22 @@ export async function replayDecision(payload,provider,base,end,costFor){
       (timeframe==='D1' || (b.sourceCount??1)*base===size));
   }
   const data=await Promise.all(keys.map(closed));
-  const rows=Object.fromEntries(keys.map((k,i)=>[k,data[i]]));
+  const rows=Object.fromEntries(keys.map((k,i)=>{
+    const values=data[i],seen=new Map(),conflicts=new Set();
+    for(const b of values){
+      const p=seen.get(b.time);
+      if(p&&['open','high','low','close'].some(key=>p[key]!==b[key]))conflicts.add(b.time);
+      seen.set(b.time,b);
+    }
+    return [k,values.map(b=>conflicts.has(b.time)?{...b,cisdIneligible:true}:b)];
+  }));
   const hours=new Map(rows.H1.map(b=>[b.time,b]));
   const available=new Set(rows.H4.map(b=>b.time));
   rows.H4=rows.H1.filter(b=>available.has(b.time)&&b.time%14400===0).flatMap(b=>{
     const group=[0,3600,7200,10800].map(d=>hours.get(b.time+d));
     if(group.some(x=>!x))return [];
     return [{time:b.time,open:b.open,high:Math.max(...group.map(x=>x.high)),
-      low:Math.min(...group.map(x=>x.low)),close:group[3].close}];
+      low:Math.min(...group.map(x=>x.low)),close:group[3].close,...(group.some(x=>x.cisdIneligible)?{cisdIneligible:true}:{})}];
   });
   const missing=Object.entries({M5:20,M15:22,H1:1}).filter(([tf,n])=>rows[tf].length<n);
   if(missing.length) throw Error('Candle lengkap '+missing.map(([tf,n])=>tf+' '+rows[tf].length+'/'+n).join(' · ')+'. Majukan Replay.');
@@ -79,7 +87,7 @@ export async function replayDecision(payload,provider,base,end,costFor){
   }
   const key=[symbol,sourceId,base].join('/');
   const saved=cache.get(provider);
-  const signature=(k,n)=>JSON.stringify(rows[k].slice(0,n).map(b=>[b.time,b.open,b.high,b.low,b.close]));
+  const signature=(k,n)=>JSON.stringify(rows[k].slice(0,n).map(b=>[b.time,b.open,b.high,b.low,b.close,!!b.cisdIneligible]));
   const reuse=saved?.key===key && saved.end<=steps[0].at &&
     keys.every(k=>saved.prefix[k]===signature(k,saved.frames[k].count));
   const frames=reuse?saved.frames:mapFrames(k=>new ReplayFrame(k));

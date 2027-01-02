@@ -10,6 +10,7 @@ export const DEFAULT_CHART_LAYERS = Object.freeze({
   inverse: true,
   shade: false,
   structure: true,
+  cisd: false,
   liquidity: true,
   pdhl: false,
   alarms: true,

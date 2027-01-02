@@ -334,6 +334,11 @@ export function describe(v,selected,quote,openDetails=new Set()){
   }
   if(e)html+=row((lower?'Internal · ':'')+eventType+' · '+c.impulse,price(e.level)+(Number.isFinite(e.confirmed)?' · '+localTime(e.confirmed):''));
   if(Number.isFinite(v.guard))html+=row((dir>0?'Protected Low':'Protected High')+(lower?' internal':''),price(v.guard));
+  if(v.cisd&&v.cisd.tf===tf){
+    const x=v.cisd,ref=x.referenceOnly||s?.decision?.fresh!==true;
+    html+=row('CISD '+side(x.dir)+(ref?' · referensi':''),price(x.level)+' · '+localTime(x.confirmed));
+    html+='<p class="lv-note">Open acuan '+price(x.level)+' ('+localTime(x.from)+'); close '+price(x.close)+'. Pergantian delivery, bukan MSS atau sinyal entry.</p>';
+  }
   const local=localBreakText(tf,c,c.valid&&s?.decision?.fresh!==false);
   if(lower&&local)html+='<p class="lv-note">'+local+'</p>';
   if(c.candidates.length)html+=row('Kandidat',c.candidates.map(p=>p.kind+' '+price(p.price)).join(' · '));

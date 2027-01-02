@@ -543,12 +543,13 @@
           partial = {
             time: bucketStart, open: c.open, high: c.high, low: c.low, close: c.close,
             ...(Number.isFinite(c.volume) ? {volume:c.volume} : {}),
-            sourceCount: 1, lastSourceTime: c.time
+            ...(c.cisdIneligible?{cisdIneligible:true}:{}), sourceCount: 1, lastSourceTime: c.time
           };
         } else {
           if (c.high > partial.high) partial.high = c.high;
           if (c.low < partial.low) partial.low = c.low;
           partial.close = c.close;
+          if(c.cisdIneligible)partial.cisdIneligible=true;
           if (Number.isFinite(partial.volume) && Number.isFinite(c.volume)) partial.volume += c.volume;
           else delete partial.volume;
           partial.sourceCount += 1;

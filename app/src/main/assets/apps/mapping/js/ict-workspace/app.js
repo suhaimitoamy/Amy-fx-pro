@@ -279,7 +279,12 @@ function lenientCandles(values){
     const duration={M1:60,M5:300,M15:900,H1:3600}[$('timeframe').value]||900;
     if(isWeekendClosure(t) || isGoldHoliday(t,duration) || t+duration>Date.now()/1000)continue;
     const o={time:t,open:Number(c.open),high:Number(c.high),low:Number(c.low),close:Number(c.close)};
-    if(Object.values(o).every(Number.isFinite)&&o.low>0)map.set(t,o);
+    if(Object.values(o).every(Number.isFinite)&&o.low>0){
+      const prev=map.get(t);
+      if(c.cisdIneligible||c.is_closed===false||c.closed===false||c.isClosed===false||prev?.cisdIneligible||
+        prev&&['open','high','low','close'].some(k=>prev[k]!==o[k]))o.cisdIneligible=true;
+      map.set(t,o);
+    }
   }
   return [...map.values()].sort((a,b)=>a.time-b.time);
 }
